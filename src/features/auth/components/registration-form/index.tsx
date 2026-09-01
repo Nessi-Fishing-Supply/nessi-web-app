@@ -11,6 +11,7 @@ import { register as registerUser, resendVerification } from '@/features/auth/se
 import Grid from '@/components/layout/grid';
 import { AuthFormProps, RegisterFormData, AuthFormResponse } from '@/features/auth/types/forms';
 import OtpInput from '@/features/auth/components/otp-input';
+import { OTP_LENGTH } from '@/features/auth/constants';
 import styles from './registration-form.module.scss';
 
 interface RegisterFormProps extends AuthFormProps<RegisterFormData, AuthFormResponse> {
@@ -68,7 +69,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
   if (step === 'otp') {
     return (
       <div>
-        <p>We sent a 6-digit code to your email address.</p>
+        <p>Check your email for the {OTP_LENGTH}-digit code we sent.</p>
         <OtpInput
           email={registeredEmail}
           type="signup"

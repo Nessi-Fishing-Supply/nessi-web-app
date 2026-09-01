@@ -116,7 +116,7 @@ describe('RegisterForm', () => {
     await fillAndSubmitForm();
 
     await waitFor(() => {
-      expect(screen.getByText(/we sent a 6-digit code/i)).toBeInTheDocument();
+      expect(screen.getByText(/the 8-digit code we sent/i)).toBeInTheDocument();
     });
   });
 
@@ -140,10 +140,10 @@ describe('RegisterForm', () => {
     await fillAndSubmitForm();
 
     await waitFor(() => {
-      expect(screen.getByText(/we sent a 6-digit code/i)).toBeInTheDocument();
+      expect(screen.getByText(/the 8-digit code we sent/i)).toBeInTheDocument();
     });
 
-    // Enter 6 digits into the OTP inputs
+    // Enter every digit into the OTP inputs (one box per digit of the 8-digit code)
     const digitInputs = screen.getAllByRole('textbox', { name: /verification code digit/i });
     await act(async () => {
       digitInputs.forEach((input, index) => {

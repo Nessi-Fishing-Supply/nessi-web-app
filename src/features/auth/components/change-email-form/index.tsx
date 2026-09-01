@@ -12,6 +12,7 @@ import {
   resendEmailChangeCode,
 } from '@/features/auth/services/auth';
 import OtpInput from '@/features/auth/components/otp-input';
+import { OTP_LENGTH } from '@/features/auth/constants';
 import styles from './change-email-form.module.scss';
 
 interface ChangeEmailFormProps {
@@ -83,7 +84,9 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
     return (
       <div className={styles.container}>
         <h2 className={styles.heading}>Verify your new email</h2>
-        <p className={styles.description}>We sent a 6-digit code to your new email address.</p>
+        <p className={styles.description}>
+          Check your new email address for the {OTP_LENGTH}-digit code we sent.
+        </p>
         <OtpInput
           email={newEmail}
           type="email_change"

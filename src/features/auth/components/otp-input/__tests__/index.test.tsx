@@ -13,6 +13,12 @@ vi.mock('@/libs/supabase/client', () => ({
 
 import { verifyOtp } from '@/features/auth/services/auth';
 
+// Supabase emails 8-digit codes for this project (Auth → Email → "Email OTP Length").
+// Kept as a literal here on purpose so the test proves the UI matches that setting.
+const CODE_LENGTH = 8;
+const VALID_CODE = '12345678';
+const digitLabel = new RegExp(`digit \\d of ${CODE_LENGTH}`);
+
 const defaultProps = {
   email: 'test@example.com',
   type: 'signup' as const,
@@ -20,12 +26,11 @@ const defaultProps = {
   onResend: vi.fn(),
 };
 
+const getDigitInputs = () =>
+  screen.getAllByRole('textbox').filter((el) => el.getAttribute('aria-label')?.match(digitLabel));
+
 const enterDigits = async (digits: string) => {
-  const inputs = screen.getAllByRole('textbox');
-  // Filter to only the 6 visible digit inputs (exclude hidden)
-  const digitInputs = inputs.filter(
-    (el) => el.getAttribute('aria-hidden') !== 'true' && el.getAttribute('aria-label'),
-  );
+  const digitInputs = getDigitInputs();
   for (let i = 0; i < digits.length && i < digitInputs.length; i++) {
     await act(async () => {
       fireEvent.change(digitInputs[i], { target: { value: digits[i] } });
@@ -39,12 +44,14 @@ describe('OtpInput', () => {
     vi.resetAllMocks();
   });
 
-  it('renders 6 digit inputs', () => {
+  it(`renders ${CODE_LENGTH} digit inputs`, () => {
     render(<OtpInput {...defaultProps} />);
-    const inputs = screen
-      .getAllByRole('textbox')
-      .filter((el) => el.getAttribute('aria-label')?.match(/digit \d of 6/));
-    expect(inputs).toHaveLength(6);
+    expect(getDigitInputs()).toHaveLength(CODE_LENGTH);
+  });
+
+  it('tells the user how many digits the code has', () => {
+    render(<OtpInput {...defaultProps} />);
+    expect(screen.getByText(new RegExp(`${CODE_LENGTH}-digit`))).toBeInTheDocument();
   });
 
   it('displays the email address', () => {
@@ -54,9 +61,7 @@ describe('OtpInput', () => {
 
   it('auto-advances focus to next input on digit entry', async () => {
     render(<OtpInput {...defaultProps} />);
-    const inputs = screen
-      .getAllByRole('textbox')
-      .filter((el) => el.getAttribute('aria-label')?.match(/digit \d of 6/));
+    const inputs = getDigitInputs();
 
     await act(async () => {
       fireEvent.change(inputs[0], { target: { value: '1' } });
@@ -67,9 +72,7 @@ describe('OtpInput', () => {
 
   it('moves focus back on backspace when input is empty', async () => {
     render(<OtpInput {...defaultProps} />);
-    const inputs = screen
-      .getAllByRole('textbox')
-      .filter((el) => el.getAttribute('aria-label')?.match(/digit \d of 6/));
+    const inputs = getDigitInputs();
 
     await act(async () => {
       fireEvent.change(inputs[0], { target: { value: '1' } });
@@ -82,16 +85,42 @@ describe('OtpInput', () => {
     expect(document.activeElement).toBe(inputs[0]);
   });
 
-  it('auto-submits when all 6 digits are entered and calls verifyOtp with correct params', async () => {
-    vi.mocked(verifyOtp).mockResolvedValueOnce({ user: null });
+  it('does not submit after only 6 digits', async () => {
     render(<OtpInput {...defaultProps} />);
 
     await enterDigits('123456');
 
+    expect(verifyOtp).not.toHaveBeenCalled();
+  });
+
+  it(`auto-submits when all ${CODE_LENGTH} digits are entered and calls verifyOtp with correct params`, async () => {
+    vi.mocked(verifyOtp).mockResolvedValueOnce({ user: null });
+    render(<OtpInput {...defaultProps} />);
+
+    await enterDigits(VALID_CODE);
+
     await waitFor(() => {
       expect(verifyOtp).toHaveBeenCalledWith({
         email: 'test@example.com',
-        token: '123456',
+        token: VALID_CODE,
+        type: 'signup',
+      });
+    });
+  });
+
+  it(`accepts a pasted ${CODE_LENGTH}-digit code and submits the whole code`, async () => {
+    vi.mocked(verifyOtp).mockResolvedValueOnce({ user: null });
+    render(<OtpInput {...defaultProps} />);
+    const [first] = getDigitInputs();
+
+    await act(async () => {
+      fireEvent.paste(first, { clipboardData: { getData: () => VALID_CODE } });
+    });
+
+    await waitFor(() => {
+      expect(verifyOtp).toHaveBeenCalledWith({
+        email: 'test@example.com',
+        token: VALID_CODE,
         type: 'signup',
       });
     });
@@ -101,7 +130,7 @@ describe('OtpInput', () => {
     vi.mocked(verifyOtp).mockResolvedValueOnce({ user: null });
     render(<OtpInput {...defaultProps} />);
 
-    await enterDigits('123456');
+    await enterDigits(VALID_CODE);
 
     await waitFor(() => {
       expect(defaultProps.onSuccess).toHaveBeenCalledOnce();
@@ -112,7 +141,7 @@ describe('OtpInput', () => {
     vi.mocked(verifyOtp).mockRejectedValueOnce(new Error('Invalid OTP'));
     render(<OtpInput {...defaultProps} />);
 
-    await enterDigits('123456');
+    await enterDigits(VALID_CODE);
 
     await waitFor(() => {
       expect(screen.getByText('Invalid code. Please try again.')).toBeInTheDocument();
@@ -123,7 +152,7 @@ describe('OtpInput', () => {
     vi.mocked(verifyOtp).mockRejectedValueOnce(new Error('Token has expired'));
     render(<OtpInput {...defaultProps} />);
 
-    await enterDigits('123456');
+    await enterDigits(VALID_CODE);
 
     await waitFor(() => {
       expect(screen.getByText('Code expired. Please request a new one.')).toBeInTheDocument();
@@ -141,8 +170,8 @@ describe('OtpInput', () => {
   it('has correct aria-label and inputmode on each digit input', () => {
     render(<OtpInput {...defaultProps} />);
 
-    for (let i = 1; i <= 6; i++) {
-      const input = screen.getByLabelText(`Verification code digit ${i} of 6`);
+    for (let i = 1; i <= CODE_LENGTH; i++) {
+      const input = screen.getByLabelText(`Verification code digit ${i} of ${CODE_LENGTH}`);
       expect(input).toBeInTheDocument();
       expect(input).toHaveAttribute('inputmode', 'numeric');
     }

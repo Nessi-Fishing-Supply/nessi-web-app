@@ -1,3 +1,5 @@
+@use '@/styles/mixins/breakpoints' as *;
+
 .container {
   display: flex;
   flex-direction: column;
@@ -22,17 +24,28 @@
   text-align: center;
 }
 
+// Mobile-first: OTP_LENGTH boxes must fit a 320-375px viewport, so boxes flex to
+// the available width at the base breakpoint and take fixed sizes from tablet up.
 .digitGroup {
   display: flex;
   flex-direction: row;
-  gap: var(--spacing-200);
+  justify-content: center;
+  gap: var(--spacing-100);
+  width: 100%;
+
+  @include breakpoint(md) {
+    gap: var(--spacing-200);
+    width: auto;
+  }
 }
 
 .digitInput {
-  width: 48px;
-  height: 56px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 40px;
+  height: 48px;
   text-align: center;
-  font-size: var(--font-size-1000);
+  font-size: var(--font-size-900);
   font-family: var(--font-family-sans);
   color: var(--color-neutral-900);
   background: transparent;
@@ -49,6 +62,13 @@
 
   &:hover:not(:focus) {
     border-color: var(--color-primary-400);
+  }
+
+  @include breakpoint(md) {
+    flex: 0 0 48px;
+    max-width: 48px;
+    height: 56px;
+    font-size: var(--font-size-1000);
   }
 }
 

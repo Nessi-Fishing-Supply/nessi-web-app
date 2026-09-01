@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { verifyOtp } from '@/features/auth/services/auth';
+import { OTP_LENGTH } from '@/features/auth/constants';
 import { acceptShopInvite } from '@/features/shops/services/shop-invites';
 import styles from './otp-input.module.scss';
 
@@ -14,7 +15,6 @@ interface OtpInputProps {
   onInviteAccepted?: (data: { shopName: string }) => void;
 }
 
-const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
 
 const OtpInput: React.FC<OtpInputProps> = ({
@@ -151,7 +151,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
       </p>
 
       <p id="otp-instructions" className={styles.instructions}>
-        Enter each digit of the 6-digit verification code below.
+        Enter each digit of the {OTP_LENGTH}-digit verification code below.
       </p>
 
       {isVerifying ? (

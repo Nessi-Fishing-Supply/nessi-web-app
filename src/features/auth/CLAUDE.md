@@ -2,7 +2,7 @@
 
 ## Overview
 
-Authentication feature using Supabase Auth with cookie-based sessions via `@supabase/ssr`. Covers login, registration, 6-digit OTP code verification, and password reset. Users never leave the app — all verification happens inline via OTP input.
+Authentication feature using Supabase Auth with cookie-based sessions via `@supabase/ssr`. Covers login, registration, 8-digit OTP code verification, and password reset. Users never leave the app — all verification happens inline via OTP input.
 
 ## Architecture
 
@@ -20,7 +20,7 @@ Authentication feature using Supabase Auth with cookie-based sessions via `@supa
 3. `AuthProvider` listens to `onAuthStateChange` for client-side state
 4. Auth forms call services which use the Supabase browser client
 5. Registration goes through `/api/auth/register` (uses admin client to bypass RLS)
-6. After registration, the modal transitions inline to the OTP input step — user enters the 6-digit code, `verifyOtp()` establishes the session, and the user is auto-logged in and stays on the current page. No `emailRedirectTo`, no callback redirect.
+6. After registration, the modal transitions inline to the OTP input step — user enters the 8-digit code, `verifyOtp()` establishes the session, and the user is auto-logged in and stays on the current page. No `emailRedirectTo`, no callback redirect.
 7. After successful login, `LoginForm` calls `onSuccess` (closes modal, user stays on current page). Onboarding is handled by a persistent banner — not a redirect gate.
 
 ## API Routes
@@ -46,7 +46,7 @@ Authentication feature using Supabase Auth with cookie-based sessions via `@supa
 ## Security
 
 - **Cookie-based sessions** -- httpOnly cookies via `@supabase/ssr`, no localStorage
-- **OTP code verification** -- `verifyOtp()` exchanges the 6-digit code for a session. `autocomplete="one-time-code"` is set on OTP inputs for mobile auto-fill.
+- **OTP code verification** -- `verifyOtp()` exchanges the 8-digit code for a session. `autocomplete="one-time-code"` is set on OTP inputs for mobile auto-fill.
 - **Server-side validation** -- `/api/auth/register` validates email format, password complexity, and required fields independent of client-side Yup schemas
 - **Password policy** -- minimum 8 characters, requires uppercase, lowercase, and number (enforced both client-side and server-side)
 - **Cache-Control headers** -- `private, no-store` on all auth API responses to prevent CDN caching
@@ -88,7 +88,7 @@ All auth service functions except `logout` and `getUserProfile` apply an 8-secon
 
 - **login-form** -- Email/password login. Props: `onSuccess`, `onError`, `onClose`. On success, calls `onSuccess` to close the modal. No `banner` or `onResendVerification` props. Unverified email error shows an inline resend button. "Reset your password" link points to `/auth/reset-password`.
 - **registration-form** -- Two-step component: form → OTP. After registration API succeeds, transitions inline to the OTP verification step. `onSuccess` fires after OTP verification (not after form submit). Props: `onSuccess`, `onError`, `onSwitchToLogin`, `inviteToken?`, `onInviteAccepted?`. Shows friendly duplicate email error with Sign in link. When `inviteToken` is provided, threads it to `OtpInput` for auto-accept after verification.
-- **otp-input** -- Shared 6-digit OTP code input component. Used by `registration-form` (step 2), `change-email-form` (step 2), and `/auth/reset-password` (step 2). Props: `email`, `type`, `onSuccess`, `onResend`, `inviteToken?`, `onInviteAccepted?`. Features: auto-advance on digit entry, paste support, auto-submit on last digit, 60-second resend cooldown, `autocomplete="one-time-code"` for mobile auto-fill, accessible with `aria-label` per input. When `inviteToken` is present and OTP verification succeeds, calls `acceptShopInvite(inviteToken)` before `onSuccess` — failure is silently caught and never blocks account creation.
+- **otp-input** -- Shared OTP code input component. Digit count comes from `OTP_LENGTH` in `src/features/auth/constants.ts` (currently 8) and must match the Supabase project's Authentication → Email → "Email OTP Length" setting. Used by `registration-form` (step 2), `change-email-form` (step 2), and `/auth/reset-password` (step 2). Props: `email`, `type`, `onSuccess`, `onResend`, `inviteToken?`, `onInviteAccepted?`. Features: auto-advance on digit entry, paste support, auto-submit on last digit, 60-second resend cooldown, `autocomplete="one-time-code"` for mobile auto-fill, accessible with `aria-label` per input. When `inviteToken` is present and OTP verification succeeds, calls `acceptShopInvite(inviteToken)` before `onSuccess` — failure is silently caught and never blocks account creation.
 - **change-email-form** -- Two-step component: email input → OTP. Step 1 validates with `changeEmailSchema`, checks same-as-current client-side, calls `checkEmailAvailable` for duplicate detection, then `changeEmail`. Step 2 uses shared `OtpInput` with `type="email_change"`. Props: `currentEmail`, `onSuccess`. Used by `PersonalInfo` component in account settings via a modal.
 
 ## Test Coverage
