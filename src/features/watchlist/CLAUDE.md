@@ -107,7 +107,7 @@ Thin `fetch` wrappers using `@/libs/fetch` (`get`, `post`, `del`). Called by Tan
 **File:** `src/features/watchlist/hooks/use-watch-status.ts`
 **Query key:** `['watchlist', 'status', listingId]`
 
-Returns `{ data: WatchStatus, isLoading }`. Guard: disabled when `listingId` is falsy.
+Returns `{ data: WatchStatus, isLoading }`. Guard: disabled when `listingId` is falsy **or the visitor is not signed in** (`useAuth().user` is null). The status endpoint requires a session, so guests would otherwise trigger a 401 per listing card, retried 3x by Tanstack Query.
 
 ```ts
 const { data, isLoading } = useWatchStatus(listingId);
