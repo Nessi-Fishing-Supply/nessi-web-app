@@ -15,7 +15,7 @@
   font-weight: 600;
   letter-spacing: var(--letter-spacing-400);
   text-transform: uppercase;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
@@ -45,7 +45,7 @@
 }
 
 .trendPeriod {
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .trendUp {
@@ -53,9 +53,19 @@
 }
 
 .trendDown {
-  color: var(--color-warning-500);
+  color: var(--color-warning-700);
 }
 
 .trendFlat {
-  color: var(--color-neutral-400);
+  color: var(--color-neutral-700);
+}
+
+// Loading skeleton — the em dash stays in the DOM for assistive tech and tests
+.loading .value {
+  display: inline-block;
+  min-width: 4ch;
+  color: transparent;
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-200);
+  user-select: none;
 }

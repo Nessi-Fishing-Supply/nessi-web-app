@@ -60,7 +60,7 @@
 
 .subtitle {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -74,7 +74,7 @@
   height: 20px;
   padding: 0 var(--spacing-100);
   background-color: var(--color-accent-500);
-  color: var(--color-white);
+  color: var(--color-neutral-900);
   font-size: var(--font-size-200);
   font-weight: 700;
   border-radius: var(--radius-circle);
@@ -87,4 +87,10 @@
   height: 18px;
   color: var(--color-neutral-400);
   flex-shrink: 0;
+}
+
+// Reserved badge slot while a count query loads (QuickActionCard badgeLoading)
+.card[aria-busy='true'] .badge {
+  background-color: var(--surface-sunken);
+  color: var(--color-neutral-700);
 }

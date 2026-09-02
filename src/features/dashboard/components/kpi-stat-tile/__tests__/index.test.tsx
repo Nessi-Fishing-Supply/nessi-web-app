@@ -64,4 +64,22 @@ describe('KpiStatTile', () => {
     );
     expect(container.querySelector('[class*="trendFlat"]')).toBeInTheDocument();
   });
+
+  it('renders without a trend row when trend is omitted', () => {
+    const { container } = render(<KpiStatTile label="Active listings" value="12" />);
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(container.querySelector('[class*="trend"]')).toBeNull();
+  });
+
+  it('shows an em dash placeholder and aria-busy while loading', () => {
+    const { container } = render(<KpiStatTile label="To ship" value="4" isLoading />);
+    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByText('4')).not.toBeInTheDocument();
+  });
+
+  it('is not busy once loaded', () => {
+    const { container } = render(<KpiStatTile label="To ship" value="4" />);
+    expect(container.firstElementChild).not.toHaveAttribute('aria-busy');
+  });
 });
