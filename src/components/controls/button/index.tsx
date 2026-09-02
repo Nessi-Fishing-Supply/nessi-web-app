@@ -4,7 +4,9 @@ import styles from './button.module.scss';
 
 type ButtonProps = {
   children: React.ReactNode;
-  onClick?: () => void;
+  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  /** React 19 ref-as-prop — assigned to the native <button> (used by BottomSheet initialFocusRef). */
+  ref?: React.Ref<HTMLButtonElement>;
   type?: 'button' | 'submit';
   style?: 'primary' | 'secondary' | 'dark' | 'light' | 'danger';
   fullWidth?: boolean;
@@ -22,6 +24,7 @@ type ButtonProps = {
 export default function Button({
   children,
   onClick,
+  ref,
   type = 'button',
   style = 'primary',
   fullWidth = false,
@@ -62,6 +65,7 @@ export default function Button({
 
   return (
     <button
+      ref={ref}
       type={type}
       onClick={onClick}
       className={`
