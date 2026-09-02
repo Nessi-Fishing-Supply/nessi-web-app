@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { HiExternalLink, HiOutlineShieldExclamation } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import { useMember } from '@/features/members/hooks/use-member';
-import { logout } from '@/features/auth/services/auth';
+import { useLogout } from '@/features/shell/hooks/use-logout';
 import { GiAnglerFish } from 'react-icons/gi';
 import { useToast } from '@/components/indicators/toast/context';
 import Modal from '@/components/layout/modal';
@@ -32,14 +32,9 @@ export default function Account() {
     null,
   );
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      window.location.href = '/';
-    } catch {
-      // Logout failed silently — user stays on page
-    }
-  };
+  // Single sign-out implementation: context reset + signingOut flag + hard redirect
+  const logout = useLogout();
+  const logoutAfterDelete = useLogout('/?account_deleted=true');
 
   const handleDeleteAccount = async () => {
     setIsDeleting(true);
@@ -57,8 +52,7 @@ export default function Account() {
         throw new Error('Failed to delete account');
       }
 
-      await logout();
-      window.location.href = '/?account_deleted=true';
+      await logoutAfterDelete();
     } catch {
       setIsDeleting(false);
       setDeleteModalOpen(false);
@@ -127,7 +121,7 @@ export default function Account() {
 
           <div className={styles.sidebarFooter}>
             <div className={styles.footerActions}>
-              <Button style="secondary" onClick={handleLogout}>
+              <Button style="secondary" onClick={logout}>
                 Log out
               </Button>
               <button
