@@ -82,7 +82,9 @@
 
 .input {
   width: 100%;
-  padding: var(--spacing-300) var(--spacing-900) var(--spacing-300) var(--spacing-900);
+  min-height: var(--height-input);
+  padding: var(--spacing-300) calc(var(--min-touch-target) + var(--spacing-200)) var(--spacing-300)
+    var(--spacing-900);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
   font-size: var(--font-size-700);
@@ -96,7 +98,7 @@
 
   &:focus {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline-offset: calc(var(--focus-ring-offset) * -1);
     background-color: var(--color-white);
   }
 
@@ -108,18 +110,18 @@
 
 .clearButton {
   position: absolute;
-  right: var(--spacing-200);
+  right: var(--spacing-100);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
   background: none;
   border: none;
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-circle);
   cursor: pointer;
   color: var(--color-neutral-500);
-  font-size: 1rem;
+  font-size: var(--font-size-750);
 
   &:hover {
     color: var(--color-neutral-900);
@@ -128,7 +130,7 @@
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
