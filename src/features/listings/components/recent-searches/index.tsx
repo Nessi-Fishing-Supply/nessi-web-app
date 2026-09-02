@@ -22,7 +22,12 @@ export default function RecentSearches({
     <div className={styles.container}>
       <div className={styles.header}>
         <h3 className={styles.title}>Recent searches</h3>
-        <button type="button" className={styles.clearAll} onClick={onClearAll}>
+        <button
+          type="button"
+          className={styles.clearAll}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={onClearAll}
+        >
           Clear all
         </button>
       </div>
@@ -32,10 +37,8 @@ export default function RecentSearches({
             <button
               type="button"
               className={styles.termButton}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                onSelect(term);
-              }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => onSelect(term)}
             >
               <HiOutlineClock className={styles.clockIcon} aria-hidden="true" />
               <span>{term}</span>
@@ -43,10 +46,8 @@ export default function RecentSearches({
             <button
               type="button"
               className={styles.removeButton}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                onRemove(term);
-              }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => onRemove(term)}
               aria-label={`Remove ${term} from recent searches`}
             >
               <HiOutlineX aria-hidden="true" />
