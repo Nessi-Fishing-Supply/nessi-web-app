@@ -6,28 +6,32 @@ Nessi is a consumer marketplace where the majority of traffic comes from mobile 
 
 ### Rules
 
-1. **Base styles = mobile styles.** The un-media-queried CSS is what phones see. No exceptions.
+1. **Base styles = mobile styles.** The un-media-queried CSS is what phones see (design at 375px, verify at 320px). No exceptions.
 2. **Scale up with `@include breakpoint()`.** Use the project's `min-width` mixin to add tablet/desktop overrides:
 
    ```scss
+   @use '@/styles/mixins/breakpoints' as *;
+
    .card {
-     padding: var(--space-sm);
+     padding: var(--spacing-400);
      flex-direction: column;
 
      @include breakpoint(md) {
-       padding: var(--space-lg);
+       padding: var(--spacing-600);
        flex-direction: row;
      }
    }
    ```
 
 3. **Never use `max-width` media queries.** They indicate desktop-first thinking. If you find yourself writing one, refactor: make the mobile layout the default, then override upward.
-4. **Never use `@media (max-width: ...)` directly.** Always use `@include breakpoint()` for consistency. The available breakpoints are:
-   - `sm` — 480px (large phones / small tablets)
+4. **Never use `@media (min-width: ...)` directly.** Always use `@include breakpoint()`. The values live in `mixins/breakpoints.scss`:
+   - `xs` — 320px (smallest supported phone)
+   - `sm` — 375px (the design baseline)
    - `md` — 768px (tablets)
-   - `lg` — 1024px (small desktops)
-   - `xl` — 1200px (wide desktops)
-5. **Test the narrowest case first.** When writing or reviewing styles, mentally (or actually) start at 320px and work upward.
+   - `lg` — 1024px (desktop — the app shell's "desktop" breakpoint for every chrome decision)
+   - `xl` — 1280px (wide desktops)
+5. **The one permitted raw media query is `@media (prefers-reduced-motion: reduce)`.** Wrap every transition and animation you add in one (precedent: `create-wizard.module.scss`).
+6. **Test the narrowest case first.** When writing or reviewing styles, start at 320px and work upward.
 
 ### Common Patterns
 
@@ -37,11 +41,11 @@ Nessi is a consumer marketplace where the majority of traffic comes from mobile 
 .container {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--spacing-300);
 
   @include breakpoint(md) {
     flex-direction: row;
-    gap: var(--space-md);
+    gap: var(--spacing-400);
   }
 }
 ```
@@ -52,7 +56,7 @@ Nessi is a consumer marketplace where the majority of traffic comes from mobile 
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-sm);
+  gap: var(--spacing-300);
 
   @include breakpoint(md) {
     grid-template-columns: repeat(2, 1fr);
@@ -64,40 +68,65 @@ Nessi is a consumer marketplace where the majority of traffic comes from mobile 
 }
 ```
 
-**Touch-friendly tap targets:**
+**Touch-friendly tap targets:** interactive elements are at least 44×44px on mobile (`--min-touch-target`). Use padding, not text length, to reach it.
 
-- Buttons and interactive elements must be at least 44x44px on mobile (WCAG 2.5.8).
-- Use generous padding rather than relying on the text content to meet the minimum.
+**Typography scales automatically.** `--font-size-1200`–`--font-size-1500` grow at `md` (`variables/typography.scss`). Use the `--font-size-*` custom properties — never raw `font-size` values.
 
-**Typography scales automatically.** The design token system in `variables/typography.scss` already uses a tighter ratio (1.2) on mobile and a wider ratio (1.309) at the `md` breakpoint. Use the `--font-size-*` custom properties — don't set raw `font-size` values.
-
-**Spacing scales with breakpoints.** Use `--space-*` tokens for all padding, margins, and gaps. If a layout needs more breathing room on desktop, override the token usage at a breakpoint — don't replace tokens with pixel values.
+**Spacing uses the numeric scale.** Use `--spacing-*` tokens (`--spacing-50` = 2px … `--spacing-1200` = 160px, plus `--spacing-page-sm|md|lg`) for all padding, margins and gaps. Gutters: `--spacing-400` mobile → `--spacing-600` at md → `--spacing-700` at lg; section gap `--spacing-700`; card padding `--spacing-400`.
 
 ### What to Avoid
 
 - **Fixed widths** (`width: 800px`) — use `max-width` with percentage or viewport-relative fallbacks.
-- **Hover-only interactions** — touch devices have no hover. Always ensure interactive states are accessible via tap/focus. Use `:hover` and `:focus-visible` together.
-- **Overflow hidden without thought** — small screens clip content easily. Check that truncated text has a way to be seen (title attribute, expand action, etc.).
+- **Hover-only interactions** — touch devices have no hover. Pair `:hover` with `:focus-visible`.
+- **Overflow hidden without thought** — small screens clip content easily.
 - **Desktop-first refactoring** — if existing code uses `max-width` queries, refactor it to mobile-first when you touch that file.
+- **Hand-written vendor prefixes** — stylelint's `property-no-vendor-prefix` rejects them; Next's autoprefixer emits `-webkit-` variants.
+- **Hardcoded chrome heights** — never 56 / 60 / 64 / 44px; use `--height-nav-top`, `--height-nav-bottom`, `--height-purchase-bar`, `--min-touch-target`.
 
 ## Design Token System
 
 All visual values come from CSS custom properties defined in `src/styles/variables/`:
 
-| File              | Tokens                             | Notes                                                      |
-| ----------------- | ---------------------------------- | ---------------------------------------------------------- |
-| `colors.scss`     | `--color-*`                        | Brand, neutrals, grayscale, system (error/warning/success) |
-| `spacing.scss`    | `--space-*`                        | 8px grid system, 11 levels from `3xs` to `5xl`             |
-| `typography.scss` | `--font-size-*`, `--font-family-*` | Modular scale, responsive via breakpoint                   |
-| `radius.scss`     | `--radius-*`                       | 5 levels from `sm` (4px) to `2xl` (40px)                   |
-| `shadows.scss`    | `--shadow-*`                       | 7 elevation levels plus modal shadow                       |
-| `animations.scss` | `--transition-*`                   | Shared transition timing                                   |
+| File              | Tokens                                                                                                                                                                                             | Notes                                                                                                                                                                                                                                                                                           |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `colors.scss`     | `--color-{primary,accent,surface,destructive,neutral}-100…900`, `--color-{success,warning,error,info}-{100,200,500,700}`, `--color-white`, `--surface-*`                                           | Backgrounds use the semantic surfaces: page `--surface-page`; cards, tiles, sheets `--surface-raised`; modals, menus, inputs, panels `--surface-overlay`; inset wells `--surface-sunken`; green bar `--surface-nav`; glass pill `--surface-nav-pill`. `--color-white` only for the toggle knob. |
+| `spacing.scss`    | `--spacing-50…1200`, `--spacing-page-{sm,md,lg}`                                                                                                                                                   | 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 160px                                                                                                                                                                                                                                              |
+| `typography.scss` | `--font-family-{sans,serif}`, `--font-size-100…1500`, `--font-weight-300…700`, `--line-height-100…500`, `--letter-spacing-100…500`                                                                 | 9px → 40px; `1200`–`1500` grow at `md`                                                                                                                                                                                                                                                          |
+| `radius.scss`     | `--radius-100…800`, `--radius-circle`                                                                                                                                                              | 4, 6, 8, 10, 12, 16, 24, 999px, 50%                                                                                                                                                                                                                                                             |
+| `shadows.scss`    | `--shadow-100…500`, `--shadow-sell`, `--shadow-focus-{primary,accent,error}`                                                                                                                       | Five elevations plus the Sell FAB glow and focus rings                                                                                                                                                                                                                                          |
+| `animations.scss` | `--duration-100…500`, `--easing-{out,in,spring,linear}`, `--transition-{basic,smooth,bounce,color}`                                                                                                | Wrap motion in `prefers-reduced-motion: reduce`                                                                                                                                                                                                                                                 |
+| `heights.scss`    | `--height-nav-top` (56px), `--height-nav-bottom` (60px), `--height-filter-strip`, `--height-btn-{lg,md,sm,xs}`, `--height-input(-sm)`, `--height-purchase-bar` (80px), `--min-touch-target` (44px) | Chrome and control heights                                                                                                                                                                                                                                                                      |
+| `z-index.scss`    | `--z-100…1200`                                                                                                                                                                                     | See the tier table below                                                                                                                                                                                                                                                                        |
 
 **Do not hardcode colors, spacing, font sizes, or shadows.** Always use the corresponding token. If a new value is needed, add it to the appropriate variables file first.
 
+### Z-index tiers
+
+| Tier                                                                  | Token                  |
+| --------------------------------------------------------------------- | ---------------------- |
+| page sticky bars (purchase, cart, wizard footer, compose, onboarding) | raw ≤ 100 (untouched)  |
+| TopBar (sticky)                                                       | `--z-400`              |
+| filter strip                                                          | `--z-500`              |
+| BottomTabBar                                                          | `--z-600`              |
+| sheet scrim / panel (BottomSheet, SearchOverlay, popovers)            | `--z-700` / `--z-800`  |
+| modal scrim / panel (Modal, SlidePanel, wizard saving overlays)       | `--z-900` / `--z-1000` |
+| toast                                                                 | `--z-1100`             |
+| tooltip                                                               | `--z-1200`             |
+
+### Shell insets
+
+Defined in `globals.scss`; the app shell toggles them through body classes (`hasBottomBar`, `hasTopBar`, `hasTopBarDesktop`). They are `0px` in server HTML and on opt-out routes.
+
+- `--shell-bottom-inset` — how far a fixed element must sit above the viewport bottom to clear the floating tab bar.
+- `--shell-bottom-safe` — the safe-area padding a bottom-anchored element adds itself (`env(safe-area-inset-bottom)` when there is no pill, `0px` under it).
+- `--shell-top-inset` — the sticky TopBar's height for top-anchored content (route-aware; the TopBar itself never reads it).
+- `--shell-pill-clearance` — internal helper: pill height + 16px offset + 12px breathing room; consumers use `--shell-bottom-inset`.
+
+Rules: in-flow content that must clear the pill uses `padding-bottom: var(--shell-bottom-inset)`; fixed/sticky bottom elements use `bottom: var(--shell-bottom-inset); padding-bottom: calc(<own padding> + var(--shell-bottom-safe))`; anything offset from the top uses `--shell-top-inset`. Before merging, run `grep -rlE 'position: (sticky|fixed)' src --include='*.scss' | xargs grep -lnE '^\s*bottom: 0'` and make sure every hit pads with `--shell-bottom-safe`. Measured shells read `#shell-bottom-probe.offsetHeight` through `useAvailableHeight`.
+
 ## File Organization
 
-- `globals.scss` — Imports all variables, mixins, and utilities. Imported once in the root layout.
+- `globals.scss` — Imports all variables, mixins, and utilities; owns `.sr-only` and the shell inset rules. Imported once in the root layout. (The skip link is not global — `AppShell` owns it as a module class.)
 - `mixins/breakpoints.scss` — The `breakpoint()` mixin. This is the only way to write media queries.
 - `variables/` — Design tokens as CSS custom properties on `:root`.
 - `utilities/` — Global styles for forms, tables, typography, and third-party overrides (Swiper).

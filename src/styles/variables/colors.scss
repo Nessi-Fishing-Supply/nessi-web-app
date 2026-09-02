@@ -90,4 +90,7 @@
   --surface-overlay: var(--color-surface-100);
   --surface-sunken: var(--color-surface-400);
   --surface-nav: var(--color-primary-500);
+  --surface-nav-pill: rgb(
+    237 224 203 / 82%
+  ); // glass pill: surface-300 at 82%; backdrop-filter adds the blur
 }

@@ -1,6 +1,22 @@
 ////////////////////
 /// Z-Index — Design System v1
 ////////////////////
+/// Tier table (SP1 navigation shell). Numeric tokens only — never raw z-index values in modules.
+/// page sticky bars (purchase, cart, wizard footer, compose, onboarding footers) — raw <= 100 (untouched;
+///   lifted above the pill by `bottom: var(--shell-bottom-inset)`)
+/// TopBar (sticky) ............................ --z-400  (100)
+/// filter strip (reserved for SP2) ............ --z-500  (150)
+/// BottomTabBar ............................... --z-600  (300)
+/// sheet scrim / panel ........................ --z-700 / --z-800  (400 / 410)
+///   BottomSheet, NavGateSheet, ContextSheet, SearchOverlay, FilterPanel mobile overlay,
+///   account popover, DesktopSearchDropdown
+/// modal scrim / panel ........................ --z-900 / --z-1000 (500 / 510)
+///   Modal, SlidePanel, create/edit wizard .savingOverlay
+/// toast ...................................... --z-1100 (600)
+/// tooltip .................................... --z-1200 (700)
+/// lightboxes ................................. raw 9999 (untouched until SP3; a toast under an open
+///   lightbox renders behind it — documented exception)
+////////////////////
 :root {
   --z-100: 0;
   --z-200: 10;

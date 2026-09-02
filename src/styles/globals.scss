@@ -48,3 +48,43 @@
   white-space: nowrap;
   border-width: 0;
 }
+
+// Shell insets — toggled by AppShell through body classes from step 4; until then the :root defaults hold
+:root {
+  // distance a fixed element must sit above the viewport bottom to clear the pill
+  --shell-bottom-inset: 0px;
+
+  // safe-area padding a bottom-anchored element adds itself (0 when the pill already covers it)
+  --shell-bottom-safe: env(safe-area-inset-bottom, 0px);
+
+  // route-aware TopBar offset for sticky / top-anchored content (the TopBar never reads this)
+  --shell-top-inset: 0px;
+
+  // pill height + its 16px bottom offset + 12px breathing room (kept short so Prettier never wraps it)
+  --shell-pill-clearance: calc(var(--height-nav-bottom) + var(--spacing-400) + var(--spacing-300));
+}
+
+body.hasBottomBar {
+  --shell-bottom-inset: calc(var(--shell-pill-clearance) + env(safe-area-inset-bottom, 0px));
+  --shell-bottom-safe: 0px;
+
+  @include breakpoint(lg) {
+    --shell-bottom-inset: 0px;
+    --shell-bottom-safe: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+body.hasTopBar {
+  --shell-top-inset: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+}
+
+@include breakpoint(lg) {
+  // same specificity as body.hasTopBar, later in source — wins at lg
+  body:not(.hasTopBarDesktop) {
+    --shell-top-inset: 0px;
+  }
+
+  body.hasTopBarDesktop {
+    --shell-top-inset: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+  }
+}
