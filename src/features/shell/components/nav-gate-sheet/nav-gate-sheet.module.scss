@@ -1,0 +1,38 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  padding-bottom: var(--spacing-600);
+}
+
+// The two action buttons are the shared Button (primary / primary outline) — no button colour,
+// hover or focus rules live here.
+
+.textLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  background: none;
+  border: none;
+  color: var(--color-neutral-700);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-50);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-neutral-900);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+}
