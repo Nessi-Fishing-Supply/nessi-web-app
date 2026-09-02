@@ -13,4 +13,26 @@
   --height-input-sm: 40px;
   --height-purchase-bar: 80px;
   --min-touch-target: 44px;
+
+  /* Widths — fixed component and container dimensions */
+  --width-sidebar-rail: 64px;
+  --width-sidebar: 240px;
+  --width-menu: 320px;
+  --width-phone-frame: 375px;
+  --width-pill-max: 440px;
+  --width-panel: 480px;
+  --width-search-dropdown: 560px;
+  --width-prose: 600px;
+  --width-sheet: 640px;
+  --width-column: 720px;
+  --width-page-max: 1200px;
+
+  /* Sizes — icons, indicators and round controls */
+  --size-fab: 48px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 22px;
+  --size-icon-lg: 24px;
+  --size-dot: 8px;
+  --size-dot-lg: 10px;
+  --size-grabber-width: 36px;
 }

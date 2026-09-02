@@ -23,6 +23,9 @@
     color var(--duration-200) var(--easing-out),
     background-color var(--duration-200) var(--easing-out),
     border-color var(--duration-200) var(--easing-out);
+
+  /* Glass blur for the translucent bottom bar */
+  --blur-glass: 20px;
 }
 
 ////////////////////
