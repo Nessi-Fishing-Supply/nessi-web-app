@@ -1,0 +1,15 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+// Moved verbatim from navbar.module.scss `.modalHeader` (the Navbar is deleted in step 7).
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+  margin-bottom: var(--spacing-400);
+
+  > h2 {
+    margin-bottom: 0;
+    font-size: var(--font-size-900);
+  }
+}
