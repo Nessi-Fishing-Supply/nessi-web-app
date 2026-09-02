@@ -334,14 +334,3 @@
   margin-left: auto;
   color: var(--color-success-500);
 }
-
-// Modal Styles
-.modalHeader {
-  display: flex;
-  justify-content: space-between;
-
-  > h2 {
-    margin-bottom: 0;
-    font-size: var(--font-size-900);
-  }
-}

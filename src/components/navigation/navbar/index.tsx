@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import styles from './navbar.module.scss';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   HiOutlineShoppingBag,
@@ -20,9 +20,6 @@ import {
 
 // Components
 import NotificationBar from '@/components/navigation/notification-bar';
-import Modal from '@/components/layout/modal';
-import LoginForm from '@/features/auth/components/login-form';
-import RegisterForm from '@/features/auth/components/registration-form';
 import { Button, AppLink, Dropdown, DropdownItem, DropdownTitle } from '@/components/controls';
 
 // Assets
@@ -39,24 +36,21 @@ import type { ListingCategory } from '@/features/listings/types/listing';
 
 // Cart
 import CartIcon from '@/features/cart/components/cart-icon';
-import { useCartMerge } from '@/features/cart/hooks/use-cart-merge';
-import { useRecentlyViewedMerge } from '@/features/recently-viewed/hooks/use-recently-viewed-merge';
-
-// Messaging
-// Message unread count removed from navbar — notifications handle it now
-import { useRealtimeUnreadCount } from '@/features/messaging/hooks/use-realtime-unread-count';
-import { useOnlineStatus } from '@/features/messaging/hooks/use-online-status';
 
 // Notifications
 import NotificationBell from '@/features/notifications/components/notification-bell';
 
 // Auth & Toast
 import { useAuth } from '@/features/auth/context';
-import { logout } from '@/features/auth/services/auth';
 import { useToast } from '@/components/indicators/toast/context';
 import { useMember } from '@/features/members/hooks/use-member';
 import useContextStore from '@/features/context/stores/context-store';
 import { useShop, useShopsByMember } from '@/features/shops/hooks/use-shops';
+// Shell — session hooks, auth modals and the ?login/?register listener now live in
+// features/shell (SessionEffects, AuthModals, AuthQueryListener), mounted by the root layout.
+import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
+import useShellStore from '@/features/shell/stores/shell-store';
+import { useLogout } from '@/features/shell/hooks/use-logout';
 
 export default function Navbar() {
   const mounted = useSyncExternalStore(
@@ -64,14 +58,9 @@ export default function Navbar() {
     () => true,
     () => false,
   );
-  const [isLoginModalOpen, setLoginModalOpen] = useState(false);
-  const [isRegisterModalOpen, setRegisterModalOpen] = useState(false);
-  const [inviteToken, setInviteToken] = useState<string | null>(null);
-  const [inviteAcceptedShopName, setInviteAcceptedShopName] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchActiveIndex, setSearchActiveIndex] = useState(-1);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [isSearchOverlayOpen, setSearchOverlayOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const { recentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches } =
     useRecentSearches();
@@ -83,15 +72,14 @@ export default function Navbar() {
   const activeContext = useContextStore.use.activeContext();
   const switchToMember = useContextStore.use.switchToMember();
   const switchToShop = useContextStore.use.switchToShop();
-  useCartMerge();
-  useRecentlyViewedMerge();
   const { data: shops } = useShopsByMember(user?.id ?? '', !!user);
-  // Message unread count removed from navbar — use notification center instead
-  useRealtimeUnreadCount(user?.id ?? null, isAuthenticated);
-  useOnlineStatus(isAuthenticated);
   const activeShopId = activeContext.type === 'shop' ? activeContext.shopId : '';
   const { data: activeShop } = useShop(activeShopId, activeContext.type === 'shop');
-  const searchParams = useSearchParams();
+  const openLogin = useAuthModalStore.use.openLogin();
+  const searchOverlayOpen = useShellStore.use.searchOverlayOpen();
+  const openSearch = useShellStore.use.openSearch();
+  const closeSearch = useShellStore.use.closeSearch();
+  const logout = useLogout();
 
   const { data: searchSuggestions = [] } = useAutocomplete(searchQuery);
   const hasSearchSuggestions = searchSuggestions.length > 0 && searchQuery.length >= 2;
@@ -148,103 +136,6 @@ export default function Navbar() {
     searchInputRef.current?.blur();
   };
 
-  // Detect query params and open appropriate modals/toasts
-  useEffect(() => {
-    const loginQuery = searchParams?.get('login');
-    const registerQuery = searchParams?.get('register');
-    const inviteQuery = searchParams?.get('invite');
-
-    if (registerQuery === 'true') {
-      requestAnimationFrame(() => {
-        if (inviteQuery) {
-          setInviteToken(inviteQuery);
-        }
-        setRegisterModalOpen(true);
-      });
-    } else if (loginQuery === 'true') {
-      requestAnimationFrame(() => setLoginModalOpen(true));
-    }
-
-    // Clean up query params after consuming
-    if (loginQuery || registerQuery || inviteQuery) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete('login');
-      url.searchParams.delete('register');
-      url.searchParams.delete('invite');
-      window.history.replaceState({}, '', url.pathname + url.search);
-    }
-  }, [searchParams]);
-
-  const handleLogout = async () => {
-    try {
-      useContextStore.getState().reset();
-      await logout();
-      window.location.href = '/';
-    } catch {
-      // Logout failed silently — user stays on page
-    }
-  };
-
-  const toggleLoginModal = () => {
-    setLoginModalOpen((prev) => !prev);
-    if (isRegisterModalOpen) setRegisterModalOpen(false);
-  };
-
-  const toggleRegisterModal = () => {
-    setRegisterModalOpen((prev) => {
-      // Clear invite token when closing register modal
-      if (prev) {
-        setInviteToken(null);
-        setInviteAcceptedShopName(null);
-      }
-      return !prev;
-    });
-    if (isLoginModalOpen) setLoginModalOpen(false);
-  };
-
-  const handleLoginSuccess = () => {
-    setLoginModalOpen(false);
-  };
-
-  const handleInviteAccepted = (data: { shopName: string }) => {
-    setInviteAcceptedShopName(data.shopName);
-  };
-
-  const handleRegisterSuccess = () => {
-    setRegisterModalOpen(false);
-
-    if (inviteAcceptedShopName) {
-      showToast({
-        type: 'success',
-        message: `You've joined ${inviteAcceptedShopName}!`,
-        description: 'You now have access to this shop.',
-      });
-      setInviteAcceptedShopName(null);
-      setInviteToken(null);
-      router.push('/dashboard');
-    } else if (inviteToken) {
-      // Invite was present but auto-accept failed
-      showToast({
-        type: 'error',
-        message: "We couldn't auto-join the shop.",
-        description: 'Try accepting the invite from your dashboard.',
-      });
-      setInviteToken(null);
-    } else {
-      showToast({
-        type: 'success',
-        message: 'Welcome to Nessi!',
-        description: 'Your account is ready.',
-      });
-    }
-  };
-
-  const handleRegisterToLogin = () => {
-    setRegisterModalOpen(false);
-    setInviteToken(null);
-    setLoginModalOpen(true);
-  };
-
   const firstName = user?.user_metadata?.firstName ?? '';
   const lastName = user?.user_metadata?.lastName ?? '';
 
@@ -270,7 +161,7 @@ export default function Navbar() {
         <button
           className={styles.mobileSearchButton}
           type="button"
-          onClick={() => setSearchOverlayOpen(true)}
+          onClick={openSearch}
           aria-label="Open search"
         >
           <HiSearch aria-hidden="true" />
@@ -413,7 +304,7 @@ export default function Navbar() {
               </DropdownItem>
             )}
             <DropdownItem>
-              <Button onClick={handleLogout} fullWidth>
+              <Button onClick={logout} fullWidth>
                 Log Out
               </Button>
             </DropdownItem>
@@ -514,7 +405,7 @@ export default function Navbar() {
           </Dropdown>
         ) : (
           mounted && (
-            <button onClick={toggleLoginModal} className={styles.link}>
+            <button type="button" onClick={() => openLogin()} className={styles.link}>
               Sign Up / Log In
             </button>
           )
@@ -535,33 +426,7 @@ export default function Navbar() {
         ))}
       </div>
 
-      {/* Login Modal */}
-      <Modal isOpen={isLoginModalOpen} onClose={toggleLoginModal} ariaLabelledBy="login-title">
-        <div className={styles.modalHeader}>
-          <h2 id="login-title">Log In</h2>
-          <Button style="dark" round outline onClick={toggleRegisterModal}>
-            Register
-          </Button>
-        </div>
-        <LoginForm onSuccess={handleLoginSuccess} onClose={toggleLoginModal} />
-      </Modal>
-
-      {/* Register Modal */}
-      <Modal
-        isOpen={isRegisterModalOpen}
-        onClose={toggleRegisterModal}
-        ariaLabelledBy="register-title"
-      >
-        <h2 id="register-title">Create Your Account</h2>
-        <RegisterForm
-          onSuccess={handleRegisterSuccess}
-          onSwitchToLogin={handleRegisterToLogin}
-          inviteToken={inviteToken ?? undefined}
-          onInviteAccepted={handleInviteAccepted}
-        />
-      </Modal>
-
-      <SearchOverlay isOpen={isSearchOverlayOpen} onClose={() => setSearchOverlayOpen(false)} />
+      <SearchOverlay isOpen={searchOverlayOpen} onClose={closeSearch} />
     </nav>
   );
 }
