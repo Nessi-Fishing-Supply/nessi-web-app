@@ -26,7 +26,7 @@ Order: 3.1 → 3.2 → 3.3 → 3.4 → 3.5 → 3.6 → 3.7 → 3.8 → 3.9 → 3
 
 - Create: `src/features/listings/constants/search.ts`
 - Modify: `src/features/listings/components/search-overlay/index.tsx:3-14` (imports) and `:181-212` (form + input)
-- Modify: `src/features/listings/components/search-overlay/search-overlay.module.scss:82-106` (`.input`) and `:108-132` (`.clearButton`)
+- Modify: `src/features/listings/components/search-overlay/search-overlay.module.scss` — the `.input` rule and the `.clearButton` rule. **Anchor on the selector names, not line numbers:** step 1 (commit `99fdda9`) shifted this file by one line, so the `82-106` / `108-132` ranges this plan was written against are stale. `.input` now begins at line 83 and `.clearButton` at 109 — re-check before editing rather than trusting either number.
 - Test: `src/features/listings/components/search-overlay/__tests__/index.test.tsx`
 
 **Interfaces:**
