@@ -45,15 +45,36 @@ Next.js App Router with a `(frontend)` route group for all UI pages. No Pages Ro
 
 Two Supabase Storage buckets (both public):
 
-| Bucket           | Path Pattern                               | API Route                                                   | Purpose                                        |
-| ---------------- | ------------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------- |
-| `listing-images` | `listings/{listing_id}/{uuid}.webp`        | `src/app/api/listings/upload/route.ts`                      | Listing photos (max 1200x1200 WebP)            |
-| `profile-assets` | `members/{user_id}/avatar.webp`            | `src/app/api/members/avatar/route.ts`                       | Member avatar (200x200 WebP via Sharp)         |
-| `profile-assets` | `shops/{shop_id}/avatar.webp`              | `src/app/api/shops/avatar/route.ts`                         | Shop avatar (200x200 WebP via Sharp)           |
-| `profile-assets` | `shops/{shop_id}/hero-banner.webp`         | `src/app/api/shops/hero-banner/route.ts`                    | Shop hero banner (max 1200x400 WebP)           |
-| `message-images` | `threads/{thread_id}/{msg_id}/{uuid}.webp` | `src/app/api/messaging/threads/[thread_id]/upload/route.ts` | Message image attachments (max 1200x1200 WebP) |
+| Bucket           | Path Pattern                                | API Route                                                   | Purpose                                        |
+| ---------------- | ------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
+| `listing-images` | `{user_id}/{listing_id}/{uuid}.webp`        | `src/app/api/listings/upload/route.ts`                      | Listing photo, full size (max 2000x2000 WebP)  |
+| `listing-images` | `{user_id}/{listing_id}/thumbs/{uuid}.webp` | `src/app/api/listings/upload/route.ts`                      | Listing photo thumbnail (400x400 cover WebP)   |
+| `profile-assets` | `members/{user_id}/avatar.webp`             | `src/app/api/members/avatar/route.ts`                       | Member avatar (200x200 WebP via Sharp)         |
+| `profile-assets` | `shops/{shop_id}/avatar.webp`               | `src/app/api/shops/avatar/route.ts`                         | Shop avatar (200x200 WebP via Sharp)           |
+| `profile-assets` | `shops/{shop_id}/hero-banner.webp`          | `src/app/api/shops/hero-banner/route.ts`                    | Shop hero banner (max 1200x400 WebP)           |
+| `message-images` | `threads/{thread_id}/{msg_id}/{uuid}.webp`  | `src/app/api/messaging/threads/[thread_id]/upload/route.ts` | Message image attachments (max 1200x1200 WebP) |
 
-RLS policies enforce per-user access. Member assets use user JWT (RLS checks `members/{uid}/*`). Shop assets use admin client in API routes (ownership verified in handler). 5MB limit, JPEG/PNG/WebP/GIF only.
+RLS policies enforce per-user access. Member assets use user JWT (RLS checks `members/{uid}/*`). Shop assets use admin client in API routes (ownership verified in handler).
+
+**Limits differ per route — check the route before assuming:**
+
+| Route              | Max size | Accepted input                  | Output                                                |
+| ------------------ | -------- | ------------------------------- | ----------------------------------------------------- |
+| Listing upload     | **20MB** | JPEG, PNG, WebP, **HEIC, HEIF** | full max 2000x2000 WebP q80 + 400x400 cover thumb q70 |
+| Member avatar      | 5MB      | JPEG, PNG, WebP, GIF            | 200x200 cover WebP q80                                |
+| Shop avatar        | 5MB      | JPEG, PNG, WebP, GIF            | 200x200 cover WebP q80                                |
+| Shop hero banner   | 5MB      | JPEG, PNG, WebP, GIF            | max 1200x400 WebP q85                                 |
+| Message attachment | 5MB      | JPEG, PNG, WebP, GIF            | max 1200x1200 WebP q80 (max 4 per message)            |
+
+The listing route is the outlier by design: phone cameras produce large HEIC files, so it accepts
+Apple's formats and a 20MB ceiling, then normalises everything to WebP. It is also the only route
+that writes a second object (the thumbnail) — anything that deletes or migrates listing photos must
+handle the `thumbs/` prefix too.
+
+**The `listing-images` path is prefixed with `{user_id}`, not `listings/`.** Storage RLS and the
+cascade cleanup in `DELETE /api/auth/delete-account` both key off that prefix (it lists
+`listing-images/{userId}` to enumerate a member's photos). Changing the path shape silently breaks
+account deletion — orphaning every photo the member ever uploaded.
 
 ### Image Handling Standards
 
@@ -62,9 +83,9 @@ All images in Nessi follow a strict pipeline: **validate → optimize → store 
 **Upload (API routes):**
 
 - Validate MIME type (`image/jpeg`, `image/png`, `image/webp`, `image/gif`)
-- Enforce 5MB file size limit
-- Resize via `sharp` with `fit: 'inside'` + `withoutEnlargement: true` (preserves aspect ratio, never upscales)
-- Convert to WebP at 80-85% quality before storing to Supabase Storage
+- Enforce the route's file size limit (5MB everywhere except listing photos, which allow 20MB — see the table above)
+- Resize via `sharp` with `fit: 'inside'` + `withoutEnlargement: true` (preserves aspect ratio, never upscales). Fixed-size square assets — avatars, thumbnails — use `fit: 'cover'` instead.
+- Convert to WebP at 70-85% quality before storing to Supabase Storage
 - Store with `contentType: 'image/webp'`
 
 **Rendering (components):**

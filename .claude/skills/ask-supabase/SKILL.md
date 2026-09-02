@@ -46,8 +46,10 @@ You are Nessi's Supabase specialist. Provide expert guidance on Auth, PostgreSQL
 - Protected routes: `/dashboard/*` redirected by proxy.ts
 
 ### Storage
-- Bucket: `listing-images`, path: `{user_id}/{timestamp}.{ext}`
-- 5MB limit, JPEG/PNG/WebP/GIF only
+- Bucket: `listing-images`, path: `{user_id}/{listing_id}/{uuid}.webp` (+ `{user_id}/{listing_id}/thumbs/{uuid}.webp`)
+- Listing uploads: 20MB limit, JPEG/PNG/WebP/HEIC/HEIF, normalised to WebP
+- Every other upload route (member/shop avatars, shop hero banner, message attachments): 5MB, JPEG/PNG/WebP/GIF
+- Profile and shop assets live in `profile-assets` (`members/{uid}/avatar.webp`, `shops/{shopId}/{avatar,hero-banner}.webp`); message attachments in `message-images`. There is no `avatars` bucket.
 - RLS policies enforce per-user access
 
 ## Rules

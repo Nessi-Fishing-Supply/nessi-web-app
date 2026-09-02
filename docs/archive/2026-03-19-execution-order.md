@@ -1,8 +1,25 @@
 # Nessi — Feature Execution Order
 
-**Source:** `docs/feature-build-spec.md` (product roadmap) + `docs/launch-checklist.md` (infra gaps)
+> ## ⚠️ Archived 2026-09-02 — superseded, do not build from this
+>
+> This document is kept as a record of what was planned in March 2026. It describes a stack and a
+> data model Nessi no longer uses, and following it will produce code that does not match the repo:
+>
+> - **Next.js 14** → the app is on **Next.js 16** (App Router, Turbopack)
+> - **Drizzle ORM** → removed; the app talks to Supabase directly via `@supabase/supabase-js` +
+>   `@supabase/ssr` (see `docs/superpowers/plans/2026-03-18-drizzle-to-supabase-migration.md`)
+> - **`profiles` table** → renamed to `members`; `display_name` was dropped
+> - **Email/password auth with a password-reset flow** → replaced by email OTP
+>   (see `docs/superpowers/plans/2026-03-23-otp-auth-refactor.md`)
+>
+> For what is actually true today, read the root `CLAUDE.md` and the per-feature `CLAUDE.md` files.
+> For what is still outstanding before launch, read `docs/launch-checklist.md`.
+
+---
+
+**Source:** `docs/archive/2026-03-19-feature-build-spec.md` (product roadmap) + `docs/launch-checklist.md` (infra gaps)
 **Created:** 2026-03-19
-**Status:** Active — check off items as tickets are cut and completed
+**Status:** Archived 2026-09-02 — was "Active"; superseded, see the banner above
 
 ---
 

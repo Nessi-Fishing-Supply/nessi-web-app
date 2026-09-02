@@ -1079,7 +1079,7 @@ Shared helpers used everywhere: `useIsMounted()` and `useMediaQuery()`/`LG_MEDIA
 | `account_deleted=true`       | toast "Your account has been deleted" / "We're sorry to see you go."       | same                                                                 |
 | `returnTo=<path>`            | `continueWith = { kind: 'href', href }` when `sanitizeReturnTo` accepts it | `router.replace(href)` when accepted                                 |
 
-`sanitizeReturnTo` accepts only same-origin paths: starts with `/`, not `//`, no `\`, no `://`, no scheme prefix. All handled params are removed in one `history.replaceState`. `proxy.ts` sends guests on `/dashboard/*` and `/shop/transfer/*` to `/?login=true&returnTo=<encodeURIComponent(pathname + search)>`.
+`sanitizeReturnTo` accepts only same-origin paths: no ASCII control character anywhere (`/[\x00-\x1f\x7f]/`), starts with `/`, not `//`, no `\`, no `://`. The control-character rule is load-bearing: the WHATWG URL parser strips tab/CR/LF before parsing, so `/\t/evil.com` would otherwise pass as a path and resolve to `https://evil.com/` — an open redirect during login (fixed in `d044ef8`). There is no scheme-prefix check; it is unreachable after the leading-slash gate. All handled params are removed in one `history.replaceState`. `proxy.ts` sends guests on `/dashboard/*` and `/shop/transfer/*` to `/?login=true&returnTo=<encodeURIComponent(pathname + search)>`.
 
 ## Insets, body classes and z tiers
 

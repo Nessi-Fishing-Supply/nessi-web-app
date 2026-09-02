@@ -103,16 +103,26 @@ All visual values come from CSS custom properties defined in `src/styles/variabl
 
 ### Z-index tiers
 
-| Tier                                                                  | Token                  |
-| --------------------------------------------------------------------- | ---------------------- |
-| page sticky bars (purchase, cart, wizard footer, compose, onboarding) | raw ≤ 100 (untouched)  |
-| TopBar (sticky)                                                       | `--z-400`              |
-| filter strip                                                          | `--z-500`              |
-| BottomTabBar                                                          | `--z-600`              |
-| sheet scrim / panel (BottomSheet, SearchOverlay, popovers)            | `--z-700` / `--z-800`  |
-| modal scrim / panel (Modal, SlidePanel, wizard saving overlays)       | `--z-900` / `--z-1000` |
-| toast                                                                 | `--z-1100`             |
-| tooltip                                                               | `--z-1200`             |
+**Canonical source: the header comment in `src/styles/variables/z-index.scss`**, which sits next to the
+values and carries the full detail (which components occupy each tier, and why the sticky-bar tiers split
+by route). The table below is a quick reference — if it disagrees with that file, the file is right.
+
+| Tier                                                                                                                              | Token                          | Value     |
+| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | --------- |
+| page sticky bars (purchase, cart, wizard footer, compose, onboarding)                                                             | raw ≤ 100 (untouched)          | —         |
+| TopBar (sticky)                                                                                                                   | `--z-400`                      | 100       |
+| filter strip (reserved for SP2)                                                                                                   | `--z-500`                      | 150       |
+| BottomTabBar                                                                                                                      | `--z-600`                      | 300       |
+| sheet scrim / panel (BottomSheet, NavGateSheet, ContextSheet, SearchOverlay, FilterPanel, account popover, DesktopSearchDropdown) | `--z-700` / `--z-800`          | 400 / 410 |
+| modal scrim / panel (Modal, SlidePanel, wizard saving overlays)                                                                   | `--z-900` / `--z-1000`         | 500 / 510 |
+| toast                                                                                                                             | `--z-1100`                     | 600       |
+| tooltip                                                                                                                           | `--z-1200`                     | 700       |
+| lightboxes                                                                                                                        | raw 9999 (untouched until SP3) | 9999      |
+
+Two documented exceptions live in the source header: page sticky bars stay at raw ≤ 100 whether or not the
+route keeps the bottom tab bar (they differ only in how they clear it — `bottom: var(--shell-bottom-inset)`
+vs `bottom: 0`, both padding with `--shell-bottom-safe`), and lightboxes keep raw `9999`, so a toast under
+an open lightbox renders behind it.
 
 ### Shell insets
 

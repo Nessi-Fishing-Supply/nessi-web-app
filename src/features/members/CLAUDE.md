@@ -83,7 +83,7 @@ Reusable avatar component used in Step 1. Accepts a `name` prop (not `displayNam
 - Requires an authenticated session (401 if not logged in)
 - Accepts `multipart/form-data` with a `file` field (JPEG, PNG, WebP, or GIF, max 5 MB)
 - Uses `sharp` to resize to 200x200 cover crop and re-encodes as WebP at 80% quality
-- Stores under `avatars/{userId}.webp` in the `avatars` Supabase Storage bucket with `upsert: true`
+- Stores under `members/{userId}/avatar.webp` in the `profile-assets` Supabase Storage bucket with `upsert: true`
 - Returns `{ url: string }` — the public URL of the uploaded avatar
 
 ## Account Components
@@ -137,5 +137,5 @@ The onboarding wizard uses a Zustand store (`stores/onboarding-store.ts`) to hol
 - **System-managed fields** — `MemberUpdateInput` omits 11 fields (id, timestamps, Stripe fields, reputation stats, activity stats) that are managed by database triggers or admin operations.
 - **Onboarding integration** — The `checkOnboardingComplete()` function in `src/features/auth/services/onboarding.ts` queries this feature's members table for `onboarding_completed_at`.
 - **Slug generation** — Member URLs use slugs (e.g., `/user/john-doe-4829`). The auto-create trigger generates slugs on signup; `generateSlug` is available for client-side preview.
-- **Avatar storage** — Avatars are stored in the `avatars` bucket (not `listing-images`), one file per user (`{userId}.webp`), upserted on each upload.
+- **Avatar storage** — Avatars live in the `profile-assets` bucket at `members/{userId}/avatar.webp` (shop avatars and hero banners share that bucket under `shops/{shopId}/`), one file per user, upserted on each upload. There is no `avatars` bucket. Storage RLS checks the `members/{uid}/*` prefix, so the member route uses the user's JWT rather than the admin client.
 - **No display_name** — Members are identified by `first_name + last_name`. The `display_name` column was removed. Custom display names are a shop-only feature.

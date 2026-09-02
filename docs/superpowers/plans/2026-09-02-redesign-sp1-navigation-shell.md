@@ -2,13 +2,40 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Replace Nessi's 567-line navbar with the design-system two-bar shell (forest-green TopBar, floating parchment BottomTabBar with the Sell FAB) and rebuild `/dashboard` as an account hub, landing on `main` in eight PRs that each leave the app fully working.
+**Goal:** Replace Nessi's 567-line navbar with the design-system two-bar shell (forest-green TopBar, floating parchment BottomTabBar with the Sell FAB) and rebuild `/dashboard` as an account hub, in eight steps that each leave the app fully working.
 
 **Architecture:** A client `AppShell` mounted from the server root layout owns the TopBar (brand / detail / minimal variants), the BottomTabBar, the single `main#main-content` landmark, the skip link, session-wide effects, the auth modals, the gate/context sheets and the search overlay. A pure route registry (`getShellConfig(pathname)`) decides the chrome per path; Zustand stores hold shell UI state and post-login continuations; the hub composes existing Tanstack hooks behind an explicit `enabled` matrix with zero new endpoints. Steps 1–3 are foundations and extractions with no visible layout change; step 4 adds the bottom bar under the old navbar; steps 5–6 rebuild the dashboard shell and hub; step 7 swaps the TopBar in and deletes the navbar; step 8 updates docs and the showcase.
 
 **Tech Stack:** Next.js 16 App Router, React 19, TypeScript (strict), SCSS modules with the DS token files in `src/styles/variables/`, Tanstack Query v5, Zustand + `createSelectors`, Supabase (`@supabase/ssr`), react-icons (`react-icons/hi`), Vitest + Testing Library, Playwright via `/ui-test`, pnpm.
 
 **Spec:** `docs/superpowers/specs/2026-09-02-redesign-sp1-navigation-shell-design.md` — every task below argues from it; executors read both. The interface contract that fixes every shared name lives in Appendix A of this plan.
+
+## Status
+
+Live progress record. The authoritative detail (per-task rulings, review outcomes, verifications) is the
+SDD ledger at `.superpowers/sdd/2026-09-02-redesign-sp1-navigation-shell/progress.md`; `git log` is the
+final word on what actually shipped. Update the table when a step finishes.
+
+| Step                     | State                                                      | Notes                                                                                                            |
+| ------------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1 — Foundations          | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 14/14 tasks. Not merged to `main`; not pushed.                                                                   |
+| 2 — Extract session/auth | **In progress**                                            | 2.1–2.10 landed. 2.11 (account page `useLogout`) and 2.12 (`proxy.ts` `returnTo`) outstanding.                   |
+| 3 — Browse landing       | Not started                                                |                                                                                                                  |
+| 4 — Bottom bar           | Not started                                                |                                                                                                                  |
+| 5 — Dashboard shell      | Not started                                                |                                                                                                                  |
+| 6 — Account hub          | Not started                                                |                                                                                                                  |
+| 7 — TopBar swap          | Not started                                                |                                                                                                                  |
+| 8 — Docs + showcase      | Not started                                                | Must reflect the hardened `sanitizeReturnTo` (commit `d044ef8`), not the version this plan originally specified. |
+
+**Deviations from the plan as written**, recorded so no executor re-derives the superseded version:
+
+- **Rollout:** the branch, not `main` (see Execution rules).
+- **`sanitizeReturnTo` (Task 2.3):** shipped with an ASCII control-character rejection the plan's original
+  code block lacked. Without it, `?returnTo=/%09/evil.com` is an open redirect during login. Task 2.3, the
+  contract (§3.10) and step 8 have all been corrected to the shipped version; the dead scheme-prefix check
+  was dropped as unreachable.
+
+---
 
 ## Global Constraints
 
@@ -115,7 +142,7 @@ body.hasTopBar {
 
 ## Execution rules
 
-- Work directly on `main`. One commit per task (the commit step in each task), one `pnpm` CI-equivalent run at the end of each step (`pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm format:check && pnpm test:run && pnpm build`).
+- **All eight steps land on `feature/ui-overhaul-sp1-navigation-shell`, not `main`.** (The plan was written for incremental commits straight to `main`; that was superseded on 2026-09-02 — every SP1 commit now goes on the feature branch and nothing is pushed until the user asks.) One commit per task (the commit step in each task), one `pnpm` CI-equivalent run at the end of each step (`pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm format:check && pnpm test:run && pnpm build`).
 - Tasks are numbered `Task {step}.{n}` and run in order; a task's **Interfaces** block names exactly what it may rely on from earlier tasks.
 - Never leave a step half-landed: if a task cannot be completed, revert to the last green commit of that step before stopping.
 - Prettier checks `docs/**/*.md`; run `pnpm exec prettier --write` on any doc you touch.
@@ -124,7 +151,9 @@ body.hasTopBar {
 
 ## Steps
 
-Each step is one PR to `main`. Open the step file for its tasks; every step file is self-contained apart from this index and `2026-09-02-redesign-sp1-navigation-shell/contract.md`.
+Each step is one reviewable unit on the feature branch (originally scoped as one PR each to `main`). Open the step file for its tasks; every step file is self-contained apart from this index and `2026-09-02-redesign-sp1-navigation-shell/contract.md`.
+
+The per-task `- [ ]` checkboxes in the step files are **not** a progress record — they are the plan as written, and they stay unticked. Live progress is the Status section above, backed by the SDD ledger and `git log`.
 
 | Step | File                                                                                                                                          | Tasks | Ships                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------- | --------- | ---- | ---- | --------------- | ---------------------------------------------------------------------------------------- |

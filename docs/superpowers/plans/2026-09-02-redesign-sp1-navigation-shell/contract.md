@@ -6,106 +6,13 @@ Conventions used below: hooks are **named exports** (`export function useX`), co
 
 ---
 
-## 1. Global Constraints (quoted verbatim)
+## 1. Global Constraints
 
-**Mobile-first**
-
-- Root `CLAUDE.md`: "**Mobile-first is mandatory.** Nessi is a consumer marketplace — the majority of users browse, buy, and list gear on their phones. All styles must be written for the smallest screen first, then progressively enhanced with `@include breakpoint()` for larger viewports. Never write `max-width` media queries or desktop-first styles that get overridden downward."
-- `src/styles/CLAUDE.md`: "**Base styles = mobile styles.** The un-media-queried CSS is what phones see. No exceptions." / "**Never use `max-width` media queries.**" / "**Never use `@media (max-width: ...)` directly.** Always use `@include breakpoint()`"
-- Spec §11.5: "Breakpoints are xs 320 / sm 375 / md 768 / lg 1024 / xl 1280 via `@include breakpoint()` only; `lg` is "desktop" for chrome decisions." (Actual mixin values in `src/styles/mixins/breakpoints.scss`: `xs: 320px, sm: 375px, md: 768px, lg: 1024px, xl: 1280px`. `src/styles/CLAUDE.md` currently lists wrong values (sm 480 / xl 1200) and `--space-*` tokens that do not exist — step 1 corrects it.)
-- Spec §8: reduced motion blocks are "wrapped in `@media (prefers-reduced-motion: reduce)` blocks (precedent: `create-wizard.module.scss`) — the one permitted raw media query."
-
-**Naming / component shape**
-
-- Root `CLAUDE.md`: "All file and folder names use **kebab-case**, enforced by `eslint-plugin-check-file`" … "**Exports:** React components use PascalCase (`export default function LoginForm`), hooks use camelCase with `use` prefix (`export function useAllProducts`)"
-- Spec §3: "Every component is a folder with `index.tsx` + `{name}.module.scss` + `__tests__/index.test.tsx`, kebab-case, tokens only, `@use '@/styles/mixins/breakpoints' as *;`, mobile-first. Mounted checks use the `useSyncExternalStore` idiom (react-hooks v7 forbids `setState` in effects). Icons from `react-icons/hi`; chrome text is DM Sans (serif only for the wordmark asset). Vendor prefixes are never written by hand"
-
-**Tokens only**
-
-- `src/styles/CLAUDE.md`: "**Do not hardcode colors, spacing, font sizes, or shadows.** Always use the corresponding token. If a new value is needed, add it to the appropriate variables file first."
-- Real token families (`src/styles/variables/*.scss`): `--spacing-50…1200`, `--font-size-100…1500`, `--font-weight-300…700`, `--line-height-100…500`, `--letter-spacing-100…500`, `--radius-100…800` + `--radius-circle`, `--shadow-100…500` + `--shadow-sell` + `--shadow-focus-*`, `--duration-100…500`, `--easing-out|in|spring|linear`, `--z-100…1200`, `--height-nav-top` (56px), `--height-nav-bottom` (60px), `--height-purchase-bar` (80px), `--min-touch-target` (44px), `--surface-page|raised|overlay|sunken|nav`.
-- Spec §11.4: "Page `--surface-page`; cards, tiles, lists, sheets `--surface-raised`; modals, menus, dropdowns, inputs, slide panels `--surface-overlay`; inset wells `--surface-sunken`; green bar `--surface-nav`; glass pill `--surface-nav-pill`. `--color-white` only for the toggle knob."
-- Spec §11.3: "Never hardcode 56/60/64px — use `--height-nav-top`, `--height-nav-bottom`, `--height-purchase-bar`."
-- Spec §11.12: "No hand-written vendor prefixes (stylelint `property-no-vendor-prefix`; autoprefixer handles them); SVG colours via CSS properties (`style={{ stroke }}` or a class), never `var()` in presentation attributes."
-
-**Accessibility (WCAG 2.1 AA)**
-
-- Root `CLAUDE.md`: "**All form inputs** must have: `aria-required` on required fields, `aria-describedby` linking to error messages, `aria-invalid` on error state, correct `autocomplete` attribute" / "**All buttons** must have: `aria-busy` when in loading state, `aria-label` when icon-only" / "**All modals** must have: `aria-labelledby` or `aria-label`, focus trap (Tab cycles within modal), focus restoration on close" / "**All notifications** must have: `role="status"` or `role="alert"` with `aria-live`, decorative icons use `aria-hidden="true"`" / "**All interactive elements** must have: visible focus indicator (`:focus-visible`), minimum 44x44px tap target on mobile" / "**Screen reader text** — use the `.sr-only` global class"
-- Spec §11.11: "Icon-only controls have `aria-label`; active nav items `aria-current="page"`; gated actions are `<button aria-haspopup="dialog">`, not links that `preventDefault`; 44px targets; `:focus-visible` never removed; modal dialogs trap Tab, non-modal popovers close on focusout instead; every dialog closes on Escape and restores focus; closed sheets are `inert`; motion wrapped in `prefers-reduced-motion: reduce`; text contrast ≥ 4.5:1 and indicator contrast ≥ 3:1 **measured on the actual surface**"
-- Spec §8 landmarks: "exactly one `banner`, one `main` (shell-owned, `#main-content`, `tabIndex={-1}`), one exposed `Primary` navigation per viewport, `Dashboard` navigation at lg, `search` on both search forms, `dialog`s."
-
-**No `<main>` in pages / no `router.back()`**
-
-- Spec §11.2: "The shell owns `banner`, the single `main#main-content`, both `navigation`s, dialogs and the skip target. Pages render a `<div>` root and exactly one `<h1>`; **never render `<main>`** (axe `landmark-no-duplicate-main` runs in the smoke). Never add `'use client'` to a `layout.tsx`. Detail chrome comes from the registry, not from ad-hoc headers"
-- Spec §6: "Back targets are explicit registry routes, never `router.back()` (wizards and server-redirected pages may have no history)"; §11.1: "the page must then offer its own explicit exit route (never `router.back()`)". (`edit-wizard/index.tsx:131` is the only `router.back()` in `src` — removed in step 5.)
-
-**Tanstack / Zustand / data**
-
-- Root `CLAUDE.md`: "**Server state (data fetching):** Tanstack Query … All data fetching should use `useQuery`/`useMutation` hooks, not `useEffect` + `useState`. Query hooks live in `features/{domain}/hooks/`." / "**Client state (UI/app state):** Zustand for cross-component client state … Stores live in `features/{domain}/stores/`. Use the `createSelectors` utility from `src/libs/create-selectors.ts` for auto-generated typed selectors (`useStore.use.propertyName()`)."
-- Spec §7: "all services go through `@/libs/fetch` (context header + 403 revocation); no `refetchInterval`; `staleTime` 60s default; hydration-sensitive markup behind `useIsMounted()` (extracted to `src/features/shared/hooks/use-is-mounted.ts`); badges render `—` while loading so tests can distinguish states; any new context-dependent hook must include `contextKey` in its key."
-- Spec §11.9: "Tanstack hooks with `enabled: !!user?.id`; … every hook that can 403 in shop context takes an `enabled` derived from `useShopPermissions().isPending` + `hasAccess` — write the expression down next to the call. When you change a query key, grep for every `setQueryData`/`getQueryData` that targets it and move them with it (prefix `setQueriesData` when several entries share a shape)."
-- Spec §5: "Rule for implementers: every hook call in `useHubSummary` appears in this table with its `enabled` expression; a hook not in the table is not called from the hub."
-- Spec §11.10: "Anything reading auth, the context store or storage renders behind `useIsMounted()` with a fixed-size placeholder; choose breakpoint markup with CSS, never with `window.innerWidth` in render; `useMediaQuery` is for event handlers only."
-
-**Auth gating**
-
-- Spec §11.7: "In-app entries call `useAuthModalStore.getState().openLogin({ continueWith })` / `openRegister(undefined, { continueWith })` or `useShellStore.getState().openGate(reason, opener, continueWith)` — **always pass where the user was going** (`{kind:'href', href}` or `{kind:'sell'}`) … never push guests to `/dashboard/*`, never show a toast as the gate, never link to `/auth/login` or `/register`. … any new post-redirect param must be handled (toast + strip) in `AuthQueryListener`, never left in the URL."
-
-**Insets (spec §2 + §11.3)**
-
-```scss
-:root {
-  --shell-bottom-inset: 0px;
-  --shell-bottom-safe: env(safe-area-inset-bottom, 0px);
-}
-body.hasBottomBar {
-  --shell-bottom-inset: calc(
-    var(--height-nav-bottom) + var(--spacing-400) + var(--spacing-300) +
-      env(safe-area-inset-bottom, 0px)
-  );
-  --shell-bottom-safe: 0px;
-  @include breakpoint(lg) {
-    --shell-bottom-inset: 0px;
-    --shell-bottom-safe: env(safe-area-inset-bottom, 0px);
-  }
-}
-:root {
-  --shell-top-inset: 0px;
-}
-body.hasTopBar {
-  --shell-top-inset: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
-}
-@include breakpoint(lg) {
-  body:not(.hasTopBarDesktop) {
-    --shell-top-inset: 0px;
-  }
-  body.hasTopBarDesktop {
-    --shell-top-inset: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
-  }
-}
-```
-
-- "Content that must clear the pill uses `padding-bottom: var(--shell-bottom-inset)` (0 at lg and on opt-out routes). Fixed/sticky bottom elements use `bottom: var(--shell-bottom-inset); padding-bottom: calc(<own padding> + var(--shell-bottom-safe))` … before merging, run `grep -rl -E 'position: (sticky|fixed)' src --include='*.scss' | xargs grep -ln 'bottom: 0'` and make sure every hit pads. Measured shells read `#shell-bottom-probe.offsetHeight`. Anything offset from the top uses `--shell-top-inset` … the TopBar itself uses its private height."
-- "**The TopBar's own height never reads `--shell-top-inset`** … it uses a private `--top-bar-height: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px))`."
-- `.content { padding-bottom: var(--shell-bottom-inset) }` is the only in-flow consumer; probe: `#shell-bottom-probe { position: fixed; bottom: 0; left: 0; width: 1px; height: var(--shell-bottom-inset); visibility: hidden; pointer-events: none; }`
-
-**Z-tier table (spec §2; numeric tokens only)**
-
-| Tier                                                                          | Token (value)                      | Consumers after SP1                                                                                                                    |
-| ----------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| page sticky bars (purchase, cart, wizard footer, compose, onboarding footers) | raw ≤ 100, untouched               | lifted by `bottom: var(--shell-bottom-inset)`                                                                                          |
-| TopBar (sticky)                                                               | `--z-400` (100)                    | new                                                                                                                                    |
-| filter strip                                                                  | `--z-500` (150)                    | reserved for SP2                                                                                                                       |
-| BottomTabBar                                                                  | `--z-600` (300)                    | new                                                                                                                                    |
-| sheet scrim / panel                                                           | `--z-700` / `--z-800` (400 / 410)  | `BottomSheet`, `NavGateSheet`, `ContextSheet`, `SearchOverlay`, `FilterPanel` mobile overlay, account popover, `DesktopSearchDropdown` |
-| modal scrim / panel                                                           | `--z-900` / `--z-1000` (500 / 510) | `Modal`, `SlidePanel`, create/edit wizard `.savingOverlay`                                                                             |
-| toast                                                                         | `--z-1100` (600)                   | `Toast`                                                                                                                                |
-| tooltip                                                                       | `--z-1200` (700)                   | `Tooltip` (was `--z-600`)                                                                                                              |
-| lightboxes                                                                    | raw 9999                           | untouched until SP3                                                                                                                    |
-
-**CI gates** (spec §9): "one PR each to `main`; CI green: lint, stylelint, typecheck, format:check, test:run, build" → `pnpm lint`, `pnpm lint:styles`, `pnpm typecheck`, `pnpm format:check`, `pnpm test:run`, `pnpm build`. "**CI format gate** covers `docs/**/*.md` and every CLAUDE.md; every doc change must be Prettier-clean." Prettier: `singleQuote`, `trailingComma: all`, `printWidth: 100`. "No step depends on a schema change or a new endpoint; each is a single revert."
-
-**Testing** (spec §10): "Vitest + happy-dom, `cleanup()` + `vi.clearAllMocks()` in `beforeEach`, `fireEvent` (no user-event installed), `/// <reference types="@testing-library/jest-dom" />`, tests in `__tests__/index.test.tsx`, mock `@/features/auth/context` with a `vi.hoisted` state object, mock `next/navigation` (`usePathname`, `useRouter`, `useSearchParams`), mock services (not hooks you own) behind a fresh `QueryClient({ retry: false })`, drive the real `useContextStore` with `setState`/`reset()`, mock `@/libs/supabase/realtime.subscribeToTable`, create `#modal-root` before rendering sheets/modals." `vitest.setup.mts` already mocks `next/image` → `<img>` and `next/link` → `<a>` globally.
+Held in one place: **[the plan's Global Constraints section](../2026-09-02-redesign-sp1-navigation-shell.md#global-constraints)**.
+They were duplicated verbatim here and in the plan; two copies of a constraint list is one copy that
+silently goes stale, and the plan is where the SDD controller and every task reviewer read them from.
+Read them there — mobile-first, tokens-only SCSS, a11y, the z tier table, CI gates and the testing
+conventions all bind every task in every step.
 
 ---
 
@@ -724,9 +631,22 @@ export function getShellConfig(pathname: string): ShellConfig;
 ```ts
 /** Same-origin path check used by AuthQueryListener. Input is the already-decoded searchParams value. */
 export function sanitizeReturnTo(raw: string | null | undefined): string | null;
-// returns raw when: typeof raw === 'string' && raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\') && !/^[a-z][a-z0-9+.-]*:/i.test(raw) && !raw.includes('://')
-// otherwise null. '/dashboard/orders?x=1' ✔ · '//evil.com' ✘ · 'https://evil.com' ✘ · '/\\evil.com' ✘ · '' ✘
+// returns raw when: typeof raw === 'string' && !/[\x00-\x1f\x7f]/.test(raw) && raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\') && !raw.includes('://')
+// otherwise null. '/dashboard/orders?x=1' ✔ · '//evil.com' ✘ · 'https://evil.com' ✘ · '/\\evil.com' ✘ · '/\t/evil.com' ✘ · '' ✘
 ```
+
+**The control-character rule is a security boundary, not a formatting nicety.** The WHATWG URL
+parser — `new URL()` and every browser navigation — strips tab, CR and LF _before_ parsing, so
+`/\t/evil.com` passes a naive leading-slash check and then resolves to `https://evil.com/`: an
+open redirect fired during a login flow, when the victim is most likely to trust the destination.
+Reject the whole C0 range plus DEL (`/[\x00-\x1f\x7f]/`), not only the three characters the
+parser strips today — a legitimate in-app path never contains one, and being stricter than the
+parser keeps the guard correct if stripping behaviour widens. Any change here must keep the
+`new URL(value, origin).origin` assertions in
+`src/features/shell/utils/__tests__/sanitize-return-to.test.ts` green; they prove the
+consequence, not just the return value. There is deliberately **no** `/^[a-z][a-z0-9+.-]*:/i`
+scheme check — it can never match after the leading-slash gate, so it reads as defence that does
+nothing. Shipped in commit `d044ef8`.
 
 ### 3.11 `src/features/shell/stores/auth-modal-store.ts` (step 2)
 

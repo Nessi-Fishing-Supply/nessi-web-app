@@ -50,7 +50,9 @@ Unlike traditional workflow engines, the conductor runs autonomously. Tickets ar
 
 ## 3. State Persistence (File System)
 
-All runtime state lives in `.conductor/` (git-ignored). Skill and agent definitions live in their standard locations (`.claude/skills/`, `.claude/agents/`).
+All runtime state lives in `.conductor/`. Skill and agent definitions live in their standard locations (`.claude/skills/`, `.claude/agents/`).
+
+> **`.conductor/` is committed to git, deliberately.** There is no ignore rule for it and its contents are tracked, so track and depot directories are versioned alongside the code they produced — that history is useful while the project is still in active development. Two consequences: anything written here is public repo content (never put secrets or tokens in a track's state), and `/conductor-cleanup` prunes **tracked** files, so its deletions show up as real working-tree changes to review and commit rather than silently vanishing.
 
 ### Directory Layout
 

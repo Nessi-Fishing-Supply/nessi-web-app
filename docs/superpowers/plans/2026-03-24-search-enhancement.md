@@ -1,5 +1,7 @@
 # Search Enhancement & UI Facelift Implementation Plan
 
+> **Status: shipped 2026-03-24 — historical record.** This plan was executed and its work is on `main`. It is kept for provenance, not as instructions: the repo is the source of truth for how this feature behaves today. Do not build from it or re-run its tasks, and read the unticked `- [ ]` boxes as the plan as written, not as outstanding work.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Enhance the search experience with recent searches, category quick-browse, lowered autocomplete threshold, and a full UI facelift for the search bar, search results page, and filter system.

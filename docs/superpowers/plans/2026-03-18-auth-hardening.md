@@ -1,5 +1,9 @@
 # Auth Hardening Implementation Plan
 
+> **Status: shipped 2026-03-18 — historical record.** This plan was executed and its work is on `main`. It is kept for provenance, not as instructions: the repo is the source of truth for how this feature behaves today. Do not build from it or re-run its tasks, and read the unticked `- [ ]` boxes as the plan as written, not as outstanding work.
+>
+> **Partly superseded.** Anything here about password strength, reset links or email-link verification was replaced by email OTP in `2026-03-23-otp-auth-refactor.md`.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Harden Nessi's Supabase auth system with server-side validation, cache safety, stronger password policy, proper error logging, consistent redirect URLs, and cleaned-up legacy code.

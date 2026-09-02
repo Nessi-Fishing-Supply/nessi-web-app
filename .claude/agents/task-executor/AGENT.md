@@ -63,11 +63,12 @@ Common patterns:
 #### Image Handling (mandatory for any task involving images)
 
 **Uploads (API routes):**
-- Validate MIME type: only `image/jpeg`, `image/png`, `image/webp`, `image/gif`
-- Enforce 5MB file size limit
-- Process with `sharp`: resize with `fit: 'inside'` + `withoutEnlargement: true`, convert to WebP (80-85% quality)
+- Validate MIME type against an explicit allow-list. Most routes accept `image/jpeg`, `image/png`, `image/webp`, `image/gif`; the listing-photo route also accepts `image/heic` and `image/heif` (phone cameras)
+- Enforce the route's size limit: 5MB everywhere except listing photos, which allow 20MB
+- Process with `sharp`: resize with `fit: 'inside'` + `withoutEnlargement: true` (or `fit: 'cover'` for fixed-size squares like avatars and thumbnails), convert to WebP (70-85% quality)
 - Store as `.webp` in Supabase Storage with `contentType: 'image/webp'`
-- Follow the pattern in `src/app/api/profiles/avatar/route.ts` (avatars) or `src/app/api/products/upload/route.ts` (products)
+- Follow the pattern in `src/app/api/members/avatar/route.ts` (avatars) or `src/app/api/listings/upload/route.ts` (listing photos, incl. the thumbnail second write)
+- See the File Storage section of the root `CLAUDE.md` for the bucket, path shape and limit of every existing route — path shapes are load-bearing for storage RLS and account-deletion cleanup
 
 **Rendering (components):**
 - **Always use `next/image`** from `'next/image'` — NEVER use raw `<img>` tags for remote/user-uploaded images

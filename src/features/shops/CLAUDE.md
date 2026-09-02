@@ -148,7 +148,7 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 - Requires `requireShopPermission(request, 'shop_settings', 'full')` — validates via `X-Nessi-Context` header
 - Accepts `file` (image) + `shopId` in `multipart/form-data`
 - Validates MIME type (`image/jpeg`, `image/png`, `image/webp`, `image/gif`), 5MB limit
-- Processes with `sharp`: resizes to max 1200x400 (fit inside, no upscale), converts to WebP at 85% quality
+- Processes with `sharp`: resizes to max 1200x400 (fit inside, no upscale), converts to WebP at 85% quality. Stored at `shops/{shopId}/hero-banner.webp` in the `profile-assets` bucket via the admin client (shop ownership is verified in the handler, not by RLS).
 - Uses admin client for storage upload (bypasses RLS; ownership verified in handler)
 - Stores at `shops/{shopId}/hero-banner.webp` in the `profile-assets` bucket
 - Returns `{ url: string }`
