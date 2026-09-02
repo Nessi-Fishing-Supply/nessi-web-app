@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import SellCta from '@/features/shell/components/sell-cta';
 import FeeCalculator from './fee-calculator';
 import styles from './sell-page.module.scss';
 
@@ -26,9 +26,7 @@ export default function SellPage() {
         <p className={styles.ctaText}>
           Join Nessi and reach thousands of anglers looking for quality gear.
         </p>
-        <Link href="/?register=true" className={styles.ctaButton}>
-          Get started
-        </Link>
+        <SellCta />
       </div>
     </div>
   );
