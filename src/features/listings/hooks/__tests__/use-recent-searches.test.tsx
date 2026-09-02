@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, cleanup } from '@testing-library/react';
 import { useRecentSearches } from '../use-recent-searches';
 
 const STORAGE_KEY = 'nessi-recent-searches';
 
 beforeEach(() => {
+  cleanup();
   localStorage.clear();
 });
 
@@ -69,5 +70,30 @@ describe('useRecentSearches', () => {
     act(() => result.current.clearRecentSearches());
     expect(result.current.recentSearches).toEqual([]);
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('shares one list and the same array reference across hook instances', () => {
+    const first = renderHook(() => useRecentSearches());
+    const second = renderHook(() => useRecentSearches());
+    act(() => first.result.current.addRecentSearch('shimano'));
+    expect(second.result.current.recentSearches).toEqual(['shimano']);
+    expect(second.result.current.recentSearches).toBe(first.result.current.recentSearches);
+  });
+
+  it('returns a stable reference across re-renders when nothing changed', () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(['rod']));
+    const { result, rerender } = renderHook(() => useRecentSearches());
+    const before = result.current.recentSearches;
+    rerender();
+    expect(result.current.recentSearches).toBe(before);
+  });
+
+  it('re-reads when another tab writes (storage event)', () => {
+    const { result } = renderHook(() => useRecentSearches());
+    act(() => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(['reel']));
+      window.dispatchEvent(new Event('storage'));
+    });
+    expect(result.current.recentSearches).toEqual(['reel']);
   });
 });
