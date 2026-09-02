@@ -21,17 +21,29 @@ describe('SearchPill', () => {
   });
 
   it('opens the overlay in the shell store and focuses the overlay input synchronously', () => {
-    render(
-      <>
-        <SearchPill />
-        <input id={SEARCH_OVERLAY_INPUT_ID} aria-label="Overlay input" />
-      </>,
-    );
+    // The input must be mounted BY the store update, exactly as the real overlay is — if the test
+    // renders it unconditionally, it exists either way and the assertion passes even without
+    // flushSync, proving nothing. iOS only opens the keyboard when focus lands inside the same
+    // user-activation task, so the synchronous flush is the whole point of this component.
+    function Harness() {
+      const open = useShellStore.use.searchOverlayOpen();
+      return (
+        <>
+          <SearchPill />
+          {open ? <input id={SEARCH_OVERLAY_INPUT_ID} aria-label="Overlay input" /> : null}
+        </>
+      );
+    }
+
+    render(<Harness />);
     expect(useShellStore.getState().searchOverlayOpen).toBe(false);
+    expect(screen.queryByLabelText('Overlay input')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
     expect(useShellStore.getState().searchOverlayOpen).toBe(true);
+    // Without flushSync the state update is batched, so the input does not exist yet when the
+    // handler calls focus() — activeElement would still be the pill button.
     expect(document.activeElement).toBe(screen.getByLabelText('Overlay input'));
   });
 
