@@ -1,0 +1,92 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.fab {
+  // (60 − 48) / 2 + 8 → the FAB's top edge floats 8px above the pill's top edge.
+  --sell-fab-lift: calc(
+    ((var(--height-nav-bottom) - var(--size-fab)) / 2 + var(--spacing-200)) * -1
+  );
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-fab);
+  height: var(--size-fab);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-circle);
+  background: var(--color-accent-500);
+  color: var(--color-white);
+  box-shadow: var(--shadow-sell);
+  cursor: pointer;
+  transform: translateY(var(--sell-fab-lift));
+  transition:
+    transform var(--duration-100) var(--easing-spring),
+    background-color var(--duration-100) var(--easing-out);
+
+  // Always the composed transform so the float never snaps back.
+  &:active {
+    transform: translateY(var(--sell-fab-lift)) scale(0.95);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  // Spec §3 (sell-fab): hover only where hover exists, so a tap never leaves it enlarged.
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-accent-600);
+      transform: translateY(var(--sell-fab-lift)) scale(1.08);
+    }
+  }
+}
+
+.icon {
+  width: var(--spacing-600);
+  height: var(--spacing-600);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-100);
+  height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  border: none;
+  border-radius: var(--radius-800);
+  background: var(--color-accent-500);
+  color: var(--color-neutral-900); // 5.6:1 (white on accent measures 3.03:1)
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  cursor: pointer;
+  transition: background-color var(--duration-100) var(--easing-out);
+
+  &:hover {
+    background: var(--color-accent-600);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.pillIcon {
+  width: var(--spacing-500);
+  height: var(--spacing-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab,
+  .pill {
+    transition: none;
+  }
+
+  .fab:hover,
+  .fab:active {
+    transform: translateY(var(--sell-fab-lift));
+  }
+}
