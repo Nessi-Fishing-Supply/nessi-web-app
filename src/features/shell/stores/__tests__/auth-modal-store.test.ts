@@ -68,9 +68,21 @@ describe('useAuthModalStore', () => {
     useAuthModalStore.getState().switchToLogin();
     const s = useAuthModalStore.getState();
     expect(s.modal).toBe('login');
-    expect(s.inviteToken).toBeNull();
     expect(s.returnFocusTo).toBe(opener);
     expect(s.continueWith).toEqual({ kind: 'sell' });
+  });
+
+  it('keeps the invite token across a register -> login -> register round trip', () => {
+    // AuthModals renders both switches, so this path is one tap each way from an invite link.
+    // Clearing the token on the way to login lost it for good and the registration completed
+    // unlinked to the inviting shop.
+    useAuthModalStore.getState().openRegister('invite-token-123');
+    useAuthModalStore.getState().switchToLogin();
+    expect(useAuthModalStore.getState().inviteToken).toBe('invite-token-123');
+    useAuthModalStore.getState().switchToRegister();
+    const s = useAuthModalStore.getState();
+    expect(s.modal).toBe('register');
+    expect(s.inviteToken).toBe('invite-token-123');
   });
 
   it('switchToRegister keeps returnFocusTo + continueWith', () => {

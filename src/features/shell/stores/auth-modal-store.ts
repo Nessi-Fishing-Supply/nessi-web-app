@@ -55,7 +55,11 @@ const useAuthModalStoreBase = create<AuthModalState>()((set, get) => ({
       returnFocusTo: opts?.returnFocusTo ?? null,
       continueWith: opts?.continueWith ?? null,
     }),
-  switchToLogin: () => set({ modal: 'login', inviteToken: null }),
+  // Both switches PRESERVE inviteToken. Nothing reads it while modal === 'login', so carrying it is
+  // inert — and clearing it here silently dropped the invite on a register -> login -> register round
+  // trip inside the dialog, so the user registered unlinked to the shop that invited them.
+  // close()/reset() still clear it, so a dismissed dialog never leaks an invite into a later session.
+  switchToLogin: () => set({ modal: 'login' }),
   switchToRegister: () => set({ modal: 'register' }),
   close: () => set({ ...CLOSED }),
   takeContinuation: () => {

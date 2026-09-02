@@ -665,8 +665,12 @@ export interface AuthModalState {
   continueWith: Continuation | null;
   openLogin: (opts?: AuthModalOpenOptions) => void; // modal 'login'; inviteToken null; returnFocusTo/continueWith = opts ?? null (latest gate wins)
   openRegister: (inviteToken?: string | null, opts?: AuthModalOpenOptions) => void; // modal 'register'
-  switchToLogin: () => void; // [contract addition] modal 'login', inviteToken null, KEEPS returnFocusTo + continueWith
-  switchToRegister: () => void; // [contract addition] modal 'register', KEEPS returnFocusTo + continueWith
+  switchToLogin: () => void; // [contract addition] modal 'login', KEEPS inviteToken + returnFocusTo + continueWith
+  switchToRegister: () => void; // [contract addition] modal 'register', KEEPS inviteToken + returnFocusTo + continueWith
+  // Amended 2026-09-02 (Ruling N): switchToLogin originally cleared inviteToken. Because switchToRegister
+  // never restored it, an invite was silently lost on a register -> login -> register round trip — a path
+  // AuthModals exposes as one tap each way. Nothing reads inviteToken while the login modal is showing,
+  // so preserving it is inert; close()/reset() still clear it.
   close: () => void; // modal null, inviteToken null, returnFocusTo null, continueWith null
   takeContinuation: () => Continuation | null; // returns current continueWith and sets it to null (exactly once)
   reset: () => void; // same as close()
