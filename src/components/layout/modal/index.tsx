@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
-import styles from './modal.module.scss';
 import { HiOutlineX } from 'react-icons/hi';
+import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
+import styles from './modal.module.scss';
 
 interface ModalProps {
   isOpen: boolean;
@@ -9,31 +10,41 @@ interface ModalProps {
   children: React.ReactNode;
   ariaLabelledBy?: string;
   ariaLabel?: string;
+  /** Element to focus when the modal closes; defaults to whatever was focused when it opened. */
+  returnFocusTo?: HTMLElement | null;
 }
 
 const FOCUSABLE_SELECTOR =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, ariaLabelledBy, ariaLabel }) => {
+const Modal: React.FC<ModalProps> = ({
+  isOpen,
+  onClose,
+  children,
+  ariaLabelledBy,
+  ariaLabel,
+  returnFocusTo,
+}) => {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
 
-  // Store the element that triggered the modal open
+  // Remember the opener and move focus into the dialog
   useEffect(() => {
-    if (isOpen) {
-      triggerRef.current = document.activeElement as HTMLElement;
-      // Focus the modal content on open
-      requestAnimationFrame(() => modalRef.current?.focus());
-    }
+    if (!isOpen) return;
+    wasOpenRef.current = true;
+    triggerRef.current = document.activeElement as HTMLElement | null;
+    requestAnimationFrame(() => modalRef.current?.focus());
   }, [isOpen]);
 
-  // Restore focus when modal closes
+  // Restore focus on close — an explicit returnFocusTo wins over the captured opener
   useEffect(() => {
-    if (!isOpen && triggerRef.current) {
-      triggerRef.current.focus();
-      triggerRef.current = null;
-    }
-  }, [isOpen]);
+    if (isOpen || !wasOpenRef.current) return;
+    wasOpenRef.current = false;
+    const target = returnFocusTo ?? triggerRef.current;
+    triggerRef.current = null;
+    target?.focus();
+  }, [isOpen, returnFocusTo]);
 
   // Handle Escape key and focus trap
   useEffect(() => {
@@ -45,7 +56,6 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, ariaLabelledBy
         return;
       }
 
-      // Focus trap: keep Tab within the modal
       if (event.key === 'Tab' && modalRef.current) {
         const focusableElements = modalRef.current.querySelectorAll(FOCUSABLE_SELECTOR);
         if (focusableElements.length === 0) return;
@@ -84,36 +94,39 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, ariaLabelledBy
     }
   }, [isOpen, handleClickOutside]);
 
-  // Lock body scroll
+  // Lock body scroll while open; always restore '' (never 'auto') on close or unmount
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'auto';
-    }
+    if (!isOpen) return;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [isOpen]);
 
-  return isOpen
-    ? ReactDOM.createPortal(
-        <div className={styles.modalOverlay}>
-          <div
-            className={styles.modalContent}
-            ref={modalRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={ariaLabelledBy}
-            aria-label={!ariaLabelledBy ? ariaLabel || 'Dialog' : undefined}
-          >
-            <button className={styles.closeButton} onClick={onClose} aria-label="Close dialog">
-              <HiOutlineX aria-hidden="true" />
-            </button>
-            {children}
-          </div>
-        </div>,
-        document.getElementById('modal-root') as HTMLElement,
-      )
-    : null;
+  if (!isOpen) return null;
+
+  const portalTarget = document.getElementById(MODAL_ROOT_ID);
+  if (!portalTarget) return null;
+
+  return ReactDOM.createPortal(
+    <div className={styles.modalOverlay}>
+      <div
+        className={styles.modalContent}
+        ref={modalRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={ariaLabelledBy}
+        aria-label={!ariaLabelledBy ? ariaLabel || 'Dialog' : undefined}
+      >
+        <button className={styles.closeButton} onClick={onClose} aria-label="Close dialog">
+          <HiOutlineX aria-hidden="true" />
+        </button>
+        {children}
+      </div>
+    </div>,
+    portalTarget,
+  );
 };
 
 export default Modal;
