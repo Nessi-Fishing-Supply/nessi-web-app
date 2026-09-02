@@ -6,6 +6,39 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Nessi is a C2C (consumer-to-consumer) e-commerce marketplace for buying and selling fishing gear — built with Next.js 16 (App Router), Supabase (Auth, PostgreSQL, Storage), and deployed on Vercel.
 
+## Active Program — Total UI Redesign (started 2026-09-01)
+
+**Nessi's entire UI is being redesigned to match the design system** synced into `docs/design/v1/` from
+https://folio.obvious.ai/obvious/nessi-design-system. The bar, in the project owner's words: _"This job is
+not done until the entire site looks redesigned, refined, and aligned with the design system."_ That means
+everything — cards, buttons, modals, layouts, detail pages, profile settings.
+
+**When the design system is silent, design it anyway.** The DS does not specify every surface in the app.
+For anything it does not cover, design components that are _in alignment with what the DS does define_ —
+its tokens, density, shapes, radii, elevation and voice. Never leave a surface un-redesigned because the
+DS did not name it, and never introduce a value that has no token.
+
+**Tokenized is not redesigned.** This codebase already has excellent token discipline, and every page
+compiles and uses `var(--…)`. That is the floor, not the goal: a fully tokenized page can be the old
+layout wearing new colours. The listing card proves it — fully tokenized, on the busiest surface, and its
+titles and prices still render as browser-default blue underlined links. Judge a surface by whether it
+matches the DS _design_ (layout, density, composition, hierarchy), never by whether it uses tokens.
+
+**Three layers** (know which one your work has reached):
+
+1. **Tokens** — `src/styles/variables/*.scss`, 198 custom properties imported once via `globals.scss`. A
+   raw palette plus semantic aliases (`--surface-page`, `--surface-raised`, `--surface-nav`, `--scrim`).
+   Consume the semantic layer. Live showcase at `/dev/components`.
+2. **Primitives** — `src/components/**` and feature components. Catalogue with per-component gaps:
+   `docs/design/v1/components/placement.md`.
+3. **Page bodies** — the routes under `src/app/(frontend)/`.
+
+**Sub-projects:** SP1 navigation shell + account hub (in progress) · SP2 Home + Browse · SP3 Listing
+detail + cart · SP4 Sell flow · SP5 Seller pages · SP6 Inbox + Saved · SP7 Profiles + entry. Each gets its
+own spec in `docs/superpowers/specs/` and plan in `docs/superpowers/plans/`. Note that an individual
+sub-project's spec may scope itself narrowly (SP1 excludes page bodies, by design) — that is a statement
+about that sub-project, never about the program's goal above.
+
 ## Commands
 
 - **Dev server:** `pnpm dev`

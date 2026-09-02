@@ -1145,7 +1145,14 @@ git commit -m "docs(shell): write the shell feature CLAUDE.md"
 
 **Files:**
 
-- Modify: `CLAUDE.md:26` (Routing paragraph), `:30-35` (Authentication bullets), `:99` (image note), `:146` (notifications directory line), insert after `:152` (shell + dashboard directories), `:191` (client-state bullet). **These were `:78`/`:125`/`:131`/`:170` when this plan was written**; commit `4914eef` (2026-09-02 docs audit) added a per-route image-limits table and a storage-path warning, shifting everything below the File Storage section by +21. Locate each edit by its heading text, not by line number — `:125` now lands inside the account-deletion cascade block, whose storage-cleanup caveat must not be overwritten.
+- Modify: `CLAUDE.md` — six edits, **each located by its content, not by line number**:
+  1. the **Routing** paragraph under `## Architecture`
+  2. the **Authentication** bullet list under it
+  3. the image-rendering bullet beginning ``- **Use `width`/`height`** for fixed-size inline images``
+  4. the `` - `src/features/notifications/` `` line in the **Key Directories** list
+  5. insert the shell + dashboard directory lines after `` - `src/features/context/` ``
+  6. the `- **Client state (UI/app state):**` bullet under **State Management**
+     **Do not restore line numbers here.** This file's line numbers drifted twice on 2026-09-02 alone (commit `4914eef` added a per-route image-limits table; a later commit added the redesign-mission section), and a stale `:125` landed inside the account-deletion cascade block — whose storage-cleanup caveat must not be overwritten.
 
 **Interfaces:**
 
@@ -1184,10 +1191,10 @@ Lines 30–35 (the six Authentication bullets from `- **Cookie-based sessions**`
 - `src/features/auth/context.tsx` provides `useAuth()` hook wrapping Supabase session state
 ```
 
-Line 99 (was 78 — see the Files note above) — before: ``- **Use `width`/`height`** for fixed-size inline images (navbar avatar at 32x32)``
+The image-rendering bullet — before: ``- **Use `width`/`height`** for fixed-size inline images (navbar avatar at 32x32)``
 after: ``- **Use `width`/`height`** for fixed-size inline images (e.g. the 32×32 seller thumbnail in a cart group header)``
 
-Line 146 (was 125) — before: ``- `src/features/notifications/` — Notifications domain: bell icon, activity feed, unread badges, server-side dispatch, 30s polling (see its CLAUDE.md)``
+The notifications directory line — before: ``- `src/features/notifications/` — Notifications domain: bell icon, activity feed, unread badges, server-side dispatch, 30s polling (see its CLAUDE.md)``
 after: ``- `src/features/notifications/` — Notifications domain: `/dashboard/notifications` page (Load more to the 100-row cap), unread dot on the TopBar avatar, Supabase Realtime invalidation, server-side dispatch (see its CLAUDE.md)``
 
 After line 131 (the ``- `src/features/context/` — Context switching …`` line) insert:
@@ -1197,7 +1204,7 @@ After line 131 (the ``- `src/features/context/` — Context switching …`` line
 - `src/features/dashboard/` — Account hub at `/dashboard`: `AccountHub`, `useHubSummary` (the `enabled` matrix), `deriveHubStats`, KPI / quick-action / sparkline tiles (see its CLAUDE.md)
 ```
 
-Line 191 (was 170 — the `- **Client state (UI/app state):**` bullet) — append after ``(`useStore.use.propertyName()`).``: ``Shell UI state (search overlay, gates, account menu, context sheet, pending sell) lives in `src/features/shell/stores/`; auth dialogs in `src/features/shell/stores/auth-modal-store.ts`.``
+The `- **Client state (UI/app state):**` bullet — append after ``(`useStore.use.propertyName()`).``: ``Shell UI state (search overlay, gates, account menu, context sheet, pending sell) lives in `src/features/shell/stores/`; auth dialogs in `src/features/shell/stores/auth-modal-store.ts`.``
 
 - [ ] **Step 4: Run the check**
 
