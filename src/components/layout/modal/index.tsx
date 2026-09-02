@@ -10,7 +10,10 @@ interface ModalProps {
   children: React.ReactNode;
   ariaLabelledBy?: string;
   ariaLabel?: string;
-  /** Element to focus when the modal closes; defaults to whatever was focused when it opened. */
+  /**
+   * Element to focus when the modal closes; defaults to whatever was focused when it opened.
+   * Snapshotted while open, so a caller may clear it in the same commit that closes the modal.
+   */
   returnFocusTo?: HTMLElement | null;
 }
 
@@ -27,7 +30,15 @@ const Modal: React.FC<ModalProps> = ({
 }) => {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
+
+  // Snapshot the explicit return target while the dialog is open. Callers often clear it in the
+  // same commit that closes the dialog (the auth-modal store's close() nulls modal and
+  // returnFocusTo together), so reading the prop at restore time would always see null.
+  useEffect(() => {
+    if (isOpen) returnFocusRef.current = returnFocusTo ?? null;
+  }, [isOpen, returnFocusTo]);
 
   // Remember the opener and move focus into the dialog
   useEffect(() => {
@@ -41,10 +52,11 @@ const Modal: React.FC<ModalProps> = ({
   useEffect(() => {
     if (isOpen || !wasOpenRef.current) return;
     wasOpenRef.current = false;
-    const target = returnFocusTo ?? triggerRef.current;
+    const target = returnFocusRef.current ?? triggerRef.current;
+    returnFocusRef.current = null;
     triggerRef.current = null;
     target?.focus();
-  }, [isOpen, returnFocusTo]);
+  }, [isOpen]);
 
   // Handle Escape key and focus trap
   useEffect(() => {

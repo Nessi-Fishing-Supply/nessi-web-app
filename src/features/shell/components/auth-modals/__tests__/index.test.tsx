@@ -49,8 +49,16 @@ vi.mock('@/features/auth/components/registration-form', () => ({
       <button type="button" onClick={onSwitchToLogin}>
         switch-to-login
       </button>
-      <button type="button" onClick={() => onInviteAccepted?.({ shopName: 'Reel Deals' })}>
-        invite-accepted
+      {/* OtpInput calls onInviteAccepted() then onSuccess() in one synchronous stretch
+          (otp-input/index.tsx:56,62) — no React commit in between. */}
+      <button
+        type="button"
+        onClick={() => {
+          onInviteAccepted?.({ shopName: 'Reel Deals' });
+          onSuccess?.();
+        }}
+      >
+        invite-accepted-then-success
       </button>
     </div>
   ),
@@ -109,6 +117,24 @@ describe('AuthModals — rendering', () => {
       kind: 'href',
       href: '/dashboard/watchlist',
     });
+  });
+
+  it('restores focus to the opener passed through the store, not to whatever had focus', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    const distraction = document.createElement('button');
+    document.body.appendChild(distraction);
+    distraction.focus();
+
+    render(<AuthModals />);
+    act(() => useAuthModalStore.getState().openLogin({ returnFocusTo: opener }));
+    // close() nulls modal and returnFocusTo in the same set() — the dialog must still
+    // return focus to the element the gate handed it.
+    act(() => useAuthModalStore.getState().close());
+
+    expect(opener).toHaveFocus();
+    opener.remove();
+    distraction.remove();
   });
 
   it('Escape closes the modal and clears the continuation', () => {
@@ -181,8 +207,7 @@ describe('AuthModals — register success', () => {
         .getState()
         .openRegister('tok', { continueWith: { kind: 'href', href: '/listing/abc' } }),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'invite-accepted' }));
-    fireEvent.click(screen.getByRole('button', { name: 'register-success' }));
+    fireEvent.click(screen.getByRole('button', { name: 'invite-accepted-then-success' }));
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
       message: "You've joined Reel Deals!",

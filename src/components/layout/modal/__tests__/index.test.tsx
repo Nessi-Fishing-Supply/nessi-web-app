@@ -78,6 +78,27 @@ describe('Modal', () => {
     target.remove();
   });
 
+  it('still focuses returnFocusTo when the prop is cleared in the same commit that closes it', () => {
+    // The auth-modal store's close() nulls `modal` and `returnFocusTo` in one set(), so the
+    // closing render passes returnFocusTo={null}. The snapshot taken while open must win.
+    const target = document.createElement('button');
+    document.body.appendChild(target);
+    const distraction = document.createElement('button');
+    document.body.appendChild(distraction);
+    distraction.focus();
+
+    const { rerender } = renderModal(true, { returnFocusTo: target });
+    rerender(
+      <Modal isOpen={false} onClose={vi.fn()} ariaLabel="Confirm" returnFocusTo={null}>
+        <p>Body</p>
+      </Modal>,
+    );
+
+    expect(target).toHaveFocus();
+    target.remove();
+    distraction.remove();
+  });
+
   it('falls back to the element that was focused when it opened', () => {
     const opener = document.createElement('button');
     document.body.appendChild(opener);

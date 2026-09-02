@@ -968,8 +968,10 @@ export default function AuthQueryListener(): null;
 export default function AuthModals(): JSX.Element;
 // <Modal isOpen={modal==='login'} onClose={close} ariaLabelledBy="login-title" returnFocusTo={returnFocusTo}> header: <h2 id="login-title">Log In</h2> + <Button style="dark" round outline onClick={switchToRegister}>Register</Button>; <LoginForm onSuccess={handleLoginSuccess} onClose={close}/>
 // <Modal isOpen={modal==='register'} … ariaLabelledBy="register-title"> <h2 id="register-title">Create Your Account</h2> <RegisterForm onSuccess={handleRegisterSuccess} onSwitchToLogin={switchToLogin} inviteToken={inviteToken ?? undefined} onInviteAccepted={…}/>
-// handleLoginSuccess: close(); const c = takeContinuation(); href → router.push(c.href); sell → useShellStore.getState().setPendingSell(true)
+// handleLoginSuccess: const c = takeContinuation(); close(); href → router.push(c.href); sell → useShellStore.getState().setPendingSell(true)
+//   take BEFORE close: close() sets continueWith: null, so closing first makes takeContinuation() always return null and silently drops every continuation
 // handleRegisterSuccess: invite branches verbatim from Navbar (toasts + router.push('/dashboard'), continuation discarded); else toast 'Welcome to Nessi!' / 'Your account is ready.' then same continuation logic
+//   the accepted shop name lives in a useRef, NOT useState: OtpInput calls onInviteAccepted() and onSuccess() in one synchronous stretch (otp-input/index.tsx:56,62), so a state update is not visible to handleRegisterSuccess and the invite branch would never run
 
 // search-pill/index.tsx (step 3) [contract addition location]
 export interface SearchPillProps {

@@ -15,7 +15,7 @@ The shell owns everything that used to live in the 567-line `Navbar` but is not 
 - **hooks/use-logout.ts** — `useLogout(redirectTo = '/')`: the single sign-out implementation
 - **components/session-effects/** — renders `null`; mounts `useCartMerge`, `useRecentlyViewedMerge`, `useRealtimeUnreadCount`, `useRealtimeNotifications`, `useOnlineStatus`, the context-change query invalidation and the sign-out watcher. **The only subscriber of the two realtime channels.**
 - **components/auth-query-listener/** — renders `null`; the only `useSearchParams` consumer in the shell (mounted under `<Suspense fallback={null}>`). Handles `login`, `register`, `invite`, `verified`, `auth_error`, `account_deleted`, `returnTo`, then strips them in one `history.replaceState`.
-- **components/auth-modals/** — the Login/Register `Modal` pair; runs the continuation on success
+- **components/auth-modals/** — the Login/Register `Modal` pair; runs the continuation on success. The accepted-invite shop name is a `useRef`, not state: `OtpInput` fires `onInviteAccepted()` and `onSuccess()` in one synchronous stretch, so a scheduled state update would never reach `handleRegisterSuccess`.
 
 ## URL contract
 

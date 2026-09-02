@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Modal from '@/components/layout/modal';
 import Button from '@/components/controls/button';
@@ -27,7 +27,10 @@ export default function AuthModals() {
   const switchToLogin = useAuthModalStore.use.switchToLogin();
   const switchToRegister = useAuthModalStore.use.switchToRegister();
   const takeContinuation = useAuthModalStore.use.takeContinuation();
-  const [inviteAcceptedShopName, setInviteAcceptedShopName] = useState<string | null>(null);
+  // A ref, not state: OtpInput calls onInviteAccepted() and then onSuccess() in one
+  // synchronous stretch (otp-input/index.tsx:56,62), so a scheduled state update would not be
+  // visible to handleRegisterSuccess and the invite branch could never run.
+  const inviteAcceptedShopNameRef = useRef<string | null>(null);
 
   const runContinuation = (continuation: Continuation | null) => {
     if (!continuation) return;
@@ -48,18 +51,21 @@ export default function AuthModals() {
   };
 
   const handleRegisterClose = () => {
-    setInviteAcceptedShopName(null);
+    inviteAcceptedShopNameRef.current = null;
     close();
   };
 
   const handleRegisterSuccess = () => {
-    if (inviteAcceptedShopName) {
+    // Read-and-clear: the accepted shop name is consumed exactly once per registration.
+    const acceptedShopName = inviteAcceptedShopNameRef.current;
+    inviteAcceptedShopNameRef.current = null;
+
+    if (acceptedShopName) {
       showToast({
         type: 'success',
-        message: `You've joined ${inviteAcceptedShopName}!`,
+        message: `You've joined ${acceptedShopName}!`,
         description: 'You now have access to this shop.',
       });
-      setInviteAcceptedShopName(null);
       close(); // any continuation is discarded — the invite flow owns the destination
       router.push('/dashboard');
       return;
@@ -114,7 +120,9 @@ export default function AuthModals() {
           onSuccess={handleRegisterSuccess}
           onSwitchToLogin={switchToLogin}
           inviteToken={inviteToken ?? undefined}
-          onInviteAccepted={(data) => setInviteAcceptedShopName(data.shopName)}
+          onInviteAccepted={(data) => {
+            inviteAcceptedShopNameRef.current = data.shopName;
+          }}
         />
       </Modal>
     </>
