@@ -93,4 +93,8 @@
   --surface-nav-pill: rgb(
     237 224 203 / 82%
   ); // glass pill: surface-300 at 82%; backdrop-filter adds the blur
+
+  // Scrims — full-screen overlay tints behind modals, sheets and lightboxes
+  --scrim: rgb(0 0 0 / 50%);
+  --scrim-strong: rgb(0 0 0 / 95%);
 }
