@@ -26,7 +26,7 @@ export default function SellPage() {
         <p className={styles.ctaText}>
           Join Nessi and reach thousands of anglers looking for quality gear.
         </p>
-        <Link href="/register" className={styles.ctaButton}>
+        <Link href="/?register=true" className={styles.ctaButton}>
           Get started
         </Link>
       </div>
