@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/context';
 import { useToast } from '@/components/indicators/toast/context';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
+import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import styles from './message-button.module.scss';
 
 type MessageButtonProps = {
@@ -37,11 +38,9 @@ export default function MessageButton({
 
   const handleClick = useCallback(() => {
     if (!isAuthenticated || !user) {
-      showToast({
-        message: 'Sign in to message',
-        description: `Create an account or sign in to message ${participantName}.`,
-        type: 'error',
-      });
+      // The login modal is the gate (never a toast). The user stays on this page and can tap
+      // Message again once signed in, so no continuation is recorded.
+      useAuthModalStore.getState().openLogin();
       return;
     }
 
@@ -50,7 +49,7 @@ export default function MessageButton({
       participantIds: [user.id, participantId],
       roles: ['initiator', 'recipient'],
     });
-  }, [isAuthenticated, user, participantId, participantName, mutate, showToast]);
+  }, [isAuthenticated, user, participantId, mutate]);
 
   const buttonClassName = [styles.button, styles.sm].filter(Boolean).join(' ');
 
