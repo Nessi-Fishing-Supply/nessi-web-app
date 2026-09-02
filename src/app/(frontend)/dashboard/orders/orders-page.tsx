@@ -57,7 +57,7 @@ export default function OrdersPage() {
             <p className={styles.emptyText}>
               When you purchase gear, your orders will appear here.
             </p>
-            <Link href="/listings" className={styles.browseCta}>
+            <Link href="/search" className={styles.browseCta}>
               Browse listings
             </Link>
           </div>
