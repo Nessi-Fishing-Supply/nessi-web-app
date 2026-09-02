@@ -1145,7 +1145,7 @@ git commit -m "docs(shell): write the shell feature CLAUDE.md"
 
 **Files:**
 
-- Modify: `CLAUDE.md:26` (Routing paragraph), `:30-35` (Authentication bullets), `:78` (image note), `:125` (notifications directory line), insert after `:131` (shell + dashboard directories), `:170` (client-state bullet)
+- Modify: `CLAUDE.md:26` (Routing paragraph), `:30-35` (Authentication bullets), `:99` (image note), `:146` (notifications directory line), insert after `:152` (shell + dashboard directories), `:191` (client-state bullet). **These were `:78`/`:125`/`:131`/`:170` when this plan was written**; commit `4914eef` (2026-09-02 docs audit) added a per-route image-limits table and a storage-path warning, shifting everything below the File Storage section by +21. Locate each edit by its heading text, not by line number — `:125` now lands inside the account-deletion cascade block, whose storage-cleanup caveat must not be overwritten.
 
 **Interfaces:**
 
@@ -1184,10 +1184,10 @@ Lines 30–35 (the six Authentication bullets from `- **Cookie-based sessions**`
 - `src/features/auth/context.tsx` provides `useAuth()` hook wrapping Supabase session state
 ```
 
-Line 78 — before: ``- **Use `width`/`height`** for fixed-size inline images (navbar avatar at 32x32)``
+Line 99 (was 78 — see the Files note above) — before: ``- **Use `width`/`height`** for fixed-size inline images (navbar avatar at 32x32)``
 after: ``- **Use `width`/`height`** for fixed-size inline images (e.g. the 32×32 seller thumbnail in a cart group header)``
 
-Line 125 — before: ``- `src/features/notifications/` — Notifications domain: bell icon, activity feed, unread badges, server-side dispatch, 30s polling (see its CLAUDE.md)``
+Line 146 (was 125) — before: ``- `src/features/notifications/` — Notifications domain: bell icon, activity feed, unread badges, server-side dispatch, 30s polling (see its CLAUDE.md)``
 after: ``- `src/features/notifications/` — Notifications domain: `/dashboard/notifications` page (Load more to the 100-row cap), unread dot on the TopBar avatar, Supabase Realtime invalidation, server-side dispatch (see its CLAUDE.md)``
 
 After line 131 (the ``- `src/features/context/` — Context switching …`` line) insert:
@@ -1197,7 +1197,7 @@ After line 131 (the ``- `src/features/context/` — Context switching …`` line
 - `src/features/dashboard/` — Account hub at `/dashboard`: `AccountHub`, `useHubSummary` (the `enabled` matrix), `deriveHubStats`, KPI / quick-action / sparkline tiles (see its CLAUDE.md)
 ```
 
-Line 170 (the `- **Client state (UI/app state):**` bullet) — append after ``(`useStore.use.propertyName()`).``: ``Shell UI state (search overlay, gates, account menu, context sheet, pending sell) lives in `src/features/shell/stores/`; auth dialogs in `src/features/shell/stores/auth-modal-store.ts`.``
+Line 191 (was 170 — the `- **Client state (UI/app state):**` bullet) — append after ``(`useStore.use.propertyName()`).``: ``Shell UI state (search overlay, gates, account menu, context sheet, pending sell) lives in `src/features/shell/stores/`; auth dialogs in `src/features/shell/stores/auth-modal-store.ts`.``
 
 - [ ] **Step 4: Run the check**
 
@@ -1328,7 +1328,7 @@ git commit -m "docs(context,auth): point session and auth docs at the shell owne
 
 - [ ] **Step 1: Failing check**
 
-Run: `grep -n "bell icon\|notification-bell\|notification-panel\|key: \`\['notifications'\]\`\|/messages/{thread_id}\|/listings/{slug}" src/features/notifications/CLAUDE.md; grep -c "useHubSummary" src/features/dashboard/CLAUDE.md`Expected before: hits at lines 5, 33–37, 42, 82, 90, 91, 126, 127; dashboard count`0`.
+Run: `grep -n "bell icon\|notification-bell\|notification-panel\|/messages/{thread_id}\|/listings/{slug}" src/features/notifications/CLAUDE.md; grep -c "useHubSummary" src/features/dashboard/CLAUDE.md`Expected before: hits at lines 5, 33–37, 42, 97, 98, 134, 135; dashboard count`0`. (Was "82, 90, 91, 126, 127" when this plan was written — step 1 edited this file above those lines. The `key: `['notifications']``alternation has been dropped from the grep: step 1 already migrated that doc line to`notificationsListKey(limit)`, so it can never match.)
 
 - [ ] **Step 2: Confirm**
 
@@ -1701,6 +1701,7 @@ git commit -m "docs(cart,recently-viewed,shops): replace Navbar references with 
 - Modify (full rewrite of the body; keep the frontmatter): `.claude/agents/ui-tester/AGENT.md`
 - Modify: `.claude/agents/a11y-auditor/AGENT.md:20`
 - Modify: `.claude/agents/ui-designer/AGENT.md:128`, `:131`
+- Modify: `.claude/agents/ticket-generator/AGENT.md:157` — the example ticket cites `src/app/(frontend)/item/[id]/ItemIdPage.tsx`, a path that has not existed since the March restructure; the real file is `src/app/(frontend)/listing/[id]/listing-detail.tsx`. Without this the Task 8.11 gate below can never go green.
 
 **Interfaces:**
 
@@ -1709,8 +1710,8 @@ git commit -m "docs(cart,recently-viewed,shops): replace Navbar references with 
 
 - [ ] **Step 1: Failing check**
 
-Run: `grep -rn "/item/\[id\]" .claude/agents/ui-tester/AGENT.md .claude/agents/a11y-auditor/AGENT.md; grep -n "navbar\|dropdown" .claude/agents/ui-designer/AGENT.md`
-Expected before: hits at ui-tester 18, 42, 64; a11y-auditor 20; ui-designer 128, 131.
+Run: `grep -rn "/item/\[id\]" .claude/agents; grep -n "navbar\|dropdown" .claude/agents/ui-designer/AGENT.md`
+Expected before: hits at ui-tester 18, 42, 64; a11y-auditor 20; ticket-generator 157; ui-designer 128, 131.
 
 - [ ] **Step 2: Confirm**
 

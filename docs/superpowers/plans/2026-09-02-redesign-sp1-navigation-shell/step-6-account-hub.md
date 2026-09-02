@@ -1301,7 +1301,7 @@ git commit -m "feat(shell): add global ContextSheet and mount it in AppShell"
 
 - Modify: `src/app/(frontend)/listing/[id]/listing-detail.tsx:28` (imports), `:221-227` (own-shop prompt), `:245-250` (shop-ctx prompt)
 - Modify: `src/app/(frontend)/listing/[id]/listing-detail.module.scss:152-165` (`.shopContextNotice` + `.shopContextText`)
-- Modify: `src/app/(frontend)/dashboard/account/page.tsx:20` (imports) and the `ownedShops.map` block currently at `:195-207` (step 2 already changed lines 8 and 35–61 of this file for `useLogout`; locate the block by its `aria-label={`Go to ${shop.shop_name} settings`}` text)
+- Modify: `src/app/(frontend)/dashboard/account/page.tsx:20` (imports) and the `ownedShops.map` block currently at `:190-200` (was `:195-207` when this plan was written; step 2's `useLogout` migration net-removed 6 lines above it) (step 2 already changed lines 8 and 35–61 of this file for `useLogout`; locate the block by its `aria-label={`Go to ${shop.shop_name} settings`}` text)
 
 **Interfaces:**
 
@@ -1399,7 +1399,7 @@ Inside `Account()` next to the other hooks (after the `useToast()` line) add:
 const { switchToShop } = useContextSwitch();
 ```
 
-Replace the `<Link href="/dashboard/shop/settings" …>` inside `ownedShops.map` (currently lines 198–204) with:
+Replace the `<Link href="/dashboard/shop/settings" …>` inside `ownedShops.map` with the following. **Locate it by that `href`, not by line number** — it currently sits at `:192-198`, but the plan's original `198–204` now spans the Link's closing tag, `</li>`, the `))}` map close, `</ul>` and the opening of the delete-actions block, so applying the old range literally would shred the JSX:
 
 ```tsx
 <Link
