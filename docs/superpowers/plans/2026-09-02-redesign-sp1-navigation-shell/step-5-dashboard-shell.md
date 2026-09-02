@@ -83,8 +83,8 @@ After:
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Dashboard Layout — responsive sidebar + main
    Mobile: no sidebar, full-width content
-   Tablet (md): slim icon-only rail (64px) — retired in SP1 step 7
-   Desktop (lg+): full sidebar with labels (240px)
+   Tablet (md): slim icon-only rail (var(--width-sidebar-rail)) — retired in SP1 step 7
+   Desktop (lg+): full sidebar with labels (var(--width-sidebar))
 
    The document is the only scroll container. A fixed-height,
    self-scrolling main would double-scroll under a sticky TopBar,
@@ -589,8 +589,8 @@ Co-Authored-By: Claude Fable 5.1 <noreply@anthropic.com>"
 
 **Interfaces:**
 
-- Consumes: class names from Task 5.2 (`sideNav`, `list`, `link`, `icon`, `label`, plus the `[aria-current='page']` attribute); tokens `--surface-page`, `--surface-raised`, `--color-surface-500`, `--color-neutral-700`, `--color-primary-500`, `--spacing-100/200/300/400/600`, `--radius-300`, `--font-size-500`, `--font-weight-500/600`, `--min-touch-target`, `--transition-color`, `--shell-top-inset`.
-- Produces: hidden below `md`; 64px icon rail at `md` (labels visually hidden, still in the a11y tree); 240px labelled sidebar at `lg`; active row `color: --color-primary-500; background: --surface-raised; font-weight 600`; 44px rows; `:focus-visible` ring kept; no `!important`, no raw colours.
+- Consumes: class names from Task 5.2 (`sideNav`, `list`, `link`, `icon`, `label`, plus the `[aria-current='page']` attribute); tokens `--surface-page`, `--surface-raised`, `--color-surface-500`, `--color-neutral-700`, `--color-primary-500`, `--spacing-100/200/300/400/600`, `--radius-300`, `--font-size-500`, `--font-weight-500/600`, `--min-touch-target`, `--transition-color`, `--shell-top-inset`, `--width-sidebar-rail`, `--width-sidebar`, `--focus-ring-offset`.
+- Produces: hidden below `md`; `var(--width-sidebar-rail)` icon rail at `md` (labels visually hidden, still in the a11y tree); `var(--width-sidebar)` labelled sidebar at `lg`; active row `color: --color-primary-500; background: --surface-raised; font-weight 600`; 44px rows; `:focus-visible` ring kept; no `!important`, no raw colours.
 
 - [ ] **Step 1: Record the current state**
 
@@ -605,8 +605,8 @@ Expected (before): `2`
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    SideNav — dashboard navigation on the page surface
    Mobile: hidden (content only)
-   Tablet (md): slim 64px icon-only rail (retired in SP1 step 7)
-   Desktop (lg+): full 240px sidebar with labels
+   Tablet (md): slim var(--width-sidebar-rail) icon-only rail (retired in SP1 step 7)
+   Desktop (lg+): full var(--width-sidebar) sidebar with labels
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .sideNav {
@@ -616,7 +616,7 @@ Expected (before): `2`
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    width: 64px;
+    width: var(--width-sidebar-rail);
     min-height: calc(100dvh - var(--shell-top-inset));
     padding: var(--spacing-600) var(--spacing-200);
     background: var(--surface-page);
@@ -624,7 +624,7 @@ Expected (before): `2`
   }
 
   @include breakpoint(lg) {
-    width: 240px;
+    width: var(--width-sidebar);
     padding: var(--spacing-600) var(--spacing-300);
   }
 }
@@ -664,7 +664,7 @@ Expected (before): `2`
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 
   &[aria-current='page'] {
@@ -1113,7 +1113,7 @@ export default function NotificationsPage() {
   flex-direction: column;
   gap: var(--spacing-500);
   width: 100%;
-  max-width: 720px;
+  max-width: var(--width-column);
   padding: var(--spacing-600) var(--spacing-400);
 
   @include breakpoint(md) {
@@ -1163,7 +1163,7 @@ export default function NotificationsPage() {
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:disabled {

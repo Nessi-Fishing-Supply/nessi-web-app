@@ -1065,7 +1065,7 @@ export default function ContextSwitcher({ className, onSwitched }: ContextSwitch
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -2703,7 +2703,7 @@ export default function HubHeader({ summary, onSwitch }: HubHeaderProps) {
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-200);
   }
 }
@@ -2936,7 +2936,7 @@ export default function HubActivity({
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-200);
   }
 }
@@ -3743,7 +3743,7 @@ export default function AccountHub() {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-700);
-  max-width: 720px;
+  max-width: var(--width-column);
   padding: var(--spacing-600) var(--spacing-400);
 
   @include breakpoint(md) {
@@ -3918,7 +3918,7 @@ grep -c "<ContextSheet" src/features/shell/components/app-shell/index.tsx ; echo
 - 375×812 `/listing/[id]` while acting as a shop: "Switch to your member account to purchase" shows a **Switch** button that opens the "Act as" sheet; as a member viewing own shop's listing the "You're an admin of {shop}…" prompt shows the same button
 - 375×812 `/dashboard/account` → Delete Account → (409 with owned shops) → click a shop link: lands on `/dashboard/shop/settings` **without** the "Switched to member" bounce toast
 - Error retry: block `/api/listings/seller` (route abort) as a seller → "Couldn't load your selling stats" banner with Retry; unblock, click Retry → tiles populate
-- 768×1024 and 1280×800 `/dashboard`: KPI grid is 4-up, quick actions 2 columns, the md/lg SideNav still renders (step 5 state); hub content max-width 720px
+- 768×1024 and 1280×800 `/dashboard`: KPI grid is 4-up, quick actions 2 columns, the md/lg SideNav still renders (step 5 state); hub content max-width var(--width-column)
 - 320×568 `/dashboard`: no horizontal scroll (`document.documentElement.scrollWidth <= 320`), all links/buttons ≥ 44px tall
 
 ### Accessibility (`/a11y-audit` on `/dashboard` at 375 and 1280)

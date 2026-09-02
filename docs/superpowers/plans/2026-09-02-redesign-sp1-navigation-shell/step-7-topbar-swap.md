@@ -4,7 +4,7 @@ Part of `../2026-09-02-redesign-sp1-navigation-shell.md` (read its Global Constr
 
 Step 7 replaces the legacy Navbar inside AppShell with the registry-driven TopBar (brand on the green bar, parchment detail bar with back link + title below lg on dashboard routes, minimal logo-only bar on linear flows), built from three new presentational/shell pieces: PrimaryNav (lg text row reusing useTabItems + SellFab pill), SiteSearch (the Navbar combobox moved verbatim and restyled for the green bar) and AccountTrigger/AccountMenu (hub link below lg, non-modal dialog popover at lg) fed by the new useShellIdentity hook. OnboardingBanner takes over sessionStorage dismissal with warning tokens, SideNav becomes lg-only and sticky under --shell-top-inset together with the dashboard row, the five sticky columns and the onboarding page height, and the SearchOverlay/DesktopSearchDropdown surfaces drop raw white. Tasks are ordered so every commit compiles and passes tests: new components land first with their tests (7.1–7.7), AppShell swaps Navbar for TopBar (7.8), pure-SCSS offsets follow (7.9), and only then are navbar/, notification-bar/, notification-bell/, notification-panel/ and controls/dropdown/ deleted with the barrel line (7.10), followed by the browser/a11y verification (7.11).
 
-**Produces:** ShellIdentity, useShellIdentity — src/features/shell/hooks/use-shell-identity.ts; PrimaryNavProps, default PrimaryNav (<nav aria-label="Primary">, display:none below lg) — src/components/navigation/primary-nav/index.tsx; TopBarDetail, TopBarProps, default TopBar (<header role="banner">, private --top-bar-height, mobileBrand/mobileDetail/mobileMinimal/mobileNone + desktopBrand/desktopMinimal/desktopNone classes) — src/components/navigation/top-bar/index.tsx; SiteSearchProps, default SiteSearch (<form role="search" aria-label="Site search">, input#site-search role=combobox, listbox desktop-search-suggestions) — src/features/shell/components/site-search/index.tsx; default AccountMenu (<div role="dialog" aria-label="Account" id=shell-account-menu>, non-modal) — src/features/shell/components/account-menu/index.tsx; default AccountTrigger (placeholder / guest Sign in button / member <Link href="/dashboard"> + button#shell-account-trigger aria-haspopup=dialog) — src/features/shell/components/account-trigger/index.tsx; OnboardingBanner: sessionStorage['nessi-onboarding-dismissed'] via useSyncExternalStore, warning tokens — src/components/navigation/onboarding-banner/index.tsx; AppShell renders TopBar from the route registry (brand link aria-label="Nessi — Home", PrimaryNav + SellFab variant=pill, SearchPill tone=light below md + SiteSearch md+, CartIcon tone=light + AccountTrigger; no banner when topBar and topBarDesktop are both 'none') — src/features/shell/components/app-shell/index.tsx; classes brandLink, logo, pillSlot, siteSearchSlot — app-shell.module.scss; SideNav stylesheet: lg-only, position: sticky; top: var(--shell-top-inset); height: calc(100dvh - var(--shell-top-inset)); overflow-y: auto; width 240px; --surface-page; classes sideNav, list, link ([aria-current='page']), icon, label (step 5 markup unchanged) — src/components/navigation/side-nav/side-nav.module.scss; .dashboardLayout row + min-height calc(100dvh - var(--shell-top-inset)) at lg only; .mainContent flex:1 min-width:0 — src/app/(frontend)/dashboard/dashboard.module.scss; Sticky columns offset by --shell-top-inset: listing-detail .detailsColumn, filter-panel .sidebar (+ max-height), account .sidebar, orders-page .detailColumn (+ max-height), cart-page .summaryColumn; onboarding .page min-height calc(100dvh - var(--shell-top-inset)); search-overlay.module.scss and desktop-search-dropdown.module.scss use --surface-overlay (no --color-white); Deleted: src/components/navigation/navbar/, src/components/navigation/notification-bar/, src/features/notifications/components/notification-bell/, src/features/notifications/components/notification-panel/, src/components/controls/dropdown/; src/components/controls/index.ts drops the Dropdown export line; Tests: use-shell-identity, primary-nav, top-bar, site-search, account-menu, account-trigger, onboarding-banner, app-shell (rewritten) **tests**
+**Produces:** ShellIdentity, useShellIdentity — src/features/shell/hooks/use-shell-identity.ts; PrimaryNavProps, default PrimaryNav (<nav aria-label="Primary">, display:none below lg) — src/components/navigation/primary-nav/index.tsx; TopBarDetail, TopBarProps, default TopBar (<header role="banner">, private --top-bar-height, mobileBrand/mobileDetail/mobileMinimal/mobileNone + desktopBrand/desktopMinimal/desktopNone classes) — src/components/navigation/top-bar/index.tsx; SiteSearchProps, default SiteSearch (<form role="search" aria-label="Site search">, input#site-search role=combobox, listbox desktop-search-suggestions) — src/features/shell/components/site-search/index.tsx; default AccountMenu (<div role="dialog" aria-label="Account" id=shell-account-menu>, non-modal) — src/features/shell/components/account-menu/index.tsx; default AccountTrigger (placeholder / guest Sign in button / member <Link href="/dashboard"> + button#shell-account-trigger aria-haspopup=dialog) — src/features/shell/components/account-trigger/index.tsx; OnboardingBanner: sessionStorage['nessi-onboarding-dismissed'] via useSyncExternalStore, warning tokens — src/components/navigation/onboarding-banner/index.tsx; AppShell renders TopBar from the route registry (brand link aria-label="Nessi — Home", PrimaryNav + SellFab variant=pill, SearchPill tone=light below md + SiteSearch md+, CartIcon tone=light + AccountTrigger; no banner when topBar and topBarDesktop are both 'none') — src/features/shell/components/app-shell/index.tsx; classes brandLink, logo, pillSlot, siteSearchSlot — app-shell.module.scss; SideNav stylesheet: lg-only, position: sticky; top: var(--shell-top-inset); height: calc(100dvh - var(--shell-top-inset)); overflow-y: auto; width var(--width-sidebar); --surface-page; classes sideNav, list, link ([aria-current='page']), icon, label (step 5 markup unchanged) — src/components/navigation/side-nav/side-nav.module.scss; .dashboardLayout row + min-height calc(100dvh - var(--shell-top-inset)) at lg only; .mainContent flex:1 min-width:0 — src/app/(frontend)/dashboard/dashboard.module.scss; Sticky columns offset by --shell-top-inset: listing-detail .detailsColumn, filter-panel .sidebar (+ max-height), account .sidebar, orders-page .detailColumn (+ max-height), cart-page .summaryColumn; onboarding .page min-height calc(100dvh - var(--shell-top-inset)); search-overlay.module.scss and desktop-search-dropdown.module.scss use --surface-overlay (no --color-white); Deleted: src/components/navigation/navbar/, src/components/navigation/notification-bar/, src/features/notifications/components/notification-bell/, src/features/notifications/components/notification-panel/, src/components/controls/dropdown/; src/components/controls/index.ts drops the Dropdown export line; Tests: use-shell-identity, primary-nav, top-bar, site-search, account-menu, account-trigger, onboarding-banner, app-shell (rewritten) **tests**
 
 **Consumes:** getShellConfig / ShellConfig (topBar, topBarDesktop, detailTitle, backHref, backLabel) via useShellConfig — src/features/shell/config/routes.ts, src/features/shell/hooks/use-shell-config.ts (steps 2, 4); useTabItems, useSellEntry, useKeyboardOpen, useShellBadges (accountDot) — src/features/shell/hooks/_ (step 4); useShellStore (accountMenuOpen, openAccountMenu, closeAccountMenu, toggleAccountMenu, searchOverlayOpen, closeSearch, setKeyboardOpen, signingOut, reset) + selectAnyShellOverlayOpen — src/features/shell/stores/shell-store.ts (step 2); useAuthModalStore.getState().openLogin({ returnFocusTo }) / reset() — src/features/shell/stores/auth-modal-store.ts (step 2); useLogout — src/features/shell/hooks/use-logout.ts (step 2); ACCOUNT_TRIGGER_ID, ACCOUNT_MENU_ID, BODY_CLASS_BOTTOM_BAR, BODY_CLASS_TOP_BAR, BODY_CLASS_TOP_BAR_DESKTOP — src/features/shell/constants.ts (step 2); MAIN_CONTENT_ID, SHELL_BOTTOM_PROBE_ID — src/features/shared/constants/dom-ids.ts (step 1); useIsMounted — src/features/shared/hooks/use-is-mounted.ts (step 1); TabBarItem (variant 'row') + TabItem type — src/components/navigation/tab-bar-item (step 4); BottomTabBar, SellFab (variant 'pill') — src/components/navigation/_ (step 4); SearchPill (tone 'light') — src/features/shell/components/search-pill (step 3); ContextSwitcher (onSwitched) — src/features/shell/components/context-switcher (step 6); SessionEffects, AuthQueryListener, AuthModals, SellEntryController, ContextSheet — src/features/shell/components/\* (steps 2, 4, 6); PageHeader (as='div', titleAs='p', backHref, backLabel) — src/components/layout/page-header (step 1); Avatar (hasDot, decorative, isShop, colorSeed) — src/components/controls/avatar (step 1); CartIcon (tone 'light') — src/features/cart/components/cart-icon (step 1); useShopPermissions().isPending — src/features/shops/hooks/use-shop-permissions.ts (step 1); useRecentSearches, RECENT_SEARCHES_STORAGE_KEY — src/features/listings/hooks/use-recent-searches.ts (step 1); RecentSearches / SearchQuickCategories onClick activation — step 3; --shell-top-inset, body.hasTopBar / body.hasTopBarDesktop rules — src/styles/globals.scss (step 1); Existing: useAuth, useContextStore, useMember, useShop, useShopsByMember, hasAccess, formatMemberName, useAutocomplete, DesktopSearchDropdown, SearchOverlay, OnboardingBanner, Button, AppLink, LogoFull (src/assets/logos/logo_full.svg), LISTING_CATEGORIES
 
@@ -777,8 +777,8 @@ export default function TopBar({
 }
 
 .detail > p {
-  /* DS detail title: DM Sans 500 at 16px — no 16px token exists (700 = 15px, 800 = 17px) */
-  font-size: 16px;
+  /* DS detail title: DM Sans 500 at 16px — use --font-size-750 */
+  font-size: var(--font-size-750);
   font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   text-align: center;
@@ -1189,7 +1189,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
   position: relative;
   flex: 1;
   min-width: 0;
-  max-width: 560px;
+  max-width: var(--width-search-dropdown);
 }
 
 .field {
@@ -1264,7 +1264,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
 
   &:focus-visible {
     outline: 2px solid var(--surface-page);
-    outline-offset: -2px;
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 ```
@@ -1785,7 +1785,7 @@ function AccountMenuPanel() {
   right: 0;
   z-index: var(--z-800);
   display: none;
-  width: 320px;
+  width: var(--width-menu);
   max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-600));
   overflow-y: auto;
   padding: var(--spacing-300);
@@ -1859,7 +1859,7 @@ function AccountMenuPanel() {
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
@@ -2203,7 +2203,7 @@ export default function AccountTrigger() {
 
   &:focus-visible {
     outline: 2px solid var(--surface-page);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -2237,7 +2237,7 @@ export default function AccountTrigger() {
 
   &:focus-visible {
     outline: 2px solid var(--surface-page);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -2557,7 +2557,7 @@ Replace `src/components/navigation/onboarding-banner/onboarding-banner.module.sc
 
   &:focus-visible {
     outline: 2px solid var(--color-warning-700);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 
   > svg {
@@ -2591,7 +2591,7 @@ Replace `src/components/navigation/onboarding-banner/onboarding-banner.module.sc
 
   &:focus-visible {
     outline: 2px solid var(--color-warning-700);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 ```
@@ -2930,7 +2930,7 @@ Everything else in the file (skip link, `<OnboardingBanner />`, `<SessionEffects
 
   &:focus-visible {
     outline: 2px solid var(--surface-page);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -3077,7 +3077,7 @@ Expected: the five `position: sticky` blocks with `top: var(--spacing-600)` / `t
    SideNav — dashboard navigation
    < lg: hidden (the detail TopBar carries wayfinding; the md icon rail was
          retired together with the detail bar in SP1 step 7)
-   lg+:  240px labelled sidebar, sticky under the route-aware top inset
+   lg+:  var(--width-sidebar) labelled sidebar, sticky under the route-aware top inset
    Class names are the ones side-nav/index.tsx references since step 5:
    sideNav · list · link · icon · label
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
@@ -3091,7 +3091,7 @@ Expected: the five `position: sticky` blocks with `top: var(--spacing-600)` / `t
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    width: 240px;
+    width: var(--width-sidebar);
     height: calc(100dvh - var(--shell-top-inset));
     overflow-y: auto;
     padding: var(--spacing-600) var(--spacing-300);
@@ -3130,7 +3130,7 @@ Expected: the five `position: sticky` blocks with `top: var(--spacing-600)` / `t
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 
   &[aria-current='page'] {

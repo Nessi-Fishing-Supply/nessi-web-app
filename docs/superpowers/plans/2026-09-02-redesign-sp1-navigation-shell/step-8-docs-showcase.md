@@ -452,7 +452,7 @@ export default function NavigationShowcase() {
   position: relative;
   contain: paint;
   height: var(--spacing-1200);
-  max-width: 375px;
+  max-width: var(--width-phone-frame);
   margin: 0 auto;
   border: 1px solid var(--color-surface-500);
   border-radius: var(--radius-600);
@@ -492,7 +492,7 @@ export default function NavigationShowcase() {
 
   &:focus-visible {
     outline: var(--spacing-50) solid var(--color-primary-500);
-    outline-offset: var(--spacing-50);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -1502,7 +1502,7 @@ src/features/notifications/
 
 ## Overview
 
-The Account Hub at `/dashboard` — a single-column (max-width 720px) page built from the finished DS dashboard components with **zero new endpoints**. `src/app/(frontend)/dashboard/page.tsx` is a thin `'use client'` wrapper rendering `<AccountHub />`, which renders a `<div>` root with the page `<h1>` (the shell owns `main`). Everything context-dependent sits behind `useIsMounted()` + `!authLoading`.
+The Account Hub at `/dashboard` — a single-column (max-width `var(--width-column)`) page built from the finished DS dashboard components with **zero new endpoints**. `src/app/(frontend)/dashboard/page.tsx` is a thin `'use client'` wrapper rendering `<AccountHub />`, which renders a `<div>` root with the page `<h1>` (the shell owns `main`). Everything context-dependent sits behind `useIsMounted()` + `!authLoading`.
 
 ## Architecture
 

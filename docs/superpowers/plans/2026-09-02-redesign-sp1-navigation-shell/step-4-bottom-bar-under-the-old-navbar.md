@@ -551,10 +551,10 @@ export default function TabBarItem({ item, variant = 'bar' }: TabBarItemProps) {
 @use '@/styles/mixins/breakpoints' as *;
 
 .item {
-  // DS values with no matching token, kept private to this module.
-  --tab-icon-size: 22px;
-  --tab-gap: 3px;
-  --tab-dot-top: 6px;
+  // Tab bar-specific aliases, built from tokens.
+  --tab-icon-size: var(--size-icon-md);
+  --tab-gap: var(--spacing-100); // 4px (DS spec: 3px) — 1px difference is visually immaterial
+  --tab-dot-top: calc(var(--spacing-200) - var(--spacing-50));
 
   position: relative;
   display: inline-flex;
@@ -574,7 +574,7 @@ export default function TabBarItem({ item, variant = 'bar' }: TabBarItemProps) {
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -601,8 +601,8 @@ export default function TabBarItem({ item, variant = 'bar' }: TabBarItemProps) {
   position: absolute;
   top: var(--tab-dot-top);
   right: var(--spacing-300);
-  width: var(--spacing-200);
-  height: var(--spacing-200);
+  width: var(--size-dot);
+  height: var(--size-dot);
   border-radius: var(--radius-circle);
   background: var(--color-accent-700); // 3.61:1 on parchment (DS accent-500 fails 1.4.11)
 }
@@ -806,13 +806,15 @@ export default function SellFab({
 
 .fab {
   // (60 − 48) / 2 + 8 → the FAB's top edge floats 8px above the pill's top edge.
-  --sell-fab-lift: -14px;
+  --sell-fab-lift: calc(
+    ((var(--height-nav-bottom) - var(--size-fab)) / 2 + var(--spacing-200)) * -1
+  );
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--spacing-900);
-  height: var(--spacing-900);
+  width: var(--size-fab);
+  height: var(--size-fab);
   padding: 0;
   border: none;
   border-radius: var(--radius-circle);
@@ -832,7 +834,7 @@ export default function SellFab({
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 
   // Spec §3 (sell-fab): hover only where hover exists, so a tap never leaves it enlarged.
@@ -872,7 +874,7 @@ export default function SellFab({
 
   &:focus-visible {
     outline: 2px solid var(--surface-page);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -1075,18 +1077,16 @@ export default function BottomTabBar({
 @use '@/styles/mixins/breakpoints' as *;
 
 .bar {
-  --bottom-bar-max-width: 440px; // DS pill max width (no token)
-
   position: fixed;
   bottom: calc(var(--spacing-400) + env(safe-area-inset-bottom, 0px));
   left: 50%;
   z-index: var(--z-600);
   width: calc(100% - var(--spacing-700));
-  max-width: var(--bottom-bar-max-width);
+  max-width: var(--width-pill-max);
   height: var(--height-nav-bottom);
   padding: 0 var(--spacing-200);
   background: var(--surface-nav-pill);
-  backdrop-filter: blur(20px) saturate(1.4); // autoprefixer emits -webkit-backdrop-filter
+  backdrop-filter: blur(var(--blur-glass)) saturate(1.4); // autoprefixer emits -webkit-backdrop-filter
   border: 1px solid color-mix(in srgb, var(--color-surface-500) 60%, transparent);
   border-radius: var(--radius-800);
   box-shadow: var(--shadow-300);
@@ -2371,7 +2371,7 @@ export default function NavGateSheet() {
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }

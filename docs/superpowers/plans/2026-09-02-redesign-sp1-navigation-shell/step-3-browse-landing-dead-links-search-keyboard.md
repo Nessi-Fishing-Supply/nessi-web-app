@@ -220,7 +220,7 @@ Replace lines 181–201 (the `<form …>` opening through the closing `/>` of th
 
   &:focus {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline-offset: calc(var(--focus-ring-offset) * -1);
     background-color: var(--color-white);
   }
 
@@ -243,7 +243,7 @@ Replace lines 181–201 (the `<form …>` opening through the closing `/>` of th
   border-radius: var(--radius-circle);
   cursor: pointer;
   color: var(--color-neutral-500);
-  font-size: 1rem;
+  font-size: var(--font-size-750);
 
   &:hover {
     color: var(--color-neutral-900);
@@ -252,7 +252,7 @@ Replace lines 181–201 (the `<form …>` opening through the closing `/>` of th
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 ```
@@ -692,7 +692,7 @@ export default function SearchPill({ tone = 'dark', className }: SearchPillProps
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 
   // On the forest-green TopBar (step 7): the DS site-search field — 13% white surface,
@@ -921,7 +921,7 @@ export default function BrowseLanding() {
   flex-direction: column;
   gap: var(--spacing-600);
   width: 100%;
-  max-width: 1200px;
+  max-width: var(--width-page-max);
   margin: 0 auto;
   padding: var(--spacing-500) var(--spacing-400);
 
@@ -945,7 +945,7 @@ export default function BrowseLanding() {
 }
 
 .search {
-  max-width: 600px;
+  max-width: var(--width-prose);
 }
 
 .recents {
@@ -991,7 +991,7 @@ export default function BrowseLanding() {
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
