@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef, useSyncExternalStore, useCallback } from 'react';
+import React, { useEffect, useRef, useCallback } from 'react';
 import ReactDOM from 'react-dom';
+import { useMediaQuery, LG_MEDIA_QUERY } from '@/features/shared/hooks/use-media-query';
+import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
 import styles from './slide-panel.module.scss';
 
 interface SlidePanelProps {
@@ -14,26 +16,10 @@ interface SlidePanelProps {
 const FOCUSABLE_SELECTOR =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-const LG_QUERY = '(min-width: 1024px)';
-
-function subscribeToMediaQuery(callback: () => void) {
-  const mq = window.matchMedia(LG_QUERY);
-  mq.addEventListener('change', callback);
-  return () => mq.removeEventListener('change', callback);
-}
-
-function getIsDesktop() {
-  return window.matchMedia(LG_QUERY).matches;
-}
-
-function getIsDesktopServer() {
-  return false;
-}
-
 const SlidePanel: React.FC<SlidePanelProps> = ({ isOpen, onClose, children, ariaLabel }) => {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const isDesktop = useSyncExternalStore(subscribeToMediaQuery, getIsDesktop, getIsDesktopServer);
+  const isDesktop = useMediaQuery(LG_MEDIA_QUERY);
   const mounted = typeof window !== 'undefined';
 
   // Store trigger element and focus panel on open
@@ -112,7 +98,7 @@ const SlidePanel: React.FC<SlidePanelProps> = ({ isOpen, onClose, children, aria
   // SSR / pre-mount: render nothing
   if (!mounted) return null;
 
-  const modalRoot = document.getElementById('modal-root');
+  const modalRoot = document.getElementById(MODAL_ROOT_ID);
   if (!modalRoot) return null;
 
   return ReactDOM.createPortal(

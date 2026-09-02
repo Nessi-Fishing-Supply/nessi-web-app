@@ -3,7 +3,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: var(--z-900);
   background: rgb(0 0 0 / 50%);
   opacity: 0;
   pointer-events: none;
@@ -21,9 +21,13 @@
   right: 0;
   bottom: 0;
   width: 100%;
-  max-width: 480px;
-  background: var(--color-white);
+  max-width: var(--width-panel);
+  z-index: var(--z-1000);
+  background: var(--surface-overlay);
   overflow-y: auto;
+
+  // full-height fixed panel: pads its own bottom for the home indicator (0 under the pill)
+  padding-bottom: calc(var(--spacing-400) + var(--shell-bottom-safe));
   transform: translateX(100%);
   transition: transform 250ms ease;
   outline: none;
