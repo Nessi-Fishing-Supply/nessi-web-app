@@ -1,12 +1,13 @@
 /// <reference types="@testing-library/jest-dom" />
+import { useRef } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import BottomSheet from '../index';
 
 beforeEach(() => {
   cleanup();
-  vi.resetAllMocks();
-  // Ensure a portal target exists in the document
+  vi.clearAllMocks();
+  document.body.style.overflow = '';
   if (!document.getElementById('modal-root')) {
     const el = document.createElement('div');
     el.id = 'modal-root';
@@ -74,5 +75,60 @@ describe('BottomSheet', () => {
     expect(ctaButton).toBeInTheDocument();
     fireEvent.click(ctaButton);
     expect(onCtaClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders a named Close button that calls onClose', () => {
+    const onClose = vi.fn();
+    render(
+      <BottomSheet title="Test" isOpen onClose={onClose}>
+        <p>Content</p>
+      </BottomSheet>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the closed sheet inert and removes its controls from the accessibility tree', () => {
+    render(
+      <BottomSheet title="Test" isOpen={false} onClose={vi.fn()}>
+        <button type="button">Inside</button>
+      </BottomSheet>,
+    );
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    expect(dialog).toHaveAttribute('inert');
+    expect(screen.queryByRole('button', { name: 'Inside' })).not.toBeInTheDocument();
+  });
+
+  it('keeps children mounted while closed so consumer form state survives', () => {
+    render(
+      <BottomSheet title="Test" isOpen={false} onClose={vi.fn()}>
+        <input defaultValue="draft" aria-label="Note" />
+      </BottomSheet>,
+    );
+    expect(document.querySelector('input')).toHaveValue('draft');
+  });
+
+  it('is not inert while open', () => {
+    render(
+      <BottomSheet title="Test" isOpen onClose={vi.fn()}>
+        <p>Content</p>
+      </BottomSheet>,
+    );
+    expect(screen.getByRole('dialog')).not.toHaveAttribute('inert');
+  });
+
+  it('focuses initialFocusRef on open instead of the container', async () => {
+    function Harness() {
+      const firstRef = useRef<HTMLButtonElement>(null);
+      return (
+        <BottomSheet title="Sign in" isOpen onClose={() => {}} initialFocusRef={firstRef}>
+          <button type="button" ref={firstRef}>
+            First action
+          </button>
+        </BottomSheet>
+      );
+    }
+    render(<Harness />);
+    await waitFor(() => expect(screen.getByRole('button', { name: 'First action' })).toHaveFocus());
   });
 });

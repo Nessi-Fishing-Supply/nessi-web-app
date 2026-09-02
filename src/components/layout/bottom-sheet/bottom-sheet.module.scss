@@ -4,7 +4,7 @@
   position: fixed;
   inset: 0;
   background: transparent;
-  z-index: var(--z-900);
+  z-index: var(--z-700);
   pointer-events: none;
   transition: background var(--duration-300) var(--easing-out);
 }
@@ -19,14 +19,19 @@
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: var(--z-1000);
-  background: var(--color-white);
+  z-index: var(--z-800);
+  background: var(--surface-raised);
   border-radius: var(--radius-700) var(--radius-700) 0 0;
   max-height: 85vh;
   display: flex;
   flex-direction: column;
+  visibility: hidden;
   transform: translateY(100%);
-  transition: transform var(--duration-300) var(--easing-out);
+
+  // visibility flips after the slide-out finishes, and immediately on open
+  transition:
+    transform var(--duration-300) var(--easing-out),
+    visibility 0s var(--duration-300);
   box-shadow: var(--shadow-500);
 
   &:focus {
@@ -34,7 +39,7 @@
   }
 
   @include breakpoint(md) {
-    max-width: 640px;
+    max-width: var(--width-sheet);
     left: 50%;
     right: auto;
     transform: translateX(-50%) translateY(100%);
@@ -42,7 +47,11 @@
 }
 
 .sheetOpen {
+  visibility: visible;
   transform: translateY(0);
+  transition:
+    transform var(--duration-300) var(--easing-out),
+    visibility 0s;
 
   @include breakpoint(md) {
     transform: translateX(-50%) translateY(0);
@@ -50,8 +59,8 @@
 }
 
 .handle {
-  width: 36px;
-  height: 4px;
+  width: var(--size-grabber-width);
+  height: var(--spacing-100);
   background: var(--color-neutral-300);
   border-radius: var(--radius-800);
   margin: var(--spacing-300) auto var(--spacing-100);
@@ -59,7 +68,11 @@
 }
 
 .header {
-  padding: var(--spacing-200) var(--spacing-600) var(--spacing-400);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+  padding: var(--spacing-200) var(--spacing-400) var(--spacing-400) var(--spacing-600);
   flex-shrink: 0;
 }
 
@@ -70,6 +83,36 @@
   color: var(--color-neutral-900);
   line-height: var(--line-height-200);
   margin: 0;
+}
+
+.closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  margin-top: calc(-1 * var(--spacing-200));
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-300);
+  color: var(--color-neutral-700);
+  cursor: pointer;
+
+  > svg {
+    width: var(--spacing-600);
+    height: var(--spacing-600);
+  }
+
+  &:hover {
+    background: var(--color-surface-300);
+    color: var(--color-neutral-900);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
 }
 
 .body {
@@ -86,11 +129,11 @@
 .footer {
   flex-shrink: 0;
   padding: var(--spacing-400) var(--spacing-600);
-  padding-bottom: calc(var(--spacing-400) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--spacing-400) + var(--shell-bottom-safe));
 
   @include breakpoint(md) {
     padding: var(--spacing-400) var(--spacing-700);
-    padding-bottom: var(--spacing-400);
+    padding-bottom: calc(var(--spacing-400) + var(--shell-bottom-safe));
   }
 }
 
@@ -116,11 +159,19 @@
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
     box-shadow: var(--shadow-focus-primary);
   }
 
   &:active {
     background: var(--color-primary-700);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .sheet,
+  .sheetOpen {
+    transition: none;
   }
 }

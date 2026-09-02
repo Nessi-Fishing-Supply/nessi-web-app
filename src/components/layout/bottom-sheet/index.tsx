@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useCallback, useId } from 'react';
 import ReactDOM from 'react-dom';
+import { HiOutlineX } from 'react-icons/hi';
+import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
 import styles from './bottom-sheet.module.scss';
 
 interface BottomSheetCta {
@@ -16,6 +18,8 @@ interface BottomSheetProps {
   cta?: BottomSheetCta;
   children: React.ReactNode;
   className?: string;
+  /** Focused on open instead of the sheet container (e.g. the first action button). */
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -28,6 +32,7 @@ export default function BottomSheet({
   cta,
   children,
   className,
+  initialFocusRef,
 }: BottomSheetProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -36,9 +41,9 @@ export default function BottomSheet({
   useEffect(() => {
     if (isOpen) {
       triggerRef.current = document.activeElement as HTMLElement;
-      requestAnimationFrame(() => sheetRef.current?.focus());
+      requestAnimationFrame(() => (initialFocusRef?.current ?? sheetRef.current)?.focus());
     }
-  }, [isOpen]);
+  }, [isOpen, initialFocusRef]);
 
   useEffect(() => {
     if (!isOpen && triggerRef.current) {
@@ -99,7 +104,7 @@ export default function BottomSheet({
 
   const portalTarget =
     typeof document !== 'undefined'
-      ? (document.getElementById('modal-root') ?? document.body)
+      ? (document.getElementById(MODAL_ROOT_ID) ?? document.body)
       : null;
 
   if (!portalTarget) return null;
@@ -116,6 +121,7 @@ export default function BottomSheet({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
+        inert={!isOpen}
         className={`${styles.sheet} ${isOpen ? styles.sheetOpen : ''} ${className ?? ''}`}
       >
         <div className={styles.handle} aria-hidden="true" />
@@ -123,6 +129,9 @@ export default function BottomSheet({
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
+          <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close">
+            <HiOutlineX aria-hidden="true" />
+          </button>
         </div>
         <div className={styles.body}>{children}</div>
         {cta && (
