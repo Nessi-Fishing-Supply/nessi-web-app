@@ -1,0 +1,76 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.icon {
+  flex-shrink: 0;
+  width: var(--spacing-500);
+  height: var(--spacing-500);
+  color: var(--color-neutral-600);
+}
+
+.placeholder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-300);
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  background: var(--surface-overlay);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-800);
+  color: var(--color-neutral-700);
+  font-family: inherit;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-200);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-200) var(--easing-out),
+    background-color var(--duration-200) var(--easing-out);
+
+  &:hover {
+    border-color: var(--color-primary-400);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  // On the forest-green TopBar (step 7): the DS site-search field — 13% white surface,
+  // 80% white text (5.1:1 measured over primary-500), 60% white glyph (3.64:1, non-text).
+  &[data-tone='light'] {
+    background: color-mix(in srgb, var(--color-white) 13%, transparent);
+    border-color: transparent;
+    color: color-mix(in srgb, var(--color-white) 80%, transparent);
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-white) 20%, transparent);
+    }
+
+    &:focus-visible {
+      outline-color: var(--surface-page);
+    }
+
+    .icon {
+      color: color-mix(in srgb, var(--color-white) 60%, transparent);
+    }
+  }
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-600);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
+}
