@@ -13,7 +13,7 @@ const DEFAULT_PERMISSIONS: ShopPermissions = {
 };
 
 export function useShopPermissions(shopId: string) {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['shops', shopId, 'my-permissions'],
     queryFn: () => getMyShopRole(shopId),
     enabled: !!shopId,
@@ -28,5 +28,9 @@ export function useShopPermissions(shopId: string) {
     return data?.shop_roles?.slug ?? null;
   }, [data]);
 
-  return { permissions, role, isLoading };
+  // TanStack v5 `isLoading` is `isPending && isFetching`, which is false on the very first render before the
+  // observer starts fetching — while `permissions` is already the all-'none' default. Gate UI on `isPending`.
+  const isPending = !!shopId && data === undefined && !isError;
+
+  return { permissions, role, isLoading, isPending };
 }
