@@ -6,6 +6,7 @@ import { useToast } from '@/components/indicators/toast/context';
 import { useFollowStatus } from '@/features/follows/hooks/use-follow-status';
 import { useFollowerCount } from '@/features/follows/hooks/use-follower-count';
 import { useFollowToggle } from '@/features/follows/hooks/use-follow-toggle';
+import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import type { FollowButtonProps } from '@/features/follows/types/follow-button';
 
 import styles from './follow-button.module.scss';
@@ -42,11 +43,8 @@ export default function FollowButton({
 
   const handleClick = useCallback(() => {
     if (!isAuthenticated) {
-      showToast({
-        message: 'Sign in to follow',
-        description: `Create an account or sign in to follow ${targetName}.`,
-        type: 'error',
-      });
+      // The login modal is the gate (never a toast); the user stays on this page.
+      useAuthModalStore.getState().openLogin();
       return;
     }
     const wasFollowing = isFollowing;
