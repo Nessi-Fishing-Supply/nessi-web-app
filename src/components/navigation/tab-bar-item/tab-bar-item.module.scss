@@ -1,0 +1,101 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.item {
+  // Tab bar-specific aliases, built from tokens.
+  --tab-icon-size: var(--size-icon-md);
+  --tab-gap: var(--spacing-100); // 4px (DS spec: 3px) — 1px difference is visually immaterial
+  --tab-dot-top: calc(var(--spacing-200) - var(--spacing-50));
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-300);
+  color: var(--color-surface-900); // 7.85:1 on parchment (DS sand-800 fails AA at 9px)
+  font-family: var(--font-family-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--duration-100) var(--easing-out);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.active {
+  color: var(--color-primary-500);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--tab-icon-size);
+  height: var(--tab-icon-size);
+}
+
+.label {
+  font-size: var(--font-size-100);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-400);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dot {
+  position: absolute;
+  top: var(--tab-dot-top);
+  right: var(--spacing-300);
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-circle);
+  background: var(--color-accent-700); // 3.61:1 on parchment (DS accent-500 fails 1.4.11)
+}
+
+.bar {
+  flex-direction: column;
+  gap: var(--tab-gap);
+  padding: 0 var(--spacing-100);
+}
+
+// lg text row inside the green TopBar (rendered from step 7).
+.row {
+  flex-direction: row;
+  gap: var(--spacing-200);
+  height: var(--min-touch-target);
+  padding: 0 var(--spacing-300);
+  color: var(--color-white);
+  opacity: 0.85;
+
+  &.active {
+    opacity: 1;
+    box-shadow: inset 0 calc(-1 * var(--spacing-50)) 0 var(--color-accent-500);
+  }
+
+  .icon {
+    width: var(--spacing-500);
+    height: var(--spacing-500);
+  }
+
+  .label {
+    font-size: var(--font-size-600);
+    letter-spacing: var(--letter-spacing-200);
+    text-transform: none;
+  }
+
+  .dot {
+    top: var(--spacing-200);
+    right: var(--spacing-200);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
+  }
+}
