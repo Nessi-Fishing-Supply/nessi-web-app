@@ -5,7 +5,7 @@ import Avatar from '../index';
 
 beforeEach(() => {
   cleanup();
-  vi.resetAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('Avatar', () => {
@@ -46,5 +46,39 @@ describe('Avatar', () => {
 
     rerender(<Avatar name="Test" size="lg" />);
     expect(screen.getByLabelText('Test')).toHaveStyle({ width: '48px', height: '48px' });
+  });
+
+  it('renders a decorative presence dot when hasDot is set', () => {
+    const { container } = render(<Avatar name="Alex" hasDot />);
+    const dot = container.querySelector('[class*="dot"]');
+    expect(dot).toBeInTheDocument();
+    expect(dot).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('renders no dot by default', () => {
+    const { container } = render(<Avatar name="Alex" />);
+    expect(container.querySelector('[class*="dot"]')).toBeNull();
+  });
+
+  it('folds dotLabel into the accessible name while hasDot', () => {
+    render(<Avatar name="Alex" hasDot dotLabel="new notifications" />);
+    expect(screen.getByRole('img', { name: 'Alex, new notifications' })).toBeInTheDocument();
+  });
+
+  it('ignores dotLabel without hasDot', () => {
+    render(<Avatar name="Alex" dotLabel="new notifications" />);
+    expect(screen.getByRole('img', { name: 'Alex' })).toBeInTheDocument();
+  });
+
+  it('is hidden from assistive tech when decorative', () => {
+    const { container } = render(
+      <Avatar name="Alex" decorative hasDot dotLabel="x" imageUrl="https://example.com/a.webp" />,
+    );
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    const root = container.firstElementChild!;
+    expect(root).toHaveAttribute('aria-hidden', 'true');
+    expect(root).not.toHaveAttribute('aria-label');
+    expect(root).not.toHaveAttribute('role');
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
   });
 });

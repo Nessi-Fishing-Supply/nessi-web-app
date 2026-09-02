@@ -35,12 +35,28 @@
   height: 10px;
   border-radius: var(--radius-circle);
   background-color: var(--color-success-500);
-  border: 2px solid var(--color-white);
+  border: 2px solid var(--surface-overlay);
 }
 
 .shop {
   outline: 2px solid var(--color-accent-500);
   outline-offset: 1px;
+}
+
+.dot {
+  position: absolute;
+  top: calc(var(--spacing-50) * -1);
+  right: calc(var(--spacing-50) * -1);
+  width: var(--size-dot-lg);
+  height: var(--size-dot-lg);
+  border-radius: var(--radius-circle);
+  background-color: var(--color-accent-500);
+  border: 2px solid var(--surface-page);
+}
+
+.shop .dot {
+  top: calc(var(--spacing-50) * -1.5);
+  right: calc(var(--spacing-50) * -1.5);
 }
 
 .xs {

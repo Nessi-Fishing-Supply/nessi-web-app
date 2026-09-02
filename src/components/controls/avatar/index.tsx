@@ -12,6 +12,12 @@ interface AvatarProps {
   isShop?: boolean;
   colorSeed?: string;
   isOnline?: boolean;
+  /** Top-right presence dot. Its meaning comes from `dotLabel` (or from the parent control when decorative). */
+  hasDot?: boolean;
+  /** Appended to the accessible name while `hasDot` (e.g. "new notifications"); ignored when `decorative`. */
+  dotLabel?: string;
+  /** Hide from the accessibility tree — for use inside a control that already carries the name. */
+  decorative?: boolean;
 }
 
 const SIZE_PX: Record<AvatarSize, number> = {
@@ -55,22 +61,27 @@ export default function Avatar({
   isShop = false,
   colorSeed,
   isOnline,
+  hasDot = false,
+  dotLabel,
+  decorative = false,
 }: AvatarProps) {
   const px = SIZE_PX[size];
   const initials = getInitials(name);
   const gradient = getGradient(colorSeed ?? name);
+  const accessibleName = hasDot && dotLabel ? `${name}, ${dotLabel}` : name;
 
   return (
     <span
       className={`${styles.avatar} ${styles[size]} ${isShop ? styles.shop : ''}`}
       style={{ width: px, height: px, minWidth: px }}
-      role="img"
-      aria-label={name}
+      role={decorative ? undefined : 'img'}
+      aria-label={decorative ? undefined : accessibleName}
+      aria-hidden={decorative ? 'true' : undefined}
     >
       {imageUrl ? (
         <Image
           src={imageUrl}
-          alt={name}
+          alt={decorative ? '' : name}
           fill
           sizes={`${px}px`}
           style={{ objectFit: 'cover' }}
@@ -82,6 +93,7 @@ export default function Avatar({
         </span>
       )}
       {isOnline && <span className={styles.onlineDot} aria-label="Online" role="status" />}
+      {hasDot && <span className={styles.dot} aria-hidden="true" />}
     </span>
   );
 }

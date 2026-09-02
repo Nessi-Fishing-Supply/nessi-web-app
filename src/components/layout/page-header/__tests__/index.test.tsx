@@ -5,20 +5,18 @@ import PageHeader from '../index';
 
 beforeEach(() => {
   cleanup();
-  vi.resetAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('PageHeader', () => {
   it('renders the back button and fires onBack when clicked', () => {
     const onBack = vi.fn();
     render(<PageHeader onBack={onBack} />);
-    const button = screen.getByRole('button', { name: /go back/i });
-    expect(button).toBeInTheDocument();
-    fireEvent.click(button);
+    fireEvent.click(screen.getByRole('button', { name: /go back/i }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('renders the title when provided', () => {
+  it('renders the title as a heading by default', () => {
     render(<PageHeader onBack={vi.fn()} title="My Listing" />);
     expect(screen.getByRole('heading', { name: /my listing/i })).toBeInTheDocument();
   });
@@ -36,5 +34,36 @@ describe('PageHeader', () => {
   it('applies an additional className to the header element', () => {
     const { container } = render(<PageHeader onBack={vi.fn()} className="extra" />);
     expect(container.querySelector('header')).toHaveClass('extra');
+  });
+
+  it('renders a back link instead of a button when backHref is given', () => {
+    render(<PageHeader backHref="/dashboard" backLabel="Back to account" />);
+    const link = screen.getByRole('link', { name: 'Back to account' });
+    expect(link).toHaveAttribute('href', '/dashboard');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('uses backLabel as the name of the button variant', () => {
+    render(<PageHeader onBack={vi.fn()} backLabel="Back to home" />);
+    expect(screen.getByRole('button', { name: 'Back to home' })).toBeInTheDocument();
+  });
+
+  it('renders the title as a paragraph when titleAs="p"', () => {
+    render(<PageHeader onBack={vi.fn()} title="Inbox" titleAs="p" />);
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    expect(screen.getByText('Inbox').tagName).toBe('P');
+  });
+
+  it('renders a div root (no banner landmark) when as="div"', () => {
+    const { container } = render(<PageHeader onBack={vi.fn()} as="div" />);
+    expect(container.querySelector('header')).toBeNull();
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(container.firstElementChild?.tagName).toBe('DIV');
+  });
+
+  it('renders no back control when neither onBack nor backHref is given', () => {
+    render(<PageHeader title="Plain" />);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 });
