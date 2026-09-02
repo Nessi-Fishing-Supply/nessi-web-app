@@ -1,0 +1,54 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.bar {
+  position: fixed;
+  bottom: calc(var(--spacing-400) + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: var(--z-600);
+  width: calc(100% - var(--spacing-700));
+  max-width: var(--width-pill-max);
+  height: var(--height-nav-bottom);
+  padding: 0 var(--spacing-200);
+  background: var(--surface-nav-pill);
+  backdrop-filter: blur(var(--blur-glass)) saturate(1.4); // autoprefixer emits -webkit-backdrop-filter
+  border: 1px solid color-mix(in srgb, var(--color-surface-500) 60%, transparent);
+  border-radius: var(--radius-800);
+  box-shadow: var(--shadow-300);
+  transform: translateX(-50%);
+
+  // The module's own display would otherwise beat normalize's [hidden] rule.
+  &[hidden] {
+    display: none;
+  }
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--surface-raised);
+  }
+
+  // Desktop uses the TopBar nav row (step 7); removing the pill keeps one Primary nav exposed.
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slot {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+}
+
+.sellSlot {
+  display: flex;
+  flex: 0 0 var(--spacing-1000);
+  align-items: center;
+  justify-content: center;
+}
