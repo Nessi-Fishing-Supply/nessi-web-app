@@ -2,14 +2,16 @@
 
 .overlay {
   position: fixed;
-  bottom: 0;
+  bottom: var(--shell-bottom-inset);
   right: 0;
-  z-index: 1000;
+  z-index: var(--z-1100);
   padding: var(--spacing-300);
+  padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
   pointer-events: none;
 
   @include breakpoint(md) {
     padding: var(--spacing-600);
+    padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
   }
 }
 
@@ -22,7 +24,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-300);
-  animation: slide-up 0.3s ease-out;
+  animation: slide-up var(--duration-300) var(--easing-out);
   box-shadow: var(--shadow-400);
 }
 
@@ -133,5 +135,11 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
   }
 }

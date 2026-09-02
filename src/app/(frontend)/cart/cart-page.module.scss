@@ -299,12 +299,13 @@
 // Mobile sticky checkout bar
 .stickyBar {
   position: fixed;
-  bottom: 0;
+  bottom: var(--shell-bottom-inset);
   left: 0;
   right: 0;
   background-color: var(--color-white);
   border-top: 1px solid var(--color-neutral-200);
   padding: var(--spacing-300) var(--spacing-400);
+  padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
   z-index: 10;
 
   @include breakpoint(lg) {

@@ -51,6 +51,7 @@
   position: sticky;
   bottom: 0;
   padding: var(--spacing-400) var(--spacing-700);
+  padding-bottom: calc(var(--spacing-400) + var(--shell-bottom-safe));
   background: linear-gradient(to top, var(--color-white) 80%, transparent);
 
   @include breakpoint(md) {
