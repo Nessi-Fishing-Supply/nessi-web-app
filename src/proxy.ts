@@ -56,7 +56,12 @@ export async function proxy(request: NextRequest) {
     (request.nextUrl.pathname.startsWith('/dashboard') ||
       request.nextUrl.pathname.startsWith('/shop/transfer'))
   ) {
-    return NextResponse.redirect(new URL('/', request.url));
+    // Guests land on the home page with the login modal open and continue to the
+    // requested page after signing in (AuthQueryListener consumes both params).
+    const url = new URL('/', request.url);
+    url.searchParams.set('login', 'true');
+    url.searchParams.set('returnTo', request.nextUrl.pathname + request.nextUrl.search);
+    return NextResponse.redirect(url);
   }
 
   return response;
