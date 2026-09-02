@@ -19,7 +19,7 @@ final word on what actually shipped. Update the table when a step finishes.
 | Step                     | State                                                      | Notes                                                                                                            |
 | ------------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 1 — Foundations          | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 14/14 tasks. Not merged to `main`; not pushed.                                                                   |
-| 2 — Extract session/auth | **In progress**                                            | 2.1–2.10 landed. 2.11 (account page `useLogout`) and 2.12 (`proxy.ts` `returnTo`) outstanding.                   |
+| 2 — Extract session/auth | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 12/12 tasks (2.1–2.12). Task 2.3 shipped a hardened `sanitizeReturnTo` — see Deviations below.                   |
 | 3 — Browse landing       | Not started                                                |                                                                                                                  |
 | 4 — Bottom bar           | Not started                                                |                                                                                                                  |
 | 5 — Dashboard shell      | Not started                                                |                                                                                                                  |
