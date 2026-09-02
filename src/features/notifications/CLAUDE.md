@@ -44,6 +44,14 @@ In-app notification center — bell icon in the navbar with unread count badge, 
 
 ## Architecture
 
+### Constants (`constants.ts`)
+
+- `NOTIFICATIONS_PAGE_SIZE` — default/initial `limit` (20)
+- `NOTIFICATIONS_MAX` — hard cap matching the API route's clamp (100)
+- `NOTIFICATIONS_LIST_KEY_PREFIX` — `['notifications', 'list']`, the prefix shared by every list query key
+- `notificationsListKey(limit)` — `['notifications', 'list', limit]` with `limit` clamped to `NOTIFICATIONS_MAX`
+- `NOTIFICATIONS_UNREAD_KEY` — `['notifications', 'unread-count']`
+
 ### Types (`types/notification.ts`)
 
 - `NotificationType` — string union of all 11 notification types
@@ -79,11 +87,10 @@ Thin fetch wrappers using `@/libs/fetch` helpers:
 
 ### Hooks (`hooks/`)
 
-- `useNotifications(limit?)` — paginated query, key: `['notifications']`
+- `useNotifications(limit = NOTIFICATIONS_PAGE_SIZE, enabled = true)` — key: `notificationsListKey(limit)` → `['notifications', 'list', limit]` (limit clamped to `NOTIFICATIONS_MAX`); one cache entry per distinct limit, so the bell panel's fixed-size call and a growing paginated call can be cached simultaneously
 - `useUnreadNotificationCount(enabled?)` — query, key: `['notifications', 'unread-count']`; no polling — driven by `useRealtimeNotifications`
 - `useRealtimeNotifications(userId)` — Supabase Realtime subscription on the `notifications` table; invalidates `['notifications']` and `['notifications', 'unread-count']` on INSERT/UPDATE for the current user
-- `useMarkNotificationRead()` — optimistic mutation
-- `useMarkAllNotificationsRead()` — optimistic mutation
+- `useMarkNotificationRead()` / `useMarkAllNotificationsRead()` — optimistic mutations. Both snapshot and patch **every** cached list entry via `getQueriesData`/`setQueriesData` over the `['notifications', 'list']` prefix (not a single key), rolling back each snapshotted `[key, data]` pair on error; `cancelQueries`/`invalidateQueries` stay on the bare `['notifications']` prefix (which also covers `['notifications', 'unread-count']`). The unread-count key itself is read and written directly, independent of the list patch.
 
 ### Components (`components/`)
 
@@ -111,6 +118,7 @@ Thin fetch wrappers using `@/libs/fetch` helpers:
 src/features/notifications/
 ├── CLAUDE.md
 ├── index.ts
+├── constants.ts
 ├── types/
 │   └── notification.ts
 ├── services/
