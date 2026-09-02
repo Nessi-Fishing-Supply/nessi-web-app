@@ -10,7 +10,7 @@
 }
 
 .scrimVisible {
-  background: rgb(28 28 28 / 48%);
+  background: var(--scrim);
   pointer-events: auto;
 }
 

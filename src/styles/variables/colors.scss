@@ -95,6 +95,8 @@
   ); // glass pill: surface-300 at 82%; backdrop-filter adds the blur
 
   // Scrims — full-screen overlay tints behind modals, sheets and lightboxes
-  --scrim: rgb(0 0 0 / 50%);
-  --scrim-strong: rgb(0 0 0 / 95%);
+  --scrim: rgb(28 28 28 / 50%); // --color-neutral-900 at 50%
+  --scrim-strong: rgb(
+    0 0 0 / 95%
+  ); // true black — lightboxes want it for photo viewing, not the warm neutral
 }
