@@ -29,10 +29,28 @@ describe('Sparkline', () => {
     expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
-  it('uses the provided color on the polyline stroke', () => {
-    const { container } = render(<Sparkline data={[1, 2, 3]} color="#FF5733" />);
-    const polyline = container.querySelector('polyline');
-    expect(polyline).toHaveAttribute('stroke', '#FF5733');
+  it('applies the default token colour through inline CSS so var() resolves', () => {
+    const { container } = render(<Sparkline data={[1, 2, 3]} />);
+    expect(container.querySelector('polyline')?.getAttribute('style')).toContain(
+      '--color-primary-400',
+    );
+    expect(container.querySelector('polygon')?.getAttribute('style')).toContain(
+      '--color-primary-400',
+    );
+  });
+
+  it('uses a custom colour on the polyline stroke', () => {
+    const { container } = render(<Sparkline data={[1, 2, 3]} color="var(--color-accent-500)" />);
+    expect(container.querySelector('polyline')?.getAttribute('style')).toContain(
+      '--color-accent-500',
+    );
+  });
+
+  it('is decorative: aria-hidden with no img role', () => {
+    const { container } = render(<Sparkline data={[1, 2, 3]} />);
+    const svg = container.querySelector('svg')!;
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg).not.toHaveAttribute('role');
   });
 
   it('respects custom width and height via viewBox', () => {

@@ -37,3 +37,16 @@
   line-height: 1;
   border-radius: var(--spacing-300);
 }
+
+// White-on-green treatment for the TopBar; badge keeps accent-500 with neutral-900 text (5.6:1)
+.light {
+  color: var(--color-white);
+
+  .icon {
+    opacity: 0.85;
+  }
+
+  &:focus-visible {
+    outline-color: var(--surface-page);
+  }
+}

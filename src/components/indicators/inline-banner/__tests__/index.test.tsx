@@ -5,7 +5,7 @@ import InlineBanner from '../index';
 
 beforeEach(() => {
   cleanup();
-  vi.resetAllMocks();
+  vi.clearAllMocks();
 });
 
 describe('InlineBanner', () => {
@@ -53,5 +53,22 @@ describe('InlineBanner', () => {
   it('does not render an action button when action is not provided', () => {
     render(<InlineBanner variant="success" title="Saved!" />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('renders no live region when announce="none"', () => {
+    const { container } = render(
+      <InlineBanner variant="warning" title="Finish setting up your profile" announce="none" />,
+    );
+    const root = container.firstElementChild!;
+    expect(root).not.toHaveAttribute('role');
+    expect(root).not.toHaveAttribute('aria-live');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.getByText('Finish setting up your profile')).toBeInTheDocument();
+  });
+
+  it('lets announce override the variant default', () => {
+    render(<InlineBanner variant="error" title="Saved offline" announce="polite" />);
+    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

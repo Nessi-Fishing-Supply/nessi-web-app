@@ -6,13 +6,19 @@ import { useCartBadgeCount } from '@/features/cart/hooks/use-cart';
 
 import styles from './cart-icon.module.scss';
 
-export default function CartIcon() {
+interface CartIconProps {
+  /** `light` renders the white-on-green treatment for the TopBar; `dark` (default) is today's parchment look. */
+  tone?: 'dark' | 'light';
+  className?: string;
+}
+
+export default function CartIcon({ tone = 'dark', className }: CartIconProps) {
   const count = useCartBadgeCount();
 
   return (
     <Link
       href="/cart"
-      className={styles.link}
+      className={`${styles.link}${tone === 'light' ? ` ${styles.light}` : ''}${className ? ` ${className}` : ''}`}
       aria-label={count > 0 ? `Cart, ${count} items` : 'Cart'}
     >
       <HiOutlineShoppingBag className={styles.icon} aria-hidden="true" />

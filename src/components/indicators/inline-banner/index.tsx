@@ -8,6 +8,11 @@ interface InlineBannerProps {
   description?: string;
   action?: { label: string; onClick: () => void };
   className?: string;
+  /**
+   * Live-region politeness. Defaults from the variant (error/warning → assertive alert, info/success → polite status).
+   * Use 'none' for persistent, static content (e.g. the hub's onboarding nudge) so it never announces on load.
+   */
+  announce?: 'assertive' | 'polite' | 'none';
 }
 
 const icons = {
@@ -23,16 +28,21 @@ const InlineBanner: React.FC<InlineBannerProps> = ({
   description,
   action,
   className,
+  announce,
 }) => {
   const Icon = icons[variant];
-  const role = variant === 'error' || variant === 'warning' ? 'alert' : 'status';
+  const defaultAnnounce = variant === 'error' || variant === 'warning' ? 'assertive' : 'polite';
+  const liveMode = announce ?? defaultAnnounce;
+
+  let liveProps: React.HTMLAttributes<HTMLDivElement> = {};
+  if (liveMode === 'assertive') {
+    liveProps = { role: 'alert', 'aria-live': 'assertive' };
+  } else if (liveMode === 'polite') {
+    liveProps = { role: 'status', 'aria-live': 'polite' };
+  }
 
   return (
-    <div
-      className={`${styles.root} ${styles[variant]} ${className ?? ''}`}
-      role={role}
-      aria-live={role === 'alert' ? 'assertive' : 'polite'}
-    >
+    <div className={`${styles.root} ${styles[variant]} ${className ?? ''}`} {...liveProps}>
       <Icon className={styles.icon} aria-hidden="true" />
       <div className={styles.body}>
         <p className={styles.title}>{title}</p>
