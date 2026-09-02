@@ -199,7 +199,7 @@ Tanstack Query hooks live in `src/features/messaging/hooks/`.
 
 **File:** `src/features/messaging/components/message-button/index.tsx`
 
-Reusable `'use client'` button for initiating direct message threads from server-rendered pages (member profile, shop profile). Props: `{ participantId: string; participantName: string; className?: string }`. Encapsulates auth gate (toast for unauthenticated), `useCreateThread` call with `type: 'direct'`, and navigation to `/messages/{thread.id}`. Shows `aria-busy` during pending state.
+Reusable `'use client'` button for initiating direct message threads from server-rendered pages (member profile, shop profile). Props: `{ participantId: string; participantName: string; className?: string }`. Encapsulates the auth gate (guests get the shared login modal via `useAuthModalStore.getState().openLogin()`, never a toast), the `useCreateThread` call with `type: 'direct'`, and navigation to `/dashboard/messages/{thread.id}`. Shows `aria-busy` during the pending state.
 
 ### TypeBadge
 

@@ -170,13 +170,12 @@ Reusable follow/unfollow button with optimistic count updates, auth gate, and fu
 2. **Following** (active) — filled primary background with white text
 3. **Unfollow** (hover on Following) — filled destructive background with white text
 
-**Auth gate:** Unauthenticated users see a sign-in toast instead of triggering the follow mutation. No redirect — the user stays on the current page.
+**Auth gate:** Unauthenticated users get the shared login modal (`useAuthModalStore.getState().openLogin()` from `@/features/shell/stores/auth-modal-store`) instead of triggering the follow mutation. No redirect and no toast — the user stays on the current page and can follow after signing in.
 
 **Toast messages:**
 
 - Follow success: "Following — You are now following {targetName}."
 - Unfollow success: "Unfollowed — You unfollowed {targetName}."
-- Auth gate: "Sign in to follow — Create an account or sign in to follow {targetName}."
 - Error: "Something went wrong — Please try again."
 
 **ARIA attributes:**
@@ -206,7 +205,7 @@ import { FollowButton } from '@/features/follows';
 - **409/404 handling** — `useFollowToggle` checks `error instanceof FetchError && (error.status === 409 || error.status === 404)` and routes to `onSuccess` instead of `onError`. These are not user-facing errors — they indicate the state was already correct.
 - **DELETE via query params** — The unfollow endpoint (`DELETE /api/follows`) reads `target_type` and `target_id` from `searchParams` (not the request body) because `DELETE` requests with bodies are unreliable in some clients. `unfollowTarget` in the client service builds the query string accordingly.
 - **Self-follow guard** — Blocking self-follows for `target_type = 'member'` is enforced at both the DB level (CHECK constraint) and the application layer (`createFollowServer` throws before the Supabase insert).
-- **Auth gate pattern** — `FollowButton` checks `useAuth().isAuthenticated` before calling the follow mutation. Unauthenticated users see a toast instead of being redirected — they stay on the current page. This pattern is reusable for any social action that requires auth.
+- **Auth gate pattern** — `FollowButton` checks `useAuth().isAuthenticated` before calling the follow mutation. Unauthenticated users get the shared login modal (`useAuthModalStore.getState().openLogin()`) — never a toast as the gate, never a link to `/auth/login` — and stay on the current page. Reuse this for any social action that requires auth.
 
 ## Directory Structure
 
