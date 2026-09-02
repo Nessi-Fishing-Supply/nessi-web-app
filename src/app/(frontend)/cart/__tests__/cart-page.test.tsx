@@ -1,0 +1,86 @@
+/// <reference types="@testing-library/jest-dom" />
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import useContextStore from '@/features/context/stores/context-store';
+import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
+import CartPage from '../cart-page';
+
+const authState = vi.hoisted(() => ({ user: null as { id: string } | null, isLoading: false }));
+vi.mock('@/features/auth/context', () => ({
+  useAuth: () => ({
+    user: authState.user,
+    isAuthenticated: !!authState.user,
+    isLoading: authState.isLoading,
+  }),
+}));
+
+const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: nav.push, replace: nav.replace, back: vi.fn() }),
+}));
+
+// Mock the cart services (not the hooks) — a guest must never call any of them
+const cartService = vi.hoisted(() => ({
+  getCart: vi.fn(),
+  getCartCount: vi.fn(),
+  addToCart: vi.fn(),
+  removeFromCart: vi.fn(),
+  clearCart: vi.fn(),
+  validateCart: vi.fn(),
+  mergeGuestCart: vi.fn(),
+  refreshExpiry: vi.fn(),
+}));
+vi.mock('@/features/cart/services/cart', () => cartService);
+
+vi.mock('@/features/listings/components/also-liked-strip', () => ({
+  default: () => null,
+}));
+
+// STORAGE_KEY in @/features/cart/utils/guest-cart
+const GUEST_CART_KEY = 'nessi_cart';
+
+function createWrapper() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return function Wrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  };
+}
+
+beforeEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+  localStorage.clear();
+  authState.user = null;
+  authState.isLoading = false;
+  useContextStore.getState().reset();
+  useAuthModalStore.getState().reset();
+});
+
+describe('CartPage — guest', () => {
+  it('opens the login modal from "Sign In to Checkout" instead of linking to /auth/login', () => {
+    localStorage.setItem(
+      GUEST_CART_KEY,
+      JSON.stringify([
+        { listingId: 'listing-1', priceAtAdd: 4500, addedAt: new Date().toISOString() },
+      ]),
+    );
+    render(<CartPage />, { wrapper: createWrapper() });
+
+    expect(screen.queryByRole('link', { name: 'Sign In to Checkout' })).toBeNull();
+    expect(document.querySelector('a[href="/auth/login"]')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sign In to Checkout' }));
+
+    expect(useAuthModalStore.getState().modal).toBe('login');
+    expect(cartService.getCart).not.toHaveBeenCalled();
+    expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('keeps the empty-state "Start Shopping" link for a guest with no items', () => {
+    render(<CartPage />, { wrapper: createWrapper() });
+    expect(screen.getByRole('link', { name: 'Start Shopping' })).toHaveAttribute('href', '/');
+    expect(useAuthModalStore.getState().modal).toBeNull();
+  });
+});

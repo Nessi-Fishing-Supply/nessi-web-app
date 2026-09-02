@@ -15,6 +15,7 @@ import {
 } from '@/features/cart/hooks/use-cart';
 import { useGuestCart } from '@/features/cart/hooks/use-guest-cart';
 import useContextStore from '@/features/context/stores/context-store';
+import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import { groupCartBySeller } from '@/features/cart/utils/group-cart';
 import CartItemCard from '@/features/cart/components/cart-item-card';
 import CartSummary from '@/features/cart/components/cart-summary';
@@ -179,9 +180,9 @@ export default function CartPage() {
         <h1 className={styles.pageTitle}>Your Cart</h1>
         <div className={styles.guestNotice} role="status">
           <p>Sign in to complete your purchase and save your cart.</p>
-          <Link href="/auth/login">
-            <Button style="primary">Sign In to Checkout</Button>
-          </Link>
+          <Button style="primary" onClick={() => useAuthModalStore.getState().openLogin()}>
+            Sign In to Checkout
+          </Button>
         </div>
         <div className={styles.guestItems}>
           {guestItems.map((item) => (
