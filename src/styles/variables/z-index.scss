@@ -2,8 +2,15 @@
 /// Z-Index — Design System v1
 ////////////////////
 /// Tier table (SP1 navigation shell). Numeric tokens only — never raw z-index values in modules.
-/// page sticky bars (purchase, cart, wizard footer, compose, onboarding footers) — raw <= 100 (untouched;
-///   lifted above the pill by `bottom: var(--shell-bottom-inset)`)
+/// page sticky bars, routes that KEEP the bottom tab bar (listing purchase bar, cart bar) — raw <= 100
+///   (untouched; lifted above the pill by `bottom: var(--shell-bottom-inset)`, padded with
+///   `--shell-bottom-safe`)
+/// page sticky bars, routes that OPT OUT of the bottom tab bar (create/edit wizard .footer, compose bar,
+///   the four onboarding step footers) — raw <= 100 (untouched; stay at `bottom: 0` and pad with
+///   `--shell-bottom-safe` alone — no pill renders there to clear). Enforced by the route registry's
+///   table test asserting `bottomBar: false` for /onboarding, /dashboard/listings/new,
+///   /dashboard/listings/[id]/edit and /dashboard/messages/[id], and by the AppShell test asserting
+///   `body.hasBottomBar` is absent on those pathnames.
 /// TopBar (sticky) ............................ --z-400  (100)
 /// filter strip (reserved for SP2) ............ --z-500  (150)
 /// BottomTabBar ............................... --z-600  (300)
