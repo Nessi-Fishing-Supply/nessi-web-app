@@ -20,8 +20,8 @@ final word on what actually shipped. Update the table when a step finishes.
 | ------------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | 1 — Foundations          | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 14/14 tasks. Not merged to `main`; not pushed.                                                                   |
 | 2 — Extract session/auth | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 12/12 tasks (2.1–2.12). Task 2.3 shipped a hardened `sanitizeReturnTo` — see Deviations below.                   |
-| 3 — Browse landing       | Not started                                                |                                                                                                                  |
-| 4 — Bottom bar           | Not started                                                |                                                                                                                  |
+| 3 — Browse landing       | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 12/12 tasks. First user-visible change: `/search` renders BrowseLanding.                                         |
+| 4 — Bottom bar           | Next                                                       | 13 tasks. Pre-flight audited clean — no stale anchors found.                                                     |
 | 5 — Dashboard shell      | Not started                                                |                                                                                                                  |
 | 6 — Account hub          | Not started                                                |                                                                                                                  |
 | 7 — TopBar swap          | Not started                                                |                                                                                                                  |
@@ -30,6 +30,11 @@ final word on what actually shipped. Update the table when a step finishes.
 **Deviations from the plan as written**, recorded so no executor re-derives the superseded version:
 
 - **Rollout:** the branch, not `main` (see Execution rules).
+- **Steps 5-8 plan text was corrected on 2026-09-02** (commit `d36487d`) after a pre-flight audit found
+  stale line anchors and two gates that could never go green. Trust the content locators, not any line
+  number a task cites.
+- **`switchToLogin` preserves `inviteToken`** (commit `c7ab6ef`, Ruling N) — contract §3.11 originally
+  specified clearing it, which silently dropped invites on a register -> login -> register round trip.
 - **`sanitizeReturnTo` (Task 2.3):** shipped with an ASCII control-character rejection the plan's original
   code block lacked. Without it, `?returnTo=/%09/evil.com` is an open redirect during login. Task 2.3, the
   contract (§3.10) and step 8 have all been corrected to the shipped version; the dead scheme-prefix check
