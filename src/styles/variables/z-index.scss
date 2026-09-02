@@ -9,7 +9,7 @@
 ///   the four onboarding step footers) — raw <= 100 (untouched; stay at `bottom: 0` and pad with
 ///   `--shell-bottom-safe` alone — no pill renders there to clear). Enforced by the route registry's
 ///   table test asserting `bottomBar: false` for /onboarding, /dashboard/listings/new,
-///   /dashboard/listings/[id]/edit and /dashboard/messages/[id], and by the AppShell test asserting
+///   /dashboard/listings/[id]/edit and /dashboard/messages/[thread_id], and by the AppShell test asserting
 ///   `body.hasBottomBar` is absent on those pathnames.
 /// TopBar (sticky) ............................ --z-400  (100)
 /// filter strip (reserved for SP2) ............ --z-500  (150)
