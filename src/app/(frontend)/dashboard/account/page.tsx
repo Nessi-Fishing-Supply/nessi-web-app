@@ -6,6 +6,7 @@ import { HiExternalLink, HiOutlineShieldExclamation } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import { useMember } from '@/features/members/hooks/use-member';
 import { useLogout } from '@/features/shell/hooks/use-logout';
+import { useContextSwitch } from '@/features/shell/hooks/use-context-switch';
 import { GiAnglerFish } from 'react-icons/gi';
 import { useToast } from '@/components/indicators/toast/context';
 import Modal from '@/components/layout/modal';
@@ -25,6 +26,7 @@ export default function Account() {
   const userId = user?.id ?? '';
   const { data: member, isLoading: memberLoading, isError, refetch } = useMember(userId, !!userId);
   const { showToast } = useToast();
+  const { switchToShop } = useContextSwitch();
   const [isDangerOpen, setDangerOpen] = useState(false);
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -193,6 +195,7 @@ export default function Account() {
                     href="/dashboard/shop/settings"
                     className={styles.shopLink}
                     aria-label={`Go to ${shop.shop_name} settings`}
+                    onClick={() => switchToShop(shop.id, shop.shop_name)}
                   >
                     {shop.shop_name}
                   </Link>

@@ -26,6 +26,7 @@ import { useToast } from '@/components/indicators/toast/context';
 import { useAuth } from '@/features/auth/context';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
 import useContextStore from '@/features/context/stores/context-store';
+import useShellStore from '@/features/shell/stores/shell-store';
 import type { ListingWithPhotos, SellerIdentity } from '@/features/listings/types/listing';
 import styles from './listing-detail.module.scss';
 
@@ -224,6 +225,14 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 <span className={styles.shopContextText}>
                   You&apos;re an admin of {ownShopName ?? 'this shop'}. Switch to edit this listing.
                 </span>
+                <Button
+                  style="secondary"
+                  outline
+                  ariaLabel="Switch account"
+                  onClick={() => useShellStore.getState().openContextSheet()}
+                >
+                  Switch
+                </Button>
               </div>
               <div className={styles.actionButtons}>
                 <Button style="primary" fullWidth disabled ariaLabel="Buy Now — Coming Soon">
@@ -247,6 +256,14 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
               <span className={styles.shopContextText}>
                 Switch to your member account to purchase
               </span>
+              <Button
+                style="secondary"
+                outline
+                ariaLabel="Switch account"
+                onClick={() => useShellStore.getState().openContextSheet()}
+              >
+                Switch
+              </Button>
             </div>
           ) : (
             <div className={styles.actionButtons}>
