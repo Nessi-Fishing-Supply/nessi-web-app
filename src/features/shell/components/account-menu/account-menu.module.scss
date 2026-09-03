@@ -1,0 +1,105 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+/* Non-modal popover anchored under the AccountTrigger inside the sticky header.
+   Sheet tier (--z-800) within the header's own stacking context. lg-only. */
+.menu {
+  position: absolute;
+  top: calc(100% + var(--spacing-200));
+  right: 0;
+  z-index: var(--z-800);
+  display: none;
+  width: var(--width-menu);
+  max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-600));
+  overflow-y: auto;
+  padding: var(--spacing-300);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-600);
+  background: var(--surface-overlay);
+  color: var(--color-neutral-900);
+  box-shadow: var(--shadow-400);
+
+  @include breakpoint(lg) {
+    display: block;
+  }
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-300);
+  padding: var(--spacing-200) var(--spacing-300) var(--spacing-300);
+  border-bottom: 1px solid var(--color-surface-400);
+  margin-bottom: var(--spacing-200);
+}
+
+.identityText {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  margin: var(--spacing-50) 0 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.section {
+  padding-bottom: var(--spacing-200);
+  border-bottom: 1px solid var(--color-surface-400);
+  margin-bottom: var(--spacing-200);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-300);
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-300);
+  border-radius: var(--radius-300);
+  color: var(--color-neutral-900);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+}
+
+.pill {
+  margin-left: auto;
+  padding: var(--spacing-50) var(--spacing-200);
+  border-radius: var(--radius-800);
+  background: var(--color-accent-500);
+  color: var(--color-neutral-900);
+  font-size: var(--font-size-100);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-400);
+  text-transform: uppercase;
+}
+
+.footer {
+  padding-top: var(--spacing-300);
+  border-top: 1px solid var(--color-surface-400);
+  margin-top: var(--spacing-200);
+}
