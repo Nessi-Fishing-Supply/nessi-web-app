@@ -54,7 +54,7 @@
   @include breakpoint(lg) {
     flex: 1;
     position: sticky;
-    top: var(--spacing-600);
+    top: calc(var(--shell-top-inset) + var(--spacing-600));
     align-self: flex-start;
     padding: 0;
   }

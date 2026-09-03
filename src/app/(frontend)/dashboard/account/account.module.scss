@@ -238,7 +238,7 @@
 
   @include breakpoint(lg) {
     position: sticky;
-    top: var(--spacing-600);
+    top: calc(var(--shell-top-inset) + var(--spacing-600));
     margin-bottom: 0;
     align-self: start;
   }

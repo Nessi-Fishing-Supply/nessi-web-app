@@ -1,16 +1,10 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Dashboard Layout — responsive sidebar + main
-   Mobile: no sidebar, full-width content
-   Tablet (md): slim icon-only rail (var(--width-sidebar-rail)) — retired in SP1 step 7
-   Desktop (lg+): full sidebar with labels (var(--width-sidebar))
-
-   The document is the only scroll container. A fixed-height,
-   self-scrolling main would double-scroll under a sticky TopBar,
-   so `.mainContent` no longer sets height/overflow, and the layout
-   has no min-height below lg (the messages shell measures itself
-   against the viewport via useAvailableHeight).
+   Dashboard Layout
+   < lg: single column, document scroll (the detail TopBar + pill are the chrome;
+         no min-height so the messages shell can size itself to one viewport)
+   lg+:  sticky SideNav + content row, at least one viewport under the TopBar
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .dashboardLayout {
@@ -18,11 +12,8 @@
   flex-direction: column;
   background: var(--surface-page);
 
-  @include breakpoint(md) {
-    flex-direction: row;
-  }
-
   @include breakpoint(lg) {
+    flex-direction: row;
     min-height: calc(100dvh - var(--shell-top-inset));
   }
 }
