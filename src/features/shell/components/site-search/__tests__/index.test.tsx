@@ -157,6 +157,43 @@ describe('SiteSearch', () => {
     expect(nav.push).not.toHaveBeenCalled();
   });
 
+  it('disclosing the row does not also open the suggestions popup', () => {
+    // expand() focuses the input, and onFocus opens the popup — so opening search used to
+    // show a popup nobody asked for, and Escape spent its first press dismissing it. Verified
+    // in Chrome: aria-expanded was 'true' immediately on open, and leaving took two presses.
+    renderSearch();
+    expandSearch();
+    expect(getInput()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('one Escape leaves a freshly opened search, restoring focus to the toggle', () => {
+    renderSearch();
+    expandSearch();
+    const cancelled = fireEvent.keyDown(getInput(), { key: 'Escape' });
+    expect(cancelled).toBe(false); // preventDefault: the native search-clear must not fire
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(getToggle()).toHaveAttribute('aria-expanded', 'false');
+    expect(document.activeElement).toBe(getToggle());
+  });
+
+  it('Escape works from the row controls, not just the field', () => {
+    // The handler is bound to the form, not the input. Tab order inside the open row runs
+    // Clear -> Submit -> the dropdown's own buttons; bound to the input, none of them saw
+    // Escape at all, so a keyboard user who tabbed in had no way out. Measured in Chrome
+    // before the fix: two presses on "Submit search" left aria-expanded 'true'.
+    renderSearch();
+    expandSearch();
+    fireEvent.change(getInput(), { target: { value: 'rod' } });
+
+    const submit = screen.getByRole('button', { name: 'Submit search' });
+    submit.focus();
+    fireEvent.keyDown(submit, { key: 'Escape' }); // stage 1 — popup is open, so it closes
+    fireEvent.keyDown(submit, { key: 'Escape' }); // stage 2 — retracts the row
+
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(getToggle()).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('Escape closes the dropdown even with zero suggestions to navigate', () => {
     renderSearch();
     expandSearch();

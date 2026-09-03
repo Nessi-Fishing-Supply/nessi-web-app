@@ -38,6 +38,8 @@ export default function SiteSearch({ className }: SiteSearchProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  // Set by expand() so the focus it triggers does not itself open the suggestions popup.
+  const suppressFocusOpen = useRef(false);
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -63,6 +65,13 @@ export default function SiteSearch({ className }: SiteSearchProps) {
   }, []);
 
   const expand = () => {
+    // Opening the row must not also open the suggestions popup. expand() focuses the
+    // input, onFocus opened the popup, and Escape then spent its first press dismissing
+    // something the user never asked for — so leaving felt like it took two presses. The
+    // DS mock shows this row with a placeholder and no popup, which is also the calmer
+    // thing to look at. Typing or re-focusing still opens it.
+    suppressFocusOpen.current = true;
+
     // flushSync + a synchronous focus call, both inside the same user-activation
     // task as the click, is what makes iOS show the keyboard on the first tap
     // (the SearchPill trick, moved here now that the pill lives in this toggle).
@@ -108,26 +117,27 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     collapse({ restoreFocus: true });
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Escape') {
-      // preventDefault() is called first and unconditionally on BOTH stages. A
-      // native <input type="search"> clears itself on Escape, which fires
-      // onChange and reopens the popup — without this the first Escape looked
-      // like a no-op and the user needed two presses. Stage 2 needs it too: the
-      // field still holds a value at that point, and Chrome would wipe it via
-      // that same native clear.
-      e.preventDefault();
-      if (open) {
-        // Stage 1: dismiss the suggestions popup, keep the field open/focused/populated.
-        setOpen(false);
-        setActiveIndex(-1);
-        return;
-      }
-      // Stage 2: retract the whole row and hand focus back to the toggle.
-      collapse({ restoreFocus: true });
+  // Escape lives on the FORM, not the input. Tab order inside the open row runs
+  // Clear -> Submit -> the dropdown's own buttons, and a handler bound to the input
+  // never sees a key pressed on any of them — a keyboard user who tabbed in had no way
+  // out at all. Bound here it still catches the input's own presses by bubbling.
+  const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key !== 'Escape') return;
+    // preventDefault() first and unconditionally on BOTH stages. A native
+    // <input type="search"> clears itself on Escape, which fires onChange and reopens
+    // the popup; stage 2 needs it too, since the field still holds a value.
+    e.preventDefault();
+    if (open) {
+      // Stage 1: dismiss the suggestions, keep the row open, focused and populated.
+      setOpen(false);
+      setActiveIndex(-1);
       return;
     }
+    // Stage 2: retract the row and hand focus back to the toggle.
+    collapse({ restoreFocus: true });
+  };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!hasSuggestions) return;
 
     if (e.key === 'ArrowDown') {
@@ -204,6 +214,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
       className={`${styles.form} ${className ?? ''}`}
       role="search"
       aria-label="Site search"
+      onKeyDown={handleFormKeyDown}
       onSubmit={handleSubmit}
     >
       <button
@@ -240,7 +251,13 @@ export default function SiteSearch({ className }: SiteSearchProps) {
                   setActiveIndex(-1);
                   setOpen(true);
                 }}
-                onFocus={() => setOpen(true)}
+                onFocus={() => {
+                  if (suppressFocusOpen.current) {
+                    suppressFocusOpen.current = false;
+                    return;
+                  }
+                  setOpen(true);
+                }}
                 onBlur={handleBlur}
                 onKeyDown={handleKeyDown}
                 aria-autocomplete="list"
