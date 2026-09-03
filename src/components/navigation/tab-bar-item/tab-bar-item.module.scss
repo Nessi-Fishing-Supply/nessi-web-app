@@ -79,9 +79,41 @@
     outline-color: var(--color-white);
   }
 
+  // Pill geometry so the hover wash matches the bar's other controls (SearchPill,
+  // AccountTrigger) rather than the 8px rect inherited from the bottom-bar variant.
+  border-radius: var(--radius-800);
+  transition:
+    opacity var(--duration-100) var(--easing-out),
+    background-color var(--duration-100) var(--easing-out);
+
+  // The bar had no hover affordance at all, unlike SearchPill and ContextSwitcher on the
+  // same surface. Same white-wash idiom, one step below SearchPill's 13% resting fill.
+  &:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--color-white) 10%, transparent);
+  }
+
   &.active {
     opacity: 1;
-    box-shadow: inset 0 calc(-1 * var(--spacing-50)) 0 var(--color-accent-500);
+  }
+
+  // The active marker is a real element, not an inset box-shadow. An inset shadow is clipped
+  // by border-radius, so on a rounded, transparent item it rendered as the bottom arc of the
+  // rect — curling up into stubs at both ends instead of sitting flat. Drawn here as a capsule
+  // inset to the item's padding so it underlines the label rather than the whole tap target.
+
+  // It stays --color-accent-500 deliberately: at 3.19:1 on --surface-nav it is the only
+  // treatment that clears WCAG 1.4.11's 3:1 for a non-text state indicator. A white wash or a
+  // primary-700 fill both land near 1.55:1 and cannot carry the state on their own.
+  &.active::after {
+    content: '';
+    position: absolute;
+    right: var(--spacing-300);
+    bottom: 0;
+    left: var(--spacing-300);
+    height: var(--spacing-50);
+    border-radius: var(--radius-800);
+    background: var(--color-accent-500);
   }
 
   .icon {
