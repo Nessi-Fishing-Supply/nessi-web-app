@@ -9,6 +9,7 @@ import SearchOverlay from '@/features/listings/components/search-overlay';
 import { MAIN_CONTENT_ID, SHELL_BOTTOM_PROBE_ID } from '@/features/shared/constants/dom-ids';
 import AuthModals from '@/features/shell/components/auth-modals';
 import AuthQueryListener from '@/features/shell/components/auth-query-listener';
+import ContextSheet from '@/features/shell/components/context-sheet';
 import SellEntryController from '@/features/shell/components/sell-entry-controller';
 import SessionEffects from '@/features/shell/components/session-effects';
 import {
@@ -77,6 +78,7 @@ export default function AppShell({ children }: AppShellProps) {
       <div id={SHELL_BOTTOM_PROBE_ID} aria-hidden="true" className={styles.probe} />
       <AuthModals />
       <SellEntryController />
+      <ContextSheet />
       <SearchOverlay isOpen={searchOverlayOpen} onClose={closeSearch} />
     </>
   );

@@ -40,6 +40,9 @@ vi.mock('@/features/shell/components/session-effects', () => ({ default: () => n
 vi.mock('@/features/shell/components/auth-query-listener', () => ({ default: () => null }));
 vi.mock('@/features/shell/components/auth-modals', () => ({ default: () => null }));
 vi.mock('@/features/shell/components/sell-entry-controller', () => ({ default: () => null }));
+vi.mock('@/features/shell/components/context-sheet', () => ({
+  default: () => <div data-testid="context-sheet" />,
+}));
 vi.mock('@/features/listings/components/search-overlay', () => ({
   default: ({ isOpen }: { isOpen: boolean }) =>
     isOpen ? <div data-testid="search-overlay" /> : null,
@@ -113,6 +116,7 @@ describe('AppShell', () => {
     const probe = document.getElementById(SHELL_BOTTOM_PROBE_ID);
     expect(probe).toHaveAttribute('aria-hidden', 'true');
     expect(screen.getByRole('button', { name: 'Sell your gear' })).toBeInTheDocument();
+    expect(screen.getByTestId('context-sheet')).toBeInTheDocument();
   });
 
   it('toggles all three body classes and shows the bar on "/"', () => {
