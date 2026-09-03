@@ -4,7 +4,12 @@
   display: grid;
   gap: var(--spacing-200);
   width: 100%;
-  grid-template-columns: 1fr;
+
+  // minmax(0, …), never a bare `1fr`: `1fr` means minmax(auto, 1fr), and that `auto`
+  // minimum is the item's min-content width. A wide item (the listing card's Swiper
+  // carousel) then grows the track without bound — on mobile that ballooned the
+  // document to 2^25px and pushed every position:fixed shell element off-screen.
+  grid-template-columns: minmax(0, 1fr);
 
   @include breakpoint(md) {
     &[data-columns='2'] {

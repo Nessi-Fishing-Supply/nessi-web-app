@@ -1,6 +1,6 @@
-////////////////////
+//////////////////// --
 /// Main Imports
-////////////////////
+//////////////////// --
 
 // Normalize
 @use '~normalize.css/normalize' as *;
@@ -47,6 +47,27 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border-width: 0;
+}
+
+// Horizontal-overflow containment for the fixed shell.
+// --
+// On mobile (and in Chrome DevTools device mode) a document wider than the viewport makes the
+// browser widen the LAYOUT viewport to fit it. `position: fixed` anchors to that layout viewport,
+// not to the visual viewport the user sees — so one overflowing element anywhere silently drags
+// the whole shell (bottom pill, TopBar) off-screen. Measured: a runaway grid track took the layout
+// viewport to 1560x3376 at a 390x844 visual viewport and put the pill at y=3296.
+// --
+// `clip` rather than `hidden`: `hidden` on html/body creates a scroll container and breaks every
+// `position: sticky` descendant (the SideNav, filter panel and purchase bar all rely on it).
+// It is set on BOTH elements deliberately — overflow on `html` alone only propagates to the
+// viewport and clips nothing; with `html` non-visible, `body`'s own value finally applies.
+// Safari < 16 drops `clip` and simply goes unguarded, which is the safe degradation.
+// --
+// This is containment, not a licence to overflow: it stops one page's bug taking the chrome down
+// with it, but an overflowing element is still a bug and is still cut off. Fix the source.
+html,
+body {
+  overflow-x: clip;
 }
 
 // Shell insets — toggled by AppShell through body classes from step 4; until then the :root defaults hold
