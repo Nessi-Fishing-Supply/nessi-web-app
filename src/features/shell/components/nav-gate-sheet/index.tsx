@@ -5,11 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import Button from '@/components/controls/button';
 import BottomSheet from '@/components/layout/bottom-sheet';
-import { useToast } from '@/components/indicators/toast/context';
-import { useAuth } from '@/features/auth/context';
 import useContextStore from '@/features/context/stores/context-store';
-import { useMember } from '@/features/members/hooks/use-member';
-import { formatMemberName } from '@/features/members/utils/format-name';
+import { useContextSwitch } from '@/features/shell/hooks/use-context-switch';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import type { NavGateReason } from '@/features/shell/types';
@@ -30,14 +27,12 @@ function isGuestReason(reason: NavGateReason): reason is GuestReason {
 
 export default function NavGateSheet() {
   const router = useRouter();
-  const { showToast } = useToast();
-  const { user } = useAuth();
+  const { switchToMember } = useContextSwitch();
   const gate = useShellStore.use.gate();
   const closeGate = useShellStore.use.closeGate();
   const activeContext = useContextStore.use.activeContext();
   const shopId = activeContext.type === 'shop' ? activeContext.shopId : '';
   const { data: shop } = useShop(shopId, activeContext.type === 'shop');
-  const { data: member } = useMember(user?.id ?? '', !!user);
   // Reaches the native <button> through Button's `ref` prop (step 1 Task 1.15); BottomSheet
   // focuses it on open via `initialFocusRef`.
   const firstButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -70,29 +65,15 @@ export default function NavGateSheet() {
     });
   };
 
-  /**
-   * Local implementation of the `useContextSwitch().switchToMember()` contract (spec §3.13):
-   * no-op when already a member, otherwise switch and toast "Now acting as {member}". The hook
-   * itself ships in SP1 step 6 — see docs/launch-checklist.md, "NavGateSheet context switch".
-   * Never navigates; SessionEffects' context subscription handles query invalidation.
-   */
-  const switchToMember = () => {
-    const context = useContextStore.getState();
-    if (context.activeContext.type === 'member') return;
-    context.switchToMember();
-    if (!member) return; // row not cached yet: switch silently rather than toast a placeholder name
-    showToast({
-      type: 'success',
-      message: `Now acting as ${formatMemberName(member.first_name, member.last_name)}`,
-      description: 'Your context has been switched.',
-    });
-  };
-
   const handleSwitchToMember = () => {
-    switchToMember();
+    switchToMember(); // toast "Now acting as {member}" is owned by useContextSwitch
     closeGate();
-    if (reason === 'inbox-no-permission') router.push('/dashboard/messages');
-    else useShellStore.getState().setPendingSell(true);
+    if (reason === 'inbox-no-permission') {
+      router.push('/dashboard/messages');
+    } else {
+      // sell-no-permission: SellEntryController re-runs the sell entry once the context flips
+      useShellStore.getState().setPendingSell(true);
+    }
   };
 
   return (

@@ -191,7 +191,7 @@ describe('NavGateSheet', () => {
     expect(useShellStore.getState().gate).toBeNull();
   });
 
-  it('still switches (silently) when the member row is not cached yet', () => {
+  it('still switches and toasts a "your profile" fallback when the member row is not cached yet', () => {
     authState.user = { id: 'u1' };
     getMember.mockReturnValue(new Promise(() => {}));
     asShop();
@@ -199,7 +199,11 @@ describe('NavGateSheet', () => {
     openGate('sell-no-permission');
     fireEvent.click(screen.getByRole('button', { name: 'Switch to my profile' }));
     expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
-    expect(showToast).not.toHaveBeenCalled();
+    expect(showToast).toHaveBeenCalledWith({
+      type: 'success',
+      message: 'Now acting as your profile',
+      description: 'Your context has been switched.',
+    });
     expect(useShellStore.getState().pendingSell).toBe(true);
     expect(useShellStore.getState().gate).toBeNull();
   });
@@ -211,6 +215,29 @@ describe('NavGateSheet', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Stay in Reel Deals' }));
     expect(useShellStore.getState().gate).toBeNull();
     expect(useContextStore.getState().activeContext.type).toBe('shop');
+  });
+
+  it('no-permission "Switch to my profile" switches via useContextSwitch (one toast), closes the gate and flags pendingSell', () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    useContextStore.getState().switchToShop('shop-1', 'Reel Deals');
+    useShellStore.setState({
+      gate: { reason: 'sell-no-permission', returnFocusTo: null, continueWith: null },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <NavGateSheet />
+      </QueryClientProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to my profile' }));
+    expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
+    expect(useShellStore.getState().gate).toBeNull();
+    expect(useShellStore.getState().pendingSell).toBe(true);
+    expect(showToast).toHaveBeenCalledTimes(1);
+    expect(showToast).toHaveBeenCalledWith({
+      type: 'success',
+      message: expect.stringMatching(/^Now acting as /),
+      description: 'Your context has been switched.',
+    });
   });
 
   it('moves initial focus to the first action button', async () => {
