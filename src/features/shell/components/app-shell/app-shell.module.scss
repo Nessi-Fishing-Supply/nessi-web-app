@@ -55,3 +55,46 @@
   visibility: hidden;
   pointer-events: none;
 }
+
+/* ── TopBar slots owned by the shell ── */
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-200);
+
+  &:focus-visible {
+    outline: 2px solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.logo {
+  height: var(--spacing-600); /* 24px wordmark */
+  width: auto;
+  fill: var(--color-white);
+}
+
+/* Below md the pill opens the overlay; from md the inline combobox takes over.
+   Wrappers (not the children) are toggled so SearchPill keeps its own display
+   everywhere else (BrowseLanding). */
+.pillSlot {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
+.siteSearchSlot {
+  display: none;
+
+  @include breakpoint(md) {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
+  }
+}

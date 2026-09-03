@@ -1,17 +1,24 @@
 'use client';
 
 import React, { Suspense, useEffect } from 'react';
-import Navbar from '@/components/navigation/navbar';
+import Link from 'next/link';
+import LogoFull from '@/assets/logos/logo_full.svg';
 import OnboardingBanner from '@/components/navigation/onboarding-banner';
 import BottomTabBar from '@/components/navigation/bottom-tab-bar';
+import PrimaryNav from '@/components/navigation/primary-nav';
 import SellFab from '@/components/navigation/sell-fab';
+import TopBar from '@/components/navigation/top-bar';
+import CartIcon from '@/features/cart/components/cart-icon';
 import SearchOverlay from '@/features/listings/components/search-overlay';
 import { MAIN_CONTENT_ID, SHELL_BOTTOM_PROBE_ID } from '@/features/shared/constants/dom-ids';
+import AccountTrigger from '@/features/shell/components/account-trigger';
 import AuthModals from '@/features/shell/components/auth-modals';
 import AuthQueryListener from '@/features/shell/components/auth-query-listener';
 import ContextSheet from '@/features/shell/components/context-sheet';
+import SearchPill from '@/features/shell/components/search-pill';
 import SellEntryController from '@/features/shell/components/sell-entry-controller';
 import SessionEffects from '@/features/shell/components/session-effects';
+import SiteSearch from '@/features/shell/components/site-search';
 import {
   BODY_CLASS_BOTTOM_BAR,
   BODY_CLASS_TOP_BAR,
@@ -29,15 +36,22 @@ export interface AppShellProps {
 }
 
 /**
- * Composition only. Owns the skip link, the header slot (the legacy Navbar until step 7 swaps
- * in TopBar), the ONE `main#main-content`, the BottomTabBar, the inset probe and every
- * shell-level dialog. Body classes are toggled from the route registry so the step-1
- * `--shell-bottom-inset` / `--shell-top-inset` tokens resolve per route.
+ * Composition only. Owns the skip link, the header slot (TopBar, driven by the route registry —
+ * the legacy Navbar is no longer mounted here as of task 7.8), the ONE `main#main-content`, the
+ * BottomTabBar, the inset probe and every shell-level dialog. Body classes are toggled from the
+ * route registry so the step-1 `--shell-bottom-inset` / `--shell-top-inset` tokens resolve per
+ * route.
  */
 export default function AppShell({ children }: AppShellProps) {
   const config = useShellConfig();
   const items = useTabItems();
   const { onSell, busy } = useSellEntry();
+  // Registry rows with `none` at both breakpoints (wizards) render no banner at all.
+  const showTopBar = !(config.topBar === 'none' && config.topBarDesktop === 'none');
+  const detail =
+    config.topBar === 'detail' && config.detailTitle && config.backHref && config.backLabel
+      ? { title: config.detailTitle, backHref: config.backHref, backLabel: config.backLabel }
+      : undefined;
   const keyboardOpen = useKeyboardOpen();
   const anyOverlayOpen = useShellStore(selectAnyShellOverlayOpen);
   const searchOverlayOpen = useShellStore.use.searchOverlayOpen();
@@ -60,7 +74,46 @@ export default function AppShell({ children }: AppShellProps) {
       <a href={`#${MAIN_CONTENT_ID}`} className={styles.skipLink}>
         Skip to content
       </a>
-      <Navbar />
+      {showTopBar ? (
+        <TopBar
+          variant={config.topBar}
+          desktopVariant={config.topBarDesktop}
+          brand={
+            <Link href="/" aria-label="Nessi — Home" className={styles.brandLink}>
+              <LogoFull className={styles.logo} aria-hidden="true" />
+            </Link>
+          }
+          primaryNav={
+            <PrimaryNav
+              items={items}
+              sell={
+                <SellFab
+                  variant="pill"
+                  onClick={(event) => onSell(event.currentTarget)}
+                  busy={busy}
+                />
+              }
+            />
+          }
+          search={
+            <>
+              <div className={styles.pillSlot}>
+                <SearchPill tone="light" />
+              </div>
+              <div className={styles.siteSearchSlot}>
+                <SiteSearch />
+              </div>
+            </>
+          }
+          actions={
+            <>
+              <CartIcon tone="light" />
+              <AccountTrigger />
+            </>
+          }
+          detail={detail}
+        />
+      ) : null}
       <OnboardingBanner />
       <SessionEffects />
       <Suspense fallback={null}>

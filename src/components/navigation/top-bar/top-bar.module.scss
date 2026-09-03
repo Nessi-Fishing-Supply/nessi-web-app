@@ -4,13 +4,22 @@
    hydration); consumers offset from the top with --shell-top-inset instead.
    Surface and text colour live on the per-breakpoint variant classes below —
    every key of MOBILE_CLASS / DESKTOP_CLASS in index.tsx has a real rule here,
-   so no map entry resolves to undefined — never on .header itself. */
+   so no map entry resolves to undefined — never on .header itself.
+
+   z-index: `position: sticky` always creates its own stacking context (independent of the
+   z-index value), so anything nested inside this header — the account popover, the
+   DesktopSearchDropdown search suggestions — is capped at THIS element's root-level tier no
+   matter what z-index it declares locally (--z-800 for both). This must therefore outrank
+   BottomTabBar's real, root-level --z-600 (300), or those two nested overlays render behind
+   the bottom pill wherever the two are visible together on screen (md–lg, before the pill
+   hides at lg — e.g. the inline search combobox open on a tablet-width viewport). See the
+   z-index.scss tier-table header for the full trace. */
 .header {
   --top-bar-height: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
 
   position: sticky;
   top: 0;
-  z-index: var(--z-400);
+  z-index: var(--z-700);
   height: var(--top-bar-height);
 
   /* Unitless 0 fallback (stylelint length-zero-no-unit); the calc() above keeps

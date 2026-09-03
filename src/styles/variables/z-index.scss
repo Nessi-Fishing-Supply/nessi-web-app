@@ -11,9 +11,21 @@
 ///   table test asserting `bottomBar: false` for /onboarding, /dashboard/listings/new,
 ///   /dashboard/listings/[id]/edit and /dashboard/messages/[thread_id], and by the AppShell test asserting
 ///   `body.hasBottomBar` is absent on those pathnames.
-/// TopBar (sticky) ............................ --z-400  (100)
+/// --z-400 (100) is reserved / unused — TopBar was moved off it, see below.
 /// filter strip (reserved for SP2) ............ --z-500  (150)
 /// BottomTabBar ............................... --z-600  (300)
+/// TopBar (sticky) ............................ --z-700  (400)
+///   Shares the sheet-scrim token rather than sitting on its own tier below BottomTabBar.
+///   `position: sticky` always creates a stacking context (CSS Position L3), independent of
+///   z-index, so anything nested inside TopBar — the account popover, DesktopSearchDropdown —
+///   is capped at TopBar's OWN root-level tier no matter what z-index it declares locally.
+///   With TopBar left at the old --z-400 (100), those two nested overlays never actually
+///   reached the --z-800 they declare: BottomTabBar's real, root-level --z-600 (300) painted
+///   over them wherever the two overlap on screen (md–lg, before BottomTabBar hides at lg —
+///   e.g. opening the inline search combobox on a tablet-width viewport). TopBar must outrank
+///   BottomTabBar for its own nested sheet-tier content to actually reach that tier. A tie with
+///   the sheet scrim below resolves in the scrim's favor regardless: it always portals to
+///   #modal-root, which sits later in the DOM than TopBar.
 /// sheet scrim / panel ........................ --z-700 / --z-800  (400 / 410)
 ///   BottomSheet, NavGateSheet, ContextSheet, SearchOverlay, FilterPanel mobile overlay,
 ///   account popover, DesktopSearchDropdown

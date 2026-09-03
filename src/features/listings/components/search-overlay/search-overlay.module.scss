@@ -11,7 +11,7 @@
   position: absolute;
   inset: 0;
   z-index: var(--z-800);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   display: flex;
   flex-direction: column;
   outline: none;
@@ -99,7 +99,7 @@
   &:focus {
     outline: 2px solid var(--color-primary-500);
     outline-offset: calc(var(--focus-ring-offset) * -1);
-    background-color: var(--color-white);
+    background-color: var(--surface-overlay);
   }
 
   // Remove native clear button in webkit
