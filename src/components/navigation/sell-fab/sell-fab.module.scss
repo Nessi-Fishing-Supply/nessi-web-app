@@ -1,11 +1,14 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 .fab {
-  // (60 − 48) / 2 + 8 → the FAB's top edge floats 8px above the pill's top edge.
-  --sell-fab-lift: calc(
-    ((var(--height-nav-bottom) - var(--size-fab)) / 2 + var(--spacing-200)) * -1
-  );
-
+  // Vertically centred in the pill: 64px bar − 48px FAB leaves 8px above and below.
+  // This previously carried translateY(-14px), derived as (60 − 48) / 2 + 8 back when
+  // --height-nav-bottom was 60px, which floated the FAB 8px proud of the pill's top edge and left
+  // 20px of empty pill beneath it — it read as misaligned rather than deliberate. The DS calls for a
+  // 64px bar and only a slight raise ("48px orange circle, +6px above baseline"), so the old lift was
+  // compounding a wrong bar height with an over-large offset. Centred is the balanced reading; to
+  // restore a deliberate float, add a translateY here and to the hover/active/reduced-motion rules
+  // together, so the composed transform never snaps back.
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -18,14 +21,12 @@
   color: var(--color-white);
   box-shadow: var(--shadow-sell);
   cursor: pointer;
-  transform: translateY(var(--sell-fab-lift));
   transition:
     transform var(--duration-100) var(--easing-spring),
     background-color var(--duration-100) var(--easing-out);
 
-  // Always the composed transform so the float never snaps back.
   &:active {
-    transform: translateY(var(--sell-fab-lift)) scale(0.95);
+    transform: scale(0.95);
   }
 
   &:focus-visible {
@@ -37,7 +38,7 @@
   @media (hover: hover) {
     &:hover {
       background: var(--color-accent-600);
-      transform: translateY(var(--sell-fab-lift)) scale(1.08);
+      transform: scale(1.08);
     }
   }
 }
@@ -87,6 +88,6 @@
 
   .fab:hover,
   .fab:active {
-    transform: translateY(var(--sell-fab-lift));
+    transform: none;
   }
 }
