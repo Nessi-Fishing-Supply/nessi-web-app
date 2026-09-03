@@ -1,5 +1,3 @@
-@use '@/styles/mixins/breakpoints' as *;
-
 /* Inline combobox on the green bar (md+). The caller decides when it is shown. */
 .form {
   position: relative;
@@ -20,6 +18,10 @@
   &:focus-within {
     background: color-mix(in srgb, var(--color-white) 20%, transparent);
     box-shadow: 0 0 0 2px var(--surface-page);
+
+    /* box-shadow is dropped in forced-colors mode; this becomes a real, visible
+       outline there while staying invisible (transparent) everywhere else. */
+    outline: 2px solid transparent;
   }
 }
 
@@ -42,7 +44,10 @@
   outline: none;
   background: transparent;
   color: color-mix(in srgb, var(--color-white) 80%, transparent); /* 5.1:1 over the 13% pill */
-  font-size: var(--font-size-600);
+
+  /* 16px, not the DS's 14px text token: below 16px iOS/iPadOS zooms the page on
+     focus. The 36px field has headroom for this line-height, so nothing fights it. */
+  font-size: var(--font-size-750);
   line-height: var(--line-height-100);
   appearance: none;
 
@@ -60,8 +65,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: var(--height-btn-sm);
-  height: var(--height-btn-sm);
+
+  /* 44x44 tap target — bigger than the 36px pill, so it overflows the field's
+     visual height a little. There is no visible fill (background: none) so the
+     extra hit area is invisible, and the 56px bar row has room either side. */
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
   padding: 0;
   border: none;
   border-radius: var(--radius-circle);

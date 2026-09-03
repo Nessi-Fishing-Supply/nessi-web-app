@@ -73,20 +73,76 @@ describe('SiteSearch', () => {
     expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it('keeps the dropdown open on Escape without suggestions and closes it with suggestions', async () => {
+  it('Escape closes the dropdown even with zero suggestions to navigate', () => {
+    renderSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('Escape closes the dropdown and clears the active suggestion when suggestions are shown', async () => {
     getAutocompleteSuggestions.mockResolvedValue([{ term: 'rod holder', type: 'suggestion' }]);
     renderSearch();
     const input = getInput();
     fireEvent.focus(input);
-    fireEvent.keyDown(input, { key: 'Escape' });
-    expect(input).toHaveAttribute('aria-expanded', 'true');
-
     fireEvent.change(input, { target: { value: 'ro' } });
     await screen.findByRole('option', { name: 'rod holder' });
     expect(input).toHaveAttribute('aria-controls', 'desktop-search-suggestions');
 
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input).toHaveAttribute('aria-activedescendant', 'desktop-search-suggestions-option-0');
+
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('exposes a valid aria-controls target even with no suggestions to show', () => {
+    renderSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+
+    const controlsId = input.getAttribute('aria-controls');
+    expect(controlsId).toBeTruthy();
+    expect(document.getElementById(controlsId as string)).not.toBeNull();
+  });
+
+  it('keeps the dropdown open when focus moves to a quick-category button inside the form', () => {
+    renderSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+    const rodsButton = screen.getByRole('button', { name: 'Rods' });
+
+    fireEvent.focusOut(input, { relatedTarget: rodsButton });
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('keeps the dropdown open when the blur reports a null relatedTarget', () => {
+    renderSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+
+    fireEvent.focusOut(input, { relatedTarget: null });
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('closes the dropdown when focus moves outside the search form entirely', () => {
+    renderSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+
+    try {
+      fireEvent.focusOut(input, { relatedTarget: outside });
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      document.body.removeChild(outside);
+    }
   });
 
   it('ArrowDown highlights the first suggestion and Enter submits it', async () => {

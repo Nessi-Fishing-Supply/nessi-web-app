@@ -16,12 +16,13 @@ export interface SiteSearchProps {
 
 const INPUT_ID = 'site-search';
 const LIST_ID = 'desktop-search-suggestions';
-/** Lets a mousedown inside the dropdown land before the field's blur closes it. */
-const BLUR_CLOSE_MS = 200;
+/** Id for the recents/categories popup, so the combobox always has something valid to control. */
+const DROPDOWN_ID = 'site-search-dropdown';
 
 /**
  * md+ inline search combobox on the green bar. Behaviour is the former Navbar
- * form (navbar/index.tsx L96–149, L278–350) moved verbatim; only the styling is new.
+ * form (handleSearchSubmit, handleSearchKeyDown, handleSearchSelect and the
+ * role="search" form in navbar/index.tsx) moved verbatim; only the styling is new.
  */
 export default function SiteSearch({ className }: SiteSearchProps) {
   const router = useRouter();
@@ -50,6 +51,12 @@ export default function SiteSearch({ className }: SiteSearchProps) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape') {
+      setOpen(false);
+      setActiveIndex(-1);
+      return;
+    }
+
     if (!hasSuggestions) return;
 
     if (e.key === 'ArrowDown') {
@@ -58,9 +65,6 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
-    } else if (e.key === 'Escape') {
-      setOpen(false);
-      setActiveIndex(-1);
     }
   };
 
@@ -91,6 +95,21 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     inputRef.current?.focus();
   };
 
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const next = e.relatedTarget as Node | null;
+    // Chrome fires focusout with relatedTarget === null when focus lands on
+    // <body> for reasons that never actually leave the field — clicking the
+    // dropdown's own padding, dragging its scrollbar, switching windows. Treat
+    // that as still-inside rather than closing the popup out from under it.
+    if (!next) return;
+    // Every dropdown control (recents, clear-all, quick categories, the
+    // suggestion listbox) lives inside this same <form>, so tabbing from the
+    // input into any of them must not close it — only close once focus
+    // actually leaves the form.
+    if (e.currentTarget.form?.contains(next)) return;
+    setOpen(false);
+  };
+
   return (
     <form
       className={`${styles.form} ${className ?? ''}`}
@@ -119,13 +138,11 @@ export default function SiteSearch({ className }: SiteSearchProps) {
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => {
-            window.setTimeout(() => setOpen(false), BLUR_CLOSE_MS);
-          }}
+          onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           aria-autocomplete="list"
           aria-expanded={open}
-          aria-controls={open && hasSuggestions ? LIST_ID : undefined}
+          aria-controls={open ? (hasSuggestions ? LIST_ID : DROPDOWN_ID) : undefined}
           aria-activedescendant={activeIndex >= 0 ? `${LIST_ID}-option-${activeIndex}` : undefined}
           autoComplete="off"
         />
@@ -143,20 +160,28 @@ export default function SiteSearch({ className }: SiteSearchProps) {
           <HiSearch aria-hidden="true" />
         </button>
       </div>
-      <DesktopSearchDropdown
-        isOpen={open}
-        query={query}
-        suggestions={suggestions}
-        showSuggestions={hasSuggestions}
-        activeIndex={activeIndex}
-        listId={LIST_ID}
-        recentSearches={recentSearches}
-        onSelectSuggestion={handleSelectSuggestion}
-        onSelectRecentSearch={handleSelectRecent}
-        onRemoveRecentSearch={removeRecentSearch}
-        onClearRecentSearches={clearRecentSearches}
-        onSelectCategory={handleSelectCategory}
-      />
+      {open && (
+        // Non-modal popup (no scrim, no Tab trap — Escape above already closes
+        // it and leaves focus on the input). Its own id/role give the
+        // combobox a valid aria-controls target even when there are no
+        // suggestions to render the LIST_ID listbox for.
+        <div id={DROPDOWN_ID} role="dialog" aria-label="Search suggestions">
+          <DesktopSearchDropdown
+            isOpen={open}
+            query={query}
+            suggestions={suggestions}
+            showSuggestions={hasSuggestions}
+            activeIndex={activeIndex}
+            listId={LIST_ID}
+            recentSearches={recentSearches}
+            onSelectSuggestion={handleSelectSuggestion}
+            onSelectRecentSearch={handleSelectRecent}
+            onRemoveRecentSearch={removeRecentSearch}
+            onClearRecentSearches={clearRecentSearches}
+            onSelectCategory={handleSelectCategory}
+          />
+        </div>
+      )}
     </form>
   );
 }
