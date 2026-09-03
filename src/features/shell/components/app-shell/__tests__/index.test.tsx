@@ -11,7 +11,6 @@ import {
   BODY_CLASS_BOTTOM_BAR,
   BODY_CLASS_TOP_BAR,
   BODY_CLASS_TOP_BAR_DESKTOP,
-  KEYBOARD_CLOSE_DEBOUNCE_MS,
 } from '@/features/shell/constants';
 import AppShell from '../index';
 
@@ -210,24 +209,49 @@ describe('AppShell', () => {
     expect(screen.queryByRole('link', { name: 'Cart' })).not.toBeInTheDocument();
   });
 
-  // Stronger than a store-mirror assertion: drives the real useKeyboardOpen() subscription
-  // through an actual focus event, so this fails if BottomTabBar's `hidden` prop stops reading
-  // the hook (a plain `useShellStore.setState({ keyboardOpen: true })` would not — that store
-  // value is only a mirror of this hook, written back by AppShell's own effect, so setting it
-  // directly proves nothing about the wiring under test).
-  it('hides the bottom bar while the keyboard is open but keeps body.hasBottomBar', () => {
-    vi.useFakeTimers();
+  // Drives the real useKeyboardOpen() subscription through an actual visualViewport resize,
+  // so this fails if BottomTabBar's `hidden` prop stops reading the hook. A plain
+  // useShellStore.setState({ keyboardOpen: true }) would not — that store value is only a
+  // mirror the hook writes back through AppShell's effect, so setting it proves nothing.
+  it('hides the bottom bar when the viewport actually collapses, keeping body.hasBottomBar', () => {
+    const listeners = new Set<() => void>();
+    const vv = {
+      height: 800,
+      addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+    };
+    Object.defineProperty(window, 'visualViewport', {
+      value: vv,
+      configurable: true,
+      writable: true,
+    });
+    Object.defineProperty(window, 'innerHeight', {
+      value: 800,
+      configurable: true,
+      writable: true,
+    });
+
     renderShell(<input type="text" aria-label="Note" />);
-    const field = screen.getByLabelText('Note');
+    expect(bottomBar()).not.toHaveAttribute('hidden');
+
+    // Focus alone must NOT hide it — the owner reported that twice, on desktop and mobile.
     act(() => {
-      fireEvent.focusIn(field);
+      fireEvent.focusIn(screen.getByLabelText('Note'));
+    });
+    expect(bottomBar()).not.toHaveAttribute('hidden');
+
+    // A real keyboard covering the bottom does hide it.
+    act(() => {
+      vv.height = 400;
+      listeners.forEach((fn) => fn());
     });
     expect(bottomBar()).toHaveAttribute('hidden');
     expect(document.body.classList.contains(BODY_CLASS_BOTTOM_BAR)).toBe(true);
     expect(useShellStore.getState().keyboardOpen).toBe(true);
+
     act(() => {
-      fireEvent.focusOut(field);
-      vi.advanceTimersByTime(KEYBOARD_CLOSE_DEBOUNCE_MS);
+      vv.height = 800;
+      listeners.forEach((fn) => fn());
     });
     expect(bottomBar()).not.toHaveAttribute('hidden');
     expect(useShellStore.getState().keyboardOpen).toBe(false);

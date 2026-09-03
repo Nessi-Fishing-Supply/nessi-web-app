@@ -1,161 +1,109 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act, fireEvent, cleanup } from '@testing-library/react';
-import { useKeyboardOpen, isTextLikeTarget } from '../use-keyboard-open';
-import { KEYBOARD_CLOSE_DEBOUNCE_MS } from '@/features/shell/constants';
+import { renderHook, act, cleanup } from '@testing-library/react';
+import { useKeyboardOpen } from '../use-keyboard-open';
+import { KEYBOARD_VIEWPORT_RATIO } from '@/features/shell/constants';
 
-function input(type: string): HTMLInputElement {
-  const el = document.createElement('input');
-  el.type = type;
-  document.body.appendChild(el);
-  return el;
+/**
+ * Drives window.visualViewport, which is the only signal this hook reads. Returns a
+ * `resize` helper so a test can shrink the visual viewport the way an on-screen
+ * keyboard does on iOS, where the layout viewport stays put.
+ */
+function stubVisualViewport(height: number) {
+  const listeners = new Set<() => void>();
+  const vv = {
+    height,
+    addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+    removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+  };
+  vi.stubGlobal('visualViewport', vv);
+  Object.defineProperty(window, 'visualViewport', {
+    value: vv,
+    configurable: true,
+    writable: true,
+  });
+  return {
+    resize(next: number) {
+      vv.height = next;
+      listeners.forEach((fn) => fn());
+    },
+  };
 }
 
-/** The focus heuristic only applies where focusing a field actually raises a keyboard. */
-function setPointer(kind: 'coarse' | 'fine') {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: query.includes('pointer: coarse') ? kind === 'coarse' : false,
-    media: query,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-    onchange: null,
-  }));
+function textInput(): HTMLInputElement {
+  const el = document.createElement('input');
+  el.type = 'search';
+  document.body.appendChild(el);
+  return el;
 }
 
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  vi.useFakeTimers();
   document.body.innerHTML = '';
-  setPointer('coarse'); // touch device — the case the focus heuristic exists for
+  Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true, writable: true });
 });
 
 afterEach(() => {
-  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-describe('isTextLikeTarget', () => {
-  it('accepts text inputs, textareas and contenteditable elements', () => {
-    const editable = document.createElement('div');
-    editable.setAttribute('contenteditable', 'true');
-    expect(isTextLikeTarget(input('text'))).toBe(true);
-    expect(isTextLikeTarget(input('search'))).toBe(true);
-    expect(isTextLikeTarget(document.createElement('textarea'))).toBe(true);
-    expect(isTextLikeTarget(editable)).toBe(true);
-  });
-
-  it('ignores non-text inputs, plain elements, null and fields inside the bottom bar', () => {
-    const bar = document.createElement('nav');
-    bar.setAttribute('data-shell-bottom-bar', '');
-    const barInput = document.createElement('input');
-    barInput.type = 'text';
-    bar.appendChild(barInput);
-    expect(isTextLikeTarget(input('checkbox'))).toBe(false);
-    expect(isTextLikeTarget(input('submit'))).toBe(false);
-    expect(isTextLikeTarget(document.createElement('button'))).toBe(false);
-    expect(isTextLikeTarget(barInput)).toBe(false);
-    expect(isTextLikeTarget(null)).toBe(false);
-  });
-});
-
 describe('useKeyboardOpen', () => {
-  it('is false until a text-like field receives focus', () => {
+  it('is false at rest', () => {
+    stubVisualViewport(800);
     const { result } = renderHook(() => useKeyboardOpen());
     expect(result.current).toBe(false);
   });
 
-  it('turns true on focusin of a text input and false 150ms after focusout', () => {
-    const field = input('text');
+  it('reports open when the visual viewport actually collapses', () => {
+    const vv = stubVisualViewport(800);
     const { result } = renderHook(() => useKeyboardOpen());
-    act(() => {
-      fireEvent.focusIn(field);
-    });
+    // Below the ratio — an iOS keyboard covering the bottom of the screen.
+    act(() => vv.resize(800 * KEYBOARD_VIEWPORT_RATIO - 1));
     expect(result.current).toBe(true);
-    act(() => {
-      fireEvent.focusOut(field);
-    });
-    expect(result.current).toBe(true);
-    act(() => {
-      vi.advanceTimersByTime(KEYBOARD_CLOSE_DEBOUNCE_MS - 1);
-    });
-    expect(result.current).toBe(true);
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
+  });
+
+  it('stays closed for a shrink too small to be a keyboard', () => {
+    const vv = stubVisualViewport(800);
+    const { result } = renderHook(() => useKeyboardOpen());
+    // A URL bar or a scrollbar, not a keyboard.
+    act(() => vv.resize(800 * KEYBOARD_VIEWPORT_RATIO + 1));
     expect(result.current).toBe(false);
   });
 
-  it('cancels the pending close when focus moves straight to another text field', () => {
-    const a = input('text');
-    const b = document.createElement('textarea');
-    document.body.appendChild(b);
+  it('clears again when the viewport comes back', () => {
+    const vv = stubVisualViewport(800);
     const { result } = renderHook(() => useKeyboardOpen());
-    act(() => {
-      fireEvent.focusIn(a);
-      fireEvent.focusOut(a);
-      fireEvent.focusIn(b);
-    });
-    act(() => {
-      vi.advanceTimersByTime(KEYBOARD_CLOSE_DEBOUNCE_MS);
-    });
+    act(() => vv.resize(400));
     expect(result.current).toBe(true);
-  });
-
-  it('ignores checkbox focus', () => {
-    const checkbox = input('checkbox');
-    const { result } = renderHook(() => useKeyboardOpen());
-    act(() => {
-      fireEvent.focusIn(checkbox);
-    });
+    act(() => vv.resize(800));
     expect(result.current).toBe(false);
   });
 
-  it('ignores focus on a fine-pointer device, where no on-screen keyboard exists', () => {
-    // Reported from the browser: clicking the search field on a desktop window at phone width made
-    // the bottom pill vanish. Nothing raises a keyboard there, so nothing should hide the bar.
-    setPointer('fine');
-    const field = input('text');
+  it('does NOT report open merely because a text field took focus', () => {
+    // The regression this hook exists to not repeat. Focus used to be treated as a proxy for
+    // "a keyboard is about to cover the bar", which hid the bottom pill the instant the user
+    // clicked into search — twice reported by the owner, on desktop and then on mobile.
+    // Nothing has actually covered anything until the visual viewport says so.
+    const vv = stubVisualViewport(800);
     const { result } = renderHook(() => useKeyboardOpen());
+    const field = textInput();
+
     act(() => {
-      fireEvent.focusIn(field);
+      field.focus();
+      field.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     });
+
     expect(result.current).toBe(false);
+
+    // And it still reacts to the real signal afterwards.
+    act(() => vv.resize(400));
+    expect(result.current).toBe(true);
   });
 
-  it('still reports the keyboard on a fine-pointer device when the viewport actually shrinks', () => {
-    // The viewport measurement is a direct observation, not a proxy, so it needs no pointer check.
-    setPointer('fine');
-    const viewport = Object.assign(new EventTarget(), { height: 800 });
-    Object.defineProperty(window, 'visualViewport', { value: viewport, configurable: true });
-    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+  it('server snapshot is false, so the bar renders identically before hydration', () => {
+    stubVisualViewport(800);
     const { result } = renderHook(() => useKeyboardOpen());
-    act(() => {
-      viewport.height = 300;
-      viewport.dispatchEvent(new Event('resize'));
-    });
-    expect(result.current).toBe(true);
-    Object.defineProperty(window, 'visualViewport', { value: undefined, configurable: true });
-  });
-
-  it('falls back to the visualViewport height ratio', () => {
-    const viewport = Object.assign(new EventTarget(), { height: 800 });
-    Object.defineProperty(window, 'visualViewport', { value: viewport, configurable: true });
-    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
-    const { result } = renderHook(() => useKeyboardOpen());
-    act(() => {
-      viewport.height = 300;
-      viewport.dispatchEvent(new Event('resize'));
-    });
-    expect(result.current).toBe(true);
-    act(() => {
-      viewport.height = 800;
-      viewport.dispatchEvent(new Event('resize'));
-    });
     expect(result.current).toBe(false);
-    Object.defineProperty(window, 'visualViewport', { value: undefined, configurable: true });
   });
 });
