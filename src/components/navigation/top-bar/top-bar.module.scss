@@ -1,0 +1,157 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+/* The bar owns its own height. It never reads --shell-top-inset (0 before
+   hydration); consumers offset from the top with --shell-top-inset instead.
+   Surface and text colour live on the per-breakpoint variant classes below —
+   every key of MOBILE_CLASS / DESKTOP_CLASS in index.tsx has a real rule here,
+   so no map entry resolves to undefined — never on .header itself. */
+.header {
+  --top-bar-height: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+
+  position: sticky;
+  top: 0;
+  z-index: var(--z-400);
+  height: var(--top-bar-height);
+
+  /* Unitless 0 fallback (stylelint length-zero-no-unit); the calc() above keeps
+     0px because calc() rejects a bare 0 next to a length. */
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+/* ── Below lg: the mobile variant decides ── */
+
+/* Brand chrome. minimal shares it: the spec's top-bar row defines minimal as
+   "brand background + logo link only" (linear flows). */
+.mobileBrand,
+.mobileMinimal {
+  background: var(--surface-nav);
+  color: var(--color-white);
+}
+
+.mobileNone {
+  display: none;
+}
+
+.mobileDetail {
+  background: var(--surface-page);
+  color: var(--color-neutral-900);
+  box-shadow: inset 0 -1px 0 var(--color-surface-500); /* 1px rule without changing the 56px row */
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-300);
+  height: var(--height-nav-top);
+  padding: 0 var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding: 0 var(--spacing-600);
+  }
+
+  @include breakpoint(lg) {
+    gap: var(--spacing-500);
+    padding: 0 var(--spacing-700);
+  }
+}
+
+.mobileDetail .brandRow {
+  display: none;
+}
+
+.brandSlot {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.search {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.primaryNav {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.mobileMinimal .search,
+.mobileMinimal .actions {
+  display: none;
+}
+
+.detailRow {
+  display: flex;
+  height: var(--height-nav-top);
+}
+
+.detailRow .detail {
+  flex: 1;
+  height: var(--height-nav-top);
+  background: transparent;
+}
+
+.detail > p {
+  /* DS detail title: DM Sans 500 at 16px — use --font-size-750 */
+  font-size: var(--font-size-750);
+  font-weight: var(--font-weight-500);
+  color: var(--color-neutral-900);
+  text-align: center;
+  padding-right: var(--min-touch-target); /* balances the 44px back link so the title is centred */
+}
+
+/* ── lg and up: the desktop variant decides ── */
+@include breakpoint(lg) {
+  .mobileNone {
+    display: block;
+  }
+
+  .mobileDetail {
+    box-shadow: none; /* surface + colour come from .desktopBrand / .desktopMinimal below */
+  }
+
+  .mobileDetail .brandRow {
+    display: flex;
+  }
+
+  .mobileMinimal .search,
+  .mobileMinimal .actions {
+    display: flex;
+  }
+
+  .primaryNav {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .detailRow {
+    display: none;
+  }
+
+  /* Declared after the base .mobileDetail rule so, at equal specificity, the
+     desktop surface wins for detail-below-lg / brand-at-lg routes. */
+  .desktopBrand,
+  .desktopMinimal {
+    background: var(--surface-nav);
+    color: var(--color-white);
+  }
+
+  .desktopMinimal .search,
+  .desktopMinimal .primaryNav,
+  .desktopMinimal .actions {
+    display: none;
+  }
+
+  .desktopNone {
+    display: none;
+  }
+}
