@@ -1,0 +1,57 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+// sr-only until keyboard focus, then a fixed pill in the top-left (spec §8 "Skip link").
+.skipLink {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+
+  &:focus-visible {
+    position: fixed;
+    top: var(--spacing-200);
+    left: var(--spacing-200);
+    z-index: var(--z-1200);
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: var(--spacing-200) var(--spacing-400);
+    clip-path: none;
+    background: var(--surface-overlay);
+    color: var(--color-neutral-900);
+    border-radius: var(--radius-300);
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-600);
+    font-weight: var(--font-weight-600);
+    text-decoration: none;
+  }
+}
+
+// The only in-flow consumer of the bottom inset (0 at lg and on opt-out routes).
+.content {
+  display: block;
+  padding-bottom: var(--shell-bottom-inset);
+
+  // Programmatic skip-link target, not an interactive control.
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+// Out-of-flow probe: JS reads offsetHeight to get the resolved inset without parsing calc().
+// Intentionally `bottom: 0` with no --shell-bottom-safe padding — it measures the inset,
+// it does not sit above the home indicator (documented exemption to spec §11.3).
+.probe {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: var(--shell-bottom-inset);
+  visibility: hidden;
+  pointer-events: none;
+}
