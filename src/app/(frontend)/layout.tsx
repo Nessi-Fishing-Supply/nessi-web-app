@@ -1,13 +1,10 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { DM_Sans, DM_Serif_Display } from 'next/font/google';
 import type { Viewport } from 'next';
 import '@/styles/globals.scss';
-import Navbar from '@/components/navigation/navbar';
-import OnboardingBanner from '@/components/navigation/onboarding-banner';
-import SessionEffects from '@/features/shell/components/session-effects';
-import AuthQueryListener from '@/features/shell/components/auth-query-listener';
-import AuthModals from '@/features/shell/components/auth-modals';
 import Providers from '@/libs/providers';
+import AppShell from '@/features/shell/components/app-shell';
+import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -45,15 +42,8 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${dmSans.variable} ${dmSans.className} ${dmSerif.variable}`}>
         <Providers>
-          <Navbar />
-          <OnboardingBanner />
-          <SessionEffects />
-          <Suspense fallback={null}>
-            <AuthQueryListener />
-          </Suspense>
-          {children}
-          <AuthModals />
-          <div id="modal-root"></div>
+          <AppShell>{children}</AppShell>
+          <div id={MODAL_ROOT_ID} />
         </Providers>
         <Analytics />
         <SpeedInsights />

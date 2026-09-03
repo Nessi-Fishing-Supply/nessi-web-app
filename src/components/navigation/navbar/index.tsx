@@ -29,7 +29,6 @@ import LogoFull from '@/assets/logos/logo_full.svg';
 import { LISTING_CATEGORIES } from '@/features/listings/constants/category';
 import { useAutocomplete } from '@/features/listings/hooks/use-autocomplete';
 import DesktopSearchDropdown from '@/features/listings/components/desktop-search-dropdown';
-import SearchOverlay from '@/features/listings/components/search-overlay';
 import { useRecentSearches } from '@/features/listings/hooks/use-recent-searches';
 import type { AutocompleteSuggestion } from '@/features/listings/types/search';
 import type { ListingCategory } from '@/features/listings/types/listing';
@@ -76,9 +75,7 @@ export default function Navbar() {
   const activeShopId = activeContext.type === 'shop' ? activeContext.shopId : '';
   const { data: activeShop } = useShop(activeShopId, activeContext.type === 'shop');
   const openLogin = useAuthModalStore.use.openLogin();
-  const searchOverlayOpen = useShellStore.use.searchOverlayOpen();
   const openSearch = useShellStore.use.openSearch();
-  const closeSearch = useShellStore.use.closeSearch();
   const logout = useLogout();
 
   const { data: searchSuggestions = [] } = useAutocomplete(searchQuery);
@@ -239,10 +236,6 @@ export default function Navbar() {
             onSelectCategory={handleCategorySelect}
           />
         </form>
-        <button className={styles.button} type="button" aria-disabled="true">
-          Sell Your Gear
-        </button>
-
         {mounted && isAuthenticated && <NotificationBell />}
 
         {mounted && isAuthenticated && user ? (
@@ -425,8 +418,6 @@ export default function Navbar() {
           </Link>
         ))}
       </div>
-
-      <SearchOverlay isOpen={searchOverlayOpen} onClose={closeSearch} />
     </nav>
   );
 }

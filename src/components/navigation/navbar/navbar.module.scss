@@ -14,18 +14,6 @@
   height: var(--spacing-700);
 }
 
-.button {
-  background-color: var(--color-accent-500);
-  color: var(--color-neutral-900);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-300) var(--spacing-600);
-  border-radius: var(--spacing-200);
-  border: none;
-  font-weight: 600;
-}
-
 .form {
   position: relative;
   flex-grow: 1;
