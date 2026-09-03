@@ -23,8 +23,8 @@ final word on what actually shipped. Update the table when a step finishes.
 | 3 — Browse landing       | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 12/12 tasks. First user-visible change: `/search` renders BrowseLanding.                                                                         |
 | 4 — Bottom bar           | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 13/13 tasks. BottomTabBar + Sell FAB + AppShell live; the shell now owns the single `main` landmark.                                             |
 | 5 — Dashboard shell      | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 8/8 tasks. `/dashboard/notifications` is a real route; SideNav is a labelled landmark. 5.4 needed no change — the registry rows already existed. |
-| 6 — Account hub          | Next                                                       | 13 tasks. Rebuilds `/dashboard` as the account hub.                                                                                              |
-| 7 — TopBar swap          | Not started                                                |                                                                                                                                                  |
+| 6 — Account hub          | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 13/13 tasks. `/dashboard` is the Account Hub; global context switcher live. First page _body_ redesigned.                                        |
+| 7 — TopBar swap          | Next                                                       | 11 tasks. Deletes the 567-line Navbar and ships the DS TopBar.                                                                                   |
 | 8 — Docs + showcase      | Not started                                                | Must reflect the hardened `sanitizeReturnTo` (commit `d044ef8`), not the version this plan originally specified.                                 |
 
 **Deviations from the plan as written**, recorded so no executor re-derives the superseded version:
