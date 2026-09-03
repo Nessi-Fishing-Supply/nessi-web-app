@@ -76,8 +76,13 @@
   font-weight: var(--font-weight-500);
   text-decoration: none;
 
+  // Matches SideNav's own hover fill exactly (--surface-raised on --surface-overlay
+  // is ~1.09:1 — not a text/UI-boundary contrast claim, just a subtle wash). It used
+  // to be --surface-sunken (~1.40:1 on this panel), which read as MORE selected than
+  // the current-page row below (~1.09:1) — a hovered, non-active row must never look
+  // more "on" than the actual current page.
   &:hover {
-    background: var(--surface-sunken);
+    background: var(--surface-raised);
   }
 
   &:focus-visible {
@@ -85,11 +90,18 @@
     outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 
-  // Matches SideNav's own `&[aria-current='page']` treatment (~9.3:1 on this surface).
+  // Matches SideNav's own `&[aria-current='page']` background (~1.09:1 on this
+  // panel — same weak wash as :hover above, by design, so hovering the active row
+  // doesn't visibly change it). What SideNav doesn't need but this popover does is a
+  // cue that survives a hover on an INACTIVE row painting the identical background:
+  // an inset accent bar in --color-primary-500, the same colour already used for
+  // this row's text and for :focus-visible above (~8.6:1 on --surface-raised, well
+  // past the 3:1 WCAG 1.4.11 floor for a non-text UI indicator).
   &[aria-current='page'] {
     background: var(--surface-raised);
     color: var(--color-primary-500);
     font-weight: var(--font-weight-600);
+    box-shadow: inset var(--spacing-50) 0 0 var(--color-primary-500);
   }
 }
 

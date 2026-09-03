@@ -15,7 +15,7 @@ import styles from './account-trigger.module.scss';
 
 /**
  * Top-right account control of the brand TopBar.
- * - not ready: fixed 40px placeholder (no guest → member flash, no layout shift)
+ * - not ready: fixed --min-touch-target (44px) placeholder (no guest → member flash, no layout shift)
  * - guest: ghost circle button that opens the login modal directly
  * - member: `<Link href="/dashboard">` below lg and a popover trigger at lg,
  *   both wrapping a decorative Avatar; the control carries the accessible name.

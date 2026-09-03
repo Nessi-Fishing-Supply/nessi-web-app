@@ -1,11 +1,78 @@
 /// <reference types="@testing-library/jest-dom" />
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import useContextStore from '@/features/context/stores/context-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import { ACCOUNT_MENU_ID, ACCOUNT_TRIGGER_ID } from '@/features/shell/constants';
+import { getDashboardTitle } from '@/features/shell/config/routes';
 import AccountMenu, { canAccessShopFeature } from '../index';
+
+const testDir = path.dirname(fileURLToPath(import.meta.url));
+const scss = readFileSync(path.join(testDir, '../account-menu.module.scss'), 'utf8');
+const colorsScss = readFileSync(
+  path.join(testDir, '../../../../../styles/variables/colors.scss'),
+  'utf8',
+);
+const spacingScss = readFileSync(
+  path.join(testDir, '../../../../../styles/variables/spacing.scss'),
+  'utf8',
+);
+
+/** Resolves a token to its literal value, following one level of `var(--x)`
+ * indirection (e.g. --surface-raised: var(--color-surface-200)) so callers get
+ * a real hex colour or px length, not another custom-property name. */
+function resolveToken(source: string, name: string): string {
+  const match = source.match(new RegExp(`--${name}:\\s*([^;]+);`));
+  if (!match) throw new Error(`--${name} not found`);
+  const value = match[1].trim();
+  const indirection = value.match(/^var\(--([\w-]+)\)$/);
+  return indirection ? resolveToken(source, indirection[1]) : value;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16)) as [number, number, number];
+}
+
+function relativeLuminance([r, g, b]: [number, number, number]): number {
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** WCAG contrast ratio between two hex colours (e.g. '#f5eddf'). */
+function contrastRatio(hexA: string, hexB: string): number {
+  const lA = relativeLuminance(hexToRgb(hexA));
+  const lB = relativeLuminance(hexToRgb(hexB));
+  const [lighter, darker] = lA > lB ? [lA, lB] : [lB, lA];
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+/** Brace-balanced extraction of the body following the first `literal {` in
+ * `source` — unlike a naive `{([^}]*)}` regex, this doesn't stop at the first
+ * nested rule's own closing brace (e.g. `.item { &:hover {...} &[...] {...} }`). */
+function bodyAfter(source: string, literal: string): string {
+  const idx = source.indexOf(literal);
+  if (idx === -1) throw new Error(`Not found: ${literal}`);
+  const braceStart = source.indexOf('{', idx);
+  let depth = 0;
+  for (let i = braceStart; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    else if (source[i] === '}') {
+      depth--;
+      if (depth === 0) return source.slice(braceStart + 1, i);
+    }
+  }
+  throw new Error(`Unbalanced braces after: ${literal}`);
+}
+
+const itemBody = bodyAfter(scss, '.item {');
 
 const authState = vi.hoisted(() => ({ user: null as { id: string } | null, isLoading: false }));
 vi.mock('@/features/auth/context', () => ({
@@ -168,7 +235,7 @@ describe('AccountMenu', () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
 
-    expect(await screen.findByRole('link', { name: 'Shop Settings' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Shop settings' })).toHaveAttribute(
       'href',
       '/dashboard/shop/settings',
     );
@@ -176,9 +243,9 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('link', { name: 'Roles & permissions' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Payouts' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
-    // The role's permissions gate messaging: 'none', so Messages must not appear —
+    // The role's permissions gate messaging: 'none', so Inbox must not appear —
     // matches SideNav's `requiredFeature: 'messaging'` gate on the same destination.
-    expect(screen.queryByRole('link', { name: 'Messages' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Inbox' })).not.toBeInTheDocument();
     expect(
       await screen.findByText('Acting as Reel Deals · Logged in as Alex Holloway'),
     ).toBeInTheDocument();
@@ -186,7 +253,7 @@ describe('AccountMenu', () => {
     expect(messagingUnread).not.toHaveBeenCalled();
   });
 
-  it('shows Messages in shop context once the messaging permission grants view access', async () => {
+  it('shows Inbox in shop context once the messaging permission grants view access', async () => {
     shopService.getShopsByMember.mockResolvedValue([SHOP]);
     shopService.getMyShopRole.mockResolvedValue({
       shop_roles: {
@@ -207,7 +274,7 @@ describe('AccountMenu', () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
 
-    expect(await screen.findByRole('link', { name: 'Messages' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Inbox' })).toHaveAttribute(
       'href',
       '/dashboard/messages',
     );
@@ -359,6 +426,61 @@ describe('AccountMenu', () => {
     // ContextSwitcher's own handler moves focus to the next option — the menu-list
     // handler must not also act on a keydown it doesn't own (it checks defaultPrevented).
     expect(document.activeElement).toBe(shopOption);
+  });
+
+  it('labels every dashboard link against routes.ts DASHBOARD_TITLES itself, not a hardcoded copy — catches a menu label drifting from the page title/bottom tab it points at', async () => {
+    getMember.mockResolvedValue({ ...MEMBER, is_seller: true });
+    useShellStore.getState().openAccountMenu();
+    renderMenu();
+    await screen.findByRole('link', { name: 'Payouts' });
+
+    for (const link of screen.getAllByRole('link')) {
+      const href = link.getAttribute('href')!;
+      // '/dashboard' is the intentional "hub" exception (see the code comment):
+      // its own link label is 'Dashboard', not DASHBOARD_TITLES['/dashboard']
+      // ('Account').
+      if (href === '/dashboard') continue;
+      const label = link.querySelector('span')?.textContent;
+      expect(label, `${href} link label`).toBe(getDashboardTitle(href));
+    }
+
+    // Concretely, the two labels the previous round swapped in error:
+    expect(screen.getByRole('link', { name: 'Saved' })).toHaveAttribute(
+      'href',
+      '/dashboard/watchlist',
+    );
+    expect(screen.queryByRole('link', { name: 'Watchlist' })).not.toBeInTheDocument();
+  });
+
+  it('hovering an inactive row never reads as more selected than the actual current page (equal --surface-raised wash), and the active row carries its own accent independent of hover', () => {
+    // Both rules must resolve to the SAME background so a hover on the active row
+    // is a no-op collision, never a downgrade or an upgrade past the other.
+    const hoverBg = resolveToken(
+      colorsScss,
+      bodyAfter(itemBody, '&:hover {').match(/background:\s*var\(--([\w-]+)\)/)![1],
+    );
+    const activeBg = resolveToken(
+      colorsScss,
+      bodyAfter(itemBody, "&[aria-current='page'] {").match(/background:\s*var\(--([\w-]+)\)/)![1],
+    );
+    expect(hoverBg).toBe(activeBg);
+
+    const panelBg = resolveToken(colorsScss, 'surface-overlay');
+    expect(contrastRatio(hoverBg, panelBg)).toBeLessThan(1.5); // the weak wash both rely on
+
+    // The active row's actual "you are here" signal is its accent bar, which must
+    // live entirely in a property :hover never touches, so no declaration order
+    // can make hovering an inactive row erase or outshine it.
+    expect(bodyAfter(itemBody, '&:hover {')).not.toMatch(/box-shadow/);
+    const activeBoxShadow = bodyAfter(itemBody, "&[aria-current='page'] {").match(
+      /box-shadow:\s*inset\s+var\(--(spacing-\d+)\)\s+0\s+0\s+var\(--(color-[\w-]+)\)/,
+    );
+    expect(activeBoxShadow, 'active row must declare an inset accent box-shadow').not.toBeNull();
+    const [, spacingToken, colorToken] = activeBoxShadow!;
+    expect(Number(resolveToken(spacingScss, spacingToken).replace('px', ''))).toBeGreaterThan(0);
+    // That accent colour must clear the WCAG 1.4.11 3:1 floor for a non-text UI
+    // indicator against the panel it sits on.
+    expect(contrastRatio(resolveToken(colorsScss, colorToken), panelBg)).toBeGreaterThanOrEqual(3);
   });
 });
 

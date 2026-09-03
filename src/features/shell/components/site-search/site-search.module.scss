@@ -92,3 +92,13 @@
     outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
+
+/* The clear/submit buttons are 44px tall centred in the 36px .field (see above),
+   overflowing it by --spacing-100 (4px) top and bottom. desktop-search-dropdown's
+   own .dropdown is `position: absolute; top: 100%` and paints opaque, so without
+   this gap it starts flush with .field's bottom edge and covers the bottom 4px
+   of that overflow — shrinking the 44px tap target to 40px while the popup is
+   open. This margin pushes the popup's start down past the full overflow instead. */
+.dropdownWrapper {
+  margin-top: var(--spacing-100);
+}

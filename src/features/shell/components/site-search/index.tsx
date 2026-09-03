@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { HiSearch, HiOutlineX } from 'react-icons/hi';
 import DesktopSearchDropdown from '@/features/listings/components/desktop-search-dropdown';
@@ -27,6 +27,7 @@ const DROPDOWN_ID = 'site-search-dropdown';
 export default function SiteSearch({ className }: SiteSearchProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
   const [open, setOpen] = useState(false);
@@ -110,8 +111,26 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     setOpen(false);
   };
 
+  // The blur handler above (deliberately) cannot dismiss on a null relatedTarget,
+  // because Chrome reports that for plenty of genuinely-inside interactions too
+  // (see handleBlur). That means it was ALSO this popup's only outside-dismiss
+  // path — clicking a non-focusable area (body, a heading, whitespace) fires
+  // focusout with relatedTarget === null, hits the blur guard above, and used to
+  // leave the popup open with focus stranded on <body>. A real outside click
+  // always fires mousedown first, so that is the actual dismiss signal.
+  useEffect(() => {
+    if (!open) return;
+    const onMouseDown = (event: MouseEvent) => {
+      if (formRef.current?.contains(event.target as Node)) return;
+      setOpen(false);
+    };
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, [open]);
+
   return (
     <form
+      ref={formRef}
       className={`${styles.form} ${className ?? ''}`}
       role="search"
       aria-label="Site search"
@@ -141,6 +160,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           aria-autocomplete="list"
+          aria-haspopup={hasSuggestions ? 'listbox' : 'dialog'}
           aria-expanded={open}
           aria-controls={open ? (hasSuggestions ? LIST_ID : DROPDOWN_ID) : undefined}
           aria-activedescendant={activeIndex >= 0 ? `${LIST_ID}-option-${activeIndex}` : undefined}
@@ -165,7 +185,12 @@ export default function SiteSearch({ className }: SiteSearchProps) {
         // it and leaves focus on the input). Its own id/role give the
         // combobox a valid aria-controls target even when there are no
         // suggestions to render the LIST_ID listbox for.
-        <div id={DROPDOWN_ID} role="dialog" aria-label="Search suggestions">
+        <div
+          id={DROPDOWN_ID}
+          role="dialog"
+          aria-label="Search suggestions"
+          className={styles.dropdownWrapper}
+        >
           <DesktopSearchDropdown
             isOpen={open}
             query={query}

@@ -57,6 +57,21 @@ function parseTopLevelRules(): Array<{ selectors: string[]; body: string }> {
 
 const topLevelRules = parseTopLevelRules();
 
+const variablesDir = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../../../../styles/variables',
+);
+
+/** Resolves a `--token-name: 12px;` custom property to its numeric px value from
+ * the real token file, so geometry assertions are computed from the same source
+ * of truth the SCSS consumes rather than a hardcoded, driftable guess. */
+function tokenPx(file: string, name: string): number {
+  const content = readFileSync(path.join(variablesDir, file), 'utf8');
+  const match = content.match(new RegExp(`--${name}:\\s*(\\d+(?:\\.\\d+)?)px`));
+  if (!match) throw new Error(`--${name} not found in ${file}`);
+  return Number(match[1]);
+}
+
 /** Concatenates the bodies of every top-level rule whose selector list includes `selector` exactly. */
 function block(selector: string): string {
   return topLevelRules
@@ -227,11 +242,54 @@ describe('AccountTrigger', () => {
     expect(suppressesRing('.lgUp')).toBe(true);
   });
 
-  it('gives .guest, .belowLg and .lgUp hover/active affordances, matching the parity SearchPill and ContextSwitcher already have on the same bar', () => {
-    for (const selector of ['.guest', '.belowLg', '.lgUp']) {
+  it('gives .guest a hover/active fill, matching the parity SearchPill and ContextSwitcher already have on the same bar (it has no ring to occlude it)', () => {
+    const rule = block('.guest');
+    expect(rule).toMatch(/&:hover\s*{[^}]*background/);
+    expect(rule).toMatch(/&:active\s*{[^}]*background/);
+  });
+
+  it('paints .belowLg/.lgUp hover and active OUTSIDE both the 44px member ring and the 46px shop outline, not as a fill underneath them', () => {
+    // Real geometry, resolved from the actual token files and component
+    // sizes — not "a hover rule exists somewhere in the source".
+    const buttonDiameter = tokenPx('heights.scss', 'min-touch-target'); // 44
+    const avatarDiameter = 40; // Avatar's `md` size: SIZE_PX.md in avatar/index.tsx
+    const ringSpread = 2; // this file's own `.ring` box-shadow spread, below
+    const shopOutlineWidth = 2; // avatar.module.scss `.shop` outline width
+    const shopOutlineOffset = 1; // avatar.module.scss `.shop` outline-offset
+
+    const buttonRadius = buttonDiameter / 2;
+    const avatarRadius = avatarDiameter / 2;
+    // The member .ring's outer edge sits exactly flush with the button's own
+    // edge (avatarRadius + ringSpread === buttonRadius): 20 + 2 === 22.
+    const ringOuterRadius = avatarRadius + ringSpread;
+    expect(ringOuterRadius).toBe(buttonRadius);
+    // The shop outline overshoots the button's edge by 1px: 20 + 1 + 2 === 23.
+    const shopOuterRadius = avatarRadius + shopOutlineOffset + shopOutlineWidth;
+    expect(shopOuterRadius).toBeGreaterThan(buttonRadius);
+
+    for (const selector of ['.belowLg', '.lgUp']) {
       const rule = block(selector);
-      expect(rule, `${selector} should define :hover`).toMatch(/&:hover\s*{[^}]*background/);
-      expect(rule, `${selector} should define :active`).toMatch(/&:active\s*{[^}]*background/);
+      for (const pseudo of ['&:hover', '&:active']) {
+        const ruleMatch = rule.match(new RegExp(`${pseudo.replace(/[&:]/g, '\\$&')}\\s*{([^}]*)}`));
+        expect(ruleMatch, `${selector} ${pseudo} rule`).not.toBeNull();
+        const body = ruleMatch![1];
+        // A background here would be painted UNDER the child avatar's own box
+        // (ring or shop outline) and so would never be visible — the fix must
+        // not be a background on this element.
+        expect(body, `${selector} ${pseudo} must not rely on a background`).not.toMatch(
+          /background:/,
+        );
+        const shadowMatch = body.match(/box-shadow:\s*0 0 0 var\(--(spacing-\d+)\)/);
+        expect(shadowMatch, `${selector} ${pseudo} must set an outer box-shadow`).not.toBeNull();
+        const spread = tokenPx('spacing.scss', shadowMatch![1]);
+        const outerRadius = buttonRadius + spread;
+        expect(outerRadius, `${selector} ${pseudo} must clear the member ring`).toBeGreaterThan(
+          ringOuterRadius,
+        );
+        expect(outerRadius, `${selector} ${pseudo} must clear the shop outline`).toBeGreaterThan(
+          shopOuterRadius,
+        );
+      }
     }
   });
 });

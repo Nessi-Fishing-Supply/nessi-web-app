@@ -161,6 +161,9 @@ function AccountMenuPanel() {
   };
 
   const links: MenuLink[] = [
+    // Intentionally 'Dashboard', not routes.ts's DASHBOARD_TITLES['/dashboard']
+    // ('Account') — this is the hub entry link, not a claim about the landed
+    // page's own title. Every other label below must match its routes.ts entry.
     { href: '/dashboard', label: 'Dashboard' },
     {
       href: '/dashboard/notifications',
@@ -171,11 +174,15 @@ function AccountMenuPanel() {
   // Matches SideNav: Messages is unconditional outside shop context, gated by the
   // `messaging` shop permission inside it.
   if (!isShopCtx || can('messaging')) {
-    links.push({ href: '/dashboard/messages', label: 'Messages' });
+    // Matches routes.ts: DASHBOARD_TITLES['/dashboard/messages'] = 'Inbox', and
+    // TABS labels the same destination's bottom tab 'Inbox' too.
+    links.push({ href: '/dashboard/messages', label: 'Inbox' });
   }
   links.push(
     { href: '/dashboard/orders', label: 'Orders' },
-    { href: '/dashboard/watchlist', label: 'Watchlist' },
+    // Matches routes.ts: DASHBOARD_TITLES['/dashboard/watchlist'] = 'Saved', and
+    // TABS labels the same destination's bottom tab 'Saved' too.
+    { href: '/dashboard/watchlist', label: 'Saved' },
     { href: '/dashboard/following', label: 'Following' },
   );
   if ((!isShopCtx && isSeller) || can('listings')) {
@@ -184,7 +191,9 @@ function AccountMenuPanel() {
   }
   if (!isShopCtx && isSeller) links.push({ href: '/dashboard/payouts', label: 'Payouts' });
   if (can('shop_settings'))
-    links.push({ href: '/dashboard/shop/settings', label: 'Shop Settings' });
+    // Matches routes.ts: DASHBOARD_TITLES['/dashboard/shop/settings'] = 'Shop settings'
+    // (sentence case, matching every other label in this list).
+    links.push({ href: '/dashboard/shop/settings', label: 'Shop settings' });
   if (can('members')) links.push({ href: '/dashboard/shop/roles', label: 'Roles & permissions' });
   if (!hasShops) links.push({ href: '/dashboard/shop/create', label: 'Create a shop' });
   links.push({ href: '/dashboard/account', label: 'Account settings' });

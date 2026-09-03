@@ -74,15 +74,25 @@
   border-radius: var(--radius-circle);
   background: none;
   cursor: pointer;
-  transition: var(--transition-color);
+  transition:
+    var(--transition-color),
+    box-shadow var(--duration-200) var(--easing-out);
 
-  /* Same white-mix idiom SearchPill's light tone uses on this bar. */
+  /* NOT a background: the child avatar's own box (the .ring below, flush with
+     this 44px button's edge; Avatar's .shop outline, 1px beyond it for shops)
+     always paints AFTER this element's own background, since a descendant's box
+     decoration is painted in a later step than its ancestor's — a hover fill
+     here would be entirely invisible underneath both. An outer box-shadow on
+     THIS element instead starts at this element's own edge and grows outward,
+     so it is never occluded by anything inside it. --spacing-100 (4px) of
+     spread clears the shop outline's 1px overshoot with 3px of visible band
+     to spare. (.guest below has no ring to clear, so it keeps the plain fill.) */
   &:hover {
-    background: color-mix(in srgb, var(--color-white) 13%, transparent);
+    box-shadow: 0 0 0 var(--spacing-100) color-mix(in srgb, var(--color-white) 13%, transparent);
   }
 
   &:active {
-    background: color-mix(in srgb, var(--color-white) 20%, transparent);
+    box-shadow: 0 0 0 var(--spacing-100) color-mix(in srgb, var(--color-white) 20%, transparent);
   }
 
   &:focus-visible {

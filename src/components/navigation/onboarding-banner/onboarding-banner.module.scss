@@ -60,8 +60,8 @@
   flex-shrink: 0;
 
   > svg {
-    width: var(--spacing-400);
-    height: var(--spacing-400);
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
   }
 
   &:hover {

@@ -107,8 +107,9 @@
   text-align: center;
 
   /* Balances the 44px back link AND PageHeader's own --spacing-300 row gap
-     (measured from page-header.module.scss .header, not assumed) — without
-     the gap term the title sits 12px right of true centre. */
+     (measured from page-header.module.scss .header, not assumed) — padding
+     shifts a centred box by HALF the padding, so without the gap term (12px
+     of the 56px total) the title would sit 6px right of true centre. */
   padding-right: calc(var(--min-touch-target) + var(--spacing-300));
 }
 
