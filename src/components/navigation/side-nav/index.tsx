@@ -1,169 +1,174 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
-import styles from './side-nav.module.scss';
+import type { IconType } from 'react-icons';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
-  HiOutlineHome,
-  HiOutlineUserCircle,
-  HiOutlineHeart,
-  HiOutlineEye,
+  HiOutlineBell,
+  HiOutlineCash,
   HiOutlineChatAlt2,
-  HiOutlineShoppingBag,
+  HiOutlineClipboardList,
   HiOutlineCog,
+  HiOutlineCurrencyDollar,
+  HiOutlineEye,
+  HiOutlineHeart,
+  HiOutlineHome,
   HiOutlinePlusCircle,
   HiOutlineShieldCheck,
-  HiOutlineClipboardList,
-  HiOutlineCurrencyDollar,
+  HiOutlineShoppingBag,
+  HiOutlineUserCircle,
 } from 'react-icons/hi';
-import AppLink from '@/components/controls/app-link';
-import useContextStore from '@/features/context/stores/context-store';
 import { useAuth } from '@/features/auth/context';
+import useContextStore from '@/features/context/stores/context-store';
 import { useMember } from '@/features/members/hooks/use-member';
-import { useShopsByMember } from '@/features/shops/hooks/use-shops';
+import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
-import { hasAccess } from '@/features/shops/utils/check-permission';
+import { useShopsByMember } from '@/features/shops/hooks/use-shops';
 import type { ShopPermissionFeature } from '@/features/shops/types/permissions';
+import { hasAccess } from '@/features/shops/utils/check-permission';
+import styles from './side-nav.module.scss';
 
-interface ShopNavItem {
+export interface SideNavItem {
   href: string;
-  icon: React.ReactNode;
   label: string;
+  icon: IconType;
   requiredFeature?: ShopPermissionFeature;
 }
 
-const SHOP_NAV_ITEMS: ShopNavItem[] = [
-  { href: '/dashboard', icon: <HiOutlineHome />, label: 'Dashboard' },
+const SHOP_NAV_ITEMS: readonly SideNavItem[] = [
+  { href: '/dashboard', label: 'Dashboard', icon: HiOutlineHome },
   {
     href: '/dashboard/messages',
-    icon: <HiOutlineChatAlt2 />,
     label: 'Messages',
+    icon: HiOutlineChatAlt2,
     requiredFeature: 'messaging',
   },
+  // Notifications are per-user, so no shop permission gates them
+  { href: '/dashboard/notifications', label: 'Notifications', icon: HiOutlineBell },
   {
     href: '/dashboard/listings',
-    icon: <HiOutlineShoppingBag />,
     label: 'Listings',
+    icon: HiOutlineShoppingBag,
     requiredFeature: 'listings',
   },
   {
     href: '/dashboard/sales',
-    icon: <HiOutlineCurrencyDollar />,
     label: 'Sales',
+    icon: HiOutlineCurrencyDollar,
     requiredFeature: 'listings',
   },
   {
     href: '/dashboard/shop/roles',
-    icon: <HiOutlineShieldCheck />,
     label: 'Roles & Permissions',
+    icon: HiOutlineShieldCheck,
     requiredFeature: 'members',
   },
   {
     href: '/dashboard/shop/settings',
-    icon: <HiOutlineCog />,
     label: 'Shop Settings',
+    icon: HiOutlineCog,
     requiredFeature: 'shop_settings',
   },
 ];
 
-const SideNav = () => {
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
+function getMemberNavItems({
+  isSeller,
+  hasShops,
+}: {
+  isSeller: boolean;
+  hasShops: boolean;
+}): SideNavItem[] {
+  return [
+    { href: '/dashboard', label: 'Dashboard', icon: HiOutlineHome },
+    { href: '/dashboard/account', label: 'Account', icon: HiOutlineUserCircle },
+    { href: '/dashboard/messages', label: 'Messages', icon: HiOutlineChatAlt2 },
+    { href: '/dashboard/notifications', label: 'Notifications', icon: HiOutlineBell },
+    { href: '/dashboard/watchlist', label: 'Watchlist', icon: HiOutlineEye },
+    { href: '/dashboard/following', label: 'Following', icon: HiOutlineHeart },
+    { href: '/dashboard/orders', label: 'Orders', icon: HiOutlineClipboardList },
+    ...(isSeller
+      ? [
+          { href: '/dashboard/listings', label: 'Listings', icon: HiOutlineShoppingBag },
+          { href: '/dashboard/sales', label: 'Sales', icon: HiOutlineCurrencyDollar },
+          { href: '/dashboard/payouts', label: 'Payouts', icon: HiOutlineCash },
+        ]
+      : []),
+    ...(hasShops
+      ? []
+      : [{ href: '/dashboard/shop/create', label: 'Create a Shop', icon: HiOutlinePlusCircle }]),
+  ];
+}
 
+/**
+ * Longest-prefix match for `aria-current`. The hub root `/dashboard` only matches
+ * exactly — otherwise it would read as "current" on every sub-page.
+ */
+export function getActiveHref(pathname: string, hrefs: readonly string[]): string | null {
+  let best: string | null = null;
+  for (const href of hrefs) {
+    const matches =
+      href === '/dashboard'
+        ? pathname === '/dashboard'
+        : pathname === href || pathname.startsWith(`${href}/`);
+    if (matches && (best === null || href.length > best.length)) {
+      best = href;
+    }
+  }
+  return best;
+}
+
+export default function SideNav() {
+  const mounted = useIsMounted();
+  const pathname = usePathname();
   const activeContext = useContextStore.use.activeContext();
   const { user } = useAuth();
   const { data: member } = useMember(user?.id ?? '', !!user);
   const { data: shops, isLoading: shopsLoading } = useShopsByMember(user?.id ?? '', !!user);
+  // Loading counts as "has shops" so the Create a Shop item never flashes in
   const hasShops = shopsLoading || (shops?.length ?? 0) > 0;
   const isSeller = member?.is_seller ?? false;
 
   const isShopContext = mounted && activeContext.type === 'shop';
   const shopId = activeContext.type === 'shop' ? activeContext.shopId : '';
+  // Gate on isPending (data not yet resolved), never isLoading — see use-shop-permissions
+  const { permissions, isPending: permissionsPending } = useShopPermissions(shopId);
 
-  const { permissions, isLoading: permissionsLoading } = useShopPermissions(shopId);
+  const items = isShopContext
+    ? SHOP_NAV_ITEMS.filter(
+        (item) =>
+          permissionsPending ||
+          !item.requiredFeature ||
+          hasAccess(permissions, item.requiredFeature),
+      )
+    : getMemberNavItems({ isSeller, hasShops });
+
+  const activeHref = getActiveHref(
+    pathname,
+    items.map((item) => item.href),
+  );
 
   return (
-    <nav className={styles.sideNav}>
-      <ul>
-        {isShopContext ? (
-          <>
-            {SHOP_NAV_ITEMS.map((item) => {
-              const permitted =
-                permissionsLoading ||
-                !item.requiredFeature ||
-                hasAccess(permissions, item.requiredFeature);
-
-              if (!permitted) return null;
-
-              return (
-                <li key={item.href}>
-                  <AppLink href={item.href} icon={item.icon}>
-                    {item.label}
-                  </AppLink>
-                </li>
-              );
-            })}
-          </>
-        ) : (
-          <>
-            <li>
-              <AppLink href="/dashboard" icon={<HiOutlineHome />}>
-                Dashboard
-              </AppLink>
+    <nav aria-label="Dashboard" className={styles.sideNav}>
+      <ul className={styles.list}>
+        {items.map((item) => {
+          const Icon = item.icon;
+          const isActive = item.href === activeHref;
+          return (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className={styles.link}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                <span className={styles.icon} aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className={styles.label}>{item.label}</span>
+              </Link>
             </li>
-            <li>
-              <AppLink href="/dashboard/account" icon={<HiOutlineUserCircle />}>
-                Account
-              </AppLink>
-            </li>
-            <li>
-              <AppLink href="/dashboard/messages" icon={<HiOutlineChatAlt2 />}>
-                Messages
-              </AppLink>
-            </li>
-            <li>
-              <AppLink href="/dashboard/watchlist" icon={<HiOutlineEye />}>
-                Watchlist
-              </AppLink>
-            </li>
-            <li>
-              <AppLink href="/dashboard/following" icon={<HiOutlineHeart />}>
-                Following
-              </AppLink>
-            </li>
-            <li>
-              <AppLink href="/dashboard/orders" icon={<HiOutlineClipboardList />}>
-                Orders
-              </AppLink>
-            </li>
-            {isSeller && (
-              <li>
-                <AppLink href="/dashboard/listings" icon={<HiOutlineShoppingBag />}>
-                  Listings
-                </AppLink>
-              </li>
-            )}
-            {isSeller && (
-              <li>
-                <AppLink href="/dashboard/sales" icon={<HiOutlineCurrencyDollar />}>
-                  Sales
-                </AppLink>
-              </li>
-            )}
-            {!hasShops && (
-              <li>
-                <AppLink href="/dashboard/shop/create" icon={<HiOutlinePlusCircle />}>
-                  Create a Shop
-                </AppLink>
-              </li>
-            )}
-          </>
-        )}
+          );
+        })}
       </ul>
     </nav>
   );
-};
-
-export default SideNav;
+}
