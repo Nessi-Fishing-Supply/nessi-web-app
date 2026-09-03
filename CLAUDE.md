@@ -33,11 +33,20 @@ matches the DS _design_ (layout, density, composition, hierarchy), never by whet
    `docs/design/v1/components/placement.md`.
 3. **Page bodies** — the routes under `src/app/(frontend)/`.
 
-**Sub-projects:** SP1 navigation shell + account hub (in progress) · SP2 Home + Browse · SP3 Listing
-detail + cart · SP4 Sell flow · SP5 Seller pages · SP6 Inbox + Saved · SP7 Profiles + entry. Each gets its
-own spec in `docs/superpowers/specs/` and plan in `docs/superpowers/plans/`. Note that an individual
-sub-project's spec may scope itself narrowly (SP1 excludes page bodies, by design) — that is a statement
-about that sub-project, never about the program's goal above.
+**Phases — the roadmap is `docs/superpowers/specs/2026-09-02-ui-redesign-program.md`**, which assigns
+every route and every catalogued component to exactly one phase. Read it before starting UI work, and add
+to it when you add a route.
+
+SP1 navigation shell + account hub (in progress) · **Phase 0 shared component layer** · SP2 Home + Browse ·
+SP3 Listing detail + cart · SP4 Sell flow · SP5 Seller + orders · SP6 Inbox + Saved · SP7 Profiles + entry.
+
+Phase 0 is not optional and runs before every page-body phase: the DS catalogue has 14 primitives that
+exist but lack their DS variants (Button, Modal, Pill among them) and 8 with no shared implementation at
+all (Skeleton Loader is hand-rolled in five page components). Rebuilding page bodies on un-redesigned
+primitives means touching every page twice.
+
+An individual phase's spec may scope itself narrowly — SP1 excludes page bodies, by design. That is a
+statement about that phase, never about the program's goal above.
 
 ## Commands
 
