@@ -105,7 +105,11 @@
   font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   text-align: center;
-  padding-right: var(--min-touch-target); /* balances the 44px back link so the title is centred */
+
+  /* Balances the 44px back link AND PageHeader's own --spacing-300 row gap
+     (measured from page-header.module.scss .header, not assumed) — without
+     the gap term the title sits 12px right of true centre. */
+  padding-right: calc(var(--min-touch-target) + var(--spacing-300));
 }
 
 /* ── lg and up: the desktop variant decides ── */

@@ -1,7 +1,15 @@
 /// <reference types="@testing-library/jest-dom" />
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import PageHeader from '../index';
+
+const scss = readFileSync(
+  path.join(path.dirname(fileURLToPath(import.meta.url)), '../page-header.module.scss'),
+  'utf8',
+);
 
 beforeEach(() => {
   cleanup();
@@ -65,5 +73,15 @@ describe('PageHeader', () => {
     render(<PageHeader title="Plain" />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('gives .backButton a hover fill that is not identical to --surface-page (invisible on the TopBar detail bar, which resolves to exactly that token)', () => {
+    const backButtonBlock = scss.match(/\.backButton\s*{[\s\S]*?\n}/)?.[0] ?? '';
+    const hoverBackground = backButtonBlock.match(
+      /&:hover\s*{\s*background:\s*(var\(--[\w-]+\))/,
+    )?.[1];
+    expect(hoverBackground).toBeDefined();
+    expect(hoverBackground).not.toBe('var(--surface-page)');
+    expect(hoverBackground).not.toBe('var(--color-surface-300)'); // --surface-page's resolved value
   });
 });

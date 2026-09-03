@@ -30,8 +30,16 @@
     height: 24px;
   }
 
+  /* PageHeader renders in two places: the /dev/components showcase (own
+     --surface-overlay background) and the TopBar detail row, where PageHeader
+     is mounted as="div" with a transparent background so the row's actual
+     --surface-page (--color-surface-300) parchment shows through. A hover of
+     --color-surface-300 is that exact token — invisible on the detail bar.
+     --color-surface-600 reads against both: ~1.9:1 on --surface-overlay,
+     ~1.56:1 on --surface-page (checked both contexts; computed via WCAG
+     relative luminance). */
   &:hover {
-    background: var(--color-surface-300);
+    background: var(--color-surface-600);
   }
 
   &:focus-visible {

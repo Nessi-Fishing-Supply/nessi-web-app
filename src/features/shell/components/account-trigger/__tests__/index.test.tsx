@@ -1,4 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, within, fireEvent, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,6 +10,60 @@ import useShellStore from '@/features/shell/stores/shell-store';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import { ACCOUNT_MENU_ID, ACCOUNT_TRIGGER_ID } from '@/features/shell/constants';
 import AccountTrigger from '../index';
+
+const scss = readFileSync(
+  path.join(path.dirname(fileURLToPath(import.meta.url)), '../account-trigger.module.scss'),
+  'utf8',
+);
+
+/**
+ * Parses every top-level rule in the module into {selectors, body} pairs,
+ * balancing braces so a nested `&:hover { … }` doesn't get mistaken for the
+ * end of its parent rule.
+ */
+function parseTopLevelRules(): Array<{ selectors: string[]; body: string }> {
+  const rules: Array<{ selectors: string[]; body: string }> = [];
+  let depth = 0;
+  let selectorStart = 0;
+  let bodyStart = -1;
+  for (let i = 0; i < scss.length; i++) {
+    const char = scss[i];
+    if (char === '{') {
+      if (depth === 0) {
+        // Strip block comments first — a comment sitting between two rules
+        // (e.g. one holding an example like "(--min-touch-target, 44px)")
+        // would otherwise get chopped up by the naive comma split below.
+        const selectorText = scss
+          .slice(selectorStart, i)
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .trim();
+        bodyStart = i + 1;
+        rules.push({
+          selectors: selectorText.split(',').map((s) => s.trim()),
+          body: '', // filled in on close
+        });
+      }
+      depth++;
+    } else if (char === '}') {
+      depth--;
+      if (depth === 0) {
+        rules[rules.length - 1].body = scss.slice(bodyStart, i);
+        selectorStart = i + 1;
+      }
+    }
+  }
+  return rules;
+}
+
+const topLevelRules = parseTopLevelRules();
+
+/** Concatenates the bodies of every top-level rule whose selector list includes `selector` exactly. */
+function block(selector: string): string {
+  return topLevelRules
+    .filter((rule) => rule.selectors.includes(selector))
+    .map((rule) => rule.body)
+    .join('\n');
+}
 
 const authState = vi.hoisted(() => ({ user: null as { id: string } | null, isLoading: false }));
 vi.mock('@/features/auth/context', () => ({
@@ -144,5 +201,37 @@ describe('AccountTrigger', () => {
       await screen.findByRole('link', { name: 'Account, new notifications' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Account, new notifications' })).toBeInTheDocument();
+  });
+
+  it('sizes the not-ready placeholder to --min-touch-target so identity resolving does not shift the bar', () => {
+    const placeholderBlock = block('.placeholder');
+    expect(placeholderBlock).toMatch(/width:\s*var\(--min-touch-target\)/);
+    expect(placeholderBlock).toMatch(/height:\s*var\(--min-touch-target\)/);
+    expect(placeholderBlock).not.toContain('--spacing-800');
+  });
+
+  it('suppresses the resting parchment .ring while the member controls are :focus-visible, so focus reads as one ring instead of two of the same colour 2px apart', () => {
+    const belowLgBlock = block('.belowLg');
+    const lgUpBlock = block('.lgUp');
+    // Each control's own focus-visible rule (or a paired selector reachable from it)
+    // must zero out the sibling .ring box-shadow while focused.
+    const suppressesRing = (selector: string) => {
+      const re = new RegExp(
+        `${selector.replace('.', '\\.')}:focus-visible[^{]*\\.ring\\s*{[^}]*box-shadow:\\s*none`,
+      );
+      return re.test(scss);
+    };
+    expect(belowLgBlock).toContain(':focus-visible');
+    expect(lgUpBlock).toContain(':focus-visible');
+    expect(suppressesRing('.belowLg')).toBe(true);
+    expect(suppressesRing('.lgUp')).toBe(true);
+  });
+
+  it('gives .guest, .belowLg and .lgUp hover/active affordances, matching the parity SearchPill and ContextSwitcher already have on the same bar', () => {
+    for (const selector of ['.guest', '.belowLg', '.lgUp']) {
+      const rule = block(selector);
+      expect(rule, `${selector} should define :hover`).toMatch(/&:hover\s*{[^}]*background/);
+      expect(rule, `${selector} should define :active`).toMatch(/&:active\s*{[^}]*background/);
+    }
   });
 });

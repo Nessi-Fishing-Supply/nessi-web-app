@@ -1,7 +1,13 @@
 /// <reference types="@testing-library/jest-dom" />
+import { readFileSync } from 'fs';
+import { fileURLToPath } from 'url';
+import path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import TopBar from '../index';
+
+const scssPath = path.join(path.dirname(fileURLToPath(import.meta.url)), '../top-bar.module.scss');
+const scss = readFileSync(scssPath, 'utf8');
 
 beforeEach(() => {
   cleanup();
@@ -45,6 +51,30 @@ describe('TopBar', () => {
     );
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(container.querySelectorAll('header')).toHaveLength(1);
+    // getByRole('banner') alone doesn't prove the attribute is there — a bare
+    // <header> resolves the implicit ARIA banner role on its own, so this
+    // still passes even if role="banner" is deleted from the component.
+    expect(container.querySelector('header')).toHaveAttribute('role', 'banner');
+  });
+
+  it("centres the detail title against the back control by padding for both its width and PageHeader's gap", () => {
+    // PageHeader's own row gap (measured from page-header.module.scss, not assumed)
+    // — the title must pad right by min-touch-target (back control) PLUS this gap
+    // to actually land in the visual centre of the row.
+    const pageHeaderScss = readFileSync(
+      path.join(
+        path.dirname(fileURLToPath(import.meta.url)),
+        '../../../layout/page-header/page-header.module.scss',
+      ),
+      'utf8',
+    );
+    const measuredGap = pageHeaderScss.match(/\.header\s*{[^}]*gap:\s*(var\(--[\w-]+\))/)?.[1];
+    expect(measuredGap).toBe('var(--spacing-300)');
+
+    const detailTitleBlock = scss.match(/\.detail\s*>\s*p\s*{[^}]*}/)?.[0] ?? '';
+    expect(detailTitleBlock).toContain(
+      `padding-right: calc(var(--min-touch-target) + ${measuredGap})`,
+    );
   });
 
   it('brand variant renders the brand link, search, primary nav and actions', () => {

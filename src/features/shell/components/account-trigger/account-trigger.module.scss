@@ -6,11 +6,12 @@
   align-items: center;
 }
 
-/* Same footprint as the 40px avatar so nothing shifts when identity resolves. */
+/* Same footprint as every resolved control (--min-touch-target, 44px) so
+   identity resolving doesn't shift the bar — --spacing-800 is 40px, 4px short. */
 .placeholder {
   display: inline-block;
-  width: var(--spacing-800);
-  height: var(--spacing-800);
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
   border-radius: var(--radius-circle);
 }
 
@@ -25,10 +26,24 @@
   border-radius: var(--radius-circle);
   background: none;
   cursor: pointer;
+  transition: var(--transition-color);
+
+  /* Same white-mix idiom SearchPill's light tone uses on this bar. */
+  &:hover {
+    background: color-mix(in srgb, var(--color-white) 13%, transparent);
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--color-white) 20%, transparent);
+  }
 
   &:focus-visible {
     outline: 2px solid var(--surface-page);
     outline-offset: var(--focus-ring-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
@@ -59,11 +74,34 @@
   border-radius: var(--radius-circle);
   background: none;
   cursor: pointer;
+  transition: var(--transition-color);
+
+  /* Same white-mix idiom SearchPill's light tone uses on this bar. */
+  &:hover {
+    background: color-mix(in srgb, var(--color-white) 13%, transparent);
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--color-white) 20%, transparent);
+  }
 
   &:focus-visible {
     outline: 2px solid var(--surface-page);
     outline-offset: var(--focus-ring-offset);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The resting .ring below is the same colour as this focus outline, 2px apart
+   — together they read as one thicker ring rather than a distinct focus
+   state. Drop the resting ring while focused so the focus outline stands
+   alone; it returns once focus moves on. */
+.belowLg:focus-visible .ring,
+.lgUp:focus-visible .ring {
+  box-shadow: none;
 }
 
 .belowLg {
