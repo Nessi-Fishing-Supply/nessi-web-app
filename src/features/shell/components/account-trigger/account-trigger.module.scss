@@ -1,0 +1,94 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.root {
+  position: relative; /* anchors the AccountMenu popover */
+  display: flex;
+  align-items: center;
+}
+
+/* Same footprint as the 40px avatar so nothing shifts when identity resolves. */
+.placeholder {
+  display: inline-block;
+  width: var(--spacing-800);
+  height: var(--spacing-800);
+  border-radius: var(--radius-circle);
+}
+
+.guest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-circle);
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-800);
+  height: var(--spacing-800);
+  border-radius: var(--radius-circle);
+  background: var(--color-surface-500);
+  color: var(--color-primary-700);
+
+  > svg {
+    width: var(--spacing-500);
+    height: var(--spacing-500);
+  }
+}
+
+.belowLg,
+.lgUp {
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-circle);
+  background: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.belowLg {
+  display: inline-flex;
+
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+.lgUp {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: inline-flex;
+  }
+}
+
+.avatarWrap {
+  display: inline-flex;
+  border-radius: var(--radius-circle);
+}
+
+/* Members get a parchment ring on the green bar (the green gradient is ~1:1
+   against --surface-nav); shops keep Avatar's own accent outline. */
+.ring {
+  box-shadow: 0 0 0 2px var(--surface-page);
+}
