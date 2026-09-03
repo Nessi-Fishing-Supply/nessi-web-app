@@ -11,15 +11,31 @@ function input(type: string): HTMLInputElement {
   return el;
 }
 
+/** The focus heuristic only applies where focusing a field actually raises a keyboard. */
+function setPointer(kind: 'coarse' | 'fine') {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes('pointer: coarse') ? kind === 'coarse' : false,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+    onchange: null,
+  }));
+}
+
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
   vi.useFakeTimers();
   document.body.innerHTML = '';
+  setPointer('coarse'); // touch device — the case the focus heuristic exists for
 });
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('isTextLikeTarget', () => {
@@ -96,6 +112,33 @@ describe('useKeyboardOpen', () => {
       fireEvent.focusIn(checkbox);
     });
     expect(result.current).toBe(false);
+  });
+
+  it('ignores focus on a fine-pointer device, where no on-screen keyboard exists', () => {
+    // Reported from the browser: clicking the search field on a desktop window at phone width made
+    // the bottom pill vanish. Nothing raises a keyboard there, so nothing should hide the bar.
+    setPointer('fine');
+    const field = input('text');
+    const { result } = renderHook(() => useKeyboardOpen());
+    act(() => {
+      fireEvent.focusIn(field);
+    });
+    expect(result.current).toBe(false);
+  });
+
+  it('still reports the keyboard on a fine-pointer device when the viewport actually shrinks', () => {
+    // The viewport measurement is a direct observation, not a proxy, so it needs no pointer check.
+    setPointer('fine');
+    const viewport = Object.assign(new EventTarget(), { height: 800 });
+    Object.defineProperty(window, 'visualViewport', { value: viewport, configurable: true });
+    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+    const { result } = renderHook(() => useKeyboardOpen());
+    act(() => {
+      viewport.height = 300;
+      viewport.dispatchEvent(new Event('resize'));
+    });
+    expect(result.current).toBe(true);
+    Object.defineProperty(window, 'visualViewport', { value: undefined, configurable: true });
   });
 
   it('falls back to the visualViewport height ratio', () => {

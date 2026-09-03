@@ -78,12 +78,18 @@ beforeEach(() => {
   useContextStore.getState().reset();
   useShellStore.getState().reset();
   useAuthModalStore.getState().reset();
-  // happy-dom's real matchMedia matches (min-width: 1024px) and would short-circuit openGate.
+  // Query-aware on purpose. Two different media queries reach this stub and they need opposite
+  // answers: happy-dom's real matchMedia matches (min-width: 1024px), which would short-circuit
+  // openGate, so that must be false; but the bottom bar is a touch surface and useKeyboardOpen only
+  // treats focus as a keyboard when (pointer: coarse) matches, so that must be true.
   vi.stubGlobal(
     'matchMedia',
-    vi
-      .fn()
-      .mockReturnValue({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }),
+    vi.fn((query: string) => ({
+      matches: query.includes('pointer: coarse'),
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
   );
 });
 
