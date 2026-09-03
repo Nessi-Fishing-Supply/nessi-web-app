@@ -162,6 +162,34 @@ nobody is redesigning.
 
 ---
 
+## Owner feedback from the running build — binding requirements for later phases
+
+Recorded verbatim from using the app, 2026-09-02. These are requirements, not suggestions.
+
+### SP2 — search must work in place on `/search`
+
+> _"When I click the search bar why is an entire new modal opening? That's not right. I should just be
+> able to type in the field. And why do the search results show up on a different page? They should just
+> populate on the search page."_
+
+Both objections are correct, and both describe behaviour SP1 inherited rather than invented — the
+full-screen `SearchOverlay` predates this program, and SP1's `BrowseLanding` is a declared stopgap
+("SP2 replaces the body; the route contract stays", SP1 design §260).
+
+What SP2 must deliver:
+
+1. **On `/search`, the search field is a real input, not a button that opens an overlay.** A pill that
+   opens a second search surface makes sense in the TopBar on other routes, where there is no field on
+   the page. On the search page itself it is a redundant hop — the user is already where search lives.
+2. **Results populate in place.** Today `/search` renders `BrowseLanding` and `/search?q=` renders a
+   completely different `SearchResults` component, so it reads as a page change even though the route is
+   the same. Results should appear below the field, with the recents and category tiles giving way to
+   them, and the URL still carrying `?q=` so a search stays linkable and shareable.
+3. Keep the overlay for the TopBar entry point on other routes; keep the keyboard-safe activation
+   (`onClick`, not `onMouseDown`) that SP1's step 3 fixed.
+
+---
+
 ## Cross-cutting concerns — owned, not assumed
 
 These do not belong to a single phase and are therefore easy to lose. Each phase carries them:
