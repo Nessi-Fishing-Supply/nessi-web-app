@@ -15,7 +15,6 @@ import AccountTrigger from '@/features/shell/components/account-trigger';
 import AuthModals from '@/features/shell/components/auth-modals';
 import AuthQueryListener from '@/features/shell/components/auth-query-listener';
 import ContextSheet from '@/features/shell/components/context-sheet';
-import SearchPill from '@/features/shell/components/search-pill';
 import SellEntryController from '@/features/shell/components/sell-entry-controller';
 import SessionEffects from '@/features/shell/components/session-effects';
 import SiteSearch from '@/features/shell/components/site-search';
@@ -95,16 +94,7 @@ export default function AppShell({ children }: AppShellProps) {
               }
             />
           }
-          search={
-            <>
-              <div className={styles.pillSlot}>
-                <SearchPill tone="light" />
-              </div>
-              <div className={styles.siteSearchSlot}>
-                <SiteSearch />
-              </div>
-            </>
-          }
+          search={<SiteSearch />}
           actions={
             <>
               <CartIcon tone="light" />

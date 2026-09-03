@@ -40,11 +40,22 @@ vi.mock('@/features/listings/services/search', () => ({ getAutocompleteSuggestio
 
 function renderSearch() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(
+  const utils = render(
     <QueryClientProvider client={queryClient}>
       <SiteSearch />
     </QueryClientProvider>,
   );
+  return { ...utils, queryClient };
+}
+
+function getToggle() {
+  return screen.getByRole('button', { name: 'Search' });
+}
+
+/** The field only exists in the DOM once the toggle has disclosed the row —
+ * every interaction below needs this first. */
+function expandSearch() {
+  fireEvent.click(getToggle());
 }
 
 function getInput() {
@@ -59,20 +70,59 @@ beforeEach(() => {
 });
 
 describe('SiteSearch', () => {
-  it('renders a labelled combobox inside a search landmark', () => {
+  it('renders a search landmark with a collapsed icon toggle and no field', () => {
     renderSearch();
     expect(screen.getByRole('search', { name: 'Site search' })).toBeInTheDocument();
-    const input = getInput();
-    expect(input).toHaveAttribute('id', 'site-search');
-    expect(input).toHaveAttribute('aria-autocomplete', 'list');
-    expect(input).toHaveAttribute('aria-haspopup', 'dialog');
-    expect(input).toHaveAttribute('aria-expanded', 'false');
-    expect(input).not.toHaveAttribute('aria-controls');
+    const toggle = getToggle();
+    expect(toggle).toHaveAttribute('type', 'button');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).not.toHaveAttribute('aria-controls');
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  });
+
+  it('exposes exactly one role="search" landmark, collapsed or expanded', () => {
+    renderSearch();
+    expect(screen.getAllByRole('search')).toHaveLength(1);
+
+    expandSearch();
+    expect(screen.getAllByRole('search')).toHaveLength(1);
+
+    fireEvent.click(getToggle());
+    expect(screen.getAllByRole('search')).toHaveLength(1);
+  });
+
+  it('resolves aria-controls to the row only while expanded', () => {
+    renderSearch();
+    expect(getToggle()).not.toHaveAttribute('aria-controls');
+
+    expandSearch();
+    const toggle = getToggle();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const controlsId = toggle.getAttribute('aria-controls');
+    expect(controlsId).toBeTruthy();
+    expect(document.getElementById(controlsId as string)).not.toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle).not.toHaveAttribute('aria-controls');
+  });
+
+  it('expanding focuses the field in the same task (iOS keyboard trick) — mutation: dropping flushSync leaves focus on the toggle', () => {
+    renderSearch();
+    expandSearch();
+    expect(document.activeElement).toBe(getInput());
+  });
+
+  it('renders the DS-matching placeholder copy', () => {
+    renderSearch();
+    expandSearch();
+    expect(getInput()).toHaveAttribute('placeholder', 'Search gear, brands, sellers…');
   });
 
   it('switches aria-haspopup from dialog to listbox once suggestions actually render', async () => {
     getAutocompleteSuggestions.mockResolvedValue([{ term: 'rod holder', type: 'suggestion' }]);
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     expect(input).toHaveAttribute('aria-haspopup', 'dialog');
@@ -82,8 +132,9 @@ describe('SiteSearch', () => {
     expect(input).toHaveAttribute('aria-haspopup', 'listbox');
   });
 
-  it('opens on focus and submits the typed term to /search?q=, recording it as recent', () => {
+  it('opens on focus and submits the typed term to /search?q=, recording it as recent, then collapses', () => {
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     expect(input).toHaveAttribute('aria-expanded', 'true');
@@ -93,11 +144,14 @@ describe('SiteSearch', () => {
     expect(JSON.parse(localStorage.getItem(RECENT_SEARCHES_STORAGE_KEY) ?? '[]')).toEqual([
       'braid line',
     ]);
-    expect(input).toHaveAttribute('aria-expanded', 'false');
+    // Navigation collapses the whole row, not just the suggestions popup.
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(getToggle());
   });
 
   it('ignores submits shorter than two characters', () => {
     renderSearch();
+    expandSearch();
     fireEvent.change(getInput(), { target: { value: 'a' } });
     fireEvent.submit(screen.getByRole('search', { name: 'Site search' }));
     expect(nav.push).not.toHaveBeenCalled();
@@ -105,6 +159,7 @@ describe('SiteSearch', () => {
 
   it('Escape closes the dropdown even with zero suggestions to navigate', () => {
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     expect(input).toHaveAttribute('aria-expanded', 'true');
@@ -124,6 +179,7 @@ describe('SiteSearch', () => {
     // that a change to '' leaves the popup closed — onChange opening the popup is intended
     // behaviour (typing must open it), so that would pin down something the design does not promise.
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: 'rod' } });
@@ -141,6 +197,7 @@ describe('SiteSearch', () => {
   it('Escape closes the dropdown and clears the active suggestion when suggestions are shown', async () => {
     getAutocompleteSuggestions.mockResolvedValue([{ term: 'rod holder', type: 'suggestion' }]);
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: 'ro' } });
@@ -155,8 +212,30 @@ describe('SiteSearch', () => {
     expect(input).not.toHaveAttribute('aria-activedescendant');
   });
 
+  it('Escape is two-stage: the first press dismisses the popup and keeps the field; the second retracts the row and returns focus to the toggle', () => {
+    renderSearch();
+    expandSearch();
+    const input = getInput();
+    // Force the popup open deterministically (rather than relying on whatever
+    // the real focus() call inside expand() may or may not have already
+    // triggered), so which Escape press lands on which stage is unambiguous.
+    fireEvent.focus(input);
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+
+    const stageOne = fireEvent.keyDown(input, { key: 'Escape' });
+    expect(stageOne).toBe(false); // preventDefault called unconditionally on stage 1 too
+    expect(input).toHaveAttribute('aria-expanded', 'false'); // popup closed
+    expect(screen.getByRole('combobox')).toBeInTheDocument(); // field survives stage 1
+
+    const stageTwo = fireEvent.keyDown(input, { key: 'Escape' });
+    expect(stageTwo).toBe(false); // preventDefault called unconditionally on stage 2 too
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument(); // row retracted
+    expect(document.activeElement).toBe(getToggle()); // focus restored to the toggle
+  });
+
   it('exposes a valid aria-controls target even with no suggestions to show', () => {
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     expect(input).toHaveAttribute('aria-expanded', 'true');
@@ -168,6 +247,7 @@ describe('SiteSearch', () => {
 
   it('keeps the dropdown open when focus moves to a quick-category button inside the form', () => {
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     const rodsButton = screen.getByRole('button', { name: 'Rods' });
@@ -178,6 +258,7 @@ describe('SiteSearch', () => {
 
   it('stays open on a null-relatedTarget blur, but a real outside mousedown still closes it (the blur guard is not a dismiss path)', () => {
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
 
@@ -195,14 +276,33 @@ describe('SiteSearch', () => {
     document.body.appendChild(heading);
     try {
       fireEvent.mouseDown(heading);
-      expect(input).toHaveAttribute('aria-expanded', 'false');
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     } finally {
       document.body.removeChild(heading);
     }
   });
 
+  it('an outside mousedown collapses the whole row without stealing focus from wherever the click went', () => {
+    renderSearch();
+    expandSearch();
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+
+    const outside = document.createElement('button');
+    outside.textContent = 'Elsewhere';
+    document.body.appendChild(outside);
+    try {
+      fireEvent.mouseDown(outside);
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      // Never forced back onto the toggle — that would steal focus from the click.
+      expect(document.activeElement).not.toBe(getToggle());
+    } finally {
+      document.body.removeChild(outside);
+    }
+  });
+
   it('does not close on a mousedown inside the form (e.g. a quick-category button)', () => {
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     const rodsButton = screen.getByRole('button', { name: 'Rods' });
@@ -213,6 +313,7 @@ describe('SiteSearch', () => {
 
   it('closes the dropdown when focus moves outside the search form entirely', () => {
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     const outside = document.createElement('button');
@@ -229,6 +330,7 @@ describe('SiteSearch', () => {
   it('ArrowDown highlights the first suggestion and Enter submits it', async () => {
     getAutocompleteSuggestions.mockResolvedValue([{ term: 'rod holder', type: 'suggestion' }]);
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.focus(input);
     fireEvent.change(input, { target: { value: 'ro' } });
@@ -240,16 +342,19 @@ describe('SiteSearch', () => {
     expect(nav.push).toHaveBeenCalledWith('/search?q=rod%20holder');
   });
 
-  it('clicking a quick category pushes /search?category=', () => {
+  it('clicking a quick category pushes /search?category= and collapses the row', () => {
     renderSearch();
+    expandSearch();
     fireEvent.focus(getInput());
     fireEvent.click(screen.getByRole('button', { name: 'Rods' }));
     expect(nav.push).toHaveBeenCalledWith('/search?category=rods');
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
   it('clicking a recent search navigates to it', () => {
     localStorage.setItem(RECENT_SEARCHES_STORAGE_KEY, JSON.stringify(['fly reel']));
     renderSearch();
+    expandSearch();
     fireEvent.focus(getInput());
     fireEvent.click(screen.getByRole('button', { name: 'fly reel' }));
     expect(nav.push).toHaveBeenCalledWith('/search?q=fly%20reel');
@@ -257,6 +362,7 @@ describe('SiteSearch', () => {
 
   it('clear button empties the field', () => {
     renderSearch();
+    expandSearch();
     const input = getInput();
     fireEvent.change(input, { target: { value: 'lures' } });
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
@@ -265,40 +371,44 @@ describe('SiteSearch', () => {
 
   it('names the popup once, not twice — the inner suggestions panel no longer duplicates the wrapper dialog label', () => {
     const { container } = renderSearch();
+    expandSearch();
     fireEvent.focus(getInput());
     expect(container.querySelectorAll('[aria-label="Search suggestions"]')).toHaveLength(1);
   });
 
-  it('leaves a gap below the field at least as tall as the 44px buttons overflow it, so the suggestions panel cannot paint over the bottom of that tap target while open', () => {
-    renderSearch();
-    const fieldHeight = tokenPx('heights.scss', 'height-btn-sm');
-    const buttonSize = tokenPx('heights.scss', 'min-touch-target');
+  it('collapses without stealing focus when the route changes for a reason other than this search', () => {
+    const { rerender, queryClient } = renderSearch();
+    expandSearch();
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
 
-    // The buttons are centred in the field, so they overflow it equally top and
-    // bottom by half the size difference.
-    const overflowPerSide = (buttonSize - fieldHeight) / 2;
-    const buttonBottomEdge = fieldHeight + overflowPerSide;
+    const otherLink = document.createElement('a');
+    otherLink.href = '/somewhere-else';
+    otherLink.textContent = 'Somewhere else';
+    document.body.appendChild(otherLink);
+    otherLink.focus();
 
-    // .dropdownWrapper is a non-positioned block sibling of .field inside .form
-    // (position: relative), so .dropdown's `top: 100%` (in the uneditable
-    // desktop-search-dropdown.module.scss) resolves against .form's auto
-    // height — field height plus this wrapper's own margin-top, since the
-    // wrapper's only child is absolutely positioned and contributes no height
-    // of its own.
-    const wrapperRule = scss.match(/\.dropdownWrapper\s*{[^}]*}/)?.[0] ?? '';
-    const marginMatch = wrapperRule.match(/margin-top:\s*var\(--(spacing-\d+)\)/);
-    expect(
-      marginMatch,
-      '.dropdownWrapper must set a margin-top from a spacing token',
-    ).not.toBeNull();
-    const wrapperMarginTop = tokenPx('spacing.scss', marginMatch![1]);
-    const dropdownStart = fieldHeight + wrapperMarginTop;
+    try {
+      nav.pathname = '/somewhere-else';
+      rerender(
+        <QueryClientProvider client={queryClient}>
+          <SiteSearch />
+        </QueryClientProvider>,
+      );
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      // Focus was already on the link the navigation actually went to — must stay there.
+      expect(document.activeElement).toBe(otherLink);
+    } finally {
+      document.body.removeChild(otherLink);
+      nav.pathname = '/';
+    }
+  });
 
-    expect(dropdownStart).toBeGreaterThanOrEqual(buttonBottomEdge);
-
-    // And it must actually be applied to the rendered wrapper, not just declared.
-    fireEvent.focus(getInput());
-    const wrapperEl = document.getElementById('site-search-dropdown');
-    expect(wrapperEl?.className).toMatch(/dropdownWrapper/);
+  it("the field's own height token is a real tap target (>= --min-touch-target) — the 44px field has zero button overflow, unlike the old 36px one", () => {
+    const fieldRule = scss.match(/\.field\s*{[^}]*}/)?.[0] ?? '';
+    const heightMatch = fieldRule.match(/height:\s*var\(--([\w-]+)\)/);
+    expect(heightMatch, '.field must set its height from a token').not.toBeNull();
+    const fieldHeight = tokenPx('heights.scss', heightMatch![1]);
+    const minTouchTarget = tokenPx('heights.scss', 'min-touch-target');
+    expect(fieldHeight).toBeGreaterThanOrEqual(minTouchTarget);
   });
 });

@@ -54,6 +54,12 @@
   height: var(--height-nav-top);
   padding: 0 var(--spacing-400);
 
+  /* Guard, not decoration: SiteSearch's expanded .row is `position: absolute;
+     top: 100%`, resolved against .header (position: sticky) — that only works
+     while every element between .row and .header, this one included, stays
+     un-positioned. Do not add `position` here. */
+  position: static;
+
   @include breakpoint(md) {
     padding: 0 var(--spacing-600);
   }
@@ -74,25 +80,24 @@
   flex-shrink: 0;
 }
 
-.search {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-}
-
 .primaryNav {
   display: none;
 }
 
+/* Houses SiteSearch then the caller's actions — search, cart, account. No
+   flex: 1 here (unlike the old .search slot it replaces): this must stay
+   content-sized so it never fights PrimaryNav for the row's middle space at lg. */
 .actions {
   display: flex;
   align-items: center;
   gap: var(--spacing-200);
   margin-left: auto;
   flex-shrink: 0;
+
+  /* Same guard as .brandRow above — do not add `position` here. */
+  position: static;
 }
 
-.mobileMinimal .search,
 .mobileMinimal .actions {
   display: none;
 }
@@ -136,7 +141,6 @@
     display: flex;
   }
 
-  .mobileMinimal .search,
   .mobileMinimal .actions {
     display: flex;
   }
@@ -159,7 +163,6 @@
     color: var(--color-white);
   }
 
-  .desktopMinimal .search,
   .desktopMinimal .primaryNav,
   .desktopMinimal .actions {
     display: none;

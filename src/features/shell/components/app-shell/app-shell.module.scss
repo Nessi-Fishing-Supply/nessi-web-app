@@ -1,5 +1,3 @@
-@use '@/styles/mixins/breakpoints' as *;
-
 // sr-only until keyboard focus, then a fixed pill in the top-left (spec §8 "Skip link").
 .skipLink {
   position: absolute;
@@ -73,28 +71,4 @@
   height: var(--spacing-600); /* 24px wordmark */
   width: auto;
   fill: var(--color-white);
-}
-
-/* Below md the pill opens the overlay; from md the inline combobox takes over.
-   Wrappers (not the children) are toggled so SearchPill keeps its own display
-   everywhere else (BrowseLanding). */
-.pillSlot {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-
-  @include breakpoint(md) {
-    display: none;
-  }
-}
-
-.siteSearchSlot {
-  display: none;
-
-  @include breakpoint(md) {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    justify-content: center;
-  }
 }

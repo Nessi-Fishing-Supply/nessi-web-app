@@ -17,7 +17,8 @@ export interface TopBarProps {
   desktopVariant?: 'brand' | 'minimal' | 'none';
   /** `<Link href="/" aria-label="Nessi — Home">` — supplied by AppShell. */
   brand: React.ReactNode;
-  /** SearchPill (below md) + SiteSearch (md+), CSS-toggled by the caller's wrappers. */
+  /** `<SiteSearch/>` — one icon-toggle component at every breakpoint. Rendered as
+   * the first child of `.actions`, ahead of `actions` itself (search, cart, account). */
   search?: React.ReactNode;
   /** `<PrimaryNav …/>` (lg+). */
   primaryNav?: React.ReactNode;
@@ -75,8 +76,12 @@ export default function TopBar({
         {showBrandSlots && primaryNav ? (
           <div className={styles.primaryNav}>{primaryNav}</div>
         ) : null}
-        {showBrandSlots && search ? <div className={styles.search}>{search}</div> : null}
-        {showBrandSlots && actions ? <div className={styles.actions}>{actions}</div> : null}
+        {showBrandSlots && (search || actions) ? (
+          <div className={styles.actions}>
+            {search}
+            {actions}
+          </div>
+        ) : null}
       </div>
       {showDetail ? (
         <div className={styles.detailRow}>

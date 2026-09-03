@@ -45,7 +45,16 @@ vi.mock('@/features/shell/components/context-sheet', () => ({ default: () => nul
 vi.mock('@/features/listings/components/search-overlay', () => ({ default: () => null }));
 vi.mock('@/components/navigation/onboarding-banner', () => ({ default: () => null }));
 vi.mock('@/features/shell/components/site-search', () => ({
-  default: () => <form role="search" aria-label="Site search" data-testid="site-search" />,
+  // Stands in for the real icon-toggle + collapsible-row component: a search
+  // landmark that is always exposed, with the toggle button composition tests
+  // below look for.
+  default: () => (
+    <form role="search" aria-label="Site search" data-testid="site-search">
+      <button type="button" aria-label="Search">
+        Search
+      </button>
+    </form>
+  ),
 }));
 vi.mock('@/features/shell/components/account-trigger', () => ({
   default: () => <span data-testid="account-trigger" />,

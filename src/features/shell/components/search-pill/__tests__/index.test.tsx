@@ -17,7 +17,7 @@ describe('SearchPill', () => {
     const button = screen.getByRole('button', { name: 'Search' });
     expect(button).toHaveAttribute('type', 'button');
     expect(button).toHaveAttribute('data-tone', 'dark');
-    expect(button).toHaveTextContent('Search gear, brands, species…');
+    expect(button).toHaveTextContent('Search gear, brands, sellers…');
   });
 
   it('opens the overlay in the shell store and focuses the overlay input synchronously', () => {

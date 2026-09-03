@@ -12,7 +12,7 @@ export interface SearchPillProps {
   className?: string;
 }
 
-const PLACEHOLDER = 'Search gear, brands, species…';
+const PLACEHOLDER = 'Search gear, brands, sellers…';
 
 export default function SearchPill({ tone = 'dark', className }: SearchPillProps) {
   const handleClick = () => {

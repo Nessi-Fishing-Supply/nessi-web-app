@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { usePathname, useRouter } from 'next/navigation';
 import { HiSearch, HiOutlineX } from 'react-icons/hi';
 import DesktopSearchDropdown from '@/features/listings/components/desktop-search-dropdown';
 import { useAutocomplete } from '@/features/listings/hooks/use-autocomplete';
@@ -18,16 +19,26 @@ const INPUT_ID = 'site-search';
 const LIST_ID = 'desktop-search-suggestions';
 /** Id for the recents/categories popup, so the combobox always has something valid to control. */
 const DROPDOWN_ID = 'site-search-dropdown';
+/** Id of the expanded field row, referenced by the toggle's aria-controls. */
+const ROW_ID = 'site-search-row';
 
 /**
- * md+ inline search combobox on the green bar. Behaviour is the former Navbar
- * form (handleSearchSubmit, handleSearchKeyDown, handleSearchSelect and the
- * role="search" form in navbar/index.tsx) moved verbatim; only the styling is new.
+ * TopBar search, both breakpoints: a 44x44 icon toggle that discloses the DS's
+ * parchment field row on activation ("the search bar should just be a search icon
+ * that opens into the search bar when clicked" — confirmed for mobile AND desktop).
+ * The <form role="search"> is always mounted, collapsed or expanded, so exactly one
+ * search landmark is exposed at every breakpoint. The expanded row is an overlay
+ * (position: absolute, anchored to the sticky TopBar) rather than a push — it must
+ * never change the bar's effective height, because --shell-top-inset and every
+ * sticky column pinned to it are derived from the 56px bar alone.
  */
 export default function SiteSearch({ className }: SiteSearchProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const inputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(-1);
   const [open, setOpen] = useState(false);
@@ -36,6 +47,54 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     useRecentSearches();
   const { data: suggestions = [] } = useAutocomplete(query);
   const hasSuggestions = suggestions.length > 0 && query.length >= 2;
+
+  /**
+   * Retracts the row (and any open suggestions popup). Focus is handed back to the
+   * toggle only when it was already somewhere inside the form at the moment of the
+   * call — an outside click, or a route change this component did not itself
+   * cause, must never steal focus from wherever it actually went.
+   */
+  const collapse = useCallback((options?: { restoreFocus?: boolean }) => {
+    const restore = options?.restoreFocus ?? !!formRef.current?.contains(document.activeElement);
+    setExpanded(false);
+    setOpen(false);
+    setActiveIndex(-1);
+    if (restore) toggleRef.current?.focus();
+  }, []);
+
+  const expand = () => {
+    // flushSync + a synchronous focus call, both inside the same user-activation
+    // task as the click, is what makes iOS show the keyboard on the first tap
+    // (the SearchPill trick, moved here now that the pill lives in this toggle).
+    flushSync(() => setExpanded(true));
+    inputRef.current?.focus();
+  };
+
+  const handleToggleClick = () => {
+    if (expanded) {
+      collapse({ restoreFocus: true });
+    } else {
+      expand();
+    }
+  };
+
+  // A route change this component did not itself trigger (a different nav link,
+  // the browser back button, a programmatic redirect) must still retract an
+  // expanded row left open behind it — but per the rule above, only ever restore
+  // focus to the toggle when focus was already inside this form when it happened.
+  const skipNextPathnameEffect = useRef(true);
+  useEffect(() => {
+    if (skipNextPathnameEffect.current) {
+      skipNextPathnameEffect.current = false;
+      return;
+    }
+    if (expanded) collapse();
+    // Deliberately only [pathname]: `expanded` and `collapse` are read from the
+    // closure captured at the latest render, which is exactly the state right
+    // before this navigation — re-running on every `expanded` toggle too would
+    // fire this on expand/collapse itself, not just on route change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,20 +105,26 @@ export default function SiteSearch({ className }: SiteSearchProps) {
 
     addRecentSearch(term);
     router.push(`/search?q=${encodeURIComponent(term)}`);
-    setOpen(false);
-    setActiveIndex(-1);
-    inputRef.current?.blur();
+    collapse({ restoreFocus: true });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
-      // A native <input type="search"> clears itself on Escape. That fires onChange, which
-      // reopens the popup, so the first Escape looked like it did nothing and the user had to
-      // press it twice. Suppressing the native clear also matches the ARIA combobox pattern:
-      // Escape dismisses the popup first; clearing the value is a separate, later action.
+      // preventDefault() is called first and unconditionally on BOTH stages. A
+      // native <input type="search"> clears itself on Escape, which fires
+      // onChange and reopens the popup — without this the first Escape looked
+      // like a no-op and the user needed two presses. Stage 2 needs it too: the
+      // field still holds a value at that point, and Chrome would wipe it via
+      // that same native clear.
       e.preventDefault();
-      setOpen(false);
-      setActiveIndex(-1);
+      if (open) {
+        // Stage 1: dismiss the suggestions popup, keep the field open/focused/populated.
+        setOpen(false);
+        setActiveIndex(-1);
+        return;
+      }
+      // Stage 2: retract the whole row and hand focus back to the toggle.
+      collapse({ restoreFocus: true });
       return;
     }
 
@@ -78,21 +143,18 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     addRecentSearch(suggestion.term);
     router.push(`/search?q=${encodeURIComponent(suggestion.term)}`);
     setQuery(suggestion.term);
-    setOpen(false);
-    setActiveIndex(-1);
+    collapse({ restoreFocus: true });
   };
 
   const handleSelectCategory = (category: ListingCategory) => {
     router.push(`/search?category=${category}`);
-    setOpen(false);
-    inputRef.current?.blur();
+    collapse({ restoreFocus: true });
   };
 
   const handleSelectRecent = (term: string) => {
     router.push(`/search?q=${encodeURIComponent(term)}`);
     setQuery(term);
-    setOpen(false);
-    inputRef.current?.blur();
+    collapse({ restoreFocus: true });
   };
 
   const clearInput = () => {
@@ -122,16 +184,19 @@ export default function SiteSearch({ className }: SiteSearchProps) {
   // path — clicking a non-focusable area (body, a heading, whitespace) fires
   // focusout with relatedTarget === null, hits the blur guard above, and used to
   // leave the popup open with focus stranded on <body>. A real outside click
-  // always fires mousedown first, so that is the actual dismiss signal.
+  // always fires mousedown first, so that is the actual dismiss signal — and now
+  // that the whole row can retract, it also collapses the row, not just the
+  // popup. It deliberately does NOT restore focus: the click already went
+  // somewhere else, and pulling focus back here would steal it.
   useEffect(() => {
-    if (!open) return;
+    if (!expanded) return;
     const onMouseDown = (event: MouseEvent) => {
       if (formRef.current?.contains(event.target as Node)) return;
-      setOpen(false);
+      collapse({ restoreFocus: false });
     };
     document.addEventListener('mousedown', onMouseDown);
     return () => document.removeEventListener('mousedown', onMouseDown);
-  }, [open]);
+  }, [expanded, collapse]);
 
   return (
     <form
@@ -141,75 +206,89 @@ export default function SiteSearch({ className }: SiteSearchProps) {
       aria-label="Site search"
       onSubmit={handleSubmit}
     >
-      <label htmlFor={INPUT_ID} className="sr-only">
-        Search fishing gear
-      </label>
-      <div className={styles.field}>
-        <span className={styles.icon}>
-          <HiSearch aria-hidden="true" />
-        </span>
-        <input
-          ref={inputRef}
-          id={INPUT_ID}
-          type="search"
-          role="combobox"
-          className={styles.input}
-          placeholder="Search gear, brands, species…"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActiveIndex(-1);
-            setOpen(true);
-          }}
-          onFocus={() => setOpen(true)}
-          onBlur={handleBlur}
-          onKeyDown={handleKeyDown}
-          aria-autocomplete="list"
-          aria-haspopup={hasSuggestions ? 'listbox' : 'dialog'}
-          aria-expanded={open}
-          aria-controls={open ? (hasSuggestions ? LIST_ID : DROPDOWN_ID) : undefined}
-          aria-activedescendant={activeIndex >= 0 ? `${LIST_ID}-option-${activeIndex}` : undefined}
-          autoComplete="off"
-        />
-        {query && (
-          <button
-            type="button"
-            className={styles.clear}
-            onClick={clearInput}
-            aria-label="Clear search"
-          >
-            <HiOutlineX aria-hidden="true" />
-          </button>
-        )}
-        <button className={styles.submit} type="submit" aria-label="Submit search">
-          <HiSearch aria-hidden="true" />
-        </button>
-      </div>
-      {open && (
-        // Non-modal popup (no scrim, no Tab trap — Escape above already closes
-        // it and leaves focus on the input). Its own id/role give the
-        // combobox a valid aria-controls target even when there are no
-        // suggestions to render the LIST_ID listbox for.
-        <div
-          id={DROPDOWN_ID}
-          role="dialog"
-          aria-label="Search suggestions"
-          className={styles.dropdownWrapper}
-        >
-          <DesktopSearchDropdown
-            isOpen={open}
-            query={query}
-            suggestions={suggestions}
-            showSuggestions={hasSuggestions}
-            activeIndex={activeIndex}
-            listId={LIST_ID}
-            recentSearches={recentSearches}
-            onSelectSuggestion={handleSelectSuggestion}
-            onSelectRecentSearch={handleSelectRecent}
-            onRemoveRecentSearch={removeRecentSearch}
-            onClearRecentSearches={clearRecentSearches}
-            onSelectCategory={handleSelectCategory}
-          />
+      <button
+        ref={toggleRef}
+        type="button"
+        className={styles.toggle}
+        aria-label="Search"
+        aria-expanded={expanded}
+        aria-controls={expanded ? ROW_ID : undefined}
+        onClick={handleToggleClick}
+      >
+        <HiSearch aria-hidden="true" />
+      </button>
+      {expanded && (
+        <div id={ROW_ID} className={styles.row}>
+          <div className={styles.inner}>
+            <label htmlFor={INPUT_ID} className="sr-only">
+              Search fishing gear
+            </label>
+            <div className={styles.field}>
+              <span className={styles.icon}>
+                <HiSearch aria-hidden="true" />
+              </span>
+              <input
+                ref={inputRef}
+                id={INPUT_ID}
+                type="search"
+                role="combobox"
+                className={styles.input}
+                placeholder="Search gear, brands, sellers…"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(-1);
+                  setOpen(true);
+                }}
+                onFocus={() => setOpen(true)}
+                onBlur={handleBlur}
+                onKeyDown={handleKeyDown}
+                aria-autocomplete="list"
+                aria-haspopup={hasSuggestions ? 'listbox' : 'dialog'}
+                aria-expanded={open}
+                aria-controls={open ? (hasSuggestions ? LIST_ID : DROPDOWN_ID) : undefined}
+                aria-activedescendant={
+                  activeIndex >= 0 ? `${LIST_ID}-option-${activeIndex}` : undefined
+                }
+                autoComplete="off"
+              />
+              {query && (
+                <button
+                  type="button"
+                  className={styles.clear}
+                  onClick={clearInput}
+                  aria-label="Clear search"
+                >
+                  <HiOutlineX aria-hidden="true" />
+                </button>
+              )}
+              <button className={styles.submit} type="submit" aria-label="Submit search">
+                <HiSearch aria-hidden="true" />
+              </button>
+            </div>
+            {open && (
+              // Non-modal popup (no scrim, no Tab trap — Escape above already closes
+              // it and leaves focus on the input). Its own id/role give the
+              // combobox a valid aria-controls target even when there are no
+              // suggestions to render the LIST_ID listbox for.
+              <div id={DROPDOWN_ID} role="dialog" aria-label="Search suggestions">
+                <DesktopSearchDropdown
+                  isOpen={open}
+                  query={query}
+                  suggestions={suggestions}
+                  showSuggestions={hasSuggestions}
+                  activeIndex={activeIndex}
+                  listId={LIST_ID}
+                  recentSearches={recentSearches}
+                  onSelectSuggestion={handleSelectSuggestion}
+                  onSelectRecentSearch={handleSelectRecent}
+                  onRemoveRecentSearch={removeRecentSearch}
+                  onClearRecentSearches={clearRecentSearches}
+                  onSelectCategory={handleSelectCategory}
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
     </form>
