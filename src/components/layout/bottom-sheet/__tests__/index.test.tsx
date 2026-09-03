@@ -2,6 +2,7 @@
 import { useRef } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import BottomSheet from '../index';
 
 beforeEach(() => {
@@ -130,5 +131,26 @@ describe('BottomSheet', () => {
     }
     render(<Harness />);
     await waitFor(() => expect(screen.getByRole('button', { name: 'First action' })).toHaveFocus());
+  });
+
+  // Regression: this sheet stays mounted while closed, so before it was gated on useIsMounted the
+  // client portalled into #modal-root on its very first render while the server had emitted nothing
+  // there — React reported a hydration mismatch and regenerated the whole tree under AppShell.
+  // The invariant that keeps hydration sound is that the SERVER renders nothing at all.
+  it('renders nothing on the server, so the first client render matches it', () => {
+    const closed = renderToString(
+      <BottomSheet title="Sign in to continue" isOpen={false} onClose={() => {}}>
+        <button type="button">Continue</button>
+      </BottomSheet>,
+    );
+    expect(closed).toBe('');
+
+    // ...and the same holds for an open sheet: portals never belong in server output.
+    const open = renderToString(
+      <BottomSheet title="Sign in to continue" isOpen onClose={() => {}}>
+        <button type="button">Continue</button>
+      </BottomSheet>,
+    );
+    expect(open).toBe('');
   });
 });

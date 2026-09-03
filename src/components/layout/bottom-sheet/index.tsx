@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useCallback, useId } from 'react';
 import ReactDOM from 'react-dom';
 import { HiOutlineX } from 'react-icons/hi';
 import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
+import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
 import styles from './bottom-sheet.module.scss';
 
 interface BottomSheetCta {
@@ -102,10 +103,13 @@ export default function BottomSheet({
     [onClose],
   );
 
-  const portalTarget =
-    typeof document !== 'undefined'
-      ? (document.getElementById(MODAL_ROOT_ID) ?? document.body)
-      : null;
+  // Unlike Modal, this sheet stays mounted while closed (inert + visibility:hidden, so keyboard
+  // users never tab into invisible buttons). That means the portal would otherwise render during
+  // hydration: the server emits nothing here, while the client immediately fills #modal-root — and
+  // React reports a hydration mismatch and regenerates the tree. Gating on useIsMounted keeps the
+  // first client render identical to the server's (both null); the sheet portals on the next tick.
+  const mounted = useIsMounted();
+  const portalTarget = mounted ? (document.getElementById(MODAL_ROOT_ID) ?? document.body) : null;
 
   if (!portalTarget) return null;
 
