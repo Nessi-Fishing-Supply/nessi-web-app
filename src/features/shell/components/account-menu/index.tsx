@@ -2,8 +2,10 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
+import { getActiveHref } from '@/components/navigation/side-nav';
 import { useAuth } from '@/features/auth/context';
 import useContextStore from '@/features/context/stores/context-store';
 import { useMember } from '@/features/members/hooks/use-member';
@@ -15,7 +17,7 @@ import { useShellIdentity } from '@/features/shell/hooks/use-shell-identity';
 import useShellStore from '@/features/shell/stores/shell-store';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import { useShopsByMember } from '@/features/shops/hooks/use-shops';
-import type { ShopPermissionFeature } from '@/features/shops/types/permissions';
+import type { ShopPermissionFeature, ShopPermissions } from '@/features/shops/types/permissions';
 import { hasAccess } from '@/features/shops/utils/check-permission';
 import styles from './account-menu.module.scss';
 
@@ -23,6 +25,24 @@ interface MenuLink {
   href: string;
   label: string;
   pill?: string;
+}
+
+/**
+ * Shop-scoped feature gate, pulled out of the component so it can be unit-tested
+ * with combinations the real hook can never actually produce (e.g. permissions
+ * claiming full access while still pending, or outside shop context). Both the
+ * `isShopCtx` and `!permissionsPending` terms are load-bearing even though
+ * useShopPermissions' current defaults make them individually unreachable via
+ * the real hook — they are the guard against a future hook change (e.g. adding
+ * `placeholderData: keepPreviousData`) leaking a shop-management link.
+ */
+export function canAccessShopFeature(
+  isShopCtx: boolean,
+  permissionsPending: boolean,
+  permissions: Partial<ShopPermissions>,
+  feature: ShopPermissionFeature,
+): boolean {
+  return isShopCtx && !permissionsPending && hasAccess(permissions, feature);
 }
 
 /**
@@ -45,13 +65,15 @@ function isInsideTrigger(node: Node | null) {
 
 function AccountMenuPanel() {
   const closeAccountMenu = useShellStore.use.closeAccountMenu();
+  const signingOut = useShellStore.use.signingOut();
   const { user, isAuthenticated } = useAuth();
   const { displayName, avatarUrl, isShop, colorSeed, memberName, shopName } = useShellIdentity();
   const { accountDot } = useShellBadges();
   const logout = useLogout();
   const activeContext = useContextStore.use.activeContext();
+  const pathname = usePathname();
   const rootRef = useRef<HTMLDivElement>(null);
-  const firstLinkRef = useRef<HTMLAnchorElement>(null);
+  const linkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
   const isShopCtx = activeContext.type === 'shop';
   const shopId = activeContext.type === 'shop' ? activeContext.shopId : '';
@@ -64,11 +86,11 @@ function AccountMenuPanel() {
   // Loading counts as "has shops" so the Create-a-shop link never flashes (SideNav rule).
   const hasShops = shopsLoading || (shops?.length ?? 0) > 0;
   const can = (feature: ShopPermissionFeature) =>
-    isShopCtx && !permissionsPending && hasAccess(permissions, feature);
+    canAccessShopFeature(isShopCtx, permissionsPending, permissions, feature);
 
   // The panel mounts when the store opens it, so mount === open.
   useEffect(() => {
-    firstLinkRef.current?.focus();
+    linkRefs.current[0]?.focus();
   }, []);
 
   useEffect(() => {
@@ -99,33 +121,78 @@ function AccountMenuPanel() {
 
   const handleBlur = (event: React.FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget as Node | null;
-    if (next && rootRef.current?.contains(next)) return;
+    // Chrome fires focusout with relatedTarget null whenever focus lands on <body> —
+    // clicking the panel's own padding or identity block, dragging its scrollbar, or
+    // switching windows all do this. The mousedown listener above already closes on
+    // genuine outside clicks, so there is nothing to do here without a relatedTarget.
+    if (!next) return;
+    if (rootRef.current?.contains(next)) return;
     if (isInsideTrigger(next)) return;
     closeAccountMenu();
   };
 
+  // Non-modal popover arrow-key movement (APG menu pattern): only takes over when focus
+  // is already on one of this list's own links, so it never fights ContextSwitcher's own
+  // listbox key handling (that handler calls preventDefault, which this checks for too).
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented) return;
+    const items = linkRefs.current.filter((el): el is HTMLAnchorElement => !!el);
+    const currentIndex = items.indexOf(document.activeElement as HTMLAnchorElement);
+    if (currentIndex === -1) return;
+    let nextIndex: number;
+    switch (event.key) {
+      case 'ArrowDown':
+        nextIndex = (currentIndex + 1) % items.length;
+        break;
+      case 'ArrowUp':
+        nextIndex = (currentIndex - 1 + items.length) % items.length;
+        break;
+      case 'Home':
+        nextIndex = 0;
+        break;
+      case 'End':
+        nextIndex = items.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    items[nextIndex]?.focus();
+  };
+
   const links: MenuLink[] = [
-    { href: '/dashboard', label: 'Account hub' },
+    { href: '/dashboard', label: 'Dashboard' },
     {
       href: '/dashboard/notifications',
       label: 'Notifications',
       pill: accountDot ? 'New' : undefined,
     },
-    { href: '/dashboard/messages', label: 'Messages' },
-    { href: '/dashboard/orders', label: 'Orders' },
-    { href: '/dashboard/watchlist', label: 'Saved' },
-    { href: '/dashboard/following', label: 'Following' },
   ];
+  // Matches SideNav: Messages is unconditional outside shop context, gated by the
+  // `messaging` shop permission inside it.
+  if (!isShopCtx || can('messaging')) {
+    links.push({ href: '/dashboard/messages', label: 'Messages' });
+  }
+  links.push(
+    { href: '/dashboard/orders', label: 'Orders' },
+    { href: '/dashboard/watchlist', label: 'Watchlist' },
+    { href: '/dashboard/following', label: 'Following' },
+  );
   if ((!isShopCtx && isSeller) || can('listings')) {
     links.push({ href: '/dashboard/listings', label: 'Listings' });
     links.push({ href: '/dashboard/sales', label: 'Sales' });
   }
   if (!isShopCtx && isSeller) links.push({ href: '/dashboard/payouts', label: 'Payouts' });
   if (can('shop_settings'))
-    links.push({ href: '/dashboard/shop/settings', label: 'Shop settings' });
+    links.push({ href: '/dashboard/shop/settings', label: 'Shop Settings' });
   if (can('members')) links.push({ href: '/dashboard/shop/roles', label: 'Roles & permissions' });
   if (!hasShops) links.push({ href: '/dashboard/shop/create', label: 'Create a shop' });
   links.push({ href: '/dashboard/account', label: 'Account settings' });
+
+  const activeHref = getActiveHref(
+    pathname,
+    links.map((link) => link.href),
+  );
 
   return (
     <div
@@ -135,6 +202,7 @@ function AccountMenuPanel() {
       aria-label="Account"
       className={styles.menu}
       onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
     >
       <div className={styles.identity}>
         <Avatar
@@ -168,7 +236,10 @@ function AccountMenuPanel() {
               href={link.href}
               className={styles.item}
               onClick={closeAccountMenu}
-              ref={index === 0 ? firstLinkRef : undefined}
+              aria-current={link.href === activeHref ? 'page' : undefined}
+              ref={(el) => {
+                linkRefs.current[index] = el;
+              }}
             >
               <span>{link.label}</span>
               {link.pill ? <span className={styles.pill}>{link.pill}</span> : null}
@@ -178,7 +249,7 @@ function AccountMenuPanel() {
       </ul>
 
       <div className={styles.footer}>
-        <Button onClick={logout} fullWidth>
+        <Button onClick={logout} fullWidth loading={signingOut}>
           Log out
         </Button>
       </div>
