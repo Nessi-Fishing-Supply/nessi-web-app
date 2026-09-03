@@ -16,16 +16,16 @@ Live progress record. The authoritative detail (per-task rulings, review outcome
 SDD ledger at `.superpowers/sdd/2026-09-02-redesign-sp1-navigation-shell/progress.md`; `git log` is the
 final word on what actually shipped. Update the table when a step finishes.
 
-| Step                     | State                                                      | Notes                                                                                                            |
-| ------------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 1 — Foundations          | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 14/14 tasks. Not merged to `main`; not pushed.                                                                   |
-| 2 — Extract session/auth | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 12/12 tasks (2.1–2.12). Task 2.3 shipped a hardened `sanitizeReturnTo` — see Deviations below.                   |
-| 3 — Browse landing       | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 12/12 tasks. First user-visible change: `/search` renders BrowseLanding.                                         |
-| 4 — Bottom bar           | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 13/13 tasks. BottomTabBar + Sell FAB + AppShell live; the shell now owns the single `main` landmark.             |
-| 5 — Dashboard shell      | Next                                                       | 8 tasks. Plan text corrected in `d36487d` — the `router.back` gate now excludes the page-header JSDoc.           |
-| 6 — Account hub          | Not started                                                |                                                                                                                  |
-| 7 — TopBar swap          | Not started                                                |                                                                                                                  |
-| 8 — Docs + showcase      | Not started                                                | Must reflect the hardened `sanitizeReturnTo` (commit `d044ef8`), not the version this plan originally specified. |
+| Step                     | State                                                      | Notes                                                                                                                                            |
+| ------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 — Foundations          | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 14/14 tasks. Not merged to `main`; not pushed.                                                                                                   |
+| 2 — Extract session/auth | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 12/12 tasks (2.1–2.12). Task 2.3 shipped a hardened `sanitizeReturnTo` — see Deviations below.                                                   |
+| 3 — Browse landing       | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 12/12 tasks. First user-visible change: `/search` renders BrowseLanding.                                                                         |
+| 4 — Bottom bar           | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 13/13 tasks. BottomTabBar + Sell FAB + AppShell live; the shell now owns the single `main` landmark.                                             |
+| 5 — Dashboard shell      | **Complete** on `feature/ui-overhaul-sp1-navigation-shell` | 8/8 tasks. `/dashboard/notifications` is a real route; SideNav is a labelled landmark. 5.4 needed no change — the registry rows already existed. |
+| 6 — Account hub          | Next                                                       | 13 tasks. Rebuilds `/dashboard` as the account hub.                                                                                              |
+| 7 — TopBar swap          | Not started                                                |                                                                                                                                                  |
+| 8 — Docs + showcase      | Not started                                                | Must reflect the hardened `sanitizeReturnTo` (commit `d044ef8`), not the version this plan originally specified.                                 |
 
 **Deviations from the plan as written**, recorded so no executor re-derives the superseded version:
 
