@@ -145,6 +145,20 @@
     display: flex;
   }
 
+  /* Option B — three zones. Both flanks flex equally, so .primaryNav lands on the bar's
+     true centre whatever the wordmark or the action cluster happen to measure; the cluster
+     does change width when a member signs in, and centring by a fixed offset would drift.
+     Below lg none of this applies: there is no primaryNav and .actions keeps margin-left:auto. */
+  .brandSlot,
+  .actions {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
+
   .primaryNav {
     display: flex;
     align-items: center;

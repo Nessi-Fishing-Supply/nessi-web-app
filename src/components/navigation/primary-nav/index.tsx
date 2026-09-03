@@ -6,13 +6,19 @@ import styles from './primary-nav.module.scss';
 
 export interface PrimaryNavProps {
   items: TabItem[];
-  sell: React.ReactNode;
+  /**
+   * Optional trailing slot. The shell no longer passes one: Sell moved into the TopBar's
+   * action cluster, which centres this nav on the true bar centre and is the more honest
+   * placement anyway — Sell creates a listing, it is not a destination, so it does not
+   * belong inside a navigation landmark.
+   */
+  sell?: React.ReactNode;
   className?: string;
 }
 
 /**
  * The lg+ text row of the brand TopBar: the same TabItem[] as the BottomTabBar
- * (gating/active logic lives in useTabItems) plus the Sell pill. Hidden below lg
+ * (gating/active logic lives in useTabItems). Hidden below lg
  * with display:none so exactly one "Primary" navigation is exposed per viewport.
  */
 export default function PrimaryNav({ items, sell, className }: PrimaryNavProps) {
@@ -24,7 +30,7 @@ export default function PrimaryNav({ items, sell, className }: PrimaryNavProps) 
             <TabBarItem item={item} variant="row" />
           </li>
         ))}
-        <li className={`${styles.item} ${styles.sellSlot}`}>{sell}</li>
+        {sell ? <li className={`${styles.item} ${styles.sellSlot}`}>{sell}</li> : null}
       </ul>
     </nav>
   );

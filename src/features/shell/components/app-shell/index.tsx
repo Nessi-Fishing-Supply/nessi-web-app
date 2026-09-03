@@ -82,23 +82,20 @@ export default function AppShell({ children }: AppShellProps) {
               <LogoFull className={styles.logo} aria-hidden="true" />
             </Link>
           }
-          primaryNav={
-            <PrimaryNav
-              items={items}
-              sell={
-                <SellFab
-                  variant="pill"
-                  onClick={(event) => onSell(event.currentTarget)}
-                  busy={busy}
-                />
-              }
-            />
-          }
+          primaryNav={<PrimaryNav items={items} />}
           search={<SiteSearch />}
           actions={
             <>
               <CartIcon tone="light" />
               <AccountTrigger />
+              {/* Sell sits with the actions, not inside nav[Primary]: it creates a listing
+                  rather than going anywhere, and moving it out is what lets the nav centre
+                  on the bar. Last in the row so the CTA terminates the reading line. */}
+              <SellFab
+                variant="pill"
+                onClick={(event) => onSell(event.currentTarget)}
+                busy={busy}
+              />
             </>
           }
           detail={detail}

@@ -76,7 +76,7 @@
   // difference to the right restores the balance to ~14.5 vs 14.
   padding: 0 calc(var(--spacing-300) + var(--spacing-50)) 0 var(--spacing-300);
   color: var(--color-white);
-  opacity: 0.85;
+  opacity: 0.7;
 
   // The shared :focus-visible above outlines in --color-primary-500, which is exactly what
   // --surface-nav resolves to — so on the green TopBar that ring is the same colour as the bar
@@ -99,22 +99,25 @@
     background: color-mix(in srgb, var(--color-white) 10%, transparent);
   }
 
-  // Active inverts the item instead of decorating it: a solid parchment pill with forest
-  // text, which is also how the bottom bar marks itself (--surface-nav-pill is this same
-  // parchment at 82%), so the two navs read as one system.
+  // Active is carried by the item itself, never by a shape drawn around it. Three
+  // coordinated cues, none of which depends on the item's width: the glyph swaps to its
+  // solid variant (TabBarItem already picks item.activeIcon), the label steps up a weight,
+  // and the whole thing goes to full opacity against a resting 0.7.
 
-  // Light fill is not only an aesthetic call. WCAG 1.4.11 wants 3:1 for a non-text state
-  // indicator, and against --surface-nav (#1E4A40) a white wash computes to ~1.56:1 and a
-  // --color-primary-700 fill to ~1.54:1 — both fail. Parchment #EDE0CB is 7.65:1, and the
-  // forest label on it is 7.65:1 too, comfortably over the 4.5:1 text minimum.
+  // Earlier attempts each failed on shape, which is the lesson worth keeping. An inset
+  // box-shadow got clipped by the border-radius into a curled stub. A capsule underline
+  // could not be centred, because the item is [icon][gap][label] and any inset lands under
+  // the icon. A filled parchment pill worked geometrically but made the four different item
+  // widths (91 / 100 / 88 / 92px) impossible to unsee — filling a shape advertises it.
+
+  // Contrast holds without a fill: resting white at 0.7 over --surface-nav composites to
+  // rgb(188, 201, 198) = 6.44:1, active white is 9.96:1, both past the 4.5:1 text minimum,
+  // and the solid-vs-outline glyph is a non-colour cue for WCAG 1.4.1.
   &.active {
     opacity: 1;
-    background: var(--surface-page);
-    color: var(--color-primary-500);
 
-    // Keep the pill from washing out under the pointer — it is already the strongest state.
-    &:hover {
-      background: var(--color-surface-200);
+    .label {
+      font-weight: var(--font-weight-600);
     }
   }
 
