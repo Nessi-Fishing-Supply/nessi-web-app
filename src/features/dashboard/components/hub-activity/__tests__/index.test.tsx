@@ -1,0 +1,76 @@
+/// <reference types="@testing-library/jest-dom" />
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
+import type { Notification } from '@/features/notifications/types/notification';
+import HubActivity from '../index';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+}));
+vi.mock('@/features/notifications/services/notifications', () => ({ markAsRead: vi.fn() }));
+
+function renderActivity(props: Partial<React.ComponentProps<typeof HubActivity>> = {}) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const Wrapper = ({ children }: { children: ReactNode }) => (
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+  );
+  return render(
+    <HubActivity
+      notifications={[]}
+      isLoading={false}
+      isError={false}
+      onRetry={vi.fn()}
+      {...props}
+    />,
+    { wrapper: Wrapper },
+  );
+}
+
+function notification(id: string): Notification {
+  return {
+    id,
+    user_id: 'user-1',
+    type: 'new_message',
+    title: `Title ${id}`,
+    body: 'Body',
+    data: null,
+    link: '/dashboard/messages',
+    is_read: false,
+    created_at: new Date().toISOString(),
+  };
+}
+
+beforeEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+describe('HubActivity', () => {
+  it('renders at most five rows and a "See all" link', () => {
+    renderActivity({ notifications: ['1', '2', '3', '4', '5', '6'].map(notification) });
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.getByRole('link', { name: 'See all' })).toHaveAttribute(
+      'href',
+      '/dashboard/notifications',
+    );
+  });
+
+  it('renders the empty copy', () => {
+    renderActivity();
+    expect(screen.getByText('No activity yet')).toBeInTheDocument();
+  });
+
+  it('renders an error banner whose Retry calls onRetry', () => {
+    const onRetry = vi.fn();
+    renderActivity({ isError: true, onRetry });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks the list busy while loading', () => {
+    const { container } = renderActivity({ isLoading: true });
+    expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+  });
+});
