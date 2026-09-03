@@ -54,7 +54,13 @@
   justify-content: center;
   gap: var(--spacing-100);
   height: var(--min-touch-target);
-  padding: 0 var(--spacing-400);
+
+  // Optically centred, matching the nav items beside it. Even 16px padding measures
+  // symmetric but reads left-heavy: the plus glyph's ink sits ~3px inside its own box,
+  // while "Sell" runs to its glyph edge — 19px left against 16px right by measurement.
+  // --spacing-50 (2px) is the nearest real token; there is no 3px step, and it leaves the
+  // same ~1px left bias the nav items carry, so the whole row stays consistent.
+  padding: 0 calc(var(--spacing-400) + var(--spacing-50)) 0 var(--spacing-400);
   border: none;
   border-radius: var(--radius-800);
   background: var(--color-accent-500);

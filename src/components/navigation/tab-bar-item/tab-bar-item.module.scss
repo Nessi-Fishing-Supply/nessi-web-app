@@ -68,7 +68,13 @@
   flex-direction: row;
   gap: var(--spacing-200);
   height: var(--min-touch-target);
-  padding: 0 var(--spacing-300);
+
+  // Optically centred, not geometrically. Equal 12px padding measures even but LOOKS
+  // left-heavy: the icon's ink sits ~2.5px inside its own 20px box (measured via getBBox
+  // against the viewBox), while the label's glyphs run to their edge with almost no side
+  // bearing. So the eye sees 14.5px on the left against 12px on the right. Adding the
+  // difference to the right restores the balance to ~14.5 vs 14.
+  padding: 0 calc(var(--spacing-300) + var(--spacing-50)) 0 var(--spacing-300);
   color: var(--color-white);
   opacity: 0.85;
 
