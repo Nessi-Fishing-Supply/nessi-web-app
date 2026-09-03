@@ -7,7 +7,11 @@ import type {
   Notification,
   NotificationsResponse,
 } from '@/features/notifications/types/notification';
-import { NOTIFICATIONS_PAGE_SIZE, notificationsListKey } from '@/features/notifications/constants';
+import {
+  NOTIFICATIONS_MAX,
+  NOTIFICATIONS_PAGE_SIZE,
+  notificationsListKey,
+} from '@/features/notifications/constants';
 import NotificationsPage from '../notifications-page';
 
 const authState = vi.hoisted(() => ({
@@ -160,5 +164,76 @@ describe('NotificationsPage — mark all as read', () => {
     renderPage();
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(1));
     expect(screen.queryByRole('button', { name: 'Mark all as read' })).not.toBeInTheDocument();
+  });
+});
+
+describe('NotificationsPage — load more', () => {
+  const LARGE_TOTAL = 150;
+
+  beforeEach(() => {
+    getNotifications.mockImplementation((limit: number) =>
+      Promise.resolve(makeResponse(Math.min(limit, LARGE_TOTAL), LARGE_TOTAL)),
+    );
+  });
+
+  it('requests the next page size, appends the rows and fills the larger cache entry', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(20));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+
+    await waitFor(() => expect(getNotifications.mock.lastCall?.[0]).toBe(40));
+    await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(40));
+    expect(queryClient.getQueryData(notificationsListKey(40))).toBeDefined();
+  });
+
+  it('keeps the current rows on screen while the next page loads', async () => {
+    let resolveNext!: (value: NotificationsResponse) => void;
+    getNotifications.mockResolvedValueOnce(makeResponse(20, LARGE_TOTAL)).mockReturnValueOnce(
+      new Promise<NotificationsResponse>((resolve) => {
+        resolveNext = resolve;
+      }),
+    );
+    renderPage();
+    await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(20));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Load more' })).toHaveAttribute(
+        'aria-busy',
+        'true',
+      ),
+    );
+    expect(screen.getAllByRole('button', ROW)).toHaveLength(20);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+
+    resolveNext(makeResponse(40, LARGE_TOTAL));
+    await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(40));
+  });
+
+  it('hides Load more when every notification is already shown', async () => {
+    getNotifications.mockResolvedValue(makeResponse(5, 5));
+    renderPage();
+    await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(5));
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/showing your latest/i)).not.toBeInTheDocument();
+  });
+
+  it('stops at 100 rows and states the cap instead of the button', async () => {
+    renderPage();
+    await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(20));
+
+    for (const next of [40, 60, 80, 100]) {
+      fireEvent.click(await screen.findByRole('button', { name: 'Load more' }));
+      await waitFor(() => expect(getNotifications.mock.lastCall?.[0]).toBe(next));
+      await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(next));
+    }
+
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(
+      screen.getByText(`Showing your latest ${NOTIFICATIONS_MAX} notifications`),
+    ).toBeInTheDocument();
+    expect(getNotifications.mock.lastCall?.[0]).toBe(NOTIFICATIONS_MAX);
   });
 });

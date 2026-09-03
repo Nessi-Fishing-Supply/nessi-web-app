@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getNotifications } from '@/features/notifications/services/notifications';
 import {
   NOTIFICATIONS_MAX,
@@ -16,5 +16,8 @@ export function useNotifications(limit = NOTIFICATIONS_PAGE_SIZE, enabled = true
     queryKey: notificationsListKey(clampedLimit),
     queryFn: () => getNotifications(clampedLimit),
     enabled,
+    // The notifications page grows `limit` in place; keep the current rows on screen
+    // while the larger page loads instead of flashing the skeleton.
+    placeholderData: keepPreviousData,
   });
 }

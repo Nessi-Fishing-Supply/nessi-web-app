@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { HiCheckCircle } from 'react-icons/hi';
+import Button from '@/components/controls/button';
 import ErrorState from '@/components/indicators/error-state';
 import { useAuth } from '@/features/auth/context';
 import NotificationItem from '@/features/notifications/components/notification-item';
-import { NOTIFICATIONS_PAGE_SIZE } from '@/features/notifications/constants';
+import { NOTIFICATIONS_MAX, NOTIFICATIONS_PAGE_SIZE } from '@/features/notifications/constants';
 import { useMarkAllNotificationsRead } from '@/features/notifications/hooks/use-mark-all-notifications-read';
 import { useNotifications } from '@/features/notifications/hooks/use-notifications';
 import styles from './notifications-page.module.scss';
@@ -14,13 +15,25 @@ const SKELETON_ROWS = 6;
 
 export default function NotificationsPage() {
   const { isAuthenticated } = useAuth();
-  // Grows by NOTIFICATIONS_PAGE_SIZE per "Load more" (Task 5.6); each value is its own cache entry
-  const [limit] = useState(NOTIFICATIONS_PAGE_SIZE);
-  const { data, isPending, isError, refetch } = useNotifications(limit, isAuthenticated);
+  // Grows by NOTIFICATIONS_PAGE_SIZE per "Load more"; each value is its own cache entry
+  // (['notifications','list',limit]) so the mark-read updaters keep working on every page size.
+  const [limit, setLimit] = useState(NOTIFICATIONS_PAGE_SIZE);
+  const { data, isPending, isError, isFetching, refetch } = useNotifications(
+    limit,
+    isAuthenticated,
+  );
   const markAllRead = useMarkAllNotificationsRead();
 
   const notifications = data?.notifications ?? [];
+  const total = data?.total ?? 0;
   const hasUnread = notifications.some((n) => !n.is_read);
+  // The API serves at most NOTIFICATIONS_MAX rows; once we show that many, say so instead of offering more
+  const atCap = notifications.length >= NOTIFICATIONS_MAX;
+  const canLoadMore = !atCap && total > notifications.length && limit < NOTIFICATIONS_MAX;
+
+  function handleLoadMore() {
+    setLimit((current) => Math.min(current + NOTIFICATIONS_PAGE_SIZE, NOTIFICATIONS_MAX));
+  }
 
   return (
     <div className={styles.page}>
@@ -67,13 +80,29 @@ export default function NotificationsPage() {
           </p>
         </div>
       ) : (
-        <ul className={styles.list}>
-          {notifications.map((notification) => (
-            <li key={notification.id}>
-              <NotificationItem notification={notification} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className={styles.list}>
+            {notifications.map((notification) => (
+              <li key={notification.id}>
+                <NotificationItem notification={notification} />
+              </li>
+            ))}
+          </ul>
+          {(canLoadMore || atCap) && (
+            <div className={styles.footer}>
+              {canLoadMore && (
+                <Button style="secondary" outline onClick={handleLoadMore} loading={isFetching}>
+                  Load more
+                </Button>
+              )}
+              {atCap && (
+                <p className={styles.capNote}>
+                  Showing your latest {NOTIFICATIONS_MAX} notifications
+                </p>
+              )}
+            </div>
+          )}
+        </>
       )}
     </div>
   );
