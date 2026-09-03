@@ -90,12 +90,15 @@ export default function AppShell({ children }: AppShellProps) {
               <AccountTrigger />
               {/* Sell sits with the actions, not inside nav[Primary]: it creates a listing
                   rather than going anywhere, and moving it out is what lets the nav centre
-                  on the bar. Last in the row so the CTA terminates the reading line. */}
-              <SellFab
-                variant="pill"
-                onClick={(event) => onSell(event.currentTarget)}
-                busy={busy}
-              />
+                  on the bar. Last in the row so the CTA terminates the reading line.
+                  lg-only — below that the BottomTabBar's FAB is the Sell entry point. */}
+              <div className={styles.sellAction}>
+                <SellFab
+                  variant="pill"
+                  onClick={(event) => onSell(event.currentTarget)}
+                  busy={busy}
+                />
+              </div>
             </>
           }
           detail={detail}

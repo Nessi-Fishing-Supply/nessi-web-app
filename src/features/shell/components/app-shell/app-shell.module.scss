@@ -1,3 +1,5 @@
+@use '@/styles/mixins/breakpoints' as *;
+
 // sr-only until keyboard focus, then a fixed pill in the top-left (spec §8 "Skip link").
 .skipLink {
   position: absolute;
@@ -71,4 +73,19 @@
   height: var(--spacing-600); /* 24px wordmark */
   width: auto;
   fill: var(--color-white);
+}
+
+// Sell is an lg-only affordance in the TopBar. Below lg the BottomTabBar's Sell FAB is the
+// DS's designated entry point ("Bottom Tab Bar ... 5 slots: Home, Browse, Sell (FAB), Inbox,
+// Saved"), and both controls call the same onSell — so rendering this one on a phone put two
+// identical Sell buttons on screen at once, 82x44 in the bar and 48x48 in the pill below it.
+// That duplicate arrived when Sell moved out of PrimaryNav (display:none below lg) into the
+// always-visible action cluster to centre the nav; this restores the breakpoint it lost.
+.sellAction {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: flex;
+    align-items: center;
+  }
 }
