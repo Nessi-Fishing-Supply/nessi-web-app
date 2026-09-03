@@ -128,7 +128,9 @@ export default function EditWizard({ listing }: EditWizardProps) {
 
   function handleCancel() {
     useEditWizardStore.getState().reset();
-    router.back();
+    // Explicit exit: the edit route is a server page that redirect()s on auth/ownership
+    // failure, so a deep-linked visit may have no usable history — never router.back().
+    router.push('/dashboard/listings');
   }
 
   function renderStep() {
