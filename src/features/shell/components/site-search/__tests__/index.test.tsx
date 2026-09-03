@@ -113,6 +113,31 @@ describe('SiteSearch', () => {
     expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 
+  it('Escape suppresses the native search-input clear so one press is enough', () => {
+    // Regression: happy-dom never performs the native <input type="search"> Escape-to-clear, so
+    // the assertions above stayed green while real Chrome needed TWO presses — the clear fired
+    // onChange, which reopened the popup. Verified in Chrome before the fix: after one Escape,
+    // value was '' but aria-expanded was still 'true'.
+    //
+    // The guarantee is that no change event happens at all, so this asserts the mechanism
+    // (preventDefault was called) rather than a downstream symptom. Deliberately NOT asserted:
+    // that a change to '' leaves the popup closed — onChange opening the popup is intended
+    // behaviour (typing must open it), so that would pin down something the design does not promise.
+    renderSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'rod' } });
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+
+    // fireEvent returns false when preventDefault() was called — this is the fix itself.
+    const notCancelled = fireEvent.keyDown(input, { key: 'Escape' });
+    expect(notCancelled).toBe(false);
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+
+    // The value must survive: the whole failure was the native clear firing at all.
+    expect(input).toHaveValue('rod');
+  });
+
   it('Escape closes the dropdown and clears the active suggestion when suggestions are shown', async () => {
     getAutocompleteSuggestions.mockResolvedValue([{ term: 'rod holder', type: 'suggestion' }]);
     renderSearch();

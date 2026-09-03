@@ -53,6 +53,11 @@ export default function SiteSearch({ className }: SiteSearchProps) {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
+      // A native <input type="search"> clears itself on Escape. That fires onChange, which
+      // reopens the popup, so the first Escape looked like it did nothing and the user had to
+      // press it twice. Suppressing the native clear also matches the ARIA combobox pattern:
+      // Escape dismisses the popup first; clearing the value is a separate, later action.
+      e.preventDefault();
       setOpen(false);
       setActiveIndex(-1);
       return;

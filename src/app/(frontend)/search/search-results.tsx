@@ -65,12 +65,15 @@ export default function SearchResults() {
     <div className={styles.container}>
       {/* Top filter bar */}
       <div className={styles.filterBar}>
+        {/* aria-label is required, not redundant: .filterToggleLabel is display:none below md,
+            so without it this button has no accessible name on mobile (axe button-name, WCAG 4.1.2). */}
         <button
           type="button"
           className={`${styles.filterToggle}${filtersOpen || mobileFiltersOpen ? ` ${styles.filterToggleActive}` : ''}`}
           onClick={handleFilterToggle}
           aria-expanded={filtersOpen}
           aria-controls="filter-sidebar"
+          aria-label={filtersOpen ? 'Hide filters' : 'Show filters'}
         >
           <HiAdjustments aria-hidden="true" />
           <span className={styles.filterToggleLabel}>
