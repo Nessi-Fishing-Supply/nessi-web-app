@@ -1,0 +1,31 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+/* lg-only text row inside the brand TopBar. Below lg the BottomTabBar is the
+   exposed "Primary" navigation; display:none removes this one from the a11y tree. */
+.nav {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+}
+
+.sellSlot {
+  margin-left: var(--spacing-300);
+}
