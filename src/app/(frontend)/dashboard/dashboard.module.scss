@@ -3,29 +3,33 @@
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Dashboard Layout — responsive sidebar + main
    Mobile: no sidebar, full-width content
-   Tablet (md): slim icon-only sidebar (64px)
-   Desktop (lg+): full sidebar with labels (240px)
+   Tablet (md): slim icon-only rail (var(--width-sidebar-rail)) — retired in SP1 step 7
+   Desktop (lg+): full sidebar with labels (var(--width-sidebar))
+
+   The document is the only scroll container. A fixed-height,
+   self-scrolling main would double-scroll under a sticky TopBar,
+   so `.mainContent` no longer sets height/overflow, and the layout
+   has no min-height below lg (the messages shell measures itself
+   against the viewport via useAvailableHeight).
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .dashboardLayout {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  background: var(--color-surface-100);
+  background: var(--surface-page);
 
   @include breakpoint(md) {
     flex-direction: row;
+  }
+
+  @include breakpoint(lg) {
+    min-height: calc(100dvh - var(--shell-top-inset));
   }
 }
 
 .mainContent {
   flex: 1;
   min-width: 0;
-  overflow-y: auto;
-
-  @include breakpoint(md) {
-    height: 100vh;
-  }
 }
 
 .page {
