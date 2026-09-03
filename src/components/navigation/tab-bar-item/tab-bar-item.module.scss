@@ -93,27 +93,23 @@
     background: color-mix(in srgb, var(--color-white) 10%, transparent);
   }
 
+  // Active inverts the item instead of decorating it: a solid parchment pill with forest
+  // text, which is also how the bottom bar marks itself (--surface-nav-pill is this same
+  // parchment at 82%), so the two navs read as one system.
+
+  // Light fill is not only an aesthetic call. WCAG 1.4.11 wants 3:1 for a non-text state
+  // indicator, and against --surface-nav (#1E4A40) a white wash computes to ~1.56:1 and a
+  // --color-primary-700 fill to ~1.54:1 — both fail. Parchment #EDE0CB is 7.65:1, and the
+  // forest label on it is 7.65:1 too, comfortably over the 4.5:1 text minimum.
   &.active {
     opacity: 1;
-  }
+    background: var(--surface-page);
+    color: var(--color-primary-500);
 
-  // The active marker is a real element, not an inset box-shadow. An inset shadow is clipped
-  // by border-radius, so on a rounded, transparent item it rendered as the bottom arc of the
-  // rect — curling up into stubs at both ends instead of sitting flat. Drawn here as a capsule
-  // inset to the item's padding so it underlines the label rather than the whole tap target.
-
-  // It stays --color-accent-500 deliberately: at 3.19:1 on --surface-nav it is the only
-  // treatment that clears WCAG 1.4.11's 3:1 for a non-text state indicator. A white wash or a
-  // primary-700 fill both land near 1.55:1 and cannot carry the state on their own.
-  &.active::after {
-    content: '';
-    position: absolute;
-    right: var(--spacing-300);
-    bottom: 0;
-    left: var(--spacing-300);
-    height: var(--spacing-50);
-    border-radius: var(--radius-800);
-    background: var(--color-accent-500);
+    // Keep the pill from washing out under the pointer — it is already the strongest state.
+    &:hover {
+      background: var(--color-surface-200);
+    }
   }
 
   .icon {
