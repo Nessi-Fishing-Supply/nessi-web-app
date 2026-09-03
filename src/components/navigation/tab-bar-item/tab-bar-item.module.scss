@@ -72,6 +72,13 @@
   color: var(--color-white);
   opacity: 0.85;
 
+  // The shared :focus-visible above outlines in --color-primary-500, which is exactly what
+  // --surface-nav resolves to — so on the green TopBar that ring is the same colour as the bar
+  // behind it (1:1 contrast, invisible). White gives ~19:1 here. WCAG 2.4.7 / 1.4.11.
+  &:focus-visible {
+    outline-color: var(--color-white);
+  }
+
   &.active {
     opacity: 1;
     box-shadow: inset 0 calc(-1 * var(--spacing-50)) 0 var(--color-accent-500);
