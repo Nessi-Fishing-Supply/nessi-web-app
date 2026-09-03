@@ -1,0 +1,85 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+/* Inline combobox on the green bar (md+). The caller decides when it is shown. */
+.form {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: var(--width-search-dropdown);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  height: var(--height-btn-sm); /* 36px inside the 56px bar */
+  padding: 0 var(--spacing-100) 0 var(--spacing-300);
+  border-radius: var(--radius-800);
+  background: color-mix(in srgb, var(--color-white) 13%, transparent);
+  transition: background-color var(--duration-200) var(--easing-out);
+
+  &:focus-within {
+    background: color-mix(in srgb, var(--color-white) 20%, transparent);
+    box-shadow: 0 0 0 2px var(--surface-page);
+  }
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  color: color-mix(in srgb, var(--color-white) 60%, transparent); /* 3.64:1 non-text glyph */
+
+  > svg {
+    width: var(--spacing-500);
+    height: var(--spacing-500);
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--spacing-200);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: color-mix(in srgb, var(--color-white) 80%, transparent); /* 5.1:1 over the 13% pill */
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-100);
+  appearance: none;
+
+  &::placeholder {
+    color: color-mix(in srgb, var(--color-white) 80%, transparent);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.clear,
+.submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--height-btn-sm);
+  height: var(--height-btn-sm);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-circle);
+  background: none;
+  color: color-mix(in srgb, var(--color-white) 80%, transparent);
+  cursor: pointer;
+
+  > svg {
+    width: var(--spacing-500);
+    height: var(--spacing-500);
+  }
+
+  &:hover {
+    color: var(--color-white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--surface-page);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+}
