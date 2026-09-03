@@ -151,7 +151,7 @@ export default function Account() {
           </div>
         </aside>
 
-        <main className={styles.main}>
+        <div className={styles.main}>
           <div className={styles.sections}>
             <div className={styles.sectionItem}>
               {member && <FishingIdentity member={member as Member} userId={userId} />}
@@ -169,7 +169,7 @@ export default function Account() {
               <LinkedAccounts />
             </div>
           </div>
-        </main>
+        </div>
       </div>
 
       <Modal

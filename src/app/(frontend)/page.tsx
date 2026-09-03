@@ -16,7 +16,7 @@ export default function Home() {
   }
 
   return (
-    <main>
+    <div>
       {listings.length === 0 ? (
         <p>No listings available.</p>
       ) : (
@@ -28,6 +28,6 @@ export default function Home() {
       )}
       <FollowedSellersStrip />
       <RecentlyViewedStrip />
-    </main>
+    </div>
   );
 }

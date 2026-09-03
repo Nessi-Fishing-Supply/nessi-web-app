@@ -485,14 +485,14 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
         </button>
       </header>
 
-      <main className={styles.stepContainer}>
+      <div className={styles.stepContainer}>
         <h1 ref={stepHeadingRef} className="sr-only" tabIndex={-1}>
           {STEP_LABELS[step] ?? `Step ${step}`}
         </h1>
         <form onSubmit={(e) => e.preventDefault()} className={`${styles.stepForm} ${slideClass}`}>
           {renderStep()}
         </form>
-      </main>
+      </div>
 
       <footer className={styles.footer}>
         {isReviewStep ? (

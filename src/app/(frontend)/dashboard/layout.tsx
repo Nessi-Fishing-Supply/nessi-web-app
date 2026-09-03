@@ -11,9 +11,9 @@ export default function DashboardLayout({
   return (
     <div className={styles.dashboardLayout}>
       <SideNav />
-      <main className={styles.mainContent}>
+      <div className={styles.mainContent}>
         <ShopRouteGuard>{children}</ShopRouteGuard>
-      </main>
+      </div>
     </div>
   );
 }

@@ -62,7 +62,7 @@ export default function SearchResults() {
   };
 
   return (
-    <main className={styles.container}>
+    <div className={styles.container}>
       {/* Top filter bar */}
       <div className={styles.filterBar}>
         <button
@@ -152,6 +152,6 @@ export default function SearchResults() {
           )}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

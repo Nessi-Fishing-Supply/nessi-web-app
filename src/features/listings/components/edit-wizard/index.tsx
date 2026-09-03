@@ -192,14 +192,14 @@ export default function EditWizard({ listing }: EditWizardProps) {
           </button>
         </header>
 
-        <main className={styles.stepContainer}>
+        <div className={styles.stepContainer}>
           <h1 ref={stepHeadingRef} className="sr-only" tabIndex={-1}>
             Edit: {STEP_LABELS[step] ?? `Step ${step}`}
           </h1>
           <form onSubmit={(e) => e.preventDefault()} className={styles.stepForm}>
             {renderStep()}
           </form>
-        </main>
+        </div>
 
         <footer className={styles.footer}>
           <Button style="primary" fullWidth onClick={handleSave} loading={saving} disabled={saving}>

@@ -8,8 +8,8 @@ export const metadata: Metadata = {
 
 export default function OnboardingPage() {
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <OnboardingWizard />
-    </main>
+    </div>
   );
 }
