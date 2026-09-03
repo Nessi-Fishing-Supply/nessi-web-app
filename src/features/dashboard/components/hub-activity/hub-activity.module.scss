@@ -82,7 +82,10 @@
   margin: 0;
   max-width: 32ch;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+
+  // neutral-600 on --surface-raised measures 3.95:1 — under the 4.5:1 AA minimum for 13px
+  // regular text. neutral-700 measures 7.01:1.
+  color: var(--color-neutral-700);
   line-height: var(--line-height-300);
 }
 
