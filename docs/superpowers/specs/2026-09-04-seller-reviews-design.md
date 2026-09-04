@@ -223,8 +223,8 @@ Body text goes through `src/libs/moderation/` on submit, exactly as messages do.
 
 - A new `src/features/reviews/` domain with its own `CLAUDE.md`.
 - Add reviews to the account-deletion cascade documentation and to `DELETE /api/auth/delete-account`.
-- Register the feature slug in nessi-docs `FEATURE_TO_DOMAIN`, or it is silently dropped from every
-  domain view.
+- Register the feature slug in nessi-docs `FEATURE_TO_DOMAIN` **if that repo still exists** — see the
+  note below.
 - Empty, loading and error states for every new surface.
 
 ---
@@ -262,3 +262,52 @@ Review responses (a seller replying) is a second table and a second moderation p
 ratings — item as described, shipping speed, communication — multiplies the write UI and the
 aggregates. None of those are needed for the trust signal that is currently being faked, and all three
 are cheaper to add after the core exists than to design around up front.
+
+---
+
+## 7. Which repository does this work live in?
+
+**All of it lives in `Nessi-Web-App`.** Checked, because two sibling repos exist on the owner's
+machine and it was not obvious whether either was still load-bearing.
+
+| Repo             | Last commit | Commits | Stack                                                          | State                        |
+| ---------------- | ----------- | ------: | -------------------------------------------------------------- | ---------------------------- |
+| `Nessi-Web-App`  | today       |   1,216 | Next.js 16 · Supabase · Vercel · Stripe · Resend                | **active**                   |
+| `Nessi-API`      | Dec 2024    |     140 | NestJS on Lambda · Cognito · TypeORM · SAM                      | dormant, clean, fully pushed |
+| `Nessi-Infra`    | Oct 2024    |      35 | AWS CDK · CloudFront · Route 53 · Cognito · Lambda@Edge · SES   | dormant, clean, fully pushed |
+
+The architecture was replaced, not extended:
+
+- The live app has **zero references** to AWS, Cognito, API Gateway or `amazonaws` anywhere in `src`,
+  `package.json` or `next.config.mjs`. Its entire runtime surface is nine environment variables:
+  Supabase, Stripe, Resend, a cron secret and its own URL.
+- `Nessi-API` exposes three services — `auth`, `products`, `user` — against TypeORM entities. The live
+  app has roughly sixteen feature domains against Supabase Postgres, under different names
+  (`listings`, not `products`; `members`, not `user`). Neither old repo contains any review or rating
+  entity.
+- `Nessi-Infra` deploys six CDK stacks; the app is deployed by Vercel, with Vercel Cron.
+
+Nothing in either dormant repo is reachable from the running application, and neither has uncommitted
+or unpushed work, so there is nothing at risk in leaving them alone.
+
+### Two things that are NOT settled by the above
+
+**1. The old infrastructure may still own production DNS and the email domain.** `Nessi-Infra`'s
+stacks reference `nessifishingsupply.com` directly and configure SES DKIM records for it, and five of
+its six stacks touch Route 53, ACM certificates or CloudFront. Dormant source code costs nothing; a
+deployed CDK stack does, and a hosted zone still answering for the production domain is load-bearing
+even when nothing else in that AWS account is. Separately, the app now sends email through Resend, so
+any surviving SES DKIM or SPF records on that domain are worth reconciling. **This needs a look in the
+AWS console — it cannot be determined from the repositories.**
+
+**2. `nessi-docs` does not exist on this machine.** The root `CLAUDE.md` documents a
+Feature-Domain-Classification step against `nessi-docs/src/data/transforms/features.ts`, warning that
+a slug missing from `FEATURE_TO_DOMAIN` is "silently excluded from all domain views". No such
+directory exists anywhere under the user's home. Either it lives elsewhere, or that section of
+`CLAUDE.md` points at something that was never built — and as written it will send future work
+looking for a file that is not there.
+
+GitHub-side status of all three repos is **unverified**: the `gh` CLI on this machine is
+authenticated as `c-aholloway`, an account the owner has said not to use, so its 404s for `Nessi-API`,
+`Nessi-Infra` and `nessi-docs` most likely mean "no access" rather than "deleted" and should not be
+read as evidence either way.
