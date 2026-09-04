@@ -26,6 +26,10 @@
   position: absolute;
   top: var(--spacing-300);
   right: var(--spacing-300);
+
+  // Above any positioned content in the panel. The button is rendered BEFORE {children},
+  // so without this a positioned child would paint over it.
+  z-index: 1;
   width: var(--spacing-700);
   height: var(--spacing-700);
   min-width: 44px;
@@ -54,4 +58,19 @@
     width: var(--spacing-600);
     height: var(--spacing-600);
   }
+}
+
+// Reserve the close button's footprint in whatever opens the modal body.
+
+// The button sits at right: --spacing-300 (12px) with a 44px minimum tap target, while the
+// panel's content box starts at --spacing-600 (24px) of padding. It therefore reaches 32px
+// INSIDE the content box, and anything at the top of the modal lands underneath it. The login
+// modal's header row put its Register action there, overlapping the close button by 32x32px:
+// clicks still hit the close button, which is positioned, but the Register pill painted behind
+// the transparent X and made it look broken.
+
+// Applied to the element immediately after the button — the modal's own first child — so only
+// the title row is indented and the form below it keeps the full width.
+.closeButton + * {
+  padding-right: var(--spacing-800);
 }
