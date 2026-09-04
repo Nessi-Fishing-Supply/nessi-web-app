@@ -1151,20 +1151,26 @@
   gap: var(--spacing-200);
   padding: var(--spacing-300) var(--spacing-400);
   border-radius: var(--radius-800);
-  font-size: 13px;
-  font-weight: 500;
-  color: white;
+
+  /* These values track src/components/indicators/toast/. This block is a MOCK -- the showcase
+     does not import the real Toast -- so it can and did drift: info shipped here as primary-600
+     against the component's neutral-900, and error as destructive-500 against its error-500.
+     A reference surface that disagrees with the component is worse than no reference.
+     SP1 step 8 replaces this markup with the real component and deletes the drift risk. */
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--color-white);
 
   &.toastSuccess {
     background: var(--color-primary-500);
   }
 
   &.toastInfo {
-    background: var(--color-primary-600);
+    background: var(--color-neutral-900);
   }
 
   &.toastError {
-    background: var(--color-destructive-500);
+    background: var(--color-error-500);
   }
 }
 
