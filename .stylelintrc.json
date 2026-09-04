@@ -6,6 +6,25 @@
     "custom-property-pattern": null,
     "scss/at-extend-no-missing-placeholder": null,
     "no-empty-source": null,
-    "selector-pseudo-class-no-unknown": [true, { "ignorePseudoClasses": [":global", ":local"] }]
-  }
+    "selector-pseudo-class-no-unknown": [
+      true,
+      {
+        "ignorePseudoClasses": [":global", ":local"]
+      }
+    ],
+    "nessi/no-undefined-custom-properties": [
+      true,
+      {
+        "ignore": [
+          "--condition-badge-bg",
+          "--condition-badge-text",
+          "--max-collapsed-lines",
+          "--font-dm-sans",
+          "--font-dm-serif",
+          "--x"
+        ]
+      }
+    ]
+  },
+  "plugins": ["./stylelint/no-undefined-custom-properties.mjs"]
 }

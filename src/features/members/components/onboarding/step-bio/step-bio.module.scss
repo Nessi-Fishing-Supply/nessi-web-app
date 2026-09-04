@@ -79,7 +79,7 @@
   background: transparent;
   resize: vertical;
   outline: none;
-  transition: border-color var(--transition-fast, 0.2s ease);
+  transition: border-color var(--duration-200) var(--easing-out);
   font-family: inherit;
 
   &::placeholder {

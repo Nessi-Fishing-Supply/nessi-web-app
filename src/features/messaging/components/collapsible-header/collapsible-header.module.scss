@@ -72,7 +72,7 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-250);
+  gap: var(--spacing-300);
   padding: var(--spacing-200) var(--spacing-400) var(--spacing-300);
 
   @include breakpoint(md) {
@@ -83,7 +83,7 @@
 .participantRow {
   display: flex;
   align-items: center;
-  gap: var(--spacing-250);
+  gap: var(--spacing-300);
 }
 
 .participantInfo {
@@ -116,8 +116,8 @@
 .listingCard {
   display: flex;
   align-items: center;
-  gap: var(--spacing-250);
-  padding: var(--spacing-200) var(--spacing-250);
+  gap: var(--spacing-300);
+  padding: var(--spacing-200) var(--spacing-300);
   background-color: var(--color-neutral-100);
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-200);

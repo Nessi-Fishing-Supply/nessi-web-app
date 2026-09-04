@@ -16,7 +16,7 @@
   @include breakpoint(md) {
     flex: none;
     border-radius: var(--radius-700);
-    box-shadow: var(--shadow-lg, var(--shadow-400));
+    box-shadow: var(--shadow-400);
   }
 }
 

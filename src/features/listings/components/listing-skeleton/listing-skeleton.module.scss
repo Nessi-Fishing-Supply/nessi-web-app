@@ -10,22 +10,22 @@
   }
 }
 
-$shimmer-base: var(--color-gray-100);
-$shimmer-highlight: var(--color-gray-50);
+$shimmer-base: var(--color-neutral-300);
+$shimmer-highlight: var(--color-neutral-200);
 
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-base);
+  gap: var(--spacing-400);
   width: 100%;
-  padding: var(--space-sm);
-  border-radius: var(--radius-lg);
+  padding: var(--spacing-300);
+  border-radius: var(--radius-600);
 }
 
 .image {
   width: 100%;
   height: 224px; // matches .carousel height in listing-card.module.scss
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-300);
   background: linear-gradient(
     90deg,
     #{$shimmer-base} 25%,
@@ -39,13 +39,13 @@ $shimmer-highlight: var(--color-gray-50);
 .content {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: var(--spacing-200);
 }
 
 .line,
 .lineShort,
 .lineShorter {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-100);
   background: linear-gradient(
     90deg,
     #{$shimmer-base} 25%,
@@ -57,16 +57,16 @@ $shimmer-highlight: var(--color-gray-50);
 }
 
 .line {
-  height: var(--font-size-base);
+  height: var(--font-size-750);
   width: 100%;
 }
 
 .lineShort {
-  height: var(--font-size-base);
+  height: var(--font-size-750);
   width: 50%;
 }
 
 .lineShorter {
-  height: var(--font-size-xs);
+  height: var(--font-size-300);
   width: 35%;
 }

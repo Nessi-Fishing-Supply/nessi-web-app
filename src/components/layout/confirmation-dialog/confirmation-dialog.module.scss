@@ -30,7 +30,7 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: var(--spacing-250) var(--spacing-500);
+  padding: var(--spacing-300) var(--spacing-500);
   background: var(--color-neutral-100);
   color: var(--color-neutral-700);
   font-size: var(--font-size-600);
@@ -55,7 +55,7 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: var(--spacing-250) var(--spacing-500);
+  padding: var(--spacing-300) var(--spacing-500);
   background: var(--color-primary-500);
   color: var(--color-white);
   font-size: var(--font-size-600);
@@ -79,7 +79,7 @@
   background: var(--color-error-500);
 
   &:hover {
-    background: var(--color-error-600);
+    background: var(--color-error-500);
   }
 
   &:focus-visible {

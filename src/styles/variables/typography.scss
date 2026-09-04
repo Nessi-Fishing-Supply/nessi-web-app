@@ -8,6 +8,10 @@
   --font-family-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
   --font-family-serif: var(--font-dm-serif), 'DM Serif Display', georgia, serif;
 
+  // Mono — reference codes and invite tokens, where character disambiguation matters.
+  // Not a brand face: the DS names no monospace, so this is the platform stack.
+  --font-family-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', menlo, consolas, monospace;
+
   // Font sizes (fixed scale)
   --font-size-100: 9px;
   --font-size-200: 10px;

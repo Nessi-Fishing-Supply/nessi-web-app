@@ -138,7 +138,7 @@
 .errorText {
   margin: 0;
   font-size: var(--font-size-600);
-  color: var(--color-error-600);
+  color: var(--color-error-500);
 }
 
 .retryBtn {
@@ -153,7 +153,7 @@
   transition: background-color var(--transition-color);
 
   &:hover {
-    background-color: var(--color-neutral-50);
+    background-color: var(--color-neutral-100);
   }
 
   &:focus-visible {
@@ -196,7 +196,7 @@
   cursor: pointer;
 
   &:hover {
-    background-color: var(--color-neutral-50);
+    background-color: var(--color-neutral-100);
   }
 
   &:focus-visible {

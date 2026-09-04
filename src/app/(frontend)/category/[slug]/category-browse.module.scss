@@ -1,18 +1,18 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 .container {
-  padding: var(--space-md) var(--space-sm);
+  padding: var(--spacing-600) var(--spacing-300);
 
   @include breakpoint(md) {
-    padding: var(--space-lg) var(--space-md);
+    padding: var(--spacing-700) var(--spacing-600);
   }
 }
 
 .header {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
+  gap: var(--spacing-300);
+  margin-bottom: var(--spacing-600);
 
   @include breakpoint(md) {
     flex-direction: row;
@@ -22,12 +22,12 @@
 }
 
 .title {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-1300);
   font-weight: 700;
-  color: var(--color-dark);
+  color: var(--color-neutral-900);
   margin: 0;
 
   @include breakpoint(md) {
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-1400);
   }
 }

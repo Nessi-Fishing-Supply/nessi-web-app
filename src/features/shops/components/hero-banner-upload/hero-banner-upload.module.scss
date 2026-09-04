@@ -19,7 +19,7 @@
   padding: 0;
   background: none;
   border: 2px dashed var(--color-neutral-400);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-300);
   transition: var(--transition-smooth);
 
   &:hover:not(:disabled) {

@@ -3,11 +3,11 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 300px));
-  gap: var(--space-sm);
+  gap: var(--spacing-300);
 
   @include breakpoint(md) {
     grid-template-columns: repeat(3, minmax(0, 300px));
-    gap: var(--space-md);
+    gap: var(--spacing-600);
   }
 
   @include breakpoint(lg) {

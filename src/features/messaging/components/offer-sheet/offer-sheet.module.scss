@@ -61,10 +61,10 @@
 .priceInput {
   width: 100%;
   height: var(--height-btn-lg);
-  padding: var(--spacing-250) var(--spacing-300) var(--spacing-250) var(--spacing-600);
+  padding: var(--spacing-300) var(--spacing-300) var(--spacing-300) var(--spacing-600);
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-400);
-  background-color: var(--color-neutral-50);
+  background-color: var(--color-neutral-100);
   color: var(--color-neutral-900);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
@@ -97,7 +97,7 @@
 
 .errorMessage {
   font-size: var(--font-size-400);
-  color: var(--color-error-600);
+  color: var(--color-error-500);
   margin: 0;
 }
 
@@ -106,7 +106,7 @@
   flex-direction: column;
   gap: var(--spacing-200);
   padding: var(--spacing-300);
-  background-color: var(--color-neutral-50);
+  background-color: var(--color-neutral-100);
   border-radius: var(--radius-300);
   margin-bottom: var(--spacing-400);
 }

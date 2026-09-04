@@ -17,7 +17,7 @@
     border-color var(--transition-color);
 
   &:hover {
-    background-color: var(--color-neutral-50);
+    background-color: var(--color-neutral-100);
   }
 
   &:focus-visible {
@@ -33,10 +33,10 @@
 
 .selected {
   border-left-color: var(--color-primary-500);
-  background-color: var(--color-primary-50);
+  background-color: var(--color-primary-100);
 
   &:hover {
-    background-color: var(--color-primary-50);
+    background-color: var(--color-primary-100);
   }
 }
 

@@ -9,12 +9,12 @@
 // Form feedback messages
 .errorMessage {
   color: var(--color-error-500);
-  font-size: var(--font-size-sm, 0.875rem);
+  font-size: var(--font-size-500);
   margin: 0;
 }
 
 .successMessage {
   color: var(--color-success-500);
-  font-size: var(--font-size-sm, 0.875rem);
+  font-size: var(--font-size-500);
   margin: 0;
 }

@@ -87,8 +87,8 @@
   appearance: textfield;
   min-height: 44px;
   transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    border-color var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out);
 
   &::-webkit-inner-spin-button,
   &::-webkit-outer-spin-button {
@@ -138,8 +138,8 @@
   cursor: pointer;
   min-height: 44px;
   transition:
-    border-color var(--transition-fast),
-    background-color var(--transition-fast);
+    border-color var(--duration-200) var(--easing-out),
+    background-color var(--duration-200) var(--easing-out);
 
   &:hover {
     border-color: var(--color-primary-500);
