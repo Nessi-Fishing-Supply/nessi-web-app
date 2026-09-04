@@ -38,3 +38,8 @@ next-env.d.ts
 
 # docs extraction output
 /_docs-output/
+
+# Scratch screenshots from browser probes — never a deliverable
+/*.png
+/*.jpg
+/.playwright-mcp/
