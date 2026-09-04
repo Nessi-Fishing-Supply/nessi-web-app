@@ -5,7 +5,11 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background-color: var(--color-surface-100);
+
+  // Semantic layer, not the raw palette (CLAUDE.md). Same value as before
+  // (--surface-overlay resolves to --color-surface-100), so this repaints nothing — it just makes
+  // the ladder below legible: every card in this flow is one step UP from an overlay ground.
+  background-color: var(--surface-overlay);
 }
 
 // Header: back link | progress | save draft
@@ -15,7 +19,10 @@
   justify-content: space-between;
   gap: var(--spacing-200);
   padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-white);
+
+  // .wizard is already --surface-overlay, so this sticky chrome takes --surface-raised to stay a
+  // distinct band (1.088:1 against the body, where white gave 1.069:1).
+  background-color: var(--surface-raised);
   border-bottom: 1px solid var(--color-neutral-200);
   position: sticky;
   top: 0;
@@ -34,7 +41,9 @@
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
   font-weight: 500;
-  color: var(--color-neutral-600);
+
+  // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   cursor: pointer;
   min-height: 44px;
   min-width: 44px;
@@ -67,7 +76,9 @@
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
   font-weight: 500;
-  color: var(--color-neutral-600);
+
+  // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   cursor: pointer;
   min-height: 44px;
   min-width: 44px;
@@ -156,7 +167,9 @@
   right: 0;
   padding: var(--spacing-300) var(--spacing-400);
   padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
-  background-color: var(--color-white);
+
+  // Same band as .header — see the note there.
+  background-color: var(--surface-raised);
   border-top: 1px solid var(--color-neutral-200);
   z-index: 10;
 
@@ -202,7 +215,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgb(255 255 255 / 90%);
+
+  // A 90% white veil over a warm wizard reads blue-gray. Mixing the same veil from
+  // --surface-overlay keeps the flow in the sand palette while it saves.
+  background-color: color-mix(in srgb, var(--surface-overlay) 90%, transparent);
   backdrop-filter: blur(4px);
 }
 

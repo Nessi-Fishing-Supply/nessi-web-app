@@ -1,7 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 .card {
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border-radius: var(--radius-300);
   box-shadow: var(--shadow-200);
   padding: var(--spacing-300) var(--spacing-400);
@@ -35,13 +35,13 @@
 
 .description {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
 .stateMessage {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
@@ -85,7 +85,7 @@
   height: 40px;
   border-radius: var(--radius-800);
   overflow: hidden;
-  background: var(--color-neutral-200);
+  background: var(--surface-raised);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,7 +100,7 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-400);
   font-weight: 600;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   user-select: none;
 }
 
@@ -121,14 +121,14 @@
 
 .memberHandle {
   font-size: var(--font-size-300);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .youBadge {
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-weight: 400;
 }
 
@@ -140,8 +140,8 @@
   border-radius: var(--radius-800);
   font-size: var(--font-size-200);
   font-weight: 500;
-  background: var(--color-neutral-200);
-  color: var(--color-neutral-600);
+  background: var(--surface-raised);
+  color: var(--color-neutral-700);
 
   @include breakpoint(sm) {
     display: inline-flex;
@@ -180,12 +180,12 @@
   background: none;
   border: none;
   border-radius: var(--radius-200);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-600);
   cursor: pointer;
   transition: background var(--duration-200) var(--easing-out);
 
   &:hover {
-    background: var(--color-neutral-100);
+    background: var(--surface-raised);
     color: var(--color-neutral-700);
   }
 
@@ -210,8 +210,8 @@
   top: 100%;
   z-index: 10;
   min-width: 200px;
-  background: var(--color-white);
-  border: 1px solid var(--color-neutral-200);
+  background: var(--surface-overlay);
+  border: 1px solid var(--color-surface-600);
   border-radius: var(--radius-200);
   box-shadow: var(--shadow-300);
   padding: var(--spacing-100) 0;
@@ -245,7 +245,7 @@
   text-align: left;
 
   &:hover {
-    background: var(--color-neutral-100);
+    background: var(--surface-raised);
   }
 
   &:focus-visible {
@@ -261,7 +261,7 @@
 
 .menuDivider {
   height: 1px;
-  background: var(--color-neutral-200);
+  background: var(--color-surface-400);
   margin: var(--spacing-100) 0;
 }
 
@@ -269,7 +269,7 @@
   color: var(--color-error-500);
 
   &:hover {
-    background: var(--color-error-100);
+    background: var(--color-destructive-100);
   }
 }
 
@@ -288,14 +288,14 @@
 
 .confirmMessage {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   line-height: 1.5;
   margin: 0 0 var(--spacing-400);
 }
 
 .confirmHint {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   line-height: 1.5;
   margin: 0 0 var(--spacing-400);
 }
@@ -306,7 +306,7 @@
 
 .confirmList {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   line-height: 1.6;
   margin: 0 0 var(--spacing-400);
   padding-left: var(--spacing-400);
@@ -319,7 +319,7 @@
 .confirmPhrase {
   font-family: var(--font-family-mono, monospace);
   font-size: var(--font-size-400);
-  background: var(--color-neutral-100);
+  background: var(--surface-sunken);
   padding: var(--spacing-50) var(--spacing-100);
   border-radius: var(--radius-100, 4px);
   overflow-wrap: break-word;
@@ -332,8 +332,8 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-500);
   color: var(--color-neutral-900);
-  background: var(--color-white);
-  border: 1px solid var(--color-neutral-300);
+  background: var(--surface-overlay);
+  border: 1.5px solid var(--color-surface-800);
   border-radius: var(--radius-200);
   margin-bottom: var(--spacing-400);
 
@@ -343,7 +343,7 @@
   }
 
   &::placeholder {
-    color: var(--color-neutral-400);
+    color: var(--color-neutral-700);
   }
 }
 

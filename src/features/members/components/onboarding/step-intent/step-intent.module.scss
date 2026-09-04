@@ -57,7 +57,7 @@
 
 .stepSubtitle {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: var(--spacing-100) 0 0;
   line-height: 1.5;
 }
@@ -83,7 +83,7 @@
   padding: var(--spacing-700) var(--spacing-400);
   border: 2px solid var(--color-neutral-300);
   border-radius: var(--radius-600);
-  background: var(--color-white);
+  background: var(--surface-raised);
   cursor: pointer;
   transition:
     border-color 0.2s ease,
@@ -124,7 +124,7 @@
 
 .cardDescription {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   line-height: 1.4;
 }
 
@@ -133,11 +133,11 @@
   bottom: 0;
   padding: var(--spacing-400) 0 0;
   padding-bottom: var(--shell-bottom-safe);
-  background: linear-gradient(to top, var(--color-white) 80%, transparent);
+  background: linear-gradient(to top, var(--surface-overlay) 80%, transparent);
 
   @include breakpoint(md) {
     position: static;
     padding-top: var(--spacing-700);
-    background: var(--color-white);
+    background: var(--surface-overlay);
   }
 }

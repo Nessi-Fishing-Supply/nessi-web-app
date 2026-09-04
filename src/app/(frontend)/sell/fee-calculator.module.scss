@@ -55,7 +55,7 @@
   left: var(--spacing-400);
   font-size: var(--font-size-800);
   font-weight: 500;
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   pointer-events: none;
 }
 
@@ -67,7 +67,7 @@
   font-family: var(--font-family-sans);
   font-weight: 500;
   color: var(--color-neutral-900);
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border: 1.5px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
   appearance: textfield;
@@ -83,8 +83,8 @@
   }
 
   &::placeholder {
-    // neutral-400 on white is 1.71:1; neutral-600 is 4.59:1 and still reads as a hint.
-    color: var(--color-neutral-600);
+    // On --surface-overlay: neutral-400 is 1.60:1, neutral-600 4.30:1, neutral-700 7.63:1.
+    color: var(--color-neutral-700);
     font-weight: 400;
   }
 
@@ -102,7 +102,7 @@
 // Results
 
 .results {
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
   padding: var(--spacing-500);
@@ -115,7 +115,7 @@
 .placeholder {
   font-size: var(--font-size-600);
 
-  // Real content, not a placeholder attribute: neutral-400 on white measures 1.71:1.
+  // Real content, not a placeholder attribute: neutral-400 on --surface-overlay measures 1.60:1.
   color: var(--color-neutral-700);
   margin: auto 0;
   text-align: center;
@@ -173,7 +173,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--color-white);
+  background: var(--surface-overlay);
   font-size: var(--font-size-600);
 }
 
@@ -193,7 +193,7 @@
   font-size: var(--font-size-500);
   font-weight: 600;
 
-  // The seller's own fee breakdown. neutral-500 on white measures 2.70:1.
+  // The seller's own fee breakdown. neutral-500 on --surface-overlay measures 2.53:1.
   color: var(--color-neutral-700);
   text-align: left;
   border-bottom: 1px solid var(--color-neutral-200);

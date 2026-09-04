@@ -3,13 +3,19 @@
 ////////////////////
 /// Condition Badge
 ///
-/// Shape and typography are the DS pill's: 999px radius, small uppercase with tracking, 22px tall
-/// at `sm`. The COLORS are not — they arrive per-tier from CONDITION_TIERS as the inline
-/// `--condition-badge-bg` / `--condition-badge-text` pair (both allow-listed in .stylelintrc.json),
-/// because the six condition tiers are product data, not a fixed variant set.
+/// A DS tinted chip: a pale ground carrying dark ink of the SAME hue, fully rounded, small
+/// uppercase — the same idiom as the shared Pill (`src/components/indicators/pill`). It replaces
+/// six saturated dark fills with white text, which read as heavy SaaS badges next to the DS's
+/// pale chips.
 ///
-/// Everything the DS has no opinion about — the tooltip popover, the 44px mobile touch target —
-/// stays.
+/// Six hues, not the DS's four. Condition is the most-scanned attribute on a used-gear listing:
+/// a buyer sorts a grid by it before anything else, so collapsing six tiers onto four DS variants
+/// would trade a real affordance for consistency. The DS distinguishes its own pills by HUE
+/// rather than by weight, so keeping six hues in the DS's treatment costs nothing.
+///
+/// Shape and typography stay the DS pill's: 999px radius, small uppercase with tracking, 22px
+/// tall at `sm`. Everything the DS has no opinion about — the tooltip popover, the 44px mobile
+/// touch target — stays.
 ////////////////////
 
 .wrapper {
@@ -22,7 +28,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
+  border: 1.5px solid var(--condition-badge-border);
   border-radius: var(--radius-800);
   background-color: var(--condition-badge-bg);
   color: var(--condition-badge-text);
@@ -64,14 +70,94 @@
   }
 }
 
-/* The DS is explicit about this badge's type size: "Always 9px on photo overlay, 11px in the
-   condition section" (docs/design/v1/components/extraction.md, Pills & Badges). `sm` is the photo
-   overlay, so it takes 9px with the DS small pill's ~8px inline padding.
-   This is also load-bearing, not cosmetic: at 11px the "NEW WITH TAGS" chip measures 115.3px
-   inside a 114px carousel on a 320px viewport, and `.carousel { overflow: hidden }` cuts the
-   label off. At 9px it measures 94px, leaving 12px of slack once the 8px left offset is
-   accounted for — it fits at 320px and every width above it.
-   Chip height stays 22px so it still reads as the same chip as the shared Pill. */
+////////////////////
+/// Tier variants — fill, ink and edge, one hue each
+///
+/// The pairing lives here rather than in CONDITION_TIERS because every value is a design token,
+/// and tokens named in SCSS are checked by `nessi/no-undefined-custom-properties` at build time.
+/// The same names written as strings in a TS constant are invisible to that rule: a typo would
+/// render a transparent chip in production rather than fail the build. The component still picks
+/// the variant from the tier, so the mechanism stays data-driven — `ConditionBadge` maps every
+/// `listing_condition` enum member to exactly one class, and TypeScript fails the build if a new
+/// tier is added without one.
+///
+/// Ink is measured against its OWN chip. 9px/11px uppercase is small text, so the bar is 4.5:1
+/// (WCAG 1.4.3), not 3:1. Ratios are recorded per variant.
+///
+/// Each chip also carries a 1.5px edge in a mid step of its own hue. The DS gives its parchment
+/// pill a sand-500 border for exactly one reason — a chip whose ground is near the page ground
+/// has no edge of its own — and every chip here needs that, because at `sm` this badge sits on
+/// an arbitrary listing PHOTO, where a pale fill can land on a blown-out sky. The five colored
+/// edges are held near 2.1–2.7:1 against their own fill so they read as one chip anatomy in five
+/// hues; `.likeNew` is deliberately stronger, because it is the only chip whose fill can equal
+/// its ground, which makes its edge the only thing identifying the control (see there).
+////////////////////
+
+/* Ink 7.07:1. The deepest mint on the ramp: strongest green reads as the best tier. */
+.newWithTags {
+  --condition-badge-bg: var(--color-primary-200);
+  --condition-badge-text: var(--color-primary-600);
+  --condition-badge-border: var(--color-primary-400);
+}
+
+/* Ink 7.89:1 — the DS `verygood` pairing exactly. Same green family as the tier above, one step
+   paler, because "new with tags" and "new without tags" ARE siblings and should look it. */
+.newWithoutTags {
+  --condition-badge-bg: var(--color-primary-100);
+  --condition-badge-text: var(--color-primary-500);
+  --condition-badge-border: var(--color-primary-300);
+}
+
+/* Ink 14.66:1 — the DS `new` chip: parchment ground, near-black ink.
+   Its edge is the one on this list that is genuinely load-bearing, so it is also the one held to
+   3:1 (WCAG 1.4.11) rather than to the 2.1-2.7 band. surface-200 IS `--surface-raised`, so on the
+   two surfaces this badge ships on that are raised cards — `cart-item-card .card` and the create
+   wizard's `.previewCard` — the fill is byte-identical to its ground (dE00 0.0) and the border is
+   the entire chip. surface-500 (the DS's own choice) is 1.36:1 there and surface-700 is 2.56:1;
+   both leave a `<button>` with no discernible boundary. surface-800 clears the bar on every ground
+   this chip meets: 4.27:1 on a raised card, 3.81:1 on the sand page, 4.96:1 on a blown-out sky. */
+.likeNew {
+  --condition-badge-bg: var(--color-surface-200);
+  --condition-badge-text: var(--color-neutral-900);
+  --condition-badge-border: var(--color-surface-800);
+}
+
+/* Ink 5.23:1. warning-500 is 2.71:1 on this ground and fails AA, so the ink drops to warning-700. */
+.good {
+  --condition-badge-bg: var(--color-warning-200);
+  --condition-badge-text: var(--color-warning-700);
+  --condition-badge-border: var(--color-warning-500);
+}
+
+/* Ink 5.83:1. accent-700 (2.34:1) and accent-800 (3.70:1) both fail on this ground; accent-900 is
+   the first step down the ramp that clears 4.5:1. */
+.fair {
+  --condition-badge-bg: var(--color-accent-300);
+  --condition-badge-text: var(--color-accent-900);
+  --condition-badge-border: var(--color-accent-700);
+}
+
+/* Ink 7.67:1. Maroon, the DS's own hue for "For Parts". */
+.poor {
+  --condition-badge-bg: var(--color-destructive-200);
+  --condition-badge-text: var(--color-destructive-700);
+  --condition-badge-border: var(--color-destructive-400);
+}
+
+////////////////////
+/// Sizes
+///
+/// The DS is explicit about this badge's type size: "Always 9px on photo overlay, 11px in the
+/// condition section" (docs/design/v1/components/extraction.md, Pills & Badges). `sm` is the photo
+/// overlay, so it takes 9px with the DS small pill's ~8px inline padding.
+/// This is also load-bearing, not cosmetic: at 11px the "NEW WITH TAGS" chip measures 115.3px
+/// inside a 114px carousel on a 320px viewport, and `.carousel { overflow: hidden }` cuts the
+/// label off. At 9px it measures 94px — 97px once the 1.5px edges are counted — leaving 9px of
+/// slack after the 8px left offset, so it fits at 320px and every width above it.
+/// Chip height stays 22px so it still reads as the same chip as the shared Pill; `box-sizing`
+/// is border-box globally, so the edge sits inside that 22px rather than growing it.
+////////////////////
+
 .sm {
   min-height: calc(var(--spacing-500) + var(--spacing-50));
   padding-inline: var(--spacing-200);
@@ -87,6 +173,10 @@
 
 ////////////////////
 /// Popover panel
+///
+/// Parchment, not white. The DS's first non-negotiable is that surfaces float above the ground
+/// and are never white; this popover opens over the sand page and over listing cards, both light
+/// grounds, so it takes `--surface-overlay`. neutral-700 body text goes 8.15:1 -> 7.63:1 on it.
 ////////////////////
 
 .popover {
@@ -97,7 +187,7 @@
   width: max-content;
   max-width: 280px;
   padding: var(--spacing-200) var(--spacing-300);
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
   box-shadow: var(--shadow-400);
@@ -117,6 +207,9 @@
 
 ////////////////////
 /// Arrow triangle
+///
+/// The inner triangle is the popover's fill rendered as a border, so it has to track the panel
+/// exactly — it moves to `--surface-overlay` with it or the arrow shows as a white notch.
 ////////////////////
 
 .arrow {
@@ -141,7 +234,7 @@
       height: 0;
       border-left: 5px solid transparent;
       border-right: 5px solid transparent;
-      border-top: 5px solid var(--color-white);
+      border-top: 5px solid var(--surface-overlay);
     }
   }
 
@@ -158,7 +251,7 @@
       height: 0;
       border-left: 5px solid transparent;
       border-right: 5px solid transparent;
-      border-bottom: 5px solid var(--color-white);
+      border-bottom: 5px solid var(--surface-overlay);
     }
   }
 }

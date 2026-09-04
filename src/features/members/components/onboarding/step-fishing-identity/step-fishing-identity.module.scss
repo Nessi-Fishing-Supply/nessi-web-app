@@ -57,7 +57,7 @@
 
 .stepSubtitle {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: var(--spacing-100) 0 0;
   line-height: 1.5;
 }
@@ -88,7 +88,7 @@
   padding: var(--spacing-200) var(--spacing-300);
   border: 1px solid var(--color-neutral-400);
   border-radius: var(--radius-300);
-  background: var(--color-white);
+  background: var(--surface-raised);
   color: var(--color-neutral-800);
   font-size: var(--font-size-700);
   cursor: pointer;
@@ -113,11 +113,11 @@
   bottom: 0;
   padding: var(--spacing-400) 0 0;
   padding-bottom: var(--shell-bottom-safe);
-  background: linear-gradient(to top, var(--color-white) 80%, transparent);
+  background: linear-gradient(to top, var(--surface-overlay) 80%, transparent);
 
   @include breakpoint(md) {
     position: static;
     padding-top: var(--spacing-700);
-    background: var(--color-white);
+    background: var(--surface-overlay);
   }
 }

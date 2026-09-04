@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: var(--spacing-200);
   padding: var(--spacing-400);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   border: 1.5px solid var(--color-accent-500);
   border-radius: var(--radius-500);
   max-width: 280px;
@@ -29,13 +29,13 @@
 
 .note {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
 .expiry {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
@@ -58,7 +58,7 @@
 }
 
 .expired {
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .actions {
@@ -111,7 +111,7 @@
 
   &:hover {
     border-color: var(--color-neutral-500);
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
   }
 
   &:focus-visible {

@@ -5,7 +5,7 @@
   align-items: center;
   gap: var(--spacing-300);
   padding: var(--spacing-300);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   border-radius: var(--radius-300);
   border: 1px solid var(--color-neutral-200);
 
@@ -105,7 +105,9 @@
 
 .stat {
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
 }
 
 .draftLink {
@@ -182,11 +184,14 @@
   border-radius: var(--radius-100);
   cursor: pointer;
   font-size: var(--font-size-1000);
-  color: var(--color-neutral-500);
+
+  // The overflow glyph is the button's only affordance, so it clears the 3:1 non-text floor:
+  // neutral-500 is 2.53:1 on the row, neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   letter-spacing: 1px;
 
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
     color: var(--color-neutral-900);
   }
 

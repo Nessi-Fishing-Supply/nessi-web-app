@@ -261,7 +261,7 @@
 
 .specLabel {
   flex: 0 0 140px;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-weight: 500;
 }
 
@@ -283,7 +283,7 @@
   gap: var(--spacing-300);
   padding: var(--spacing-200) var(--spacing-400);
   padding-bottom: calc(var(--spacing-200) + var(--shell-bottom-safe));
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   border-top: 1px solid var(--color-neutral-200);
   box-shadow: var(--shadow-400);
 

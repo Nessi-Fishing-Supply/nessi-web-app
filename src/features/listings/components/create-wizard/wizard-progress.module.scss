@@ -47,7 +47,10 @@
   height: 28px;
   border-radius: 50%;
   border: 2px solid var(--color-neutral-400);
-  background-color: var(--color-white);
+
+  // The header behind this is --surface-raised, so the step pip takes the lighter
+  // --surface-overlay and reads as sitting on top of it.
+  background-color: var(--surface-overlay);
   flex-shrink: 0;
   transition:
     border-color var(--transition-color),
@@ -62,7 +65,9 @@
 .number {
   font-size: var(--font-size-200);
   font-weight: 600;
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.53:1 on the pip's --surface-overlay fill; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   line-height: 1;
 }
 
@@ -82,7 +87,9 @@
   display: none;
   margin-top: var(--spacing-100);
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.33:1 on the --surface-raised header; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   text-align: center;
   white-space: nowrap;
 
@@ -130,8 +137,9 @@
     border-color: var(--color-neutral-300);
   }
 
+  // A future step is upcoming, not disabled, so its number holds the same 4.5:1 floor as the rest.
   .number {
-    color: var(--color-neutral-500);
+    color: var(--color-neutral-700);
   }
 }
 
@@ -173,7 +181,7 @@
     height: 28px;
     border-radius: 50%;
     border: 2px solid var(--color-neutral-400);
-    background-color: var(--color-white);
+    background-color: var(--surface-overlay);
     transition:
       border-color var(--transition-color),
       background-color var(--transition-color);

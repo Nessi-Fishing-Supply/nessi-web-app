@@ -233,24 +233,24 @@ Body text goes through `src/libs/moderation/` on submit, exactly as messages do.
 
 Measured against real domains in this repo rather than estimated in the abstract:
 
-| Domain         | Files | Lines | API routes | Shape                                        |
-| -------------- | ----: | ----: | ---------: | -------------------------------------------- |
-| `blocks`       |     8 |   239 |          1 | one relation, no counters                    |
-| `watchlist`    |    11 |   387 |          2 | one relation plus a cron                      |
-| `addresses`    |    12 |   745 |          2 | CRUD plus validation                          |
-| **`follows`**  |    15 |   661 |          4 | **polymorphic plus a counter trigger**        |
-| `orders`       |    38 |  1549 |          3 | a full lifecycle state machine                |
-| **reviews**    | **~20** | **~1000** | **3–4** | follows, plus a value, a gate and moderation |
+| Domain        |   Files |     Lines | API routes | Shape                                        |
+| ------------- | ------: | --------: | ---------: | -------------------------------------------- |
+| `blocks`      |       8 |       239 |          1 | one relation, no counters                    |
+| `watchlist`   |      11 |       387 |          2 | one relation plus a cron                     |
+| `addresses`   |      12 |       745 |          2 | CRUD plus validation                         |
+| **`follows`** |      15 |       661 |          4 | **polymorphic plus a counter trigger**       |
+| `orders`      |      38 |      1549 |          3 | a full lifecycle state machine               |
+| **reviews**   | **~20** | **~1000** |    **3–4** | follows, plus a value, a gate and moderation |
 
 **Estimate: four to six focused days** for buyer-to-seller reviews, broken into four pieces that each
 ship on their own:
 
-| # | Piece                                  | Lift        | Ships value alone?                        |
-| - | -------------------------------------- | ----------- | ----------------------------------------- |
-| 1 | Stop the fabricated stars              | ~30 min     | Yes — removes a false trust signal today  |
-| 2 | `total_transactions` trigger           | ~0.5 day    | Yes — two stat tiles stop lying           |
-| 3 | Reviews core: schema, trigger, RLS, write and read paths | 2–3 days | Yes — the feature works |
-| 4 | Moderation, notification, email, edit window, empty states | 1–2 days | Polish |
+| #   | Piece                                                      | Lift     | Ships value alone?                       |
+| --- | ---------------------------------------------------------- | -------- | ---------------------------------------- |
+| 1   | Stop the fabricated stars                                  | ~30 min  | Yes — removes a false trust signal today |
+| 2   | `total_transactions` trigger                               | ~0.5 day | Yes — two stat tiles stop lying          |
+| 3   | Reviews core: schema, trigger, RLS, write and read paths   | 2–3 days | Yes — the feature works                  |
+| 4   | Moderation, notification, email, edit window, empty states | 1–2 days | Polish                                   |
 
 **Why it is not bigger.** The columns exist, the profile UI that reads them exists, `follows` is a
 working template for the polymorphic-plus-trigger pattern, and the escrow lifecycle already gives a
@@ -270,11 +270,11 @@ are cheaper to add after the core exists than to design around up front.
 **All of it lives in `Nessi-Web-App`.** Checked, because two sibling repos exist on the owner's
 machine and it was not obvious whether either was still load-bearing.
 
-| Repo             | Last commit | Commits | Stack                                                          | State                        |
-| ---------------- | ----------- | ------: | -------------------------------------------------------------- | ---------------------------- |
-| `Nessi-Web-App`  | today       |   1,216 | Next.js 16 · Supabase · Vercel · Stripe · Resend                | **active**                   |
-| `Nessi-API`      | Dec 2024    |     140 | NestJS on Lambda · Cognito · TypeORM · SAM                      | dormant, clean, fully pushed |
-| `Nessi-Infra`    | Oct 2024    |      35 | AWS CDK · CloudFront · Route 53 · Cognito · Lambda@Edge · SES   | dormant, clean, fully pushed |
+| Repo            | Last commit | Commits | Stack                                                         | State                        |
+| --------------- | ----------- | ------: | ------------------------------------------------------------- | ---------------------------- |
+| `Nessi-Web-App` | today       |   1,216 | Next.js 16 · Supabase · Vercel · Stripe · Resend              | **active**                   |
+| `Nessi-API`     | Dec 2024    |     140 | NestJS on Lambda · Cognito · TypeORM · SAM                    | dormant, clean, fully pushed |
+| `Nessi-Infra`   | Oct 2024    |      35 | AWS CDK · CloudFront · Route 53 · Cognito · Lambda@Edge · SES | dormant, clean, fully pushed |
 
 The architecture was replaced, not extended:
 

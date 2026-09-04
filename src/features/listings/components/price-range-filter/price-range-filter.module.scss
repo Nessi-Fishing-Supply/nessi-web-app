@@ -18,7 +18,9 @@
 .label {
   display: block;
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   margin-bottom: var(--spacing-100);
 }
 
@@ -28,7 +30,7 @@
   border: 2px solid var(--color-neutral-300);
   border-radius: var(--radius-100);
   overflow: hidden;
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
 
   &:focus-within {
     border-color: var(--color-primary-500);
@@ -37,7 +39,9 @@
 
 .prefix {
   padding-left: var(--spacing-300);
-  color: var(--color-neutral-500);
+
+  // The currency symbol is read as part of the value, so it clears 4.5:1 like the value does.
+  color: var(--color-neutral-700);
   font-size: var(--font-size-600);
 }
 

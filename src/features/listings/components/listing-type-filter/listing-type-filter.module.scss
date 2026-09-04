@@ -19,15 +19,18 @@
   min-height: 44px;
   border-bottom: 1px solid var(--color-neutral-200);
   cursor: pointer;
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   transition: background-color var(--transition-color);
 
   &:last-child {
     border-bottom: none;
   }
 
+  // Hover was --color-neutral-100 (#f8f8f7), which is both cooler and LIGHTER than this row's
+  // warm ground — it read as a highlight rather than a press. --surface-raised is the same step
+  // down the sand ramp the account menu uses for its own hover fill.
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
   }
 }
 
@@ -66,7 +69,7 @@
   height: 18px;
   border: 2px solid var(--color-neutral-400);
   border-radius: var(--radius-100);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   transition:
     background-color var(--transition-color),
     border-color var(--transition-color);
@@ -96,6 +99,8 @@
 
 .count {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   margin-left: auto;
 }

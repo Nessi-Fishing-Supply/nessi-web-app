@@ -1,7 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Personal Info — clean white profile card
+   Personal Info — sand profile card
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .card {
@@ -10,14 +10,14 @@
   overflow: hidden;
 }
 
-/* ── Clean light profile hero ── */
+/* ── Raised profile hero band ── */
 .profileHero {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: var(--spacing-700) var(--spacing-400) var(--spacing-400);
-  background: var(--color-white);
+  background: var(--surface-raised);
   border-bottom: 1px solid var(--color-neutral-200);
   text-align: center;
 
@@ -59,7 +59,7 @@
 .handle {
   font-size: var(--font-size-500);
   font-weight: 500;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 /* ── Fields section below hero ── */
@@ -124,14 +124,14 @@
 .fieldLabel {
   font-size: var(--font-size-200);
   font-weight: 700;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .fieldStatic {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   font-style: italic;
 }
 

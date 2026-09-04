@@ -58,10 +58,13 @@
 }
 
 .bubbleReceived {
-  background-color: var(--color-white);
+  // The received bubble now sits only ~1.005:1 from the chat canvas, so the shadow
+  // carries the separation on its own -- hence --shadow-200 rather than the old
+  // hand-rolled 6% one-pixel shadow.
+  background-color: var(--surface-overlay);
   color: var(--color-neutral-900);
   border-radius: var(--radius-400) var(--radius-400) var(--radius-400) var(--radius-100);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  box-shadow: var(--shadow-200);
 }
 
 .bubbleSent {
@@ -73,7 +76,7 @@
 .timestamp {
   order: -1;
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   padding: 0 var(--spacing-50);
 }
 
@@ -93,10 +96,13 @@
   span {
     font-size: var(--font-size-200);
     font-weight: var(--font-weight-500);
-    color: var(--color-neutral-500);
+    color: var(--color-neutral-700);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    background-color: var(--color-neutral-200);
+
+    // .messageArea is --surface-raised; a neutral-200 pill reads 1.010:1 there and
+    // disappears. --surface-page restores the 1.120:1 chip the cool ramp used to give.
+    background-color: var(--surface-page);
     padding: var(--spacing-50) var(--spacing-300);
     border-radius: var(--radius-800);
   }
@@ -104,7 +110,7 @@
 
 .customRequest {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-style: italic;
 }
 

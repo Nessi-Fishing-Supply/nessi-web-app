@@ -4,7 +4,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   border-bottom: 1px solid var(--color-neutral-200);
 }
 
@@ -23,7 +23,7 @@
   transition: background-color 150ms ease;
 
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
   }
 
   &:focus-visible {
@@ -118,8 +118,8 @@
   align-items: center;
   gap: var(--spacing-300);
   padding: var(--spacing-200) var(--spacing-300);
-  background-color: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-200);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--color-surface-500);
   border-radius: var(--radius-200);
   text-decoration: none;
   color: inherit;
@@ -128,8 +128,8 @@
     border-color 150ms ease;
 
   &:hover {
-    background-color: var(--color-neutral-200);
-    border-color: var(--color-neutral-300);
+    background-color: var(--surface-page);
+    border-color: var(--color-surface-600);
   }
 
   &:focus-visible {
@@ -146,7 +146,7 @@
   height: 44px;
   border-radius: var(--radius-100);
   overflow: hidden;
-  background-color: var(--color-neutral-200);
+  background-color: var(--surface-sunken);
 }
 
 .listingMeta {
@@ -176,7 +176,7 @@
 .listingRef {
   margin: 0;
   font-size: var(--font-size-400);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }
 
 .listingLink {

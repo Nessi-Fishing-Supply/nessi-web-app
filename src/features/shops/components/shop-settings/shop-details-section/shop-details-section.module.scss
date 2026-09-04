@@ -1,7 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 .card {
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border-radius: var(--radius-300);
   box-shadow: var(--shadow-200);
   padding: var(--spacing-300) var(--spacing-400);
@@ -63,7 +63,7 @@
 .fieldLabel {
   font-size: var(--font-size-500);
   font-weight: 600;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .fieldValue {
@@ -96,7 +96,7 @@
 
 .slugPreview {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: 0;
 }
 

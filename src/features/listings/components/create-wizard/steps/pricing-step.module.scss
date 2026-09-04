@@ -40,7 +40,9 @@
   gap: 0;
   border: 1px solid var(--color-neutral-400);
   border-radius: var(--radius-300);
-  background-color: var(--color-white);
+
+  // Matches the shared Input/Select/TextArea field fill.
+  background-color: var(--surface-overlay);
   overflow: hidden;
   transition: border-color 0.15s ease;
 
@@ -63,7 +65,10 @@
   padding: var(--spacing-300) var(--spacing-200) var(--spacing-300) var(--spacing-400);
   font-size: var(--font-size-1100);
   font-weight: 600;
-  color: var(--color-neutral-500);
+
+  // The currency symbol is read as part of the price, so it clears 4.5:1 like the price does:
+  // neutral-500 is 2.53:1 on --surface-overlay, neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   line-height: 1;
   user-select: none;
 }
@@ -179,7 +184,10 @@
   align-items: flex-start;
   gap: var(--spacing-100);
   padding: var(--spacing-400);
-  background-color: var(--color-white);
+
+  // The wizard body is --surface-overlay, so these option cards take --surface-raised to stay a
+  // plane above it.
+  background-color: var(--surface-raised);
   border: 2px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
   cursor: pointer;
@@ -198,9 +206,13 @@
     outline-offset: 2px;
   }
 
+  // The selected fill used to be --color-surface-100 — the wizard body's own value, and lighter
+  // than the unselected card, so the selected option would have read as a hole. The primary wash
+  // is the same one CategorySelector uses for its selected tile. It carries alpha, so it lands on
+  // the body behind the card (#e8e9e4), not on the card's own --surface-raised fill.
   &.shippingOptionSelected {
     border-color: var(--color-primary-500);
-    background-color: var(--color-surface-100);
+    background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
   }
 }
 
@@ -212,6 +224,8 @@
 
 .shippingOptionDescription {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.33:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   line-height: 1.4;
 }

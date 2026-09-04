@@ -10,7 +10,7 @@ Listings are the core marketplace entities in Nessi — individual items posted 
 - **types/listing-photo.ts** — Photo types: `ListingPhoto`, `ListingPhotoInsert`, `ListingPhotoUpdate`, `UploadResult`
 - **types/search.ts** — Search types: `SearchFilters` (URL param-driven filter state), `AutocompleteSuggestion`, `SearchSuggestion`
 - **types/recommendation.ts** — Recommendation types: `RecommendationContext` (union of 3 modes), `SimilarParams`, `SellerParams`, `AlsoLikedParams`, `RecommendationsParams` (discriminated union), `RecommendationsResponse`
-- **constants/condition.ts** — `CONDITION_TIERS` (6-tier array with labels, descriptions, WCAG AA colors), `CATEGORY_PHOTO_GUIDANCE` (per-category photo tips), `ConditionTier` type
+- **constants/condition.ts** — `CONDITION_TIERS` (6-tier array with labels and descriptions; the per-tier chip colors are DS tokens and live in `components/condition-badge/condition-badge.module.scss`), `CATEGORY_PHOTO_GUIDANCE` (per-category photo tips), `ConditionTier` type
 - **constants/category.ts** — `LISTING_CATEGORIES` (10 categories with labels and react-icons), `getCategoryLabel()`, `getCategoryIcon()`
 - **constants/search.ts** — `SEARCH_OVERLAY_INPUT_ID` (`'search-overlay-input'`): DOM id of the overlay input. `SearchPill` (`src/features/shell/components/search-pill/`) opens the overlay inside `flushSync` and focuses this element synchronously so iOS shows the keyboard on the first tap
 - **`@/features/shared/utils/format.ts`** — `formatPrice(cents)`, `calculateFee(cents)`, `calculateNet(cents)` — shared currency formatters (not listing-specific, lives in shared)

@@ -70,7 +70,11 @@
   &::after {
     content: '▾';
     font-size: var(--font-size-400);
-    color: var(--color-neutral-500);
+
+    // The disclosure caret is a UI indicator, so its floor is 3:1. neutral-500 missed it on BOTH
+    // grounds this panel renders on — 2.53:1 on the mobile sheet (--surface-overlay) and 2.70:1 in
+    // the desktop .sidebar, which paints no fill of its own. neutral-700 is 7.63:1 / 8.15:1.
+    color: var(--color-neutral-700);
     transition: transform 0.2s ease;
   }
 }
@@ -84,7 +88,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-700);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   display: flex;
   flex-direction: column;
   outline: none;
@@ -115,8 +119,10 @@
   cursor: pointer;
   min-height: 44px;
 
+  // Not neutral-100 — that gray is lighter than the sheet behind it, so the hover read as a
+  // highlight instead of a press.
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
   }
 
   &:focus-visible {

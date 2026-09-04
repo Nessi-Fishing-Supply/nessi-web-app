@@ -83,7 +83,9 @@
   font-size: var(--font-size-800);
   font-family: var(--font-family-sans);
   color: var(--color-neutral-900);
-  background: var(--color-white);
+
+  // Matches the shared Input/Select/TextArea field fill.
+  background: var(--surface-overlay);
   appearance: textfield;
   min-height: 44px;
   transition:
@@ -141,20 +143,32 @@
     border-color var(--duration-200) var(--easing-out),
     background-color var(--duration-200) var(--easing-out);
 
+  // This option has no fill of its own, so it shows the wizard body — which IS --color-surface-100.
+  // The old hover therefore painted the body's own color back onto it and changed nothing.
+  // --surface-raised is the step the sell flow's other lists use for a press.
   &:hover {
     border-color: var(--color-primary-500);
-    background-color: var(--color-surface-100);
+    background-color: var(--surface-raised);
   }
 
   &:has(.radioInput:focus-visible) {
     outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
   }
-}
 
-.radioOptionSelected {
-  border-color: var(--color-primary-500);
-  background-color: var(--color-surface-100);
+  // Same failure as the hover above: --color-surface-100 on a --color-surface-100 body left the
+  // border as the ONLY selected cue. This is the wash CategorySelector.tileSelected and
+  // PricingStep.shippingOptionSelected already use, so the three selectors in the sell flow read
+  // as one control. It lands on the body at #e8e9e4 — neutral-900 label 13.96:1.
+  // The nested :hover re-asserts it so a hover cannot lighten the selected option back out.
+  &.radioOptionSelected {
+    border-color: var(--color-primary-500);
+    background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
+    }
+  }
 }
 
 .radioInput {

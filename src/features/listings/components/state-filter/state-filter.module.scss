@@ -5,7 +5,9 @@
 .label {
   display: block;
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   margin-bottom: var(--spacing-100);
 }
 
@@ -16,7 +18,7 @@
   border-radius: var(--radius-100);
   font-size: var(--font-size-600);
   color: var(--color-neutral-900);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   appearance: auto;
 
   &:focus-visible {

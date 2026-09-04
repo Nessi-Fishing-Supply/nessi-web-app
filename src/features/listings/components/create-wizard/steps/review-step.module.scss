@@ -19,7 +19,10 @@
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-600);
   overflow: hidden;
-  background-color: var(--color-white);
+
+  // The wizard body is --surface-overlay, so this card takes --surface-raised to stay a plane
+  // above it.
+  background-color: var(--surface-raised);
   max-width: 280px;
 
   @include breakpoint(md) {
@@ -73,7 +76,9 @@
 
 .previewCondition {
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.33:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
@@ -82,7 +87,9 @@
 .summary {
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-600);
-  background-color: var(--color-white);
+
+  // Same plane as .previewCard — see the note there.
+  background-color: var(--surface-raised);
   overflow: hidden;
 }
 
@@ -122,7 +129,9 @@
 .detailLabel {
   font-size: var(--font-size-500);
   font-weight: 500;
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.33:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   min-width: 140px;
   flex-shrink: 0;
 }
@@ -135,7 +144,9 @@
 }
 
 .truncated {
-  color: var(--color-neutral-500);
+  // neutral-500 is 2.33:1 on --surface-raised; neutral-700 is 7.01:1. The italic carries the
+  // "shortened for preview" cue instead of the color.
+  color: var(--color-neutral-700);
   font-style: italic;
 }
 
@@ -166,7 +177,9 @@
 
 .feeLabel {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+
+  // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
 }
 
 .feeValue {

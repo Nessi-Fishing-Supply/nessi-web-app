@@ -31,7 +31,10 @@
   min-height: 80px;
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
-  background-color: var(--color-white);
+
+  // The wizard body is --surface-overlay, so these tiles take --surface-raised to stay a plane
+  // above it.
+  background-color: var(--surface-raised);
   cursor: pointer;
   transition:
     border-color var(--transition-color),
@@ -39,7 +42,7 @@
 
   &:hover {
     border-color: var(--color-neutral-500);
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-page);
   }
 
   &:focus-visible {

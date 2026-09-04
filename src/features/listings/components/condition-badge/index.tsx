@@ -7,6 +7,22 @@ import type { ListingCondition } from '@/features/listings/types/listing';
 
 import styles from './condition-badge.module.scss';
 
+/**
+ * Tier to chip variant. The colors themselves live in the stylesheet, where every token name is
+ * checked by stylelint at build time; this map only says which chip a tier wears.
+ *
+ * Typed as a total Record over the `listing_condition` enum, so adding a tier to the database
+ * without designing its chip fails `pnpm typecheck` rather than rendering an unstyled badge.
+ */
+const TIER_VARIANT: Record<ListingCondition, string> = {
+  new_with_tags: styles.newWithTags,
+  new_without_tags: styles.newWithoutTags,
+  like_new: styles.likeNew,
+  good: styles.good,
+  fair: styles.fair,
+  poor: styles.poor,
+};
+
 interface ConditionBadgeProps {
   condition: ListingCondition;
   size?: 'sm' | 'md';
@@ -61,13 +77,7 @@ export default function ConditionBadge({ condition, size = 'sm' }: ConditionBadg
       <button
         ref={badgeRef}
         type="button"
-        className={`${styles.badge} ${styles[size]}`}
-        style={
-          {
-            '--condition-badge-bg': tier.color,
-            '--condition-badge-text': tier.textColor,
-          } as React.CSSProperties
-        }
+        className={`${styles.badge} ${styles[size]} ${TIER_VARIANT[tier.value]}`}
         aria-describedby={isOpen ? popoverId : undefined}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}

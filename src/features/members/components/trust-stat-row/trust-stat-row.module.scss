@@ -6,7 +6,7 @@
   gap: var(--spacing-300);
   width: 100%;
   padding: var(--spacing-400);
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border-radius: var(--radius-300);
   border: 1px solid var(--color-neutral-200);
   box-shadow: var(--shadow-100);
@@ -54,7 +54,7 @@
 
 .starFull {
   font-size: var(--font-size-500);
-  color: var(--color-accent-500);
+  color: var(--color-accent-600);
 }
 
 .starHalf {
@@ -93,7 +93,7 @@
 .statLabel {
   font-size: var(--font-size-200);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-400);
   white-space: nowrap;

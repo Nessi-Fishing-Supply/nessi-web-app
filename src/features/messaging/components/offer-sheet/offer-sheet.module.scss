@@ -12,7 +12,7 @@
   align-items: center;
   gap: var(--spacing-300);
   padding-bottom: var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-100);
+  border-bottom: 1px solid var(--color-surface-500);
   margin-bottom: var(--spacing-400);
 }
 
@@ -54,7 +54,7 @@
   left: var(--spacing-300);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   pointer-events: none;
 }
 
@@ -62,23 +62,23 @@
   width: 100%;
   height: var(--height-btn-lg);
   padding: var(--spacing-300) var(--spacing-300) var(--spacing-300) var(--spacing-600);
-  border: 1px solid var(--color-neutral-200);
+  border: 1px solid var(--color-surface-500);
   border-radius: var(--radius-400);
-  background-color: var(--color-neutral-100);
+  background-color: var(--surface-raised);
   color: var(--color-neutral-900);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
   transition: border-color var(--transition-basic);
 
   &::placeholder {
-    color: var(--color-neutral-400);
+    color: var(--color-neutral-700);
     font-weight: var(--font-weight-400);
   }
 
   &:focus {
     outline: none;
     border-color: var(--color-primary-400);
-    background-color: var(--color-white);
+    background-color: var(--surface-overlay);
   }
 
   &:disabled {
@@ -106,7 +106,7 @@
   flex-direction: column;
   gap: var(--spacing-200);
   padding: var(--spacing-300);
-  background-color: var(--color-neutral-100);
+  background-color: var(--surface-raised);
   border-radius: var(--radius-300);
   margin-bottom: var(--spacing-400);
 }
@@ -121,7 +121,7 @@
 
 .feeRowTotal {
   padding-top: var(--spacing-200);
-  border-top: 1px solid var(--color-neutral-200);
+  border-top: 1px solid var(--color-surface-500);
   font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
 }

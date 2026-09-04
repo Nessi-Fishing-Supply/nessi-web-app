@@ -1,9 +1,14 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 .card {
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border-radius: var(--radius-300);
-  border: 1px solid var(--color-neutral-200);
+
+  // Every consumer of this card sits on a page ground of --color-surface-100, which is the
+  // same value --surface-overlay resolves to, so the fill no longer separates the card at
+  // all and the border is doing the whole job. --color-neutral-200 was a 1.077:1 cool-gray
+  // hairline; --color-surface-400 is 1.399:1 and on the warm ramp.
+  border: 1px solid var(--color-surface-400);
   overflow: hidden;
   box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
 }
@@ -24,8 +29,11 @@
     padding: var(--spacing-400) var(--spacing-600);
   }
 
+  // The header has no other hover cue, so the wash has to carry it alone. --surface-raised
+  // measures 1.088:1 against the card and is not perceptible; --surface-page is 1.219:1,
+  // the DS's own adjacent-surface step.
   &:hover {
-    background: var(--color-surface-100);
+    background: var(--surface-page);
   }
 
   &:focus-visible {

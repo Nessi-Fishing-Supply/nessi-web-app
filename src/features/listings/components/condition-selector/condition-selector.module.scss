@@ -25,14 +25,20 @@
   border-bottom: 1px solid var(--color-neutral-200);
   cursor: pointer;
   transition: background-color var(--transition-color);
-  background-color: var(--color-white);
+
+  // The wizard body is already --surface-overlay, so an overlay row would dissolve into it.
+  // --surface-raised keeps the tier list a distinct plane (1.088:1 against the body, up from
+  // white's 1.069:1).
+  background-color: var(--surface-raised);
 
   &:last-child {
     border-bottom: none;
   }
 
+  // One step further down the sand ramp. neutral-100 is lighter than this row's new ground and
+  // would invert the hover.
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-page);
   }
 }
 
@@ -78,7 +84,7 @@
   height: 20px;
   border-radius: 50%;
   border: 2px solid var(--color-neutral-400);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   margin-top: 2px;
   transition:
     border-color var(--transition-color),
@@ -103,7 +109,9 @@
 .tierDescription {
   margin-top: var(--spacing-50);
   font-size: var(--font-size-200);
-  color: var(--color-neutral-600);
+
+  // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   line-height: 1.5;
 }
 

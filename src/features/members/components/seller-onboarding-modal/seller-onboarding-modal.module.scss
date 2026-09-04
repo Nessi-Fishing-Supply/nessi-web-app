@@ -27,7 +27,7 @@
 
 .bodyText {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   line-height: 1.6;
   margin: 0;
 }
@@ -101,7 +101,7 @@
   padding: var(--spacing-700) var(--spacing-400);
   border: 2px solid var(--color-neutral-300);
   border-radius: var(--radius-600);
-  background: var(--color-white);
+  background: var(--surface-raised);
   cursor: pointer;
   transition:
     border-color 0.2s ease,
@@ -142,7 +142,7 @@
 
 .cardDescription {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   line-height: 1.4;
 }
 

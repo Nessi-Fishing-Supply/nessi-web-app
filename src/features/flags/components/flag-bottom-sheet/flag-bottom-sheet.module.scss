@@ -23,14 +23,17 @@
   border-bottom: 1px solid var(--color-neutral-200);
   cursor: pointer;
   transition: background-color var(--transition-color);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
 
   &:last-child {
     border-bottom: none;
   }
 
+  // BottomSheet's own .sheet is --surface-raised, so a --surface-raised hover would
+  // land exactly 1.000:1 on the sheet and the row would vanish. --surface-page keeps
+  // 1.120:1 from the sheet and 1.219:1 from the row's --surface-overlay rest.
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-page);
   }
 }
 
@@ -67,13 +70,16 @@
   }
 }
 
+// Deliberately the same fill as the row it sits on, exactly as it was when both were
+// white: the 2px --color-neutral-400 ring (1.60:1 on this ground) defines the circle,
+// not the fill. Keeping it level with the row preserves that relationship verbatim.
 .radioCircle {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
   border-radius: 50%;
   border: 2px solid var(--color-neutral-400);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   margin-top: 2px;
   transition:
     border-color var(--transition-color),
@@ -97,7 +103,7 @@
 .reasonDescription {
   margin-top: var(--spacing-50);
   font-size: var(--font-size-200);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   line-height: 1.5;
 }
 
@@ -120,14 +126,14 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-500);
   color: var(--color-neutral-900);
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-100);
   resize: vertical;
   transition: border-color var(--transition-color);
 
   &::placeholder {
-    color: var(--color-neutral-400);
+    color: var(--color-neutral-700);
   }
 
   &:focus {
@@ -149,7 +155,7 @@
   display: block;
   text-align: right;
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin-top: var(--spacing-100);
 }
 

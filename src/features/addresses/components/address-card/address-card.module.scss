@@ -1,7 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 .card {
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-300);
   padding: var(--spacing-300);

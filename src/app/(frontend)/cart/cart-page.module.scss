@@ -27,7 +27,7 @@
   padding: var(--spacing-800) 0;
   text-align: center;
   font-size: var(--font-size-600);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 // Two-column layout
@@ -302,7 +302,7 @@
   bottom: var(--shell-bottom-inset);
   left: 0;
   right: 0;
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   border-top: 1px solid var(--color-neutral-200);
   padding: var(--spacing-300) var(--spacing-400);
   padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
@@ -327,7 +327,7 @@
 
 .stickyBarLabel {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }
 
 .stickyBarValue {
@@ -373,7 +373,7 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-neutral-100);
+  background-color: var(--surface-raised);
   border-radius: var(--radius-300);
 }
 
@@ -411,14 +411,14 @@
   border: none;
   padding: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   cursor: pointer;
   text-decoration: underline;
   transition: var(--transition-basic);
 
   &:hover,
   &:focus-visible {
-    color: var(--color-neutral-700);
+    color: var(--color-neutral-900);
   }
 
   &:focus-visible {
@@ -433,7 +433,7 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--spacing-400);
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-300);
   font-size: var(--font-size-600);

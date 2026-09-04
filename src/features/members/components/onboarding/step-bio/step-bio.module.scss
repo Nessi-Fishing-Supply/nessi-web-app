@@ -17,7 +17,7 @@
   border: none;
   padding: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   text-decoration: underline;
   cursor: pointer;
 
@@ -51,7 +51,7 @@
 
 .stepSubtitle {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: var(--spacing-100) 0 0;
   line-height: 1.5;
 }
@@ -83,7 +83,7 @@
   font-family: inherit;
 
   &::placeholder {
-    color: var(--color-neutral-500);
+    color: var(--color-neutral-700);
   }
 
   &:hover {
@@ -104,7 +104,7 @@
 .charCounter {
   align-self: flex-end;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .charCounterWarn {
@@ -123,7 +123,7 @@
   border: none;
   padding: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   cursor: pointer;
   text-decoration: none;
 

@@ -7,7 +7,7 @@
   gap: var(--spacing-200);
   padding: var(--spacing-200) var(--spacing-300);
   padding-bottom: calc(var(--spacing-200) + var(--shell-bottom-safe));
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   border-top: 1px solid var(--color-neutral-200);
   position: sticky;
   bottom: 0;
@@ -52,6 +52,9 @@
   }
 }
 
+// Sunk one step BELOW the bar (--surface-overlay) so the field still reads as a well,
+// and so :focus has somewhere brighter to go. Left at neutral-100 it would sit
+// 1.005:1 from the bar and the focus lift would invert.
 .textarea {
   flex: 1;
   min-height: 44px;
@@ -59,7 +62,7 @@
   padding: var(--spacing-300) var(--spacing-400);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-500);
-  background-color: var(--color-neutral-100);
+  background-color: var(--surface-raised);
   color: var(--color-neutral-900);
   font-size: var(--font-size-500);
   line-height: 1.5;
@@ -73,13 +76,13 @@
   width: 100%;
 
   &::placeholder {
-    color: var(--color-neutral-400);
+    color: var(--color-neutral-700);
   }
 
   &:focus {
     outline: none;
     border-color: var(--color-primary-400);
-    background-color: var(--color-white);
+    background-color: var(--surface-overlay);
     box-shadow: 0 0 0 3px rgb(30 74 64 / 8%);
   }
 
@@ -136,7 +139,7 @@
 
 .actionMenu {
   min-width: 200px;
-  background-color: var(--color-white);
+  background-color: var(--surface-overlay);
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-300);
   box-shadow: var(--shadow-400);
@@ -164,7 +167,7 @@
   transition: background-color 150ms ease;
 
   &:hover:not(:disabled) {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
   }
 
   &:focus-visible {

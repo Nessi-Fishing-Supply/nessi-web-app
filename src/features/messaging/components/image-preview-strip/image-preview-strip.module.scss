@@ -6,7 +6,10 @@
   gap: var(--spacing-200);
   width: 100%;
   padding: var(--spacing-200) 0;
-  background-color: var(--color-neutral-100);
+
+  // Renders as a direct child of ComposeBar, which is --surface-overlay: neutral-100
+  // sits 1.006:1 there and the strip vanishes. --surface-raised gives 1.088:1.
+  background-color: var(--surface-raised);
   border-radius: var(--radius-300);
   overflow-x: auto;
 }

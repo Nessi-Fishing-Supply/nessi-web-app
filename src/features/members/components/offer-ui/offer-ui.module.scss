@@ -17,7 +17,7 @@
 }
 
 .pending {
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border-color: var(--color-accent-500);
 }
 
@@ -41,7 +41,7 @@
 .amount {
   font-size: var(--font-size-1300);
   font-weight: var(--font-weight-700);
-  color: var(--color-accent-500);
+  color: var(--color-accent-700);
   letter-spacing: var(--letter-spacing-100);
   line-height: var(--line-height-100);
 }
@@ -52,14 +52,14 @@
 
 .originalPrice {
   font-size: var(--font-size-700);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   text-decoration: line-through;
 }
 
 .expiry {
   margin: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }
 
 .expiryLabel {
