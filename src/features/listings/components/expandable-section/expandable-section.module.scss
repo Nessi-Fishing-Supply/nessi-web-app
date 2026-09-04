@@ -1,81 +1,16 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/breakpoints' as *;
 
-// Accordion mode
-.accordion {
-  width: 100%;
-}
+// A clamp, not an accordion. The accordion half of this file duplicated CollapsibleCard and has
+// been removed; CollapsibleCard's `flat` variant is the app's one accordion.
 
-.accordionToggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) 0;
-  width: 100%;
-  background: none;
-  border: none;
-  border-top: 1px solid var(--color-neutral-300);
-  cursor: pointer;
-  text-align: left;
-  transition: var(--transition-color);
-
-  &:hover .accordionTitle {
-    color: var(--color-primary-500);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.accordionTitle {
-  font-size: var(--font-size-700);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  transition: color ease 0.2s;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-800);
-  }
-}
-
-.accordionChevron {
-  flex-shrink: 0;
-  font-size: var(--font-size-800);
-  color: var(--color-neutral-500);
-  transition: transform 0.25s ease;
-}
-
-.accordionChevronOpen {
-  transform: rotate(180deg);
-}
-
-// Height animation via grid-template-rows trick
-.accordionBody {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s ease;
-}
-
-.accordionBodyOpen {
-  grid-template-rows: 1fr;
-}
-
-.accordionInner {
-  overflow: hidden;
-  padding-bottom: var(--spacing-300);
-}
-
-// Text truncation mode
-.truncationWrapper {
+.wrapper {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--spacing-200);
 }
 
-.truncationContent {
+.content {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--max-collapsed-lines);
@@ -83,36 +18,57 @@
   width: 100%;
 }
 
-.truncationContentExpanded {
+.contentExpanded {
   display: block;
   -webkit-line-clamp: unset;
   overflow: visible;
 }
 
-.truncationToggle {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-primary-500);
-  text-decoration: underline;
-  min-height: 44px;
+// The old toggle dropped its tap target at md (`min-height: unset`), which strands every touch
+// device wider than 768px — tablets and touch laptops. The floor now holds at every width.
+.toggle {
   display: inline-flex;
   align-items: center;
-  transition: color ease 0.2s;
+  gap: var(--spacing-100);
+  min-height: var(--min-touch-target);
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-primary-500);
+  transition: color var(--duration-200) var(--easing-out);
 
+  // The chevron carries the affordance, so the underline is a hover and focus cue rather than a
+  // permanent decoration — this is a standalone control, not a link inside a run of text.
   &:hover {
     color: var(--color-primary-600);
+    text-decoration: underline;
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
   }
+}
 
-  @include breakpoint(md) {
-    min-height: unset;
+// Same chevron, same rotation and same duration as the accordion, so the two read as one family.
+.chevron {
+  flex-shrink: 0;
+  font-size: var(--font-size-750);
+  transition: transform var(--duration-200) var(--easing-out);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle,
+  .chevron {
+    transition: none;
   }
 }

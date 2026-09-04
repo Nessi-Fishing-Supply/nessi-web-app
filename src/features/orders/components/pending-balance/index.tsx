@@ -2,6 +2,7 @@
 
 import { formatPrice } from '@/features/shared/utils/format';
 import { useSellerOrders } from '@/features/orders/hooks/use-seller-orders';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 
 import styles from './pending-balance.module.scss';
 
@@ -13,9 +14,9 @@ export default function PendingBalance() {
 
   if (isLoading) {
     return (
-      <div className={styles.card}>
-        <div className={styles.skeleton} />
-      </div>
+      <SkeletonGroup className={styles.card} label="Loading pending escrow">
+        <Skeleton height={80} radius="sm" />
+      </SkeletonGroup>
     );
   }
 

@@ -1,28 +1,31 @@
+import Skeleton, {
+  SkeletonCircle,
+  SkeletonGroup,
+  SkeletonText,
+} from '@/components/indicators/skeleton';
+
 import styles from './hub-skeleton.module.scss';
 
 export default function HubSkeleton() {
   return (
-    <section aria-busy="true" className={styles.root}>
-      <p role="status" className="sr-only">
-        Loading your dashboard
-      </p>
-      <div className={styles.headerRow} aria-hidden="true">
-        <span className={`${styles.block} ${styles.avatar}`} />
+    <SkeletonGroup label="Loading your dashboard" className={styles.root}>
+      <div className={styles.headerRow}>
+        <SkeletonCircle size="var(--spacing-900)" />
         <span className={styles.lines}>
-          <span className={`${styles.block} ${styles.lineLg}`} />
-          <span className={`${styles.block} ${styles.lineSm}`} />
+          <SkeletonText size="lg" width="60%" />
+          <SkeletonText size="md" width="40%" />
         </span>
       </div>
-      <div className={styles.grid} aria-hidden="true">
+      <div className={styles.grid}>
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={`${styles.block} ${styles.tile}`} />
+          <Skeleton key={i} height="var(--spacing-1100)" />
         ))}
       </div>
-      <div className={styles.rows} aria-hidden="true">
+      <div className={styles.rows}>
         {[0, 1, 2].map((i) => (
-          <span key={i} className={`${styles.block} ${styles.row}`} />
+          <Skeleton key={i} height="var(--spacing-1000)" />
         ))}
       </div>
-    </section>
+    </SkeletonGroup>
   );
 }

@@ -93,25 +93,9 @@
   color: var(--color-neutral-500);
 }
 
-.skeleton {
-  height: 48px;
-  border-radius: var(--radius-100);
-  background: linear-gradient(
-    90deg,
-    var(--color-neutral-100) 25%,
-    var(--color-neutral-200) 50%,
-    var(--color-neutral-100) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-
-  100% {
-    background-position: -200% 0;
-  }
+// Three table rows' worth of placeholder, stacked on the same rhythm as the table body.
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
 }

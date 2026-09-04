@@ -8,6 +8,7 @@ import PhotoGallery from '@/features/listings/components/photo-gallery';
 import PhotoLightbox from '@/features/listings/components/photo-lightbox';
 import SellerStrip from '@/features/listings/components/seller-strip';
 import ExpandableSection from '@/features/listings/components/expandable-section';
+import CollapsibleCard from '@/components/layout/collapsible-card';
 import ConditionBadge from '@/features/listings/components/condition-badge';
 import ShareButton from '@/features/listings/components/share-button';
 import SimilarItemsStrip from '@/features/listings/components/similar-items-strip';
@@ -308,7 +309,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
         {listing.description && (
           <section className={styles.contentSection}>
             <h2 className={styles.sectionTitle}>About this listing</h2>
-            <ExpandableSection title="" maxCollapsedLines={4} defaultExpanded={false}>
+            <ExpandableSection maxCollapsedLines={4}>
               <p className={styles.descriptionText}>{listing.description}</p>
             </ExpandableSection>
           </section>
@@ -354,10 +355,10 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
 
         {/* Condition details accordion */}
         {conditionTier && (
-          <section className={styles.contentSection}>
-            <ExpandableSection title="Condition Details">
+          <section className={`${styles.contentSection} ${styles.accordionSection}`}>
+            <CollapsibleCard title="Condition Details" variant="flat">
               <p className={styles.descriptionText}>{conditionTier.description}</p>
-            </ExpandableSection>
+            </CollapsibleCard>
           </section>
         )}
 

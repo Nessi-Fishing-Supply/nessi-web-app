@@ -212,32 +212,10 @@
   }
 }
 
-// Skeleton animations
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-%skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--color-neutral-200) 25%,
-    var(--color-neutral-100) 50%,
-    var(--color-neutral-200) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: var(--radius-200);
-}
-
+// Skeleton — geometry only; the bones themselves come from the shared Skeleton primitive.
+// The heading placeholder mirrors the real <h1>, so the columns below it do not shift on arrival.
 .skeletonTitle {
-  @extend %skeleton;
-
+  display: block;
   height: 28px;
   width: 160px;
   margin-bottom: var(--spacing-500);
@@ -260,36 +238,6 @@
   align-items: center;
   gap: var(--spacing-200);
   padding: var(--spacing-200) 0;
-}
-
-.skeletonAvatar {
-  @extend %skeleton;
-
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-circle);
-  flex-shrink: 0;
-}
-
-.skeletonSellerName {
-  @extend %skeleton;
-
-  height: 16px;
-  width: 120px;
-}
-
-.skeletonCard {
-  @extend %skeleton;
-
-  height: 96px;
-  width: 100%;
-}
-
-.skeletonSummary {
-  @extend %skeleton;
-
-  height: 240px;
-  width: 100%;
 }
 
 .recommendations {

@@ -4,16 +4,27 @@ import React, { useId, useState } from 'react';
 import { HiChevronDown } from 'react-icons/hi';
 import styles from './collapsible-card.module.scss';
 
+export type CollapsibleCardVariant = 'card' | 'flat';
+
 interface CollapsibleCardProps {
   title: string;
+  /**
+   * `card` boxes the row for a panel that stands alone on a page ground (the account sections,
+   * the wizard's box guide). `flat` is the design system's own accordion — a hairline-separated
+   * row with no box — and is the right choice inside a page section that already owns its edges.
+   */
+  variant?: CollapsibleCardVariant;
   defaultExpanded?: boolean;
   children: React.ReactNode;
+  className?: string;
 }
 
 export default function CollapsibleCard({
   title,
+  variant = 'card',
   defaultExpanded = false,
   children,
+  className,
 }: CollapsibleCardProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const id = useId();
@@ -21,7 +32,7 @@ export default function CollapsibleCard({
   const panelId = `collapsible-panel-${id}`;
 
   return (
-    <div className={styles.card}>
+    <div className={`${styles.root} ${styles[variant]} ${className ?? ''}`}>
       <button
         id={headerId}
         type="button"

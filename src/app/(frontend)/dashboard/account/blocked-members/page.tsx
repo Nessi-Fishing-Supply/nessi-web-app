@@ -3,6 +3,7 @@
 import { HiOutlineShieldCheck } from 'react-icons/hi';
 
 import ErrorState from '@/components/indicators/error-state';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import BlockedMemberCard from '@/features/blocks/components/blocked-member-card';
 import { useBlockedMembers } from '@/features/blocks/hooks/use-blocked-members';
 
@@ -17,15 +18,13 @@ export default function BlockedMembersPage() {
         <div className={styles.header}>
           <h1 className={styles.heading}>Blocked Members</h1>
         </div>
-        <div
-          className={styles.skeletonList}
-          role="status"
-          aria-label="Loading blocked members list"
-        >
+        <SkeletonGroup className={styles.skeletonList} label="Loading your blocked members">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className={styles.skeletonCard} />
+            <span key={i} className={styles.skeletonCard}>
+              <Skeleton height="100%" />
+            </span>
           ))}
-        </div>
+        </SkeletonGroup>
       </div>
     );
   }

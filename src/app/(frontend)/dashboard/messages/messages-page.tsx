@@ -12,6 +12,7 @@ import type { TabItem } from '@/components/controls/tabs';
 import ThreadList from '@/features/messaging/components/thread-list';
 import Button from '@/components/controls/button';
 import ErrorState from '@/components/indicators/error-state';
+import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import styles from './messages-page.module.scss';
 
 const TAB_TYPES: (ThreadType | undefined)[] = [
@@ -56,20 +57,17 @@ export default function MessagesPage() {
   const renderThreadList = () => {
     if (isLoading) {
       return (
-        <div className={styles.skeleton} role="status">
-          <span className="sr-only" aria-live="polite">
-            Loading your messages
-          </span>
+        <SkeletonGroup className={styles.skeleton} label="Loading your messages">
           {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
             <div key={i} className={styles.skeletonRow}>
-              <div className={styles.skeletonAvatar} />
+              <SkeletonCircle size={40} />
               <div className={styles.skeletonBody}>
-                <div className={styles.skeletonLine} />
-                <div className={styles.skeletonLineShort} />
+                <SkeletonText width="55%" />
+                <SkeletonText width="75%" size="sm" />
               </div>
             </div>
           ))}
-        </div>
+        </SkeletonGroup>
       );
     }
 
@@ -113,7 +111,12 @@ export default function MessagesPage() {
           <h1 className={styles.heading}>Messages</h1>
         </div>
         <div className={styles.tabsWrap}>
-          <Tabs items={tabItems} activeIndex={activeTabIndex} onChange={setActiveTabIndex} />
+          <Tabs
+            items={tabItems}
+            activeIndex={activeTabIndex}
+            onChange={setActiveTabIndex}
+            ariaLabel="Conversation types"
+          />
         </div>
         <div className={styles.listContent}>{renderThreadList()}</div>
       </div>

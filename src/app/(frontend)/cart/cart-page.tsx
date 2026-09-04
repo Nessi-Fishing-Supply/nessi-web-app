@@ -20,6 +20,11 @@ import { groupCartBySeller } from '@/features/cart/utils/group-cart';
 import CartItemCard from '@/features/cart/components/cart-item-card';
 import CartSummary from '@/features/cart/components/cart-summary';
 import Button from '@/components/controls/button';
+import Skeleton, {
+  SkeletonCircle,
+  SkeletonGroup,
+  SkeletonText,
+} from '@/components/indicators/skeleton';
 import { formatPrice } from '@/features/shared/utils/format';
 import { formatMemberName, getMemberInitials } from '@/features/members/utils/format-name';
 import type { SellerIdentity } from '@/features/listings/types/listing';
@@ -122,34 +127,33 @@ export default function CartPage() {
 
   if (authLoading || (isAuthenticated && cartLoading)) {
     return (
-      <div className={styles.page}>
-        <div className={styles.skeletonTitle} aria-hidden="true" />
+      <SkeletonGroup className={styles.page} label="Loading your cart">
+        <span className={styles.skeletonTitle}>
+          <Skeleton height="100%" />
+        </span>
         <div className={styles.layout}>
           <div className={styles.itemsColumn}>
             <div className={styles.skeletonGroup}>
               <div className={styles.skeletonSellerHeader}>
-                <div className={styles.skeletonAvatar} />
-                <div className={styles.skeletonSellerName} />
+                <SkeletonCircle size={32} />
+                <SkeletonText width={120} />
               </div>
-              <div className={styles.skeletonCard} />
-              <div className={styles.skeletonCard} />
+              <Skeleton height={96} />
+              <Skeleton height={96} />
             </div>
             <div className={styles.skeletonGroup}>
               <div className={styles.skeletonSellerHeader}>
-                <div className={styles.skeletonAvatar} />
-                <div className={styles.skeletonSellerName} />
+                <SkeletonCircle size={32} />
+                <SkeletonText width={120} />
               </div>
-              <div className={styles.skeletonCard} />
+              <Skeleton height={96} />
             </div>
           </div>
           <div className={styles.summaryColumn}>
-            <div className={styles.skeletonSummary} />
+            <Skeleton height={240} radius="lg" />
           </div>
         </div>
-        <span className="sr-only" role="status" aria-live="polite">
-          Loading your cart
-        </span>
-      </div>
+      </SkeletonGroup>
     );
   }
 

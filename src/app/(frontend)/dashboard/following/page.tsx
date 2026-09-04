@@ -5,6 +5,7 @@ import { HiOutlineHeart } from 'react-icons/hi';
 
 import Button from '@/components/controls/button';
 import ErrorState from '@/components/indicators/error-state';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useFollowing, FollowingCard } from '@/features/follows';
 
 import styles from './following.module.scss';
@@ -19,11 +20,13 @@ export default function FollowingPage() {
         <div className={styles.header}>
           <h1 className={styles.heading}>Following</h1>
         </div>
-        <div className={styles.skeletonList} role="status" aria-label="Loading following list">
+        <SkeletonGroup className={styles.skeletonList} label="Loading your following list">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className={styles.skeletonCard} />
+            <span key={i} className={styles.skeletonCard}>
+              <Skeleton height="100%" />
+            </span>
           ))}
-        </div>
+        </SkeletonGroup>
       </div>
     );
   }

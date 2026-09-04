@@ -734,7 +734,12 @@ export default function ComponentShowcase() {
         <div className={styles.componentCard}>
           <div className={styles.componentCardLabel}>Tabs & Accordion</div>
           <div className={styles.tabsDemo}>
-            <Tabs items={tabItems} activeIndex={activeTab} onChange={setActiveTab} />
+            <Tabs
+              items={tabItems}
+              activeIndex={activeTab}
+              onChange={setActiveTab}
+              ariaLabel="Listing sections"
+            />
           </div>
 
           <div>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { formatPrice } from '@/features/shared/utils/format';
 import { usePayoutHistory } from '@/features/orders/hooks/use-payout-history';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import styles from './payout-history.module.scss';
 
 function formatDate(iso: string): string {
@@ -21,9 +22,11 @@ export default function PayoutHistory() {
     return (
       <div className={styles.container}>
         <h2 className={styles.heading}>Payout History</h2>
-        <div className={styles.skeleton} />
-        <div className={styles.skeleton} />
-        <div className={styles.skeleton} />
+        <SkeletonGroup className={styles.skeletonList} label="Loading your payout history">
+          <Skeleton height={48} radius="sm" />
+          <Skeleton height={48} radius="sm" />
+          <Skeleton height={48} radius="sm" />
+        </SkeletonGroup>
       </div>
     );
   }

@@ -1,0 +1,121 @@
+////////////////////
+/// Rating Display
+///
+/// Two identical star rows stacked on top of each other: an outline `.track` in the flow, and a
+/// solid `.fill` absolutely positioned over it, clipped by an inline width of `average / 5`. The
+/// overlay is what lets a 4.6 read as 4.6 without a half-star glyph.
+///
+/// Color, and why these two steps and not the obvious ones:
+///
+/// `--color-accent-500` is the design system's burnt orange and the natural choice for a star,
+/// but it measures 2.33:1 on `--surface-page` and 2.03:1 on `--surface-sunken`. WCAG 1.4.11 wants
+/// 3:1 from a graphical object that carries meaning, so it fails everywhere warm. `--color-accent-600`
+/// still fails on the page ground (2.88:1). `--color-accent-700` is the first step down the ramp
+/// that clears 3:1 on every surface in the system, and it is still unmistakably the accent.
+///
+/// The empty star is `--color-surface-800`, which clears 3:1 on those same grounds. It sits at
+/// almost the same luminance as the filled star (1.05:1 between the two), so the filled/empty
+/// distinction is NOT carried by color: it is carried by glyph form. `.track` is a hollow outline
+/// and `.fill` is a solid shape, which survives grayscale and every kind of color blindness.
+////////////////////
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  line-height: var(--line-height-200);
+}
+
+.stars {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.track,
+.fill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-50);
+}
+
+.track {
+  color: var(--color-surface-800);
+}
+
+.fill {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  overflow: hidden;
+  color: var(--color-accent-700);
+  white-space: nowrap;
+}
+
+/* Without this the clipped row would compress its stars to fit the narrowed box instead of
+   sliding out of view, and every rating would render as five squashed full stars. */
+.star {
+  flex-shrink: 0;
+}
+
+.value {
+  color: var(--color-neutral-800);
+  font-weight: var(--font-weight-700);
+
+  /* Keeps the row from reflowing as the digits change between cards. */
+  font-variant-numeric: tabular-nums;
+}
+
+.count {
+  color: var(--color-neutral-700);
+}
+
+/* The design system's "no data" state, rendered only when a caller opts in. Italic because it is a
+   note about the absence of a rating rather than a rating, so it should not read as one. It carries
+   no `role="img"`: there is no graphic here, just a sentence. */
+.empty {
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-400);
+  font-style: italic;
+}
+
+////////////////////
+/// Sizes
+////////////////////
+
+/* Standalone form. react-icons render at 1em, so font-size is what sizes the glyph. */
+.md {
+  gap: var(--spacing-200);
+
+  .star {
+    font-size: var(--size-icon-sm);
+  }
+
+  .value {
+    font-size: var(--font-size-500);
+  }
+
+  /* The count sits in the small-label idiom rather than as body text: it is metadata about the
+     number beside it, not a sentence. */
+  .count {
+    font-size: var(--font-size-300);
+    font-weight: var(--font-weight-600);
+    letter-spacing: var(--letter-spacing-300);
+    text-transform: uppercase;
+  }
+}
+
+/* Compact inline form, for a running line of seller facts. The count collapses to "(45)" in the
+   component so it can sit mid-sentence without an uppercase label interrupting it. */
+.sm {
+  gap: var(--spacing-100);
+
+  .star {
+    font-size: var(--font-size-400);
+  }
+
+  .value,
+  .count {
+    font-size: var(--font-size-400);
+    font-weight: var(--font-weight-500);
+  }
+}

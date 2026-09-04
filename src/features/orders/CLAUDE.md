@@ -243,7 +243,7 @@ interface OrderDetailPanelProps {
 
 `src/features/orders/components/order-card-skeleton/index.tsx`
 
-Loading skeleton that mimics OrderCard dimensions. Renders `count` (default 4) shimmer-animated placeholder cards. Used in the orders page loading state with `role="status"` + `aria-live="polite"` wrapper.
+Loading skeleton that mimics OrderCard dimensions. Renders `count` (default 4) placeholder cards built from the shared `Skeleton` primitive (`src/components/indicators/skeleton/`), which supplies the warm bone fill and the opacity breathe. Each card is `aria-hidden`, so the announcement comes from the caller: the orders page wraps it in a `role="status"` + `aria-live="polite"` region with an `.sr-only` "Loading your orders".
 
 ```ts
 interface OrderCardSkeletonProps {

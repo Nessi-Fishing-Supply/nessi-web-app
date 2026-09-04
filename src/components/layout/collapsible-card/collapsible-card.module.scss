@@ -1,61 +1,125 @@
 @use '@/styles/mixins/breakpoints' as *;
 
-.card {
-  background: var(--surface-overlay);
-  border-radius: var(--radius-300);
+// ONE accordion, two named treatments.
 
-  // Every consumer of this card sits on a page ground of --color-surface-100, which is the
-  // same value --surface-overlay resolves to, so the fill no longer separates the card at
-  // all and the border is doing the whole job. --color-neutral-200 was a 1.077:1 cool-gray
-  // hairline; --color-surface-400 is 1.399:1 and on the warm ramp.
-  border: 1px solid var(--color-surface-400);
+// `flat` is the design system's own accordion, verbatim: a row closed by a sand hairline, no box
+// and no fill, so a stack of them reads as a single list. This is the DS default and the right
+// choice for a settings list or for an accordion inside a page section that already owns its edges.
+
+// `card` boxes that same row for a panel standing alone on a page ground. The DS does not name
+// this treatment, so it borrows the DS card language and nothing else: one radius step
+// (--radius-500), the same sand hairline, the lowest shadow, and a fill exactly one surface step
+// above the page.
+
+.root {
+  width: 100%;
+}
+
+// The five account sections and the wizard's box guide all sit on a --color-surface-100 ground.
+// The old card filled itself with --surface-overlay, which resolves to that same value, so the
+// fill separated nothing and the hairline carried the whole card on its own. --surface-raised is
+// the one-step-up rung the create wizard already documents for cards on an overlay ground.
+.card {
+  background: var(--surface-raised);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-500);
+  box-shadow: var(--shadow-100);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
+}
+
+.flat {
+  border-bottom: 1px solid var(--color-surface-500);
 }
 
 .header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--spacing-300);
   width: 100%;
-  padding: var(--spacing-400) var(--spacing-400);
+
+  // The DS header is 0.875rem of padding on a 15px title, which lands just under the tap floor on
+  // its own. min-height guarantees the target regardless of the title's rendered line box.
+  min-height: var(--min-touch-target);
+  padding: 0;
   background: none;
   border: none;
   cursor: pointer;
   text-align: left;
-  gap: var(--spacing-200);
+  font-family: var(--font-family-sans);
+
+  // Shared hover cue. Both variants move the title and the chevron, because on the warm sand ramp
+  // the biggest fill step available between two adjacent surfaces is only 1.29:1 — real, but far
+  // too quiet to be the sole affordance on a header this wide.
+  &:hover .title {
+    color: var(--color-primary-500);
+  }
+
+  &:hover .chevron {
+    color: var(--color-surface-900);
+  }
+}
+
+.card .header {
+  padding: var(--spacing-400);
 
   @include breakpoint(md) {
-    padding: var(--spacing-400) var(--spacing-600);
+    padding: var(--spacing-400) var(--spacing-500);
   }
 
-  // The header has no other hover cue, so the wash has to carry it alone. --surface-raised
-  // measures 1.088:1 against the card and is not perceptible; --surface-page is 1.219:1,
-  // the DS's own adjacent-surface step.
+  // A boxed header has room for a fill wash on top of the shared title and chevron shift.
+  // --surface-sunken is two rungs above the card's own --surface-raised fill and gives 1.29:1,
+  // the widest step this ramp offers; --surface-page would give 1.12:1 against the new fill.
   &:hover {
-    background: var(--surface-page);
+    background: var(--surface-sunken);
   }
 
+  // The card clips to its radius, so the ring has to sit inside the border box or it is cut off.
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
     outline-offset: -2px;
   }
 }
 
-.title {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-800);
-  font-weight: 600;
-  color: var(--color-primary-500);
+// The DS spacing scale has no 14px step (the DS header pads 0.875rem), so the flat row takes
+// --spacing-300 and leans on min-height above to clear 44px.
+.flat .header {
+  padding: var(--spacing-300) 0;
+
+  // A flat row has no box, so it takes the shared title and chevron hover and nothing else.
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
 }
 
+.title {
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+  transition: color var(--duration-200) var(--easing-out);
+}
+
+// A boxed panel's header is a page-level section heading ("Fishing Identity", "Shipping
+// Addresses"), so it steps up one size and one weight. The color stays the DS's neutral-900.
+.card .title {
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-600);
+}
+
+// The chevron was --color-accent-500, which measures 2.33:1 on the page ground and 2.84:1 on
+// --color-surface-100 — under the 3:1 floor for a non-text state indicator (WCAG 1.4.11), and it
+// is the only visual carrier of open/closed. The DS's own --color-surface-800 clears it.
 .chevron {
   display: flex;
   align-items: center;
-  font-size: var(--font-size-900);
-  color: var(--color-accent-500);
   flex-shrink: 0;
-  transition: transform 0.25s ease;
+  font-size: var(--font-size-750);
+  color: var(--color-surface-800);
+  transition:
+    transform var(--duration-200) var(--easing-out),
+    color var(--duration-200) var(--easing-out);
 }
 
 .chevronExpanded {
@@ -65,21 +129,56 @@
 .content {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s ease;
+  transition: grid-template-rows var(--duration-200) var(--easing-out);
 }
 
 .contentExpanded {
   grid-template-rows: 1fr;
 }
 
+// `overflow: hidden` clipped the collapsed panel visually but left every control inside it in the
+// accessibility tree AND in the tab order — a keyboard user tabbed through the address form and
+// the notification toggles of closed sections. `visibility: hidden` removes both. The delay holds
+// the panel visible until the collapse animation has finished; expanding cancels it.
 .contentInner {
   overflow: hidden;
+  visibility: hidden;
+  font-size: var(--font-size-600);
+  color: var(--color-surface-800);
+  transition: visibility 0s var(--easing-linear) var(--duration-200);
+}
+
+// --color-surface-800 is 4.27:1 on the card's --surface-raised fill, under the 4.5:1 body-text
+// floor. --color-neutral-700 is 7.01:1 there, and is already the color every card consumer sets
+// on its own copy.
+.card .contentInner {
+  color: var(--color-neutral-700);
 }
 
 .contentExpanded .contentInner {
-  padding: 0 var(--spacing-400) var(--spacing-300);
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+// Padding lives on the expanded state only: a padded box inside a 0fr grid row still contributes
+// its padding to the collapsed height.
+.flat .contentExpanded .contentInner {
+  padding: 0 0 var(--spacing-400);
+}
+
+.card .contentExpanded .contentInner {
+  padding: 0 var(--spacing-400) var(--spacing-400);
 
   @include breakpoint(md) {
-    padding: 0 var(--spacing-600) var(--spacing-400);
+    padding: 0 var(--spacing-500) var(--spacing-500);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .chevron,
+  .content,
+  .contentInner {
+    transition: none;
   }
 }

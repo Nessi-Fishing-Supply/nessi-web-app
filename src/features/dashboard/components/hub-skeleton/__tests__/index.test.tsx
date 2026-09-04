@@ -8,9 +8,17 @@ beforeEach(() => {
 });
 
 describe('HubSkeleton', () => {
-  it('announces loading via a polite status inside an aria-busy section', () => {
+  it('announces loading once, from a single busy status region', () => {
+    render(<HubSkeleton />);
+    const region = screen.getByRole('status');
+    expect(region).toHaveTextContent('Loading your dashboard');
+    expect(region).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+  });
+
+  it('hides every placeholder shape from assistive technology', () => {
     const { container } = render(<HubSkeleton />);
-    expect(screen.getByRole('status')).toHaveTextContent('Loading your dashboard');
-    expect(container.querySelector('section')).toHaveAttribute('aria-busy', 'true');
+    const bones = container.querySelectorAll('[aria-hidden="true"]');
+    expect(bones.length).toBe(10);
   });
 });

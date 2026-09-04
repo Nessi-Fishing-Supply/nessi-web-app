@@ -384,48 +384,18 @@
 
 // ─── Skeleton (thread list) ──────────────────────────
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-%shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--color-neutral-100) 25%,
-    var(--color-neutral-200) 50%,
-    var(--color-neutral-100) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-  border-radius: var(--radius-100);
-}
-
 .skeleton {
   display: flex;
   flex-direction: column;
 }
 
+// The divider matches the real thread row so the list does not redraw its rules on arrival.
 .skeletonRow {
   display: flex;
   align-items: center;
   gap: var(--spacing-300);
   padding: var(--spacing-300) var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-100);
-}
-
-.skeletonAvatar {
-  @extend %shimmer;
-
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  border-bottom: 1px solid var(--color-surface-500);
 }
 
 .skeletonBody {
@@ -433,18 +403,4 @@
   flex-direction: column;
   gap: var(--spacing-200);
   flex: 1;
-}
-
-.skeletonLine {
-  @extend %shimmer;
-
-  height: 14px;
-  width: 55%;
-}
-
-.skeletonLineShort {
-  @extend %shimmer;
-
-  height: 12px;
-  width: 75%;
 }

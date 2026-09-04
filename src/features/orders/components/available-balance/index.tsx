@@ -2,6 +2,7 @@
 
 import { formatPrice } from '@/features/shared/utils/format';
 import { useSellerBalance } from '@/features/orders/hooks/use-seller-balance';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 
 import styles from './available-balance.module.scss';
 
@@ -10,9 +11,9 @@ export default function AvailableBalance() {
 
   if (isLoading) {
     return (
-      <div className={styles.card}>
-        <div className={styles.skeleton} />
-      </div>
+      <SkeletonGroup className={styles.card} label="Loading your balance">
+        <Skeleton height={80} radius="sm" />
+      </SkeletonGroup>
     );
   }
 

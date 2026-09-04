@@ -21,6 +21,15 @@ Every listing in the marketplace therefore displays a **four-out-of-five star ra
 is invented. The "0 reviews" text does not undo what four filled stars communicate at a glance; it
 contradicts it.
 
+> **Resolved 2026-09-04 (display half only).** The component was rebuilt as
+> `src/components/indicators/rating-display/` — it reads its `average`, fills to the fraction, and
+> renders nothing below one review. The `<Reviews count={0} average={0} />` call was deleted from the
+> listing card with no replacement, so no fabricated rating ships anywhere. The rest of this spec
+> still stands: there is no reviews table, nothing writes the aggregate columns, and nothing mounts
+> `RatingDisplay` yet. Section 4's "never show for fewer than 3 transactions" rule is deliberately
+> **not** baked into the component — it is a policy about when a caller should mount it, and the read
+> path owns it.
+
 ### 1.2 Both profile pages display counters that nothing writes
 
 `members` and `shops` already carry `average_rating`, `review_count` and `total_transactions`.

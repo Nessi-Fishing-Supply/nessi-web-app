@@ -1,82 +1,68 @@
 'use client';
 
 import { useId, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { HiChevronDown } from 'react-icons/hi';
 
 import styles from './expandable-section.module.scss';
 
 interface ExpandableSectionProps {
-  title: string;
   children: ReactNode;
-  defaultExpanded?: boolean;
+  /** Lines of copy shown before the fold. */
   maxCollapsedLines?: number;
+  defaultExpanded?: boolean;
+  /** Label while collapsed. Give both labels when several clamps share a page. */
+  moreLabel?: string;
+  /** Label while expanded. */
+  lessLabel?: string;
 }
 
+/**
+ * A block of body copy clamped to `maxCollapsedLines` with a Read more / Show less toggle.
+ *
+ * This is NOT an accordion. It used to carry a second, `title`-driven mode that duplicated
+ * CollapsibleCard, and the only consumer that wanted the clamp had to pass `title=""` to reach it.
+ * That mode is gone — CollapsibleCard's `flat` variant is the app's one accordion.
+ *
+ * The full text stays in the accessibility tree while collapsed: the clamp is a visual fold, so a
+ * screen reader still reads the whole description without touching the toggle.
+ */
 export default function ExpandableSection({
-  title,
   children,
+  maxCollapsedLines = 4,
   defaultExpanded = false,
-  maxCollapsedLines,
+  moreLabel = 'Read more',
+  lessLabel = 'Show less',
 }: ExpandableSectionProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const contentId = useId();
 
-  const isTruncationMode = maxCollapsedLines !== undefined;
-
-  function handleToggle() {
-    setIsExpanded((prev) => !prev);
-  }
-
-  if (isTruncationMode) {
-    return (
-      <div className={styles.truncationWrapper}>
-        <div
-          id={contentId}
-          className={`${styles.truncationContent}${isExpanded ? ` ${styles.truncationContentExpanded}` : ''}`}
-          style={
-            !isExpanded
-              ? ({ '--max-collapsed-lines': maxCollapsedLines } as React.CSSProperties)
-              : undefined
-          }
-        >
-          {children}
-        </div>
-        <button
-          type="button"
-          className={styles.truncationToggle}
-          aria-expanded={isExpanded}
-          aria-controls={contentId}
-          onClick={handleToggle}
-        >
-          {isExpanded ? 'Show less' : 'Read more'}
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <div className={styles.accordion}>
+    <div className={styles.wrapper}>
+      <div
+        id={contentId}
+        className={`${styles.content}${isExpanded ? ` ${styles.contentExpanded}` : ''}`}
+        style={
+          !isExpanded
+            ? ({ '--max-collapsed-lines': maxCollapsedLines } as CSSProperties)
+            : undefined
+        }
+      >
+        {children}
+      </div>
       <button
         type="button"
-        className={styles.accordionToggle}
+        className={styles.toggle}
         aria-expanded={isExpanded}
         aria-controls={contentId}
-        onClick={handleToggle}
+        onClick={() => setIsExpanded((prev) => !prev)}
       >
-        <span className={styles.accordionTitle}>{title}</span>
+        {isExpanded ? lessLabel : moreLabel}
         <HiChevronDown
-          className={`${styles.accordionChevron}${isExpanded ? ` ${styles.accordionChevronOpen}` : ''}`}
+          className={`${styles.chevron}${isExpanded ? ` ${styles.chevronOpen}` : ''}`}
           aria-hidden="true"
         />
       </button>
-
-      <div
-        id={contentId}
-        className={`${styles.accordionBody}${isExpanded ? ` ${styles.accordionBodyOpen}` : ''}`}
-      >
-        <div className={styles.accordionInner}>{children}</div>
-      </div>
     </div>
   );
 }

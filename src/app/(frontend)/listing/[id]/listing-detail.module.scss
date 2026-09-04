@@ -219,6 +219,14 @@
   border-bottom: 1px solid var(--color-neutral-200);
 }
 
+// A section whose only child is a flat accordion. The accordion closes itself with the design
+// system's own sand hairline, so .contentSection must not draw a second, cooler rule ~24px below
+// it — the two read as a stray double line.
+.accordionSection {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
 .sectionTitle {
   font-size: var(--font-size-800);
   font-weight: 700;

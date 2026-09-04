@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import ConditionBadge from '@/features/listings/components/condition-badge';
 import { formatPrice } from '@/features/shared/utils/format';
 import WatchButton from '@/features/watchlist/components/watch-button';
-import Reviews from '@/components/indicators/reviews';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
@@ -73,7 +72,6 @@ export default function ListingCard({ listing, priority = false }: ListingCardPr
         <p className={styles.title}>{listing.title}</p>
         <div className={styles.priceSection}>
           <p className={styles.price}>{formatPrice(listing.price_cents)}</p>
-          <Reviews count={0} average={0} />
         </div>
         {listing.location_state && (
           <p className={styles.location}>

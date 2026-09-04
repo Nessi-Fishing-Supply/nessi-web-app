@@ -1,5 +1,6 @@
 'use client';
 
+import Skeleton, { SkeletonText } from '@/components/indicators/skeleton';
 import ListingCard from '@/features/listings/components/listing-card';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import styles from './listing-scroll-strip.module.scss';
@@ -24,15 +25,22 @@ export default function ListingScrollStrip({
   return (
     <section className={styles.section} role="region" aria-label={ariaLabel} aria-busy={isLoading}>
       <h2 className={styles.heading}>{title}</h2>
+      {isLoading ? (
+        <span className="sr-only" role="status">
+          {`Loading ${title}`}
+        </span>
+      ) : null}
       <div className={styles.track}>
         {isLoading
           ? Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className={styles.skeletonItem} aria-hidden="true">
-                <div className={styles.skeletonImage} />
+                <span className={styles.skeletonImage}>
+                  <Skeleton height="100%" radius="lg" />
+                </span>
                 <div className={styles.skeletonContent}>
-                  <div className={styles.skeletonLine} />
-                  <div className={styles.skeletonLineShort} />
-                  <div className={styles.skeletonLineShorter} />
+                  <SkeletonText />
+                  <SkeletonText width="55%" />
+                  <SkeletonText width="40%" size="sm" />
                 </div>
               </div>
             ))

@@ -1,0 +1,135 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+// Seller Card — Design System v1
+// Two rows, exactly as the live DS builds it: identity plus an action, then a row of trust facts.
+// The DS demo caps the card at 420px. That cap is deliberately not reproduced — no token carries
+// 420px, and the card has to fill whatever slot it is dropped into (a phone column, a sidebar).
+
+.card {
+  display: flex;
+  flex-direction: column;
+
+  // DS row spacing is 0.875rem (14px), which sits between two steps. --spacing-300 is the tighter
+  // of the two and suits a dense summary card.
+  gap: var(--spacing-300);
+  padding: var(--spacing-400);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-500);
+  box-shadow: var(--shadow-200);
+  font-family: var(--font-family-sans);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-500);
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+}
+
+// `min-width: min-content` is the whole narrow-screen story. Rather than squeezing the seller's
+// name into an ellipsis at 320px — the one thing on a trust card that must stay readable — the
+// identity block refuses to shrink past its longest word and the action button wraps below it.
+
+.identity {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--spacing-300);
+  min-width: min-content;
+  color: inherit;
+  text-decoration: none;
+}
+
+.identityLink {
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-300);
+
+  // Hover and focus share one cue, so the card works on a touch device with no hover at all.
+  // Underline is the non-color half of it (WCAG 1.4.1).
+  &:hover .name,
+  &:focus-visible .name {
+    color: var(--color-primary-500);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  color: var(--color-neutral-900);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  overflow-wrap: break-word;
+  transition: var(--transition-color);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The DS paints this line in --n-sand-800 (--color-surface-800), which measures 4.27:1 on
+// --surface-raised — short of the 4.5:1 that 12px text needs. --color-surface-900 is the next
+// step down the same sand ramp and measures 8.80:1.
+
+.meta {
+  margin-top: var(--spacing-50);
+  color: var(--color-surface-900);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-300);
+  overflow-wrap: break-word;
+}
+
+.trustRow {
+  display: flex;
+  flex-wrap: wrap;
+
+  // Row gap is tighter than the DS's 1rem column gap so wrapped chips read as one block.
+  gap: var(--spacing-200) var(--spacing-400);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// 11px, and the same --color-surface-900 as the meta line for the same reason: surface-800 is
+// 4.27:1 here, and this is the smallest text on the card.
+
+.trustItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  color: var(--color-surface-900);
+  font-size: var(--font-size-300);
+  line-height: var(--line-height-200);
+}
+
+// A bullet, not a status light: every chip gets the same color, and the label carries the whole
+// meaning so nothing is lost if the dot is not perceived. It still clears 1.4.11's 3:1 on its own.
+// The DS asks for 6px of --n-green-300; there is no 6px size token, and green-300 measures 2.24:1
+// against --surface-raised. This is --size-dot (8px) in --color-primary-400, which measures 3.47:1.
+
+.dot {
+  flex-shrink: 0;
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-circle);
+  background-color: var(--color-primary-400);
+}
+
+// `margin-left: auto` keeps the button hard right both inline and on the line it wraps onto.
+
+.action {
+  flex-shrink: 0;
+  margin-left: auto;
+}

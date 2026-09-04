@@ -1,0 +1,187 @@
+////////////////////
+/// Condition Track — Design System v1
+///
+/// A read-only six-position meter: a 4px rail with a green fill, a SEPARATE row of six 10px dots
+/// beneath it, and the tier name. Left is worst, right is best, so a longer green run reads as
+/// better gear — the battery/signal convention.
+///
+/// THIS IS NOT THE DS'S GEOMETRY, and the difference is deliberate rather than accidental. The
+/// DS's own CSS is checked in at `docs/design/component-showcase-reference.html` under
+/// `/* CONDITION TRACK */`, and it is a classic stepper, not a meter:
+///
+///   .ct-line  position:absolute; top:8px; left:8px; right:8px; height:2px; background:--c-border
+///   .ct-fill  position:absolute; top:8px; left:8px; height:2px; background:--c-orange
+///   .ct-tier  display:flex; flex-direction:column; align-items:center; flex:1
+///   .ct-dot   10px circle, 2px --c-border edge, --surface-raised fill
+///   .ct-dot.past  solid --c-orange
+///   .ct-dot.cur   18px, solid --c-green, white checkmark, margin-top:-4px
+///   .ct-lbl   9px/600 uppercase, 0.04em tracking, --c-text-2, margin-top:8px, ONE PER TIER
+///   .ct-lbl.cur   --c-text at weight 700
+///
+/// Every departure below is a departure, not an interpretation:
+///
+///  1. RAIL 4px + pill radius, full bleed (DS: 2px, square, inset 8px each side). The DS rail is
+///     overlaid THROUGH the dots at `z-index:1`; this one is a separate row above them.
+///  2. FILL green (DS: orange). A green run reads as "more is better"; orange is the DS's accent
+///     and is used here for calls to action, not for value.
+///  3. ONE label naming the current tier at 12px (DS: six labels, one under every dot, 9px
+///     uppercase). Six labels of the length this enum carries — "New without Tags" — do not fit
+///     six 53px columns on a 320px phone.
+///  4. TWO dot states, reached and unreached (DS: three — past, current, future). The current
+///     tier is the last green dot and is named by the label; it carries no distinct mark.
+///
+/// Departures 3 and 4 drop information the DS chose to show, and they are the reason a first-time
+/// reader has to infer the direction of the scale. They are open design questions for the program
+/// owner, recorded here so the next person does not mistake this file for DS fidelity.
+///
+/// Token translation: `--c-border` is `--color-surface-500`, `--c-green` is `--color-primary-500`,
+/// `--surface-raised` is `--surface-raised`.
+///
+/// The dots are a row of their own, NOT markers pinned to the rail. That is the whole reason the
+/// fill needs the calc below: the two rows only read as one instrument if the fill ends exactly
+/// under the dot it refers to.
+////////////////////
+
+.root {
+  display: block;
+  width: 100%;
+}
+
+////////////////////
+/// Rail
+///
+/// 4px is `--spacing-100` exactly. It is twice the DS's 2px line: at 2px a full-bleed rail with no
+/// dots sitting on it reads as a hairline rule rather than a meter. `--radius-800` is the DS's
+/// pill radius and the browser clamps it to half the box height, which keeps the ends round if
+/// the rail height is ever revisited, where a hardcoded radius would not.
+///
+/// The rail keeps the DS's `--color-surface-500`, which is only 1.36:1 against a raised card. That
+/// edge is not the one WCAG 1.4.11 asks about: what has to be legible is WHERE THE VALUE ENDS, and
+/// fill-against-rail is 6.31:1. Darkening the rail trades that away — surface-700 would lift the
+/// rail to 2.56:1 against the card (still under 3:1) while dropping the value edge to 3.34:1, and
+/// surface-800 reaches 4.27:1 against the card but collapses the value edge to 2.01:1. No sand
+/// step clears 3:1 on both sides of a `--color-primary-500` fill. So the rail stays soft and the
+/// job of showing the scale's full extent moves to the dots, which CAN carry it (see below).
+////////////////////
+
+.line {
+  position: relative;
+  height: var(--spacing-100);
+  margin-bottom: var(--spacing-200);
+  background: var(--color-surface-500);
+  border-radius: var(--radius-800);
+}
+
+/* The fill stops at the CENTER of the reached dot, not at a round percentage. With N dots of
+   `--size-dot-lg` laid out `space-between` across the same width, dot `n` is centered at
+   `d/2 + n * (100% - d) / gaps`, so that expression IS the width. A naive `step / gaps * 100%`
+   would miss every dot by up to half a dot and the two rows would visibly disagree.
+
+   BOTH numbers come from the component, and the denominator is not optional: pinning it at the
+   current `5` would keep placing the fill on a six-tier grid the moment a seventh tier joined the
+   `listing_condition` enum — every step off by up to 52px on a 320px rail, and the top tier
+   running 19% past the end of it.
+
+   `--condition-track-run` only exists to keep the expression on one line: written inline the
+   `calc()` exceeds Prettier's 100 columns, Prettier wraps it after an operator, and stylelint's
+   `scss/operator-no-newline-after` then rejects the file.
+
+   The defaults above are what the stylesheet renders on its own, and they are also what
+   `nessi/no-undefined-custom-properties` checks the names against. Deleting them as "dead" breaks
+   the lint gate. */
+.fill {
+  --condition-track-step: 0;
+  --condition-track-gaps: 5;
+  --condition-track-run: calc((100% - var(--size-dot-lg)) * var(--condition-track-step));
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--size-dot-lg) / 2 + var(--condition-track-run) / var(--condition-track-gaps));
+  height: 100%;
+  background: var(--color-primary-500);
+  border-radius: var(--radius-800);
+  transition: width var(--duration-300) var(--easing-out);
+}
+
+////////////////////
+/// Tier dots
+///
+/// `gap: 0` is deliberate rather than redundant: the fill calc above assumes the dots are placed
+/// by `space-between` alone, so a gap added later would silently desynchronize the two rows.
+/// The dot COUNT is safe to change — the fill divides by `--condition-track-gaps`, which the
+/// component derives from the same array it maps here — but the spacing model is not.
+///
+/// 8px below the dots is `--spacing-200` and is the DS's own `.ct-lbl { margin-top: 8px }` — the
+/// gap between a dot and the text under it. An earlier revision used a composed 6px here and
+/// flagged a missing 6px token; the DS already owns this number, and no token was missing.
+////////////////////
+
+.tier {
+  display: flex;
+  gap: 0;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-200);
+}
+
+/* State is FILLED vs HOLLOW, not green vs sand: a reached dot is solid, an unreached one is a ring
+   with the surface showing through. That shape difference is what satisfies WCAG 1.4.1, and it
+   survives for a low-vision reader only if the ring itself is visible — so the unreached edge is
+   the DS's `--c-border` / `--color-surface-500` (1.36:1 on a raised card, invisible) stepped down
+   to
+   `--color-surface-800`, the first sand step that clears 3:1 on every ground this ships on:
+   4.64:1 on `--surface-overlay`, 4.27:1 on `--surface-raised`, 3.81:1 on `--surface-page`,
+   3.32:1 on `--surface-sunken`. `ConditionBadge.likeNew` darkened the same token for the same
+   reason, so the two components share one edge weight.
+   `flex: none` keeps the 10px circles circular if a parent ever squeezes the row, and
+   `box-sizing` is pinned rather than inherited from the global reset because the fill calc above
+   assumes the dot's BORDER box is exactly `--size-dot-lg`. Under content-box the 2px edge grows
+   each dot to 14px and the fill misses every dot center by up to 2px. */
+.dot {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--size-dot-lg);
+  height: var(--size-dot-lg);
+  background: var(--surface-raised);
+  border: 2px solid var(--color-surface-800);
+  border-radius: var(--radius-circle);
+
+  /* 180ms is `--duration-200`, the DS's own `.ct-dot { transition: all 180ms }`. The fill keeps
+     300ms because that is what the DS puts on `.ct-fill`; the dots settle faster than the bar
+     that sweeps past them, which is the DS's timing, not a rounding of it. */
+  transition:
+    background-color var(--duration-200) var(--easing-out),
+    border-color var(--duration-200) var(--easing-out);
+}
+
+.dot[data-reached='true'] {
+  background: var(--color-primary-500);
+  border-color: var(--color-primary-500);
+}
+
+////////////////////
+/// Label
+///
+/// The DS's `.n-ct-lbl`: 12px SemiBold in green, sentence case. It carries the tier NAME, which is
+/// the half of the story the dots cannot tell — the dots say "third of six", the label says which
+/// third. 8.57:1 on a raised card.
+////////////////////
+
+.label {
+  display: block;
+  color: var(--color-primary-500);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+}
+
+/* Nothing here animates on load — the track is a display. The DS puts `300ms var(--ease-out)` on
+   `.ct-fill` and `180ms` on `.ct-dot`, and both are reproduced above, but they only fire when
+   `condition` actually changes under a mounted track, as it does in the create wizard's review
+   step. Killed outright under reduced motion, per `src/styles/CLAUDE.md` rule 5. */
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .dot {
+    transition: none;
+  }
+}

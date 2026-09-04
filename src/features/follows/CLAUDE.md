@@ -269,7 +269,7 @@ Located at `src/app/(frontend)/dashboard/following/page.tsx`. Protected by `prox
 
 - Fetches all following items via `useFollowing()` — sorted by `created_at DESC` (newest first)
 - Renders `FollowingCard` for each item
-- Loading state: 4 shimmer skeleton cards with `role="status"` and `aria-label`
+- Loading state: 4 placeholder rows built from the shared `SkeletonGroup` primitive (`src/components/indicators/skeleton/`), which supplies the single `role="status"` region and an `.sr-only` "Loading your following list" announcement
 - Empty state: heart icon + "You are not following anyone yet" + Browse CTA
 - Error state: `ErrorState` component with `variant="banner"` and retry action
 - Metadata exported from `layout.tsx`: title "Following" → "Following | Nessi"

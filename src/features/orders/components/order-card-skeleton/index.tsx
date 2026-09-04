@@ -1,3 +1,5 @@
+import Skeleton, { SkeletonText } from '@/components/indicators/skeleton';
+
 import styles from './order-card-skeleton.module.scss';
 
 interface OrderCardSkeletonProps {
@@ -9,13 +11,15 @@ export default function OrderCardSkeleton({ count = 4 }: OrderCardSkeletonProps)
     <>
       {Array.from({ length: count }).map((_, index) => (
         <div key={index} className={styles.card} aria-hidden="true">
-          <div className={styles.thumbnail} />
+          <span className={styles.thumbnail}>
+            <Skeleton height="100%" radius="sm" />
+          </span>
           <div className={styles.details}>
-            <div className={styles.lineTitle} />
-            <div className={styles.lineSeller} />
-            <div className={styles.lineMeta} />
+            <SkeletonText width="70%" />
+            <SkeletonText width="45%" size="sm" />
+            <SkeletonText width="30%" size="sm" />
           </div>
-          <div className={styles.badge} />
+          <Skeleton height={24} width={72} radius="pill" />
         </div>
       ))}
     </>
