@@ -110,14 +110,23 @@ by route). The table below is a quick reference — if it disagrees with that fi
 | Tier                                                                                                                              | Token                          | Value     |
 | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | --------- |
 | page sticky bars (purchase, cart, wizard footer, compose, onboarding)                                                             | raw ≤ 100 (untouched)          | —         |
-| TopBar (sticky)                                                                                                                   | `--z-400`                      | 100       |
+| _reserved / unused_ — TopBar was moved off this tier                                                                              | `--z-400`                      | 100       |
 | filter strip (reserved for SP2)                                                                                                   | `--z-500`                      | 150       |
 | BottomTabBar                                                                                                                      | `--z-600`                      | 300       |
+| TopBar (sticky) — **must outrank BottomTabBar**, see below                                                                        | `--z-700`                      | 400       |
 | sheet scrim / panel (BottomSheet, NavGateSheet, ContextSheet, SearchOverlay, FilterPanel, account popover, DesktopSearchDropdown) | `--z-700` / `--z-800`          | 400 / 410 |
 | modal scrim / panel (Modal, SlidePanel, wizard saving overlays)                                                                   | `--z-900` / `--z-1000`         | 500 / 510 |
 | toast                                                                                                                             | `--z-1100`                     | 600       |
 | tooltip                                                                                                                           | `--z-1200`                     | 700       |
 | lightboxes                                                                                                                        | raw 9999 (untouched until SP3) | 9999      |
+
+**Do not move TopBar back to `--z-400`.** `position: sticky` always creates a stacking context (CSS
+Position L3), independent of z-index, so anything nested inside TopBar is capped at TopBar's own
+root-level tier no matter what z-index it declares locally. With TopBar on `--z-400` (100), the account
+popover and DesktopSearchDropdown never actually reached the `--z-800` they declare, and BottomTabBar's
+real `--z-600` (300) painted over them wherever the two overlap — md to lg, before BottomTabBar hides.
+TopBar shares the sheet-scrim tier deliberately; a tie resolves in the scrim's favor anyway, because the
+scrim portals to `#modal-root`, which sits later in the DOM.
 
 Two documented exceptions live in the source header: page sticky bars stay at raw ≤ 100 whether or not the
 route keeps the bottom tab bar (they differ only in how they clear it — `bottom: var(--shell-bottom-inset)`

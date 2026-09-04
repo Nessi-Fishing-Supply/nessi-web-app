@@ -45,7 +45,8 @@ useContextStore.use.activeContext();
 
 ## Consumers
 
-- **Navbar** (`src/components/navigation/navbar/`) — displays active identity (member or shop avatar/name), shows context switch dropdown items for available shops
+- **AccountTrigger / AccountMenu** (`src/features/shell/components/account-trigger/`, `.../account-menu/`) — display the active identity (member or shop avatar and name) in the TopBar
+- **ContextSwitcher / ContextSheet** (`src/features/shell/components/context-switcher/`, `.../context-sheet/`) — let the member switch between their own identity and any shop they belong to
 - **Fetch wrapper** (`src/libs/fetch.ts`) — attaches `X-Nessi-Context` header on every request (`member` or `shop:{shopId}`) by reading from `useContextStore.getState()` outside React
 - **Query client** (`src/libs/query-client.ts`) — global `onError` callback calls `handleContextRevocation()` when a `FetchError` with status 403 is detected, acting as a safety net for queries that bypass the fetch wrapper
 

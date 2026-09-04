@@ -54,7 +54,18 @@ Ground truth as of 2026-09-02, resolved from `docs/design/v1/components/placemen
 (the catalogue's own Status column is from March and is stale in both directions — 22 components it marks
 "New" now exist, and several it marks "Exists" need real work):
 
-### 0z. **Revive 53 dead design tokens across 47 files — do this first**
+### 0z. ~~Revive the dead design tokens~~ **DONE 2026-09-04** (`c2faa4b`)
+
+It was **60 tokens across 52 files**, not 53 across 47 — the count had grown since it was
+catalogued. All are migrated, and `nessi/no-undefined-custom-properties` now fails the build on a
+`var()` the codebase never defines, and separately on one that only renders because of its fallback.
+The mapping and its evidence are in
+`.superpowers/sdd/2026-09-04-redesign-phase0-component-layer/0z-token-mapping.md`. Two mappings that
+looked obvious were wrong and were caught by measuring: the gray and neutral ramps are offset below
+step 600, and `--color-gray-600` is body text whose naive mapping would have shipped a WCAG 1.4.3
+failure. The original finding follows.
+
+#### The original finding
 
 **This is a live rendering bug, not a redesign gap, and it is already on `origin/main`.**
 
@@ -98,7 +109,12 @@ matters most; without it the next rename does exactly this again.
 
 ---
 
-### 0a. Primitives that exist but are not DS-aligned (14)
+### 0a. Primitives that exist but are not DS-aligned (16)
+
+**Count corrected 2026-09-04.** The heading said 14 while the table listed 13. The live-DS structural
+diff then proved three more are misaligned — Toast most seriously, since it is currently styled as a
+*banner* (a tinted rectangle with a border) where the DS makes it the deliberate opposite, a
+solid-filled pill. Input and Toggle are added on the same evidence.
 
 The catalogue's Notes column names the gap for each:
 
@@ -116,7 +132,10 @@ The catalogue's Notes column names the gap for each:
 | Error State                                | `src/components/indicators/error-state`                | inline form, page banner, 404                    |
 | Social Proof Strip                         | `src/features/editorial/components/social-proof-strip` | stat strip + activity feed                       |
 | Price Drop Alert                           | `src/features/editorial/components/price-drop-alert`   | banner + saved-tab row                           |
-| Navigation System                          | `src/components/navigation/`                           | **owned by SP1** — the DS bottom bar             |
+| Navigation System                          | `src/components/navigation/`                           | **owned by SP1 — DONE**                          |
+| **Toast**                                  | `src/components/indicators/toast`                      | styled as a banner; DS makes it a solid pill     |
+| Input                                      | `src/components/controls/input`                        | near-black 1px border where the DS is 1.5px sand |
+| Toggle                                     | `src/components/controls/toggle`                       | the only gradient in the system; DS has none     |
 
 ### 0b. Catalogued components with no shared implementation (8)
 
@@ -132,11 +151,26 @@ every one of them is a separate, drifting implementation of the same idea.
 Two lightboxes exist — `src/features/listings/components/photo-lightbox` and
 `src/features/messaging/components/image-lightbox`. The DS defines one Photo Viewer. Consolidate.
 
-### 0d. The global anchor reset
+### 0d. ~~The global anchor reset~~ **DONE 2026-09-04** (`1f58751`)
 
-Fix the listing-card blue-link defect at the root, not per-component: the app has no anchor reset, so any
-unstyled `<a>` inherits browser defaults. Decide the DS default for links in `globals.scss` and let
-`app-link` carry the variants.
+`a { color: inherit; text-decoration: none; }` now lives in `globals.scss`. All 62 anchors were audited
+first: exactly one relied on the browser default, and it moved to `AppLink`. Three measured defects came
+out of it — `AppLink`'s `secondary` used `--color-accent-500` as text (2.33:1 on the page), `AppLink` was
+`display: flex` rather than inline, and `Button` never reset `text-decoration`.
+
+**One finding settles a recurring argument.** Measured across this palette, no color clears both 4.5:1 on
+the sand page background and 3:1 against near-black body text. The two constraints pull in opposite
+directions, so for a link inside a run of text the underline is not a preference — it is the only way to
+satisfy WCAG 1.4.1. `AppLink` carries it.
+
+### 0e. Repair three form controls that never render their own styles **(new, 2026-09-04)**
+
+`text-area`, `select` and `radio-button` each ship a `.module.scss` their `index.tsx` never imports, and
+each writes plain string class names against a CSS Module whose names are hashed at build time. The
+stylesheet is never bundled, and the strings could not match it if it were, so all three render with raw
+browser defaults today. `TextArea` is the listing description field in the sell flow; `Select` is the
+saved-address form. Their orphaned stylesheets are also the only fully un-tokenized files left in the
+repo. This is a repair, not a restyle.
 
 **Exit criteria:** every catalogued component either matches the DS or has a written, referenced reason it
 does not; `/dev/components` renders all of them; no page hand-rolls a skeleton.

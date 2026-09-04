@@ -94,9 +94,11 @@ Thin fetch wrappers using `@/libs/fetch` helpers:
 
 ### Components (`components/`)
 
-- `notification-bell/` — Bell icon button with unread badge, toggles panel
-- `notification-panel/` — Dropdown (desktop) / full-page (mobile) activity feed
 - `notification-item/` — Single notification row with icon, text, timestamp, unread dot
+
+The bell button and its dropdown panel were removed in SP1 step 7. Notifications are now a route,
+`/dashboard/notifications`, reached from the account menu and the bottom tab bar, and the unread
+count surfaces as a dot on the account trigger rather than on a dedicated bell.
 
 ### Utils (`utils/`)
 
@@ -131,8 +133,6 @@ src/features/notifications/
 │   ├── use-mark-notification-read.ts
 │   └── use-mark-all-notifications-read.ts
 ├── components/
-│   ├── notification-bell/
-│   ├── notification-panel/
 │   └── notification-item/
 └── utils/
     ├── notification-config.ts

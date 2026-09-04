@@ -83,7 +83,8 @@
   }
 
   &::placeholder {
-    color: var(--color-neutral-400);
+    // neutral-400 on white is 1.71:1; neutral-600 is 4.59:1 and still reads as a hint.
+    color: var(--color-neutral-600);
     font-weight: 400;
   }
 
@@ -113,7 +114,9 @@
 
 .placeholder {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-400);
+
+  // Real content, not a placeholder attribute: neutral-400 on white measures 1.71:1.
+  color: var(--color-neutral-700);
   margin: auto 0;
   text-align: center;
 }
@@ -189,7 +192,9 @@
   padding: var(--spacing-300) var(--spacing-500);
   font-size: var(--font-size-500);
   font-weight: 600;
-  color: var(--color-neutral-500);
+
+  // The seller's own fee breakdown. neutral-500 on white measures 2.70:1.
+  color: var(--color-neutral-700);
   text-align: left;
   border-bottom: 1px solid var(--color-neutral-200);
   white-space: nowrap;
