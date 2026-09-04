@@ -1,13 +1,27 @@
 .link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: var(--transition-color);
 
-  // Underline Optional
+  // Underline for links that sit inside a run of text.
+
+  // Not cosmetic. WCAG 1.4.1 requires a link distinguished from its surrounding text to carry a
+  // cue that is not color, unless it clears 3:1 against that text. Measured against this palette,
+  // no color clears both 4.5:1 on the sand page background and 3:1 against near-black body text,
+  // so in prose the underline is the only compliant option.
   &.underline {
     text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  // Standalone links (a card title, a CTA on its own line) are not competing with surrounding
+  // text, so they carry no resting underline — but the interaction still needs a non-color cue.
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   // Sizes
@@ -38,11 +52,14 @@
     }
   }
 
+  // accent-500 is the brand orange and is correct as a FILL, but as text it measures 2.33:1 on
+  // the page background and 3.03:1 on white — below 4.5:1 on every surface in this palette.
+  // accent-800 is the first step that reads as the same orange and passes (5.70 / 7.43).
   &.secondary {
-    color: var(--color-accent-500);
+    color: var(--color-accent-800);
 
     &:hover {
-      color: var(--color-accent-600);
+      color: var(--color-accent-900);
     }
   }
 }

@@ -29,6 +29,30 @@
   box-sizing: border-box;
 }
 
+// Anchor reset. normalize.css deliberately leaves link color alone, so before this rule any
+// `<a>` without its own class rendered as browser-default blue with an underline.
+
+// That is not an edge case in this app: most anchors here are STRUCTURAL, wrapping a whole card,
+// tile, logo or avatar rather than a run of text. The listing card is the clearest example — the
+// entire card is an `<a href>`, so its title and price inherited link blue and the underline
+// propagated down through them, on the busiest surface in the marketplace.
+
+// Anchors therefore inherit by default and carry no decoration. A link that should LOOK like a
+// link opts in, via `AppLink` or its own component styles.
+
+// Two constraints this must not break, both verified against the palette:
+
+//   1. Text still needs 4.5:1 against its background (WCAG 1.4.3). Inheriting solves this by
+//      construction — the anchor takes the color its container already proved.
+//   2. A link inside a run of text needs a non-color cue (WCAG 1.4.1). In this palette no single
+//      color clears both 4.5:1 on the sand page AND 3:1 against near-black body text, so color
+//      alone can never satisfy that rule here. An underline is the only compliant answer, which is
+//      why `AppLink` owns it rather than this reset.
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
 // Global focus-visible ring for keyboard navigation (WCAG 2.4.7)
 :focus-visible {
   outline: 2px solid var(--color-primary-500);
