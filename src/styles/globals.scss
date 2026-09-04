@@ -54,10 +54,15 @@ a {
 }
 
 // Global focus-visible ring for keyboard navigation (WCAG 2.4.7)
+
+// Deliberately no `border-radius` here. `outline` already follows the element's own
+// border-radius, so setting one on :focus-visible does not round the RING -- it reshapes the
+// ELEMENT, and only while it has focus. That squared off every pill button, circular avatar and
+// rounded card at the exact moment a keyboard user arrived on it, which is the one moment the
+// shape most needs to stay put.
 :focus-visible {
   outline: 2px solid var(--color-primary-500);
   outline-offset: 2px;
-  border-radius: 2px;
 }
 
 // Screen reader only — visually hidden but accessible to assistive technology

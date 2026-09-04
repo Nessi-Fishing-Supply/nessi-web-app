@@ -4,9 +4,13 @@
   flex-direction: column;
 }
 
+/* DS label: 12px / 600 / 0.04em tracking, sitting tight above the field. */
 .label {
+  display: block;
   margin-bottom: var(--spacing-200);
-  font-size: var(--font-size-700);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-300);
   color: var(--color-neutral-900);
 
   > span {
@@ -14,23 +18,24 @@
   }
 }
 
+/* The field shell. The DS draws border, ground and radius on the input element
+   itself; we host the leading icon and the password-visibility button inside the
+   field, so those properties live on this wrapper instead. */
 .container {
   position: relative;
   display: flex;
   align-items: center;
-  border: 1px solid var(--color-neutral-900);
-  border-radius: var(--radius-300);
-  padding: var(--spacing-300) var(--spacing-400);
-  transition: border-color 0.2s ease;
+  min-height: var(--height-input);
+  padding: 0 var(--spacing-400);
+  border: 1.5px solid var(--color-surface-800);
+  border-radius: var(--radius-400);
+  background-color: var(--surface-overlay);
+  transition:
+    border-color var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out);
 
   &:hover {
     border-color: var(--color-primary-400);
-  }
-
-  &.focused {
-    border-color: var(--color-primary-400);
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 0;
   }
 
   &.error {
@@ -45,6 +50,41 @@
     background-color: var(--color-neutral-400);
     border-color: var(--color-neutral-400);
   }
+
+  /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
+     The halo alone is not a focus indicator: --shadow-focus-* are 28%/22% alpha,
+     which composite to 1.59-1.63:1 (primary) and 1.39-1.45:1 (error/success)
+     against every surface fields render on. The border's own unfocused-to-focused
+     change is only 2.01:1 (surface-800 to primary-500), and on an .error field the
+     border color does not change at all — so before this ring, focusing an invalid
+     field produced no perceivable indicator (WCAG 2.4.7). The opaque ring measures
+     7.65:1 (primary) and 4.97:1 / 5.00:1 (error / success) against the page. */
+  &.focused {
+    border-color: var(--color-primary-500);
+    box-shadow:
+      0 0 0 2px var(--color-primary-500),
+      var(--shadow-focus-primary);
+
+    /* Forced-colors mode discards box-shadow. A transparent outline is repainted
+       by the OS, so the focus ring survives high-contrast themes (WCAG 2.4.7). */
+    outline: 2px solid transparent;
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Validity outranks focus: a focused invalid field stays red, not green. */
+  &.error.focused {
+    border-color: var(--color-error-500);
+    box-shadow:
+      0 0 0 2px var(--color-error-500),
+      var(--shadow-focus-error);
+  }
+
+  &.success.focused {
+    border-color: var(--color-success-500);
+    box-shadow:
+      0 0 0 2px var(--color-success-500),
+      var(--shadow-focus-success);
+  }
 }
 
 .input {
@@ -55,8 +95,10 @@
   font-size: var(--font-size-700);
   color: var(--color-neutral-900);
 
+  /* neutral-600 measured 4.30:1 on the new field ground — under the 4.5:1 that
+     placeholder text needs. neutral-700 measures 7.5:1. */
   &::placeholder {
-    color: var(--color-neutral-600);
+    color: var(--color-neutral-700);
   }
 
   &:disabled {
@@ -95,18 +137,38 @@
 
 // Password Specific Styles
 .toggleButton {
+  position: relative;
   background: none;
   border: none;
   padding: 0;
   display: flex;
   align-items: center;
+  justify-content: center;
   margin-left: var(--spacing-200);
   cursor: pointer;
 
   > svg {
-    width: var(--spacing-400);
-    height: var(--spacing-400);
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
     color: var(--color-primary-500);
+  }
+
+  /* The eye icon is 16px square. This invisible box gives it the 44x44 hit area
+     the project requires, without widening the field or moving the icon. */
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--min-touch-target);
+    height: var(--min-touch-target);
+    transform: translate(-50%, -50%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
   }
 }
 
@@ -134,7 +196,7 @@
   border-radius: var(--radius-100);
   position: relative;
   z-index: 2;
-  transition: all 0.25s ease-in-out;
+  transition: width var(--duration-300) var(--easing-out);
 
   &.weak {
     background-color: var(--color-error-500);
@@ -153,10 +215,12 @@
   }
 }
 
+/* neutral-500 measured 2.08:1 against the page — this is real text ("Weak",
+   "Strong"), so it needs 4.5:1. neutral-700 measures 6.2:1. */
 .passwordStrengthText {
   margin-top: var(--spacing-200);
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .passwordRequirements {

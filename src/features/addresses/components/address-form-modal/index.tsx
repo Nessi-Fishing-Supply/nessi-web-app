@@ -166,6 +166,8 @@ export default function AddressFormModal({ isOpen, onClose, address }: AddressFo
                   label="State"
                   options={[...US_STATES]}
                   placeholder="Select state"
+                  isRequired
+                  autoComplete="address-level1"
                 />
               </div>
               <div className={styles.zipField}>

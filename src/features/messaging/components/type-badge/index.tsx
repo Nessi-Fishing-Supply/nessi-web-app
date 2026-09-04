@@ -1,6 +1,5 @@
 import Pill from '@/components/indicators/pill';
 import type { ThreadType } from '@/features/messaging/types/thread';
-import styles from './type-badge.module.scss';
 
 interface TypeBadgeProps {
   type: ThreadType;
@@ -20,7 +19,7 @@ const TYPE_MAP: Record<
 export default function TypeBadge({ type, className }: TypeBadgeProps) {
   const { color, label } = TYPE_MAP[type];
   return (
-    <Pill color={color} className={`${styles.badge}${className ? ` ${className}` : ''}`}>
+    <Pill color={color} className={className}>
       {label}
     </Pill>
   );

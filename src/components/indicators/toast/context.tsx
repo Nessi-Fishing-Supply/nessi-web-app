@@ -1,13 +1,13 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
-import Toast from './index';
+import Toast, { type ToastType } from './index';
 
 interface ToastData {
   message: string;
   description: string;
   subtitle?: string;
-  type: 'success' | 'error';
+  type: ToastType;
   duration?: number;
 }
 

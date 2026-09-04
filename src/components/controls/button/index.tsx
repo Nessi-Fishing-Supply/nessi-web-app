@@ -1,4 +1,4 @@
-// components/controls/Button.tsx
+// components/controls/button
 import React from 'react';
 import styles from './button.module.scss';
 
@@ -8,8 +8,11 @@ type ButtonProps = {
   /** React 19 ref-as-prop — assigned to the native <button> (used by BottomSheet initialFocusRef). */
   ref?: React.Ref<HTMLButtonElement>;
   type?: 'button' | 'submit';
-  style?: 'primary' | 'secondary' | 'dark' | 'light' | 'danger';
+  style?: 'primary' | 'secondary' | 'ghost' | 'dark' | 'light' | 'danger';
+  /** DS size step. `sm` holds a 44px tap target below the md breakpoint, then drops to 36px. */
+  size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
+  /** No-op — every button is a pill now. Kept so existing call sites keep compiling. */
   round?: boolean;
   outline?: boolean;
   marginBottom?: boolean;
@@ -27,6 +30,7 @@ export default function Button({
   ref,
   type = 'button',
   style = 'primary',
+  size = 'md',
   fullWidth = false,
   round = false,
   outline = false,
@@ -42,6 +46,20 @@ export default function Button({
 
   // Determine if loader should be rendered
   const renderLoader = loading && loader;
+
+  // `.base` carries the shape, size scaffolding and states; the variant and size classes layer on
+  // top. Built as a filtered list so the class attribute has no blank entries or stray newlines.
+  const className = [
+    styles.base,
+    styles[style],
+    styles[size],
+    outline && styles.outline,
+    round && styles.round,
+    fullWidth && styles.fullWidth,
+    marginBottom && styles.marginBottom,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   // Determine the button's content based on loading, icon, and iconPosition
   const buttonContent = (
@@ -68,13 +86,7 @@ export default function Button({
       ref={ref}
       type={type}
       onClick={onClick}
-      className={`
-        ${styles[style]}
-        ${outline ? styles.outline : ''}
-        ${round ? styles.round : ''}
-        ${fullWidth ? styles.fullWidth : ''}
-        ${marginBottom ? styles.marginBottom : ''}
-      `}
+      className={className}
       disabled={isDisabled}
       aria-busy={loading}
       aria-label={ariaLabel || undefined}

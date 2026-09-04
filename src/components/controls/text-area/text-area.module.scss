@@ -1,37 +1,90 @@
-.textareaWrapper {
-  margin-bottom: 16px;
+.wrapper {
+  margin-bottom: var(--spacing-400);
   display: flex;
   flex-direction: column;
 }
 
+.label {
+  margin-bottom: var(--spacing-200);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-300);
+  color: var(--color-neutral-900);
+
+  > span {
+    color: var(--color-error-500);
+  }
+}
+
 .textarea {
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  background-color: #f9fafb;
-  color: #111827;
-  font-size: 16px;
+  width: 100%;
+
+  /* Two field heights, so the description never collapses to a single line. */
+  min-height: calc(var(--height-input) * 2);
+  padding: var(--spacing-300) var(--spacing-400);
+  border: 1.5px solid var(--color-surface-800);
+  border-radius: var(--radius-400);
+  background-color: var(--surface-overlay);
+  color: var(--color-neutral-900);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-300);
   outline: none;
   resize: vertical;
-  min-height: 100px;
+  transition:
+    border-color var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out);
 
-  &:focus {
-    border-color: #3b82f6;
+  &::placeholder {
+    color: var(--color-neutral-700);
+  }
+
+  &.error {
+    border-color: var(--color-error-500);
   }
 
   &:hover {
-    border-color: #3b82f6;
+    border-color: var(--color-primary-400);
+  }
+
+  /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
+     The halo alone is not a focus indicator: --shadow-focus-primary is 28%
+     alpha and composites to 1.56-1.63:1 against every surface a field renders
+     on, and --shadow-focus-error to 1.39-1.45:1. The border's own
+     unfocused-to-focused change is only 2.01:1 (surface-800 to primary-500),
+     and on an .error field the border color does not change at all — so
+     without this ring, focusing an invalid textarea gave no perceivable
+     indicator (WCAG 2.4.7). The opaque ring measures 7.65:1 (primary) and
+     4.97:1 (error) against the page. Matches input/input.module.scss.
+
+     The transparent outline is invisible normally but is repainted by the OS
+     in Windows High Contrast Mode, where box-shadow is dropped. */
+  &:focus-visible {
+    border-color: var(--color-primary-500);
+    box-shadow:
+      0 0 0 2px var(--color-primary-500),
+      var(--shadow-focus-primary);
+    outline: 2px solid transparent;
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Validity outranks focus: a focused invalid field stays red, not green. */
+  &.error:focus-visible {
+    border-color: var(--color-error-500);
+    box-shadow:
+      0 0 0 2px var(--color-error-500),
+      var(--shadow-focus-error);
   }
 }
 
-.errorText {
-  color: #ef4444;
-  font-size: 12px;
-  margin-top: 4px;
+.helperText {
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-900);
 }
 
-.helperText {
-  color: #6b7280;
-  font-size: 12px;
-  margin-top: 4px;
+.errorText {
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--color-error-500);
 }

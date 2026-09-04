@@ -1,35 +1,114 @@
-.selectWrapper {
-  margin-bottom: 16px;
+.wrapper {
+  margin-bottom: var(--spacing-400);
   display: flex;
   flex-direction: column;
 }
 
-.select {
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  background-color: #f9fafb;
-  color: #111827;
-  font-size: 16px;
-  outline: none;
+.label {
+  margin-bottom: var(--spacing-200);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-300);
+  color: var(--color-neutral-900);
 
-  &:focus {
-    border-color: #3b82f6;
+  > span {
+    color: var(--color-error-500);
+  }
+}
+
+.container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.select {
+  width: 100%;
+
+  /* The DS default field height. Its 40px --height-input-sm variant is not
+     used here: it sits below --min-touch-target. */
+  height: var(--height-input);
+
+  /* The right inset clears the chevron. */
+  padding: 0 var(--spacing-900) 0 var(--spacing-400);
+  appearance: none;
+  border: 1.5px solid var(--color-surface-800);
+  border-radius: var(--radius-400);
+  background-color: var(--surface-overlay);
+  color: var(--color-neutral-900);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-700);
+  cursor: pointer;
+  outline: none;
+  transition:
+    border-color var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out);
+
+  /* The native dropdown list stays full-strength even while the closed
+     control is showing dimmed placeholder text. */
+  > option {
+    color: var(--color-neutral-900);
+  }
+
+  &.error {
+    border-color: var(--color-error-500);
+  }
+
+  &.unselected {
+    color: var(--color-neutral-700);
   }
 
   &:hover {
-    border-color: #3b82f6;
+    border-color: var(--color-primary-400);
+  }
+
+  /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
+     The halo alone is not a focus indicator: --shadow-focus-primary is 28%
+     alpha and composites to 1.56-1.63:1 against every surface a field renders
+     on, and --shadow-focus-error to 1.39-1.45:1. The border's own
+     unfocused-to-focused change is only 2.01:1 (surface-800 to primary-500),
+     and on an .error field the border color does not change at all — so
+     without this ring, focusing an invalid select gave no perceivable
+     indicator (WCAG 2.4.7). The opaque ring measures 7.65:1 (primary) and
+     4.97:1 (error) against the page. Matches input/input.module.scss.
+
+     The transparent outline is invisible normally but is repainted by the OS
+     in Windows High Contrast Mode, where box-shadow is dropped. */
+  &:focus-visible {
+    border-color: var(--color-primary-500);
+    box-shadow:
+      0 0 0 2px var(--color-primary-500),
+      var(--shadow-focus-primary);
+    outline: 2px solid transparent;
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Validity outranks focus: a focused invalid field stays red, not green. */
+  &.error:focus-visible {
+    border-color: var(--color-error-500);
+    box-shadow:
+      0 0 0 2px var(--color-error-500),
+      var(--shadow-focus-error);
   }
 }
 
-.errorText {
-  color: #ef4444;
-  font-size: 12px;
-  margin-top: 4px;
+.chevron {
+  position: absolute;
+  right: var(--spacing-400);
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  color: var(--color-neutral-700);
+  pointer-events: none;
 }
 
 .helperText {
-  color: #6b7280;
-  font-size: 12px;
-  margin-top: 4px;
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-900);
+}
+
+.errorText {
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--color-error-500);
 }

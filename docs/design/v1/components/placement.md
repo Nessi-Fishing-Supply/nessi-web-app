@@ -82,7 +82,7 @@ Generated: 2026-03-23
 | 65  | Empty State             | Feedback     | Empty States       | `src/components/indicators/`         | Global feedback          | Exists | `src/features/listings/components/empty-state/` -- domain-specific                                                                      |
 | 66  | Error State             | Feedback     | Error States       | `src/components/indicators/`         | Global feedback          | New    | Inline form, page banner, 404 variants                                                                                                  |
 | 67  | Toast                   | Feedback     | Toasts             | `src/components/indicators/`         | Global feedback          | Exists | `src/components/indicators/toast/`                                                                                                      |
-| 68  | Navigation System       | Organism     | Navigation         | `src/components/navigation/`         | Global nav               | Done   | SP1: `top-bar/` + `bottom-tab-bar/` + `tab-bar-item/` + `primary-nav/` + `sell-fab/` + `side-nav/`. The legacy `navbar/` was deleted.  |
+| 68  | Navigation System       | Organism     | Navigation         | `src/components/navigation/`         | Global nav               | Done   | SP1: `top-bar/` + `bottom-tab-bar/` + `tab-bar-item/` + `primary-nav/` + `sell-fab/` + `side-nav/`. The legacy `navbar/` was deleted.   |
 | 69  | Voice & Tone            | Pattern      | Patterns           | `docs/design/v1/voice-and-tone.md`   | Documentation only       | New    | Not a component                                                                                                                         |
 
 ---

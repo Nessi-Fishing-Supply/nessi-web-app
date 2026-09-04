@@ -2,17 +2,29 @@
 
 import React, { useEffect } from 'react';
 import styles from './toast.module.scss';
-import { HiCheck, HiExclamation, HiX } from 'react-icons/hi';
+import { HiCheckCircle, HiExclamationCircle, HiInformationCircle, HiX } from 'react-icons/hi';
+
+export type ToastType = 'success' | 'error' | 'info';
 
 interface ToastProps {
   message: string;
   description: string;
   subtitle?: string;
-  type: 'success' | 'error';
+  type: ToastType;
   duration?: number;
   onDismiss?: () => void;
   visible: boolean;
 }
+
+/**
+ * Circle-family glyphs so the leading icon never reads as a second close button —
+ * the dismiss control is the only bare X in the pill.
+ */
+const icons = {
+  success: HiCheckCircle,
+  error: HiExclamationCircle,
+  info: HiInformationCircle,
+};
 
 const Toast: React.FC<ToastProps> = ({
   message,
@@ -32,7 +44,7 @@ const Toast: React.FC<ToastProps> = ({
 
   if (!visible) return null;
 
-  const Icon = type === 'success' ? HiCheck : HiExclamation;
+  const Icon = icons[type];
 
   return (
     <div
@@ -42,32 +54,19 @@ const Toast: React.FC<ToastProps> = ({
       aria-atomic="true"
     >
       <div className={`${styles.toast} ${styles[type]}`}>
-        <div
-          className={`${styles.icon} ${type === 'success' ? styles.iconSuccess : styles.iconError}`}
-        >
-          <Icon aria-hidden="true" />
-        </div>
+        <Icon className={styles.icon} aria-hidden="true" />
         <div className={styles.body}>
-          <p
-            className={`${styles.message} ${type === 'success' ? styles.messageSuccess : styles.messageError}`}
-          >
-            {message}
-          </p>
-          <p
-            className={`${styles.description} ${type === 'success' ? styles.descriptionSuccess : styles.descriptionError}`}
-          >
-            {description}
-          </p>
-          {subtitle && (
-            <p
-              className={`${styles.subtitle} ${type === 'success' ? styles.subtitleSuccess : styles.subtitleError}`}
-            >
-              {subtitle}
-            </p>
-          )}
+          <p className={styles.message}>{message}</p>
+          <p className={styles.description}>{description}</p>
+          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         </div>
         {onDismiss && (
-          <button className={styles.close} onClick={onDismiss} aria-label="Dismiss notification">
+          <button
+            type="button"
+            className={styles.close}
+            onClick={onDismiss}
+            aria-label="Dismiss notification"
+          >
             <HiX aria-hidden="true" />
           </button>
         )}

@@ -539,8 +539,7 @@ src/features/messaging/
 │   │   ├── index.tsx
 │   │   └── message-button.module.scss
 │   ├── type-badge/                                # Thread type pill (inquiry/offer/direct/custom_request)
-│   │   ├── index.tsx
-│   │   └── type-badge.module.scss
+│   │   └── index.tsx                              # Styling comes wholly from the shared Pill
 │   ├── thread-list/                               # Inbox thread list + row components
 │   │   ├── index.tsx                              # ThreadList container (ul/li wrapper)
 │   │   ├── thread-row.tsx                         # Single thread row with avatar, badge, preview, timestamp

@@ -1,45 +1,110 @@
-// src/components/controls/RadioButton.tsx
 import React from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
+
+import styles from './radio-button.module.scss';
+
+interface RadioOption {
+  value: string;
+  label: string;
+}
 
 interface RadioButtonProps {
   name: string;
   label?: string;
-  options: { value: string; label: string }[];
+  options: RadioOption[];
   helperText?: string;
+  isRequired?: boolean;
 }
 
-const RadioButton: React.FC<RadioButtonProps> = ({ name, label, options, helperText }) => {
-  const { control } = useFormContext();
+const RadioButton: React.FC<RadioButtonProps> = ({
+  name,
+  label,
+  options,
+  helperText,
+  isRequired = false,
+}) => {
+  const formContext = useFormContext();
+
+  if (!formContext) {
+    return null;
+  }
+
+  const { control } = formContext;
+
+  const errorId = `${name}-error`;
+  const helperId = `${name}-helper`;
 
   return (
-    <div className="radioButtonWrapper">
-      {label && <label className="radioGroupLabel">{label}</label>}
-      <Controller
-        name={name}
-        control={control}
-        render={({ field, fieldState: { error } }) => (
-          <>
-            <div className="radioOptions">
-              {options.map((option) => (
-                <label key={option.value} className="radioOption">
-                  <input
-                    type="radio"
-                    value={option.value}
-                    checked={field.value === option.value}
-                    onChange={() => field.onChange(option.value)}
-                    className="radio"
-                  />
-                  {option.label}
-                </label>
-              ))}
+    <Controller
+      name={name}
+      control={control}
+      defaultValue=""
+      render={({ field, fieldState: { error } }) => {
+        const describedBy = [
+          error ? errorId : undefined,
+          helperText && !error ? helperId : undefined,
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        return (
+          <fieldset
+            className={styles.wrapper}
+            role="radiogroup"
+            aria-required={isRequired}
+            aria-invalid={error ? 'true' : 'false'}
+            aria-describedby={describedBy || undefined}
+          >
+            {label && (
+              <legend className={styles.label}>
+                {label}
+                {isRequired && (
+                  <>
+                    <span aria-hidden="true">*</span>
+                    <span className="sr-only"> (required)</span>
+                  </>
+                )}
+              </legend>
+            )}
+            <div className={styles.options}>
+              {options.map((option, index) => {
+                const optionId = `${name}-${option.value}`;
+
+                return (
+                  <div key={option.value} className={styles.option}>
+                    <input
+                      type="radio"
+                      id={optionId}
+                      name={field.name}
+                      value={option.value}
+                      checked={field.value === option.value}
+                      className={styles.radio}
+                      required={isRequired}
+                      onBlur={field.onBlur}
+                      onChange={() => field.onChange(option.value)}
+                      ref={index === 0 ? field.ref : undefined}
+                    />
+                    <label htmlFor={optionId} className={styles.optionLabel}>
+                      {option.label}
+                    </label>
+                  </div>
+                );
+              })}
             </div>
-            {helperText && !error && <small className="helperText">{helperText}</small>}
-            {error && <small className="errorText">{error.message}</small>}
-          </>
-        )}
-      />
-    </div>
+            {helperText && !error && (
+              <small id={helperId} className={styles.helperText}>
+                {helperText}
+              </small>
+            )}
+            {error && (
+              <small id={errorId} className={styles.errorText} role="alert">
+                {error.message}
+              </small>
+            )}
+          </fieldset>
+        );
+      }}
+    />
   );
 };
 

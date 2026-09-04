@@ -113,7 +113,7 @@ matters most; without it the next rename does exactly this again.
 
 **Count corrected 2026-09-04.** The heading said 14 while the table listed 13. The live-DS structural
 diff then proved three more are misaligned — Toast most seriously, since it is currently styled as a
-*banner* (a tinted rectangle with a border) where the DS makes it the deliberate opposite, a
+_banner_ (a tinted rectangle with a border) where the DS makes it the deliberate opposite, a
 solid-filled pill. Input and Toggle are added on the same evidence.
 
 The catalogue's Notes column names the gap for each:

@@ -1,23 +1,54 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+// Button — Design System v1
+// The DS button is a 999px pill (--radius-800). That is the single most recognizable thing about
+// the component, so it is the DEFAULT here rather than the opt-in it used to be behind `round`.
+
+// Sizing is height-driven, not padding-driven: the DS sets a fixed height plus horizontal padding.
+// We keep the DS shape but reject its numbers — the DS steps are 40 / 32 / 48 and this project
+// requires a 44px minimum tap target, so the steps are --height-btn-md / -sm / -lg (44 / 36 / 52)
+// and `sm` only drops below 44px from the `md` breakpoint up, where a pointer is likely.
+
 .base {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-width: 2px;
-  border-style: solid;
-  border-radius: var(--radius-300);
   gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-600);
-  font-size: var(--font-size-700);
+  border: none;
+  border-radius: var(--radius-800);
   background: none;
   box-shadow: none;
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
   text-decoration: none;
   cursor: pointer;
   transition: var(--transition-basic);
 
+  // The global :focus-visible rule in globals.scss forces a 2px radius on the focused element.
+  // Left alone it squares off the pill exactly when a keyboard user is looking at it, so the
+  // shape is re-asserted here (same workaround the thread-page module already uses).
+  &:focus-visible {
+    border-radius: var(--radius-800);
+  }
+
+  // Disabled is the DS treatment — dimmed and inert, not recolored to gray.
   &:disabled {
     cursor: not-allowed;
-    background-color: var(--color-neutral-500);
-    border-color: var(--color-neutral-500);
+  }
+
+  // ...but `loading` also renders a disabled button, and dimming the spinner to 38% would gut the
+  // one state that exists to be seen. aria-busy separates the two: a busy button keeps full opacity
+  // and keeps pointer events, so `cursor: wait` below can actually paint. `pointer-events: none`
+  // under a busy button would suppress it. The native `disabled` attribute blocks the click either
+  // way, so dropping it for the busy case costs nothing.
+  &:disabled:not([aria-busy='true']) {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
+  &[aria-busy='true'] {
+    cursor: wait;
   }
 
   .icon {
@@ -25,37 +56,36 @@
     align-items: center;
   }
 
+  // currentcolor so the spinner reads on filled, ghost and outline alike — it used to be
+  // hardcoded white, which is invisible on every transparent variant.
   .loader {
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgb(255 255 255 / 40%);
-    border-top-color: var(--color-white);
-    border-radius: 50%;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    border: 2px solid currentcolor;
+    border-top-color: transparent;
+    border-radius: var(--radius-circle);
     animation: spin 1s linear infinite;
   }
 
-  // Set full width
   &.fullWidth {
     width: 100%;
   }
 
-  // Set border radius
+  // The pill is now the default, so `round` is a no-op. Kept because call sites still pass it and
+  // a shipped prop is not removed without an owner ruling.
   &.round {
     border-radius: var(--radius-800);
   }
 
-  // Set margin bottom {
   &.marginBottom {
     margin-bottom: var(--spacing-400);
   }
 
-  // Base Outline styles
+  // Outline — a modifier that composes with every variant. The DS has no equivalent (its ghost is
+  // a standalone variant, also provided below), but 16 call sites depend on this one.
   &.outline {
     background-color: transparent;
-
-    &:disabled {
-      color: var(--color-neutral-500);
-    }
+    border: 1.5px solid currentcolor;
 
     &:hover:not(:disabled) {
       background-color: transparent;
@@ -63,97 +93,159 @@
   }
 }
 
-.primary {
-  @extend .base;
+////////////////////
+/// Sizes
+////////////////////
 
+// Vertical padding is a wrap guard only. Single-line labels never reach it because min-height
+// dominates; a label that wraps gets breathing room instead of touching the edge.
+
+.sm {
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-400);
+  font-size: var(--font-size-500);
+
+  // The dense 36px step is for a mouse only. Gating it on the `md` breakpoint alone would shrink
+  // it on a 768px iPad in portrait — a touch device — and break the project's 44px tap-target rule.
+  // Requiring a fine pointer as well keeps every touch device at --min-touch-target.
+  @include breakpoint(md) {
+    @media (hover: hover) and (pointer: fine) {
+      min-height: var(--height-btn-sm);
+    }
+  }
+}
+
+.md {
+  min-height: var(--height-btn-md);
+  padding: var(--spacing-200) var(--spacing-500);
+  font-size: var(--font-size-600);
+}
+
+.lg {
+  min-height: var(--height-btn-lg);
+  padding: var(--spacing-200) var(--spacing-600);
+  font-size: var(--font-size-750);
+}
+
+////////////////////
+/// Variants
+////////////////////
+
+.primary {
   background-color: var(--color-primary-500);
-  border-color: var(--color-primary-500);
   color: var(--color-white);
 
   &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    background-color: var(--color-primary-700);
-    border-color: var(--color-primary-700);
+  &:focus-visible:not(:disabled) {
+    background-color: var(--color-primary-600);
   }
 
   &.outline {
     color: var(--color-primary-500);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-primary-100);
+    }
   }
 }
 
 .secondary {
-  @extend .base;
-
   background-color: var(--color-accent-500);
-  border-color: var(--color-accent-500);
   color: var(--color-white);
 
   &:hover:not(:disabled),
-  &:focus:not(:disabled) {
+  &:focus-visible:not(:disabled) {
     background-color: var(--color-accent-600);
-    border-color: var(--color-accent-600);
   }
 
   &.outline {
     color: var(--color-accent-500);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-accent-100);
+    }
+  }
+}
+
+// Ghost — the DS models this as a real variant (transparent, green text, 1.5px green border),
+// not as a modifier. Added alongside `outline` rather than replacing it.
+.ghost {
+  background-color: transparent;
+  border: 1.5px solid var(--color-primary-500);
+  color: var(--color-primary-500);
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    background-color: var(--color-primary-100);
   }
 }
 
 .dark {
-  @extend .base;
-
   background-color: var(--color-neutral-900);
-  border-color: var(--color-neutral-900);
   color: var(--color-white);
 
   &:hover:not(:disabled),
-  &:focus:not(:disabled) {
+  &:focus-visible:not(:disabled) {
     background-color: var(--color-neutral-800);
-    border-color: var(--color-neutral-800);
   }
 
   &.outline {
     color: var(--color-neutral-900);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-neutral-200);
+    }
   }
 }
 
 .light {
-  @extend .base;
-
   background-color: var(--color-surface-100);
-  border-color: var(--color-surface-100);
   color: var(--color-neutral-900);
 
   &:hover:not(:disabled),
-  &:focus:not(:disabled) {
+  &:focus-visible:not(:disabled) {
     background-color: var(--color-neutral-200);
-    border-color: var(--color-neutral-200);
   }
 
+  // The outline form is a NEUTRAL outlined button, not a near-white one. It used to inherit
+  // `color: var(--color-surface-100)`, which is only legible on a dark surface — and both live
+  // call sites (offer-ui's "Decline") sit on a white card, where #faf7f2 text measured 1.07:1.
+  // Dark text on a neutral-600 border reads on every surface we ship: 17.0:1 text and 4.6:1
+  // border on white, 13.1:1 / 3.5:1 on the sand page.
   &.outline {
-    color: var(--color-surface-100);
+    color: var(--color-neutral-900);
+    border-color: var(--color-neutral-600);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-neutral-200);
+    }
   }
 }
 
 .danger {
-  @extend .base;
-
   background-color: var(--color-error-700);
-  border-color: var(--color-error-700);
   color: var(--color-white);
 
+  // error-700 is the darkest error step we own, so hover brightens rather than darkens. It used
+  // to resolve to the resting color, which meant the button had no hover feedback at all.
   &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    background-color: var(--color-error-700);
-    border-color: var(--color-error-700);
+  &:focus-visible:not(:disabled) {
+    background-color: var(--color-error-500);
   }
 
   &.outline {
     color: var(--color-error-700);
+
+    &:hover:not(:disabled) {
+      background-color: var(--color-error-100);
+    }
   }
 }
 
-// Loading Animation
+////////////////////
+/// Loading Animation
+////////////////////
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);

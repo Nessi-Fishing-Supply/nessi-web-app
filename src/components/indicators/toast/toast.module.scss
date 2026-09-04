@@ -3,8 +3,11 @@
 .overlay {
   position: fixed;
   bottom: var(--shell-bottom-inset);
+  left: 0;
   right: 0;
   z-index: var(--z-1100);
+  display: flex;
+  justify-content: flex-end;
   padding: var(--spacing-300);
   padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
   pointer-events: none;
@@ -15,48 +18,55 @@
   }
 }
 
+/* DS `.n-toast` — a SOLID-FILLED PILL. This is the deliberate visual opposite of
+   InlineBanner, which is a pastel-tinted rectangle. The 999px radius, the opaque
+   ground and the white text are the whole distinction: a toast interrupts, a banner
+   is ambient. Do not reintroduce a tint, a border, or a rectangular radius here.
+
+   The pill hugs its message instead of stretching: the overlay is a flex row with
+   `justify-content: flex-end`, so this box shrink-to-fits as a `flex: 0 1 auto` item
+   and is anchored to the right edge. `inline-flex` is blockified to `flex` in that
+   context and is kept only so the box still hugs if it is ever reused outside the
+   overlay. Do not replace it with `width: 100%` — that is what made it a rectangle. */
 .toast {
   pointer-events: auto;
-  width: 100%;
-  max-width: 420px;
-  border-radius: var(--radius-600);
-  padding: var(--spacing-300) var(--spacing-600);
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-300);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  max-width: var(--width-pill-max);
+  border-radius: var(--radius-800);
+  padding: var(--spacing-300) var(--spacing-400);
+  box-shadow: var(--shadow-300);
+  color: var(--color-white);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
   animation: slide-up var(--duration-300) var(--easing-out);
-  box-shadow: var(--shadow-400);
 }
 
+/* DS toast success is the BRAND green (--n-green-500), not the success ramp.
+   Only the banner uses the success ramp. */
 .success {
-  background: var(--color-success-100);
-  border: 1px solid var(--color-success-200);
+  background: var(--color-primary-500);
 }
 
 .error {
-  background: var(--color-error-100);
-  border: 1px solid var(--color-error-200);
-}
-
-.icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: var(--spacing-50);
-  font-size: var(--font-size-500);
-  color: var(--color-white);
-}
-
-.iconSuccess {
-  background: var(--color-success-500);
-}
-
-.iconError {
   background: var(--color-error-500);
+}
+
+/* The live DS ships `.n-toast-info { background: var(--n-neutral-900) }`, and it is right.
+   Success is already the brand green, so a primary-600 info toast sits 1.28:1 away from it —
+   the same hue, one ramp step apart, and a user cannot tell the two states apart at a glance.
+   The neutral ground is what makes info readable AS a different state. Being the one non-brand
+   surface in the set is the point, not a defect. */
+.info {
+  background: var(--color-neutral-900);
+}
+
+/* A bare glyph on the fill. The old filled-circle icon badge was banner language —
+   a colored chip needs a chip because its ground is pale; a solid pill does not. */
+.icon {
+  flex-shrink: 0;
+  font-size: var(--font-size-900);
 }
 
 .body {
@@ -65,64 +75,45 @@
 }
 
 .message {
-  margin: 0 0 var(--spacing-50);
-  font-size: var(--font-size-500);
-  font-weight: 600;
-}
-
-.messageSuccess {
-  color: var(--color-success-700);
-}
-
-.messageError {
-  color: var(--color-error-700);
+  margin: 0;
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
 }
 
 .description {
-  margin: 0;
-  font-size: var(--font-size-200);
-  line-height: 1.4;
-}
-
-.descriptionSuccess {
-  color: var(--color-success-700);
-}
-
-.descriptionError {
-  color: var(--color-error-700);
+  margin: var(--spacing-50) 0 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-300);
 }
 
 .subtitle {
   margin: var(--spacing-100) 0 0;
-  font-size: var(--font-size-200);
-}
-
-.subtitleSuccess {
-  color: var(--color-success-700);
-}
-
-.subtitleError {
-  color: var(--color-error-700);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-300);
 }
 
 .close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  padding: 0;
   background: none;
   border: none;
-  cursor: pointer;
-  padding: var(--spacing-100);
-  color: var(--color-neutral-600);
+  border-radius: var(--radius-800);
+  color: var(--color-white);
   font-size: var(--font-size-800);
-  line-height: 1;
-  flex-shrink: 0;
+  cursor: pointer;
 
   &:hover {
-    color: var(--color-neutral-600);
+    color: var(--color-neutral-300);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
+    outline: 2px solid var(--color-white);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
