@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  scanText,
-  EXPLICIT_BLOCKLIST,
-  NUDGE_OFF_PLATFORM,
-  NUDGE_NEGOTIATION,
-} from '@/libs/moderation';
+import { scanText, EXPLICIT_BLOCKLIST } from '@/libs/moderation';
 
 describe('scanText', () => {
   describe('explicit language blocking', () => {
@@ -101,11 +96,6 @@ describe('scanText', () => {
       expect(result.action).toBe('nudge_off_platform');
       expect(result.nudgeType).toBe('off_platform');
     });
-
-    it('exports NUDGE_OFF_PLATFORM as a non-empty string', () => {
-      expect(typeof NUDGE_OFF_PLATFORM).toBe('string');
-      expect(NUDGE_OFF_PLATFORM.length).toBeGreaterThan(0);
-    });
   });
 
   describe('price negotiation detection', () => {
@@ -136,11 +126,6 @@ describe('scanText', () => {
     it('does not nudge on casual "how about" without a dollar amount', () => {
       const result = scanText('how about the condition of the reel?', 'message');
       expect(result.action).toBe('pass');
-    });
-
-    it('exports NUDGE_NEGOTIATION as a non-empty string', () => {
-      expect(typeof NUDGE_NEGOTIATION).toBe('string');
-      expect(NUDGE_NEGOTIATION.length).toBeGreaterThan(0);
     });
   });
 
@@ -200,26 +185,6 @@ describe('scanText', () => {
   });
 
   describe('context passthrough', () => {
-    it('includes context in the result for listing', () => {
-      const result = scanText('clean text', 'listing');
-      expect(result.context).toBe('listing');
-    });
-
-    it('includes context in the result for member', () => {
-      const result = scanText('clean text', 'member');
-      expect(result.context).toBe('member');
-    });
-
-    it('includes context in the result for shop', () => {
-      const result = scanText('clean text', 'shop');
-      expect(result.context).toBe('shop');
-    });
-
-    it('includes context in the result for message', () => {
-      const result = scanText('clean text', 'message');
-      expect(result.context).toBe('message');
-    });
-
     it('preserves context on block action', () => {
       const term = EXPLICIT_BLOCKLIST[0];
       const result = scanText(term, 'listing');

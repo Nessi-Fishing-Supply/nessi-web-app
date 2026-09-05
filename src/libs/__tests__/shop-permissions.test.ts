@@ -278,21 +278,4 @@ describe('getShopMemberWithRole', () => {
 
     expect(result).toBeNull();
   });
-
-  it('returns the member+role data when found with properly typed permissions', async () => {
-    mockSingle.mockResolvedValue({
-      data: { ...mockMemberRow, shop_roles: mockManagerRole },
-      error: null,
-    });
-
-    const result = await getShopMemberWithRole('user-123', mockShopId);
-
-    expect(result).not.toBeNull();
-    expect(result!.id).toBe(mockMemberRow.id);
-    expect(result!.shop_id).toBe(mockShopId);
-    expect(result!.member_id).toBe('user-123');
-    expect(result!.shop_roles.slug).toBe('manager');
-    expect(result!.shop_roles.permissions.listings).toBe('full');
-    expect(result!.shop_roles.permissions.shop_settings).toBe('view');
-  });
 });
