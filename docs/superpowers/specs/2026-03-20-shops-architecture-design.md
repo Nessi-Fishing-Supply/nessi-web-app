@@ -1,8 +1,16 @@
 # Shops Architecture — Design Spec
 
 **Date:** 2026-03-20
-**Status:** Draft
+**Status:** Shipped 2026-03-25 — historical record
 **Authors:** Kyle Holloway, Paul (Product), Claude (Conductor)
+
+> **Status: shipped — historical record.** The shops domain was built from this spec between
+> 2026-03-20 and 2026-03-25 and is live on `main`: `src/features/shops/`, `src/app/api/shops/`,
+> `/shop/[slug]`, and `/dashboard/shop/{create,settings,roles}`. Several things shipped differently
+> from the design, and one decision recorded here — restoring `display_name` on members — was
+> reversed the next day. Divergences are marked **Shipped differently** inline below. For how shops
+> behave today, read `src/features/shops/CLAUDE.md` — the repo is the source of truth, not this
+> document.
 
 ---
 
@@ -40,9 +48,9 @@ The member is a person. Every registered user has one.
 | Column                     | Type                 | Notes                                                                |
 | -------------------------- | -------------------- | -------------------------------------------------------------------- |
 | `id`                       | UUID PK              | FK → `auth.users.id` ON DELETE CASCADE                               |
-| `display_name`             | TEXT NOT NULL        | community identity (3-40 chars), shown in navbar, messaging, reviews |
-| `first_name`               | TEXT                 | nullable, legal/personal name                                        |
-| `last_name`                | TEXT                 | nullable, legal/personal name                                        |
+| `display_name`             | TEXT NOT NULL        | **Reversed 2026-03-21** — dropped the day after this spec; see below |
+| `first_name`               | TEXT NOT NULL        | given name, collected at registration (shipped NOT NULL)             |
+| `last_name`                | TEXT NOT NULL        | family name, collected at registration (shipped NOT NULL)            |
 | `slug`                     | TEXT UNIQUE NOT NULL | member handle, e.g., `kyle-holloway-4829`                            |
 | `avatar_url`               | TEXT                 | nullable                                                             |
 | `bio`                      | TEXT                 | nullable, 280 char max                                               |
@@ -65,7 +73,9 @@ The member is a person. Every registered user has one.
 | `created_at`               | TIMESTAMPTZ          | default now()                                                        |
 | `updated_at`               | TIMESTAMPTZ          | default now(), auto-updated                                          |
 
-**`display_name`** is the member's community-facing identity (required, unique via case-insensitive index). It is what shows in the navbar, messaging threads, and reviews. First/last name are optional personal details shown on the member's profile page.
+**`display_name`** was designed here as the member's community-facing identity (required, unique via case-insensitive index) — what shows in the navbar, messaging threads, and reviews, with first/last name as optional personal details.
+
+**That decision was reversed one day later.** Migration `20260321000001_remove_display_name_from_members.sql` dropped the column and made `first_name`/`last_name` NOT NULL; `src/types/database.ts:400` shows a `members` row with no `display_name`, and `first_name`/`last_name` typed `string` (not `string | null`) at `src/types/database.ts:407,413`. The member's community-facing name is now computed as `first_name + ' ' + last_name` by `formatMemberName()` in `src/features/members/utils/format-name.ts`. The reasoning — a separate display name was redundant with the real name, and custom names became a shop-only premium feature — is in `docs/superpowers/specs/2026-03-21-remove-member-display-name-design.md`.
 
 **`shop_name`** is removed — it now lives on the `shops` table.
 
@@ -114,19 +124,19 @@ A shop is a business entity. Created by a member, owned independently.
 
 Join table for multi-admin support (premium shops).
 
-| Column       | Type        | Notes                               |
-| ------------ | ----------- | ----------------------------------- |
-| `id`         | UUID PK     | default gen_random_uuid()           |
-| `shop_id`    | UUID        | FK → `shops.id` ON DELETE CASCADE   |
-| `member_id`  | UUID        | FK → `members.id` ON DELETE CASCADE |
-| `role`       | TEXT        | 'owner', 'admin', 'contributor'     |
-| `created_at` | TIMESTAMPTZ | default now()                       |
+| Column       | Type        | Notes                                    |
+| ------------ | ----------- | ---------------------------------------- |
+| `id`         | UUID PK     | default gen_random_uuid()                |
+| `shop_id`    | UUID        | FK → `shops.id` ON DELETE CASCADE        |
+| `member_id`  | UUID        | FK → `members.id` ON DELETE CASCADE      |
+| `role_id`    | UUID        | FK → `shop_roles.id` — shipped, not TEXT |
+| `created_at` | TIMESTAMPTZ | default now()                            |
 
 **Constraints:**
 
 - UNIQUE on `(shop_id, member_id)` — a member can only have one role per shop
 - UNIQUE partial index: one `owner` per shop (`CREATE UNIQUE INDEX ... WHERE role = 'owner'`)
-- Only premium shops can have more than one `shop_members` entry (enforced at application layer)
+- Only premium shops can have more than one `shop_members` entry (enforced at application layer) — **not built this way.** There is no tier gate. The shipped cap is a flat `MAX_MEMBERS_PER_SHOP = 5` (members plus pending invites, any tier) in `src/features/shops/constants/limits.ts`, enforced on invite creation and acceptance.
 
 **`shops.owner_id` vs `shop_members` owner role:** `shops.owner_id` is the canonical owner reference (used for account deletion checks, billing). The `shop_members` entry with `role = 'owner'` is created automatically when a shop is created and must always match `shops.owner_id`. Ownership transfer updates both atomically.
 
@@ -136,22 +146,26 @@ Join table for multi-admin support (premium shops).
 - `admin` — manage listings, respond to messages, view analytics
 - `contributor` — create/edit listings only
 
+**Shipped differently:** `admin` was never built. Migration `20260324100000_create_shop_roles_migrate_role_id.sql` replaced the `role` TEXT column with `role_id UUID` → `shop_roles`, seeding three system roles: Owner, **Manager**, Contributor (`src/features/shops/constants/roles.ts`, `src/types/database.ts:1102,1198`). Permissions moved out of this prose list into a `shop_roles.permissions` JSONB matrix — 6 feature domains × `full`/`view`/`none`, read by `checkPermission()` in `src/features/shops/utils/check-permission.ts`. The table also reserves shop-scoped custom roles (`shop_roles.shop_id`, `is_system = false`) and `GET /api/shops/[id]/roles` returns them, but none can be created yet: there is no POST, and the UI shows a premium upsell (`src/features/shops/components/custom-role-upsell-modal/index.tsx`).
+
 **Multi-shop:** A member can create and manage multiple shops. The switching UI (Section 5) lists all shops the member belongs to.
 
-### 2.4 `products` table (modified)
+### 2.4 `products` table (modified) — shipped as `listings`
 
 Products belong to either a member or a shop via two nullable FK columns.
 
-| Column        | Type             | Notes                                                |
-| ------------- | ---------------- | ---------------------------------------------------- |
-| `id`          | UUID PK          | existing                                             |
-| `member_id`   | UUID             | FK → `members.id` ON DELETE CASCADE, nullable        |
-| `shop_id`     | UUID             | FK → `shops.id` ON DELETE CASCADE, nullable          |
-| `title`       | TEXT NOT NULL    | existing                                             |
-| `description` | TEXT             | existing                                             |
-| `price`       | DECIMAL NOT NULL | existing                                             |
-| `is_visible`  | BOOLEAN          | default true, set false when `is_seller` toggled off |
-| `created_at`  | TIMESTAMPTZ      | existing                                             |
+**Shipped differently:** migration `20260321100000_listings_schema.sql` renamed `products` → `listings` (and `product_images` → `listing_photos`) the day after this spec. The dual-FK design below survived the rename intact — the constraints are still named `products_member_id_fkey` and `products_shop_id_fkey` (`src/types/database.ts:349,356`) — but the table grew well past what is sketched here: `seller_id` (NOT NULL, FK → `members.id`, the acting human behind every listing whoever owns it), `status`, `quantity`, `search_vector`, four counters (`view_count`, `favorite_count`, `watcher_count`, `inquiry_count`), shipping fields, and four enums. See `src/types/database.ts:237` for the shipped shape.
+
+| Column        | Type             | Notes                                                  |
+| ------------- | ---------------- | ------------------------------------------------------ |
+| `id`          | UUID PK          | existing                                               |
+| `member_id`   | UUID             | FK → `members.id` ON DELETE CASCADE, nullable          |
+| `shop_id`     | UUID             | FK → `shops.id` ON DELETE CASCADE, nullable            |
+| `title`       | TEXT NOT NULL    | existing                                               |
+| `description` | TEXT             | existing                                               |
+| `price`       | DECIMAL NOT NULL | **shipped as `price_cents INTEGER`** (database.ts:254) |
+| `is_visible`  | BOOLEAN          | default true, set false when `is_seller` toggled off   |
+| `created_at`  | TIMESTAMPTZ      | existing                                               |
 
 **Constraints:**
 
@@ -405,26 +419,28 @@ Only exists for shops. Premium features progressively enhance the page:
 | `slugs`        | Create new (global slug uniqueness)                               |
 | `products`     | Drop `user_id`, add `member_id` + `shop_id` with CHECK constraint |
 
+**Since shipped:** the `profiles` → `members` rename and the dual-FK change both landed as designed (`20260320000002`, `20260320000004`). Two rows above are no longer true of the live schema: `display_name` was restored here and dropped again on 2026-03-21 (`20260321000001_remove_display_name_from_members.sql` — see §2.1), and `products` was renamed to `listings` the same day (`20260321100000_listings_schema.sql` — see §2.4).
+
 ### Features
 
-| Feature           | Action                                                                              |
-| ----------------- | ----------------------------------------------------------------------------------- |
-| Onboarding wizard | Rework: add buyer/seller branch, seller opt-in steps, shop creation flow            |
-| Account page      | Rework: restore display_name, add `is_seller` toggle in settings, "Create Shop" CTA |
-| Dashboard         | Add context switching (member vs shop), conditional feature rendering               |
-| Navbar            | Add shop switcher to user dropdown                                                  |
-| Product listings  | Update to use dual FK columns                                                       |
-| Auth/proxy        | No changes needed — context is application-layer                                    |
-| Public profiles   | Build `/member/{slug}` and `/shop/{slug}` pages                                     |
+| Feature           | Action                                                                   |
+| ----------------- | ------------------------------------------------------------------------ |
+| Onboarding wizard | Rework: add buyer/seller branch, seller opt-in steps, shop creation flow |
+| Account page      | Rework: add `is_seller` toggle in settings, "Create Shop" CTA            |
+| Dashboard         | Add context switching (member vs shop), conditional feature rendering    |
+| Navbar            | Add shop switcher to user dropdown                                       |
+| Product listings  | Update to use dual FK columns                                            |
+| Auth/proxy        | No changes needed — context is application-layer                         |
+| Public profiles   | Build `/member/{slug}` and `/shop/{slug}` pages                          |
 
 ### Files Renamed
 
-| Old                                           | New                                                                |
-| --------------------------------------------- | ------------------------------------------------------------------ |
-| `src/features/profiles/`                      | `src/features/members/`                                            |
-| `src/types/database.ts` (profiles references) | Updated to `members`                                               |
-| All `profile` imports/hooks/services          | Renamed to `member` equivalents                                    |
-| `checkShopNameAvailable`                      | Reverted to `checkDisplayNameAvailable` (for member display names) |
+| Old                                           | New                                                                                                        |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `src/features/profiles/`                      | `src/features/members/`                                                                                    |
+| `src/types/database.ts` (profiles references) | Updated to `members`                                                                                       |
+| All `profile` imports/hooks/services          | Renamed to `member` equivalents                                                                            |
+| `checkShopNameAvailable`                      | Reverted to `checkDisplayNameAvailable` — since deleted with `display_name`; no such function exists today |
 
 **Rename strategy:** Execute as an isolated step (not mixed with feature work). Run full CI pipeline after to catch any missed references.
 
@@ -433,8 +449,10 @@ Only exists for shops. Premium features progressively enhance the page:
 | Domain                        | Purpose                                            |
 | ----------------------------- | -------------------------------------------------- |
 | `src/features/shops/`         | Shop CRUD, shop members, shop settings, shop page  |
-| `src/features/subscriptions/` | Shop subscription management, Stripe billing       |
+| `src/features/subscriptions/` | **Not built** — see below                          |
 | `src/features/context/`       | Active context (member vs shop) provider, switcher |
+
+**Since shipped:** `src/features/shops/` and `src/features/context/` exist. `src/features/subscriptions/` was never created — `src/features/` holds 22 domains and none of them is `subscriptions`. Shop subscription state lives on the `shops` row itself: `subscription_tier`, `subscription_status`, `stripe_subscription_id` (`src/types/database.ts:1259-1261`). Nothing writes them yet: the Subscription & Billing section of shop settings is a placeholder with a disabled "Coming Soon" button (`src/features/shops/components/shop-settings/shop-subscription-section/index.tsx`).
 
 ---
 

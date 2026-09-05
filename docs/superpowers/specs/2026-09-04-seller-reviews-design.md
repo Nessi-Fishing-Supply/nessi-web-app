@@ -245,10 +245,10 @@ Measured against real domains in this repo rather than estimated in the abstract
 | Domain        |   Files |     Lines | API routes | Shape                                        |
 | ------------- | ------: | --------: | ---------: | -------------------------------------------- |
 | `blocks`      |       8 |       239 |          1 | one relation, no counters                    |
-| `watchlist`   |      11 |       387 |          2 | one relation plus a cron                     |
-| `addresses`   |      12 |       745 |          2 | CRUD plus validation                         |
+| `watchlist`   |      12 |       502 |          2 | one relation plus a cron                     |
+| `addresses`   |      12 |       745 |          3 | CRUD plus validation                         |
 | **`follows`** |      15 |       661 |          4 | **polymorphic plus a counter trigger**       |
-| `orders`      |      38 |      1549 |          3 | a full lifecycle state machine               |
+| `orders`      |      38 |      1507 |          5 | a full lifecycle state machine               |
 | **reviews**   | **~20** | **~1000** |    **3–4** | follows, plus a value, a gate and moderation |
 
 **Estimate: four to six focused days** for buyer-to-seller reviews, broken into four pieces that each

@@ -849,7 +849,10 @@ export interface TopBarProps {
   variant: 'brand' | 'detail' | 'minimal' | 'none'; // below lg ('none' hides the header below lg via CSS)
   desktopVariant?: 'brand' | 'minimal' | 'none'; // lg+; default 'brand' [contract addition — needed because registry rows differ per breakpoint]
   brand: React.ReactNode; // <Link href="/" aria-label="Nessi — Home"><LogoFull aria-hidden="true"/></Link>, supplied by AppShell
-  search?: React.ReactNode; // SearchPill (below md) + SiteSearch (md+) — CSS-toggled by the slot
+  search?: React.ReactNode; // <SiteSearch/> — one icon-toggle component at every breakpoint, rendered as the first child of `.actions`, ahead of `actions` itself
+  // Amended 2026-09-03 (commit fe79a7df): this slot originally specified SearchPill (below md) +
+  // SiteSearch (md+), CSS-toggled by the slot. The owner ruled that search is an icon that opens into
+  // the bar at every breakpoint, so the split was dropped. Shipped shape: src/components/navigation/top-bar/index.tsx:20-22.
   primaryNav?: React.ReactNode; // <PrimaryNav …/> (lg+)
   actions?: React.ReactNode; // <CartIcon tone="light"/> + <AccountTrigger/>
   detail?: TopBarDetail; // required when variant === 'detail'

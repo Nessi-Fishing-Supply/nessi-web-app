@@ -9,8 +9,11 @@
 > - **Drizzle ORM** → removed; the app talks to Supabase directly via `@supabase/supabase-js` +
 >   `@supabase/ssr` (see `docs/superpowers/plans/2026-03-18-drizzle-to-supabase-migration.md`)
 > - **`profiles` table** → renamed to `members`; `display_name` was dropped
-> - **Email/password auth with a password-reset flow** → replaced by email OTP
->   (see `docs/superpowers/plans/2026-03-23-otp-auth-refactor.md`)
+> - **Emailed verification and reset links** → replaced by an 8-digit email OTP
+>   (see `docs/superpowers/plans/2026-03-23-otp-auth-refactor.md`). Email + password sign-in did not
+>   go away: `login()` still calls `signInWithPassword` (`src/features/auth/services/auth.ts:47`) and
+>   the password policy is still enforced. What OTP replaced is the emailed link at signup and at
+>   password reset.
 >
 > For what is actually true today, read the root `CLAUDE.md` and the per-feature `CLAUDE.md` files.
 > For what is still outstanding before launch, read `docs/launch-checklist.md`.

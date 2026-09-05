@@ -20,7 +20,7 @@ DS did not name it, and never introduce a value that has no token.
 
 **Tokenized is not redesigned.** This codebase already has excellent token discipline, and every page
 compiles and uses `var(--…)`. That is the floor, not the goal: a fully tokenized page can be the old
-layout wearing new colours. The listing card proves it — fully tokenized, on the busiest surface, and its
+layout wearing new colors. The listing card proves it — fully tokenized, on the busiest surface, and its
 titles and prices still render as browser-default blue underlined links. Judge a surface by whether it
 matches the DS _design_ (layout, density, composition, hierarchy), never by whether it uses tokens.
 
@@ -40,7 +40,7 @@ to it when you add a route.
 SP1 navigation shell + account hub (in progress) · **Phase 0 shared component layer** · SP2 Home + Browse ·
 SP3 Listing detail + cart · SP4 Sell flow · SP5 Seller + orders · SP6 Inbox + Saved · SP7 Profiles + entry.
 
-Phase 0 is not optional and runs before every page-body phase: the DS catalogue has 14 primitives that
+Phase 0 is not optional and runs before every page-body phase: the DS catalog has 14 primitives that
 exist but lack their DS variants (Button, Modal, Pill among them) and 8 with no shared implementation at
 all (Skeleton Loader is hand-rolled in five page components). Rebuilding page bodies on un-redesigned
 primitives means touching every page twice.
@@ -109,7 +109,7 @@ RLS policies enforce per-user access. Member assets use user JWT (RLS checks `me
 | Message attachment | 5MB      | JPEG, PNG, WebP, GIF            | max 1200x1200 WebP q80 (max 4 per message)            |
 
 The listing route is the outlier by design: phone cameras produce large HEIC files, so it accepts
-Apple's formats and a 20MB ceiling, then normalises everything to WebP. It is also the only route
+Apple's formats and a 20MB ceiling, then normalizes everything to WebP. It is also the only route
 that writes a second object (the thumbnail) — anything that deletes or migrates listing photos must
 handle the `thumbs/` prefix too.
 
@@ -287,7 +287,11 @@ All file and folder names use **kebab-case**, enforced by `eslint-plugin-check-f
 - **ESLint** — `next/core-web-vitals` + `next/typescript` + `eslint-config-prettier` + `eslint-plugin-check-file`. `@typescript-eslint/no-explicit-any` is disabled.
 - **Prettier** — Single quotes, trailing commas, 100 char width. Config in `.prettierrc`.
 - **Stylelint** — `stylelint-config-standard-scss`. Config in `.stylelintrc.json`.
-- **Vitest** — Unit tests with `@testing-library/react` and jsdom. Config in `vitest.config.mts`.
+- **Vitest** — Unit tests with `@testing-library/react` and happy-dom. Config in `vitest.config.mts`.
+- **A behavior test asserts behavior** — reading a stylesheet with `readFileSync`, or asserting an element
+  carries `styles.someClass`, is not one. `vitest.config.mts` sets no `css` option, so no stylesheet ever
+  loads and a CSS-module import is a proxy that invents `_<key>_<file hash>` for any key, real or
+  misspelled — the assertion checks the proxy, not the code.
 - **TypeScript** — `strict: true`. Run `pnpm typecheck` for standalone type checking.
 - **CI** — GitHub Actions runs lint, lint:styles, typecheck, format:check, test:run, and build on every PR and push to main.
 

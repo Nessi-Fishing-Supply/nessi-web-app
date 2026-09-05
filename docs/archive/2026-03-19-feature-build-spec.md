@@ -9,11 +9,26 @@
 > - **Drizzle ORM** → removed; the app talks to Supabase directly via `@supabase/supabase-js` +
 >   `@supabase/ssr` (see `docs/superpowers/plans/2026-03-18-drizzle-to-supabase-migration.md`)
 > - **`profiles` table** → renamed to `members`; `display_name` was dropped
-> - **Email/password auth with a password-reset flow** → replaced by email OTP
->   (see `docs/superpowers/plans/2026-03-23-otp-auth-refactor.md`)
+> - **Emailed verification and reset links** → replaced by an 8-digit email OTP
+>   (see `docs/superpowers/plans/2026-03-23-otp-auth-refactor.md`). Email + password sign-in did not
+>   go away: `login()` still calls `signInWithPassword` (`src/features/auth/services/auth.ts:47`) and
+>   the password policy is still enforced. What OTP replaced is the emailed link at signup and at
+>   password reset.
 >
 > For what is actually true today, read the root `CLAUDE.md` and the per-feature `CLAUDE.md` files.
 > For what is still outstanding before launch, read `docs/launch-checklist.md`.
+>
+> **Scope warning — most of this was never built.** Layers 5-8 are almost entirely unshipped: no
+> EasyPost integration (Features 17-18), no `reviews` table (Feature 19), no `/search/ai`
+> (Feature 22), no `/makers` (Feature 23), no `/dashboard/analytics` (Feature 24), no bulk tools
+> (Feature 25). Layer 3 stops short of a purchase — there is no `/checkout` route (Feature 10),
+> nothing in `src/` creates a Stripe Payment Intent, the cart's "Proceed to Checkout" button ships
+> disabled (`src/features/cart/components/cart-summary/index.tsx:48`), and `/dashboard/payouts`
+> renders a "Connect your Stripe account" card with no action on it (Feature 9). Where a feature did
+> ship, its enums and routes often differ from this text: Feature 16 mandates the condition tiers
+> `new_unfished, excellent, very_good, good, fair, for_parts` as "exact copy — do not deviate"; the
+> shipped `listing_condition` enum is `new_with_tags, new_without_tags, like_new, good, fair, poor`
+> (`src/types/database.ts:1473`) — only `good` and `fair` survived.
 
 ---
 
@@ -1270,4 +1285,7 @@ All error messages follow this format: plain language (no technical codes), spec
 
 ---
 
-_This document is the build specification. It supersedes all previous feature documentation. Update it when UX decisions change — do not let it drift from the actual build._
+_Archived 2026-09-02. This was the build specification in March 2026, and it has drifted from the
+build — see the banner at the top of this file. It supersedes nothing. The code, the per-feature
+`CLAUDE.md` files, `docs/launch-checklist.md` and
+`docs/superpowers/specs/2026-09-02-ui-redesign-program.md` are the current sources._

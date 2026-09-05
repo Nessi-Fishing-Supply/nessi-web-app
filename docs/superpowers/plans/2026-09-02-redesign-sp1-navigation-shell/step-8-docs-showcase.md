@@ -1445,17 +1445,17 @@ Thin fetch wrappers using `@/libs/fetch` helpers:
 
 ### Components (`components/`)
 
-- `notification-item/` — Single notification row with icon, text, timestamp, unread dot; click → `useMarkNotificationRead` + `router.push(link)`
+- `notification-item/` — a thin adapter over the shared `NotificationRow` (`@/components/indicators/notification-row`) that supplies mark-read + link navigation; it owns no markup and no styles of its own. Click → `useMarkNotificationRead` + `router.push(link)`
 
 ### Page (`src/app/(frontend)/dashboard/notifications/`)
 
 - `page.tsx` (server) — `metadata.title = 'Notifications'`
-- `notifications-page.tsx` (client) — `limit` state from `NOTIFICATIONS_PAGE_SIZE`; "Mark all as read"; "Load more" (`aria-busy` while fetching) shown while `total > notifications.length && limit < NOTIFICATIONS_MAX`; at the cap the line "Showing your latest 100 notifications" replaces the button; empty state "All caught up"; `ErrorState` with Retry
+- `notifications-page.tsx` (client) — `limit` state from `NOTIFICATIONS_PAGE_SIZE`; "Mark all as read"; the shared `Pagination` (`@/components/controls/pagination`) supplies Load more **and auto-load on scroll**, shown while `total > notifications.length && limit < NOTIFICATIONS_MAX`; at the cap the line "Showing your latest 100 notifications" replaces the control. The results counter is deliberately NOT wired up here: the API serves at most `NOTIFICATIONS_MAX` (100) rows while `total` counts every notification, so at the cap it would read "Showing 100 of 150" and promise fifty that will never arrive. Empty state "All caught up" via the shared `EmptyState`; `ErrorState` with Retry. Loading is `SkeletonGroup` + `SkeletonCircle` + `SkeletonText`, not a local shimmer
 - Registered in the shell route registry as a detail page ("Notifications" → back to `/dashboard`) and listed in both SideNav lists; reachable from the Account Hub (quick action + Activity "See all") and the lg account popover
 
 ### Utils (`utils/`)
 
-- `notification-config.ts` — Maps NotificationType → icon + color
+- `notification-config.ts` — Maps NotificationType → icon + color. Also resolves the design system's five short aliases (`sale`/`offer`/`message`/`price-drop`/`review`) and returns a generic-bell fallback for an unrecognized type rather than throwing
 - `dispatch-notification.ts` — Fire-and-forget wrapper for cross-feature use
 - `browser-notifications.ts` — Wrapper for the Web Notifications API
 
@@ -1518,8 +1518,8 @@ The Account Hub at `/dashboard` — a single-column (max-width `var(--width-colu
 - **components/hub-kpi-grid/** — `{ tiles: HubKpiTile[]; note?: string }`, 2×2 at base, 4-up at md; `HubKpiTile = { id, label, value, trend?, isLoading? }`
 - **components/hub-quick-actions/** — `{ actions: HubQuickAction[] }` rendering `QuickActionCard`s; `HubQuickAction = { id, icon, label, href, badge?, badgeLabel?, subtitle?, badgeLoading? }` (`badgeLoading` renders the reserved `—` badge slot with `aria-busy` while a count query loads; there is no `highlighted` prop)
 - **components/hub-sales-card/** — `{ weeklyOrders, ordersLast8Weeks, ordersThisWeek }`; `Sparkline` + sr-only "{n} orders in the last 8 weeks, {m} this week"
-- **components/hub-activity/** — latest `HUB_ACTIVITY_LIMIT` (5) `NotificationItem` rows, "See all" → `/dashboard/notifications`, empty "No activity yet", `ErrorState` + Retry
-- **components/hub-skeleton/** — `<section aria-busy="true">` with `<p role="status" class="sr-only">Loading your dashboard</p>` and `--surface-sunken` blocks
+- **components/hub-activity/** — latest `HUB_ACTIVITY_LIMIT` (5) `NotificationItem` rows (a thin adapter over the shared `NotificationRow`), "See all" → `/dashboard/notifications`, empty "No activity yet", `ErrorState` + Retry. Its loading state is `SkeletonGroup` + `SkeletonCircle` + `SkeletonText` on the raised card, so the ground does not jump when data arrives
+- **components/hub-skeleton/** — composes the shared `SkeletonGroup` from `@/components/indicators/skeleton`, which renders a single `<div role="status" aria-busy="true">` carrying a `<span class="sr-only">Loading your dashboard</span>` — the role and `aria-busy` are on the **same** element, not a `<section>` wrapping a separate `<p role="status">`. The bones are `Skeleton` / `SkeletonText` / `SkeletonCircle` on `--color-surface-600`, not `--surface-sunken` blocks
 - **components/kpi-stat-tile/** — label + value + optional trend; `isLoading` renders `—` with `aria-busy`
 - **components/quick-action-card/** — icon + label + badge + chevron link; the link is named by `aria-labelledby` (label only) and `subtitle` + `badgeLabel` are folded into the accessible description via `aria-describedby`
 - **components/sparkline/** — SVG micro-chart, `aria-hidden`, colour via `style={{ stroke }}` (default `var(--color-primary-400)`)

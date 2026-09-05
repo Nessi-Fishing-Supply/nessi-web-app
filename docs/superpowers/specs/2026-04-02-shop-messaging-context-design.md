@@ -1,8 +1,15 @@
 # Shop Messaging Context — Design Spec
 
 **Date:** 2026-04-02
-**Status:** Approved
+**Status:** Shipped 2026-04-02 — historical record
 **Author:** Kyle Holloway + Claude
+
+> **Status: shipped — historical record.** Context-aware thread queries, creation and mark-read landed
+> the same day in `37ddd5e8`; `context_type` / `context_id` are on the shipped participant type
+> (`src/features/messaging/types/thread.ts:24-40`) and drive `getUnreadCountServer`
+> (`services/messaging-server.ts:650`). Two column names below are wrong and are corrected inline. For
+> how shop messaging behaves today, read `src/features/messaging/CLAUDE.md` — the repo is the source of
+> truth, not this document.
 
 ## Summary
 
@@ -57,7 +64,8 @@ For shop participants, `member_id` is set to the user who created the thread or 
 **Display name resolution:**
 
 - `context_type='member'` → join `members` table on `context_id` for `first_name`, `last_name`, `avatar_url`
-- `context_type='shop'` → join `shops` table on `context_id` for `name`, `avatar_url`
+- `context_type='shop'` → join `shops` table on `context_id` for `shop_name`, `avatar_url` (there is
+  no `name` column on `shops` — `src/types/database.ts:1254`)
 
 **RLS policy updates:**
 
@@ -177,10 +185,10 @@ interface ThreadParticipantWithContext {
   // new: shop display info (populated when context_type='shop')
   shop?: {
     id: string;
-    name: string;
+    shop_name: string;
     avatar_url: string | null;
-    slug?: string;
-  };
+    slug: string | null;
+  } | null;
 }
 ```
 

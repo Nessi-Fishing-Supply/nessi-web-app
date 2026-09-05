@@ -1,5 +1,11 @@
 # Create Wizard Simplification — Design Spec
 
+> **Status: shipped 2026-03-22 — historical record.** The client-side-first wizard landed the same day
+> in `e19d5dcf`: `src/libs/indexed-db.ts`, `src/features/listings/stores/wizard-photo-store.ts` and the
+> rebuilt `src/features/listings/components/create-wizard/`. Two things shipped differently from the
+> design and are corrected inline below. For how the wizard behaves today, read
+> `src/features/listings/CLAUDE.md` — the repo is the source of truth, not this document.
+
 ## Problem
 
 The listing create wizard uses a "draft-first" pattern that creates a database row on page entry (before the user does anything) so that photo uploads have a `listing_id` for the storage path. This causes orphan draft rows when:
@@ -22,13 +28,19 @@ Eliminate the draft-first pattern entirely. Hold all wizard state (including pho
 
 ### State Management
 
-**Zustand store** (simplified — remove `listingId`, `draftId`):
+**Zustand store** (simplified — remove `listingId` and `photos`):
 
 ```
 Form fields: title, description, category, condition, priceCents,
              shippingPreference, shippingPaidBy, weightOz
 Step: current wizard step number
 ```
+
+**Shipped differently:** `draftId` stays. It is declared at
+`src/features/listings/stores/create-wizard-store.ts:17`, written at
+`src/features/listings/components/create-wizard/index.tsx:106` when the `?draftId=` resume path below
+hydrates, and read at `:360` so the save handler routes an `updateListing` instead of an insert.
+Dropping it would break §Draft Resume, which this document already specifies.
 
 **IndexedDB** (new — for `File` blobs that can't be serialized to localStorage):
 
@@ -127,7 +139,7 @@ Show success toast: "Draft saved"
 
 ### Modified Files
 
-- `src/features/listings/stores/create-wizard-store.ts` — Remove `listingId`, `draftId`, `photos` fields. Photos move to IndexedDB.
+- `src/features/listings/stores/create-wizard-store.ts` — Remove `listingId` and `photos` fields. Photos move to IndexedDB. `draftId` is retained (see State Management).
 - `src/features/listings/components/create-wizard/index.tsx` — New publish/save flows with progress overlay. Remove `setTimeout(reset)`. Add full-step validation before publish.
 - `src/features/listings/components/create-wizard/steps/photos-step.tsx` — Remove draft creation. Use IndexedDB for photo files. Show blob previews instead of uploaded URLs.
 - `src/features/listings/components/photo-manager/index.tsx` — Accept `File` objects instead of requiring `listingId`. Show blob previews. Remove incremental upload logic.
@@ -144,7 +156,15 @@ Show success toast: "Draft saved"
 
 ## Validation
 
-Single validation authority: wizard-level Yup schemas (`STEP_SCHEMAS`). Remove react-hook-form from individual steps — use controlled inputs backed by Zustand store directly. This eliminates the dual-validation disagreement issue.
+Single validation authority for publish: the wizard-level Yup schemas (`STEP_SCHEMAS`,
+`src/features/listings/validations/listing.ts:42`), run across every step before publish at
+`create-wizard/index.tsx:287`.
+
+**Shipped differently:** react-hook-form was not removed from every step. Two still use it —
+`steps/details-step.tsx` and `steps/shipping-step.tsx` — for field-level UX. They cannot disagree with
+the publish gate: `details-step` resolves against `detailsSchema`, the very schema `STEP_SCHEMAS`
+holds, and `shipping-step` passes no resolver at all, so it validates nothing and only pipes values
+into the store. Every other step uses controlled inputs backed by the store, as designed.
 
 Before publish: validate ALL steps, navigate to first failing step if any fail.
 

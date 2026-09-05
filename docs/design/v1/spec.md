@@ -2,7 +2,10 @@
 
 **Generated:** 2026-03-23
 **Source:** https://0m34aamgen-7200.hosted.obvious.ai/design-system.html (v2.0)
-**Status:** Approved
+**Status:** Implemented — every row of the File Change List below has shipped. The naming
+convention and the migration maps remain binding; the token blocks are the March 2026 baseline and
+have since been extended. Later additions are marked inline and justified in
+`token-migration-2026-09-04.md`.
 
 ---
 
@@ -119,6 +122,12 @@ Pattern: `--{category}-{role}-{scale}` or `--{category}-{scale}`
   --surface-overlay: var(--color-surface-100);
   --surface-sunken: var(--color-surface-400);
   --surface-nav: var(--color-primary-500);
+
+  // Added SP1 — the bottom tab bar became a floating glass pill, and modals, sheets and
+  // lightboxes needed a shared scrim.
+  --surface-nav-pill: rgb(237 224 203 / 82%); // surface-300 at 82%; backdrop-filter adds the blur
+  --scrim: rgb(28 28 28 / 50%); // --color-neutral-900 at 50%
+  --scrim-strong: rgb(0 0 0 / 95%); // true black — lightboxes only
 }
 ```
 
@@ -174,8 +183,13 @@ Pattern: `--{category}-{role}-{scale}` or `--{category}-{scale}`
 
 ```scss
 :root {
-  --font-family-sans: 'DM Sans', system-ui, sans-serif;
-  --font-family-serif: 'DM Serif Display', Georgia, serif;
+  // --font-dm-sans / --font-dm-serif are injected by next/font in layout.tsx
+  --font-family-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-family-serif: var(--font-dm-serif), 'DM Serif Display', georgia, serif;
+
+  // Added by the 2026-09-04 migration — reference codes and invite tokens, where character
+  // disambiguation matters. The DS names no monospace face, so this is the platform stack.
+  --font-family-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', menlo, consolas, monospace;
 }
 ```
 
@@ -192,6 +206,7 @@ Replaces `--font-family-primary: var(--font-inter)`. Update `next/font` config t
   --font-size-500: 13px;
   --font-size-600: 14px;
   --font-size-700: 15px;
+  --font-size-750: 16px; // Added SP1 — the 16px step this ramp lacked
   --font-size-800: 17px;
   --font-size-900: 20px;
   --font-size-1000: 22px;
@@ -200,6 +215,7 @@ Replaces `--font-family-primary: var(--font-inter)`. Update `next/font` config t
   --font-size-1300: 28px; // scales to 32px at md
   --font-size-1400: 32px; // scales to 40px at md
   --font-size-1500: 40px; // scales to 48px at md
+  --font-size-1600: 48px; // Added Phase 0 — DS empty-state / 404 icon glyph
 }
 
 @media (min-width: 768px) {
@@ -265,6 +281,11 @@ Replaces `--font-family-primary: var(--font-inter)`. Update `next/font` config t
 | `--font-size-3xl`       | `--font-size-1300` (32px) | Was calc-based           |
 | `--font-size-4xl`       | `--font-size-1400` (40px) | Was calc-based           |
 
+The `--font-size-base` row held — the variable is gone, 0 references in `src/`. The ramp did not:
+it had no 16px step, so `--font-size-750` was added on 2026-09-02 (`3be16681`) and the 2026-09-04
+migration landed the surviving 16px call sites there. See `token-migration-2026-09-04.md`,
+"Font size — computed from the old modular scale".
+
 ---
 
 ## 3. Spacing
@@ -278,6 +299,7 @@ Replaces `--font-family-primary: var(--font-inter)`. Update `next/font` config t
   --spacing-400: 16px;
   --spacing-500: 20px; // New
   --spacing-600: 24px;
+  --spacing-650: 28px; // Added Phase 0 — DS modal padding; the ramp jumps 24→32, the DS names 28
   --spacing-700: 32px;
   --spacing-800: 40px;
   --spacing-900: 48px;
@@ -352,6 +374,8 @@ Replaces `--font-family-primary: var(--font-inter)`. Update `next/font` config t
   --shadow-focus-primary: 0 0 0 3px rgba(30, 74, 64, 0.28);
   --shadow-focus-accent: 0 0 0 3px rgba(226, 119, 57, 0.28);
   --shadow-focus-error: 0 0 0 3px rgba(185, 28, 28, 0.22);
+  --shadow-focus-success: 0 0 0 3px rgba(26, 107, 67, 0.22); // Added 2026-09-04 — completes the set
+  --focus-ring-offset: 2px; // Added SP1 — focus ring geometry
 }
 ```
 
@@ -426,12 +450,16 @@ Note: DS uses `--shadow-focus-green` / `--shadow-focus-orange` but we rename to 
   --z-800: 410;
   --z-900: 500;
   --z-1000: 510;
+  --z-1050: 560; // Added Phase 0 — photo viewer: above the modal surface, below toast
   --z-1100: 600;
   --z-1200: 700;
 }
 ```
 
-Numeric scale only. No semantic aliases.
+Numeric scale only. No semantic aliases. Which tier each surface sits on is recorded in the header
+of `src/styles/variables/z-index.scss`, including why the photo viewer took its own step: the DS
+contradicts itself, putting the viewer at 600 in `components/extraction.md:431` and the toast at 600
+in `extraction.md:765`.
 
 ---
 
@@ -455,7 +483,7 @@ $breakpoints: (
 ```scss
 :root {
   --height-nav-top: 56px;
-  --height-nav-bottom: 60px;
+  --height-nav-bottom: 64px;
   --height-filter-strip: 40px;
   --height-btn-lg: 52px;
   --height-btn-md: 44px;
@@ -467,6 +495,18 @@ $breakpoints: (
   --min-touch-target: 44px;
 }
 ```
+
+`--height-nav-bottom` is **64px**, not the 60px this spec originally carried. The DS states both:
+`components/extraction.md:51` describes the bottom tab bar as "64px height" and its CSS block at
+`extraction.md:735` sets `height: 64px`, while the token line at `components/extraction.md:54` says
+`--height-nav-bottom` (60px). The prose and the CSS agree, so 60px is the outlier and was corrected
+in `4b5d8848`. `diff-report.md:434` still repeats the 60px figure.
+
+SP1 also extended this file with a widths group (`--width-sidebar-rail`, `--width-sidebar`,
+`--width-menu`, `--width-phone-frame`, `--width-modal`, `--width-pill-max`, `--width-panel`,
+`--width-search-dropdown`, `--width-prose`, `--width-sheet`, `--width-column`, `--width-page-max`)
+and a sizes group (`--size-fab`, `--size-icon-sm`, `--size-icon-md`, `--size-icon-lg`, `--size-dot`,
+`--size-dot-lg`, `--size-grabber-width`). `heights.scss` now defines 30 tokens, not the 11 above.
 
 ---
 

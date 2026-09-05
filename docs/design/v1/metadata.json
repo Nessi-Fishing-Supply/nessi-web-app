@@ -1,5 +1,7 @@
 {
-  "url": "https://0m34aamgen-7200.hosted.obvious.ai/design-system.html",
+  "url": "https://folio.obvious.ai/obvious/nessi-design-system",
+  "sourceSnapshotUrl": "https://0m34aamgen-7200.hosted.obvious.ai/design-system.html",
+  "sourceSnapshotNote": "Every number in this file was extracted from sourceSnapshotUrl, an ephemeral preview host that still resolves but now serves HTTP 503 'Application Unavailable' (checked 2026-09-05) — do not re-sync from it. 'url' is the live design system (CLAUDE.md:12). The verbatim record of the live DS is docs/design/v1/components/live-ds-structural-diff-2026-09-04.md; the archived copy of the page these numbers came from is docs/design/component-showcase-reference.html (title 'Nessi Design System v2.0', 238 distinct custom properties — the tokenCount below).",
   "version": "v1",
   "timestamp": "2026-03-23T00:00:00Z",
   "designSystemVersion": "v2.0",
@@ -24,7 +26,7 @@
     "heightAliases": 9,
     "spacingAliases": 1
   },
-  "codebaseTokenCount": 59,
+  "codebaseTokenCountAtSync": 59,
   "diffSummary": {
     "newTokens": 148,
     "changedTokens": 27,
