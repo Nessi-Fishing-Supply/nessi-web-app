@@ -20,7 +20,7 @@
   min-height: 44px;
   text-align: left;
   color: inherit;
-  transition: background-color 150ms ease;
+  transition: background-color var(--duration-200) var(--easing-out);
 
   &:hover {
     background-color: var(--surface-raised);
@@ -52,15 +52,15 @@
   font-size: var(--font-size-300);
   color: var(--color-neutral-400);
   flex-shrink: 0;
-  transition: transform 200ms ease;
+  transition: transform var(--duration-200) var(--easing-out);
 }
 
 .content {
   overflow: hidden;
   max-height: 500px;
   transition:
-    max-height 250ms ease,
-    opacity 200ms ease;
+    max-height var(--duration-300) var(--easing-out),
+    opacity var(--duration-200) var(--easing-out);
   opacity: 1;
 }
 
@@ -124,8 +124,8 @@
   text-decoration: none;
   color: inherit;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease;
+    background-color var(--duration-200) var(--easing-out),
+    border-color var(--duration-200) var(--easing-out);
 
   &:hover {
     background-color: var(--surface-page);
@@ -210,6 +210,8 @@
 .customRequestNote {
   margin: 0;
   font-size: var(--font-size-400);
-  color: var(--color-neutral-600);
+
+  // 4.30:1 at neutral-600 on the header's --surface-overlay ground, under 4.5:1.
+  color: var(--color-neutral-700);
   font-style: italic;
 }

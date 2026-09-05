@@ -51,7 +51,7 @@ export default function TransferAccept({ transfer }: Props) {
               This ownership transfer request has expired. Please ask the current owner to send a
               new request.
             </p>
-            <Button onClick={() => router.push('/dashboard')} style="dark" outline>
+            <Button onClick={() => router.push('/dashboard')} variant="dark" outline>
               Back to Dashboard
             </Button>
           </div>
@@ -82,7 +82,7 @@ export default function TransferAccept({ transfer }: Props) {
           <Button onClick={handleAccept} loading={acceptMutation.isPending} fullWidth>
             Accept Ownership
           </Button>
-          <Button onClick={() => router.push('/dashboard')} style="dark" outline fullWidth>
+          <Button onClick={() => router.push('/dashboard')} variant="dark" outline fullWidth>
             Decline
           </Button>
         </div>

@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import OrderStatusBadge from '@/features/orders/components/order-status-badge';
 import { STATUS_LABELS } from '@/features/orders/types/order';
 import type { OrderStatus, OrderWithListing } from '@/features/orders/types/order';
@@ -18,7 +18,7 @@ interface OrderCardProps {
 export default function OrderCard({ order, isSelected = false, onSelect }: OrderCardProps) {
   const status = order.status as OrderStatus;
   const title = order.listing?.title ?? 'Item';
-  const price = formatPrice(order.amount_cents);
+  const price = formatPriceExact(order.amount_cents);
   const statusLabel = STATUS_LABELS[status] ?? status;
   const sellerName = `${order.seller.first_name} ${order.seller.last_name}`;
   const date = new Date(order.created_at).toLocaleDateString('en-US', {
@@ -60,7 +60,9 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
         <p className={styles.seller}>{sellerName}</p>
         <p className={styles.meta}>
           <span>{date}</span>
-          <span className={styles.dot}>·</span>
+          <span className={styles.dot} aria-hidden="true">
+            ·
+          </span>
           <span>{price}</span>
         </p>
       </div>

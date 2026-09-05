@@ -16,7 +16,7 @@ export default function LinkedAccounts() {
             <span className={styles.status}>Not connected</span>
           </div>
         </div>
-        <Button style="secondary" disabled>
+        <Button variant="secondary" disabled>
           Connect
         </Button>
       </div>

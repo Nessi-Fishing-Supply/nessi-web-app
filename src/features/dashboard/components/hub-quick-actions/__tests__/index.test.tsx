@@ -32,17 +32,4 @@ describe('HubQuickActions', () => {
     expect(screen.getByText('4 items')).toBeInTheDocument();
     expect(screen.getAllByRole('link')).toHaveLength(2);
   });
-
-  it('forwards badgeLoading so the card reserves its badge slot with aria-busy', () => {
-    render(
-      <HubQuickActions
-        actions={[
-          { id: 'm', icon, label: 'Messages', href: '/dashboard/messages', badgeLoading: true },
-        ]}
-      />,
-    );
-    const link = screen.getByRole('link');
-    expect(link).toHaveAttribute('aria-busy', 'true');
-    expect(link).toHaveTextContent('—');
-  });
 });

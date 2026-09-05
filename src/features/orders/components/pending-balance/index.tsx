@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import { useSellerOrders } from '@/features/orders/hooks/use-seller-orders';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 
@@ -23,7 +23,7 @@ export default function PendingBalance() {
   return (
     <div className={styles.card}>
       <p className={styles.label}>Pending Escrow</p>
-      <p className={styles.amount}>{formatPrice(pendingTotal)}</p>
+      <p className={styles.amount}>{formatPriceExact(pendingTotal)}</p>
       <p className={styles.detail}>
         {heldOrders.length === 0
           ? 'No pending funds'

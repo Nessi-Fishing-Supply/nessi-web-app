@@ -19,7 +19,7 @@ export default function CustomRoleUpsellModal({ isOpen, onClose }: CustomRoleUps
           tailored permissions for your team.
         </p>
         <div className={styles.actions}>
-          <Button style="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Got it
           </Button>
         </div>

@@ -51,7 +51,7 @@
 
 .label {
   font-size: var(--font-size-600);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   white-space: nowrap;
   overflow: hidden;
@@ -76,7 +76,7 @@
   background-color: var(--color-accent-500);
   color: var(--color-neutral-900);
   font-size: var(--font-size-200);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   border-radius: var(--radius-circle);
   flex-shrink: 0;
   line-height: 1;

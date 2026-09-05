@@ -1,6 +1,6 @@
 'use client';
 
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import { useSellerBalance } from '@/features/orders/hooks/use-seller-balance';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 
@@ -30,11 +30,11 @@ export default function AvailableBalance() {
       <div className={styles.row}>
         <div>
           <p className={styles.label}>Available for Payout</p>
-          <p className={styles.amount}>{formatPrice(data?.available ?? 0)}</p>
+          <p className={styles.amount}>{formatPriceExact(data?.available ?? 0)}</p>
         </div>
         <div>
           <p className={styles.label}>Processing</p>
-          <p className={styles.amountSecondary}>{formatPrice(data?.pending ?? 0)}</p>
+          <p className={styles.amountSecondary}>{formatPriceExact(data?.pending ?? 0)}</p>
         </div>
       </div>
     </div>

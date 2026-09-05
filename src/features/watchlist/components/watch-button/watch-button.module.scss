@@ -1,40 +1,69 @@
+// Watchlist Toggle — the DS's "on photo" variant (extraction.md, Watchlist Toggle).
+
+// The DS ships a frosted-glass circle at 32px with a white stroke when unsaved and an orange
+// heart when saved. Two deliberate departures, both forced by accessibility:
+
+// 1. 44px, not 32px — the project's hard minimum touch target.
+// 2. The frosted ground is a DARK scrim, and the saved state fills the circle with accent-500
+//    and keeps the heart white, rather than tinting an orange heart on a light frosted ground.
+//    This control floats over an arbitrary listing photo, so the ground behind the glass is
+//    unknown. A white stroke on a light frosted circle disappears over a bright photo; an orange
+//    heart on a dark scrim measures ~1.1:1 over a bright one. A dark scrim keeps the white heart
+//    at 3.3:1 and the accent-500 fill carries the white heart at 3.03:1 — both clear WCAG
+//    1.4.11's 3:1 bar for non-text UI in every photo. The DS's color semantics survive intact:
+//    orange still means saved.
+
 .button {
   display: flex;
   align-items: center;
   justify-content: center;
   width: var(--min-touch-target);
   height: var(--min-touch-target);
+  padding: 0;
   border: none;
   border-radius: var(--radius-circle);
-  background-color: rgb(0 0 0 / 40%);
+  background-color: var(--scrim);
+  backdrop-filter: blur(var(--blur-glass)) saturate(1.2);
+  box-shadow: var(--shadow-200);
   cursor: pointer;
-  transition: var(--transition-color);
+  transition: var(--transition-basic);
 
-  &:focus-visible {
-    outline: 2px solid var(--color-white);
-    outline-offset: 2px;
+  // Without the blur the scrim alone is thin over a busy photo — go opaque instead.
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--color-neutral-900);
   }
 
   &:hover {
-    background-color: rgb(0 0 0 / 56%);
+    background-color: color-mix(in srgb, var(--color-neutral-900) 72%, transparent);
+    transform: scale(1.06);
+  }
+
+  // A white ring plus the green glow so the focus indicator survives on both a dark and a
+  // bright photo — neither ring alone is guaranteed to be visible over arbitrary imagery.
+  &:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--shadow-focus-primary);
   }
 
   &:disabled {
     cursor: not-allowed;
     opacity: 0.6;
+    transform: none;
   }
 }
 
-.iconDefault {
+.watched {
+  background-color: var(--color-accent-500);
+
+  &:hover {
+    background-color: var(--color-accent-600);
+  }
+}
+
+.icon {
   width: var(--spacing-500);
   height: var(--spacing-500);
   color: var(--color-white);
-  transition: color var(--duration-200) var(--easing-out);
-}
-
-.iconWatched {
-  width: var(--spacing-500);
-  height: var(--spacing-500);
-  color: var(--color-error-500);
-  transition: color var(--duration-200) var(--easing-out);
+  transition: var(--transition-color);
 }

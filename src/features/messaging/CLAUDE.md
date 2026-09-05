@@ -243,11 +243,11 @@ Handles non-bubble message types. Props: `{ message: MessageWithSender }`. Syste
 
 Inline image grid for `type: 'image'` messages. Props: `{ images: ImageAttachment[], onImageClick: (index) => void }`. Renders 1-4 images in an adaptive grid (1=full width, 2=side by side, 3-4=2x2). Uses `next/image` with `fill` and `object-fit: cover`. Each image is a clickable button that triggers the lightbox.
 
-### ImageLightbox
+### PhotoViewer (shared)
 
-**File:** `src/features/messaging/components/image-lightbox/index.tsx`
+**File:** `src/components/layout/photo-viewer/index.tsx`
 
-Full-screen image viewer overlay. Props: `{ isOpen, onClose, images: ImageAttachment[], initialIndex? }`. Uses `ReactDOM.createPortal` to `#modal-root`. Features: arrow key and button navigation, image counter, focus trap, Escape to close, body scroll lock. Uses `next/image` with `object-fit: contain` for full-resolution display.
+Full-screen photo viewer, shared with the listings domain — the private `image-lightbox/` was retired in Phase 0. Props: `{ items: PhotoViewerItem[], isOpen, onClose, initialIndex?, label?, returnFocusTo? }` — there is deliberately **no `title` prop**: the consumer builds each photo's `alt` and the dialog's `label` itself. Swiper-backed touch swipe plus arrow-key paging, 44px prev/next buttons, an image counter (hidden for a single photo), pinch zoom, focus trap, Escape to close, and body scroll lock. It resets its index on every open, so no remount `key` is needed at the call site.
 
 ### ListingNode
 
@@ -259,7 +259,7 @@ Compact inline listing card rendered when `message_type = 'listing_node'`. Props
 
 **File:** `src/features/messaging/components/message-thread/index.tsx`
 
-Full production chat thread UI. Props: `{ messages: MessageWithSender[], currentUserId: string, className? }`. Renders each message according to its type: plain text as chat bubbles (sender right, receiver left), system/nudge messages via `MessageNode`, `listing_node` messages via `ListingNode`, `offer_node` messages via `OfferBubble`, and `image` messages via `ImageNode` with `ImageLightbox`. Inserts date separator labels between messages from different calendar days. Has `role="log"` and `aria-live="polite"` for screen reader announcements.
+Full production chat thread UI. Props: `{ messages: MessageWithSender[], currentUserId: string, className? }`. Renders each message according to its type: plain text as chat bubbles (sender right, receiver left), system/nudge messages via `MessageNode`, `listing_node` messages via `ListingNode`, `offer_node` messages via `OfferBubble`, and `image` messages via `ImageNode` with the shared `PhotoViewer`. Inserts date separator labels between messages from different calendar days. Has `role="log"` and `aria-live="polite"` for screen reader announcements.
 
 ### OfferBubble
 

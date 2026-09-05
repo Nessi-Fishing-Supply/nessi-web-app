@@ -8,7 +8,7 @@ import OrderStatusBadge from '@/features/orders/components/order-status-badge';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import { useAcceptOrder } from '@/features/orders/hooks/use-accept-order';
 import { useToast } from '@/components/indicators/toast/context';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import { getTimelineSteps } from '@/features/orders/utils/get-timeline-steps';
 import { getTrackingUrl } from '@/features/orders/utils/get-tracking-url';
 import type { OrderStatus, OrderWithListing } from '@/features/orders/types/order';
@@ -108,17 +108,17 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
         <dl className={styles.priceList}>
           <div className={styles.priceRow}>
             <dt>Item price</dt>
-            <dd>{formatPrice(order.amount_cents)}</dd>
+            <dd>{formatPriceExact(order.amount_cents)}</dd>
           </div>
           {order.shipping_cost_cents > 0 && (
             <div className={styles.priceRow}>
               <dt>Shipping</dt>
-              <dd>{formatPrice(order.shipping_cost_cents)}</dd>
+              <dd>{formatPriceExact(order.shipping_cost_cents)}</dd>
             </div>
           )}
           <div className={`${styles.priceRow} ${styles.priceTotal}`}>
             <dt>Total</dt>
-            <dd>{formatPrice(totalCents)}</dd>
+            <dd>{formatPriceExact(totalCents)}</dd>
           </div>
         </dl>
       </div>

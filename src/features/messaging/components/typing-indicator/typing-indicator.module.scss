@@ -5,7 +5,9 @@
 
 .text {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+
+  // 2.33:1 at neutral-500 on the message area's --surface-raised ground; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   font-style: italic;
 }
 
@@ -21,6 +23,10 @@
   height: 4px;
   border-radius: var(--radius-circle);
   background-color: var(--color-neutral-400);
+
+  // A keyframe period and its stagger, not a transition duration — the motion scale has
+  // no token for either, so the raw values stay. `bounce` is excused by name in
+  // .stylelintrc.json's ignoreAnimations, which covers the nested offsets below too.
   animation: bounce 1.4s infinite ease-in-out both;
 
   &:nth-child(1) {

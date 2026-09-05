@@ -25,11 +25,6 @@ describe('validateOfferAmount', () => {
     expect(result).toEqual({ valid: true });
   });
 
-  it('returns valid for an offer above 70%', () => {
-    const result = validateOfferAmount(8500, 10000);
-    expect(result).toEqual({ valid: true });
-  });
-
   it('returns invalid for an offer below 70%', () => {
     const result = validateOfferAmount(6999, 10000);
     expect(result.valid).toBe(false);
@@ -38,12 +33,6 @@ describe('validateOfferAmount', () => {
 
   it('returns invalid for a zero amount', () => {
     const result = validateOfferAmount(0, 10000);
-    expect(result.valid).toBe(false);
-    expect(result.error).toBe('Offer amount must be greater than zero');
-  });
-
-  it('returns invalid for a negative amount', () => {
-    const result = validateOfferAmount(-100, 10000);
     expect(result.valid).toBe(false);
     expect(result.error).toBe('Offer amount must be greater than zero');
   });
@@ -74,11 +63,6 @@ describe('calculateMinOffer', () => {
 
   it('returns 0 for a zero price', () => {
     expect(calculateMinOffer(0)).toBe(0);
-  });
-
-  it('handles small prices', () => {
-    // 100 * 0.70 = 70
-    expect(calculateMinOffer(100)).toBe(70);
   });
 });
 

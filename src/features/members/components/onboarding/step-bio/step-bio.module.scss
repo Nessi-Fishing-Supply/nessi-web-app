@@ -39,7 +39,10 @@
 
 .stepTitle {
   font-size: var(--font-size-1000);
-  font-weight: 800;
+
+  // 800 was never rendered: next/font loads DM Sans at 300-700, so the
+  // browser already matched this to 700. Same weight, now on the ramp.
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   margin: 0;
   letter-spacing: -0.02em;
@@ -64,7 +67,7 @@
 
 .label {
   font-size: var(--font-size-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
 }
 

@@ -83,7 +83,7 @@ export default function AddressList() {
       <div className={styles.container}>
         <div className={styles.toolbar}>
           <Button
-            style="primary"
+            variant="primary"
             onClick={handleAdd}
             disabled={atCap}
             ariaLabel="Add a new address"

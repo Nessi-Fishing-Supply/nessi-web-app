@@ -29,9 +29,4 @@ describe('HubKpiGrid', () => {
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.queryByText('9')).not.toBeInTheDocument();
   });
-
-  it('renders the optional note', () => {
-    render(<HubKpiGrid tiles={[]} note="Shop sales reporting is coming" />);
-    expect(screen.getByText('Shop sales reporting is coming')).toBeInTheDocument();
-  });
 });

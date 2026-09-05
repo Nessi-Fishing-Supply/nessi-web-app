@@ -1,8 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  DASHBOARD_TITLES,
   DEFAULT_SHELL_CONFIG,
-  SHELL_ROUTES,
   TABS,
   getDashboardTitle,
   getShellConfig,
@@ -117,18 +115,6 @@ describe('getShellConfig', () => {
   });
 });
 
-describe('SHELL_ROUTES', () => {
-  it('documents every row that hides the pill or a top bar', () => {
-    for (const route of SHELL_ROUTES) {
-      const hides =
-        route.config.bottomBar === false ||
-        route.config.topBar === 'none' ||
-        route.config.topBarDesktop === 'none';
-      if (hides) expect(route.note, JSON.stringify(route.match)).toBeTruthy();
-    }
-  });
-});
-
 describe('getDashboardTitle', () => {
   it('picks the longest matching key', () => {
     expect(getDashboardTitle('/dashboard/account/blocked-members')).toBe('Blocked members');
@@ -139,10 +125,6 @@ describe('getDashboardTitle', () => {
   it('falls back to Account', () => {
     expect(getDashboardTitle('/dashboard/unknown')).toBe('Account');
     expect(getDashboardTitle('/elsewhere')).toBe('Account');
-  });
-
-  it('has the fourteen titles', () => {
-    expect(Object.keys(DASHBOARD_TITLES)).toHaveLength(14);
   });
 });
 

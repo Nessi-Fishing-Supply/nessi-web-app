@@ -44,7 +44,7 @@
 
 .title {
   font-size: var(--font-size-600);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   text-decoration: none;
   overflow: hidden;
@@ -79,7 +79,7 @@
 
 .currentPrice {
   font-size: var(--font-size-600);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
 }
 

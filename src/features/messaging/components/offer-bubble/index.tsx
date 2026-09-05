@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { HiX } from 'react-icons/hi';
 import type { OfferStatus } from '@/features/messaging/types/offer';
+import { formatPrice, formatPriceExact } from '@/features/shared/utils/format';
+
 import styles from './offer-bubble.module.scss';
 
 interface OfferBubbleProps {
@@ -15,10 +17,6 @@ interface OfferBubbleProps {
   onDecline?: () => void;
   isPending?: boolean;
   className?: string;
-}
-
-function formatPrice(cents: number): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
 
 function getCountdown(expiresAt: Date): string {
@@ -57,7 +55,7 @@ export default function OfferBubble({
   return (
     <div className={`${styles.bubble}${className ? ` ${className}` : ''}`}>
       <span className={styles.label}>Offer</span>
-      <p className={styles.amount}>{formatPrice(amount)}</p>
+      <p className={styles.amount}>{formatPriceExact(amount)}</p>
       <p className={styles.note}>
         {savingsCents > 0
           ? `${savingsPct}% off the listed price of ${formatPrice(originalPrice)}`

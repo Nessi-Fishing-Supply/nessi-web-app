@@ -14,7 +14,7 @@ export default function CreateShopCta() {
         Nessi.
       </p>
       <span className={styles.ctaLink}>
-        <AppLink href="/dashboard/shop/create" style="secondary">
+        <AppLink href="/dashboard/shop/create" variant="secondary">
           Create a shop
         </AppLink>
       </span>

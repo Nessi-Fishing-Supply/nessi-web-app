@@ -11,7 +11,7 @@ export default function ShopSubscriptionSection() {
       <p className={styles.description}>
         Manage your shop&apos;s subscription plan and billing details.
       </p>
-      <Button style="secondary" disabled ariaLabel="Coming soon">
+      <Button variant="secondary" disabled ariaLabel="Coming soon">
         Coming Soon
       </Button>
     </section>

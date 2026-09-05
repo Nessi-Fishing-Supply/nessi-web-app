@@ -6,7 +6,7 @@
   padding: var(--spacing-200) var(--spacing-400);
   font-size: var(--font-size-400);
   text-align: center;
-  animation: slide-down 0.2s ease-out;
+  animation: slide-down var(--duration-200) var(--easing-out);
 }
 
 .disconnected {

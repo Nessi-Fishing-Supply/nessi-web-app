@@ -176,7 +176,20 @@ Icon-only toggle button that renders over listing images. Uses `FaRegHeart` (unw
 - `aria-busy` — true when mutation is in progress
 - Icons have `aria-hidden="true"`
 
-**Visual states:** Semi-transparent dark circle (`rgb(0 0 0 / 40%)`), white icon when unwatched, error-red icon when watched. Minimum 44x44px tap target via `--min-touch-target`.
+**Visual states (rebuilt in Phase 0 to the DS Watchlist Toggle):** unwatched is a frosted scrim circle
+— `--scrim` plus `backdrop-filter: blur(var(--blur-glass))`, falling back to an opaque
+`--color-neutral-900` where `backdrop-filter` is unsupported — carrying a **white** heart. Watched is a
+solid `--color-accent-500` circle carrying a **white filled** heart. Minimum 44x44px tap target via
+`--min-touch-target`.
+
+**Do not "align" this to the DS's light frosted circle with an orange heart.** This control floats over
+an arbitrary listing photo, so the composite behind translucent glass is unknowable, and that treatment
+was measured as inaccessible: a white stroke on a light frosted circle vanishes over a bright photo, and
+an orange heart on a 50% dark scrim measures ~1.09:1 over one. The dark scrim holds the white heart at
+~3.30:1 over even a pure-white photo, and white on solid accent-500 is 3.03:1 — the pairing already
+sanctioned for the Sell FAB. Both clear WCAG 1.4.11's 3:1 bar in **every** photo, and the DS's color
+semantics survive intact: orange still means saved. The rationale is written into the stylesheet header
+and registered in `docs/design/v1/components/exceptions.md`.
 
 **Usage:**
 
@@ -286,7 +299,9 @@ src/features/watchlist/
 └── components/
     └── watch-button/
         ├── index.tsx                     # WatchButton icon toggle (use client)
-        └── watch-button.module.scss      # Semi-transparent circle, heart icon, two-tone states
+        ├── watch-button.module.scss      # Frosted scrim circle -> solid accent-500 when saved; white heart both ways
+        └── __tests__/
+            └── watch-button.test.tsx      # aria-pressed / aria-busy / saved-state behavior
 
 src/app/api/watchlist/
 ├── route.ts                              # GET (list watched), POST (watch), DELETE (unwatch)

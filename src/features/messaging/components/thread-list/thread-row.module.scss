@@ -13,7 +13,7 @@
   text-decoration: none;
   color: inherit;
   background-color: var(--surface-overlay);
-  transition: background-color 150ms ease;
+  transition: background-color var(--duration-200) var(--easing-out);
   cursor: pointer;
 
   &:hover {

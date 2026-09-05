@@ -116,7 +116,7 @@ export default function AddToCartButton({
   return (
     <div className={fullWidth ? styles.wrapper : styles.wrapperAuto}>
       <Button
-        style="secondary"
+        variant="secondary"
         outline
         fullWidth={fullWidth}
         loading={addToCart.isPending}

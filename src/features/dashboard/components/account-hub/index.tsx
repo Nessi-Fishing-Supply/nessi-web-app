@@ -22,7 +22,7 @@ import ErrorState from '@/components/indicators/error-state';
 import InlineBanner from '@/components/indicators/inline-banner';
 import SettingsRow from '@/components/indicators/settings-row';
 import { FetchError } from '@/libs/fetch-error';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import MemberCompleteness from '@/features/members/components/member-completeness';
 import StartSellingCta from '@/features/members/components/start-selling-cta';
 import CreateShopCta from '@/features/shops/components/create-shop-cta';
@@ -97,7 +97,7 @@ function memberTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
     {
       id: 'escrow',
       label: 'Pending escrow',
-      value: formatPrice(stats.pendingEscrowCents),
+      value: formatPriceExact(stats.pendingEscrowCents),
       isLoading: s.sellerOrders.isLoading,
     },
     {
@@ -188,7 +188,7 @@ function memberActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
         label: 'Payouts',
         href: '/dashboard/payouts',
         subtitle: s.balance.data
-          ? `${formatPrice(s.balance.data.available)} available`
+          ? `${formatPriceExact(s.balance.data.available)} available`
           : s.balance.isLoading
             ? '—'
             : undefined,
@@ -354,7 +354,7 @@ export default function AccountHub() {
           {sellerEmpty && (
             <div className={styles.emptySeller}>
               <p className={styles.emptyText}>Your gear is waiting for its first listing.</p>
-              <Button style="primary" loading={sellBusy} onClick={() => onSell()}>
+              <Button variant="primary" loading={sellBusy} onClick={() => onSell()}>
                 Create your first listing
               </Button>
             </div>

@@ -69,8 +69,17 @@ describe('HubActivity', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('marks the list busy while loading', () => {
-    const { container } = renderActivity({ isLoading: true });
-    expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+  it('announces the load from one busy live region', () => {
+    renderActivity({ isLoading: true });
+
+    const status = screen.getByRole('status');
+    expect(status).toHaveAttribute('aria-busy', 'true');
+    expect(status).toHaveTextContent('Loading your activity');
+  });
+
+  it('renders no notification rows while loading', () => {
+    renderActivity({ isLoading: true, notifications: ['1', '2'].map(notification) });
+
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 });

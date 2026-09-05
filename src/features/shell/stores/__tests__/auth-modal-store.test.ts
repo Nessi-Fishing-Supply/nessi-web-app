@@ -118,9 +118,4 @@ describe('useAuthModalStore', () => {
     // the modal itself stays open until close()
     expect(useAuthModalStore.getState().modal).toBe('login');
   });
-
-  it('exposes createSelectors accessors', () => {
-    expect(typeof useAuthModalStore.use.modal).toBe('function');
-    expect(typeof useAuthModalStore.use.openLogin).toBe('function');
-  });
 });

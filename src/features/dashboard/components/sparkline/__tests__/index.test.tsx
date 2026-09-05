@@ -8,11 +8,6 @@ beforeEach(() => {
 });
 
 describe('Sparkline', () => {
-  it('renders an SVG element for valid data', () => {
-    const { container } = render(<Sparkline data={[10, 20, 15, 30, 25]} />);
-    expect(container.querySelector('svg')).toBeInTheDocument();
-  });
-
   it('renders polyline and polygon area shapes', () => {
     const { container } = render(<Sparkline data={[5, 10, 8, 15, 12]} />);
     expect(container.querySelector('polyline')).toBeInTheDocument();

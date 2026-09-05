@@ -15,10 +15,4 @@ describe('HubSkeleton', () => {
     expect(region).toHaveAttribute('aria-busy', 'true');
     expect(screen.getAllByRole('status')).toHaveLength(1);
   });
-
-  it('hides every placeholder shape from assistive technology', () => {
-    const { container } = render(<HubSkeleton />);
-    const bones = container.querySelectorAll('[aria-hidden="true"]');
-    expect(bones.length).toBe(10);
-  });
 });

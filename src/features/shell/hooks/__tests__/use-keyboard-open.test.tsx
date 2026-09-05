@@ -100,10 +100,4 @@ describe('useKeyboardOpen', () => {
     act(() => vv.resize(400));
     expect(result.current).toBe(true);
   });
-
-  it('server snapshot is false, so the bar renders identically before hydration', () => {
-    stubVisualViewport(800);
-    const { result } = renderHook(() => useKeyboardOpen());
-    expect(result.current).toBe(false);
-  });
 });

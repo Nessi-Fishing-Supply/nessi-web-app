@@ -206,7 +206,7 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
         <div className={styles.footer}>
           <Button
             type="submit"
-            style="primary"
+            variant="primary"
             fullWidth
             disabled={!canSubmit}
             loading={isLoading}

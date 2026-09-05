@@ -129,7 +129,7 @@ export default function OwnershipTransferSection({ shop }: OwnershipTransferSect
           {expiryDate && <p className={styles.expiryText}>Expires on {expiryDate}</p>}
           <div className={styles.cancelRow}>
             <Button
-              style="danger"
+              variant="danger"
               onClick={() => setShowCancelModal(true)}
               ariaLabel="Cancel ownership transfer"
             >
@@ -170,7 +170,7 @@ export default function OwnershipTransferSection({ shop }: OwnershipTransferSect
           </select>
 
           <Button
-            style="primary"
+            variant="primary"
             onClick={handleOpenStep1}
             disabled={!selectedMemberId}
             ariaLabel="Transfer ownership"
@@ -193,10 +193,10 @@ export default function OwnershipTransferSection({ shop }: OwnershipTransferSect
             shop immediately.
           </p>
           <div className={styles.modalActions}>
-            <Button style="secondary" onClick={() => setShowStep1Modal(false)}>
+            <Button variant="secondary" onClick={() => setShowStep1Modal(false)}>
               Cancel
             </Button>
-            <Button style="primary" onClick={handleStep1Confirm} ariaLabel="Continue transfer">
+            <Button variant="primary" onClick={handleStep1Confirm} ariaLabel="Continue transfer">
               Yes, continue
             </Button>
           </div>
@@ -229,14 +229,14 @@ export default function OwnershipTransferSection({ shop }: OwnershipTransferSect
           />
           <div className={styles.modalActions}>
             <Button
-              style="secondary"
+              variant="secondary"
               onClick={handleStep2Cancel}
               disabled={initiateTransferMutation.isPending}
             >
               Cancel
             </Button>
             <Button
-              style="primary"
+              variant="primary"
               onClick={handleTransfer}
               disabled={!isConfirmNameMatch}
               loading={initiateTransferMutation.isPending}
@@ -262,14 +262,14 @@ export default function OwnershipTransferSection({ shop }: OwnershipTransferSect
           </p>
           <div className={styles.modalActions}>
             <Button
-              style="secondary"
+              variant="secondary"
               onClick={() => setShowCancelModal(false)}
               disabled={cancelTransferMutation.isPending}
             >
               Keep Transfer
             </Button>
             <Button
-              style="danger"
+              variant="danger"
               onClick={handleCancelTransfer}
               loading={cancelTransferMutation.isPending}
               ariaLabel="Yes, cancel ownership transfer"

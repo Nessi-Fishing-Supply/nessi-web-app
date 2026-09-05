@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useAuth } from '@/features/auth/context';
 import { useAcceptInvite } from '@/features/shops/hooks/use-shop-invites';
 import Button from '@/components/controls/button';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useToast } from '@/components/indicators/toast/context';
 import type { InvitePageData } from '@/features/shops/types/invite';
 import styles from './invite-accept.module.scss';
@@ -134,7 +135,9 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
         )}
 
         {authLoading ? (
-          <div className={styles.actionSkeleton} aria-hidden="true" />
+          <SkeletonGroup label="Checking your sign-in" className={styles.actionSkeleton}>
+            <Skeleton height="var(--min-touch-target)" radius="pill" />
+          </SkeletonGroup>
         ) : isAuthenticated ? (
           <Button onClick={handleAccept} loading={acceptMutation.isPending} fullWidth>
             Accept Invitation
@@ -152,7 +155,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
             >
               Sign Up
             </Button>
-            <Button onClick={() => router.push('?login=true')} style="dark" outline fullWidth>
+            <Button onClick={() => router.push('?login=true')} variant="dark" outline fullWidth>
               Sign In
             </Button>
           </div>

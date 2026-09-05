@@ -1,5 +1,14 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 
+////////////////////
+/// Maker Story Block
+///
+/// Secondary type — the photo caption and the cite line — moved off --color-neutral-500/-600
+/// onto --color-neutral-700 (6.26:1 on the page ground). The 3px accent-500 rule beside the
+/// pull quote stays: it is a decorative fill, and "accent-500 fills, accent-800 writes"
+/// covers exactly this case.
+////////////////////
+
 .block {
   display: flex;
   flex-direction: column;
@@ -35,7 +44,7 @@
 
 .caption {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   text-align: center;
 }
 
@@ -66,12 +75,12 @@
   display: block;
   font-size: var(--font-size-500);
   font-style: normal;
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }
 
 .shopName {
   color: var(--color-primary-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 }
 
 .narrative {
@@ -86,7 +95,7 @@
   align-items: center;
   padding: var(--spacing-200) var(--spacing-400);
   font-size: var(--font-size-600);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-primary-500);
   background-color: transparent;
   border: 1.5px solid var(--color-primary-500);
@@ -94,7 +103,7 @@
   text-decoration: none;
   transition: var(--transition-basic);
   align-self: flex-start;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
 
   &:hover {
     background-color: var(--color-primary-100);

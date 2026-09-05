@@ -155,7 +155,7 @@ export default function PendingInvitesList({
                 {isOwner && (
                   <div className={styles.inviteActions}>
                     <Button
-                      style="secondary"
+                      variant="secondary"
                       onClick={() => handleResend(invite)}
                       disabled={!isActionable || resendInvite.isPending}
                       loading={
@@ -166,7 +166,7 @@ export default function PendingInvitesList({
                       Resend
                     </Button>
                     <Button
-                      style="danger"
+                      variant="danger"
                       onClick={() => setRevokeTarget(invite)}
                       disabled={
                         invite.status === 'revoked' ||
@@ -199,10 +199,10 @@ export default function PendingInvitesList({
               using this invite link.
             </p>
             <div className={styles.confirmActions}>
-              <Button style="secondary" onClick={() => setRevokeTarget(null)}>
+              <Button variant="secondary" onClick={() => setRevokeTarget(null)}>
                 Cancel
               </Button>
-              <Button style="danger" onClick={handleRevoke} loading={revokeInvite.isPending}>
+              <Button variant="danger" onClick={handleRevoke} loading={revokeInvite.isPending}>
                 Revoke Invitation
               </Button>
             </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import Button from '@/components/controls/button';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 
 import styles from './cart-summary.module.scss';
 
@@ -31,7 +31,7 @@ export default function CartSummary({
 
         <div className={styles.lineRow}>
           <span className={styles.lineLabel}>Subtotal</span>
-          <span className={styles.lineValue}>{formatPrice(subtotalCents)}</span>
+          <span className={styles.lineValue}>{formatPriceExact(subtotalCents)}</span>
         </div>
 
         <div className={styles.lineRow}>
@@ -45,7 +45,7 @@ export default function CartSummary({
       </p>
 
       <div className={styles.actions}>
-        <Button style="primary" fullWidth disabled aria-disabled="true">
+        <Button variant="primary" fullWidth disabled aria-disabled="true">
           Proceed to Checkout
         </Button>
 

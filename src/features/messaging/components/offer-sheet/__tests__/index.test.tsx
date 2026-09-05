@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import type { Offer } from '@/features/messaging/types/offer';
 import OfferSheet from '../index';
 
@@ -54,7 +54,7 @@ beforeEach(() => {
   capturedOnSuccess = undefined;
   vi.clearAllMocks();
 
-  // Modal uses ReactDOM.createPortal — provide the required mount point
+  // BottomSheet uses ReactDOM.createPortal — provide the required mount point
   const existing = document.getElementById('modal-root');
   if (!existing) {
     const modalRoot = document.createElement('div');
@@ -91,16 +91,66 @@ describe('OfferSheet — onOfferCreated callback', () => {
 
     expect(onOfferCreated).not.toHaveBeenCalled();
   });
+});
 
-  it('passes the exact thread_id from the offer to onOfferCreated', () => {
-    const onOfferCreated = vi.fn();
-    const specificThreadId = 'specific-thread-id-999';
-    const offerWithSpecificThread: Offer = { ...fakeOffer, thread_id: specificThreadId };
+describe('OfferSheet — the bottom sheet it is named for', () => {
+  it('exposes a dialog named for the mode it is in', () => {
+    render(<OfferSheet {...baseProps} />);
+    expect(screen.getByRole('dialog', { name: 'Make an Offer' })).toBeInTheDocument();
+  });
 
-    render(<OfferSheet {...baseProps} onOfferCreated={onOfferCreated} />);
+  it('names the dialog Counter Offer in counter mode', () => {
+    render(<OfferSheet {...baseProps} mode="counter" offerId="offer-abc" />);
+    expect(screen.getByRole('dialog', { name: 'Counter Offer' })).toBeInTheDocument();
+  });
 
-    capturedOnSuccess!(offerWithSpecificThread);
+  it('renders no heading of its own — the sheet owns the accessible name', () => {
+    render(<OfferSheet {...baseProps} />);
+    const headings = screen.getAllByRole('heading');
+    expect(headings).toHaveLength(1);
+    expect(headings[0]).toHaveTextContent('Make an Offer');
+  });
 
-    expect(onOfferCreated).toHaveBeenCalledWith({ thread_id: specificThreadId });
+  it('is hidden from the accessibility tree while closed, and stays mounted', () => {
+    render(<OfferSheet {...baseProps} isOpen={false} />);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('offers a close control and an Escape route', () => {
+    const onClose = vi.fn();
+    render(<OfferSheet {...baseProps} onClose={onClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('OfferSheet — the CTA and its validation', () => {
+  it('submits through a single enabled action button', () => {
+    render(<OfferSheet {...baseProps} />);
+    // 70% of $100.00 is the default offer, which is valid.
+    expect(screen.getByRole('button', { name: 'Send Offer' })).toBeEnabled();
+  });
+
+  it('disables the action and describes the error when the offer is under the floor', () => {
+    render(<OfferSheet {...baseProps} />);
+    const input = screen.getByLabelText('Your offer');
+
+    fireEvent.change(input, { target: { value: '10' } });
+
+    const error = screen.getByRole('alert');
+    expect(error).toHaveTextContent('Minimum offer is $70');
+    expect(input).toHaveAttribute('aria-invalid', 'true');
+    expect(input).toHaveAttribute('aria-describedby', error.id);
+    expect(screen.getByRole('button', { name: 'Send Offer' })).toBeDisabled();
+  });
+
+  it('labels the counter action Send Counter', () => {
+    render(<OfferSheet {...baseProps} mode="counter" offerId="offer-abc" />);
+    expect(screen.getByRole('button', { name: 'Send Counter' })).toBeInTheDocument();
   });
 });

@@ -122,14 +122,4 @@ describe('OrderCard', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(onSelect).toHaveBeenCalledOnce();
   });
-
-  it('does not throw when clicked with no onSelect provided', () => {
-    render(<OrderCard order={createMockOrder()} />);
-    expect(() => fireEvent.click(screen.getByRole('button'))).not.toThrow();
-  });
-
-  it('applies selected CSS class when isSelected is true', () => {
-    const { container } = render(<OrderCard order={createMockOrder()} isSelected />);
-    expect((container.firstChild as HTMLElement).className).toContain('selected');
-  });
 });

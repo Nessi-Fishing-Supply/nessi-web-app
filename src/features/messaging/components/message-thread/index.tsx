@@ -5,7 +5,7 @@ import Avatar from '@/components/controls/avatar';
 import MessageNode from '@/features/messaging/components/message-node';
 import ListingNode from '@/features/messaging/components/message-node/listing-node';
 import ImageNode from '@/features/messaging/components/message-node/image-node';
-import ImageLightbox from '@/features/messaging/components/image-lightbox';
+import PhotoViewer from '@/components/layout/photo-viewer';
 import OfferBubble from '@/features/messaging/components/offer-bubble';
 import type { MessageWithSender } from '@/features/messaging/types/message';
 import type { ImageAttachment } from '@/features/messaging/types/message';
@@ -89,12 +89,16 @@ export default function MessageThread({
       role="log"
       aria-live="polite"
     >
-      <ImageLightbox
-        key={lightboxOpen ? `${lightboxImages[0]?.url}-${lightboxIndex}` : 'closed'}
+      <PhotoViewer
         isOpen={lightboxOpen}
         onClose={handleLightboxClose}
-        images={lightboxImages}
+        items={lightboxImages.map((image, index) => ({
+          id: image.url,
+          src: image.url,
+          alt: image.alt ?? `Image ${index + 1} of ${lightboxImages.length}`,
+        }))}
         initialIndex={lightboxIndex}
+        label="Image viewer"
       />
       {messages.map((message, index) => {
         const prevMessage = index > 0 ? messages[index - 1] : null;

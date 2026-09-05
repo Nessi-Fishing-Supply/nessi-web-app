@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { HiOutlineBell } from 'react-icons/hi';
 import ErrorState from '@/components/indicators/error-state';
+import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import NotificationItem from '@/features/notifications/components/notification-item';
 import type { Notification } from '@/features/notifications/types/notification';
 import { HUB_ACTIVITY_LIMIT } from '@/features/dashboard/constants';
@@ -39,14 +40,17 @@ export default function HubActivity({
           action={{ label: 'Retry', onClick: onRetry }}
         />
       ) : isLoading ? (
-        <div className={styles.skeleton} aria-busy="true">
-          <p role="status" className="sr-only">
-            Loading your activity
-          </p>
+        <SkeletonGroup label="Loading your activity" className={styles.skeleton}>
           {[0, 1, 2].map((i) => (
-            <span key={i} className={styles.skeletonRow} aria-hidden="true" />
+            <div key={i} className={styles.skeletonRow}>
+              <SkeletonCircle size="var(--spacing-800)" />
+              <span className={styles.skeletonLines}>
+                <SkeletonText size="md" width="70%" />
+                <SkeletonText size="sm" width="45%" />
+              </span>
+            </div>
           ))}
-        </div>
+        </SkeletonGroup>
       ) : rows.length === 0 ? (
         <div className={styles.empty}>
           <HiOutlineBell className={styles.emptyIcon} aria-hidden="true" />

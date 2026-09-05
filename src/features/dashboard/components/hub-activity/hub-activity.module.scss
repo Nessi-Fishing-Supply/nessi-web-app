@@ -89,32 +89,36 @@
   line-height: var(--line-height-300);
 }
 
+////////////////////
+/// Loading state
+///
+/// Sits on the same raised card as the loaded list, with the row anatomy NotificationRow ships
+/// (icon circle, title line, description line), so nothing shifts or changes ground when the
+/// notifications arrive. The bone color and the breathe animation come from the shared Skeleton;
+/// this file no longer owns a second set of either.
+////////////////////
+
 .skeleton {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-200);
+  gap: var(--spacing-50);
+  padding: var(--spacing-100);
+  background: var(--surface-raised);
+  border-radius: var(--radius-300);
+  box-shadow: var(--shadow-100);
 }
 
 .skeletonRow {
-  display: block;
-  height: var(--spacing-1000);
-  background: var(--surface-sunken);
-  border-radius: var(--radius-300);
-  animation: hub-activity-pulse var(--duration-500) var(--easing-linear) infinite alternate;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-300);
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-400);
 }
 
-@keyframes hub-activity-pulse {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0.55;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeletonRow {
-    animation: none;
-  }
+.skeletonLines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-200);
 }

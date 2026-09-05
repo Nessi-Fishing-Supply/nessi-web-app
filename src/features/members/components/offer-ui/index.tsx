@@ -74,7 +74,7 @@ export default function OfferUi({
         <p className={styles.acceptedSub}>Proceed to checkout to complete your purchase.</p>
         {onCheckout && (
           <div className={styles.actions}>
-            <Button onClick={onCheckout} style="primary" fullWidth>
+            <Button onClick={onCheckout} variant="primary" fullWidth>
               Checkout Now
             </Button>
           </div>
@@ -102,17 +102,17 @@ export default function OfferUi({
         </p>
         <div className={styles.actions}>
           {onDecline && (
-            <Button onClick={onDecline} style="light" outline>
+            <Button onClick={onDecline} variant="light" outline>
               Decline
             </Button>
           )}
           {onCounter && (
-            <Button onClick={onCounter} style="secondary" outline>
+            <Button onClick={onCounter} variant="secondary" outline>
               Counter
             </Button>
           )}
           {onAccept && (
-            <Button onClick={onAccept} style="primary">
+            <Button onClick={onAccept} variant="primary">
               Accept
             </Button>
           )}
@@ -132,17 +132,17 @@ export default function OfferUi({
       </p>
       <div className={styles.actions}>
         {onDecline && (
-          <Button onClick={onDecline} style="light" outline>
+          <Button onClick={onDecline} variant="light" outline>
             Decline
           </Button>
         )}
         {onCounter && (
-          <Button onClick={onCounter} style="secondary" outline>
+          <Button onClick={onCounter} variant="secondary" outline>
             Counter
           </Button>
         )}
         {onAccept && (
-          <Button onClick={onAccept} style="primary">
+          <Button onClick={onAccept} variant="primary">
             Accept
           </Button>
         )}

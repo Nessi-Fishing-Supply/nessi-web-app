@@ -3,7 +3,21 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { HiStar } from 'react-icons/hi';
+import { formatPrice } from '@/features/shared/utils/format';
 import styles from './shop-highlight.module.scss';
+
+/**
+ * Shop Highlight — a shop hero card: photo, identity, pull quote, tags, a three-up preview
+ * grid and a stats-plus-CTA footer.
+ *
+ * The rating star is --color-accent-700, not the DS's accent-500. A star that carries the
+ * rating is a meaning-bearing graphical object under WCAG 1.4.11, so it needs 3:1 and
+ * accent-500 measures 2.61:1 on this surface. accent-700 clears it at 4.05:1. That follows
+ * the precedent already documented in `rating-display.module.scss`.
+ *
+ * The SHOP badge follows the tinted-chip idiom the owner approved for ConditionBadge: white
+ * on an accent-500 fill measured 3.03:1, and 10px uppercase is normal text.
+ */
 
 interface ShopHighlightProps {
   shopName: string;
@@ -17,14 +31,6 @@ interface ShopHighlightProps {
   salesCount: number;
   shopUrl: string;
   className?: string;
-}
-
-function formatPrice(cents: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  }).format(cents / 100);
 }
 
 export default function ShopHighlight({

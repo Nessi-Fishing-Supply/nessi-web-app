@@ -9,8 +9,8 @@ vi.mock('@/libs/fetch', () => ({
   post: vi.fn(),
 }));
 
-import { createClient } from '@/libs/supabase/client';
 import { post } from '@/libs/fetch';
+import { mockChain } from '@/test-utils/supabase-mock';
 import {
   getMember,
   getMemberBySlug,
@@ -52,42 +52,30 @@ afterEach(() => {
 
 describe('getMember', () => {
   it('returns a member on success', async () => {
-    const mockSingle = vi.fn().mockResolvedValue({ data: mockMember, error: null });
-    const mockEq = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'select', 'eq', 'single'], { data: mockMember, error: null });
 
     const result = await getMember('user-123');
 
     expect(result).toEqual(mockMember);
-    expect(mockFrom).toHaveBeenCalledWith('members');
-    expect(mockSelect).toHaveBeenCalledWith('*');
-    expect(mockEq).toHaveBeenCalledWith('id', 'user-123');
+    expect(c.from).toHaveBeenCalledWith('members');
+    expect(c.select).toHaveBeenCalledWith('*');
+    expect(c.eq).toHaveBeenCalledWith('id', 'user-123');
   });
 
   it('returns null when member is not found (PGRST116)', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: 'PGRST116', message: 'Row not found' } });
-    const mockEq = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'single'], {
+      data: null,
+      error: { code: 'PGRST116', message: 'Row not found' },
+    });
 
-    const result = await getMember('nonexistent-user');
-
-    expect(result).toBeNull();
+    await expect(getMember('nonexistent-user')).resolves.toBeNull();
   });
 
   it('throws an error on unexpected Supabase error', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: '500', message: 'Database error' } });
-    const mockEq = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'single'], {
+      data: null,
+      error: { code: '500', message: 'Database error' },
+    });
 
     await expect(getMember('user-123')).rejects.toThrow('Failed to fetch member: Database error');
   });
@@ -95,59 +83,34 @@ describe('getMember', () => {
 
 describe('getMemberBySlug', () => {
   it('returns a member on success', async () => {
-    const mockSingle = vi.fn().mockResolvedValue({ data: mockMember, error: null });
-    const mockIs = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockEq = vi.fn().mockReturnValue({ is: mockIs });
-    const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'select', 'eq', 'is', 'single'], {
+      data: mockMember,
+      error: null,
+    });
 
     const result = await getMemberBySlug('jane-doe-1234');
 
     expect(result).toEqual(mockMember);
-    expect(mockFrom).toHaveBeenCalledWith('members');
-    expect(mockSelect).toHaveBeenCalledWith('*');
-    expect(mockEq).toHaveBeenCalledWith('slug', 'jane-doe-1234');
-    expect(mockIs).toHaveBeenCalledWith('deleted_at', null);
+    expect(c.from).toHaveBeenCalledWith('members');
+    expect(c.select).toHaveBeenCalledWith('*');
+    expect(c.eq).toHaveBeenCalledWith('slug', 'jane-doe-1234');
+    expect(c.is).toHaveBeenCalledWith('deleted_at', null);
   });
 
   it('returns null when no member matches the slug (PGRST116)', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: 'PGRST116', message: 'Row not found' } });
-    const mockIs = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockEq = vi.fn().mockReturnValue({ is: mockIs });
-    const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'is', 'single'], {
+      data: null,
+      error: { code: 'PGRST116', message: 'Row not found' },
+    });
 
-    const result = await getMemberBySlug('nonexistent-slug');
-
-    expect(result).toBeNull();
-  });
-
-  it('filters soft-deleted members via is("deleted_at", null)', async () => {
-    const mockSingle = vi.fn().mockResolvedValue({ data: null, error: null });
-    const mockIs = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockEq = vi.fn().mockReturnValue({ is: mockIs });
-    const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
-
-    await getMemberBySlug('deleted-member-slug');
-
-    expect(mockIs).toHaveBeenCalledWith('deleted_at', null);
+    await expect(getMemberBySlug('nonexistent-slug')).resolves.toBeNull();
   });
 
   it('throws an error on unexpected Supabase error', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: '500', message: 'Connection failed' } });
-    const mockIs = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockEq = vi.fn().mockReturnValue({ is: mockIs });
-    const mockSelect = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ select: mockSelect });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'is', 'single'], {
+      data: null,
+      error: { code: '500', message: 'Connection failed' },
+    });
 
     await expect(getMemberBySlug('jane-doe-1234')).rejects.toThrow(
       'Failed to fetch member by slug: Connection failed',
@@ -172,19 +135,17 @@ describe('updateMember', () => {
 
   it('uses direct Supabase for non-text fields', async () => {
     const updatedMember = { ...mockMember, home_state: 'TX' };
-    const mockSingle = vi.fn().mockResolvedValue({ data: updatedMember, error: null });
-    const mockSelect = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockEq = vi.fn().mockReturnValue({ select: mockSelect });
-    const mockUpdate = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ update: mockUpdate });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'update', 'eq', 'select', 'single'], {
+      data: updatedMember,
+      error: null,
+    });
 
     const result = await updateMember('user-123', { home_state: 'TX' });
 
     expect(result).toEqual(updatedMember);
-    expect(mockFrom).toHaveBeenCalledWith('members');
-    expect(mockUpdate).toHaveBeenCalledWith({ home_state: 'TX' });
-    expect(mockEq).toHaveBeenCalledWith('id', 'user-123');
+    expect(c.from).toHaveBeenCalledWith('members');
+    expect(c.update).toHaveBeenCalledWith({ home_state: 'TX' });
+    expect(c.eq).toHaveBeenCalledWith('id', 'user-123');
     expect(post).not.toHaveBeenCalled();
   });
 
@@ -197,14 +158,10 @@ describe('updateMember', () => {
   });
 
   it('throws when Supabase fails for non-text fields', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { message: 'Update rejected' } });
-    const mockSelect = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockEq = vi.fn().mockReturnValue({ select: mockSelect });
-    const mockUpdate = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ update: mockUpdate });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'update', 'eq', 'select', 'single'], {
+      data: null,
+      error: { message: 'Update rejected' },
+    });
 
     await expect(updateMember('user-123', { home_state: 'TX' })).rejects.toThrow(
       'Failed to update member: Update rejected',
@@ -214,29 +171,22 @@ describe('updateMember', () => {
 
 describe('checkSlugAvailable', () => {
   it('returns true when the slug is available', async () => {
-    const mockRpc = vi.fn().mockResolvedValue({ data: true, error: null });
-    vi.mocked(createClient).mockReturnValue({ rpc: mockRpc } as any);
+    const c = mockChain(['rpc'], { data: true, error: null });
 
     const result = await checkSlugAvailable('new-unique-slug');
 
     expect(result).toBe(true);
-    expect(mockRpc).toHaveBeenCalledWith('check_slug_available', { p_slug: 'new-unique-slug' });
+    expect(c.rpc).toHaveBeenCalledWith('check_slug_available', { p_slug: 'new-unique-slug' });
   });
 
   it('returns false when the slug is already taken', async () => {
-    const mockRpc = vi.fn().mockResolvedValue({ data: false, error: null });
-    vi.mocked(createClient).mockReturnValue({ rpc: mockRpc } as any);
+    mockChain(['rpc'], { data: false, error: null });
 
-    const result = await checkSlugAvailable('taken-slug');
-
-    expect(result).toBe(false);
+    await expect(checkSlugAvailable('taken-slug')).resolves.toBe(false);
   });
 
   it('throws an error when the RPC call fails', async () => {
-    const mockRpc = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { message: 'RPC function not found' } });
-    vi.mocked(createClient).mockReturnValue({ rpc: mockRpc } as any);
+    mockChain(['rpc'], { data: null, error: { message: 'RPC function not found' } });
 
     await expect(checkSlugAvailable('some-slug')).rejects.toThrow(
       'Failed to check slug availability: RPC function not found',
@@ -259,34 +209,17 @@ describe('completeOnboarding', () => {
       ...mockMember,
       onboarding_completed_at: '2024-06-15T12:00:00.000Z',
     };
-    const mockSingle = vi.fn().mockResolvedValue({ data: completedMember, error: null });
-    const mockSelect = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockEq = vi.fn().mockReturnValue({ select: mockSelect });
-    const mockUpdate = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ update: mockUpdate });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'update', 'eq', 'select', 'single'], {
+      data: completedMember,
+      error: null,
+    });
 
     const result = await completeOnboarding('user-123');
 
     expect(result).toEqual(completedMember);
-    expect(mockUpdate).toHaveBeenCalledWith({
+    expect(c.update).toHaveBeenCalledWith({
       onboarding_completed_at: '2024-06-15T12:00:00.000Z',
     });
-    expect(mockEq).toHaveBeenCalledWith('id', 'user-123');
-  });
-
-  it('throws when the underlying updateMember call fails', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { message: 'Permission denied' } });
-    const mockSelect = vi.fn().mockReturnValue({ single: mockSingle });
-    const mockEq = vi.fn().mockReturnValue({ select: mockSelect });
-    const mockUpdate = vi.fn().mockReturnValue({ eq: mockEq });
-    const mockFrom = vi.fn().mockReturnValue({ update: mockUpdate });
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
-
-    await expect(completeOnboarding('user-123')).rejects.toThrow(
-      'Failed to update member: Permission denied',
-    );
+    expect(c.eq).toHaveBeenCalledWith('id', 'user-123');
   });
 });

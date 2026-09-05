@@ -18,11 +18,6 @@ beforeEach(() => {
 });
 
 describe('MakerStoryBlock', () => {
-  it('renders the pull quote text', () => {
-    render(<MakerStoryBlock {...baseProps} />);
-    expect(screen.getByText('Every cast tells a story.')).toBeInTheDocument();
-  });
-
   it('renders the author cite with shop name', () => {
     render(<MakerStoryBlock {...baseProps} />);
     // Author text is inside a cite element alongside the shop name span
@@ -35,11 +30,6 @@ describe('MakerStoryBlock', () => {
     render(<MakerStoryBlock {...baseProps} />);
     const cta = screen.getByRole('link', { name: 'Shop Now' });
     expect(cta).toHaveAttribute('href', '/shops/handcrafted-rods');
-  });
-
-  it('renders the narrative paragraph', () => {
-    render(<MakerStoryBlock {...baseProps} />);
-    expect(screen.getByText('Jane has been crafting rods for over 20 years.')).toBeInTheDocument();
   });
 
   it('renders the image caption when provided', () => {

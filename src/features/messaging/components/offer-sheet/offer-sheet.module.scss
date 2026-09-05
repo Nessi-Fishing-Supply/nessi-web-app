@@ -1,11 +1,6 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-
-.modalTitle {
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-400) 0;
-}
+// The sheet supplies the heading, the top gutter and the side gutters. Everything here sits on
+// BottomSheet's --surface-raised ground, one step darker than the centered Modal panel this used
+// to open on, so every fill below is re-seated one step to keep the same separation it had.
 
 .listingContext {
   display: flex;
@@ -26,7 +21,9 @@
 
 .listingPrice {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-600);
+
+  // 3.95:1 at neutral-600 on the sheet's --surface-raised ground; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
@@ -64,7 +61,9 @@
   padding: var(--spacing-300) var(--spacing-300) var(--spacing-300) var(--spacing-600);
   border: 1px solid var(--color-surface-500);
   border-radius: var(--radius-400);
-  background-color: var(--surface-raised);
+
+  // Lighter than the sheet it sits on, so the field reads as a well rather than as flat sheet.
+  background-color: var(--surface-overlay);
   color: var(--color-neutral-900);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
@@ -78,7 +77,6 @@
   &:focus {
     outline: none;
     border-color: var(--color-primary-400);
-    background-color: var(--surface-overlay);
   }
 
   &:disabled {
@@ -106,7 +104,10 @@
   flex-direction: column;
   gap: var(--spacing-200);
   padding: var(--spacing-300);
-  background-color: var(--surface-raised);
+
+  // --surface-raised would land 1.000:1 on the sheet and the card would disappear; --surface-page
+  // keeps the one-step separation the card had against the centered modal's --surface-overlay.
+  background-color: var(--surface-page);
   border-radius: var(--radius-300);
   margin-bottom: var(--spacing-400);
 }
@@ -126,38 +127,7 @@
   color: var(--color-neutral-900);
 }
 
-.submitBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: var(--height-btn-lg);
-  background: var(--color-primary-500);
-  color: var(--color-white);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
-  font-weight: 600;
-  border: none;
-  border-radius: var(--radius-400);
-  cursor: pointer;
-  transition: var(--transition-color);
-
-  &:hover:not(:disabled) {
-    background: var(--color-primary-600);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-
-  &:active:not(:disabled) {
-    background: var(--color-primary-700);
-  }
-
-  &:disabled {
-    background: var(--color-neutral-200);
-    color: var(--color-neutral-400);
-    cursor: not-allowed;
-  }
+// The sheet body has no bottom gutter of its own — its content owns it, plus the home indicator.
+.footer {
+  padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
 }

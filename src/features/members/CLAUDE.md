@@ -62,15 +62,15 @@ The wizard lives under `components/onboarding/` and supports a branching flow:
 
 Internal step numbering is 1-5; the buyer path skips step 4 (seller type). The progress indicator maps internal steps to visual positions.
 
-| Component                | Purpose                                                                                                                    |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `onboarding-wizard/`     | Main container — reads auth state, guards against unauthenticated access, routes between steps with branching logic        |
-| `step-display-name/`     | Step 1 — avatar upload only (no name input, name comes from registration)                                                  |
-| `step-intent/`           | Step 2 — "How do you plan to use Nessi?" with buyer/seller selection cards (`role="radiogroup"`)                           |
-| `step-fishing-identity/` | Step 3 — species and technique `PillSelector` multi-selects + home state dropdown (all optional)                           |
-| `step-seller-type/`      | Step 4 (seller path only) — "How do you want to sell?" with free/shop selection cards. Shop has "set up after" note        |
-| `step-bio/`              | Step 5 — bio textarea (280 char max), conditionally sets `is_seller = true` for seller+free path, calls completeOnboarding |
-| `progress-indicator/`    | Dynamic circle progress bar (4 or 5 circles based on intent), highlights current step                                      |
+| Component                | Purpose                                                                                                                                                                                                                                                                                                                                    |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `onboarding-wizard/`     | Main container — reads auth state, guards against unauthenticated access, routes between steps with branching logic                                                                                                                                                                                                                        |
+| `step-display-name/`     | Step 1 — avatar upload only (no name input, name comes from registration)                                                                                                                                                                                                                                                                  |
+| `step-intent/`           | Step 2 — "How do you plan to use Nessi?" with buyer/seller selection cards (`role="radiogroup"`)                                                                                                                                                                                                                                           |
+| `step-fishing-identity/` | Step 3 — species and technique `PillSelector` multi-selects + home state dropdown (all optional)                                                                                                                                                                                                                                           |
+| `step-seller-type/`      | Step 4 (seller path only) — "How do you want to sell?" with free/shop selection cards. Shop has "set up after" note                                                                                                                                                                                                                        |
+| `step-bio/`              | Step 5 — bio textarea (280 char max), conditionally sets `is_seller = true` for seller+free path, calls completeOnboarding                                                                                                                                                                                                                 |
+| _(step progress)_        | Rendered by the shared `Stepper` at `src/components/layout/stepper/` — the private `progress-indicator/` was deleted in Phase 0. `onboarding-wizard` passes `totalSteps` unlabeled steps and keeps its own `computeVisualStep` mapping for the buyer path, and passes `ariaLabel="Onboarding progress"` so the nav landmark keeps its name |
 
 ### AvatarUpload (`src/components/controls/avatar-upload/`)
 
@@ -110,13 +110,17 @@ Full-width CTA card shown on the dashboard when `is_seller === false`. Displays 
 
 2-step modal for post-onboarding seller opt-in. Step 1: terms/info with checkbox acceptance. Step 2: seller type choice (free profile vs shop) using a keyboard-navigable radiogroup card pattern. Choosing "free" calls `useUpdateMember` to set `is_seller: true` with a success toast. Choosing "shop" signals the parent to redirect to `/dashboard/shop/create`. Props: `isOpen`, `onClose`, `userId`, `onComplete(path: 'free' | 'shop')`.
 
-### Trust & Identity Components (scaffolded — typed props only)
+### Trust & Identity Components
 
-| Component           | Location                         | Purpose                                                                                                                 |
-| ------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `VerificationBadge` | `components/verification-badge/` | Pill badge: Trusted Seller, Tournament Angler, Verified Maker, etc. Variant colors. Tap opens tooltip.                  |
-| `TrustStatRow`      | `components/trust-stat-row/`     | Seller summary: avatar + name + rating + message button + 3-stat row (response time, joined, sales). Vertical dividers. |
-| `OfferUi`           | `components/offer-ui/`           | Offer lifecycle: pending (3 buttons), floor warning (70% minimum), accepted (checkout CTA). Countdown timer.            |
+All three had their DS pass in Phase 0. **None has a production consumer** — they render only in
+`/dev/components`, and wiring them into the member profile is SP7's. Their deliberate departures from
+the DS are recorded in `docs/design/v1/components/exceptions.md`; read it before "aligning" them.
+
+| Component           | Location                         | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VerificationBadge` | `components/verification-badge/` | Pill badge: Trusted Seller, Tournament Angler, Verified Maker, etc. Five variants. The `orange` and `neutral` ones are DS **tinted chips** (pale fill, dark ink of the same hue, plus a 1.5px inset edge so a pale chip on a sand ground still reads as a chip); the other three stay saturated fills with white text. **There is no tooltip.** The DS specifies "tap opens tooltip explaining how badge was earned" and the component has no prop to carry one — see exceptions O-5. |
+| `TrustStatRow`      | `components/trust-stat-row/`     | Seller summary: avatar + name + rating + message button + 3-stat row (response time, joined, sales). The vertical rules are the **shared `Divider`'s `vertical` variant**, not two hand-rolled rules. The half star is real clipped geometry — an empty star with a 50%-wide overflow-hidden clip of a filled star over it — because the accent-700 fill is darker than the accent-600 solid star, so recoloring a whole glyph would make "half" render heavier than "full".          |
+| `OfferUi`           | `components/offer-ui/`           | Offer lifecycle: pending (3 buttons), floor warning (70% minimum), accepted (checkout CTA). Countdown timer. The offer amount no longer renders in `--color-accent-500`, which clears 4.5:1 on no surface in this palette.                                                                                                                                                                                                                                                            |
 
 ## State Management
 

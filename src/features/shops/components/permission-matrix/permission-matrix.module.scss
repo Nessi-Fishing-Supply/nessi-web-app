@@ -32,7 +32,7 @@
 
 .mobileFeatureLabel {
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-700);
 }
 
@@ -43,7 +43,7 @@
   padding: var(--spacing-100) var(--spacing-300);
   border-radius: var(--radius-800);
   font-size: var(--font-size-300);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   min-height: var(--spacing-700);
 
   &.level-full {
@@ -57,8 +57,8 @@
   }
 
   &.level-none {
-    background: var(--color-neutral-100);
-    color: var(--color-neutral-500);
+    background: var(--surface-raised);
+    color: var(--color-neutral-700);
   }
 }
 
@@ -81,10 +81,10 @@
 
 .headerCell {
   padding: var(--spacing-300) var(--spacing-400);
-  background: var(--color-neutral-100);
+  background: var(--surface-raised);
   font-size: var(--font-size-300);
-  font-weight: 600;
-  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-700);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-300);
   border-bottom: 1px solid var(--color-neutral-200);
@@ -106,7 +106,7 @@
 .featureCell {
   padding: var(--spacing-300) var(--spacing-400);
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-700);
   border-bottom: 1px solid var(--color-neutral-200);
   display: flex;
@@ -116,7 +116,7 @@
 
 .levelLabel {
   font-size: var(--font-size-300);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
 }
 
 .levelCell {
@@ -144,7 +144,7 @@
   }
 
   &.active-none {
-    background: var(--color-neutral-100);
-    color: var(--color-neutral-400);
+    background: var(--surface-raised);
+    color: var(--color-neutral-700);
   }
 }

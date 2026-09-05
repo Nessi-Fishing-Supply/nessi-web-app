@@ -24,7 +24,7 @@
 .label {
   margin: 0;
   font-size: var(--font-size-400);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-700);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-300);
@@ -33,14 +33,14 @@
 .amount {
   margin: 0;
   font-size: var(--font-size-1100);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
 }
 
 .amountSecondary {
   margin: 0;
   font-size: var(--font-size-1000);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-700);
 }
 

@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/context';
 import useOnboardingStore from '@/features/members/stores/onboarding-store';
-import ProgressIndicator from '@/features/members/components/onboarding/progress-indicator';
+import Stepper from '@/components/layout/stepper';
 import StepDisplayName from '@/features/members/components/onboarding/step-display-name';
 import StepIntent from '@/features/members/components/onboarding/step-intent';
 import StepFishingIdentity from '@/features/members/components/onboarding/step-fishing-identity';
@@ -45,10 +45,13 @@ export default function OnboardingWizard() {
   const isBuyer = intentData.intent === 'buyer';
   const visualStep = computeVisualStep(currentStep, isBuyer);
 
+  // Onboarding is numbers-only at every width — the step names are the headings on each screen.
+  const stepperSteps = Array.from({ length: totalSteps }, () => ({}));
+
   return (
     <div className={styles.wizard}>
       <div className={styles.progressWrapper}>
-        <ProgressIndicator currentStep={visualStep} totalSteps={totalSteps} />
+        <Stepper steps={stepperSteps} current={visualStep} ariaLabel="Onboarding progress" />
       </div>
       <div className={styles.stepContent}>
         {currentStep === 1 && <StepDisplayName />}

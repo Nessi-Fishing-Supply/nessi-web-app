@@ -37,7 +37,7 @@ export default function StepAvatar() {
       <div className={styles.footer}>
         <Button
           type="button"
-          style="primary"
+          variant="primary"
           fullWidth
           onClick={nextStep}
           ariaLabel="Continue to next step"

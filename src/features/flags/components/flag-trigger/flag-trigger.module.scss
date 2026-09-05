@@ -5,7 +5,7 @@
   margin-block-start: var(--spacing-600);
   padding: var(--spacing-200) var(--spacing-400);
   min-height: 44px;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-size: var(--font-size-200);
   cursor: pointer;
   background: none;
@@ -13,7 +13,7 @@
 
   &:hover,
   &:focus-visible {
-    color: var(--color-neutral-600);
+    color: var(--color-neutral-800);
     text-decoration: underline;
   }
 

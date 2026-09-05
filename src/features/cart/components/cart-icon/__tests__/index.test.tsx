@@ -20,7 +20,6 @@ describe('CartIcon', () => {
     render(<CartIcon />);
     const link = screen.getByRole('link', { name: 'Cart' });
     expect(link).toHaveAttribute('href', '/cart');
-    expect(link.className).not.toMatch(/light/);
   });
 
   it('folds the count into the label and shows a hidden numeric badge', () => {
@@ -28,15 +27,5 @@ describe('CartIcon', () => {
     render(<CartIcon />);
     expect(screen.getByRole('link', { name: 'Cart, 3 items' })).toBeInTheDocument();
     expect(screen.getByText('3')).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  it('adds the light class for tone="light"', () => {
-    render(<CartIcon tone="light" />);
-    expect(screen.getByRole('link', { name: 'Cart' }).className).toMatch(/light/);
-  });
-
-  it('appends a custom className', () => {
-    render(<CartIcon className="extra" />);
-    expect(screen.getByRole('link', { name: 'Cart' })).toHaveClass('extra');
   });
 });

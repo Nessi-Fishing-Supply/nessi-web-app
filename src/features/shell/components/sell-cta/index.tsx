@@ -27,7 +27,7 @@ export default function SellCta() {
   };
 
   return (
-    <Button style="primary" loading={busy} onClick={handleClick}>
+    <Button variant="primary" loading={busy} onClick={handleClick}>
       Get started
     </Button>
   );

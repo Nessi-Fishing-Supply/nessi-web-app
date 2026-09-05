@@ -17,7 +17,7 @@ export default function StartSellingCta({ onStartSelling }: StartSellingCtaProps
         Turn your unused fishing gear into cash. List items for free and reach thousands of anglers.
       </p>
       <div className={styles.action}>
-        <Button onClick={onStartSelling} style="primary">
+        <Button onClick={onStartSelling} variant="primary">
           Start selling
         </Button>
       </div>

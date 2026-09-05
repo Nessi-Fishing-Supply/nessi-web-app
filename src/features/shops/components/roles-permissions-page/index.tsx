@@ -52,7 +52,7 @@ export default function RolesPermissionsPage() {
     return (
       <div className={styles.page}>
         <p>Failed to load roles. Please refresh the page and try again.</p>
-        <Button style="secondary" onClick={() => refetch()}>
+        <Button variant="secondary" onClick={() => refetch()}>
           Retry
         </Button>
       </div>
@@ -71,7 +71,7 @@ export default function RolesPermissionsPage() {
         <h1 className={styles.title}>Roles &amp; Permissions</h1>
         {isOwner && (
           <div className={styles.addButton}>
-            <Button style="secondary" onClick={() => setIsUpsellOpen(true)}>
+            <Button variant="secondary" onClick={() => setIsUpsellOpen(true)}>
               <HiOutlinePlus aria-hidden="true" />
               Add Custom Role
             </Button>

@@ -21,17 +21,12 @@ describe('parseMessageContext', () => {
     expect(parseMessageContext(request)).toEqual({ type: 'shop', shopId: 'abc-123-def' });
   });
 
-  it('returns member context for empty header', () => {
+  it('returns an empty shopId for a bare "shop:" header', () => {
+    // Identity boundary: the parser does not reject an empty id, so every
+    // caller must treat shopId as untrusted input rather than a real shop.
     const request = new Request('http://localhost', {
-      headers: { 'X-Nessi-Context': '' },
+      headers: { 'X-Nessi-Context': 'shop:' },
     });
-    expect(parseMessageContext(request)).toEqual({ type: 'member' });
-  });
-
-  it('returns member context for invalid header format', () => {
-    const request = new Request('http://localhost', {
-      headers: { 'X-Nessi-Context': 'invalid' },
-    });
-    expect(parseMessageContext(request)).toEqual({ type: 'member' });
+    expect(parseMessageContext(request)).toEqual({ type: 'shop', shopId: '' });
   });
 });

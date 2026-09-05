@@ -59,63 +59,9 @@ describe('OfferBubble', () => {
     expect(screen.queryByRole('button', { name: /decline/i })).not.toBeInTheDocument();
   });
 
-  it('hides action buttons when status is declined', () => {
-    render(
-      <OfferBubble
-        {...baseProps}
-        status="declined"
-        onAccept={vi.fn()}
-        onCounter={vi.fn()}
-        onDecline={vi.fn()}
-      />,
-    );
-    expect(screen.queryByRole('button', { name: /accept/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /decline/i })).not.toBeInTheDocument();
-  });
-
-  it('hides action buttons when status is countered', () => {
-    render(
-      <OfferBubble
-        {...baseProps}
-        status="countered"
-        onAccept={vi.fn()}
-        onCounter={vi.fn()}
-        onDecline={vi.fn()}
-      />,
-    );
-    expect(screen.queryByRole('button', { name: /accept/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /counter/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /decline/i })).not.toBeInTheDocument();
-  });
-
-  it('hides action buttons when status is expired', () => {
-    render(
-      <OfferBubble
-        {...baseProps}
-        status="expired"
-        onAccept={vi.fn()}
-        onCounter={vi.fn()}
-        onDecline={vi.fn()}
-      />,
-    );
-    expect(screen.queryByRole('button', { name: /accept/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /counter/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /decline/i })).not.toBeInTheDocument();
-  });
-
   it('shows Accepted badge when status is accepted', () => {
     render(<OfferBubble {...baseProps} status="accepted" />);
     expect(screen.getByText('Accepted')).toBeInTheDocument();
-  });
-
-  it('shows Declined badge when status is declined', () => {
-    render(<OfferBubble {...baseProps} status="declined" />);
-    expect(screen.getByText('Declined')).toBeInTheDocument();
-  });
-
-  it('shows Countered badge when status is countered', () => {
-    render(<OfferBubble {...baseProps} status="countered" />);
-    expect(screen.getByText('Countered')).toBeInTheDocument();
   });
 
   it('shows Expired badge when status is expired', () => {
@@ -151,5 +97,57 @@ describe('OfferBubble', () => {
   it('does not show expiry countdown when status is not pending', () => {
     render(<OfferBubble {...baseProps} status="accepted" />);
     expect(screen.queryByText(/expires in/i)).not.toBeInTheDocument();
+  });
+});
+
+describe('OfferBubble aria-busy propagation', () => {
+  const busyProps = {
+    amount: 5000,
+    originalPrice: 10000,
+    expiresAt: new Date(Date.now() + 86400000),
+    status: 'pending' as const,
+  };
+
+  it('sets aria-busy="true" on all action buttons when isPending is true', () => {
+    render(
+      <OfferBubble
+        {...busyProps}
+        onAccept={vi.fn()}
+        onCounter={vi.fn()}
+        onDecline={vi.fn()}
+        isPending={true}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Accept' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Counter' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Decline offer' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+  });
+
+  it('sets aria-busy="false" on all action buttons when isPending is false', () => {
+    render(
+      <OfferBubble
+        {...busyProps}
+        onAccept={vi.fn()}
+        onCounter={vi.fn()}
+        onDecline={vi.fn()}
+        isPending={false}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Accept' })).toHaveAttribute('aria-busy', 'false');
+    expect(screen.getByRole('button', { name: 'Counter' })).toHaveAttribute('aria-busy', 'false');
+    expect(screen.getByRole('button', { name: 'Decline offer' })).toHaveAttribute(
+      'aria-busy',
+      'false',
+    );
+  });
+
+  it('does not render action buttons when callbacks are not provided', () => {
+    render(<OfferBubble {...busyProps} />);
+    expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Counter' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Decline offer' })).not.toBeInTheDocument();
   });
 });

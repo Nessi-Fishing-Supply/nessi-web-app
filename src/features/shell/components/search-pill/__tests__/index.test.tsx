@@ -52,11 +52,4 @@ describe('SearchPill', () => {
     expect(() => fireEvent.click(screen.getByRole('button', { name: 'Search' }))).not.toThrow();
     expect(useShellStore.getState().searchOverlayOpen).toBe(true);
   });
-
-  it('applies the light tone and an extra className', () => {
-    render(<SearchPill tone="light" className="extra" />);
-    const button = screen.getByRole('button', { name: 'Search' });
-    expect(button).toHaveAttribute('data-tone', 'light');
-    expect(button).toHaveClass('extra');
-  });
 });

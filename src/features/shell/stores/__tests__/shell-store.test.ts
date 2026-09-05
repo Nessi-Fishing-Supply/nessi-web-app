@@ -54,16 +54,6 @@ describe('useShellStore', () => {
     expect(useShellStore.getState().accountMenuOpen).toBe(false);
   });
 
-  it('setters write pendingSell, keyboardOpen and signingOut', () => {
-    const s = useShellStore.getState();
-    s.setPendingSell(true);
-    s.setKeyboardOpen(true);
-    s.setSigningOut(true);
-    expect(useShellStore.getState().pendingSell).toBe(true);
-    expect(useShellStore.getState().keyboardOpen).toBe(true);
-    expect(useShellStore.getState().signingOut).toBe(true);
-  });
-
   it('openGate below lg records reason, opener and continuation', () => {
     const opener = document.createElement('button');
     useShellStore
@@ -130,12 +120,20 @@ describe('useShellStore', () => {
     useShellStore.getState().openSearch();
     useShellStore.getState().openGate('inbox-guest');
     useShellStore.getState().setPendingSell(true);
+    useShellStore.getState().setKeyboardOpen(true);
     useShellStore.getState().setSigningOut(true);
+    // Asserted before reset() so the clears below cannot pass vacuously against
+    // setters that never wrote anything in the first place.
+    expect(useShellStore.getState().pendingSell).toBe(true);
+    expect(useShellStore.getState().keyboardOpen).toBe(true);
+    expect(useShellStore.getState().signingOut).toBe(true);
+
     useShellStore.getState().reset();
     const s = useShellStore.getState();
     expect(s.searchOverlayOpen).toBe(false);
     expect(s.gate).toBeNull();
     expect(s.pendingSell).toBe(false);
+    expect(s.keyboardOpen).toBe(false);
     expect(s.signingOut).toBe(false);
     expect(useAuthModalStore.getState().modal).toBe('login');
   });

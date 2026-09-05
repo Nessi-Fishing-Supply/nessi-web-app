@@ -1,4 +1,21 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+////////////////////
+/// Social Proof Strip
+///
+/// Two grounds, and both are deliberate.
+///
+/// The stats band keeps the DS's green-500 fill: white values measure 9.96:1 on it and the
+/// primary-200 labels 5.51:1, so it is already the strongest pairing in the system. The
+/// separators are the shared Divider's vertical variant, which is why no rule lives here.
+///
+/// The activity strip consumes the SEMANTIC surface layer (--surface-overlay) rather than
+/// the raw sand palette it was built on, and its border takes --surface-sunken — the system
+/// has no dedicated border alias, and that is the same value the shared Divider paints its
+/// rules with.
+///
+/// Deliberate DS exception — the stat value is 17px, not the DS's 18px. The type ramp has no
+/// 18px step and the token files are frozen, so --font-size-800 (17px) is the nearest one.
+/// One pixel of a 18px figure is not worth an off-ramp value.
+////////////////////
 
 .statsStrip {
   display: flex;
@@ -16,33 +33,23 @@
   flex-direction: column;
   align-items: center;
   gap: var(--spacing-50);
-  position: relative;
   flex: 1;
   min-width: 80px;
 }
 
 .statValue {
   font-size: var(--font-size-800);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-white);
   line-height: var(--line-height-100);
 }
 
 .statLabel {
   font-size: var(--font-size-200);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   letter-spacing: var(--letter-spacing-300);
   text-transform: uppercase;
   color: var(--color-primary-200);
-}
-
-.divider {
-  position: absolute;
-  right: 0;
-  top: 10%;
-  height: 80%;
-  width: 1px;
-  background-color: var(--color-primary-400);
 }
 
 .activityStrip {
@@ -50,30 +57,33 @@
   align-items: center;
   gap: var(--spacing-300);
   padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-surface-100);
-  border: 1px solid var(--color-surface-300);
+  background-color: var(--surface-overlay);
+  border: 1px solid var(--surface-sunken);
   border-radius: var(--radius-500);
   flex-wrap: wrap;
 }
 
 .pulse {
   display: block;
-  width: 8px;
-  height: 8px;
+  width: var(--size-dot);
+  height: var(--size-dot);
   border-radius: var(--radius-circle);
   background-color: var(--color-primary-500);
   flex-shrink: 0;
-  animation: pulse-dot 2s ease-in-out infinite;
+  animation: pulse-dot var(--duration-500) var(--easing-out) infinite alternate;
 }
 
+/* Ambient loop, tokenized the way Skeleton's breathe is: --duration-500 with `alternate`,
+   which gives a calm 1.2s round trip out of the ramp's longest step. The old 2s was a raw
+   duration and the token files are frozen. */
+
 @keyframes pulse-dot {
-  0%,
-  100% {
+  from {
     opacity: 1;
     transform: scale(1);
   }
 
-  50% {
+  to {
     opacity: 0.5;
     transform: scale(0.8);
   }
@@ -88,23 +98,23 @@
 }
 
 .activityUser {
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
 }
 
 .activityItem {
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
 }
 
 .activityPrice {
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-primary-500);
 }
 
 .activityTime {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   white-space: nowrap;
   flex-shrink: 0;
 }

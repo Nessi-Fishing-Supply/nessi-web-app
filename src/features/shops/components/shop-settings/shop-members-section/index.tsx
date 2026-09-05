@@ -152,7 +152,7 @@ function MemberRow({ member, isOwner, isCurrentUser, roles, onAction, isPending 
 
       {showLeaveButton && (
         <Button
-          style="danger"
+          variant="danger"
           onClick={() => onAction({ type: 'leave', member })}
           disabled={isPending}
           ariaLabel="Leave this shop"
@@ -413,7 +413,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
               }
             >
               <Button
-                style="secondary"
+                variant="secondary"
                 onClick={() => setIsInviteModalOpen(true)}
                 disabled={isAtCap}
                 icon={<HiUserAdd aria-hidden="true" />}
@@ -487,11 +487,11 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                 </p>
               )}
               <div className={styles.confirmActions}>
-                <Button style="secondary" onClick={closeModal}>
+                <Button variant="secondary" onClick={closeModal}>
                   Cancel
                 </Button>
                 <Button
-                  style="primary"
+                  variant="primary"
                   onClick={handleConfirmRoleChange}
                   disabled={!selectedRoleId || selectedRoleId === modalAction.member.role_id}
                 >
@@ -516,10 +516,10 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                 They will lose all access immediately. This action cannot be undone.
               </p>
               <div className={styles.confirmActions}>
-                <Button style="secondary" onClick={closeModal}>
+                <Button variant="secondary" onClick={closeModal}>
                   Cancel
                 </Button>
-                <Button style="danger" onClick={handleConfirmRemove}>
+                <Button variant="danger" onClick={handleConfirmRemove}>
                   Remove Member
                 </Button>
               </div>
@@ -566,14 +566,14 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
               />
               <div className={styles.confirmActions}>
                 <Button
-                  style="secondary"
+                  variant="secondary"
                   onClick={closeModal}
                   disabled={transferOwnership.isPending}
                 >
                   Cancel
                 </Button>
                 <Button
-                  style="danger"
+                  variant="danger"
                   onClick={handleTransferConfirm}
                   disabled={!isTransferPhraseMatch}
                   loading={transferOwnership.isPending}
@@ -639,14 +639,14 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
               />
               <div className={styles.confirmActions}>
                 <Button
-                  style="secondary"
+                  variant="secondary"
                   onClick={closeModal}
                   disabled={removeShopMember.isPending}
                 >
                   Cancel
                 </Button>
                 <Button
-                  style="danger"
+                  variant="danger"
                   onClick={handleConfirmLeave}
                   disabled={!isLeavePhraseMatch}
                   loading={removeShopMember.isPending}

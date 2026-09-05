@@ -19,11 +19,6 @@ afterEach(() => {
 });
 
 describe('RecentlySoldTicker', () => {
-  it('renders the "Recently Sold" header', () => {
-    render(<RecentlySoldTicker sales={sales} />);
-    expect(screen.getByText('Recently Sold')).toBeInTheDocument();
-  });
-
   it('renders all sale item titles in the DOM', () => {
     render(<RecentlySoldTicker sales={sales} />);
     expect(screen.getByText('Shimano Baitrunner')).toBeInTheDocument();

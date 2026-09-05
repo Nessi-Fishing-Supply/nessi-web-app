@@ -1,8 +1,17 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+////////////////////
+/// Recently Sold Ticker
+///
+/// The band consumes the semantic surface layer (--surface-raised on the page ground) rather
+/// than the raw sand palette, and takes --surface-sunken for its hairlines — the system has
+/// no dedicated border alias and that is the value the shared Divider paints rules with.
+///
+/// Secondary text moved off --color-neutral-500/-600, which measured 2.9:1 and 4.3:1 here,
+/// onto --color-neutral-700 at 7.01:1.
+////////////////////
 
 .ticker {
-  background-color: var(--color-surface-200);
-  border: 1px solid var(--color-surface-400);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--surface-sunken);
   border-radius: var(--radius-500);
   overflow: hidden;
 }
@@ -12,34 +21,36 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--spacing-200) var(--spacing-400);
-  border-bottom: 1px solid var(--color-surface-400);
+  border-bottom: 1px solid var(--surface-sunken);
 }
 
 .headerLabel {
   font-size: var(--font-size-300);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   letter-spacing: var(--letter-spacing-400);
   text-transform: uppercase;
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }
 
 .pulse {
   display: block;
-  width: 8px;
-  height: 8px;
+  width: var(--size-dot);
+  height: var(--size-dot);
   border-radius: var(--radius-circle);
   background-color: var(--color-primary-500);
-  animation: pulse-sale 2s ease-in-out infinite;
+  animation: pulse-sale var(--duration-500) var(--easing-out) infinite alternate;
 }
 
+/* Ambient loop, tokenized the way Skeleton's breathe is: --duration-500 with `alternate`
+   gives a calm 1.2s round trip out of the ramp's longest step. The old 2s was raw. */
+
 @keyframes pulse-sale {
-  0%,
-  100% {
+  from {
     opacity: 1;
     transform: scale(1);
   }
 
-  50% {
+  to {
     opacity: 0.4;
     transform: scale(0.75);
   }
@@ -85,14 +96,14 @@
 .info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--spacing-50);
   flex: 1;
   min-width: 0;
 }
 
 .title {
   font-size: var(--font-size-400);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   margin: 0;
   white-space: nowrap;
@@ -102,13 +113,13 @@
 
 .time {
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
 .price {
   font-size: var(--font-size-500);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   flex-shrink: 0;
 }

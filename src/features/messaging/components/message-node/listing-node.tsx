@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { formatPrice } from '@/features/shared/utils/format';
+
 import styles from './message-node.module.scss';
 
 interface ListingNodeProps {
@@ -11,10 +13,6 @@ interface ListingNodeProps {
     image_url?: string;
     status?: string;
   } | null;
-}
-
-function formatPrice(cents: number): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
 
 export default function ListingNode({ metadata }: ListingNodeProps) {

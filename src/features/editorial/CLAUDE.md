@@ -2,7 +2,13 @@
 
 ## Overview
 
-Discovery and editorial content — shop highlights, maker stories, featured listings, and social proof.
+Discovery and editorial content — shop highlights, maker stories, featured listings, social proof and
+the price-drop and recently-sold strips.
+
+**All seven have exactly one importer: `/dev/components`.** None renders in production. That is
+adoption work owned by SP2 (home and browse) and SP7 (profiles), not a design gap — every one of them
+had its DS pass in Phase 0. Bear it in mind when you change one: the showcase is the only place you
+will see the result, and the showcase is not a real listing photo.
 
 ## Components
 
@@ -13,6 +19,49 @@ Discovery and editorial content — shop highlights, maker stories, featured lis
 - `social-proof-strip/` — Stats strip or activity feed
 - `price-drop-alert/` — Price drop banner or saved-tab row
 - `recently-sold-ticker/` — Auto-scrolling transaction feed
+
+## What Phase 0 changed here, and what must not be undone
+
+Each of these is recorded in `docs/design/v1/components/exceptions.md`. Read that before "aligning"
+anything in this directory to the DS.
+
+- **`featured-listing-card` is no longer one enclosing `<a>`.** The watch `<button>` was nested inside
+  the card's anchor — invalid HTML, and it leaves assistive tech guessing which control is being
+  activated. The **title** now carries the `Link` and its `::after` is the hit area; the watch button
+  sits above it at a higher z-index. Do not collapse it back into a single wrapping anchor.
+  Its `conditionVariant` prop is **dead** — the stylesheet has no `.conditionX` classes, so
+  `styles['condition' + variant]` resolved to `undefined` and emitted a literal `"undefined"` class.
+  The class is now only appended when it exists. SP2 should delete the prop or swap the hand-rolled
+  pill for the real `ConditionBadge`.
+- **`featured-listing-card` and `shop-highlight` keep literal `rgb()` values** for their gradient
+  scrims, frosted-glass fills and white-with-alpha text. They composite against **arbitrary listing
+  photography**, not against a palette color, and no alpha ramp is tokenized. A token sweep must leave
+  them alone. The condition pill's raw `rgb(0 0 0 / 50%)` **was** replaced with `var(--scrim)`, which
+  is the same value under a token.
+- **Orange is a fill, never text.** `shop-highlight`'s rating star moved to `--color-accent-700` and
+  its SHOP badge from white-on-accent-500 (3.03:1 at 10px uppercase) to an accent-100 chip with
+  accent-800 ink (6.28:1). `--color-accent-500` clears 4.5:1 on no surface in this palette.
+- **`social-proof-strip`'s stat value is 17px** (`--font-size-800`) where the DS says 18px. The type
+  ramp has no 18px step and the token files are frozen.
+- **`species-browse-row`'s emoji is `--font-size-1100`** (24px) where the raw value was 26px. The fixed
+  non-responsive steps around it are 22px and 32px, and 24px does not resize at the md breakpoint the
+  way `--font-size-1200`/`-1300` would.
+- **Both ambient pulse dots** (`social-proof-strip`, `recently-sold-ticker`) run
+  `var(--duration-500) var(--easing-out) infinite alternate` with `from`/`to` keyframes, replacing a
+  raw `2s`. The duration ramp tops out at 600ms; `alternate` gives a 1.2s round trip. This is the same
+  idiom the shared `Skeleton` uses, so the system's ambient loops all read the same.
+- **`price-drop-alert` gained an optional `href`.** With it the saved row renders as a `Link` with a
+  44px min-height and a focus ring; without it, inert. It is optional rather than required because the
+  showcase's saved-row usage passes none.
+- **Borders on the activity strip and the sold ticker are `var(--surface-sunken)`**, not raw
+  `--color-surface-300`/`-400`. The semantic layer names no border alias, and `--surface-sunken`
+  resolves to `--color-surface-400` — the same value the shared `Divider` paints its rules with.
+
+## Testing note
+
+Five of the seven test files were outside the Phase 0 item's ownership and were not extended. The
+featured card's stretched-link restructure in particular deserves a test asserting the watch button is
+**not** inside the anchor. All five pass unchanged.
 
 ## Future
 

@@ -48,4 +48,25 @@ describe('FeaturedListingCard', () => {
     const btn = screen.getByRole('button', { name: /remove from watchlist/i });
     expect(btn).toHaveAttribute('aria-pressed', 'true');
   });
+
+  // The saved state is painted from `[aria-pressed='true']` rather than from a class, so the
+  // attribute has to be PRESENT and FALSE when unwatched, not merely absent. An unwatched
+  // button that dropped the attribute would silently render the saved orange circle's
+  // fallback — a dark scrim — with no way to tell the two states apart.
+  it('starts unwatched with aria-pressed explicitly false', () => {
+    render(<FeaturedListingCard {...baseProps} onWatch={vi.fn()} />);
+    const btn = screen.getByRole('button', { name: /add to watchlist/i });
+    expect(btn).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('flips aria-pressed when the watchlist button is toggled', () => {
+    render(<FeaturedListingCard {...baseProps} onWatch={vi.fn()} />);
+    const btn = screen.getByRole('button', { name: /add to watchlist/i });
+    expect(btn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(btn);
+    expect(screen.getByRole('button', { name: /remove from watchlist/i })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
 });

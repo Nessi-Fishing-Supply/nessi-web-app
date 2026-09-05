@@ -1,7 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 .ctaCard {
-  background: var(--color-neutral-200);
+  background: var(--surface-raised);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
   padding: var(--spacing-600) var(--spacing-400);
@@ -18,18 +18,18 @@
 
 .ctaIcon {
   font-size: var(--font-size-1300);
-  color: var(--color-accent-500);
+  color: var(--color-accent-800);
 }
 
 .ctaTitle {
   font-size: var(--font-size-900);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   margin: 0;
 }
 
 .ctaDescription {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   margin: 0;
   max-width: 360px;
 }

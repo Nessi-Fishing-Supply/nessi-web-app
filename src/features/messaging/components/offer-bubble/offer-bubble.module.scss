@@ -11,17 +11,19 @@
   max-width: 280px;
 }
 
+// accent-500 fills, accent-800 writes: the eyebrow is 10px uppercase text, so it needs
+// 4.5:1. accent-500 is 2.84:1 on the bubble's own --surface-overlay fill; accent-800 is 6.95:1.
 .label {
   font-size: var(--font-size-200);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   letter-spacing: var(--letter-spacing-500);
   text-transform: uppercase;
-  color: var(--color-accent-500);
+  color: var(--color-accent-800);
 }
 
 .amount {
   font-size: var(--font-size-1100);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   margin: 0;
   line-height: var(--line-height-100);
@@ -41,7 +43,7 @@
 
 .statusBadge {
   font-size: var(--font-size-400);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   margin: 0;
 }
 
@@ -53,8 +55,9 @@
   color: var(--color-error-500);
 }
 
+// 12px status text — same 4.5:1 bar as the eyebrow above.
 .countered {
-  color: var(--color-accent-500);
+  color: var(--color-accent-800);
 }
 
 .expired {
@@ -75,7 +78,7 @@
   justify-content: center;
   padding: var(--spacing-200) var(--spacing-400);
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-white);
   background-color: var(--color-success-500);
   border: none;
@@ -100,7 +103,7 @@
   justify-content: center;
   padding: var(--spacing-200) var(--spacing-400);
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-700);
   background-color: transparent;
   border: 1.5px solid var(--color-neutral-300);
@@ -127,7 +130,7 @@
   gap: var(--spacing-100);
   padding: var(--spacing-200) var(--spacing-400);
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-destructive-500);
   background-color: transparent;
   border: 1.5px solid var(--color-destructive-300);

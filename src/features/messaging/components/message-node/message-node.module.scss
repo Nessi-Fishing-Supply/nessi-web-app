@@ -75,7 +75,7 @@
 
 .listingNodeTitle {
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   margin: 0;
   white-space: nowrap;
@@ -85,7 +85,7 @@
 
 .listingNodePrice {
   font-size: var(--font-size-500);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   margin: 0;
 }
@@ -118,7 +118,11 @@
 .imageCell {
   position: relative;
   aspect-ratio: 1;
-  background-color: var(--color-neutral-100);
+
+  // The well behind a loading attachment. neutral-100 is a cold near-white and sits
+  // 1.09:1 from the message area's --surface-raised; --surface-sunken gives 1.29:1,
+  // the same treatment .listingNodeThumbEmpty already uses.
+  background-color: var(--surface-sunken);
   border: none;
   padding: 0;
   cursor: pointer;
@@ -134,7 +138,7 @@
   position: relative;
   aspect-ratio: 16 / 10;
   max-width: 280px;
-  background-color: var(--color-neutral-100);
+  background-color: var(--surface-sunken);
   border: none;
   padding: 0;
   cursor: pointer;

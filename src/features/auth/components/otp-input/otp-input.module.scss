@@ -9,18 +9,18 @@
 
 .emailText {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   text-align: center;
 }
 
 .emailAddress {
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
 }
 
 .instructions {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   text-align: center;
 }
 
@@ -109,7 +109,7 @@
   }
 
   &:disabled {
-    color: var(--color-neutral-500);
+    color: var(--color-neutral-700);
     text-decoration: none;
     cursor: not-allowed;
   }
@@ -117,7 +117,7 @@
 
 .cooldownText {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .spinner {
@@ -126,5 +126,5 @@
   align-items: center;
   gap: var(--spacing-200);
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }

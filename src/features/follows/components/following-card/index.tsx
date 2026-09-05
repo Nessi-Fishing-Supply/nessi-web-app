@@ -53,18 +53,18 @@ export default function FollowingCard({ item }: FollowingCardProps) {
           />
         </AppLink>
         <div className={styles.details}>
-          <AppLink href={profileHref} style="secondary">
+          <AppLink href={profileHref} variant="secondary">
             <span className={styles.name}>{item.name}</span>
           </AppLink>
           <div className={styles.meta}>
             <Pill color="default">{typeLabel}</Pill>
-            <DateTimeDisplay date={item.created_at} format="relative" />
+            <DateTimeDisplay date={item.created_at} format="relative" prefix="Followed" />
           </div>
         </div>
       </div>
       <div className={styles.actions}>
         <Button
-          style="danger"
+          variant="danger"
           outline
           loading={isPending}
           disabled={isPending}

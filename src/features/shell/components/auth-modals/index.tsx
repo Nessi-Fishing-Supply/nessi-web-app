@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import Modal from '@/components/layout/modal';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import Button from '@/components/controls/button';
 import LoginForm from '@/features/auth/components/login-form';
 import RegisterForm from '@/features/auth/components/registration-form';
@@ -12,10 +12,22 @@ import useShellStore from '@/features/shell/stores/shell-store';
 import type { Continuation } from '@/features/shell/types';
 import styles from './auth-modals.module.scss';
 
+// BottomSheet's body deliberately leaves its bottom gutter to the content, and `auth-modals.module.
+// scss` is outside this item's ownership, so the gutter is expressed here from the same two tokens
+// the sheet's own footer uses. It moves into a `.sheetBody` rule the moment that file is in scope —
+// see the handoff note.
+const SHEET_BODY_GUTTER = {
+  paddingBottom: 'calc(var(--spacing-600) + var(--shell-bottom-safe))',
+} as const;
+
 /**
- * The Login / Register Modal pair, driven by useAuthModalStore and mounted once
- * by the root layout. Runs the post-login continuation: `href` → router.push,
- * `sell` → shell-store pendingSell (consumed by SellEntryController, step 4).
+ * The Log In / Create Your Account sheet pair, driven by useAuthModalStore and mounted once by the
+ * root layout. Runs the post-login continuation: `href` → router.push, `sell` → shell-store
+ * pendingSell (consumed by SellEntryController, step 4).
+ *
+ * DS overlay type #6 — "sign in / join prompt (bottom sheet, contextual icon/title)"
+ * (`docs/design/v1/components/extraction.md:419`). These shipped as centered modals until the
+ * owner's 2026-09-05 ruling; an auth prompt raised mid-task from a tap belongs at the thumb.
  */
 export default function AuthModals() {
   const router = useRouter();
@@ -31,6 +43,27 @@ export default function AuthModals() {
   // synchronous stretch (otp-input/index.tsx:56,62), so a scheduled state update would not be
   // visible to handleRegisterSuccess and the invite branch could never run.
   const inviteAcceptedShopNameRef = useRef<string | null>(null);
+
+  // BottomSheet does not expose useOverlay's `returnFocusTo`, so the gate's explicit opener is
+  // restored here instead. The sheets' own restore runs first (child effects flush before the
+  // parent's) and lands on whatever happened to have focus; this one then lands on the element the
+  // gate actually handed us. Delete it the day BottomSheet grows the prop — see the handoff note.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (modal) {
+      wasOpenRef.current = true;
+      // Snapshotted while open: close() nulls `modal` and `returnFocusTo` in the same set().
+      returnFocusRef.current = returnFocusTo ?? null;
+      return;
+    }
+    if (!wasOpenRef.current) return;
+    wasOpenRef.current = false;
+    const target = returnFocusRef.current;
+    returnFocusRef.current = null;
+    target?.focus();
+  }, [modal, returnFocusTo]);
 
   const runContinuation = (continuation: Continuation | null) => {
     if (!continuation) return;
@@ -94,37 +127,43 @@ export default function AuthModals() {
 
   return (
     <>
-      <Modal
-        isOpen={modal === 'login'}
-        onClose={close}
-        ariaLabelledBy="login-title"
-        returnFocusTo={returnFocusTo}
-      >
-        <div className={styles.modalHeader}>
-          <h2 id="login-title">Log In</h2>
-          <Button style="dark" round outline onClick={switchToRegister}>
-            Register
-          </Button>
-        </div>
-        <LoginForm onSuccess={handleLoginSuccess} onClose={close} />
-      </Modal>
+      {/* The sheets stay mounted while closed (inert + visibility:hidden), so each form is rendered
+          only while its own sheet is open — a permanently mounted auth form would run its effects
+          on every page of the app. The sheet header now carries the title the <h2> used to. */}
+      <BottomSheet title="Log In" isOpen={modal === 'login'} onClose={close}>
+        {modal === 'login' && (
+          <div style={SHEET_BODY_GUTTER}>
+            <LoginForm onSuccess={handleLoginSuccess} onClose={close} />
+            {/* The Register switch used to sit opposite the title in the modal's header row. The
+                sheet header belongs to BottomSheet, so it becomes what it always was on a phone —
+                the secondary action under the primary one. */}
+            <div className={styles.modalHeader}>
+              <Button variant="dark" outline fullWidth onClick={switchToRegister}>
+                Register
+              </Button>
+            </div>
+          </div>
+        )}
+      </BottomSheet>
 
-      <Modal
+      <BottomSheet
+        title="Create Your Account"
         isOpen={modal === 'register'}
         onClose={handleRegisterClose}
-        ariaLabelledBy="register-title"
-        returnFocusTo={returnFocusTo}
       >
-        <h2 id="register-title">Create Your Account</h2>
-        <RegisterForm
-          onSuccess={handleRegisterSuccess}
-          onSwitchToLogin={switchToLogin}
-          inviteToken={inviteToken ?? undefined}
-          onInviteAccepted={(data) => {
-            inviteAcceptedShopNameRef.current = data.shopName;
-          }}
-        />
-      </Modal>
+        {modal === 'register' && (
+          <div style={SHEET_BODY_GUTTER}>
+            <RegisterForm
+              onSuccess={handleRegisterSuccess}
+              onSwitchToLogin={switchToLogin}
+              inviteToken={inviteToken ?? undefined}
+              onInviteAccepted={(data) => {
+                inviteAcceptedShopNameRef.current = data.shopName;
+              }}
+            />
+          </div>
+        )}
+      </BottomSheet>
     </>
   );
 }

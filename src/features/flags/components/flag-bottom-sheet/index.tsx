@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import BottomSheet from '@/components/layout/bottom-sheet';
+import Button from '@/components/controls/button';
+import Modal from '@/components/layout/modal';
 import { useToast } from '@/components/indicators/toast/context';
 import { FLAG_REASONS } from '@/features/flags/constants/reasons';
 import { useSubmitFlag } from '@/features/flags/hooks/use-flags';
@@ -9,6 +10,16 @@ import { flagSchema } from '@/features/flags/validations/flag';
 import type { FlagReason, FlagTargetType } from '@/features/flags/types/flag';
 import styles from './flag-bottom-sheet.module.scss';
 
+/**
+ * DS overlay type #7 — "report listing (centered modal, radio options)"
+ * (`docs/design/v1/components/extraction.md:420`). This was the one overlay pointing the wrong way:
+ * a bottom sheet where the DS asks for a centered modal, which the owner's 2026-09-05 ruling
+ * reversed. The radio list `FLAG_REASONS` already renders is exactly what the DS describes.
+ *
+ * The component and its folder keep the `flag-bottom-sheet` name only because the barrel
+ * (`src/features/flags/index.ts`) and `flag-trigger` are outside this item's ownership — see the
+ * handoff note asking for the rename.
+ */
 interface FlagBottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
@@ -103,7 +114,7 @@ export default function FlagBottomSheet({
     submitFlag.isPending;
 
   return (
-    <BottomSheet title={`Report ${displayType}`} isOpen={isOpen} onClose={handleClose}>
+    <Modal isOpen={isOpen} onClose={handleClose} title={`Report ${displayType}`}>
       <fieldset className={styles.fieldset}>
         <legend className="sr-only">Why are you reporting this {targetType}?</legend>
 
@@ -163,16 +174,17 @@ export default function FlagBottomSheet({
       </div>
 
       <div className={styles.footer}>
-        <button
-          type="button"
-          className={styles.submitButton}
+        <Button
+          variant="primary"
+          size="lg"
+          fullWidth
+          loading={submitFlag.isPending}
           disabled={isSubmitDisabled}
-          aria-busy={submitFlag.isPending}
           onClick={handleSubmit}
         >
-          {submitFlag.isPending ? 'Submitting...' : 'Submit Report'}
-        </button>
+          Submit Report
+        </Button>
       </div>
-    </BottomSheet>
+    </Modal>
   );
 }

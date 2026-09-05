@@ -4,6 +4,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 import styles from './maker-story-block.module.scss';
 
+/**
+ * Maker Story Block — the DS's editorial moment
+ * (docs/design/v1/components/extraction.md:370-374): a square portrait with a caption, a
+ * serif pull quote behind a 3px orange rule, one narrative paragraph and a ghost green CTA.
+ *
+ * The serif face here is deliberate — the DS sanctions DM Serif Display for the pull quote
+ * and almost nowhere else.
+ */
+
 interface MakerStoryBlockProps {
   quote: string;
   author: string;

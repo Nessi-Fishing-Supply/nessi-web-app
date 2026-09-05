@@ -89,7 +89,9 @@
 
 .count {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+
+  // 2.33:1 at neutral-500 on the strip's own --surface-raised ground; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   white-space: nowrap;
 }
 
@@ -117,7 +119,9 @@
   }
 
   &:disabled {
-    background-color: var(--color-neutral-200);
+    // neutral-200 is 1.010:1 against the strip's --surface-raised ground — the disabled
+    // button vanished. --surface-sunken holds 1.29:1 and stays in the warm ramp.
+    background-color: var(--surface-sunken);
     color: var(--color-neutral-400);
     cursor: not-allowed;
   }

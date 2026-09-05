@@ -94,7 +94,10 @@ Thin fetch wrappers using `@/libs/fetch` helpers:
 
 ### Components (`components/`)
 
-- `notification-item/` — Single notification row with icon, text, timestamp, unread dot
+- `notification-item/` — a **thin adapter** over the shared `@/components/indicators/notification-row`
+  that supplies mark-read plus link navigation. It owns no markup and no styles of its own; the row's
+  anatomy, its unread treatment and its timestamp (a shared `DateTimeDisplay`) all live in the shared
+  component. Change the row's appearance there, not here.
 
 The bell button and its dropdown panel were removed in SP1 step 7. Notifications are now a route,
 `/dashboard/notifications`, reached from the account menu and the bottom tab bar, and the unread
@@ -134,6 +137,8 @@ src/features/notifications/
 │   └── use-mark-all-notifications-read.ts
 ├── components/
 │   └── notification-item/
+│       ├── index.tsx                     # adapter over @/components/indicators/notification-row
+│       └── __tests__/
 └── utils/
     ├── notification-config.ts
     ├── dispatch-notification.ts

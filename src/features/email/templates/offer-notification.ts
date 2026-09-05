@@ -1,7 +1,7 @@
 import type { EmailTemplate } from '../types';
 import { escapeHtml } from './utils';
 import { emailLayout } from './layout';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 
 export type OfferEventType = 'received' | 'accepted' | 'declined' | 'countered' | 'expiring';
 
@@ -48,7 +48,7 @@ export function offerNotification({
 }: OfferNotificationParams): EmailTemplate {
   const safeTitle = escapeHtml(listingTitle);
   const safeSender = escapeHtml(senderName);
-  const formattedPrice = formatPrice(amount);
+  const formattedPrice = formatPriceExact(amount);
   const threadUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/messages/${threadId}`;
   const subject = subjects[type](safeTitle);
   const copy = bodyCopy[type](safeSender, formattedPrice, safeTitle);

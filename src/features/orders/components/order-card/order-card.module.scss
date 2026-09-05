@@ -17,7 +17,9 @@
     border-color var(--transition-color);
 
   &:hover {
-    background-color: var(--color-neutral-100);
+    // Warm wash: neutral-100 is a cold near-white and reads as a gray smear on the
+    // sand page ground. --surface-raised holds the same 1.21:1 lift, in the palette.
+    background-color: var(--surface-raised);
   }
 
   &:focus-visible {
@@ -47,7 +49,7 @@
   border-radius: var(--radius-100);
   overflow: hidden;
   flex-shrink: 0;
-  background-color: var(--color-neutral-100);
+  background-color: var(--surface-raised);
 
   @include breakpoint(md) {
     width: 80px;
@@ -58,7 +60,10 @@
 .placeholder {
   width: 100%;
   height: 100%;
-  background-color: var(--color-neutral-200);
+
+  // Fills the whole thumbnail well, so it has to read against the row behind it,
+  // not against the well: --surface-sunken keeps 1.15:1 there.
+  background-color: var(--surface-sunken);
 }
 
 .details {
@@ -72,7 +77,7 @@
 .title {
   margin: 0;
   font-size: var(--font-size-600);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   white-space: nowrap;
   overflow: hidden;
@@ -82,20 +87,27 @@
 .seller {
   margin: 0;
   font-size: var(--font-size-400);
-  color: var(--color-neutral-600);
+
+  // neutral-600 is 3.53:1 on the sand page ground and fails 1.4.3; neutral-700 is 6.26:1.
+  color: var(--color-neutral-700);
 }
 
 .meta {
   margin: 0;
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+
+  // The buyer's own order number, date and total — 2.08:1 at neutral-500. neutral-700 is 6.26:1.
+  color: var(--color-neutral-700);
   display: flex;
   align-items: center;
   gap: var(--spacing-100);
 }
 
+// Same hairline-separator trap as the metric rows: decorative, but visible text, so 1.4.3
+// applies. neutral-300 is 1.02:1 on the sand page ground the transparent card sits on;
+// neutral-700 is 6.26:1 there and 7.01:1 on the --surface-raised hover wash.
 .dot {
-  color: var(--color-neutral-300);
+  color: var(--color-neutral-700);
 }
 
 .status {

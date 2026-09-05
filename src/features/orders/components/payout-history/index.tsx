@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import { usePayoutHistory } from '@/features/orders/hooks/use-payout-history';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import styles from './payout-history.module.scss';
@@ -76,12 +76,12 @@ export default function PayoutHistory() {
                     <span className={styles.noOrder}>—</span>
                   )}
                 </td>
-                <td className={styles.alignRight}>{formatPrice(t.amount)}</td>
+                <td className={styles.alignRight}>{formatPriceExact(t.amount)}</td>
                 <td className={`${styles.alignRight} ${styles.feeCell}`}>
-                  {t.nessiFeeCents > 0 ? `-${formatPrice(t.nessiFeeCents)}` : '—'}
+                  {t.nessiFeeCents > 0 ? `-${formatPriceExact(t.nessiFeeCents)}` : '—'}
                 </td>
                 <td className={`${styles.alignRight} ${styles.netCell}`}>
-                  {formatPrice(t.netAmount)}
+                  {formatPriceExact(t.netAmount)}
                 </td>
               </tr>
             ))}

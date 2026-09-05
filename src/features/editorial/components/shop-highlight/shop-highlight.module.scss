@@ -1,5 +1,47 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 
+////////////////////
+/// Shop Highlight
+///
+/// Four contrast fixes, all of them meaning-carrying:
+///
+/// - `.starIcon` was --color-accent-500 at 2.61:1 on --surface-raised. A rating star is a
+///   graphical object under WCAG 1.4.11, so it needs 3:1 and it failed even that lower bar.
+///   --color-accent-700 measures 4.05:1, the same step rating-display already documents.
+/// - `.shopBadge` was --color-white on an accent-500 fill at 3.03:1. It is now the tinted
+///   chip the owner approved for ConditionBadge: accent-100 ground, accent-800 ink, 6.28:1.
+/// - `.sales` was --color-neutral-500 (2.9:1) and is now --color-neutral-700 (7.01:1).
+/// - `.avatarFallback` was --color-white on a --color-primary-400 fill at 4.03:1. The initial
+///   is 14px/700, and large text starts at 18.66px bold, so the bar is 4.5:1 and not 3:1 —
+///   which is how 4.03 shipped. --color-primary-500 is the lightest green on the ramp that
+///   clears it, at 9.96:1. Same rule and same step the Avatar gradients now use.
+///
+/// The white text over the hero photograph and the preview tiles is a fifth fix, and the
+/// largest. It used to be excused on the grounds that it "composites against an arbitrary
+/// photo, not against a palette color", with a text-shadow doing the work. Both halves of
+/// that were wrong. A blurred shadow is a legibility aid; WCAG scores the composite of text
+/// against background and a shadow does not change it. And "arbitrary" has a worst case that
+/// is not hypothetical on this marketplace: a lure, a reel or a spool of line shot on a white
+/// sweep is one of the commonest used-gear photos there is.
+///
+/// Both scrims are therefore computed against a PURE WHITE photograph, rgb(255 255 255). A
+/// black film of opacity a over white composites to 255(1-a); white text needs a >= 0.535 for
+/// 4.5:1 and 85%-white text needs a >= 0.589. The house value over photography is 65%, which
+/// gives 6.98:1 for white ink and 5.60:1 for 85% white.
+///
+/// The old `.heroOverlay` reached 60% only at the very bottom EDGE and was fully transparent
+/// by half height, so the identity block — which sits 12-52px up a 160px hero, i.e. from 7% to
+/// 33% — landed where the film had already faded to a = 0.24-0.30. Measured 1.78:1 on
+/// `.heroName`. The fix is the SHAPE, not just the strength: the film now holds 65% flat to
+/// 40% height (64px, clear of a two-line shop name at 61px) before it fades.
+///
+/// `.previewItem` had no scrim at all, so `.previewPrice` was white on white at 1.00:1.
+/// It gets a `::after` film on the same plateau-then-fade shape.
+///
+/// The text-shadows stay for edge definition on a busy photo. They are not counted toward
+/// any ratio above.
+////////////////////
+
 .card {
   display: flex;
   flex-direction: column;
@@ -19,7 +61,12 @@
 .heroOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(0 0 0 / 60%) 0%, rgb(0 0 0 / 0%) 50%);
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 65%) 0%,
+    rgb(0 0 0 / 65%) 40%,
+    rgb(0 0 0 / 0%) 80%
+  );
   z-index: 1;
 }
 
@@ -28,11 +75,11 @@
   top: var(--spacing-300);
   right: var(--spacing-300);
   z-index: 2;
-  padding: var(--spacing-50) var(--spacing-200);
-  background-color: var(--color-accent-500);
-  color: var(--color-white);
-  font-size: var(--font-size-200);
-  font-weight: 700;
+  padding: var(--spacing-50) var(--spacing-300);
+  background-color: var(--color-accent-100);
+  color: var(--color-accent-800);
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-700);
   letter-spacing: var(--letter-spacing-400);
   text-transform: uppercase;
   border-radius: var(--radius-800);
@@ -53,6 +100,9 @@
   height: 40px;
   border-radius: var(--radius-circle);
   overflow: hidden;
+
+  /* The ring used to be white-on-white over a blown-out photo. It is inside the 65% plateau
+     now, so it reads at 6.98:1 without changing color. */
   border: 2px solid var(--color-white);
   flex-shrink: 0;
   position: relative;
@@ -64,21 +114,21 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  background-color: var(--color-primary-400);
+  background-color: var(--color-primary-500);
   color: var(--color-white);
   font-size: var(--font-size-600);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
 }
 
 .heroMeta {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--spacing-50);
 }
 
 .heroName {
   font-size: var(--font-size-600);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-white);
   margin: 0;
   text-shadow: 0 1px 2px rgb(0 0 0 / 40%);
@@ -86,7 +136,7 @@
 
 .heroLocation {
   font-size: var(--font-size-300);
-  color: rgb(255 255 255 / 80%);
+  color: rgb(255 255 255 / 85%);
   margin: 0;
 }
 
@@ -116,7 +166,7 @@
   background-color: var(--color-primary-100);
   color: var(--color-primary-600);
   font-size: var(--font-size-400);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   border-radius: var(--radius-800);
 }
 
@@ -131,6 +181,24 @@
   aspect-ratio: 1;
   border-radius: var(--radius-300);
   overflow: hidden;
+
+  /* The tile's scrim. A generated box rather than an element because the markup here is
+     photo-plus-price and nothing else; it paints after the <span>, so both carry a z-index.
+     The narrowest tile this grid produces is ~61px (a 200px card body, three up, 8px gaps)
+     and the price band tops out 17px above the tile floor, so the plateau runs to 36% —
+     22px at 61px wide, 43px at 120px — and the film is gone by 72%. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      to top,
+      rgb(0 0 0 / 65%) 0%,
+      rgb(0 0 0 / 65%) 36%,
+      rgb(0 0 0 / 0%) 72%
+    );
+  }
 }
 
 .previewPrice {
@@ -138,9 +206,13 @@
   bottom: var(--spacing-100);
   left: var(--spacing-100);
   right: var(--spacing-100);
+  z-index: 2;
   font-size: var(--font-size-300);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-white);
+
+  /* Edge definition only — a blurred shadow is not a contrast mechanism and is not counted
+     toward the 6.98:1 the scrim above delivers. */
   text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
   text-align: center;
 }
@@ -162,19 +234,19 @@
   align-items: center;
   gap: var(--spacing-100);
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-800);
 }
 
 .starIcon {
-  width: 14px;
-  height: 14px;
-  color: var(--color-accent-500);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  color: var(--color-accent-700);
 }
 
 .sales {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .cta {
@@ -183,13 +255,13 @@
   justify-content: center;
   padding: var(--spacing-200) var(--spacing-400);
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-white);
   background-color: var(--color-primary-500);
   text-decoration: none;
   border-radius: var(--radius-800);
   transition: var(--transition-basic);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
 
   &:hover {
     background-color: var(--color-primary-600);

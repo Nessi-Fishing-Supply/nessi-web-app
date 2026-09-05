@@ -58,7 +58,7 @@ export default function AddressCard({
             <span className={styles.confirmText}>Are you sure?</span>
             <div className={styles.confirmButtons}>
               <Button
-                style="secondary"
+                variant="secondary"
                 onClick={handleCancelDelete}
                 disabled={isDeleting}
                 ariaLabel="Cancel delete"
@@ -66,7 +66,7 @@ export default function AddressCard({
                 Cancel
               </Button>
               <Button
-                style="danger"
+                variant="danger"
                 onClick={handleConfirmDelete}
                 loading={isDeleting}
                 ariaLabel={`Confirm delete ${address.label} address`}
@@ -78,14 +78,14 @@ export default function AddressCard({
         ) : (
           <>
             <Button
-              style="secondary"
+              variant="secondary"
               onClick={() => onEdit(address)}
               ariaLabel={`Edit ${address.label} address`}
             >
               Edit
             </Button>
             <Button
-              style="danger"
+              variant="danger"
               onClick={handleDeleteClick}
               ariaLabel={`Delete ${address.label} address`}
             >
@@ -93,7 +93,7 @@ export default function AddressCard({
             </Button>
             {!address.is_default && (
               <Button
-                style="secondary"
+                variant="secondary"
                 onClick={() => onSetDefault(address.id)}
                 loading={isSettingDefault}
                 ariaLabel={`Set ${address.label} as default address`}

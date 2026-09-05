@@ -1,4 +1,14 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+////////////////////
+/// Price Drop Alert
+///
+/// Contrast, on the densest element in the editorial set. Two declarations here used to be
+/// unreadable: the banner's struck-through old price sat at 2.18:1 on the success tint and
+/// the saved row's at 1.47:1 on the raised surface. Both are meaningful text under WCAG
+/// 1.4.3, so both are --color-neutral-700 now (6.57:1 and 7.01:1).
+///
+/// The saved row is a 44px tap target because it is a link to the listing, per the project's
+/// hard minimum-touch-target rule.
+////////////////////
 
 .banner {
   display: flex;
@@ -12,8 +22,7 @@
 }
 
 .bannerIcon {
-  width: 20px;
-  height: 20px;
+  font-size: var(--font-size-750);
   color: var(--color-success-500);
   flex-shrink: 0;
 }
@@ -27,28 +36,18 @@
 }
 
 .bannerTitle {
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-success-500);
 }
 
 .oldPriceBanner {
   text-decoration: line-through;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .newPriceBanner {
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-success-500);
-}
-
-.dropBadge {
-  padding: var(--spacing-100) var(--spacing-200);
-  background-color: var(--color-success-500);
-  color: var(--color-white);
-  font-size: var(--font-size-300);
-  font-weight: 700;
-  border-radius: var(--radius-800);
-  flex-shrink: 0;
 }
 
 .savedRow {
@@ -56,8 +55,23 @@
   align-items: center;
   gap: var(--spacing-300);
   padding: var(--spacing-300) var(--spacing-400);
+  min-height: var(--min-touch-target);
   background-color: var(--surface-raised);
   border-radius: var(--radius-300);
+}
+
+.savedRowLink {
+  text-decoration: none;
+  transition: var(--transition-color);
+
+  &:hover {
+    background-color: var(--surface-overlay);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
 }
 
 .thumbnail {
@@ -78,7 +92,7 @@
 
 .savedName {
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   margin: 0;
   white-space: nowrap;
@@ -94,13 +108,13 @@
 
 .newPrice {
   font-size: var(--font-size-600);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-success-500);
 }
 
 .oldPrice {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-400);
+  color: var(--color-neutral-700);
   text-decoration: line-through;
 }
 
@@ -109,7 +123,7 @@
   background-color: var(--color-success-100);
   color: var(--color-success-500);
   font-size: var(--font-size-300);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   border-radius: var(--radius-800);
   flex-shrink: 0;
 }

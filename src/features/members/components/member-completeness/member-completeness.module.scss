@@ -31,7 +31,7 @@
 
 .label {
   font-size: var(--font-size-200);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-primary-500);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -39,7 +39,7 @@
 
 .percentage {
   font-size: var(--font-size-900);
-  font-weight: 800;
+  font-weight: var(--font-weight-700);
   color: var(--color-primary-500);
   letter-spacing: -0.02em;
 
@@ -51,7 +51,7 @@
 .track {
   width: 100%;
   height: var(--spacing-300);
-  background-color: var(--color-neutral-200);
+  background-color: var(--surface-sunken);
   border-radius: var(--radius-800);
   overflow: hidden;
   position: relative;
@@ -71,8 +71,13 @@
     var(--color-primary-400) 65%,
     var(--color-accent-500) 100%
   );
-  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: progress-fill 1.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+
+  /* 1s / 1.2s are reveal periods, not UI transition durations, so they have no token
+     (--duration-500 tops out at 600ms). The curves are tokenized. `progress-fill` is excused by
+     name in .stylelintrc.json's ignoreAnimations; the transition has no name to excuse. */
+  /* stylelint-disable-next-line nessi/no-raw-design-values -- reveal period, see above */
+  transition: width 1s var(--easing-out);
+  animation: progress-fill 1.2s var(--easing-out) both;
 }
 
 .milestones {

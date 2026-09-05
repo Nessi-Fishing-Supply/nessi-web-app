@@ -45,17 +45,17 @@ export default function BlockedMemberCard({ item }: BlockedMemberCardProps) {
           <Avatar size="md" name={item.name} imageUrl={item.avatar_url ?? undefined} />
         </AppLink>
         <div className={styles.details}>
-          <AppLink href={profileHref} style="secondary">
+          <AppLink href={profileHref} variant="secondary">
             <span className={styles.name}>{item.name}</span>
           </AppLink>
           <div className={styles.meta}>
-            <DateTimeDisplay date={item.created_at} format="relative" />
+            <DateTimeDisplay date={item.created_at} format="relative" prefix="Blocked" />
           </div>
         </div>
       </div>
       <div className={styles.actions}>
         <Button
-          style="danger"
+          variant="danger"
           outline
           loading={isPending}
           disabled={isPending}

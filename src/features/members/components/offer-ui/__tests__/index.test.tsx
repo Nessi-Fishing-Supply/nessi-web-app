@@ -22,11 +22,6 @@ describe('OfferUi — pending status', () => {
     expect(screen.getByText('$120')).toBeInTheDocument();
   });
 
-  it('renders the countdown expiry label', () => {
-    render(<OfferUi amount={80} originalPrice={120} expiresAt={futureDate} status="pending" />);
-    expect(screen.getByText('Expires in')).toBeInTheDocument();
-  });
-
   it('fires onDecline, onCounter, and onAccept callbacks', () => {
     const onDecline = vi.fn();
     const onCounter = vi.fn();

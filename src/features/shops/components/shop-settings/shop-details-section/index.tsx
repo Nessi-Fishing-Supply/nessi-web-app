@@ -245,14 +245,14 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
           <p>Changing your handle will break any existing links to your shop. Are you sure?</p>
           <div className={styles.modalActions}>
             <Button
-              style="secondary"
+              variant="secondary"
               onClick={handleSlugModalCancel}
               disabled={updateShopSlug.isPending}
             >
               Cancel
             </Button>
             <Button
-              style="primary"
+              variant="primary"
               onClick={handleSlugConfirm}
               loading={updateShopSlug.isPending}
               ariaLabel="Confirm handle change"

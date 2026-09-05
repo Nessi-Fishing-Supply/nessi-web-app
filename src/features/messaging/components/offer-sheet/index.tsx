@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useId, useCallback } from 'react';
-import Modal from '@/components/layout/modal';
+import Button from '@/components/controls/button';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import { useToast } from '@/components/indicators/toast/context';
 import { useCreateOffer } from '@/features/messaging/hooks/use-create-offer';
 import { useOfferActions } from '@/features/messaging/hooks/use-offer-actions';
@@ -10,7 +11,7 @@ import {
   calculateDefaultOffer,
   calculateMinOffer,
 } from '@/features/messaging/utils/offer-validation';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPrice, formatPriceExact } from '@/features/shared/utils/format';
 import styles from './offer-sheet.module.scss';
 
 interface OfferSheetProps {
@@ -30,6 +31,11 @@ function centsToDollars(cents: number): string {
   return (cents / 100).toFixed(2);
 }
 
+/**
+ * DS overlay type #3 — "make an offer (bottom sheet, 70% floor, error validation)"
+ * (`docs/design/v1/components/extraction.md:416`). It was named a sheet and rendered as a centered
+ * modal; the owner's 2026-09-05 ruling put the component and its name back in agreement.
+ */
 function dollarsToCents(dollars: string): number {
   const parsed = parseFloat(dollars);
   if (isNaN(parsed)) return 0;
@@ -111,7 +117,7 @@ export default function OfferSheet({
 
       const cents = dollarsToCents(val);
       const result = validateOfferAmount(cents, listingPriceCents);
-      setError(result.valid ? null : `Minimum offer is ${formatPrice(minCents)}`);
+      setError(result.valid ? null : `Minimum offer is ${formatPriceExact(minCents)}`);
     },
     [listingPriceCents, minCents],
   );
@@ -125,7 +131,7 @@ export default function OfferSheet({
   const handleSubmit = useCallback(() => {
     const result = validateOfferAmount(amountCents, listingPriceCents);
     if (!result.valid) {
-      setError(`Minimum offer is ${formatPrice(minCents)}`);
+      setError(`Minimum offer is ${formatPriceExact(minCents)}`);
       return;
     }
 
@@ -150,14 +156,13 @@ export default function OfferSheet({
   const buyerFee = 0; // placeholder
   const totalCents = amountCents + buyerFee;
 
-  const titleId = `${errorId}-title`;
-
   return (
-    <Modal isOpen={isOpen} onClose={onClose} ariaLabelledBy={titleId}>
-      <h2 id={titleId} className={styles.modalTitle}>
-        {mode === 'create' ? 'Make an Offer' : 'Counter Offer'}
-      </h2>
-
+    // The sheet renders the heading and owns the accessible name, so the hand-rolled <h2> is gone.
+    <BottomSheet
+      title={mode === 'create' ? 'Make an Offer' : 'Counter Offer'}
+      isOpen={isOpen}
+      onClose={onClose}
+    >
       <div className={styles.listingContext}>
         <div>
           <p className={styles.listingTitle}>{listingTitle}</p>
@@ -198,27 +203,32 @@ export default function OfferSheet({
       <div className={styles.feeBreakdown}>
         <div className={styles.feeRow}>
           <span>Offer amount</span>
-          <span>{formatPrice(amountCents)}</span>
+          <span>{formatPriceExact(amountCents)}</span>
         </div>
         <div className={styles.feeRow}>
           <span>Buyer fee</span>
-          <span>{formatPrice(buyerFee)}</span>
+          <span>{formatPriceExact(buyerFee)}</span>
         </div>
         <div className={`${styles.feeRow} ${styles.feeRowTotal}`}>
           <span>Total</span>
-          <span>{formatPrice(totalCents)}</span>
+          <span>{formatPriceExact(totalCents)}</span>
         </div>
       </div>
 
-      <button
-        type="button"
-        className={styles.submitBtn}
-        onClick={handleSubmit}
-        disabled={!isValid || isPending}
-        aria-busy={isPending}
-      >
-        {isPending ? 'Sending...' : mode === 'create' ? 'Send Offer' : 'Send Counter'}
-      </button>
-    </Modal>
+      {/* The DS sheet's CTA is the shared Button. BottomSheet's own `cta` prop cannot express a
+          disabled or loading action, so it lives in the body's footer instead — see the handoff. */}
+      <div className={styles.footer}>
+        <Button
+          variant="primary"
+          size="lg"
+          fullWidth
+          onClick={handleSubmit}
+          loading={isPending}
+          disabled={!isValid || isPending}
+        >
+          {mode === 'create' ? 'Send Offer' : 'Send Counter'}
+        </Button>
+      </div>
+    </BottomSheet>
   );
 }

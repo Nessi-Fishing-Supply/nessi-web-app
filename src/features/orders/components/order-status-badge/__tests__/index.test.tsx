@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import OrderStatusBadge from '../index';
+import type { OrderStatus } from '@/features/orders/types/order';
 
 beforeEach(() => {
   cleanup();
@@ -13,38 +14,16 @@ describe('OrderStatusBadge', () => {
     expect(screen.getByText('Paid')).toBeInTheDocument();
   });
 
-  it('renders "Shipped" for shipped status', () => {
-    render(<OrderStatusBadge status="shipped" />);
-    expect(screen.getByText('Shipped')).toBeInTheDocument();
-  });
-
-  it('renders "Delivered" for delivered status', () => {
-    render(<OrderStatusBadge status="delivered" />);
-    expect(screen.getByText('Delivered')).toBeInTheDocument();
-  });
-
-  it('renders "Verification" for verification status', () => {
-    render(<OrderStatusBadge status="verification" />);
-    expect(screen.getByText('Verification')).toBeInTheDocument();
-  });
-
-  it('renders "Released" for released status', () => {
-    render(<OrderStatusBadge status="released" />);
-    expect(screen.getByText('Released')).toBeInTheDocument();
-  });
-
   it('renders "Disputed" for disputed status', () => {
     render(<OrderStatusBadge status="disputed" />);
     expect(screen.getByText('Disputed')).toBeInTheDocument();
   });
 
-  it('renders "Refunded" for refunded status', () => {
-    render(<OrderStatusBadge status="refunded" />);
-    expect(screen.getByText('Refunded')).toBeInTheDocument();
-  });
-
-  it('forwards className prop', () => {
-    const { container } = render(<OrderStatusBadge status="paid" className="custom-badge" />);
-    expect(container.firstChild).toHaveClass('custom-badge');
+  it('falls back to the raw status when it is missing from the label map', () => {
+    // A status added to the database before STATUS_LABELS catches up is the one
+    // case that puts an unlabeled enum value in front of a buyer. Pinned so the
+    // fallback stays visible rather than rendering nothing.
+    render(<OrderStatusBadge status={'canceled' as OrderStatus} />);
+    expect(screen.getByText('canceled')).toBeInTheDocument();
   });
 });

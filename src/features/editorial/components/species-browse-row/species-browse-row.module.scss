@@ -1,5 +1,15 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 
+////////////////////
+/// Species Browse Row
+///
+/// Deliberate exception — the emoji is --font-size-1100 (24px), not the 26px it shipped at.
+/// The fixed type ramp has no 26px step (22 / 24 / 32) and the token files are frozen, so
+/// this takes the nearest fixed one rather than a raw pixel value.
+///
+/// Each entry clears the 44px touch minimum by composition: a 64px circle plus its label.
+////////////////////
+
 .row {
   display: flex;
   gap: var(--spacing-400);
@@ -58,14 +68,14 @@
 }
 
 .emoji {
-  font-size: 26px;
-  line-height: 1;
+  font-size: var(--font-size-1100);
+  line-height: var(--line-height-100);
   user-select: none;
 }
 
 .name {
   font-size: var(--font-size-300);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-700);
   text-align: center;
   white-space: nowrap;

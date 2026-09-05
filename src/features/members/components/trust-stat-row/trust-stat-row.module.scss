@@ -52,14 +52,27 @@
   gap: 1px;
 }
 
+////////////////////
+/// Stars
+///
+/// Measured on `--surface-overlay` (#faf7f2), this card's ground. Star glyphs are non-text UI,
+/// so the bar is WCAG 1.4.11's 3:1.
+///
+/// A solid star stays `--color-accent-600` at 3.52:1 — it clears the bar, so the DS value stands.
+/// An empty star stays `--color-neutral-300` at 1.25:1 on purpose: absence is read by POSITION in
+/// a five-slot row, not by the glyph's own contrast, and darkening it would make an unearned star
+/// look earned.
+///
+/// The half star is the one that was broken. It was a whole glyph in `--color-accent-300`
+/// (1.88:1) — a tint too faint to separate from the empty state it exists to differ from. It is
+/// now drawn as geometry: an empty star with a 50%-wide clip of a filled one laid over it. That
+/// lets the fill take `--color-accent-700` (4.41:1), a step darker than a solid star instead of
+/// lighter, because the silhouette now carries the fraction.
+////////////////////
+
 .starFull {
   font-size: var(--font-size-500);
   color: var(--color-accent-600);
-}
-
-.starHalf {
-  font-size: var(--font-size-500);
-  color: var(--color-accent-300);
 }
 
 .starEmpty {
@@ -67,11 +80,39 @@
   color: var(--color-neutral-300);
 }
 
+.halfStar {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.halfStarFill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.starHalf {
+  font-size: var(--font-size-500);
+  color: var(--color-accent-700);
+}
+
 .ratingValue {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-neutral-700);
 }
+
+/* The three stats are separated by the shared `Divider` with `orientation="vertical"`
+   (`src/components/layout/divider`), which paints the DS's own 1px x 32px sand-400 rule
+   (extraction.md:105). This file used to hand-roll that rule twice in --color-neutral-300, a cool
+   gray inside an otherwise warm card. */
 
 .statsRow {
   display: flex;
@@ -103,11 +144,4 @@
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   color: var(--color-neutral-800);
-}
-
-.divider {
-  width: 1px;
-  height: 32px;
-  background-color: var(--color-neutral-300);
-  flex-shrink: 0;
 }

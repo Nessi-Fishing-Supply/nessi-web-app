@@ -8,30 +8,6 @@ beforeEach(() => {
 });
 
 describe('ShopUpgradePrompt', () => {
-  it('renders the serif headline "Open Your Shop"', () => {
-    render(
-      <ShopUpgradePrompt
-        listingCount={5}
-        totalSales={12}
-        onUpgrade={vi.fn()}
-        onDismiss={vi.fn()}
-      />,
-    );
-    expect(screen.getByRole('heading', { name: /open your shop/i })).toBeInTheDocument();
-  });
-
-  it('renders the "Upgrade Available" pill', () => {
-    render(
-      <ShopUpgradePrompt
-        listingCount={5}
-        totalSales={12}
-        onUpgrade={vi.fn()}
-        onDismiss={vi.fn()}
-      />,
-    );
-    expect(screen.getByText('Upgrade Available')).toBeInTheDocument();
-  });
-
   it('calls onUpgrade when "Open My Shop" button is clicked', () => {
     const onUpgrade = vi.fn();
     render(

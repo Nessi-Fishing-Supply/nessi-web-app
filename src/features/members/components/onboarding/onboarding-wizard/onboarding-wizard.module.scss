@@ -33,7 +33,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  animation: fade-slide-in 0.3s ease-out;
+  animation: fade-slide-in var(--duration-300) var(--easing-out);
 }
 
 @keyframes fade-slide-in {

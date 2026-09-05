@@ -1,7 +1,7 @@
 import type { EmailTemplate } from '../types';
 import { escapeHtml } from './utils';
 import { emailLayout } from './layout';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 
 interface OrderReleasedParams {
   sellerFirstName: string;
@@ -16,7 +16,7 @@ export function orderReleased({
 }: OrderReleasedParams): EmailTemplate {
   const safeName = escapeHtml(sellerFirstName);
   const safeTitle = escapeHtml(listingTitle);
-  const amount = formatPrice(amountCents);
+  const amount = formatPriceExact(amountCents);
   const salesUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/sales`;
 
   const body = `

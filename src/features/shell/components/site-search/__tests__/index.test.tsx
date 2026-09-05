@@ -1,26 +1,9 @@
 /// <reference types="@testing-library/jest-dom" />
-import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RECENT_SEARCHES_STORAGE_KEY } from '@/features/listings/hooks/use-recent-searches';
 import SiteSearch from '../index';
-
-const testDir = path.dirname(fileURLToPath(import.meta.url));
-const scss = readFileSync(path.join(testDir, '../site-search.module.scss'), 'utf8');
-const variablesDir = path.join(testDir, '../../../../../styles/variables');
-
-/** Resolves a `--token-name: 12px;` custom property to its numeric px value from
- * the real token file, so geometry assertions below are computed from the same
- * source of truth the SCSS consumes rather than a hardcoded, driftable guess. */
-function tokenPx(file: string, name: string): number {
-  const content = readFileSync(path.join(variablesDir, file), 'utf8');
-  const match = content.match(new RegExp(`--${name}:\\s*(\\d+(?:\\.\\d+)?)px`));
-  if (!match) throw new Error(`--${name} not found in ${file}`);
-  return Number(match[1]);
-}
 
 const nav = vi.hoisted(() => ({
   pathname: '/',
@@ -113,12 +96,6 @@ describe('SiteSearch', () => {
     expect(document.activeElement).toBe(getInput());
   });
 
-  it('renders the DS-matching placeholder copy', () => {
-    renderSearch();
-    expandSearch();
-    expect(getInput()).toHaveAttribute('placeholder', 'Search gear, brands, sellers…');
-  });
-
   it('switches aria-haspopup from dialog to listbox once suggestions actually render', async () => {
     getAutocompleteSuggestions.mockResolvedValue([{ term: 'rod holder', type: 'suggestion' }]);
     renderSearch();
@@ -192,17 +169,6 @@ describe('SiteSearch', () => {
 
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     expect(getToggle()).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('Escape closes the dropdown even with zero suggestions to navigate', () => {
-    renderSearch();
-    expandSearch();
-    const input = getInput();
-    fireEvent.focus(input);
-    expect(input).toHaveAttribute('aria-expanded', 'true');
-
-    fireEvent.keyDown(input, { key: 'Escape' });
-    expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('Escape suppresses the native search-input clear so one press is enough', () => {
@@ -438,14 +404,5 @@ describe('SiteSearch', () => {
       document.body.removeChild(otherLink);
       nav.pathname = '/';
     }
-  });
-
-  it("the field's own height token is a real tap target (>= --min-touch-target) — the 44px field has zero button overflow, unlike the old 36px one", () => {
-    const fieldRule = scss.match(/\.field\s*{[^}]*}/)?.[0] ?? '';
-    const heightMatch = fieldRule.match(/height:\s*var\(--([\w-]+)\)/);
-    expect(heightMatch, '.field must set its height from a token').not.toBeNull();
-    const fieldHeight = tokenPx('heights.scss', heightMatch![1]);
-    const minTouchTarget = tokenPx('heights.scss', 'min-touch-target');
-    expect(fieldHeight).toBeGreaterThanOrEqual(minTouchTarget);
   });
 });

@@ -21,7 +21,7 @@
 .label {
   display: block;
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-800);
 }
 
@@ -46,8 +46,8 @@
   border-radius: var(--radius-300);
   outline: none;
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    border-color var(--duration-200) ease,
+    box-shadow var(--duration-200) ease;
   padding-right: var(--spacing-900);
 
   &::placeholder {
@@ -76,8 +76,8 @@
   outline: none;
   resize: vertical;
   transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    border-color var(--duration-200) ease,
+    box-shadow var(--duration-200) ease;
 
   &::placeholder {
     color: var(--color-neutral-700);

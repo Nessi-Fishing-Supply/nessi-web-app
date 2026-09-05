@@ -2,7 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { formatPrice } from '@/features/shared/utils/format';
 import styles from './recently-sold-ticker.module.scss';
+
+/**
+ * Recently Sold Ticker — the DS's auto-scrolling proof feed
+ * (docs/design/v1/components/extraction.md:401-404): a sand band with a pulsing green dot in
+ * its header, showing one sale at a time and advancing every four seconds.
+ *
+ * The rotation is a real live region, so the whole ticker is `aria-live="polite"` and only
+ * the active row is exposed. Every other row stays in the DOM but `aria-hidden`, which is
+ * what keeps the announcement to one sale rather than the whole list.
+ */
 
 interface SaleItem {
   title: string;
@@ -14,10 +25,6 @@ interface SaleItem {
 interface RecentlySoldTickerProps {
   sales: SaleItem[];
   className?: string;
-}
-
-function formatPrice(cents: number): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
 }
 
 export default function RecentlySoldTicker({ sales, className }: RecentlySoldTickerProps) {

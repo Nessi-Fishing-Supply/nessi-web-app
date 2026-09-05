@@ -14,7 +14,7 @@
 .heading {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-800);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   margin: 0 0 var(--spacing-300);
 }
@@ -62,7 +62,7 @@
 
 .fieldLabel {
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-700);
 }
 
@@ -108,7 +108,7 @@
   h2 {
     font-family: var(--font-family-sans);
     font-size: var(--font-size-800);
-    font-weight: 600;
+    font-weight: var(--font-weight-600);
     color: var(--color-neutral-900);
     margin: 0;
   }

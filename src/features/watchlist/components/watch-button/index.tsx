@@ -69,7 +69,7 @@ export default function WatchButton({ listingId, className }: WatchButtonProps) 
   return (
     <button
       type="button"
-      className={[styles.button, className].filter(Boolean).join(' ')}
+      className={[styles.button, isWatching && styles.watched, className].filter(Boolean).join(' ')}
       onClick={handleClick}
       disabled={isDisabled}
       aria-label={ariaLabel}
@@ -77,9 +77,9 @@ export default function WatchButton({ listingId, className }: WatchButtonProps) 
       aria-busy={isPending}
     >
       {isWatching ? (
-        <FaHeart className={styles.iconWatched} aria-hidden="true" />
+        <FaHeart className={styles.icon} aria-hidden="true" />
       ) : (
-        <FaRegHeart className={styles.iconDefault} aria-hidden="true" />
+        <FaRegHeart className={styles.icon} aria-hidden="true" />
       )}
     </button>
   );

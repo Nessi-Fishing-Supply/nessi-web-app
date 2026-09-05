@@ -232,3 +232,22 @@ describe('AuthModals — register success', () => {
     expect(useAuthModalStore.getState().modal).toBeNull();
   });
 });
+
+describe('AuthModals — the bottom sheets the DS assigns', () => {
+  it('mounts neither form until its own sheet is open', () => {
+    render(<AuthModals />);
+    expect(screen.queryByRole('button', { name: 'login-success' })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('register-form')).not.toBeInTheDocument();
+
+    act(() => useAuthModalStore.getState().openLogin());
+    expect(screen.getByRole('button', { name: 'login-success' })).toBeInTheDocument();
+    expect(screen.queryByTestId('register-form')).not.toBeInTheDocument();
+  });
+
+  it('closes from the sheet close control', () => {
+    render(<AuthModals />);
+    act(() => useAuthModalStore.getState().openLogin());
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    expect(useAuthModalStore.getState().modal).toBeNull();
+  });
+});

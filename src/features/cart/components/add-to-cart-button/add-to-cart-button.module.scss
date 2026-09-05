@@ -22,7 +22,9 @@
   padding: var(--spacing-300) var(--spacing-600);
   border-radius: var(--radius-300);
   border: 2px solid var(--color-neutral-400);
-  color: var(--color-neutral-600);
+
+  // 3.53:1 at neutral-600 on the sand page ground; neutral-700 is 6.26:1.
+  color: var(--color-neutral-700);
   font-size: var(--font-size-700);
   text-decoration: none;
   transition: var(--transition-basic);

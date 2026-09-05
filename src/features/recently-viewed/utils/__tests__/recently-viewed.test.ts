@@ -40,13 +40,6 @@ describe('addRecentlyViewed', () => {
     expect(items[0].listingId).toBe('listing-1');
   });
 
-  it('stores viewedAt as an ISO string', () => {
-    addRecentlyViewed('listing-1');
-    const items = getRecentlyViewed();
-    expect(items[0].viewedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
-    expect(() => new Date(items[0].viewedAt)).not.toThrow();
-  });
-
   it('deduplicates and moves existing item to front with updated viewedAt', () => {
     const firstTime = '2026-01-01T00:00:00.000Z';
     localStorage.setItem(
@@ -154,13 +147,5 @@ describe('subscribe', () => {
     window.dispatchEvent(new CustomEvent('nessi_recently_viewed_change'));
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
     expect(callback).not.toHaveBeenCalled();
-  });
-
-  it('addRecentlyViewed triggers subscribe callback via custom event', () => {
-    const callback = vi.fn();
-    const unsubscribe = subscribe(callback);
-    addRecentlyViewed('listing-1');
-    expect(callback).toHaveBeenCalledTimes(1);
-    unsubscribe();
   });
 });

@@ -70,11 +70,4 @@ describe('useLogout', () => {
     expect(useShellStore.getState().signingOut).toBe(false);
     expect(window.location.href).toBe('http://localhost/dashboard/account');
   });
-
-  it('returns a stable callback for the same redirect', () => {
-    const { result, rerender } = renderHook(() => useLogout('/'));
-    const first = result.current;
-    rerender();
-    expect(result.current).toBe(first);
-  });
 });

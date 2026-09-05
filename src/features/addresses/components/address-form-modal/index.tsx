@@ -184,10 +184,10 @@ export default function AddressFormModal({ isOpen, onClose, address }: AddressFo
             <Checkbox name="is_default" label="Set as default address" />
 
             <div className={styles.actions}>
-              <Button type="button" style="secondary" onClick={onClose} disabled={isPending}>
+              <Button type="button" variant="secondary" onClick={onClose} disabled={isPending}>
                 Cancel
               </Button>
-              <Button type="submit" style="primary" loading={isPending} disabled={isPending}>
+              <Button type="submit" variant="primary" loading={isPending} disabled={isPending}>
                 {isEditMode ? 'Save Changes' : 'Add Address'}
               </Button>
             </div>

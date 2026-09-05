@@ -9,7 +9,7 @@
 .heading {
   margin: 0;
   font-size: var(--font-size-800);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
 }
 
@@ -33,14 +33,17 @@
     white-space: nowrap;
   }
 
+  // Column headers on a payouts table: 2.08:1 at neutral-500, and a cold near-white
+  // header band that sat 1.23:1 from the sand page. neutral-700 is 6.26:1 on the
+  // --surface-raised band.
   th {
-    font-weight: 600;
-    color: var(--color-neutral-500);
+    font-weight: var(--font-weight-600);
+    color: var(--color-neutral-700);
     font-size: var(--font-size-400);
     text-transform: uppercase;
     letter-spacing: var(--letter-spacing-300);
     border-bottom: 1px solid var(--color-neutral-200);
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
   }
 
   td {
@@ -59,7 +62,7 @@
 
 .orderLink {
   color: var(--color-primary-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   text-decoration: none;
 
   &:hover {
@@ -77,12 +80,14 @@
   color: var(--color-neutral-400);
 }
 
+// The seller's own fee column — the number they are being charged. 2.08:1 at
+// neutral-500 was barely readable; neutral-700 is 6.26:1.
 .feeCell {
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .netCell {
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 }
 
 .empty {
@@ -90,7 +95,7 @@
   padding: var(--spacing-800) 0;
   text-align: center;
   font-size: var(--font-size-600);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 // Three table rows' worth of placeholder, stacked on the same rhythm as the table body.

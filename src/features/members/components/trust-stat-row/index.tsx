@@ -3,6 +3,7 @@
 import { HiStar, HiOutlineChatAlt } from 'react-icons/hi';
 import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
+import Divider from '@/components/layout/divider';
 import styles from './trust-stat-row.module.scss';
 
 interface TrustStatRowProps {
@@ -16,6 +17,17 @@ interface TrustStatRowProps {
   className?: string;
 }
 
+/**
+ * Star row.
+ *
+ * A half star is drawn as GEOMETRY, not as a paler glyph. It used to render a whole star in
+ * `--color-accent-300`, which measures 1.88:1 on `--surface-overlay` — under the 3:1 non-text bar
+ * of WCAG 1.4.11 — so "half" was told apart from "empty" by a tint nobody could reliably see, and
+ * from "full" by nothing but that same tint. Now an empty star is overlaid with a 50%-wide clip of
+ * a filled one, so the fraction is carried by shape. That frees the fill color to be
+ * `--color-accent-700` (4.41:1), a step DARKER than a solid star rather than lighter — safe only
+ * because the silhouette, not the hue, is now what says "half".
+ */
 function renderStars(rating: number) {
   const clamped = Math.max(0, Math.min(5, rating));
   const full = Math.floor(clamped);
@@ -27,7 +39,14 @@ function renderStars(rating: number) {
       {Array.from({ length: full }).map((_, i) => (
         <HiStar key={`full-${i}`} className={styles.starFull} aria-hidden="true" />
       ))}
-      {half && <HiStar key="half" className={styles.starHalf} aria-hidden="true" />}
+      {half && (
+        <span className={styles.halfStar} aria-hidden="true" data-testid="star-half">
+          <HiStar className={styles.starEmpty} />
+          <span className={styles.halfStarFill}>
+            <HiStar className={styles.starHalf} />
+          </span>
+        </span>
+      )}
       {Array.from({ length: empty }).map((_, i) => (
         <HiStar key={`empty-${i}`} className={styles.starEmpty} aria-hidden="true" />
       ))}
@@ -59,7 +78,7 @@ export default function TrustStatRow({
         {onMessage && (
           <Button
             onClick={onMessage}
-            style="primary"
+            variant="primary"
             ariaLabel={`Message ${sellerName}`}
             icon={<HiOutlineChatAlt aria-hidden="true" />}
             iconPosition="left"
@@ -73,12 +92,12 @@ export default function TrustStatRow({
           <span className={styles.statLabel}>Response time</span>
           <span className={styles.statValue}>{responseTime}</span>
         </div>
-        <div className={styles.divider} aria-hidden="true" />
+        <Divider orientation="vertical" />
         <div className={styles.stat} role="listitem">
           <span className={styles.statLabel}>Joined</span>
           <span className={styles.statValue}>{joinedDate}</span>
         </div>
-        <div className={styles.divider} aria-hidden="true" />
+        <Divider orientation="vertical" />
         <div className={styles.stat} role="listitem">
           <span className={styles.statLabel}>Sales</span>
           <span className={styles.statValue}>{salesCount}</span>

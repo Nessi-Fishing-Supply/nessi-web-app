@@ -14,19 +14,6 @@ beforeEach(() => {
 });
 
 describe('SpeciesBrowseRow', () => {
-  it('renders all species items as buttons', () => {
-    render(<SpeciesBrowseRow species={species} onSelect={vi.fn()} />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons).toHaveLength(3);
-  });
-
-  it('renders species names', () => {
-    render(<SpeciesBrowseRow species={species} onSelect={vi.fn()} />);
-    expect(screen.getByText('Bass')).toBeInTheDocument();
-    expect(screen.getByText('Trout')).toBeInTheDocument();
-    expect(screen.getByText('Salmon')).toBeInTheDocument();
-  });
-
   it('marks active species with aria-pressed="true"', () => {
     render(<SpeciesBrowseRow species={species} onSelect={vi.fn()} />);
     const troutBtn = screen.getByRole('button', { name: /trout/i });

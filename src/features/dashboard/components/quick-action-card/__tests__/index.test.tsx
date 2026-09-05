@@ -10,22 +10,12 @@ beforeEach(() => {
 const icon = <svg data-testid="test-icon" />;
 
 describe('QuickActionCard', () => {
-  it('renders the label', () => {
-    render(<QuickActionCard icon={icon} label="New Listing" href="/dashboard/listings/new" />);
-    expect(screen.getByText('New Listing')).toBeInTheDocument();
-  });
-
   it('renders as a link named by the label with the correct href', () => {
     render(<QuickActionCard icon={icon} label="Messages" href="/dashboard/messages" />);
     expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute(
       'href',
       '/dashboard/messages',
     );
-  });
-
-  it('shows badge when badge prop is a positive number', () => {
-    render(<QuickActionCard icon={icon} label="Orders" href="/dashboard/orders" badge={5} />);
-    expect(screen.getByText('5')).toBeInTheDocument();
   });
 
   it('does not render badge when badge is 0', () => {
@@ -43,18 +33,6 @@ describe('QuickActionCard', () => {
       />,
     );
     expect(screen.getByText('99+')).toBeInTheDocument();
-  });
-
-  it('renders optional subtitle when provided', () => {
-    render(
-      <QuickActionCard
-        icon={icon}
-        label="Listings"
-        href="/dashboard/listings"
-        subtitle="3 active"
-      />,
-    );
-    expect(screen.getByText('3 active')).toBeInTheDocument();
   });
 
   it('uses the subtitle as the accessible description', () => {
