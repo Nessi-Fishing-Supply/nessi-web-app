@@ -65,6 +65,34 @@ a {
   outline-offset: 2px;
 }
 
+// Global reduced-motion reset (WCAG 2.3.3 / 2.2.2).
+
+// The one raw media query this codebase permits. It is here rather than in eleven stylesheets
+// because eleven stylesheets ship INFINITE animations with no guard of their own — the Button
+// spinner, inline-edit, avatar-upload, the thread page (two), the account hero's `swim`,
+// social-proof-strip, recently-sold-ticker, edit-wizard, hero-banner-upload, role-select and
+// typing-indicator. A per-component guard only helps the components that remember to write one,
+// and a looping animation is exactly the case a vestibular-sensitive user cannot escape.
+
+// Near-zero rather than `none`: an animation set to `none` never fires its `animationend`, so any
+// component that waits for one to unmount or advance would hang forever. 0.01ms completes
+// immediately AND still fires the event.
+
+// This is a floor, not a ceiling. A component whose motion should degrade to something other than
+// "instant" still writes its own `prefers-reduced-motion` block, and a later, more specific rule
+// wins over this one — BottomSheet already does, dropping `transition: none` on the sheet and scrim
+// so the slide-up is cancelled outright rather than merely run at 0.01ms.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 // Screen reader only — visually hidden but accessible to assistive technology
 .sr-only {
   position: absolute;

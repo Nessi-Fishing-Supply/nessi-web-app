@@ -30,7 +30,7 @@ Nessi is a consumer marketplace where the majority of traffic comes from mobile 
    - `md` — 768px (tablets)
    - `lg` — 1024px (desktop — the app shell's "desktop" breakpoint for every chrome decision)
    - `xl` — 1280px (wide desktops)
-5. **The one permitted raw media query is `@media (prefers-reduced-motion: reduce)`.** Wrap every transition and animation you add in one (precedent: `create-wizard.module.scss`).
+5. **The one permitted raw media query is `@media (prefers-reduced-motion: reduce)`.** `globals.scss` now ships a global reduced-motion reset that covers every element, so a component no longer has to write one just to stop its motion — see [Reduced motion](#reduced-motion). Write a per-component block only when the motion should degrade to something other than "instant" (precedent: `bottom-sheet.module.scss`).
 6. **Test the narrowest case first.** When writing or reviewing styles, start at 320px and work upward.
 
 ### Common Patterns
@@ -55,18 +55,55 @@ Nessi is a consumer marketplace where the majority of traffic comes from mobile 
 ```scss
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-300);
 
   @include breakpoint(md) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   @include breakpoint(lg) {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 ```
+
+**Grid tracks: `minmax(0, 1fr)`, and gate every fixed minimum behind a breakpoint.** A bare `1fr` is
+`minmax(auto, 1fr)`, and that `auto` minimum is the item's min-content width — one wide child (a Swiper
+carousel, a long unbroken string) grows the track past the viewport. A `minmax(240px, …)` track is worse:
+it cannot shrink below 240px at all. Either way the document ends up wider than the screen, and on a phone
+the browser widens the LAYOUT viewport to fit it — which is what `position: fixed` anchors to, so the
+TopBar and the bottom pill go off-screen with the overflow. This is not hypothetical:
+`src/components/layout/grid/grid.module.scss:11` used a bare `1fr` at the base, home measured 33,554,424px
+wide at a 390px viewport, and the pill rendered 2,452px below anything on screen
+(`.superpowers/sdd/2026-09-02-redesign-sp1-navigation-shell/progress.md:824`).
+
+```scss
+// Not this — the `auto` minimum hidden inside `1fr` lets one wide child stretch the track
+.grid {
+  grid-template-columns: 1fr;
+}
+
+// Nor this — 240px + anything is already wider than a 320px phone
+.layout {
+  grid-template-columns: var(--width-sidebar) 1fr;
+}
+
+// This — zero minimum at the base; fixed tracks only where there is room for them
+.layout {
+  grid-template-columns: minmax(0, 1fr);
+
+  @include breakpoint(lg) {
+    grid-template-columns: var(--width-sidebar) minmax(0, 1fr);
+  }
+}
+```
+
+Nothing in CI can see this. `1fr` is valid CSS, so Sass, stylelint, eslint, `tsc` and `next build` all
+compile it happily, and vitest/happy-dom has no layout engine to lay anything out in. The
+`html, body { overflow-x: clip }` guard (`src/styles/globals.scss:124`) contains the blast radius but is
+not the fix — the overflowing element is still clipped. Check in a real browser at 320px and 390px:
+`document.documentElement.scrollWidth <= document.documentElement.clientWidth`.
 
 **Touch-friendly tap targets:** interactive elements are at least 44×44px on mobile (`--min-touch-target`). Use padding, not text length, to reach it.
 
@@ -88,16 +125,16 @@ Nessi is a consumer marketplace where the majority of traffic comes from mobile 
 
 All visual values come from CSS custom properties defined in `src/styles/variables/`:
 
-| File              | Tokens                                                                                                                                                                                                                                                                                                                                                                                  | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `colors.scss`     | `--color-{primary,accent,surface,destructive,neutral}-100…900`, `--color-{success,warning,error,info}-{100,200,500,700}`, `--color-white`, `--surface-*`, `--scrim*`                                                                                                                                                                                                                    | Backgrounds use the semantic surfaces: page `--surface-page`; cards, tiles, lists, sheets `--surface-raised`; modals, menus, dropdowns, inputs, slide panels `--surface-overlay`; inset wells `--surface-sunken`; green bar `--surface-nav`; glass pill `--surface-nav-pill`. `--color-white` only for the toggle knob. Full-screen overlay tints: `--scrim` is neutral-900 at 50% for modals, sheets and panels; `--scrim-strong` is true black at 95% for lightboxes only. Decorative photo overlays and box-shadow tints are deliberately not tokenized — they use many one-off opacities. |
-| `spacing.scss`    | `--spacing-50…1200`, `--spacing-page-{sm,md,lg}`                                                                                                                                                                                                                                                                                                                                        | 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 160px                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `typography.scss` | `--font-family-{sans,serif}`, `--font-size-100…1500` (+ `750`), `--font-weight-300…700`, `--line-height-100…500`, `--letter-spacing-100…500`                                                                                                                                                                                                                                            | 9px → 40px; `750` = 16px, sits between `700`/`800`; `1200`–`1500` grow at `md`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `radius.scss`     | `--radius-100…800`, `--radius-circle`                                                                                                                                                                                                                                                                                                                                                   | 4, 6, 8, 10, 12, 16, 24, 999px, 50%                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `shadows.scss`    | `--shadow-100…500`, `--shadow-sell`, `--shadow-focus-{primary,accent,error}`, `--focus-ring-offset`                                                                                                                                                                                                                                                                                     | Five elevations plus the Sell FAB glow, focus rings and the focus-ring offset (2px)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `animations.scss` | `--duration-100…500`, `--easing-{out,in,spring,linear}`, `--transition-{basic,smooth,bounce,color}`, `--blur-glass`                                                                                                                                                                                                                                                                     | Wrap motion in `prefers-reduced-motion: reduce`; `--blur-glass` (20px) is the translucent bottom bar's backdrop blur                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `heights.scss`    | `--height-nav-top` (56px), `--height-nav-bottom` (60px), `--height-filter-strip`, `--height-btn-{lg,md,sm,xs}`, `--height-input(-sm)`, `--height-purchase-bar` (80px), `--min-touch-target` (44px), `--width-{sidebar-rail,sidebar,menu,phone-frame,modal,pill-max,panel,search-dropdown,prose,sheet,column,page-max}`, `--size-{fab,icon-sm,icon-md,icon-lg,dot,dot-lg,grabber-width}` | Chrome and control heights, plus fixed component/container widths (64px–1200px) and icon/indicator sizes (8px–48px)                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `z-index.scss`    | `--z-100…1200`                                                                                                                                                                                                                                                                                                                                                                          | See the tier table below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| File              | Tokens                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `colors.scss`     | `--color-{primary,accent,surface,destructive,neutral}-100…900`, `--color-{success,warning,error,info}-{100,200,500,700}`, `--color-white`, `--surface-*`, `--scrim*`                                                                                                                                                                                                                                                                                         | Backgrounds use the semantic surfaces: page `--surface-page`; cards, tiles, lists, sheets `--surface-raised`; modals, menus, dropdowns, inputs, slide panels `--surface-overlay`; inset wells `--surface-sunken`; green bar `--surface-nav`; glass pill `--surface-nav-pill`. `--color-white` only for the toggle knob. Full-screen overlay tints: `--scrim` is neutral-900 at 50% for modals, sheets and panels; `--scrim-strong` is true black at 95% for lightboxes only. Decorative photo overlays and box-shadow tints are deliberately not tokenized — they use many one-off opacities. |
+| `spacing.scss`    | `--spacing-50…1200`, `--spacing-page-{sm,md,lg}`                                                                                                                                                                                                                                                                                                                                                                                                             | 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 160px, plus `--spacing-650` (28px) — the DS modal internal padding, which the ramp's 24→32 jump skips                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `typography.scss` | `--font-family-{sans,serif}`, `--font-size-100…1600` (+ `750`), `--font-weight-300…700`, `--line-height-100…500`, `--letter-spacing-100…500`                                                                                                                                                                                                                                                                                                                 | 9px → 48px; `750` = 16px, sits between `700`/`800`; `1200`–`1500` grow at `md`; `1600` (48px) is the empty-state / 404 icon glyph and is deliberately fixed, not responsive                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `radius.scss`     | `--radius-100…800`, `--radius-circle`                                                                                                                                                                                                                                                                                                                                                                                                                        | 4, 6, 8, 10, 12, 16, 24, 999px, 50%                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `shadows.scss`    | `--shadow-100…500`, `--shadow-sell`, `--shadow-focus-{primary,accent,error}`, `--focus-ring-offset`                                                                                                                                                                                                                                                                                                                                                          | Five elevations plus the Sell FAB glow, focus rings and the focus-ring offset (2px)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `animations.scss` | `--duration-100…500`, `--easing-{out,in,spring,linear}`, `--transition-{basic,smooth,bounce,color}`, `--blur-glass`                                                                                                                                                                                                                                                                                                                                          | Wrap motion in `prefers-reduced-motion: reduce`; `--blur-glass` (20px) is the translucent bottom bar's backdrop blur                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `heights.scss`    | `--height-nav-top` (56px), `--height-nav-bottom` (64px), `--height-filter-strip`, `--height-btn-{lg,md,sm,xs}`, `--height-input(-sm)`, `--height-purchase-bar` (80px), `--min-touch-target` (44px), `--width-{sidebar-rail,sidebar,menu,phone-frame,modal,pill-max,panel,search-dropdown,prose,sheet,column,page-max}` (`--width-modal` is 480px — the DS's centered-modal desktop maximum), `--size-{fab,icon-sm,icon-md,icon-lg,dot,dot-lg,grabber-width}` | Chrome and control heights, plus fixed component/container widths (64px–1200px) and icon/indicator sizes (8px–48px)                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `z-index.scss`    | `--z-100…1200` (+ `--z-1050`)                                                                                                                                                                                                                                                                                                                                                                                                                                | See the tier table below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 **Do not hardcode colors, spacing, font sizes, or shadows.** Always use the corresponding token. If a new value is needed, add it to the appropriate variables file first.
 
@@ -107,18 +144,18 @@ All visual values come from CSS custom properties defined in `src/styles/variabl
 values and carries the full detail (which components occupy each tier, and why the sticky-bar tiers split
 by route). The table below is a quick reference — if it disagrees with that file, the file is right.
 
-| Tier                                                                                                                              | Token                          | Value     |
-| --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | --------- |
-| page sticky bars (purchase, cart, wizard footer, compose, onboarding)                                                             | raw ≤ 100 (untouched)          | —         |
-| _reserved / unused_ — TopBar was moved off this tier                                                                              | `--z-400`                      | 100       |
-| filter strip (reserved for SP2)                                                                                                   | `--z-500`                      | 150       |
-| BottomTabBar                                                                                                                      | `--z-600`                      | 300       |
-| TopBar (sticky) — **must outrank BottomTabBar**, see below                                                                        | `--z-700`                      | 400       |
-| sheet scrim / panel (BottomSheet, NavGateSheet, ContextSheet, SearchOverlay, FilterPanel, account popover, DesktopSearchDropdown) | `--z-700` / `--z-800`          | 400 / 410 |
-| modal scrim / panel (Modal, SlidePanel, wizard saving overlays)                                                                   | `--z-900` / `--z-1000`         | 500 / 510 |
-| toast                                                                                                                             | `--z-1100`                     | 600       |
-| tooltip                                                                                                                           | `--z-1200`                     | 700       |
-| lightboxes                                                                                                                        | raw 9999 (untouched until SP3) | 9999      |
+| Tier                                                                                                                              | Token                  | Value     |
+| --------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------- |
+| page sticky bars (purchase, cart, wizard footer, compose, onboarding)                                                             | raw ≤ 100 (untouched)  | —         |
+| _reserved / unused_ — TopBar was moved off this tier                                                                              | `--z-400`              | 100       |
+| filter strip (reserved for SP2)                                                                                                   | `--z-500`              | 150       |
+| BottomTabBar                                                                                                                      | `--z-600`              | 300       |
+| TopBar (sticky) — **must outrank BottomTabBar**, see below                                                                        | `--z-700`              | 400       |
+| sheet scrim / panel (BottomSheet, NavGateSheet, ContextSheet, SearchOverlay, FilterPanel, account popover, DesktopSearchDropdown) | `--z-700` / `--z-800`  | 400 / 410 |
+| modal scrim / panel (Modal, SlidePanel, wizard saving overlays)                                                                   | `--z-900` / `--z-1000` | 500 / 510 |
+| photo viewer (full-screen takeover)                                                                                               | `--z-1050`             | 560       |
+| toast                                                                                                                             | `--z-1100`             | 600       |
+| tooltip                                                                                                                           | `--z-1200`             | 700       |
 
 **Do not move TopBar back to `--z-400`.** `position: sticky` always creates a stacking context (CSS
 Position L3), independent of z-index, so anything nested inside TopBar is capped at TopBar's own
@@ -128,10 +165,48 @@ real `--z-600` (300) painted over them wherever the two overlap — md to lg, be
 TopBar shares the sheet-scrim tier deliberately; a tie resolves in the scrim's favor anyway, because the
 scrim portals to `#modal-root`, which sits later in the DOM.
 
-Two documented exceptions live in the source header: page sticky bars stay at raw ≤ 100 whether or not the
+**The photo viewer sits below the toast on purpose.** `--z-1050` (560) puts the full-screen photo viewer
+above the modal surface tier — so a viewer opened from a modal covers it — but under `--z-1100` (600), so a
+confirmation toast ("Photo deleted", "Link copied") stays readable over an open viewer. The DS cannot settle
+this for us, because its own two tables disagree: `docs/design/v1/components/extraction.md:431` puts the
+photo viewer at 600 and `docs/design/v1/extraction.md:765` puts the toast at 600. Both cannot hold, so the
+viewer takes its own tier between them and the toast keeps the higher one. This replaces the old raw `9999`
+lightbox exception — there is no longer a tier outside the scale.
+
+One documented exception remains in the source header: page sticky bars stay at raw ≤ 100 whether or not the
 route keeps the bottom tab bar (they differ only in how they clear it — `bottom: var(--shell-bottom-inset)`
-vs `bottom: 0`, both padding with `--shell-bottom-safe`), and lightboxes keep raw `9999`, so a toast under
-an open lightbox renders behind it.
+vs `bottom: 0`, both padding with `--shell-bottom-safe`).
+
+### Reduced motion
+
+`globals.scss` ships a single global reset:
+
+```scss
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+It is global rather than per-component because eleven stylesheets shipped **infinite** animations with no
+guard of their own — the `Button` spinner, `inline-edit`, `avatar-upload`, the message thread page, the
+account hero's `swim`, `social-proof-strip`, `recently-sold-ticker`, `edit-wizard`, `hero-banner-upload`,
+`role-select` and `typing-indicator`. A per-component guard only protects the components that remember to
+write one, and a looping animation is precisely the case a vestibular-sensitive user cannot escape.
+
+`0.01ms` rather than `none`: an animation set to `none` never fires `animationend`, so any component
+waiting on that event to unmount or advance would hang. `0.01ms` completes immediately _and_ still fires it.
+
+**Per-component guards are still allowed** — this is a floor, not a ceiling. Write one when the motion
+should degrade to something other than "instant"; a later, more specific rule wins over the reset.
+`bottom-sheet.module.scss` is the precedent: it sets `transition: none` on the sheet and scrim so the
+slide-up is canceled outright rather than merely run at `0.01ms`.
 
 ### Shell insets
 

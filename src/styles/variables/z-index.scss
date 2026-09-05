@@ -31,10 +31,15 @@
 ///   account popover, DesktopSearchDropdown
 /// modal scrim / panel ........................ --z-900 / --z-1000 (500 / 510)
 ///   Modal, SlidePanel, create/edit wizard .savingOverlay
+/// photo viewer (full-screen takeover) ........ --z-1050 (560)
+///   The consolidated lightbox. Above the modal surface tier so a viewer opened FROM a modal covers
+///   it, and deliberately BELOW toast (600) so a confirmation toast — "Photo deleted", "Link
+///   copied" — stays readable over an open viewer. The DS's own tables contradict each other here:
+///   docs/design/v1/components/extraction.md:431 puts the photo viewer at 600, and
+///   docs/design/v1/extraction.md:765 puts toast at 600. Both cannot hold, so the viewer takes its
+///   own tier between the modal surface and the toast, and the toast keeps the top of the two.
 /// toast ...................................... --z-1100 (600)
 /// tooltip .................................... --z-1200 (700)
-/// lightboxes ................................. raw 9999 (untouched until SP3; a toast under an open
-///   lightbox renders behind it — documented exception)
 ////////////////////
 :root {
   --z-100: 0;
@@ -47,6 +52,7 @@
   --z-800: 410;
   --z-900: 500;
   --z-1000: 510;
+  --z-1050: 560;
   --z-1100: 600;
   --z-1200: 700;
 }
