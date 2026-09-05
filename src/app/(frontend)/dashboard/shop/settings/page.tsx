@@ -34,7 +34,7 @@ export default function ShopSettings() {
     return (
       <div className={styles.page}>
         <p>Failed to load your shop. Please refresh the page and try again.</p>
-        <Button style="secondary" onClick={() => refetch()}>
+        <Button variant="secondary" onClick={() => refetch()}>
           Retry
         </Button>
       </div>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 
 import Pill from '@/components/indicators/pill';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import ShipModal from '@/features/orders/components/ship-modal';
 import { useSellerOrders } from '@/features/orders/hooks/use-seller-orders';
 import { STATUS_PILL_MAP, STATUS_LABELS } from '@/features/orders/types/order';
@@ -89,8 +89,10 @@ export default function SalesPage() {
                   <p className={styles.orderTitle}>{order.listing?.title ?? 'Item'}</p>
                   <p className={styles.orderMeta}>
                     {order.buyer?.first_name ?? 'Guest'} {order.buyer?.last_name ?? ''}
-                    <span className={styles.dot}>·</span>
-                    {formatPrice(order.amount_cents)}
+                    <span className={styles.dot} aria-hidden="true">
+                      ·
+                    </span>
+                    {formatPriceExact(order.amount_cents)}
                   </p>
                 </div>
               </div>

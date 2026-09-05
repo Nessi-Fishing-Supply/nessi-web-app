@@ -1,9 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { HiCheckCircle } from 'react-icons/hi';
-import Button from '@/components/controls/button';
+import { HiOutlineCheckCircle } from 'react-icons/hi';
+import Pagination from '@/components/controls/pagination';
 import ErrorState from '@/components/indicators/error-state';
+import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
+import EmptyState from '@/components/layout/empty-state';
 import { useAuth } from '@/features/auth/context';
 import NotificationItem from '@/features/notifications/components/notification-item';
 import { NOTIFICATIONS_MAX, NOTIFICATIONS_PAGE_SIZE } from '@/features/notifications/constants';
@@ -59,48 +61,40 @@ export default function NotificationsPage() {
           action={{ label: 'Retry', onClick: () => refetch() }}
         />
       ) : isPending ? (
-        <div className={styles.list} role="status" aria-busy="true">
-          <span className="sr-only">Loading your notifications</span>
+        <SkeletonGroup label="Loading your notifications" className={styles.list}>
           {Array.from({ length: SKELETON_ROWS }).map((_, i) => (
-            <div key={i} className={styles.skeletonRow} aria-hidden="true">
-              <span className={styles.skeletonCircle} />
+            <div key={i} className={styles.skeletonRow}>
+              <SkeletonCircle size="var(--height-btn-sm)" />
               <span className={styles.skeletonBody}>
-                <span className={styles.skeletonTitle} />
-                <span className={styles.skeletonBodyLine} />
+                <SkeletonText width="60%" size="sm" />
+                <SkeletonText width="90%" size="sm" />
               </span>
             </div>
           ))}
-        </div>
+        </SkeletonGroup>
       ) : notifications.length === 0 ? (
-        <div className={styles.empty}>
-          <HiCheckCircle className={styles.emptyIcon} aria-hidden="true" />
-          <h2 className={styles.emptyHeading}>All caught up</h2>
-          <p className={styles.emptyText}>
-            New activity on your listings, offers and orders will show up here.
-          </p>
-        </div>
+        <EmptyState
+          className={styles.empty}
+          icon={<HiOutlineCheckCircle />}
+          message="All caught up"
+          description="New activity on your listings, offers and orders will show up here."
+        />
       ) : (
         <>
-          <ul className={styles.list}>
-            {notifications.map((notification) => (
-              <li key={notification.id}>
-                <NotificationItem notification={notification} />
-              </li>
-            ))}
-          </ul>
-          {(canLoadMore || atCap) && (
-            <div className={styles.footer}>
-              {canLoadMore && (
-                <Button style="secondary" outline onClick={handleLoadMore} loading={isFetching}>
-                  Load more
-                </Button>
-              )}
-              {atCap && (
-                <p className={styles.capNote}>
-                  Showing your latest {NOTIFICATIONS_MAX} notifications
-                </p>
-              )}
-            </div>
+          {/* The counter is deliberately not fed here: the API caps at NOTIFICATIONS_MAX rows, so
+              "Showing 100 of 150" would promise fifty notifications that will never arrive. The
+              cap note below says the honest version instead. */}
+          <Pagination onLoadMore={handleLoadMore} hasMore={canLoadMore} isLoading={isFetching}>
+            <ul className={styles.list}>
+              {notifications.map((notification) => (
+                <li key={notification.id}>
+                  <NotificationItem notification={notification} />
+                </li>
+              ))}
+            </ul>
+          </Pagination>
+          {atCap && (
+            <p className={styles.capNote}>Showing your latest {NOTIFICATIONS_MAX} notifications</p>
           )}
         </>
       )}

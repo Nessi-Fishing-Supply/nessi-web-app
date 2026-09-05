@@ -70,17 +70,17 @@
 
 .quantityBadge {
   font-size: var(--font-size-200);
-  color: var(--color-neutral-600);
-  background-color: var(--color-neutral-100);
+  color: var(--color-neutral-700);
+  background-color: var(--surface-overlay);
   padding: var(--spacing-50) var(--spacing-200);
   border-radius: var(--radius-100);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
 }
 
 // Title
 .title {
   font-size: var(--font-size-900);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   margin: 0 0 var(--spacing-200);
   line-height: 1.3;
@@ -97,7 +97,7 @@
 
 .price {
   font-size: var(--font-size-1100);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
 
   @include breakpoint(md) {
@@ -118,24 +118,24 @@
 .shippingIcon {
   flex-shrink: 0;
   font-size: var(--font-size-800);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .shippingLabel {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }
 
 .shippingFree {
   font-size: var(--font-size-500);
   color: var(--color-success-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 }
 
 // Sold banner
 .soldBanner {
   padding: var(--spacing-600);
-  background-color: var(--color-neutral-100);
+  background-color: var(--surface-overlay);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
   text-align: center;
@@ -143,8 +143,8 @@
 }
 
 .soldText {
-  font-weight: 600;
-  color: var(--color-neutral-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-700);
   font-size: var(--font-size-700);
 }
 
@@ -179,13 +179,13 @@
 .messageLink {
   text-align: center;
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-primary-600);
   cursor: pointer;
   background: none;
   border: none;
   padding: var(--spacing-200) 0;
-  transition: color 0.15s ease;
+  transition: color var(--duration-200) var(--easing-out);
 
   &:hover:not(:disabled) {
     color: var(--color-primary-700);
@@ -229,7 +229,7 @@
 
 .sectionTitle {
   font-size: var(--font-size-800);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   margin: 0 0 var(--spacing-300);
 
@@ -270,7 +270,7 @@
 .specLabel {
   flex: 0 0 140px;
   color: var(--color-neutral-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
 }
 
 .specValue {
@@ -302,7 +302,7 @@
 
 .stickyPrice {
   font-size: var(--font-size-900);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   white-space: nowrap;
 }

@@ -176,7 +176,7 @@ export default function ListingsDashboard() {
     <div className={styles.page}>
       <div className={styles.header}>
         <h1 className={styles.heading}>My Listings</h1>
-        <Button style="primary" onClick={() => router.push('/dashboard/listings/new')}>
+        <Button variant="primary" onClick={() => router.push('/dashboard/listings/new')}>
           Create Listing
         </Button>
       </div>
@@ -212,7 +212,7 @@ export default function ListingsDashboard() {
               : `No ${DASHBOARD_TAB_LABELS[activeTab].toLowerCase()} listings.`}
           </p>
           {activeTab === 'all' && (
-            <Button style="primary" onClick={() => router.push('/dashboard/listings/new')}>
+            <Button variant="primary" onClick={() => router.push('/dashboard/listings/new')}>
               Create your first listing
             </Button>
           )}

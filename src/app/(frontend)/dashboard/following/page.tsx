@@ -58,7 +58,7 @@ export default function FollowingPage() {
         <div className={styles.empty}>
           <HiOutlineHeart className={styles.emptyIcon} aria-hidden="true" />
           <p className={styles.emptyText}>You are not following anyone yet</p>
-          <Button style="primary" onClick={() => router.push('/')}>
+          <Button variant="primary" onClick={() => router.push('/')}>
             Browse
           </Button>
         </div>

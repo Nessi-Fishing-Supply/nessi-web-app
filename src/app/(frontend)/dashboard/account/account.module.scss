@@ -42,7 +42,9 @@
 
 .heroTitle {
   font-size: var(--font-size-1000);
-  font-weight: 800;
+
+  /* Was a raw 800. The weight ramp stops at 700, so this takes the nearest token. */
+  font-weight: var(--font-weight-700);
   color: var(--color-primary-500);
   margin: 0;
   letter-spacing: -0.02em;
@@ -54,8 +56,8 @@
 
 .heroSubtitle {
   font-size: var(--font-size-500);
-  font-weight: 500;
-  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-500);
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
@@ -83,6 +85,8 @@
     font-size: var(--font-size-1400);
   }
 
+  // A 10s loop period for a decorative fish, not a UI transition — no --duration-* token
+  // reaches it. `swim` is excused by name in .stylelintrc.json's ignoreAnimations.
   animation: swim 10s linear infinite;
 }
 
@@ -262,7 +266,7 @@
   gap: var(--spacing-200);
   padding: var(--spacing-300) var(--spacing-400);
   font-size: var(--font-size-600);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-700);
   text-decoration: none;
   border-radius: var(--radius-300);
@@ -270,7 +274,7 @@
   min-height: 44px;
 
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
     color: var(--color-neutral-900);
   }
 
@@ -307,7 +311,7 @@
   border: none;
   padding: var(--spacing-200) var(--spacing-300);
   font-size: var(--font-size-700);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-error-700);
   cursor: pointer;
   transition: var(--transition-basic);
@@ -329,7 +333,7 @@
 .dangerPanel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 0.3s ease;
+  transition: grid-template-rows var(--duration-300) var(--easing-out);
 }
 
 .dangerPanelOpen {
@@ -381,13 +385,15 @@
 .deleteModal {
   > h2 {
     font-size: var(--font-size-900);
-    font-weight: 800;
+
+    /* Was a raw 800; the weight ramp stops at 700. */
+    font-weight: var(--font-weight-700);
     color: var(--color-destructive-500);
     margin-bottom: var(--spacing-300);
   }
 
   > p {
-    color: var(--color-neutral-600);
+    color: var(--color-neutral-700);
     font-size: var(--font-size-500);
     margin-bottom: var(--spacing-600);
     line-height: 1.6;
@@ -408,7 +414,7 @@
 
 .shopWarning {
   > p {
-    color: var(--color-neutral-600);
+    color: var(--color-neutral-700);
     font-size: var(--font-size-500);
     margin-bottom: var(--spacing-300);
   }

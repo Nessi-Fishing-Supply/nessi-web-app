@@ -1,37 +1,14 @@
-import Link from 'next/link';
+import React from 'react';
+
+import ErrorState from '@/components/indicators/error-state';
 
 export default function NotFound() {
   return (
-    <div
-      style={{
-        maxWidth: '600px',
-        margin: '0 auto',
-        padding: 'var(--spacing-1000) var(--spacing-300)',
-        textAlign: 'center',
-      }}
-    >
-      <h1 style={{ fontSize: 'var(--font-size-1100)', marginBottom: 'var(--spacing-300)' }}>
-        Member Not Found
-      </h1>
-      <p
-        style={{
-          color: 'var(--color-neutral-600)',
-          fontSize: 'var(--font-size-700)',
-          marginBottom: 'var(--spacing-600)',
-        }}
-      >
-        The member you&apos;re looking for doesn&apos;t exist or has been removed.
-      </p>
-      <Link
-        href="/"
-        style={{
-          color: 'var(--color-primary-600)',
-          fontSize: 'var(--font-size-700)',
-          textDecoration: 'none',
-        }}
-      >
-        Back to home
-      </Link>
-    </div>
+    <ErrorState
+      variant="404"
+      message="There's no member at this address. They may have changed their profile name, or closed their account."
+      description="Plenty of other people are selling gear right now."
+      action={{ label: 'Browse listings', href: '/' }}
+    />
   );
 }

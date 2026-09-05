@@ -62,9 +62,9 @@
   align-items: center;
   justify-content: center;
   background-color: var(--color-primary-500);
-  color: white;
+  color: var(--color-white);
   font-size: var(--font-size-1100);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 
   @include breakpoint(md) {
     font-size: var(--font-size-1300);
@@ -97,13 +97,13 @@
 }
 
 .handle {
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-size: var(--font-size-500);
   margin-bottom: var(--spacing-50);
 }
 
 .shopSince {
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-size: var(--font-size-500);
   margin-bottom: var(--spacing-300);
 }
@@ -141,7 +141,7 @@
 
 .statValue {
   font-size: var(--font-size-900);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 
   @include breakpoint(md) {
     font-size: var(--font-size-1000);
@@ -149,7 +149,7 @@
 }
 
 .statLabel {
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-size: var(--font-size-200);
 }
 
@@ -171,7 +171,7 @@
 }
 
 .emptyState {
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   font-size: var(--font-size-500);
   text-align: center;
   padding: var(--spacing-800) 0;

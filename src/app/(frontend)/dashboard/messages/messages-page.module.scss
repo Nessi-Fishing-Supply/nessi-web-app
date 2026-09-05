@@ -41,7 +41,7 @@
 
 .heading {
   font-size: var(--font-size-900);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   margin: 0;
 }
@@ -135,7 +135,7 @@
 
 .emptyHeading {
   font-size: var(--font-size-700);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-800);
   margin: 0;
 }

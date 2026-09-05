@@ -1,14 +1,14 @@
 import React from 'react';
-import AppLink from '@/components/controls/app-link';
+
+import ErrorState from '@/components/indicators/error-state';
 
 export default function NotFound() {
   return (
-    <div style={{ padding: 'var(--spacing-800)', textAlign: 'center' }}>
-      <h2>Page Not Found</h2>
-      <p>The page you&apos;re looking for doesn&apos;t exist.</p>
-      <AppLink href="/" underline>
-        Go back home
-      </AppLink>
-    </div>
+    <ErrorState
+      variant="404"
+      message="That link didn't land anywhere. The page may have moved, or there's a typo in the address."
+      description="Head back to the marketplace and pick it up from there."
+      action={{ label: 'Browse listings', href: '/' }}
+    />
   );
 }

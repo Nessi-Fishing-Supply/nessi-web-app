@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { HiOutlineTruck } from 'react-icons/hi';
 import { FlagTrigger } from '@/features/flags';
 import PhotoGallery from '@/features/listings/components/photo-gallery';
-import PhotoLightbox from '@/features/listings/components/photo-lightbox';
+import PhotoViewer from '@/components/layout/photo-viewer';
 import SellerStrip from '@/features/listings/components/seller-strip';
 import ExpandableSection from '@/features/listings/components/expandable-section';
 import CollapsibleCard from '@/components/layout/collapsible-card';
@@ -190,7 +190,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
               {isOwnListing && (
                 <div className={styles.actionButtons}>
                   <Button
-                    style="secondary"
+                    variant="secondary"
                     outline
                     fullWidth
                     onClick={handleDuplicate}
@@ -205,12 +205,12 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
           ) : isOwnListing ? (
             <div className={styles.actionButtons}>
               <Link href={`/dashboard/listings/${listing.id}/edit`}>
-                <Button style="primary" fullWidth>
+                <Button variant="primary" fullWidth>
                   Edit listing
                 </Button>
               </Link>
               <Button
-                style="secondary"
+                variant="secondary"
                 outline
                 fullWidth
                 onClick={handleDuplicate}
@@ -227,7 +227,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   You&apos;re an admin of {ownShopName ?? 'this shop'}. Switch to edit this listing.
                 </span>
                 <Button
-                  style="secondary"
+                  variant="secondary"
                   outline
                   ariaLabel="Switch account"
                   onClick={() => useShellStore.getState().openContextSheet()}
@@ -236,7 +236,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 </Button>
               </div>
               <div className={styles.actionButtons}>
-                <Button style="primary" fullWidth disabled ariaLabel="Buy Now — Coming Soon">
+                <Button variant="primary" fullWidth disabled ariaLabel="Buy Now — Coming Soon">
                   Buy Now
                 </Button>
                 <AddToCartButton
@@ -247,7 +247,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   shopId={listing.shop_id}
                   fullWidth
                 />
-                <Button style="secondary" fullWidth outline onClick={handleMakeOffer}>
+                <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
                   Make Offer
                 </Button>
               </div>
@@ -258,7 +258,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 Switch to your member account to purchase
               </span>
               <Button
-                style="secondary"
+                variant="secondary"
                 outline
                 ariaLabel="Switch account"
                 onClick={() => useShellStore.getState().openContextSheet()}
@@ -268,7 +268,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
             </div>
           ) : (
             <div className={styles.actionButtons}>
-              <Button style="primary" fullWidth disabled ariaLabel="Buy Now — Coming Soon">
+              <Button variant="primary" fullWidth disabled ariaLabel="Buy Now — Coming Soon">
                 Buy Now
               </Button>
               <AddToCartButton
@@ -279,7 +279,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 shopId={listing.shop_id}
                 fullWidth
               />
-              <Button style="secondary" fullWidth outline onClick={handleMakeOffer}>
+              <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
                 Make Offer
               </Button>
               <button
@@ -414,12 +414,16 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
         onOfferCreated={({ thread_id }) => router.push(`/dashboard/messages/${thread_id}`)}
       />
 
-      <PhotoLightbox
-        photos={photos}
+      <PhotoViewer
+        items={photos.map((photo, index) => ({
+          id: photo.id,
+          src: photo.image_url,
+          alt: `${listing.title} — photo ${index + 1} of ${photos.length}`,
+        }))}
         initialIndex={lightboxIndex}
         isOpen={isLightboxOpen}
         onClose={() => setIsLightboxOpen(false)}
-        title={listing.title}
+        label={`Photo viewer: ${listing.title}`}
       />
     </div>
   );

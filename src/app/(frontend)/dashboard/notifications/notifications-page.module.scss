@@ -82,13 +82,6 @@
   }
 }
 
-.footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-300);
-}
-
 .capNote {
   margin: 0;
   color: var(--color-neutral-700);
@@ -97,52 +90,17 @@
 }
 
 .empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-1000) var(--spacing-400);
   background: var(--surface-raised);
   border-radius: var(--radius-500);
-  text-align: center;
 }
 
-.emptyIcon {
-  width: var(--spacing-900);
-  height: var(--spacing-900);
-  color: var(--color-success-500);
-}
-
-.emptyHeading {
-  margin: 0;
-  color: var(--color-neutral-900);
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-400);
-}
-
-.emptyText {
-  max-width: 36ch;
-  margin: 0;
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-600);
-}
-
-/* Skeleton — same footprint as a NotificationItem row */
+/* Skeleton — same footprint as a NotificationItem row. The bones are the shared Skeleton
+   primitive now, so only the row's own geometry lives here. */
 .skeletonRow {
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-300);
   padding: var(--spacing-300) var(--spacing-400);
-}
-
-.skeletonCircle {
-  flex-shrink: 0;
-  width: var(--height-btn-sm);
-  height: var(--height-btn-sm);
-  border-radius: var(--radius-circle);
-  background: var(--surface-sunken);
-  animation: pulse var(--duration-500) var(--easing-out) infinite alternate;
 }
 
 .skeletonBody {
@@ -151,39 +109,4 @@
   flex-direction: column;
   gap: var(--spacing-200);
   padding-top: var(--spacing-100);
-}
-
-.skeletonTitle,
-.skeletonBodyLine {
-  display: block;
-  height: var(--spacing-300);
-  border-radius: var(--radius-200);
-  background: var(--surface-sunken);
-  animation: pulse var(--duration-500) var(--easing-out) infinite alternate;
-}
-
-.skeletonTitle {
-  width: 60%;
-}
-
-.skeletonBodyLine {
-  width: 90%;
-}
-
-@keyframes pulse {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0.45;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .skeletonCircle,
-  .skeletonTitle,
-  .skeletonBodyLine {
-    animation: none;
-  }
 }

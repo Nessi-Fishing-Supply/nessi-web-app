@@ -25,7 +25,7 @@ import Skeleton, {
   SkeletonGroup,
   SkeletonText,
 } from '@/components/indicators/skeleton';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPrice, formatPriceExact } from '@/features/shared/utils/format';
 import { formatMemberName, getMemberInitials } from '@/features/members/utils/format-name';
 import type { SellerIdentity } from '@/features/listings/types/listing';
 import type { CartValidationResult } from '@/features/cart/types/cart';
@@ -170,7 +170,7 @@ export default function CartPage() {
             <h2 className={styles.emptyHeading}>Your cart is empty</h2>
             <p className={styles.emptyText}>Browse fishing gear to find something you love</p>
             <Link href="/">
-              <Button style="primary">Start Shopping</Button>
+              <Button variant="primary">Start Shopping</Button>
             </Link>
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function CartPage() {
         <h1 className={styles.pageTitle}>Your Cart</h1>
         <div className={styles.guestNotice} role="status">
           <p>Sign in to complete your purchase and save your cart.</p>
-          <Button style="primary" onClick={() => useAuthModalStore.getState().openLogin()}>
+          <Button variant="primary" onClick={() => useAuthModalStore.getState().openLogin()}>
             Sign In to Checkout
           </Button>
         </div>
@@ -212,7 +212,7 @@ export default function CartPage() {
           <span>
             Subtotal ({guestItems.length} {guestItems.length === 1 ? 'item' : 'items'})
           </span>
-          <span>{formatPrice(guestSubtotal)}</span>
+          <span>{formatPriceExact(guestSubtotal)}</span>
         </div>
       </div>
     );
@@ -228,7 +228,7 @@ export default function CartPage() {
           <h2 className={styles.emptyHeading}>Your cart is empty</h2>
           <p className={styles.emptyText}>Browse fishing gear to find something you love</p>
           <Link href="/">
-            <Button style="primary">Start Shopping</Button>
+            <Button variant="primary">Start Shopping</Button>
           </Link>
         </div>
       </div>
@@ -321,9 +321,9 @@ export default function CartPage() {
         <div className={styles.stickyBarContent}>
           <div className={styles.stickyBarPrice}>
             <span className={styles.stickyBarLabel}>Subtotal</span>
-            <span className={styles.stickyBarValue}>{formatPrice(subtotalCents)}</span>
+            <span className={styles.stickyBarValue}>{formatPriceExact(subtotalCents)}</span>
           </div>
-          <Button style="primary" disabled>
+          <Button variant="primary" disabled>
             Checkout
           </Button>
         </div>

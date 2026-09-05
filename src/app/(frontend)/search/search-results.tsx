@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { HiAdjustments } from 'react-icons/hi';
+import { HiAdjustments, HiOutlineSearchCircle, HiOutlineFilter } from 'react-icons/hi';
+import Pagination from '@/components/controls/pagination';
+import EmptyState from '@/components/layout/empty-state';
 import { useSearchFilters } from '@/features/listings/hooks/use-search-filters';
 import {
   useSearchListingsInfinite,
@@ -12,9 +14,7 @@ import FilterChips from '@/features/listings/components/filter-chips';
 import ListingCard from '@/features/listings/components/listing-card';
 import ListingGrid from '@/features/listings/components/listing-grid';
 import ListingSkeleton from '@/features/listings/components/listing-skeleton';
-import InfiniteScroll from '@/features/listings/components/infinite-scroll';
 import SortSelect from '@/features/listings/components/sort-select';
-import EmptyState from '@/features/listings/components/empty-state';
 import styles from './search-results.module.scss';
 
 export default function SearchResults() {
@@ -111,10 +111,10 @@ export default function SearchResults() {
         />
         <div className={styles.content}>
           <div className={styles.header}>
+            {/* The heading names the query; the count moved to Pagination's results counter, which
+                is where the DS puts it and where it tracks what is actually on screen. */}
             <h1 className={styles.title}>
-              {total !== undefined && filters.q
-                ? `${total} result${total !== 1 ? 's' : ''} for "${filters.q}"`
-                : 'Search Results'}
+              {filters.q ? `Results for "${filters.q}"` : 'Search Results'}
             </h1>
           </div>
 
@@ -124,34 +124,44 @@ export default function SearchResults() {
             </ListingGrid>
           ) : listings.length === 0 && hasActiveFilters ? (
             <EmptyState
-              message="Nothing here yet"
-              description="Try adjusting your filters or search terms."
+              icon={<HiOutlineFilter />}
+              message="Nothing matches those filters"
+              description="Loosen a filter or two and the gear will come back."
               ctaLabel="Clear all filters"
-              ctaHref={filters.q ? `/search?q=${encodeURIComponent(filters.q)}` : '/search'}
+              onCtaClick={clearAllFilters}
             />
           ) : listings.length === 0 ? (
             <EmptyState
-              message={filters.q ? `No results for "${filters.q}"` : 'No results found'}
+              icon={<HiOutlineSearchCircle />}
+              message={filters.q ? `Nothing turned up for "${filters.q}"` : 'Nothing to show yet'}
               description={
                 filters.q
-                  ? 'Try a different search term.'
-                  : 'Try different keywords or browse a category.'
+                  ? 'Try a broader term — "reel" finds more than a model number.'
+                  : 'Search for a make, a model or a species, or browse a category.'
               }
               ctaLabel="Browse all listings"
               ctaHref="/"
             />
           ) : (
-            <InfiniteScroll
+            <Pagination
               onLoadMore={fetchNextPage}
               hasMore={!!hasNextPage}
               isLoading={isFetchingNextPage}
+              total={total}
+              loaded={listings.length}
+              endMessage="You've seen everything"
+              renderLoading={() => (
+                <ListingGrid>
+                  <ListingSkeleton count={4} />
+                </ListingGrid>
+              )}
             >
               <ListingGrid>
                 {listings.map((listing, index) => (
                   <ListingCard key={listing.id} listing={listing} priority={index === 0} />
                 ))}
               </ListingGrid>
-            </InfiniteScroll>
+            </Pagination>
           )}
         </div>
       </div>

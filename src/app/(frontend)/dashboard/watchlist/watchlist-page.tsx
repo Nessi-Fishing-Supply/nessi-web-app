@@ -46,7 +46,7 @@ export default function WatchlistPage() {
           <h2 className={styles.emptyHeading}>Your watchlist is empty</h2>
           <p className={styles.emptyText}>Watch listings to get notified when prices drop.</p>
           <Link href="/search">
-            <Button style="primary">Browse listings</Button>
+            <Button variant="primary">Browse listings</Button>
           </Link>
         </div>
       </div>

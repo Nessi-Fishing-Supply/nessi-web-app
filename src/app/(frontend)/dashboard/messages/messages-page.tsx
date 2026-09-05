@@ -87,7 +87,7 @@ export default function MessagesPage() {
           <HiOutlineChatAlt2 className={styles.emptyIcon} aria-hidden="true" />
           <h2 className={styles.emptyHeading}>No messages yet</h2>
           <p className={styles.emptyText}>{EMPTY_DESCRIPTIONS[activeTabIndex]}</p>
-          <Button style="primary" onClick={() => router.push('/search')}>
+          <Button variant="primary" onClick={() => router.push('/search')}>
             Browse listings
           </Button>
         </div>

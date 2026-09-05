@@ -39,7 +39,7 @@
 
 .heading {
   font-size: var(--font-size-900);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   margin: 0;
 }
@@ -219,7 +219,11 @@
   height: 32px;
   border-radius: var(--radius-100);
   overflow: hidden;
-  background-color: var(--color-neutral-100);
+
+  // The photo well behind the listing thumbnail. --color-neutral-100 measured 1.006:1 against
+  // the --surface-overlay .contextBar it sits on, so the slot vanished until the image loaded.
+  // --surface-sunken is the ramp's well step, matching photo-gallery's image ground.
+  background-color: var(--surface-sunken);
 }
 
 .contextBarListingTitle {
@@ -293,26 +297,14 @@
   margin: 0;
 }
 
+/* The bespoke spinner is gone — Pagination's loading slot takes the shared Skeleton, so this is
+   only the strip it sits in. */
 .loadingMore {
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: var(--spacing-300) 0;
-  flex-shrink: 0;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--color-neutral-200);
-  border-top-color: var(--color-neutral-500);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  width: 100%;
+  padding: var(--spacing-300) var(--spacing-400);
 }
 
 .newMessagePill {

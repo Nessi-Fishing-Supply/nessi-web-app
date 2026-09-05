@@ -78,7 +78,7 @@ export default function Account() {
     return (
       <div className={styles.page}>
         <p>Failed to load your profile. Please refresh the page and try again.</p>
-        <Button style="secondary" onClick={() => refetch()}>
+        <Button variant="secondary" onClick={() => refetch()}>
           Retry
         </Button>
       </div>
@@ -123,7 +123,7 @@ export default function Account() {
 
           <div className={styles.sidebarFooter}>
             <div className={styles.footerActions}>
-              <Button style="secondary" onClick={logout}>
+              <Button variant="secondary" onClick={logout}>
                 Log out
               </Button>
               <button
@@ -142,7 +142,7 @@ export default function Account() {
                   listings, and images. This action cannot be undone.
                 </p>
                 <Button
-                  style="danger"
+                  variant="danger"
                   onClick={() => setDeleteModalOpen(true)}
                   ariaLabel="Delete account"
                 >
@@ -204,7 +204,7 @@ export default function Account() {
             </ul>
             <div className={styles.deleteActions}>
               <Button
-                style="secondary"
+                variant="secondary"
                 onClick={() => {
                   setDeleteModalOpen(false);
                   setOwnedShops(null);
@@ -223,14 +223,14 @@ export default function Account() {
             </p>
             <div className={styles.deleteActions}>
               <Button
-                style="secondary"
+                variant="secondary"
                 onClick={() => setDeleteModalOpen(false)}
                 disabled={isDeleting}
               >
                 Cancel
               </Button>
               <Button
-                style="primary"
+                variant="primary"
                 onClick={handleDeleteAccount}
                 loading={isDeleting}
                 ariaLabel="Confirm delete account"

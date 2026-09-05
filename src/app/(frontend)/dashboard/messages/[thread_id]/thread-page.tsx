@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAvailableHeight } from '@/features/shared/hooks/use-available-height';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
@@ -17,6 +17,7 @@ import { useOffer } from '@/features/messaging/hooks/use-offer';
 import { useOfferActions } from '@/features/messaging/hooks/use-offer-actions';
 import { isOnline } from '@/features/messaging/hooks/use-online-status';
 import type { ThreadType } from '@/features/messaging/types/thread';
+import Pagination from '@/components/controls/pagination';
 import Tabs from '@/components/controls/tabs';
 import type { TabItem } from '@/components/controls/tabs';
 import Avatar from '@/components/controls/avatar';
@@ -122,7 +123,6 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
 
   // Scroll management
   const messageAreaRef = useRef<HTMLDivElement>(null);
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const previousScrollHeightRef = useRef(0);
   const hasScrolledToBottomRef = useRef(false);
 
@@ -172,24 +172,15 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
     }
   }, [latestMessageId]);
 
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
+  // Loading older messages is upward pagination, so the scroll position has to be anchored: the
+  // browser keeps scrollTop, and prepending a page silently pushes what you were reading off the
+  // bottom. Recording the height at request time is what the effect above measures against.
+  // Pagination owns the observer and the manual fallback button; this only keeps the anchor.
+  const handleLoadOlder = useCallback(() => {
     const container = messageAreaRef.current;
-    if (!sentinel || !container || !hasNextPage) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && hasNextPage && !isFetchingNextPage) {
-          previousScrollHeightRef.current = container.scrollHeight;
-          fetchNextPage();
-        }
-      },
-      { root: container, threshold: 0.1 },
-    );
-
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (container) previousScrollHeightRef.current = container.scrollHeight;
+    fetchNextPage();
+  }, [fetchNextPage]);
 
   const markRead = useMarkRead();
   useEffect(() => {
@@ -416,13 +407,19 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
           </div>
         ) : (
           <div className={styles.messageArea} ref={messageAreaRef}>
-            <div ref={sentinelRef} />
-            {isFetchingNextPage && (
-              <div className={styles.loadingMore} role="status">
-                <span className="sr-only">Loading older messages</span>
-                <div className={styles.spinner} aria-hidden="true" />
-              </div>
-            )}
+            <Pagination
+              direction="up"
+              scrollRoot={messageAreaRef}
+              onLoadMore={handleLoadOlder}
+              hasMore={!!hasNextPage}
+              isLoading={isFetchingNextPage}
+              loadMoreLabel="Load older messages"
+              renderLoading={() => (
+                <SkeletonGroup label="Loading older messages" className={styles.loadingMore}>
+                  <SkeletonText width="70%" size="sm" />
+                </SkeletonGroup>
+              )}
+            />
             {isEmpty ? (
               <div className={styles.emptyChat}>
                 <p className={styles.emptyChatText}>Send a message to get started</p>

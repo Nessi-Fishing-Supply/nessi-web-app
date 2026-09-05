@@ -24,7 +24,7 @@
 .heading {
   margin: 0;
   font-size: var(--font-size-1000);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
 
   @include breakpoint(md) {
@@ -62,13 +62,13 @@
   align-items: center;
   justify-content: center;
   min-height: 300px;
-  color: var(--color-neutral-400);
+  color: var(--color-neutral-700);
   font-size: var(--font-size-600);
 }
 
 .loading {
   text-align: center;
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
   padding: var(--spacing-800) 0;
 }
 
@@ -84,7 +84,7 @@
 .emptyText {
   margin: 0;
   font-size: var(--font-size-700);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .emptyIcon {
@@ -96,7 +96,7 @@
 .emptyHeading {
   margin: 0;
   font-size: var(--font-size-800);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-700);
 }
 
@@ -111,7 +111,7 @@
   border: none;
   border-radius: var(--radius-200);
   font-size: var(--font-size-600);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   text-decoration: none;
   cursor: pointer;
   transition: background-color var(--transition-color);
@@ -153,7 +153,7 @@
   transition: background-color var(--transition-color);
 
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-overlay);
   }
 
   &:focus-visible {
@@ -167,7 +167,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--spacing-800);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .notFound {
@@ -182,7 +182,7 @@
 .notFoundText {
   margin: 0;
   font-size: var(--font-size-600);
-  color: var(--color-neutral-500);
+  color: var(--color-neutral-700);
 }
 
 .clearBtn {
@@ -192,11 +192,11 @@
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-200);
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   cursor: pointer;
 
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-overlay);
   }
 
   &:focus-visible {

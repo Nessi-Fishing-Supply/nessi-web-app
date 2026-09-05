@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import SellCta from '@/features/shell/components/sell-cta';
-import FeeCalculator from './fee-calculator';
+import FeeCalculator from '@/features/listings/components/fee-calculator';
 import styles from './sell-page.module.scss';
 
 export const metadata: Metadata = {
@@ -19,7 +19,12 @@ export default function SellPage() {
         </p>
       </div>
 
-      <FeeCalculator />
+      <FeeCalculator
+        editable
+        comparison
+        title="See what you keep"
+        description="Enter your listing price to see the exact fee and your payout."
+      />
 
       <div className={styles.cta}>
         <h2 className={styles.ctaHeading}>Ready to start selling?</h2>

@@ -1,5 +1,9 @@
 import { createClient } from '@/libs/supabase/server';
-import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import {
+  LISTING_CARD_SELECT,
+  attachSeller,
+  attachSellers,
+} from '@/features/listings/services/listing-seller';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { scanText, logModerationFlag } from '@/libs/moderation';
 import { NextResponse } from 'next/server';
@@ -82,7 +86,9 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
     }
 
-    let dataQuery = buildQuery(supabase.from('listings').select('*, listing_photos(*)')).range(
+    // The grid renders a seller line under every card, so this select carries the seller embeds.
+    // See LISTING_CARD_SELECT for why `members` needs an explicit foreign-key hint.
+    let dataQuery = buildQuery(supabase.from('listings').select(LISTING_CARD_SELECT)).range(
       offset,
       offset + limit - 1,
     );
@@ -110,7 +116,7 @@ export async function GET(req: Request) {
     }
 
     return NextResponse.json({
-      listings: (listings ?? []) as ListingWithPhotos[],
+      listings: attachSellers(listings),
       total: count ?? 0,
       page,
       limit,
@@ -232,7 +238,7 @@ export async function POST(req: Request) {
 
     const { data: fullListing, error: fetchError } = await supabase
       .from('listings')
-      .select('*, listing_photos(*)')
+      .select(LISTING_CARD_SELECT)
       .eq('id', listing.id)
       .order('position', { referencedTable: 'listing_photos', ascending: true })
       .single();
@@ -245,7 +251,7 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json(fullListing as ListingWithPhotos, {
+    return NextResponse.json(attachSeller(fullListing), {
       status: 201,
       headers: AUTH_CACHE_HEADERS,
     });

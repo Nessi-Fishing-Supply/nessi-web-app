@@ -75,7 +75,11 @@ function makeResponse(count: number, total: number): NotificationsResponse {
   };
 }
 
-const ROW = { name: /notification:/i };
+// A row's accessible name is composed from its own content by the shared NotificationRow, which
+// opens it with "<type> notification, read." / "unread.". Matching on that phrase rather than on a
+// title keeps the query about what a screen reader hears.
+const ROW = { name: /notification, (read|unread)\./i };
+const READ_ROW = { name: /notification, read\./i };
 
 let queryClient: QueryClient;
 
@@ -124,6 +128,9 @@ describe('NotificationsPage — list', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'All caught up' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText('New activity on your listings, offers and orders will show up here.'),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mark all as read' })).not.toBeInTheDocument();
   });
 
@@ -152,7 +159,7 @@ describe('NotificationsPage — mark all as read', () => {
       );
       expect(entry?.notifications.every((n) => n.is_read)).toBe(true);
     });
-    expect(screen.getAllByRole('button', { name: /\. Read$/ })).toHaveLength(5);
+    expect(screen.getAllByRole('button', READ_ROW)).toHaveLength(5);
     expect(markAllAsRead).toHaveBeenCalledTimes(1);
   });
 
