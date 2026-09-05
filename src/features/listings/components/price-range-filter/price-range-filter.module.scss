@@ -64,7 +64,11 @@
 
 .separator {
   padding-bottom: var(--spacing-200);
-  color: var(--color-neutral-400);
+
+  // Decorative and aria-hidden, but still visible text, so 1.4.3 applies. neutral-400 is
+  // 1.47:1 on the --surface-raised panel ground; neutral-700 is 7.01:1 there and 7.63:1 on
+  // --surface-overlay, so it clears wherever the panel is mounted.
+  color: var(--color-neutral-700);
   font-size: var(--font-size-600);
 }
 

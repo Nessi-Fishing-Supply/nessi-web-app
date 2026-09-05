@@ -80,7 +80,7 @@ export default function MarkSoldModal({
 
         <div className={styles.actions}>
           <Button
-            style="primary"
+            variant="primary"
             fullWidth
             onClick={handleConfirm}
             loading={loading}
@@ -88,7 +88,7 @@ export default function MarkSoldModal({
           >
             Mark as Sold
           </Button>
-          <Button style="secondary" fullWidth outline onClick={onClose} disabled={loading}>
+          <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>
             Cancel
           </Button>
         </div>

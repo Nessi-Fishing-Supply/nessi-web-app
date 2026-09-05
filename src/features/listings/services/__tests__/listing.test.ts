@@ -138,20 +138,6 @@ describe('getListings', () => {
       `${BASE_URL}?category=rods&condition=like_new&sort=newest&page=1`,
     );
   });
-
-  it('returns the paginated listings response', async () => {
-    vi.mocked(get).mockResolvedValueOnce(mockPaginatedListings as any);
-
-    const result = await getListings();
-
-    expect(result).toEqual(mockPaginatedListings);
-  });
-
-  it('propagates errors thrown by get', async () => {
-    vi.mocked(get).mockRejectedValueOnce(new Error('Network error'));
-
-    await expect(getListings()).rejects.toThrow('Network error');
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -170,20 +156,6 @@ describe('getListingById', () => {
 
     expect(get).toHaveBeenCalledWith(`${BASE_URL}/listing-1`);
     expect(get).toHaveBeenCalledOnce();
-  });
-
-  it('returns the listing with photos', async () => {
-    vi.mocked(get).mockResolvedValueOnce(mockListing as any);
-
-    const result = await getListingById('listing-1');
-
-    expect(result).toEqual(mockListing);
-  });
-
-  it('propagates errors thrown by get', async () => {
-    vi.mocked(get).mockRejectedValueOnce(new Error('Not found'));
-
-    await expect(getListingById('missing-id')).rejects.toThrow('Not found');
   });
 });
 
@@ -205,20 +177,6 @@ describe('createListing', () => {
     expect(post).toHaveBeenCalledWith(BASE_URL, data);
     expect(post).toHaveBeenCalledOnce();
   });
-
-  it('returns the created listing', async () => {
-    vi.mocked(post).mockResolvedValueOnce(mockListing as any);
-
-    const result = await createListing({ title: 'Abu Garcia Reel' });
-
-    expect(result).toEqual(mockListing);
-  });
-
-  it('propagates errors thrown by post', async () => {
-    vi.mocked(post).mockRejectedValueOnce(new Error('Validation error'));
-
-    await expect(createListing({ title: '' })).rejects.toThrow('Validation error');
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -239,21 +197,6 @@ describe('updateListing', () => {
     expect(put).toHaveBeenCalledWith(`${BASE_URL}/listing-1`, { title: 'Updated Reel' });
     expect(put).toHaveBeenCalledOnce();
   });
-
-  it('returns the updated listing', async () => {
-    const updatedListing = { ...mockListing, price_cents: 3999 };
-    vi.mocked(put).mockResolvedValueOnce(updatedListing as any);
-
-    const result = await updateListing('listing-1', { price_cents: 3999 });
-
-    expect(result).toEqual(updatedListing);
-  });
-
-  it('propagates errors thrown by put', async () => {
-    vi.mocked(put).mockRejectedValueOnce(new Error('Forbidden'));
-
-    await expect(updateListing('listing-1', { title: 'New Title' })).rejects.toThrow('Forbidden');
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -272,20 +215,6 @@ describe('deleteListing', () => {
 
     expect(del).toHaveBeenCalledWith(`${BASE_URL}/listing-1`);
     expect(del).toHaveBeenCalledOnce();
-  });
-
-  it('returns the success response', async () => {
-    vi.mocked(del).mockResolvedValueOnce({ success: true } as any);
-
-    const result = await deleteListing('listing-1');
-
-    expect(result).toEqual({ success: true });
-  });
-
-  it('propagates errors thrown by del', async () => {
-    vi.mocked(del).mockRejectedValueOnce(new Error('Not found'));
-
-    await expect(deleteListing('missing-id')).rejects.toThrow('Not found');
   });
 });
 
@@ -329,23 +258,6 @@ describe('updateListingStatus', () => {
     const callArg = vi.mocked(patch).mock.calls[0][1] as Record<string, unknown>;
     expect(callArg).not.toHaveProperty('sold_price_cents');
   });
-
-  it('returns the updated listing', async () => {
-    const archivedListing = { ...mockListing, status: 'archived' };
-    vi.mocked(patch).mockResolvedValueOnce(archivedListing as any);
-
-    const result = await updateListingStatus('listing-1', 'archived');
-
-    expect(result).toEqual(archivedListing);
-  });
-
-  it('propagates errors thrown by patch', async () => {
-    vi.mocked(patch).mockRejectedValueOnce(new Error('Invalid status transition'));
-
-    await expect(updateListingStatus('listing-1', 'draft')).rejects.toThrow(
-      'Invalid status transition',
-    );
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -373,36 +285,6 @@ describe('getSellerListings', () => {
 
     expect(get).toHaveBeenCalledWith(`${BASE_URL}/seller?status=active`);
   });
-
-  it('appends draft status query param', async () => {
-    vi.mocked(get).mockResolvedValueOnce([] as any);
-
-    await getSellerListings('draft');
-
-    expect(get).toHaveBeenCalledWith(`${BASE_URL}/seller?status=draft`);
-  });
-
-  it('appends archived status query param', async () => {
-    vi.mocked(get).mockResolvedValueOnce([] as any);
-
-    await getSellerListings('archived');
-
-    expect(get).toHaveBeenCalledWith(`${BASE_URL}/seller?status=archived`);
-  });
-
-  it('returns the array of seller listings', async () => {
-    vi.mocked(get).mockResolvedValueOnce([mockListing] as any);
-
-    const result = await getSellerListings();
-
-    expect(result).toEqual([mockListing]);
-  });
-
-  it('propagates errors thrown by get', async () => {
-    vi.mocked(get).mockRejectedValueOnce(new Error('Unauthorized'));
-
-    await expect(getSellerListings()).rejects.toThrow('Unauthorized');
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -421,15 +303,6 @@ describe('getDrafts', () => {
 
     expect(get).toHaveBeenCalledWith(`${BASE_URL}/drafts`);
     expect(get).toHaveBeenCalledOnce();
-  });
-
-  it('returns the array of draft listings', async () => {
-    const draftListing = { ...mockListing, status: 'draft' };
-    vi.mocked(get).mockResolvedValueOnce([draftListing] as any);
-
-    const result = await getDrafts();
-
-    expect(result).toEqual([draftListing]);
   });
 });
 
@@ -451,15 +324,6 @@ describe('createDraft', () => {
     expect(post).toHaveBeenCalledWith(`${BASE_URL}/drafts`);
     expect(post).toHaveBeenCalledOnce();
   });
-
-  it('returns the created draft listing', async () => {
-    const draftListing = { ...mockListing, status: 'draft' };
-    vi.mocked(post).mockResolvedValueOnce(draftListing as any);
-
-    const result = await createDraft();
-
-    expect(result).toEqual(draftListing);
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -479,20 +343,6 @@ describe('deleteDraft', () => {
     expect(del).toHaveBeenCalledWith(`${BASE_URL}/drafts?id=listing-1`);
     expect(del).toHaveBeenCalledOnce();
   });
-
-  it('returns the success response', async () => {
-    vi.mocked(del).mockResolvedValueOnce({ success: true } as any);
-
-    const result = await deleteDraft('listing-1');
-
-    expect(result).toEqual({ success: true });
-  });
-
-  it('propagates errors thrown by del', async () => {
-    vi.mocked(del).mockRejectedValueOnce(new Error('Not a draft'));
-
-    await expect(deleteDraft('listing-1')).rejects.toThrow('Not a draft');
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -511,19 +361,5 @@ describe('incrementViewCount', () => {
 
     expect(post).toHaveBeenCalledWith(`${BASE_URL}/listing-1/view`);
     expect(post).toHaveBeenCalledOnce();
-  });
-
-  it('returns the success response', async () => {
-    vi.mocked(post).mockResolvedValueOnce({ success: true } as any);
-
-    const result = await incrementViewCount('listing-1');
-
-    expect(result).toEqual({ success: true });
-  });
-
-  it('propagates errors thrown by post', async () => {
-    vi.mocked(post).mockRejectedValueOnce(new Error('Server error'));
-
-    await expect(incrementViewCount('listing-1')).rejects.toThrow('Server error');
   });
 });

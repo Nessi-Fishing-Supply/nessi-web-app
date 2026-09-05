@@ -15,9 +15,12 @@
   border-radius: var(--radius-200);
   margin: 0 var(--spacing-200);
 
+  // neutral-100 is 1.006:1 against the --surface-overlay search panel and dropdown, so the
+  // keyboard-active row had NO fill — arrowing through the list moved nothing visible.
+  // --surface-raised is the app's list-row press.
   &:hover,
   &.active {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
     color: var(--color-primary-500);
   }
 }

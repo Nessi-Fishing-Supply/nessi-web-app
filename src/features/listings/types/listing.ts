@@ -33,7 +33,38 @@ export type ListingCategory = Database['public']['Enums']['listing_category'];
 
 export type ListingStatus = Database['public']['Enums']['listing_status'];
 
-export type ListingWithPhotos = Listing & { listing_photos: ListingPhoto[] };
+/**
+ * Who is selling, reduced to exactly what a card can render: a display name, the profile it links
+ * to, an avatar, and — the fact the design system hangs its SHOP pill on — whether that identity is
+ * a shop or a member.
+ *
+ * Discriminated on `kind` rather than shipped as two loose nullable fields, so a call site cannot
+ * render a member's name with a SHOP pill beside it by accident.
+ *
+ * This is deliberately NOT `SellerIdentity` below. That one is the listing detail page's shape and
+ * carries `created_at`, `is_seller` and `is_verified` because the seller card reasons about them.
+ * The card needs a name, and this is the busiest query in the app, so the card's shape stays small.
+ */
+export type ListingSeller =
+  | { kind: 'member'; name: string; slug: string; avatar_url: string | null }
+  | { kind: 'shop'; name: string; slug: string; avatar_url: string | null; is_verified: boolean };
+
+/**
+ * `seller` is OPTIONAL, and that is load-bearing rather than lazy.
+ *
+ * `ListingWithPhotos` is the app's single listing payload type — around 30 modules consume it, and
+ * most of the queries behind them (drafts, the seller dashboard, the edit wizard, the cart) have no
+ * reason to pay for a join to `members` and `shops`. Making the field required would have forced
+ * every one of those queries to fetch a seller they never render. Optional means the queries that
+ * feed a card opt in, and every other caller compiles untouched.
+ *
+ * `undefined` therefore means "this query did not ask"; `null` means "asked, and nobody answered"
+ * — a listing whose member row has been deleted. `SellerLine` renders nothing for either.
+ */
+export type ListingWithPhotos = Listing & {
+  listing_photos: ListingPhoto[];
+  seller?: ListingSeller | null;
+};
 
 export type ListingDraft = Partial<ListingInsert>;
 
@@ -58,4 +89,11 @@ export type SellerIdentity =
   | ({ type: 'member' } & SellerProfile)
   | ({ type: 'shop' } & ShopProfile);
 
-export type ListingDetailData = ListingWithPhotos & { seller: SellerIdentity | null };
+/**
+ * `Omit<..., 'seller'>` rather than a plain intersection: the detail page's seller is the richer
+ * `SellerIdentity`, and intersecting it with the card's `ListingSeller` would produce a property no
+ * value can satisfy. The detail page's `seller` is unchanged — it is still `SellerIdentity | null`.
+ */
+export type ListingDetailData = Omit<ListingWithPhotos, 'seller'> & {
+  seller: SellerIdentity | null;
+};

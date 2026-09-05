@@ -12,7 +12,8 @@ import {
 import type { DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, rectSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { HiPhoto, HiCamera, HiPlus } from 'react-icons/hi2';
-import Modal from '@/components/layout/modal';
+import BottomSheet from '@/components/layout/bottom-sheet';
+import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import { useToast } from '@/components/indicators/toast/context';
 import PhotoThumbnail from './photo-thumbnail';
 import type { WizardPhoto } from '../../stores/wizard-photo-store';
@@ -74,7 +75,7 @@ export default function PhotoManager({
 }: PhotoManagerProps) {
   const { showToast } = useToast();
   const [isDragOver, setIsDragOver] = useState(false);
-  const [showBottomSheet, setShowBottomSheet] = useState(false);
+  const [showSourceSheet, setShowSourceSheet] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
   const isTouchDevice = typeof window !== 'undefined' && 'ontouchstart' in window;
 
@@ -164,7 +165,7 @@ export default function PhotoManager({
 
   const handleAddClick = useCallback(() => {
     if (isTouchDevice) {
-      setShowBottomSheet(true);
+      setShowSourceSheet(true);
     } else {
       fileInputRef.current?.click();
     }
@@ -297,31 +298,35 @@ export default function PhotoManager({
         </p>
       )}
 
-      <Modal
+      {/* DS overlay type #1 — "confirm destructive (centered, no scrim dismiss)"
+          (`docs/design/v1/components/extraction.md:414`). This one was already centered and stays
+          centered; what it gained is the shared dialog, so a stray background click can no longer
+          discard the decision and the actions are the DS's Danger and Ghost buttons rather than two
+          unstyled native ones. */}
+      <ConfirmationDialog
         isOpen={showDeleteConfirm !== null}
         onClose={() => setShowDeleteConfirm(null)}
-        ariaLabel="Delete photo confirmation"
-      >
-        <p>Delete this photo?</p>
-        <button type="button" onClick={() => setShowDeleteConfirm(null)}>
-          Cancel
-        </button>
-        <button type="button" onClick={handleDeleteConfirm}>
-          Delete
-        </button>
-      </Modal>
+        onConfirm={handleDeleteConfirm}
+        title="Delete this photo?"
+        message="It comes off your listing straight away. You can add it back before you publish."
+        confirmLabel="Delete"
+        variant="destructive"
+      />
 
-      <Modal
-        isOpen={showBottomSheet}
-        onClose={() => setShowBottomSheet(false)}
-        ariaLabel="Choose photo source"
+      {/* The photo-source picker: a sheet in everything but its component since it was written —
+          it even styled itself `.bottomSheet` inside a centered Modal. The owner's 2026-09-05
+          ruling made it one. */}
+      <BottomSheet
+        title="Add photos"
+        isOpen={showSourceSheet}
+        onClose={() => setShowSourceSheet(false)}
       >
         <div className={styles.bottomSheet}>
           <button
             type="button"
             className={styles.bottomSheetOption}
             onClick={() => {
-              setShowBottomSheet(false);
+              setShowSourceSheet(false);
               cameraInputRef.current?.click();
             }}
           >
@@ -332,7 +337,7 @@ export default function PhotoManager({
             type="button"
             className={styles.bottomSheetOption}
             onClick={() => {
-              setShowBottomSheet(false);
+              setShowSourceSheet(false);
               fileInputRef.current?.click();
             }}
           >
@@ -340,7 +345,7 @@ export default function PhotoManager({
             Choose from library
           </button>
         </div>
-      </Modal>
+      </BottomSheet>
     </div>
   );
 }

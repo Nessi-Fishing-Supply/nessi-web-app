@@ -37,7 +37,7 @@
   border: none;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
 
   // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
   color: var(--color-neutral-700);
@@ -66,7 +66,7 @@
 .saveLink {
   text-align: right;
   color: var(--color-primary-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 }
 
 .stepContainer {
@@ -143,6 +143,9 @@
   border: 3px solid var(--color-neutral-300);
   border-top-color: var(--color-primary-500);
   border-radius: 50%;
+
+  // A spinner PERIOD, not a transition duration — the motion tokens top out at 600ms and none of
+  // them describes a rotation rate, so the value stays raw and named here instead.
   animation: spin 0.8s linear infinite;
 }
 
@@ -154,7 +157,7 @@
 
 .savingText {
   font-size: var(--font-size-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   margin: 0;
 }

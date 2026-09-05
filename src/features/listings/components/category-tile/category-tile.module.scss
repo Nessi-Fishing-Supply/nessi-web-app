@@ -1,3 +1,22 @@
+////////////////////
+/// Category Tile
+///
+/// The DS specifies the scrim's COLOR and this keeps it: "gradient overlay (to top, black 0.65
+/// to transparent)" (docs/design/v1/components/extraction.md:263). What changes is where the
+/// gradient stops being 0.65.
+///
+/// A linear ramp from 0.65 at the floor to 0 at 60% height is only ~half strength by the time
+/// it reaches the label. The label sits 12px up a tile that is 150-200px square and wraps to
+/// two lines for names like "Terminal Tackle", so its top edge is 26-41px up — 16-27% of the
+/// tile — where the old ramp had faded to a = 0.39-0.48. Against a PURE WHITE photograph
+/// (255(1-a) after compositing) that is 2.77:1 for two lines and 3.74:1 for one, both under the
+/// 4.5:1 that 11px uppercase needs. A lure or a spool of line on a white sweep is an ordinary
+/// used-gear photo, not an edge case.
+///
+/// The film now holds 0.65 flat to 36% of the tile — 54px at the narrowest width this
+/// component ships at — and is gone by 76%. The label reads at 6.98:1 on any photograph.
+////////////////////
+
 .tile {
   position: relative;
   display: block;
@@ -20,7 +39,12 @@
 .overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgb(0 0 0 / 65%) 0%, rgb(0 0 0 / 0%) 60%);
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 65%) 0%,
+    rgb(0 0 0 / 65%) 36%,
+    rgb(0 0 0 / 0%) 76%
+  );
   z-index: 1;
 }
 
@@ -32,7 +56,7 @@
   z-index: 2;
   text-align: center;
   font-size: var(--font-size-300);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-400);
   color: var(--color-white);

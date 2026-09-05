@@ -7,21 +7,24 @@
 .title {
   margin: 0;
   font-size: var(--font-size-900);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
 }
 
 .listingTitle {
   margin: 0;
   font-size: var(--font-size-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
 }
 
 .warning {
   margin: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // The Modal panel is --surface-overlay, where neutral-500 measures 2.53:1. This line is the
+  // only warning that a delete cannot be undone, so it clears 4.5:1 — neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
 }
 
 .actions {

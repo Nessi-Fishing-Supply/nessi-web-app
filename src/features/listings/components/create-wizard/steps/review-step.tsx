@@ -6,7 +6,12 @@ import { getCategoryLabel } from '@/features/listings/constants/category';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
 import type { ListingCategory, ListingCondition } from '@/features/listings/types/listing';
-import { calculateFee, calculateNet, formatPrice } from '@/features/shared/utils/format';
+import {
+  calculateFee,
+  calculateNet,
+  formatPrice,
+  formatPriceExact,
+} from '@/features/shared/utils/format';
 
 import styles from './review-step.module.scss';
 
@@ -137,15 +142,15 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
           <dl className={styles.feeList}>
             <div className={styles.feeRow}>
               <dt className={styles.feeLabel}>List price</dt>
-              <dd className={styles.feeValue}>{formatPrice(priceCents)}</dd>
+              <dd className={styles.feeValue}>{formatPriceExact(priceCents)}</dd>
             </div>
             <div className={styles.feeRow}>
               <dt className={styles.feeLabel}>Nessi fee</dt>
-              <dd className={styles.feeValue}>−{formatPrice(feeCents)}</dd>
+              <dd className={styles.feeValue}>−{formatPriceExact(feeCents)}</dd>
             </div>
             <div className={`${styles.feeRow} ${styles.feeRowNet}`}>
               <dt className={styles.feeLabelNet}>You receive</dt>
-              <dd className={styles.feeValueNet}>{formatPrice(netCents)}</dd>
+              <dd className={styles.feeValueNet}>{formatPriceExact(netCents)}</dd>
             </div>
           </dl>
         </div>

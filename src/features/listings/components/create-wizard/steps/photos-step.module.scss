@@ -15,7 +15,7 @@
 
 .title {
   font-size: var(--font-size-900);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   margin: 0;
 }
@@ -27,7 +27,10 @@
   background: none;
   border: none;
   padding: var(--spacing-100);
-  color: var(--color-neutral-500);
+
+  // Icon-only control on the --surface-overlay wizard body: neutral-500 is 2.53:1, which misses
+  // even the 3:1 non-text floor. neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   cursor: pointer;
   border-radius: var(--radius-800);
   min-height: 44px;
@@ -51,7 +54,9 @@
 
 .minPhotosHint {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
@@ -63,18 +68,23 @@
   min-height: 160px;
   border: 2px dashed var(--color-neutral-300);
   border-radius: var(--radius-600);
-  background: var(--color-neutral-100);
+
+  // neutral-100 is a cold near-white and measures 1.006:1 against the --surface-overlay wizard
+  // body, so this well was invisible. --surface-raised is the step the sell flow already uses.
+  background: var(--surface-raised);
 }
 
 .loadingText {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.33:1 on the --surface-raised well above; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   margin: 0;
 }
 
 .guidanceTitle {
   font-size: var(--font-size-700);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   margin: 0 0 var(--spacing-300);
 }

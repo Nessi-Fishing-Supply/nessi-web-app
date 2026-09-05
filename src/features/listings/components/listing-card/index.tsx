@@ -12,6 +12,7 @@ import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 import Image from 'next/image';
+import SellerLine from '@/components/indicators/seller-line';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 
 interface ListingCardProps {
@@ -73,12 +74,10 @@ export default function ListingCard({ listing, priority = false }: ListingCardPr
         <div className={styles.priceSection}>
           <p className={styles.price}>{formatPrice(listing.price_cents)}</p>
         </div>
-        {listing.location_state && (
-          <p className={styles.location}>
-            {listing.location_city ? `${listing.location_city}, ` : ''}
-            {listing.location_state}
-          </p>
-        )}
+        {/* The design system's card gives this slot to the seller, not to where the gear is
+            (owner decision, 2026-09-05). Location is still on the listing and still has
+            LocationChip to render it — SP2 decides where it comes back on the rebuilt card. */}
+        <SellerLine seller={listing.seller} className={styles.seller} />
       </div>
     </a>
   );

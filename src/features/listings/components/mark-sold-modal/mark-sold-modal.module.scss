@@ -7,21 +7,24 @@
 .title {
   margin: 0;
   font-size: var(--font-size-900);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
 }
 
 .listingTitle {
   margin: 0;
   font-size: var(--font-size-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
 }
 
 .listedPrice {
   margin: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // The Modal panel is --surface-overlay: neutral-500 is 2.53:1, neutral-700 is 7.63:1. The seller
+  // checks this figure against what they are typing in, so it has to be readable.
+  color: var(--color-neutral-700);
 }
 
 .fieldGroup {
@@ -32,13 +35,16 @@
 
 .label {
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
 }
 
 .optional {
-  font-weight: 400;
-  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-400);
+
+  // neutral-500 is 2.53:1 on the --surface-overlay panel; neutral-700 is 7.63:1. The lighter
+  // weight already carries the "optional" cue, so nothing is lost by making it legible.
+  color: var(--color-neutral-700);
 }
 
 .priceInputWrapper {
@@ -57,9 +63,14 @@
 .currencyPrefix {
   padding: 0 var(--spacing-200);
   font-size: var(--font-size-700);
-  font-weight: 500;
-  color: var(--color-neutral-500);
-  background-color: var(--color-neutral-100);
+  font-weight: var(--font-weight-500);
+
+  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
+
+  // neutral-100 is 1.006:1 against the --surface-overlay panel, so this affix read as part of the
+  // input rather than a prefix. One step down the sand ramp is the recess it was drawn as.
+  background-color: var(--surface-raised);
   border-right: 1px solid var(--color-neutral-400);
   line-height: 44px;
 }

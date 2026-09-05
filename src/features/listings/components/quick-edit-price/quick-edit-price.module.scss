@@ -1,14 +1,10 @@
+// The sheet supplies the top gutter, the side gutters and the heading, so this owns only the
+// stack rhythm and the bottom gutter the sheet body deliberately leaves to its content.
 .content {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-400);
-}
-
-.title {
-  margin: 0;
-  font-size: var(--font-size-900);
-  font-weight: 700;
-  color: var(--color-neutral-900);
+  padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
 }
 
 .fieldGroup {
@@ -19,7 +15,7 @@
 
 .label {
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
 }
 
@@ -39,9 +35,14 @@
 .currencyPrefix {
   padding: 0 var(--spacing-200);
   font-size: var(--font-size-700);
-  font-weight: 500;
-  color: var(--color-neutral-500);
-  background-color: var(--color-neutral-100);
+  font-weight: var(--font-weight-500);
+
+  // The BottomSheet panel is --surface-raised: neutral-500 is 2.33:1, neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
+
+  // neutral-100 is a cold near-white 1.09:1 above the sheet — it read as a lighter patch, not a
+  // prefix. One step down the sand ramp is the recess this affix was drawn as.
+  background-color: var(--surface-page);
   border-right: 1px solid var(--color-neutral-400);
   line-height: 44px;
 }
@@ -51,7 +52,7 @@
   border: none;
   padding: var(--spacing-200) var(--spacing-300);
   font-size: var(--font-size-900);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   min-height: 44px;
   outline: none;
 }
@@ -61,7 +62,10 @@
   flex-direction: column;
   gap: var(--spacing-100);
   padding: var(--spacing-300);
-  background-color: var(--color-neutral-100);
+
+  // Same reasoning as .currencyPrefix: on the --surface-raised sheet, a fee breakdown is a
+  // recessed information block, so it takes the step DOWN the sand ramp.
+  background-color: var(--surface-page);
   border-radius: var(--radius-100);
 }
 
@@ -73,12 +77,17 @@
 
 .feeLabel {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.08:1 on the --surface-page fee card; neutral-700 is 6.26:1. The seller reads
+  // these figures before agreeing to a new price.
+  color: var(--color-neutral-700);
 }
 
 .feeValue {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+
+  // neutral-600 is 3.53:1 on --surface-page; neutral-700 is 6.26:1.
+  color: var(--color-neutral-700);
 }
 
 .feeRowNet {
@@ -87,7 +96,7 @@
 }
 
 .feeValueNet {
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   font-size: var(--font-size-700);
 }

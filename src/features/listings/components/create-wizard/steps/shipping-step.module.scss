@@ -24,7 +24,7 @@
 
 .heading {
   font-size: var(--font-size-900);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   margin: 0;
 }
@@ -53,7 +53,10 @@
 
   span {
     font-size: var(--font-size-200);
-    color: var(--color-neutral-500);
+
+    // neutral-500 is 2.53:1 on the --surface-overlay wizard body; neutral-700 is 7.63:1. At 10px
+    // these are the only labels naming which box is length, width and height.
+    color: var(--color-neutral-700);
     flex: 1;
 
     &:nth-child(2),
@@ -110,14 +113,19 @@
 
 .suffix {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // The unit is part of the value it follows, so it clears 4.5:1 too: neutral-500 is 2.53:1 on
+  // --surface-overlay, neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .separator {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   flex-shrink: 0;
   width: 16px;
   text-align: center;
@@ -218,7 +226,9 @@
 // Estimate note
 .estimateNote {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   text-align: center;
   margin: 0;
 }

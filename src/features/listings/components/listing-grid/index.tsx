@@ -1,10 +1,15 @@
 import { ReactNode } from 'react';
-import styles from './listing-grid.module.scss';
+import Grid from '@/components/layout/grid';
 
 interface ListingGridProps {
   children: ReactNode;
 }
 
+/**
+ * The marketplace listing grid. A thin wrapper over the shared `Grid` primitive so
+ * that browse, search, category and watchlist all lay listings out on the design
+ * system's schedule — 3 up at 375px, 4 from 768px, 8px gutter at every width.
+ */
 export default function ListingGrid({ children }: ListingGridProps) {
-  return <div className={styles.grid}>{children}</div>;
+  return <Grid preset="listings">{children}</Grid>;
 }

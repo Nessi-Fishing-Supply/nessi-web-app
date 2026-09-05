@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
-import { calculateFee, calculateNet, formatPrice } from '@/features/shared/utils/format';
+import {
+  calculateFee,
+  calculateNet,
+  formatPrice,
+  formatPriceExact,
+} from '@/features/shared/utils/format';
 
 import styles from './pricing-step.module.scss';
 
@@ -135,12 +140,12 @@ export default function PricingStep() {
           <div className={styles.feeCard} aria-live="polite" aria-atomic="true">
             <div className={styles.feeRow}>
               <span className={styles.feeLabel}>Nessi fee</span>
-              <span className={styles.feeValue}>{formatPrice(nessiFeeCents)}</span>
+              <span className={styles.feeValue}>{formatPriceExact(nessiFeeCents)}</span>
             </div>
             <div className={`${styles.feeRow} ${styles.feeRowNet}`}>
               <span className={styles.feeLabel}>You&apos;ll receive</span>
               <span className={`${styles.feeValue} ${styles.feeValueNet}`}>
-                {formatPrice(netCents)}
+                {formatPriceExact(netCents)}
               </span>
             </div>
 

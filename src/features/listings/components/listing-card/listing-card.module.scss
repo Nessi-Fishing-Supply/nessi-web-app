@@ -20,7 +20,13 @@
 .carousel {
   position: relative;
   width: 100%;
-  height: 224px;
+
+  /* Square, not a fixed 224px. The DS grid is `repeat(3, 1fr)` at every width below md, so a
+     fixed height cannot survive it: at 375px a column is ~109px, and after the card's own 12px
+     padding the well was ~85px wide by 224px tall — a rod rendered as a vertical sliver. The live
+     DS uses `aspect-ratio: 1` for exactly this reason, so the photo's proportions follow the
+     column instead of fighting it (live-ds-structural-diff-2026-09-04.md, S1.4(c)). */
+  aspect-ratio: 1;
   border-radius: var(--radius-300);
   overflow: hidden;
 
@@ -32,9 +38,20 @@
   }
   /* stylelint-enable selector-pseudo-class-no-unknown */
 
+  /* Bottom-left, matching the DS, which pins condition to the photo's base and reserves the top
+     corners for the watch affordance alone. Ours sat top-left, in the same row as the 44px watch
+     target: on a 3-up phone column the two overlapped outright (measured at 320px).
+
+     KNOWN, PRE-EXISTING, and NOT fixed here: the chip is 107px wide for "Poor / For Parts" while
+     the 3-up well is ~88px at 375px, so long labels clip. That predates this change and is
+     unaffected by it — the well's WIDTH did not move. It is a DS conflict, not a bug in this
+     rule: the DS's 3-up grid is specified at a ~300px mock width and never sized for six-tier
+     labels. SP2 owns it; see the carry-forward register. Do not "fix" it by lifting the chip out
+     of `.carousel` — the 44px tap target in condition-badge.module.scss is anchored to the chip's
+     top edge precisely because this box clips, and it would then collide with the title. */
   .conditionBadge {
     position: absolute;
-    top: var(--spacing-200);
+    bottom: var(--spacing-200);
     left: var(--spacing-200);
     z-index: 20;
   }
@@ -59,7 +76,7 @@
   gap: var(--spacing-200);
 
   .title {
-    font-weight: 700;
+    font-weight: var(--font-weight-700);
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -75,15 +92,18 @@
     justify-content: space-between;
 
     .price {
-      font-weight: 700;
+      font-weight: var(--font-weight-700);
       font-size: var(--font-size-800);
       margin: 0;
     }
   }
 
-  .location {
-    font-size: var(--font-size-200);
-    color: var(--color-neutral-500);
-    margin: 0;
+  /* Was `.location`, and the swap to the seller line kept the slot rather than adding one: same
+     position under the price, same 8px `contentWrapper` gap, so a grid of cards does not reflow.
+     Type and color now belong to SellerLine itself — the card only has to stop the line from
+     forcing the card wider than its column, which is what `min-width: 0` on a flex child does. */
+
+  .seller {
+    min-width: 0;
   }
 }

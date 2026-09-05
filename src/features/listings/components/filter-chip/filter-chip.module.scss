@@ -5,7 +5,7 @@
   padding: var(--spacing-100) var(--spacing-200);
   background-color: var(--color-surface-200);
   border: 1px solid var(--color-neutral-300);
-  border-radius: 9999px;
+  border-radius: var(--radius-800);
   white-space: nowrap;
 }
 
@@ -27,8 +27,11 @@
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--color-neutral-500);
-  transition: color 0.15s ease;
+
+  // Icon-only remove control on the chip's --color-surface-200 fill: neutral-500 is 2.33:1, which
+  // misses even the 3:1 non-text floor. neutral-700 is 7.01:1, and :hover still darkens to 900.
+  color: var(--color-neutral-700);
+  transition: color var(--duration-200) var(--easing-out);
 
   > svg {
     width: 14px;

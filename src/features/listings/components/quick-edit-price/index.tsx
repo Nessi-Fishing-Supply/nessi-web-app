@@ -1,12 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import Button from '@/components/controls/button';
-import Modal from '@/components/layout/modal';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import { useToast } from '@/components/indicators/toast/context';
 import { useUpdateListing } from '@/features/listings/hooks/use-listings';
-import { calculateFee, calculateNet, formatPrice } from '@/features/shared/utils/format';
+import {
+  calculateFee,
+  calculateNet,
+  formatPrice,
+  formatPriceExact,
+} from '@/features/shared/utils/format';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 
 import styles from './quick-edit-price.module.scss';
@@ -28,8 +33,13 @@ function displayToCents(display: string): number {
   return Math.round(parsed * 100);
 }
 
+/**
+ * DS overlay type #2 — "quick edit / price (bottom sheet, live fee calc)"
+ * (`docs/design/v1/components/extraction.md:415`). It shipped as a centered Modal; the owner's
+ * 2026-09-05 ruling moved it to the sheet the DS assigns it, because on a phone a centered dialog
+ * and a bottom sheet are different interactions rather than different skins.
+ */
 export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPriceProps) {
-  const titleId = useId();
   const { showToast } = useToast();
   const updateListing = useUpdateListing();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -38,16 +48,6 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
   const [feeCents, setFeeCents] = useState(listing.price_cents);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // Reset and focus when modal opens — use a callback ref pattern
-  const focusCallback = useCallback(
-    (node: HTMLInputElement | null) => {
-      if (node && isOpen) {
-        requestAnimationFrame(() => node.focus());
-      }
-    },
-    [isOpen],
-  );
 
   useEffect(() => {
     return () => {
@@ -107,12 +107,16 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
   const netCents = hasValidPrice ? calculateNet(feeCents) : 0;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} ariaLabelledBy={titleId}>
+    // The sheet owns the accessible name and the heading. `initialFocusRef` replaces the callback
+    // ref that used to focus the input: the sheet stays mounted while closed, so a ref callback
+    // would no longer fire on open — the sheet's own open effect does it instead.
+    <BottomSheet
+      title="Quick edit price"
+      isOpen={isOpen}
+      onClose={onClose}
+      initialFocusRef={inputRef}
+    >
       <div className={styles.content}>
-        <h3 id={titleId} className={styles.title}>
-          Quick edit price
-        </h3>
-
         <div className={styles.fieldGroup}>
           <label htmlFor="quick-price" className={styles.label}>
             Price
@@ -122,10 +126,7 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
               $
             </span>
             <input
-              ref={(node) => {
-                inputRef.current = node;
-                focusCallback(node);
-              }}
+              ref={inputRef}
               id="quick-price"
               type="text"
               inputMode="decimal"
@@ -143,12 +144,12 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
           <div className={styles.feeCard} aria-live="polite" aria-atomic="true">
             <div className={styles.feeRow}>
               <span className={styles.feeLabel}>Nessi fee</span>
-              <span className={styles.feeValue}>{formatPrice(nessiFeeCents)}</span>
+              <span className={styles.feeValue}>{formatPriceExact(nessiFeeCents)}</span>
             </div>
             <div className={`${styles.feeRow} ${styles.feeRowNet}`}>
               <span className={styles.feeLabel}>You&apos;ll receive</span>
               <span className={`${styles.feeValue} ${styles.feeValueNet}`}>
-                {formatPrice(netCents)}
+                {formatPriceExact(netCents)}
               </span>
             </div>
           </div>
@@ -162,7 +163,8 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
         )}
 
         <Button
-          style="primary"
+          variant="primary"
+          size="lg"
           fullWidth
           onClick={handleSave}
           loading={updateListing.isPending}
@@ -171,6 +173,6 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
           Save
         </Button>
       </div>
-    </Modal>
+    </BottomSheet>
   );
 }

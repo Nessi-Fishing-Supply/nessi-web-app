@@ -79,21 +79,10 @@ describe('ExpandableSection', () => {
     );
   });
 
-  it('is no longer an accordion — it renders no title and exactly one control', () => {
-    render(<ExpandableSection>copy</ExpandableSection>);
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.queryByRole('region')).not.toBeInTheDocument();
-    expect(declarations).not.toMatch(/\.accordion/);
-  });
-
   it('holds the 44px tap floor at every width', () => {
     const toggleBlock = scss.match(/^\.toggle\s*{[\s\S]*?\n}/m)?.[0] ?? '';
     expect(toggleBlock).toMatch(/min-height:\s*var\(--min-touch-target\)/);
     expect(declarations).not.toMatch(/min-height:\s*unset/);
-  });
-
-  it('uses no max-width media query', () => {
-    expect(declarations).not.toMatch(/max-width:/);
   });
 
   it('stops the chevron animating under prefers-reduced-motion', () => {

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import Button from '@/components/controls/button';
+import Stepper from '@/components/layout/stepper';
 import { useToast } from '@/components/indicators/toast/context';
 import useCreateWizardStore from '@/features/listings/stores/create-wizard-store';
 import {
@@ -30,7 +31,6 @@ import PhotosStep from './steps/photos-step';
 import PricingStep from './steps/pricing-step';
 import ReviewStep from './steps/review-step';
 import ShippingStep from './steps/shipping-step';
-import WizardProgress from './wizard-progress';
 import styles from './create-wizard.module.scss';
 
 interface CreateWizardProps {
@@ -38,6 +38,9 @@ interface CreateWizardProps {
 }
 
 const TOTAL_STEPS = 6;
+
+/** Short labels for the Stepper — the DS shows these at md+ only, so they stay terse. */
+const STEPPER_LABELS = ['Photos', 'Category', 'Details', 'Pricing', 'Shipping', 'Review'];
 
 const STEP_LABELS: Record<number, string> = {
   1: 'Photos',
@@ -78,6 +81,16 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
   const isReviewStep = step === TOTAL_STEPS;
   const isLocalPickup = shippingPreference === 'local_pickup';
+
+  // Local pickup jumps Pricing straight to Review, so Shipping is skipped rather than pending.
+  const stepperSteps = React.useMemo(
+    () =>
+      STEPPER_LABELS.slice(0, TOTAL_STEPS).map((label) => ({
+        label,
+        skipped: label === 'Shipping' && isLocalPickup,
+      })),
+    [isLocalPickup],
+  );
 
   // Load photos from IndexedDB on mount
   useEffect(() => {
@@ -468,11 +481,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
           <span className={styles.backPlaceholder} />
         )}
 
-        <WizardProgress
-          currentStep={step}
-          totalSteps={TOTAL_STEPS}
-          shippingSkipped={isLocalPickup}
-        />
+        <Stepper steps={stepperSteps} current={step} ariaLabel="Listing progress" />
 
         <button
           type="button"
@@ -498,7 +507,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
         {isReviewStep ? (
           <div className={styles.reviewActions}>
             <Button
-              style="primary"
+              variant="primary"
               fullWidth
               onClick={handlePublish}
               loading={saving}
@@ -507,7 +516,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
               Publish Listing
             </Button>
             <Button
-              style="secondary"
+              variant="secondary"
               fullWidth
               outline
               onClick={handleSaveDraftAndExit}
@@ -519,7 +528,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
           </div>
         ) : (
           <Button
-            style="primary"
+            variant="primary"
             fullWidth
             onClick={handleNext}
             loading={validating}

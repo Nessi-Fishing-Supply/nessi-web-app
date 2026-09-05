@@ -7,13 +7,14 @@
   border-radius: var(--radius-600);
 }
 
-/* The wrapper carries the geometry so the bone inside can simply fill it. 224px is the
-   `.carousel` height in listing-card.module.scss — the card that replaces this must not
-   shift the grid when it arrives. */
+/* The wrapper carries the geometry so the bone inside can simply fill it. This mirrors
+   `.carousel` in listing-card.module.scss and must keep mirroring it, or the grid jumps the
+   moment real cards arrive. Both were a fixed 224px until 2026-09-05; both are now square, so
+   the placeholder tracks the column width the same way the photo does. */
 .image {
   display: block;
   width: 100%;
-  height: 224px;
+  aspect-ratio: 1;
 }
 
 .content {

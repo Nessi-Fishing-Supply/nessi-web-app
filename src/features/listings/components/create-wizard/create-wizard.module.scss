@@ -40,7 +40,7 @@
   border: none;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
 
   // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
   color: var(--color-neutral-700);
@@ -75,7 +75,7 @@
   border: none;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
 
   // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
   color: var(--color-neutral-700);
@@ -120,19 +120,22 @@
 .stepForm {
   width: 100%;
   will-change: transform, opacity;
+
+  // 0.3s is --duration-300 exactly. The raw curve was Material's standard easing; --easing-out is
+  // the DS's, and it is what every other transition in this flow already runs.
   transition:
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.3s ease;
+    transform var(--duration-300) var(--easing-out),
+    opacity var(--duration-300) var(--easing-out);
 }
 
 // Forward slide — new step enters from right
 .slideLeft {
-  animation: slide-in-from-right 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: slide-in-from-right var(--duration-300) var(--easing-out) forwards;
 }
 
 // Backward slide — new step enters from left
 .slideRight {
-  animation: slide-in-from-left 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: slide-in-from-left var(--duration-300) var(--easing-out) forwards;
 }
 
 @keyframes slide-in-from-right {
@@ -236,6 +239,9 @@
   border: 3px solid var(--color-neutral-300);
   border-top-color: var(--color-primary-500);
   border-radius: 50%;
+
+  // A spinner PERIOD, not a transition duration — the motion tokens top out at 600ms and none of
+  // them describes a rotation rate, so the value stays raw and named here instead.
   animation: spin 0.8s linear infinite;
 }
 
@@ -247,7 +253,7 @@
 
 .savingText {
   font-size: var(--font-size-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   margin: 0;
 }

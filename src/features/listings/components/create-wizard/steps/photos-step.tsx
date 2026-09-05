@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { HiOutlineQuestionMarkCircle } from 'react-icons/hi2';
 
-import Modal from '@/components/layout/modal';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import PhotoManager from '@/features/listings/components/photo-manager';
 import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
 
@@ -32,7 +32,6 @@ export default function PhotosStep({
   onPhotoRemove,
 }: PhotosStepProps) {
   const [showGuidance, setShowGuidance] = useState(false);
-  const guidanceTitleId = useId();
 
   return (
     <div className={styles.photosStep}>
@@ -62,14 +61,16 @@ export default function PhotosStep({
         minPhotos={2}
       />
 
-      <Modal
+      {/* Read-only and educational, which is the shape the DS gives its bottom sheets rather than
+          its centered modals (`docs/design/v1/components/extraction.md:417`); the owner's
+          2026-09-05 ruling moved the sell flow's photo overlays across. The sheet renders the
+          heading, and its CTA both dismisses the sheet and supplies the bottom gutter. */}
+      <BottomSheet
+        title="Photo tips"
         isOpen={showGuidance}
         onClose={() => setShowGuidance(false)}
-        ariaLabelledBy={guidanceTitleId}
+        cta={{ label: 'Got it', onClick: () => setShowGuidance(false) }}
       >
-        <h3 id={guidanceTitleId} className={styles.guidanceTitle}>
-          Photo tips
-        </h3>
         <ul className={styles.guidanceList}>
           {PHOTO_GUIDANCE_TIPS.map((tip) => (
             <li key={tip} className={styles.guidanceTip}>
@@ -77,7 +78,7 @@ export default function PhotosStep({
             </li>
           ))}
         </ul>
-      </Modal>
+      </BottomSheet>
     </div>
   );
 }

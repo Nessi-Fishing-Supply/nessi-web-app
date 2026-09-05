@@ -21,7 +21,7 @@
   align-items: flex-start;
   gap: var(--spacing-300);
   padding: var(--spacing-300);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   border-bottom: 1px solid var(--color-neutral-200);
   cursor: pointer;
   transition: background-color var(--transition-color);
@@ -44,11 +44,11 @@
 
 .tierRowSelected {
   border-left: 4px solid var(--color-primary-500);
-  background-color: rgb(30 74 64 / 8%);
+  background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
   padding-left: calc(var(--spacing-300) - 4px);
 
   &:hover {
-    background-color: rgb(30 74 64 / 8%);
+    background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
   }
 }
 
@@ -100,10 +100,10 @@
 }
 
 .tierName {
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   font-size: var(--font-size-500);
   color: var(--color-neutral-900);
-  line-height: 1.3;
+  line-height: var(--line-height-200);
 }
 
 .tierDescription {
@@ -112,69 +112,23 @@
 
   // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
   color: var(--color-neutral-700);
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
-// Accordion section
-.accordion {
+// The category guidance is CollapsibleCard's `flat` variant — the design system's one accordion.
+// What stood here was a full second implementation: a --color-neutral-100 fill and a
+// --color-neutral-300 border (cold near-white and cool gray on a warm sand app), --color-neutral-600
+// body copy at 3.53:1, raw `0.25s ease` on both the chevron and the height animation, and no
+// reduced-motion guard. All of it is now the shared component's, guard included. What is left here
+// is the gap above the row and the paragraph inside it.
+.guidance {
   margin-top: var(--spacing-300);
 }
 
-.accordionToggle {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300);
-  width: 100%;
-  background: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-100);
-  cursor: pointer;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  text-align: left;
-  justify-content: space-between;
-  transition: background-color var(--transition-color);
-
-  &:hover {
-    background-color: var(--color-neutral-200);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.accordionChevron {
-  flex-shrink: 0;
-  font-size: var(--font-size-700);
-  transition: transform 0.25s ease;
-}
-
-.accordionChevronOpen {
-  transform: rotate(180deg);
-}
-
-// Height animation via grid-template-rows trick
-.accordionBody {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s ease;
-}
-
-.accordionBodyOpen {
-  grid-template-rows: 1fr;
-}
-
-.accordionInner {
-  overflow: hidden;
-}
-
-.accordionContent {
-  padding: var(--spacing-300);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
-  line-height: 1.6;
+.guidanceText {
   margin: 0;
+
+  // The flat panel's own body color is --color-surface-800, which is 4.27:1 on a raised ground and
+  // under the 4.5:1 floor. --color-neutral-700 is the color the tier descriptions above already use.
+  color: var(--color-neutral-700);
 }

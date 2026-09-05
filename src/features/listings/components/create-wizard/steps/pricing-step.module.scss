@@ -14,7 +14,7 @@
 
 .heading {
   font-size: var(--font-size-900);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   margin: 0;
 }
@@ -22,7 +22,7 @@
 .label {
   display: block;
   font-size: var(--font-size-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-800);
   margin-bottom: var(--spacing-200);
 }
@@ -44,7 +44,7 @@
   // Matches the shared Input/Select/TextArea field fill.
   background-color: var(--surface-overlay);
   overflow: hidden;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--duration-200) var(--easing-out);
 
   &:focus-within {
     border-color: var(--color-primary-500);
@@ -64,7 +64,7 @@
 .currencyPrefix {
   padding: var(--spacing-300) var(--spacing-200) var(--spacing-300) var(--spacing-400);
   font-size: var(--font-size-1100);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 
   // The currency symbol is read as part of the price, so it clears 4.5:1 like the price does:
   // neutral-500 is 2.53:1 on --surface-overlay, neutral-700 is 7.63:1.
@@ -79,7 +79,7 @@
   outline: none;
   padding: var(--spacing-300) var(--spacing-400) var(--spacing-300) var(--spacing-100);
   font-size: var(--font-size-1100);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   background: transparent;
   min-width: 0;
@@ -103,7 +103,11 @@
   flex-direction: column;
   gap: var(--spacing-200);
   padding: var(--spacing-400);
-  background-color: var(--color-neutral-100);
+
+  // neutral-100 is 1.006:1 against the --surface-overlay wizard body — this card had no visible
+  // fill at all. A fee breakdown is a recessed information block, so it takes the step DOWN the
+  // sand ramp: --surface-raised.
+  background-color: var(--surface-raised);
   border-radius: var(--radius-300);
   border: 1px solid var(--color-neutral-200);
 }
@@ -121,18 +125,21 @@
 
 .feeLabel {
   font-size: var(--font-size-700);
-  color: var(--color-neutral-600);
+
+  // neutral-600 is 3.95:1 on the --surface-raised fee card, under the 4.5:1 floor; neutral-700 is
+  // 7.01:1. This is the seller's own money, so it is read, not glanced at.
+  color: var(--color-neutral-700);
 }
 
 .feeValue {
   font-size: var(--font-size-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-800);
 }
 
 .feeValueNet {
   font-size: var(--font-size-800);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-primary-500);
 }
 
@@ -148,21 +155,28 @@
 
 .feeComparisonLabel {
   font-size: var(--font-size-200);
-  font-weight: 600;
-  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-600);
+
+  // neutral-500 is 2.33:1 on the --surface-raised fee card; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-300);
   width: 100%;
 }
 
 .feeComparisonItem {
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+
+  // neutral-500 is 2.33:1 on the --surface-raised fee card; neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
 }
 
 .feeComparisonDot {
   font-size: var(--font-size-200);
-  color: var(--color-neutral-400);
+
+  // Decorative and aria-hidden, but still visible text. neutral-400 is 1.47:1 on the
+  // --surface-raised fee card; neutral-700 is 7.01:1, matching .feeComparisonItem beside it.
+  color: var(--color-neutral-700);
 }
 
 // Shipping toggle
@@ -193,8 +207,8 @@
   cursor: pointer;
   text-align: left;
   transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+    border-color var(--duration-200) var(--easing-out),
+    background-color var(--duration-200) var(--easing-out);
   min-height: 44px;
 
   &:hover {
@@ -218,7 +232,7 @@
 
 .shippingOptionTitle {
   font-size: var(--font-size-700);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
 }
 

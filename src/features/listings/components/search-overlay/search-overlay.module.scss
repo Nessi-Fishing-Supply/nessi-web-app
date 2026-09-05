@@ -4,7 +4,10 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-700);
-  background-color: rgb(0 0 0 / 50%);
+
+  // --scrim is this same 50% wash mixed from --color-neutral-900 instead of pure black, which is
+  // what every other overlay in the app dims with.
+  background-color: var(--scrim);
 }
 
 .content {
@@ -45,10 +48,11 @@
   border-radius: var(--radius-300);
   cursor: pointer;
   color: var(--color-neutral-700);
-  font-size: 1.25rem;
+  font-size: var(--font-size-900);
 
+  // neutral-100 is 1.006:1 against this --surface-overlay panel, so the hover painted nothing.
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
     color: var(--color-neutral-900);
   }
 
@@ -75,8 +79,11 @@
 .searchIcon {
   position: absolute;
   left: var(--spacing-300);
-  color: var(--color-neutral-500);
-  font-size: 1.25rem;
+
+  // neutral-500 is 2.53:1 on the --surface-overlay panel and this glyph labels the field it sits
+  // in. neutral-700 is 7.63:1 — and 7.01:1 once the input takes its own --surface-raised fill.
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-900);
   pointer-events: none;
 }
 
@@ -89,11 +96,18 @@
   border-radius: var(--radius-300);
   font-size: var(--font-size-700);
   color: var(--color-neutral-900);
-  background-color: var(--color-neutral-100);
+
+  // The field was neutral-100 at rest — 1.006:1 from the --surface-overlay panel, so the fill
+  // contributed nothing and only the 1px border drew the input — and then switched to
+  // --surface-overlay on focus, at which point the fill vanished outright. Focusing REMOVED what
+  // little differentiation the field had. This is compose-bar's shape instead: a --surface-raised
+  // well at rest, lifting to --surface-overlay on focus, so the transition reads as a lift.
+  background-color: var(--surface-raised);
   appearance: none;
 
   &::placeholder {
-    color: var(--color-neutral-500);
+    // neutral-500 is 2.33:1 on the --surface-raised well; neutral-700 is 7.01:1.
+    color: var(--color-neutral-700);
   }
 
   &:focus {
@@ -120,12 +134,16 @@
   border: none;
   border-radius: var(--radius-circle);
   cursor: pointer;
-  color: var(--color-neutral-500);
+
+  // Icon-only clear control sitting ON the input: neutral-500 is 2.33:1 against the well's
+  // --surface-raised, below even the 3:1 non-text floor. neutral-700 is 7.01:1.
+  color: var(--color-neutral-700);
   font-size: var(--font-size-750);
 
+  // A press on the well, so one step DOWN the sand ramp from the input's own fill.
   &:hover {
     color: var(--color-neutral-900);
-    background-color: var(--color-neutral-200);
+    background-color: var(--surface-page);
   }
 
   &:focus-visible {

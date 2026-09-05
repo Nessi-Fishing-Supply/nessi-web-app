@@ -24,7 +24,7 @@
      standalone eyebrow label, so font-size-400 (12px) matches the DS's "form
      field labels, eyebrows" role instead. */
   font-size: var(--font-size-400);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 
   /* neutral-500 on --surface-overlay is ~2.5:1, well under the 4.5:1 AA floor
      for text this size. neutral-700 is ~7.6:1. */

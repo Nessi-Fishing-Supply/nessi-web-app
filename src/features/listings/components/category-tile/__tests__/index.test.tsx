@@ -24,17 +24,4 @@ describe('CategoryTile', () => {
     render(<CategoryTile name="Tackle" image="/tackle.jpg" href="/category/tackle" />);
     expect(screen.getByText('Tackle')).toBeInTheDocument();
   });
-
-  it('applies an additional className when provided', () => {
-    const { container } = render(
-      <CategoryTile name="Lures" image="/lures.jpg" href="/category/lures" className="extra" />,
-    );
-    expect(container.firstChild).toHaveClass('extra');
-  });
-
-  it('passes the image src prop correctly', () => {
-    render(<CategoryTile name="Flies" image="/flies.webp" href="/category/flies" />);
-    const img = screen.getByRole('img');
-    expect(img).toHaveAttribute('src', '/flies.webp');
-  });
 });

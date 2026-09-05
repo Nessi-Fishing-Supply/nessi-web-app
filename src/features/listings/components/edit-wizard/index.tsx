@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import Button from '@/components/controls/button';
+import Stepper from '@/components/layout/stepper';
 import { useToast } from '@/components/indicators/toast/context';
 import useEditWizardStore from '@/features/listings/stores/edit-wizard-store';
 import { WizardStoreProvider } from '@/features/listings/components/create-wizard/wizard-store-context';
@@ -16,7 +17,6 @@ import DetailsStep from '../create-wizard/steps/details-step';
 import PricingStep from '../create-wizard/steps/pricing-step';
 import ReviewStep from '../create-wizard/steps/review-step';
 import ShippingStep from '../create-wizard/steps/shipping-step';
-import WizardProgress from '../create-wizard/wizard-progress';
 import styles from './edit-wizard.module.scss';
 
 interface EditWizardProps {
@@ -27,6 +27,9 @@ interface EditWizardProps {
 const EDIT_STEPS = [2, 3, 4, 5, 6] as const;
 const FIRST_STEP = EDIT_STEPS[0];
 const TOTAL_STEPS = 6;
+
+/** Short labels for the Stepper — the DS shows these at md+ only, so they stay terse. */
+const STEPPER_LABELS = ['Photos', 'Category', 'Details', 'Pricing', 'Shipping', 'Review'];
 
 const STEP_LABELS: Record<number, string> = {
   2: 'Category and Condition',
@@ -50,6 +53,16 @@ export default function EditWizard({ listing }: EditWizardProps) {
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const isLocalPickup = shippingPreference === 'local_pickup';
+
+  // Local pickup jumps Pricing straight to Review, so Shipping is skipped rather than pending.
+  const stepperSteps = React.useMemo(
+    () =>
+      STEPPER_LABELS.slice(0, TOTAL_STEPS).map((label) => ({
+        label,
+        skipped: label === 'Shipping' && isLocalPickup,
+      })),
+    [isLocalPickup],
+  );
 
   // Convert server photos to WizardPhoto format for ReviewStep display
   const [photos] = useState<WizardPhoto[]>(() =>
@@ -176,11 +189,11 @@ export default function EditWizard({ listing }: EditWizardProps) {
             Cancel
           </button>
 
-          <WizardProgress
-            currentStep={step}
-            totalSteps={TOTAL_STEPS}
-            shippingSkipped={isLocalPickup}
+          <Stepper
+            steps={stepperSteps}
+            current={step}
             onStepClick={handleStepClick}
+            ariaLabel="Listing progress"
           />
 
           <button
@@ -204,10 +217,16 @@ export default function EditWizard({ listing }: EditWizardProps) {
         </div>
 
         <footer className={styles.footer}>
-          <Button style="primary" fullWidth onClick={handleSave} loading={saving} disabled={saving}>
+          <Button
+            variant="primary"
+            fullWidth
+            onClick={handleSave}
+            loading={saving}
+            disabled={saving}
+          >
             Save Changes
           </Button>
-          <Button style="secondary" fullWidth outline onClick={handleCancel} disabled={saving}>
+          <Button variant="secondary" fullWidth outline onClick={handleCancel} disabled={saving}>
             Cancel
           </Button>
         </footer>

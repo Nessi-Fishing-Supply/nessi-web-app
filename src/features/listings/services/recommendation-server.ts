@@ -11,6 +11,7 @@ import type {
   SellerParams,
   AlsoLikedParams,
 } from '@/features/listings/types/recommendation';
+import { LISTING_CARD_SELECT, attachSellers } from '@/features/listings/services/listing-seller';
 
 async function getSimilarListings(params: SimilarParams): Promise<ListingWithPhotos[]> {
   const { listingId, category, condition, excludeListingId } = params;
@@ -24,7 +25,7 @@ async function getSimilarListings(params: SimilarParams): Promise<ListingWithPho
   const supabase = await createClient();
   let query = supabase
     .from('listings')
-    .select('*, listing_photos(*)')
+    .select(LISTING_CARD_SELECT)
     .eq('category', category as ListingCategory)
     .eq('status', 'active')
     .is('deleted_at', null)
@@ -44,7 +45,7 @@ async function getSimilarListings(params: SimilarParams): Promise<ListingWithPho
     throw new Error(`Failed to fetch similar listings: ${error.message}`);
   }
 
-  return (data ?? []) as ListingWithPhotos[];
+  return attachSellers(data);
 }
 
 async function getSellerListings(params: SellerParams): Promise<ListingWithPhotos[]> {
@@ -53,7 +54,7 @@ async function getSellerListings(params: SellerParams): Promise<ListingWithPhoto
   const supabase = await createClient();
   let query = supabase
     .from('listings')
-    .select('*, listing_photos(*)')
+    .select(LISTING_CARD_SELECT)
     .eq('status', 'active')
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
@@ -76,7 +77,7 @@ async function getSellerListings(params: SellerParams): Promise<ListingWithPhoto
     throw new Error(`Failed to fetch seller listings: ${error.message}`);
   }
 
-  return (data ?? []) as ListingWithPhotos[];
+  return attachSellers(data);
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -116,7 +117,7 @@ async function getAlsoLikedListings(params: AlsoLikedParams): Promise<ListingWit
 
   const { data, error } = await supabase
     .from('listings')
-    .select('*, listing_photos(*)')
+    .select(LISTING_CARD_SELECT)
     .in('category', categories)
     .eq('status', 'active')
     .is('deleted_at', null)
@@ -129,7 +130,7 @@ async function getAlsoLikedListings(params: AlsoLikedParams): Promise<ListingWit
     throw new Error(`Failed to fetch also liked listings: ${error.message}`);
   }
 
-  return (data ?? []) as ListingWithPhotos[];
+  return attachSellers(data);
 }
 
 export async function getRecommendationsServer(

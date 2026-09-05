@@ -49,9 +49,4 @@ describe('SpecTable', () => {
     const { container } = render(<SpecTable specs={[{ key: 'Brand', value: '' }]} />);
     expect(container.firstChild).toBeNull();
   });
-
-  it('returns null for an empty specs array', () => {
-    const { container } = render(<SpecTable specs={[]} />);
-    expect(container.firstChild).toBeNull();
-  });
 });

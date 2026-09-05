@@ -19,16 +19,20 @@
 
 .key {
   font-size: var(--font-size-200);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   text-transform: uppercase;
   letter-spacing: var(--letter-spacing-400);
-  color: var(--color-neutral-500);
+
+  // 10px uppercase tracked out is the hardest text in the app to read, so the bar is 4.5:1 and
+  // nothing about it is "large". neutral-500 is 2.08:1 on the page ground and 2.53:1 on an
+  // overlay; neutral-700 is 6.26:1 / 7.63:1.
+  color: var(--color-neutral-700);
   flex-shrink: 0;
 }
 
 .value {
   font-size: var(--font-size-600);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   text-align: right;
   margin: 0;

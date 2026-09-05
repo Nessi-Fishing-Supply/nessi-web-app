@@ -1,7 +1,7 @@
 'use client';
 
 import { HiCheckCircle } from 'react-icons/hi';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import styles from './shipping-rate-card.module.scss';
 
 interface ShippingRateCardProps {
@@ -39,7 +39,7 @@ export default function ShippingRateCard({
       </div>
       <div className={styles.right}>
         <span className={`${styles.price} ${isFree ? styles.priceFree : ''}`}>
-          {isFree ? 'Free' : formatPrice(price)}
+          {isFree ? 'Free' : formatPriceExact(price)}
         </span>
         {isSelected && <HiCheckCircle className={styles.checkIcon} aria-hidden="true" />}
       </div>

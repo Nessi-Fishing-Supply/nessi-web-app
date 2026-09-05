@@ -1,33 +1,76 @@
+////////////////////
+/// Price Display — Design System v1
+///
+/// The DS states TWO price rules (docs/design/v1/components/extraction.md:188):
+/// "Main listing price always `--c-text`. Card price always `--c-orange`." The `context` prop
+/// picks between them — `detail` is near-black and large, `card` is orange at the card
+/// anatomy's 14px SemiBold (extraction.md:158).
+///
+/// On the orange: the DS names a HUE, and this ramp carries a darker step of that same hue.
+/// accent-500 (#e27739, H22 S74% L55%) and accent-800 (#8a4018, H21 S70% L32%) are 0.9 degrees
+/// apart — the same brand orange, one third darker. accent-500 clears 4.5:1 on NO surface here
+/// (2.33 page / 2.61 raised / 2.84 overlay), and a price is not large text, so the 3:1 relief
+/// does not apply. accent-800 measures 5.70 page / 6.39 raised / 6.95 overlay: the DS's
+/// composition intent and WCAG 1.4.3 at once. This is the same resolution AppLink, Pill and
+/// tab-bar-item already shipped. Orange FILLS are unaffected — accent-500 fills, accent-800 writes.
+////////////////////
+
 .wrapper {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-200);
+}
+
+/* The card is a dense surface — the DS card stacks price, title and seller line in ~60px. */
+.card {
   gap: var(--spacing-100);
 }
 
 .priceRow {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   flex-wrap: wrap;
   gap: var(--spacing-200);
 }
 
+.card .priceRow {
+  gap: var(--spacing-100);
+}
+
+/* Detail context — the DS's "main listing price always --c-text". 13.09:1 on the page. */
 .price {
   font-size: var(--font-size-900);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   line-height: var(--line-height-100);
 }
 
+/* Card context — "card price always --c-orange", at the card anatomy's 14px SemiBold. */
+.priceCard {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-accent-800);
+}
+
+/* The price-drop variant overrides BOTH contexts: a dropped price reads red in the DS,
+   on the card as much as on the detail page. 4.97:1 on the page. */
 .priceDrop {
   color: var(--color-error-500);
 }
 
+/* A struck price is meaningful text, not decoration, so it takes the 4.5:1 bar like any
+   other price. neutral-500 measured 2.08:1 on the page; neutral-700 is 6.26:1. */
 .originalPrice {
   font-size: var(--font-size-700);
-  font-weight: 500;
-  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-500);
+  color: var(--color-neutral-700);
   text-decoration: line-through;
   line-height: var(--line-height-100);
+}
+
+.card .originalPrice {
+  font-size: var(--font-size-500);
 }
 
 .dropBadge {
@@ -37,36 +80,51 @@
   background-color: var(--color-error-100);
   color: var(--color-error-500);
   font-size: var(--font-size-300);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   border-radius: var(--radius-100);
-  line-height: 1;
+  line-height: var(--line-height-100);
 }
 
+/* Same 4.5:1 reasoning as the struck price — "or offer" tells a buyer they can negotiate. */
 .orOffer {
   font-size: var(--font-size-500);
-  font-weight: 400;
-  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-400);
+  color: var(--color-neutral-700);
 }
 
+.card .orOffer {
+  font-size: var(--font-size-400);
+}
+
+/* 5.00:1 on the page. */
 .belowAvg {
   display: inline-flex;
   align-items: center;
   font-size: var(--font-size-400);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-success-500);
 }
 
+////////////////////
+/// Watcher badge
+///
+/// The DS ships the watcher count as a PILL, not bare text: "pill with filled orange heart +
+/// '12 watching' in orange semibold" (extraction.md:204), with the price rules adding that the
+/// text is UPPERCASE (:156). It renders through the shared `Pill` at `secondary`, which is the
+/// accent-100 chip carrying accent-800 ink at 6.28:1 — so the heart clears the 3:1 non-text bar
+/// (WCAG 1.4.11) as well. As bare accent-500 text it measured 2.33:1 and failed both.
+///
+/// Only the gap and the flex alignment are local; the chip geometry belongs to `Pill`.
+////////////////////
+
 .watchers {
-  display: inline-flex;
-  align-items: center;
   gap: var(--spacing-100);
-  font-size: var(--font-size-400);
-  font-weight: 500;
-  color: var(--color-accent-500);
+  align-self: flex-start;
 }
 
+/* Sized in `em` so the heart tracks the chip's type at any browser text-zoom level. */
 .watcherIcon {
-  width: 14px;
-  height: 14px;
+  width: 1em;
+  height: 1em;
   flex-shrink: 0;
 }

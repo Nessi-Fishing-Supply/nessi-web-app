@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { HiChevronDown } from 'react-icons/hi';
+import CollapsibleCard from '@/components/layout/collapsible-card';
 import { CATEGORY_PHOTO_GUIDANCE, CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { ListingCategory, ListingCondition } from '@/features/listings/types/listing';
 import styles from './condition-selector.module.scss';
@@ -20,8 +19,6 @@ function toCategoryDisplayName(category: string): string {
 }
 
 export default function ConditionSelector({ value, onChange, category }: ConditionSelectorProps) {
-  const [accordionOpen, setAccordionOpen] = useState(false);
-
   const guidanceKey = category && CATEGORY_PHOTO_GUIDANCE[category] ? category : '_default';
   const guidanceText = category ? CATEGORY_PHOTO_GUIDANCE[guidanceKey] : null;
   const categoryDisplayName = category ? toCategoryDisplayName(category) : null;
@@ -60,29 +57,19 @@ export default function ConditionSelector({ value, onChange, category }: Conditi
         })}
       </div>
 
+      {/*
+        This used to be a second private accordion — its own aria-expanded, its own rotating
+        chevron and its own copy of the `grid-template-rows: 0fr -> 1fr` animation. The design
+        system has one accordion, and CollapsibleCard's `flat` variant is it.
+      */}
       {category && guidanceText && (
-        <div className={styles.accordion}>
-          <button
-            type="button"
-            className={styles.accordionToggle}
-            aria-expanded={accordionOpen}
-            onClick={() => setAccordionOpen((prev) => !prev)}
-          >
-            <span>What does this mean for {categoryDisplayName}?</span>
-            <HiChevronDown
-              className={`${styles.accordionChevron}${accordionOpen ? ` ${styles.accordionChevronOpen}` : ''}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          <div
-            className={`${styles.accordionBody}${accordionOpen ? ` ${styles.accordionBodyOpen}` : ''}`}
-          >
-            <div className={styles.accordionInner}>
-              <p className={styles.accordionContent}>{guidanceText}</p>
-            </div>
-          </div>
-        </div>
+        <CollapsibleCard
+          variant="flat"
+          title={`What does this mean for ${categoryDisplayName}?`}
+          className={styles.guidance}
+        >
+          <p className={styles.guidanceText}>{guidanceText}</p>
+        </CollapsibleCard>
       )}
     </fieldset>
   );

@@ -19,7 +19,7 @@
 
 .sidebarTitle {
   font-size: var(--font-size-900);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   margin: 0 0 var(--spacing-400);
 }
@@ -35,7 +35,7 @@
   font-size: var(--font-size-600);
   color: var(--color-primary-500);
   text-align: left;
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 
   &:hover {
     text-decoration: underline;
@@ -57,7 +57,7 @@
   justify-content: space-between;
   padding: var(--spacing-300);
   font-size: var(--font-size-600);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   cursor: pointer;
   list-style: none;
@@ -75,7 +75,7 @@
     // grounds this panel renders on — 2.53:1 on the mobile sheet (--surface-overlay) and 2.70:1 in
     // the desktop .sidebar, which paints no fill of its own. neutral-700 is 7.63:1 / 8.15:1.
     color: var(--color-neutral-700);
-    transition: transform 0.2s ease;
+    transition: transform var(--duration-200) var(--easing-out);
   }
 }
 
@@ -105,7 +105,7 @@
 
 .mobileTitle {
   font-size: var(--font-size-900);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
 }
 
@@ -151,7 +151,7 @@
   border: none;
   border-radius: var(--radius-100);
   font-size: var(--font-size-700);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   cursor: pointer;
   min-height: 48px;
 

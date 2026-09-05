@@ -37,10 +37,16 @@ export default function DeleteListingModal({
         </p>
 
         <div className={styles.actions}>
-          <Button style="danger" fullWidth onClick={onConfirm} loading={loading} disabled={loading}>
+          <Button
+            variant="danger"
+            fullWidth
+            onClick={onConfirm}
+            loading={loading}
+            disabled={loading}
+          >
             Delete
           </Button>
-          <Button style="secondary" fullWidth outline onClick={onClose} disabled={loading}>
+          <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>
             Cancel
           </Button>
         </div>

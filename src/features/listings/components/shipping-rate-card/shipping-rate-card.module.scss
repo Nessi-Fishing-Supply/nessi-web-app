@@ -39,14 +39,14 @@
 
 .carrier {
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   line-height: var(--line-height-100);
 }
 
 .service {
   font-size: var(--font-size-300);
-  font-weight: 400;
+  font-weight: var(--font-weight-400);
 
   // neutral-600 is 4.30:1 on --surface-overlay — it cleared 4.5:1 on white by a hair and no
   // longer does. neutral-700 is 7.63:1.
@@ -59,7 +59,7 @@
 
 .eta {
   font-size: var(--font-size-300);
-  font-weight: 400;
+  font-weight: var(--font-weight-400);
 
   // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
   color: var(--color-neutral-700);
@@ -76,7 +76,7 @@
 
 .price {
   font-size: var(--font-size-700);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-neutral-900);
   line-height: var(--line-height-100);
 }

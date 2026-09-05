@@ -3,7 +3,7 @@
 .title {
   margin: 0 0 var(--spacing-300);
   font-size: var(--font-size-700);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   white-space: nowrap;
   overflow: hidden;
@@ -29,13 +29,15 @@
   border: none;
   border-radius: var(--radius-100);
   font-size: var(--font-size-700);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   cursor: pointer;
   text-align: left;
 
+  // The Modal panel is --surface-overlay and neutral-100 is 1.006:1 against it, so this hover
+  // painted nothing. --surface-raised is the wash every other list row in the app presses to.
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
   }
 
   &:focus-visible {

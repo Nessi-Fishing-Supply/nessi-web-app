@@ -8,7 +8,7 @@
 
 .heading {
   font-size: var(--font-size-900);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   margin: 0;
 }
@@ -34,13 +34,20 @@
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background-color: var(--color-neutral-100);
+
+  // The photo covers this, so the fill only shows while it loads — but neutral-100 is 1.09:1
+  // against the card's --surface-raised and cold besides. One step down the sand ramp reads as
+  // the well it is.
+  background-color: var(--surface-page);
 }
 
 .previewPhotoEmpty {
   width: 100%;
   height: 100%;
-  background-color: var(--color-neutral-200);
+
+  // "No photo yet" — a step further down than the loading well above, so the two states are
+  // distinguishable, and warm rather than the cold neutral gray this was.
+  background-color: var(--surface-sunken);
 }
 
 .previewBadge {
@@ -59,7 +66,7 @@
 
 .previewTitle {
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   margin: 0;
   overflow: hidden;
@@ -69,7 +76,7 @@
 
 .previewPrice {
   font-size: var(--font-size-700);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-primary-500);
   margin: 0;
 }
@@ -95,13 +102,16 @@
 
 .summaryHeading {
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-700);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--letter-spacing-300);
   margin: 0;
   padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-neutral-100);
+
+  // neutral-100 is 1.09:1 against the card's --surface-raised, so this heading band barely
+  // existed. One step down the sand ramp gives it the band it was drawn as.
+  background-color: var(--surface-page);
   border-bottom: 1px solid var(--color-neutral-200);
 }
 
@@ -128,7 +138,7 @@
 
 .detailLabel {
   font-size: var(--font-size-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
 
   // neutral-500 is 2.33:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
   color: var(--color-neutral-700);
@@ -189,18 +199,19 @@
 }
 
 .feeRowNet {
-  background-color: var(--color-neutral-100);
+  // Same band as .summaryHeading — see the note there.
+  background-color: var(--surface-page);
 }
 
 .feeLabelNet {
   font-size: var(--font-size-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
 }
 
 .feeValueNet {
   font-size: var(--font-size-700);
-  font-weight: 700;
+  font-weight: var(--font-weight-700);
   color: var(--color-primary-500);
   margin: 0;
 }

@@ -11,8 +11,11 @@
 
 .title {
   font-size: var(--font-size-200);
-  font-weight: 600;
-  color: var(--color-neutral-500);
+  font-weight: var(--font-weight-600);
+
+  // This renders on the --surface-overlay search panel, where neutral-500 is 2.53:1 — and at 10px
+  // uppercase the bar is 4.5:1, not 3. neutral-700 is 7.63:1.
+  color: var(--color-neutral-700);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin: 0;
@@ -24,7 +27,7 @@
   cursor: pointer;
   font-size: var(--font-size-400);
   color: var(--color-primary-500);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
   padding: 0;
 
   &:hover {
@@ -65,8 +68,10 @@
   color: var(--color-neutral-800);
   text-align: left;
 
+  // neutral-100 is 1.006:1 against the --surface-overlay search panel, so this hover painted
+  // nothing at all. --surface-raised is the app's list-row press.
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
     color: var(--color-primary-500);
   }
 
@@ -100,9 +105,10 @@
     height: var(--spacing-400);
   }
 
+  // Same invisible hover as .termButton — see the note there.
   &:hover {
     color: var(--color-neutral-700);
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-raised);
   }
 
   &:focus-visible {
