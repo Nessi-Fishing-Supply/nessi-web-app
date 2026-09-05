@@ -22,6 +22,9 @@
   /* Two field heights, so the description never collapses to a single line. */
   min-height: calc(var(--height-input) * 2);
   padding: var(--spacing-300) var(--spacing-400);
+
+  /* Matches input/input.module.scss exactly — see the measured border note
+     there for why the DS's sand hue is not used at 3:1. */
   border: 1.5px solid var(--color-surface-800);
   border-radius: var(--radius-400);
   background-color: var(--surface-overlay);
@@ -43,8 +46,16 @@
     border-color: var(--color-error-500);
   }
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--color-primary-400);
+  }
+
+  &:disabled {
+    background-color: var(--surface-sunken);
+    border-color: var(--color-surface-600);
+    color: var(--color-neutral-600);
+    cursor: not-allowed;
+    resize: none;
   }
 
   /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.

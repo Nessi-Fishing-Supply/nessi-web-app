@@ -14,7 +14,6 @@ describe('SellFab', () => {
     const button = screen.getByRole('button', { name: /sell your gear/i });
     expect(button).toHaveAttribute('type', 'button');
     expect(button).not.toHaveAttribute('aria-busy');
-    expect(button.className).toContain('fab');
     expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
@@ -36,13 +35,10 @@ describe('SellFab', () => {
 
   it('renders the pill variant with a visible "Sell" label', () => {
     render(<SellFab onClick={vi.fn()} variant="pill" />);
+    // The two variants earn their accessible name differently: the pill from visible text,
+    // the FAB from an aria-label over a bare icon.
     const button = screen.getByRole('button', { name: 'Sell' });
-    expect(button.className).toContain('pill');
-    expect(button.className).not.toContain('fab');
-  });
-
-  it('appends a custom className', () => {
-    render(<SellFab onClick={vi.fn()} className="extra" />);
-    expect(screen.getByRole('button', { name: /sell your gear/i })).toHaveClass('extra');
+    expect(button).toHaveTextContent('Sell');
+    expect(button).not.toHaveAttribute('aria-label');
   });
 });

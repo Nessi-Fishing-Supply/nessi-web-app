@@ -1,47 +1,11 @@
 /// <reference types="@testing-library/jest-dom" />
-import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { useForm, useFormContext, FormProvider } from 'react-hook-form';
+
+import { Harness } from '../../__tests__/form-harness';
 
 import Textarea from '../index';
 import styles from '../text-area.module.scss';
-
-/**
- * Reads form state back out through the DOM and lets a test push a validation
- * error in, so the harness never has to hoist the form API out of render.
- */
-function FormProbe({ name, errorMessage }: { name: string; errorMessage: string }) {
-  const { watch, setError } = useFormContext();
-
-  return (
-    <>
-      <span data-testid="form-value">{String(watch(name) ?? '')}</span>
-      <button type="button" onClick={() => setError(name, { message: errorMessage })}>
-        force error
-      </button>
-    </>
-  );
-}
-
-function Harness({
-  children,
-  defaultValues = {},
-  probe,
-}: {
-  children: React.ReactNode;
-  defaultValues?: Record<string, unknown>;
-  probe?: { name: string; errorMessage: string };
-}) {
-  const methods = useForm({ defaultValues });
-
-  return (
-    <FormProvider {...methods}>
-      {children}
-      {probe && <FormProbe name={probe.name} errorMessage={probe.errorMessage} />}
-    </FormProvider>
-  );
-}
 
 beforeEach(() => {
   cleanup();
@@ -156,13 +120,68 @@ describe('Textarea', () => {
     );
     expect(screen.getByLabelText('Description')).not.toHaveAttribute('aria-describedby');
   });
+});
 
-  it('honors a custom row count', () => {
+describe('Textarea with no form context', () => {
+  it('renders instead of returning null on the missing provider', () => {
+    render(<Textarea name="description" label="Description" />);
+    expect(screen.getByLabelText('Description')).toBeInTheDocument();
+  });
+
+  it('manages its own state from defaultValue', () => {
+    const onChange = vi.fn();
     render(
-      <Harness>
-        <Textarea name="description" label="Description" rows={9} />
-      </Harness>,
+      <Textarea
+        name="description"
+        label="Description"
+        defaultValue="A used Shimano reel"
+        onChange={onChange}
+      />,
     );
-    expect(screen.getByLabelText('Description')).toHaveAttribute('rows', '9');
+
+    const textarea = screen.getByLabelText('Description');
+    expect(textarea).toHaveValue('A used Shimano reel');
+
+    fireEvent.change(textarea, { target: { value: 'Barely used' } });
+
+    expect(textarea).toHaveValue('Barely used');
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays pinned to a supplied value prop', () => {
+    const onChange = vi.fn();
+    render(<Textarea name="description" label="Description" value="Pinned" onChange={onChange} />);
+
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Ignored' } });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('Description')).toHaveValue('Pinned');
+  });
+
+  it('keeps every a11y attribute off the form path', () => {
+    render(
+      <Textarea
+        name="description"
+        label="Description"
+        isRequired
+        error="Description is required"
+      />,
+    );
+    const textarea = screen.getByLabelText(/Description/);
+    expect(textarea).toHaveAttribute('aria-required', 'true');
+    expect(textarea).toHaveAttribute('aria-invalid', 'true');
+    expect(textarea).toHaveAttribute('aria-describedby', 'description-error');
+    expect(screen.getByRole('alert')).toHaveTextContent('Description is required');
+  });
+
+  it('honors a distinct id when two fields share a name', () => {
+    render(
+      <>
+        <Textarea name="notes" id="notes-a" label="Buyer notes" />
+        <Textarea name="notes" id="notes-b" label="Seller notes" />
+      </>,
+    );
+    expect(screen.getByLabelText('Buyer notes')).toHaveAttribute('id', 'notes-a');
+    expect(screen.getByLabelText('Seller notes')).toHaveAttribute('id', 'notes-b');
   });
 });

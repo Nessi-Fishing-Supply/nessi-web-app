@@ -14,7 +14,11 @@
   align-items: center;
   justify-content: center;
   font-size: var(--font-size-700);
-  color: var(--color-neutral-600);
+
+  /* neutral-600 is 4.30:1 on --surface-overlay and 3.95:1 on --surface-raised — under 4.5:1 on
+     every warm ground. The whole row moves to neutral-700 (7.63 / 7.01) so the icon and the
+     value read as the same rank of ink. */
+  color: var(--color-neutral-700);
 }
 
 .label {
@@ -35,7 +39,7 @@
 .value {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 }
 
 .chevron {
@@ -48,10 +52,15 @@
   border: none;
   cursor: pointer;
   border-radius: var(--radius-200);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--duration-200) var(--easing-out);
 
+  /* The row is transparent and the hub panel behind it is --surface-raised, so the old
+     neutral-100 wash measured 1.094:1 against it and the hover simply did not appear.
+     --surface-page is the sand ramp's answer and separates on both grounds this row ships on:
+     1.120:1 on --surface-raised, 1.219:1 on --surface-overlay. It is the same wash
+     quantity-stepper settled on for the same problem. */
   &:hover {
-    background-color: var(--color-neutral-100);
+    background-color: var(--surface-page);
   }
 
   &:focus-visible {
@@ -75,10 +84,18 @@
   width: 44px;
   height: 26px;
   border-radius: var(--radius-800);
-  background-color: var(--color-neutral-300);
+
+  /* neutral-300 is a cold gray and measured 1.146:1 against the --surface-raised hub panel, so
+     the OFF state of the switch was not identifiable (WCAG 1.4.11). This is the track Toggle
+     already worked out: --color-surface-500 with a hairline that gives the off state a 3.14:1
+     boundary against its own fill and 3.81-4.64:1 against the surfaces around it. */
+  background-color: var(--color-surface-500);
+  box-shadow: inset 0 0 0 1.5px var(--color-surface-800);
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out);
   flex-shrink: 0;
   padding: 0;
 
@@ -90,6 +107,7 @@
 
 .switchOn {
   background-color: var(--color-primary-500);
+  box-shadow: none;
 }
 
 .switchThumb {
@@ -101,7 +119,7 @@
   border-radius: var(--radius-circle);
   background-color: var(--color-white);
   box-shadow: var(--shadow-100);
-  transition: transform 0.2s ease;
+  transition: transform var(--duration-200) var(--easing-out);
 }
 
 .switchOn .switchThumb {

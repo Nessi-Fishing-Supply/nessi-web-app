@@ -1,18 +1,35 @@
-.container {
+.rule {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 1px;
+  border: none;
+  margin: 0;
+  background: var(--color-surface-400);
+}
+
+.labeled {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-200);
+  gap: var(--spacing-300);
+}
 
-  p {
-    color: var(--color-primary-500);
-    font-size: var(--font-size-500);
-  }
+/* Label color is a deliberate DS override — the DS's --color-neutral-500 measures
+   2.05:1 on the page ground and fails WCAG 1.4.3 at this size. See index.tsx. */
+.label {
+  flex: 0 0 auto;
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-300);
+  letter-spacing: var(--letter-spacing-400);
+  text-transform: uppercase;
+  color: var(--color-neutral-700);
+}
 
-  hr {
-    border: none;
-    width: 100%;
-    height: 1px;
-    background: var(--color-primary-500);
-  }
+.vertical {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 1px;
+  height: var(--spacing-700);
+  background: var(--color-surface-400);
 }

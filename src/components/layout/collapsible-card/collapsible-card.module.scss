@@ -93,19 +93,20 @@
   }
 }
 
+// The DS accordion header is 15px SemiBold. It was Medium, which read a full weight step lighter
+// than every other row label in the wizard and in the account hub.
 .title {
   font-size: var(--font-size-700);
-  font-weight: var(--font-weight-500);
+  font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
   color: var(--color-neutral-900);
   transition: color var(--duration-200) var(--easing-out);
 }
 
 // A boxed panel's header is a page-level section heading ("Fishing Identity", "Shipping
-// Addresses"), so it steps up one size and one weight. The color stays the DS's neutral-900.
+// Addresses"), so it steps up one size. The weight and the neutral-900 color are the DS header's.
 .card .title {
   font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
 }
 
 // The chevron was --color-accent-500, which measures 2.33:1 on the page ground and 2.84:1 on
@@ -143,9 +144,17 @@
 .contentInner {
   overflow: hidden;
   visibility: hidden;
+
+  // The DS accordion body is 14px at a 1.65 line-height; --line-height-400 (1.6) is the scale's
+  // nearest step and the one the rest of the app sets on running copy.
   font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
   color: var(--color-surface-800);
-  transition: visibility 0s var(--easing-linear) var(--duration-200);
+
+  // Longhands, not the shorthand: visibility does not interpolate, so only the delay matters, and
+  // the shorthand form needed a literal `0s` duration to reach it.
+  transition-property: visibility;
+  transition-delay: var(--duration-200);
 }
 
 // --color-surface-800 is 4.27:1 on the card's --surface-raised fill, under the 4.5:1 body-text
@@ -155,9 +164,13 @@
   color: var(--color-neutral-700);
 }
 
+// Expanding must reveal the panel at once rather than 180ms late, and `transition-delay: 0s` was
+// a raw duration literal. Dropping the transition on the expanded state does the same job with no
+// literal: opening applies this rule and flips instantly, closing loses it and picks the delayed
+// declaration above back up.
 .contentExpanded .contentInner {
   visibility: visible;
-  transition-delay: 0s;
+  transition: none;
 }
 
 // Padding lives on the expanded state only: a padded box inside a 0fr grid row still contributes

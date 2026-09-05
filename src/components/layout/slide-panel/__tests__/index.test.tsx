@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import SlidePanel from '../index';
 
 function stubMatchMedia(matches: boolean) {
@@ -60,6 +60,70 @@ describe('SlidePanel below lg', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
   });
+
+  it('calls onClose on a mousedown outside the panel', () => {
+    const onClose = vi.fn();
+    renderPanel(true, onClose);
+    fireEvent.mouseDown(document.body);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not close on a mousedown inside the panel', () => {
+    const onClose = vi.fn();
+    renderPanel(true, onClose);
+    fireEvent.mouseDown(screen.getByText('Body'));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('marks the closed panel inert and removes its controls from the accessibility tree', () => {
+    render(
+      <SlidePanel isOpen={false} onClose={vi.fn()} ariaLabel="Filters">
+        <button type="button">Inside</button>
+      </SlidePanel>,
+    );
+    const dialog = screen.getByRole('dialog', { hidden: true });
+    expect(dialog).toHaveAttribute('inert');
+    expect(screen.queryByRole('button', { name: 'Inside' })).not.toBeInTheDocument();
+  });
+
+  it('is not inert while open', () => {
+    renderPanel(true);
+    expect(screen.getByRole('dialog', { name: 'Filters' })).not.toHaveAttribute('inert');
+  });
+
+  it('keeps children mounted while closed so consumer state survives', () => {
+    render(
+      <SlidePanel isOpen={false} onClose={vi.fn()} ariaLabel="Filters">
+        <input defaultValue="draft" aria-label="Note" />
+      </SlidePanel>,
+    );
+    expect(document.querySelector('input')).toHaveValue('draft');
+  });
+
+  it('restores focus to the opener when it closes', () => {
+    const trigger = document.createElement('button');
+    document.body.appendChild(trigger);
+    trigger.focus();
+
+    const { rerender } = renderPanel(false);
+    act(() => {
+      rerender(
+        <SlidePanel isOpen onClose={vi.fn()} ariaLabel="Filters">
+          <p>Body</p>
+        </SlidePanel>,
+      );
+    });
+    act(() => {
+      rerender(
+        <SlidePanel isOpen={false} onClose={vi.fn()} ariaLabel="Filters">
+          <p>Body</p>
+        </SlidePanel>,
+      );
+    });
+
+    expect(document.activeElement).toBe(trigger);
+    trigger.remove();
+  });
 });
 
 describe('SlidePanel at lg and up', () => {
@@ -75,5 +139,13 @@ describe('SlidePanel at lg and up', () => {
     const { container } = renderPanel(false);
     expect(container).toBeEmptyDOMElement();
     expect(screen.queryByText('Body')).not.toBeInTheDocument();
+  });
+
+  it('does not lock body scroll or close on Escape in the static column', () => {
+    const onClose = vi.fn();
+    renderPanel(true, onClose);
+    expect(document.body.style.overflow).toBe('');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

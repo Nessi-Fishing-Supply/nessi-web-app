@@ -1,5 +1,9 @@
 @use '@/styles/mixins/breakpoints' as *;
 
+/* The stack container, owned by ToastProvider rather than by a Toast. A column so
+   several toasts can queue instead of the newest destroying the one before it: the
+   newest is the last child, nearest the screen edge, and older ones ride up above it
+   on the same --spacing-300 / --spacing-600 rhythm as the inset. */
 .overlay {
   position: fixed;
   bottom: var(--shell-bottom-inset);
@@ -7,7 +11,9 @@
   right: 0;
   z-index: var(--z-1100);
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-300);
   padding: var(--spacing-300);
   padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
   pointer-events: none;
@@ -23,11 +29,11 @@
    ground and the white text are the whole distinction: a toast interrupts, a banner
    is ambient. Do not reintroduce a tint, a border, or a rectangular radius here.
 
-   The pill hugs its message instead of stretching: the overlay is a flex row with
-   `justify-content: flex-end`, so this box shrink-to-fits as a `flex: 0 1 auto` item
-   and is anchored to the right edge. `inline-flex` is blockified to `flex` in that
-   context and is kept only so the box still hugs if it is ever reused outside the
-   overlay. Do not replace it with `width: 100%` — that is what made it a rectangle. */
+   The pill hugs its message instead of stretching: the overlay is a flex column with
+   `align-items: flex-end`, so this box shrink-to-fits on the cross axis and is anchored
+   to the right edge. `inline-flex` is blockified to `flex` in that context and is kept
+   only so the box still hugs if it is ever reused outside the overlay. Do not replace it
+   with `width: 100%` — that is what made it a rectangle. */
 .toast {
   pointer-events: auto;
   display: inline-flex;

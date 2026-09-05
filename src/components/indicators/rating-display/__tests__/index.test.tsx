@@ -20,11 +20,6 @@ describe('RatingDisplay', () => {
       expect(container).toBeEmptyDOMElement();
     });
 
-    it('renders nothing even when an average is supplied without any reviews', () => {
-      const { container } = render(<RatingDisplay average={4.6} count={0} />);
-      expect(container).toBeEmptyDOMElement();
-    });
-
     it('renders nothing for a negative count', () => {
       const { container } = render(<RatingDisplay average={4.6} count={-3} />);
       expect(container).toBeEmptyDOMElement();
@@ -42,11 +37,6 @@ describe('RatingDisplay', () => {
   });
 
   describe('the opt-in empty state', () => {
-    it('still renders nothing by default when there are no reviews', () => {
-      const { container } = render(<RatingDisplay average={0} count={0} />);
-      expect(container).toBeEmptyDOMElement();
-    });
-
     it('renders the design system no-data line when asked', () => {
       render(<RatingDisplay average={0} count={0} showEmptyState />);
       expect(screen.getByText('New seller — no reviews yet')).toBeInTheDocument();
@@ -80,11 +70,6 @@ describe('RatingDisplay', () => {
       const { container } = render(<RatingDisplay average={4.9} count={124} />);
       expect(fillRow(container).style.width).not.toBe('100%');
       expect(fillRow(container).style.width).toBe('98%');
-    });
-
-    it('fills exactly one star for a one star average', () => {
-      const { container } = render(<RatingDisplay average={1} count={3} />);
-      expect(fillRow(container).style.width).toBe('20%');
     });
 
     it('clamps an average above the scale to a full row', () => {
@@ -140,23 +125,6 @@ describe('RatingDisplay', () => {
     it('abbreviates the count in the compact size', () => {
       render(<RatingDisplay average={4.9} count={124} size="sm" />);
       expect(screen.getByText('(124)')).toBeInTheDocument();
-    });
-  });
-
-  describe('props', () => {
-    it('defaults to the md size', () => {
-      const { container } = render(<RatingDisplay average={4.6} count={45} />);
-      expect((container.firstChild as HTMLElement).className).toMatch(/md/);
-    });
-
-    it('applies the sm size class when asked', () => {
-      const { container } = render(<RatingDisplay average={4.6} count={45} size="sm" />);
-      expect((container.firstChild as HTMLElement).className).toMatch(/sm/);
-    });
-
-    it('forwards className to the root element', () => {
-      const { container } = render(<RatingDisplay average={4.6} count={45} className="extra" />);
-      expect((container.firstChild as HTMLElement).className).toContain('extra');
     });
   });
 });

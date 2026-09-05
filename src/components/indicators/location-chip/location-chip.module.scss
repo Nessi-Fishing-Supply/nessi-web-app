@@ -9,10 +9,19 @@
   flex-shrink: 0;
 }
 
+/* Written exception to the DS: the DS sets both the inline and the pill text in
+ * neutral-600. At --font-size-400 (12px) that is normal text, so WCAG 1.4.3
+ * wants 4.5:1, and neutral-600 measures 3.53:1 on --surface-page, 3.95:1 on
+ * --surface-raised (which is also the pill's own ink-on-fill pairing) and
+ * 4.30:1 on --surface-overlay. It fails on every surface in this palette.
+ * neutral-700 is the first step that passes everywhere (6.26:1 on the page) and
+ * still reads as the same quiet gray. Accessibility outranks the DS.
+ */
+
 .inline {
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
 
   .icon {
     font-size: var(--font-size-400);
@@ -22,7 +31,7 @@
 .pill {
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-700);
   background-color: var(--color-surface-200);
   border: 1px solid var(--color-surface-400);
   border-radius: var(--radius-800);
@@ -33,13 +42,19 @@
   }
 }
 
+/* The DS calls local pickup "green-500", which in this palette is the brand
+ * forest --color-primary-500, not the semantic --color-success-500. Local
+ * pickup is a delivery option, not a success state, so it wears the brand.
+ * 7.65:1 on --surface-page.
+ */
+
 .pickup {
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-500);
-  color: var(--color-success-500);
+  color: var(--color-primary-500);
 
   .icon {
     font-size: var(--font-size-500);
-    color: var(--color-success-500);
+    color: var(--color-primary-500);
   }
 }

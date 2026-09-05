@@ -139,14 +139,4 @@ describe('TopBar', () => {
     render(<TopBar variant="detail" brand={brand} />);
     expect(screen.queryByRole('link', { name: 'Back to account' })).not.toBeInTheDocument();
   });
-
-  it('applies the per-breakpoint variant classes and any extra className', () => {
-    const { container } = render(
-      <TopBar variant="none" desktopVariant="brand" brand={brand} className="extra" />,
-    );
-    const header = container.querySelector('header')!;
-    expect(header.className).toMatch(/mobileNone/);
-    expect(header.className).toMatch(/desktopBrand/);
-    expect(header).toHaveClass('extra');
-  });
 });

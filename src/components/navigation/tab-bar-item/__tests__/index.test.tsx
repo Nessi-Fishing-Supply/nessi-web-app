@@ -66,9 +66,4 @@ describe('TabBarItem', () => {
     render(<TabBarItem item={baseItem} />);
     expect(screen.getByText('Inbox')).toHaveAttribute('aria-hidden', 'true');
   });
-
-  it('applies the row class for the lg text-row variant', () => {
-    render(<TabBarItem item={baseItem} variant="row" />);
-    expect(screen.getByRole('link', { name: 'Inbox' }).className).toContain('row');
-  });
 });

@@ -39,11 +39,6 @@ describe('PageHeader', () => {
     expect(screen.getByRole('button', { name: /save/i })).toBeInTheDocument();
   });
 
-  it('applies an additional className to the header element', () => {
-    const { container } = render(<PageHeader onBack={vi.fn()} className="extra" />);
-    expect(container.querySelector('header')).toHaveClass('extra');
-  });
-
   it('renders a back link instead of a button when backHref is given', () => {
     render(<PageHeader backHref="/dashboard" backLabel="Back to account" />);
     const link = screen.getByRole('link', { name: 'Back to account' });

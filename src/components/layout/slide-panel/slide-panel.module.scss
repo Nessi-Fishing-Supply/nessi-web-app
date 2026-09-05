@@ -4,10 +4,10 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-900);
-  background: rgb(0 0 0 / 50%);
+  background: var(--scrim);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 250ms ease;
+  transition: opacity var(--duration-300) var(--easing-out);
 }
 
 .overlayVisible {
@@ -28,13 +28,22 @@
 
   // full-height fixed panel: pads its own bottom for the home indicator (0 under the pill)
   padding-bottom: calc(var(--spacing-400) + var(--shell-bottom-safe));
+  visibility: hidden;
   transform: translateX(100%);
-  transition: transform 250ms ease;
+
+  // visibility flips after the slide-out finishes, and immediately on open
+  transition:
+    transform var(--duration-300) var(--easing-out),
+    visibility 0s var(--duration-300);
   outline: none;
 }
 
 .panelOpen {
+  visibility: visible;
   transform: translateX(0);
+  transition:
+    transform var(--duration-300) var(--easing-out),
+    visibility 0s;
 }
 
 .desktopPanel {
@@ -42,8 +51,19 @@
     position: static;
     width: auto;
     max-width: none;
+    visibility: visible;
     transform: none;
     transition: none;
     overflow-y: auto;
+  }
+}
+
+// The global reset only shortens durations; it leaves the 300ms visibility delay in place, which
+// would hold a closed panel on screen. Cancel the transition outright instead.
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .panel,
+  .panelOpen {
+    transition: none;
   }
 }

@@ -17,16 +17,19 @@
 .label {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
   color: var(--color-neutral-700);
   line-height: var(--line-height-300);
 }
 
+/* The percentage is the same rank of text as the label beside it, so it takes the same step.
+   neutral-600 was 4.30:1 on --surface-overlay and 3.53:1 on --surface-page — under 4.5:1 on
+   every warm ground in the palette. neutral-700 is 7.63 / 6.26. */
 .percentage {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
-  font-weight: 500;
-  color: var(--color-neutral-600);
+  font-weight: var(--font-weight-500);
+  color: var(--color-neutral-700);
   line-height: var(--line-height-300);
 }
 

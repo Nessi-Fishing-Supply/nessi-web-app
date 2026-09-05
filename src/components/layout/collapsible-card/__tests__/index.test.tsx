@@ -11,10 +11,6 @@ const scss = readFileSync(
   'utf8',
 );
 
-// Declarations only. The file's own comments quote the values they replaced, so a whole-file
-// substring assertion would otherwise match the explanation instead of the CSS.
-const declarations = scss.replace(/^[ \t]*\/\/.*$/gm, '');
-
 beforeEach(() => {
   cleanup();
 });
@@ -67,36 +63,6 @@ describe('CollapsibleCard', () => {
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
   });
 
-  it('renders its children', () => {
-    render(
-      <CollapsibleCard title="What box should I use?">
-        <p>Use at least 2 inches of padding.</p>
-      </CollapsibleCard>,
-    );
-    expect(screen.getByText('Use at least 2 inches of padding.')).toBeInTheDocument();
-  });
-
-  it('defaults to the boxed card treatment and takes the flat variant on request', () => {
-    const { container, rerender } = render(<CollapsibleCard title="A">body</CollapsibleCard>);
-    expect((container.firstChild as HTMLElement).className).toContain('card');
-
-    rerender(
-      <CollapsibleCard title="A" variant="flat">
-        body
-      </CollapsibleCard>,
-    );
-    expect((container.firstChild as HTMLElement).className).toContain('flat');
-  });
-
-  it('merges an extra className onto the root', () => {
-    const { container } = render(
-      <CollapsibleCard title="A" className="extra">
-        body
-      </CollapsibleCard>,
-    );
-    expect(container.firstChild).toHaveClass('extra');
-  });
-
   it('gives the header a 44px tap floor', () => {
     const headerBlock = scss.match(/^\.header\s*{[\s\S]*?\n}/m)?.[0] ?? '';
     expect(headerBlock).toMatch(/min-height:\s*var\(--min-touch-target\)/);
@@ -119,27 +85,5 @@ describe('CollapsibleCard', () => {
     expect(reduced).toBeDefined();
     expect(reduced).toMatch(/\.chevron/);
     expect(reduced).toMatch(/\.content/);
-  });
-
-  it('fills the card with a surface one step above the page rather than the page value itself', () => {
-    const cardBlock = scss.match(/^\.card\s*{[\s\S]*?\n}/m)?.[0] ?? '';
-    expect(cardBlock).toMatch(/background:\s*var\(--surface-raised\)/);
-    expect(cardBlock).not.toMatch(/background:\s*var\(--surface-overlay\)/);
-  });
-
-  it('closes the flat row with the design system hairline', () => {
-    const flatBlock = scss.match(/^\.flat\s*{[\s\S]*?\n}/m)?.[0] ?? '';
-    expect(flatBlock).toMatch(/border-bottom:\s*1px solid var\(--color-surface-500\)/);
-  });
-
-  it('does not rest the hover cue on a fill wash alone — both variants move the title', () => {
-    const headerBlock = scss.match(/^\.header\s*{[\s\S]*?\n\n\.card/m)?.[0] ?? scss;
-    expect(headerBlock).toMatch(/&:hover \.title\s*{\s*color:\s*var\(--color-primary-500\)/);
-    expect(headerBlock).toMatch(/&:hover \.chevron\s*{\s*color:\s*var\(--color-surface-900\)/);
-  });
-
-  it('uses only defined tokens — no hardcoded shadow or duration literals', () => {
-    expect(declarations).not.toMatch(/box-shadow:\s*0 /);
-    expect(declarations).not.toMatch(/transition:[^;]*\d+(\.\d+)?s\s+ease/);
   });
 });

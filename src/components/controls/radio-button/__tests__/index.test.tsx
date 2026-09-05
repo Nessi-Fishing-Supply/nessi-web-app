@@ -1,8 +1,8 @@
 /// <reference types="@testing-library/jest-dom" />
-import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { useForm, useFormContext, FormProvider } from 'react-hook-form';
+
+import { Harness } from '../../__tests__/form-harness';
 
 import RadioButton from '../index';
 import styles from '../radio-button.module.scss';
@@ -11,42 +11,6 @@ const OPTIONS = [
   { value: 'pickup', label: 'Local pickup' },
   { value: 'shipping', label: 'Shipping' },
 ];
-
-/**
- * Reads form state back out through the DOM and lets a test push a validation
- * error in, so the harness never has to hoist the form API out of render.
- */
-function FormProbe({ name, errorMessage }: { name: string; errorMessage: string }) {
-  const { watch, setError } = useFormContext();
-
-  return (
-    <>
-      <span data-testid="form-value">{String(watch(name) ?? '')}</span>
-      <button type="button" onClick={() => setError(name, { message: errorMessage })}>
-        force error
-      </button>
-    </>
-  );
-}
-
-function Harness({
-  children,
-  defaultValues = {},
-  probe,
-}: {
-  children: React.ReactNode;
-  defaultValues?: Record<string, unknown>;
-  probe?: { name: string; errorMessage: string };
-}) {
-  const methods = useForm({ defaultValues });
-
-  return (
-    <FormProvider {...methods}>
-      {children}
-      {probe && <FormProbe name={probe.name} errorMessage={probe.errorMessage} />}
-    </FormProvider>
-  );
-}
 
 beforeEach(() => {
   cleanup();
@@ -169,5 +133,79 @@ describe('RadioButton', () => {
     expect(alert).toHaveAttribute('id', 'delivery-error');
 
     expect(screen.queryByText('Buyers see this at checkout')).not.toBeInTheDocument();
+  });
+});
+
+describe('RadioButton with no form context', () => {
+  it('renders instead of returning null on the missing provider', () => {
+    render(<RadioButton name="delivery" label="Delivery" options={OPTIONS} />);
+    expect(screen.getByRole('radiogroup', { name: /Delivery/ })).toBeInTheDocument();
+  });
+
+  it('manages its own state from defaultValue', () => {
+    const onChange = vi.fn();
+    render(
+      <RadioButton
+        name="delivery"
+        label="Delivery"
+        options={OPTIONS}
+        defaultValue="pickup"
+        onChange={onChange}
+      />,
+    );
+
+    expect(screen.getByLabelText('Local pickup')).toBeChecked();
+
+    fireEvent.click(screen.getByLabelText('Shipping'));
+
+    expect(screen.getByLabelText('Shipping')).toBeChecked();
+    expect(onChange).toHaveBeenCalledWith('shipping');
+  });
+
+  it('stays pinned to a supplied value prop', () => {
+    const onChange = vi.fn();
+    render(
+      <RadioButton
+        name="delivery"
+        label="Delivery"
+        options={OPTIONS}
+        value="pickup"
+        onChange={onChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByLabelText('Shipping'));
+
+    expect(onChange).toHaveBeenCalledWith('shipping');
+    expect(screen.getByLabelText('Local pickup')).toBeChecked();
+  });
+
+  it('keeps every a11y attribute off the form path', () => {
+    render(
+      <RadioButton
+        name="delivery"
+        label="Delivery"
+        options={OPTIONS}
+        isRequired
+        error="Pick a delivery method"
+      />,
+    );
+    const group = screen.getByRole('radiogroup');
+    expect(group).toHaveAttribute('aria-required', 'true');
+    expect(group).toHaveAttribute('aria-invalid', 'true');
+    expect(group).toHaveAttribute('aria-describedby', 'delivery-error');
+    expect(screen.getByRole('alert')).toHaveTextContent('Pick a delivery method');
+  });
+
+  it('honors a distinct id when two groups share a name', () => {
+    render(<RadioButton name="delivery" id="delivery-b" label="Delivery" options={OPTIONS} />);
+    expect(screen.getByLabelText('Local pickup')).toHaveAttribute('id', 'delivery-b-pickup');
+  });
+
+  it('disables every radio in the group when asked', () => {
+    render(<RadioButton name="delivery" label="Delivery" options={OPTIONS} disabled />);
+    screen.getAllByRole('radio').forEach((radio) => {
+      expect(radio).toBeDisabled();
+    });
   });
 });

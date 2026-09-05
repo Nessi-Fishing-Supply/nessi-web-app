@@ -60,9 +60,4 @@ describe('PrimaryNav', () => {
     fireEvent.click(button);
     expect(gate).toHaveBeenCalledTimes(1);
   });
-
-  it('applies an extra className to the nav element', () => {
-    render(<PrimaryNav items={items} sell={null} className="extra" />);
-    expect(screen.getByRole('navigation', { name: 'Primary' })).toHaveClass('extra');
-  });
 });

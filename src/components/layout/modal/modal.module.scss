@@ -1,3 +1,25 @@
+@keyframes modal-scrim-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .modalOverlay {
   position: fixed;
   inset: 0;
@@ -5,21 +27,44 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: rgb(0 0 0 / 50%);
+
+  // DS: rgba(28,28,28,0.48) — never pure black. The shared --scrim token is that neutral-900 wash.
+  background: var(--scrim);
+  animation: modal-scrim-in var(--duration-200) var(--easing-out);
 }
 
 .modalContent {
   position: relative;
   z-index: var(--z-1000);
   width: 100%;
+
+  // DS: max 480px desktop, full-width mobile.
   max-width: min(var(--width-modal), calc(100vw - var(--spacing-600)));
   max-height: calc(100dvh - 2 * var(--spacing-400));
   overflow-y: auto;
-  padding: var(--spacing-600);
-  padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
+
+  // DS: 28px internal padding.
+  padding: var(--spacing-650);
+  padding-bottom: calc(var(--spacing-650) + var(--shell-bottom-safe));
   background: var(--surface-overlay);
-  border-radius: var(--radius-600);
+
+  // DS: centered modal is 12px, not the 16px the radius table implies.
+  border-radius: var(--radius-500);
   box-shadow: var(--shadow-500);
+
+  // DS: fade + scale(0.96 → 1), 180ms ease-out.
+  animation: modal-panel-in var(--duration-200) var(--easing-out);
+}
+
+.modalTitle {
+  margin: 0 0 var(--spacing-400);
+
+  // Clear the close button, which reaches --spacing-650 into the content box.
+  padding-right: var(--spacing-800);
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
 }
 
 .closeButton {
@@ -60,17 +105,19 @@
   }
 }
 
-// Reserve the close button's footprint in whatever opens the modal body.
+// FALLBACK ONLY — the untitled path. Reserve the close button's footprint in whatever opens
+// the modal body when the caller supplies its own heading inside {children}.
 
 // The button sits at right: --spacing-300 (12px) with a 44px minimum tap target, while the
-// panel's content box starts at --spacing-600 (24px) of padding. It therefore reaches 32px
+// panel's content box starts at --spacing-650 (28px) of padding. It therefore reaches 28px
 // INSIDE the content box, and anything at the top of the modal lands underneath it. The login
-// modal's header row put its Register action there, overlapping the close button by 32x32px:
-// clicks still hit the close button, which is positioned, but the Register pill painted behind
-// the transparent X and made it look broken.
+// modal's header row put its Register action there, overlapping the close button: clicks still
+// hit the close button, which is positioned, but the Register pill painted behind the
+// transparent X and made it look broken.
 
 // Applied to the element immediately after the button — the modal's own first child — so only
-// the title row is indented and the form below it keeps the full width.
-.closeButton + * {
+// the title row is indented and the form below it keeps the full width. When `title` is passed
+// instead, `.modalTitle` reserves that space itself and this rule does not apply.
+.untitled .closeButton + * {
   padding-right: var(--spacing-800);
 }

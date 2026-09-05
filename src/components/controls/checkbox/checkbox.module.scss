@@ -5,34 +5,53 @@
   flex-wrap: wrap;
 }
 
-// Hide Input
+/* The real control is hidden but NOT removed: it keeps the checkbox in the tab
+   order and keeps the native checked semantics. `opacity: 0` is why the global
+   :focus-visible ring in globals.scss lands on nothing a sighted keyboard user
+   can see — the ring is repainted on `.customCheckbox` below instead. */
 .checkboxInput {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
+/* The row, not the 22px box, carries the touch target: the label fills the row
+   and activates the checkbox. Matches radio-button.module.scss. */
 .checkboxLabel {
   display: flex;
   align-items: center;
+  gap: var(--spacing-300);
   width: 100%;
+  min-height: var(--min-touch-target);
   cursor: pointer;
+}
+
+.labelText {
+  font-size: var(--font-size-700);
+  color: var(--color-neutral-900);
 }
 
 .requiredIndicator {
   color: var(--color-error-500);
 }
 
+/* Same border, radius family and ground as the other fields — 1.5px
+   --color-surface-800 (4.69:1 on --surface-overlay), sized to match the radio. */
 .customCheckbox {
-  width: var(--spacing-400);
-  height: var(--spacing-400);
-  border: 1px solid var(--color-neutral-900);
-  border-radius: var(--radius-100);
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-right: var(--spacing-200);
-  transition: all ease 0.25s;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  border: 1.5px solid var(--color-surface-800);
+  border-radius: var(--radius-100);
+  background-color: var(--surface-overlay);
+  transition: var(--transition-color);
+}
+
+.checkboxLabel:hover .customCheckbox {
+  border-color: var(--color-primary-400);
 }
 
 .customCheckbox.checked {
@@ -40,13 +59,44 @@
   border-color: var(--color-primary-500);
 }
 
+/* The keyboard focus indicator (WCAG 2.4.7). Before this rule the file had no
+   focus-visible declaration at all, and the global ring painted on the
+   opacity-0 input above — so a keyboard user reaching the mandatory terms
+   checkbox on the public sign-up route got no indication whatsoever. An
+   `outline` is used rather than a box-shadow so it survives forced-colors mode. */
+.checkboxInput:focus-visible + .checkboxLabel .customCheckbox {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .checkIcon {
   color: var(--color-white);
-  width: var(--spacing-400);
-  height: var(--spacing-400);
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.checkboxInput:disabled + .checkboxLabel {
+  cursor: not-allowed;
+
+  .customCheckbox {
+    background-color: var(--surface-sunken);
+    border-color: var(--color-surface-600);
+  }
+
+  .labelText {
+    color: var(--color-neutral-600);
+  }
+}
+
+.helperText {
+  width: 100%;
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-900);
 }
 
 .errorText {
+  width: 100%;
   margin-top: var(--spacing-100);
   font-size: var(--font-size-500);
   color: var(--color-error-500);

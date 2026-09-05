@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useSyncExternalStore } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { HiX, HiArrowRight } from 'react-icons/hi';
+import { usePathname, useRouter } from 'next/navigation';
+import { HiX } from 'react-icons/hi';
+import InlineBanner from '@/components/indicators/inline-banner';
 import { useAuth } from '@/features/auth/context';
 import { useMember } from '@/features/members/hooks/use-member';
 import styles from './onboarding-banner.module.scss';
@@ -42,11 +42,32 @@ function dismiss() {
   window.dispatchEvent(new Event(DISMISS_EVENT));
 }
 
+/**
+ * The onboarding nudge that rides above every route in the app shell.
+ *
+ * This used to be a third, hand-rolled banner anatomy — centered text, no icon, an
+ * underlined inline link with an arrow — alongside InlineBanner and ErrorState's banner
+ * variant. The DS has exactly ONE inline banner, so the message itself is now an
+ * InlineBanner: its 16px warning icon, its 13px semibold title, its 44px pill action and
+ * its live-region derivation. This file contributes only the two things InlineBanner is
+ * deliberately not: a full-bleed chrome shell (no radius, no side borders, a hairline
+ * rule under it) and the session dismissal.
+ *
+ * The dismissal stays even though the DS says an inline banner is "not dismissible unless
+ * action taken" — it is nav chrome the owner shipped deliberately, and it sits OUTSIDE the
+ * live region so the announcement is the nudge, not "dismiss reminder, button".
+ *
+ * `announce="polite"` rather than the warning variant's assertive default: this is a
+ * persistent strip that appears once the member row resolves, so it should wait for a
+ * pause rather than interrupt. The account hub's copy of the same nudge uses "none"
+ * because it is inert page content; this one genuinely appears after an async fetch.
+ */
 export default function OnboardingBanner() {
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { data: member, isLoading: memberLoading } = useMember(user?.id ?? '', !!user);
   const isDismissed = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const pathname = usePathname();
+  const router = useRouter();
 
   // Don't show on the onboarding page itself
   if (pathname === '/onboarding') return null;
@@ -58,13 +79,14 @@ export default function OnboardingBanner() {
   if (member?.onboarding_completed_at) return null;
 
   return (
-    <div className={styles.banner} role="status" aria-live="polite">
-      <p className={styles.text}>
-        Your profile is incomplete.{' '}
-        <Link href="/onboarding" className={styles.link}>
-          Complete your profile <HiArrowRight aria-hidden="true" />
-        </Link>
-      </p>
+    <div className={styles.shell}>
+      <InlineBanner
+        className={styles.banner}
+        variant="warning"
+        announce="polite"
+        title="Finish setting up your profile"
+        action={{ label: 'Continue setup', onClick: () => router.push('/onboarding') }}
+      />
       <button
         type="button"
         className={styles.close}

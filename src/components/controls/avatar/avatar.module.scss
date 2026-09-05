@@ -79,7 +79,9 @@
 
 .lg {
   .initials {
-    /* DS spec: 18px — no token exists at 18px; nearest is --font-size-800 (17px) */
-    font-size: 18px;
+    /* DS spec: 18px. No token carries 18px and the ramp is frozen, so this takes the nearest
+       existing step, --font-size-800 (17px). Recorded as a handoff: a 1px shortfall on avatar
+       initials, not a new token. */
+    font-size: var(--font-size-800);
   }
 }

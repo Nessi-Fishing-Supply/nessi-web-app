@@ -117,7 +117,7 @@ export default function SellerCard({
         {onAction && (
           <div className={styles.action}>
             <Button
-              style="ghost"
+              variant="ghost"
               size="sm"
               onClick={onAction}
               loading={actionLoading}

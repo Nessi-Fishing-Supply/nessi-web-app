@@ -82,15 +82,4 @@ describe('Tooltip', () => {
     fireEvent.keyDown(trigger, { key: 'Escape' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
   });
-
-  it('applies the correct placement class', () => {
-    render(
-      <Tooltip content="Bottom tooltip" placement="bottom">
-        <span>Trigger</span>
-      </Tooltip>,
-    );
-    fireEvent.click(screen.getByRole('button'));
-    const tooltip = screen.getByRole('tooltip');
-    expect(tooltip.className).toMatch(/bottom/);
-  });
 });

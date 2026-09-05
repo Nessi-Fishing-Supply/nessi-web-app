@@ -59,17 +59,12 @@ describe('Toast', () => {
     expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
   });
 
-  it('renders the info variant', () => {
-    render(<Toast visible type="info" message="Heads up" description="Prices refresh hourly." />);
-    expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.getByText('Heads up')).toBeInTheDocument();
-  });
-
-  it('calls onDismiss when the close button is clicked', () => {
+  it('calls onDismiss with its own id when the close button is clicked', () => {
     const onDismiss = vi.fn();
     render(
       <Toast
         visible
+        toastId="toast-7"
         type="success"
         message="Saved"
         description="All done."
@@ -78,6 +73,7 @@ describe('Toast', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    expect(onDismiss).toHaveBeenCalledWith('toast-7');
   });
 
   it('does not render a close button without onDismiss', () => {
@@ -108,5 +104,85 @@ describe('Toast', () => {
       vi.advanceTimersByTime(1);
     });
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+  it('starts a fresh timer when a different toast takes its place', () => {
+    vi.useFakeTimers();
+    const onDismiss = vi.fn();
+    const { rerender } = render(
+      <Toast
+        visible
+        toastId="toast-1"
+        type="success"
+        message="Saved"
+        description="All done."
+        duration={5000}
+        onDismiss={onDismiss}
+      />,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+
+    rerender(
+      <Toast
+        visible
+        toastId="toast-2"
+        type="success"
+        message="Also saved"
+        description="All done."
+        duration={5000}
+        onDismiss={onDismiss}
+      />,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(onDismiss).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(onDismiss).toHaveBeenCalledWith('toast-2');
+  });
+
+  it('does not restart the timer when only the dismiss callback identity changes', () => {
+    vi.useFakeTimers();
+    const first = vi.fn();
+    const second = vi.fn();
+    const { rerender } = render(
+      <Toast
+        visible
+        toastId="toast-1"
+        type="success"
+        message="Saved"
+        description="All done."
+        duration={5000}
+        onDismiss={first}
+      />,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+
+    rerender(
+      <Toast
+        visible
+        toastId="toast-1"
+        type="success"
+        message="Saved"
+        description="All done."
+        duration={5000}
+        onDismiss={second}
+      />,
+    );
+
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
   });
 });

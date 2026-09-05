@@ -1,8 +1,8 @@
 /// <reference types="@testing-library/jest-dom" />
-import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
-import { useForm, useFormContext, FormProvider } from 'react-hook-form';
+
+import { Harness } from '../../__tests__/form-harness';
 
 import Select from '../index';
 import styles from '../select.module.scss';
@@ -11,42 +11,6 @@ const OPTIONS = [
   { value: 'CA', label: 'California' },
   { value: 'NY', label: 'New York' },
 ];
-
-/**
- * Reads form state back out through the DOM and lets a test push a validation
- * error in, so the harness never has to hoist the form API out of render.
- */
-function FormProbe({ name, errorMessage }: { name: string; errorMessage: string }) {
-  const { watch, setError } = useFormContext();
-
-  return (
-    <>
-      <span data-testid="form-value">{String(watch(name) ?? '')}</span>
-      <button type="button" onClick={() => setError(name, { message: errorMessage })}>
-        force error
-      </button>
-    </>
-  );
-}
-
-function Harness({
-  children,
-  defaultValues = {},
-  probe,
-}: {
-  children: React.ReactNode;
-  defaultValues?: Record<string, unknown>;
-  probe?: { name: string; errorMessage: string };
-}) {
-  const methods = useForm({ defaultValues });
-
-  return (
-    <FormProvider {...methods}>
-      {children}
-      {probe && <FormProbe name={probe.name} errorMessage={probe.errorMessage} />}
-    </FormProvider>
-  );
-}
 
 beforeEach(() => {
   cleanup();
@@ -176,5 +140,67 @@ describe('Select', () => {
     expect(alert).toHaveAttribute('id', 'state-error');
 
     expect(screen.queryByText('Where it ships from')).not.toBeInTheDocument();
+  });
+});
+
+describe('Select with no form context', () => {
+  it('renders instead of returning null on the missing provider', () => {
+    render(<Select name="state" label="State" options={OPTIONS} />);
+    expect(screen.getByLabelText('State')).toBeInTheDocument();
+  });
+
+  it('manages its own state from defaultValue', () => {
+    const onChange = vi.fn();
+    render(
+      <Select name="state" label="State" options={OPTIONS} defaultValue="NY" onChange={onChange} />,
+    );
+
+    const select = screen.getByLabelText('State');
+    expect(select).toHaveValue('NY');
+
+    fireEvent.change(select, { target: { value: 'CA' } });
+
+    expect(select).toHaveValue('CA');
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays pinned to a supplied value prop', () => {
+    const onChange = vi.fn();
+    render(<Select name="state" label="State" options={OPTIONS} value="NY" onChange={onChange} />);
+
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'CA' } });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(screen.getByLabelText('State')).toHaveValue('NY');
+  });
+
+  it('keeps every a11y attribute off the form path', () => {
+    render(
+      <Select
+        name="state"
+        label="State"
+        options={OPTIONS}
+        isRequired
+        autoComplete="address-level1"
+        error="State is required"
+      />,
+    );
+    const select = screen.getByLabelText(/State/);
+    expect(select).toHaveAttribute('aria-required', 'true');
+    expect(select).toHaveAttribute('aria-invalid', 'true');
+    expect(select).toHaveAttribute('aria-describedby', 'state-error');
+    expect(select).toHaveAttribute('autocomplete', 'address-level1');
+    expect(screen.getByRole('alert')).toHaveTextContent('State is required');
+  });
+
+  it('honors a distinct id when two fields share a name', () => {
+    render(
+      <>
+        <Select name="state" id="state-a" label="Ships from" options={OPTIONS} />
+        <Select name="state" id="state-b" label="Ships to" options={OPTIONS} />
+      </>,
+    );
+    expect(screen.getByLabelText('Ships from')).toHaveAttribute('id', 'state-a');
+    expect(screen.getByLabelText('Ships to')).toHaveAttribute('id', 'state-b');
   });
 });

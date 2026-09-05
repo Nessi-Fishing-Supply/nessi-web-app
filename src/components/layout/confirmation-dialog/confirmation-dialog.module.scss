@@ -1,88 +1,31 @@
-.dialog {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-}
+@use '@/styles/mixins/breakpoints' as *;
 
-.title {
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  margin: 0;
-  line-height: var(--line-height-200);
-}
+// ConfirmationDialog — Design System v1
+// The panel, its 12px radius, its parchment surface and its 17px/600 header all belong to Modal
+// now; only the message and the action row are this component's own. The buttons are the shared
+// Button, so nothing here restates a fill, a height or a focus ring.
 
 .message {
+  margin: 0 0 var(--spacing-600);
   font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
-  margin: 0;
   line-height: var(--line-height-300);
+
+  // neutral-700, not -500/-600: the rendered contrast audit measured the lighter steps at
+  // 2.33–4.32:1 on the parchment surfaces, under the 4.5:1 bar for body copy this size.
+  color: var(--color-neutral-700);
 }
 
+// Mobile-first: stacked and full-bleed, because a thumb hits a full-width row and the two labels
+// here can be long ("Confirm & release funds"). Cancel sits above the confirm so the visual order
+// matches the DOM and tab order exactly, and so the committing action is the last thing reached.
 .actions {
   display: flex;
+  flex-direction: column;
   gap: var(--spacing-300);
-  justify-content: flex-end;
-}
 
-.btnCancel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: var(--spacing-300) var(--spacing-500);
-  background: var(--color-neutral-100);
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  border: none;
-  border-radius: var(--radius-400);
-  cursor: pointer;
-  transition: var(--transition-basic);
-
-  &:hover {
-    background: var(--color-neutral-200);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.btnConfirm {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: var(--spacing-300) var(--spacing-500);
-  background: var(--color-primary-500);
-  color: var(--color-white);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  border: none;
-  border-radius: var(--radius-400);
-  cursor: pointer;
-  transition: var(--transition-basic);
-
-  &:hover {
-    background: var(--color-primary-600);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.btnDestructive {
-  background: var(--color-error-500);
-
-  &:hover {
-    background: var(--color-error-500);
-  }
-
-  &:focus-visible {
-    outline-color: var(--color-error-500);
+  // The DS pairs these side by side and right-aligned once there is room for it.
+  @include breakpoint(md) {
+    flex-direction: row;
+    justify-content: flex-end;
   }
 }

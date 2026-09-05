@@ -48,9 +48,11 @@
   align-items: center;
 
   // neutral-500 measured 2.531:1 on the warm card and failed WCAG 1.4.11's 3:1 for a
-  // non-text control graphic. neutral-600 is 3.950:1 on --surface-raised, 4.298:1 on
-  // --surface-overlay.
-  color: var(--color-neutral-600);
+  // non-text control graphic. neutral-600 cleared 3:1 (4.298:1 on --surface-overlay,
+  // 3.950:1 on --surface-raised) but sits under 4.5:1 on every warm ground, so it is not
+  // safe to reuse anywhere the same step carries text. neutral-700 is one ramp step and
+  // measures 7.63 / 7.01 / 6.26 across overlay, raised and page.
+  color: var(--color-neutral-700);
   font-size: var(--font-size-500);
   opacity: 0;
   transition: var(--transition-basic);
@@ -83,7 +85,7 @@
   &:focus {
     outline: none;
     border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 3px rgb(30 74 64 / 15%);
+    box-shadow: var(--shadow-focus-primary);
   }
 
   &:disabled {
@@ -107,7 +109,7 @@
 
 .charCounterOver {
   color: var(--color-error-700);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 }
 
 .actions {
@@ -146,16 +148,24 @@
   }
 }
 
+// neutral-200 is a COLD near-white and measures 1.010:1 against --surface-raised, so once the
+// card behind it stopped being white the cancel button stopped having an edge at all. The sand
+// ramp gives it one: --surface-sunken is 1.286:1 on raised and 1.399:1 on overlay, and
+// --color-surface-500 keeps the hover darker than the rest state, as it was. Ink stays
+// neutral-700: 5.45:1 on sunken, 5.16:1 on surface-500.
 .cancelBtn {
-  background-color: var(--color-neutral-200);
+  background-color: var(--surface-sunken);
   color: var(--color-neutral-700);
 
   &:hover:not(:disabled) {
-    background-color: var(--color-neutral-300);
+    background-color: var(--color-surface-500);
   }
 
+  /* The ring moves with the fill: neutral-600 measured 3.90:1 on the old cold-gray button but
+     only 3.07:1 on --surface-sunken. neutral-700 is 5.45:1 and keeps the ring neutral, so the
+     cancel action still does not read as the primary one. */
   &:focus-visible {
-    outline-color: var(--color-neutral-600);
+    outline-color: var(--color-neutral-700);
   }
 }
 
@@ -163,10 +173,12 @@
   display: block;
   width: 16px;
   height: 16px;
-  border: 2px solid rgb(255 255 255 / 40%);
+  border: 2px solid color-mix(in srgb, var(--color-white) 40%, transparent);
   border-top-color: var(--color-white);
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+
+  /* A spinner PERIOD, not a transition duration — the motion ramp has no token for it. */
+  animation: spin 0.7s var(--easing-linear) infinite;
 }
 
 .compactContainer {

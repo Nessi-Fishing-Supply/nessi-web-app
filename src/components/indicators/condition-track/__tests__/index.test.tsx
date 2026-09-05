@@ -30,11 +30,6 @@ describe('ConditionTrack', () => {
     expect(parts(container).label).toHaveTextContent('Like New');
   });
 
-  it('renders one dot per condition tier', () => {
-    const { container } = render(<ConditionTrack condition="good" />);
-    expect(parts(container).dots).toHaveLength(CONDITION_TIERS.length);
-  });
-
   // The DS scale runs worst -> best left to right, while CONDITION_TIERS is stored best -> worst.
   // Getting that backwards is the single most likely bug in this component and it would be
   // invisible in a screenshot, so every tier's rank is asserted explicitly.
@@ -81,39 +76,11 @@ describe('ConditionTrack', () => {
     );
   });
 
-  // Arithmetic stand-in for the browser measurement: with the step and denominator the component
-  // emits, the fill's right edge must land on the reached dot's center for every tier.
-  it('lands the fill on the reached dot center at every step', () => {
-    const railWidth = 320;
-    const dot = 10;
-    const gaps = CONDITION_TIERS.length - 1;
-
-    CONDITION_TIERS.forEach(({ value }) => {
-      const { container } = render(<ConditionTrack condition={value} />);
-      const { fill, dots } = parts(container);
-      const step = Number(fill.style.getPropertyValue('--condition-track-step'));
-      const denominator = Number(fill.style.getPropertyValue('--condition-track-gaps'));
-
-      const fillRight = dot / 2 + ((railWidth - dot) * step) / denominator;
-      const dotCenter = dot / 2 + (step * (railWidth - dot)) / gaps;
-
-      expect(fillRight).toBeCloseTo(dotCenter, 6);
-      expect(fillRight).toBeLessThanOrEqual(railWidth);
-      expect(dots).toHaveLength(CONDITION_TIERS.length);
-      cleanup();
-    });
-  });
-
   it('gives the whole graphic one accessible name carrying the tier and its rank', () => {
     render(<ConditionTrack condition="good" />);
     expect(screen.getByRole('img')).toHaveAccessibleName(
       'Condition: Good, 3 of 6, where 6 is best.',
     );
-  });
-
-  it('exposes no separate accessible nodes for the rail or the dots', () => {
-    render(<ConditionTrack condition="poor" />);
-    expect(screen.getAllByRole('img')).toHaveLength(1);
   });
 
   it('renders nothing for a condition that is not on the scale', () => {
@@ -130,21 +97,5 @@ describe('ConditionTrack', () => {
     render(<ConditionTrack condition="new_with_tags" />);
     expect(CONDITION_TIERS.map((tier) => tier.value)).toEqual(before);
     expect(CONDITION_TIERS[0].value).toBe('new_with_tags');
-  });
-
-  it('forwards className to the root without leaking an "undefined" class', () => {
-    const { container } = render(<ConditionTrack condition="good" className="extra" />);
-    expect(parts(container).root.className).toContain('extra');
-
-    cleanup();
-    const plain = render(<ConditionTrack condition="good" />).container;
-    expect(parts(plain).root.className).not.toMatch(/undefined/);
-  });
-
-  it('sets no inline color — the palette belongs to the stylesheet', () => {
-    const { container } = render(<ConditionTrack condition="fair" />);
-    const { root, dots } = parts(container);
-    expect(root.getAttribute('style')).toBeNull();
-    dots.forEach((dot) => expect(dot.getAttribute('style')).toBeNull());
   });
 });

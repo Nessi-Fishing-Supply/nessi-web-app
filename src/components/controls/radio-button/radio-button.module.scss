@@ -41,6 +41,9 @@
   height: var(--size-icon-md);
   margin: 0;
   appearance: none;
+
+  /* Matches input/input.module.scss exactly — see the measured border note
+     there for why the DS's sand hue is not used at 3:1. */
   border: 1.5px solid var(--color-surface-800);
   border-radius: var(--radius-circle);
   background-color: var(--surface-overlay);
@@ -49,8 +52,14 @@
     border-color var(--duration-200) var(--easing-out),
     background-color var(--duration-200) var(--easing-out);
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--color-primary-400);
+  }
+
+  &:disabled {
+    background-color: var(--surface-sunken);
+    border-color: var(--color-surface-600);
+    cursor: not-allowed;
   }
 
   /* The inset ring punches the white gap between dot and border. */
@@ -83,6 +92,11 @@
   font-size: var(--font-size-700);
   color: var(--color-neutral-900);
   cursor: pointer;
+}
+
+.wrapper:disabled .optionLabel {
+  color: var(--color-neutral-600);
+  cursor: not-allowed;
 }
 
 .helperText {

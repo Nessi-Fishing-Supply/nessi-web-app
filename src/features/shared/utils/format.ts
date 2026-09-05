@@ -1,11 +1,62 @@
-export function formatPrice(cents: number): string {
-  const safeCents = Math.round(cents);
-  const negative = safeCents < 0;
-  const absCents = Math.abs(safeCents);
-  const dollars = Math.floor(absCents / 100);
-  const remainder = absCents % 100;
-  const formatted = `$${dollars}.${String(remainder).padStart(2, '0')}`;
-  return negative ? `-${formatted}` : formatted;
+/**
+ * Money formatting for the whole app.
+ *
+ * The design system writes a round price without cents — "$140", "Was $160 → now $140"
+ * (docs/design/v1/extraction.md:284) — but writes the cents wherever the exact figure is
+ * the point: "$131.60" for the fee-calculator net payout and the offer amount
+ * (docs/design/v1/extraction.md:285).
+ *
+ * So there are two formatters, and the difference is the trailing zeros, never the value:
+ *
+ * - `formatPrice` is the DISPLAY formatter. It drops cents only when they are zero, so a
+ *   $140.00 listing reads "$140" as the DS shows it and a $29.99 listing still reads
+ *   "$29.99". It never rounds a price to a figure the buyer would not pay.
+ * - `formatPriceExact` is the LEDGER formatter. It always pads to two decimals so fees,
+ *   payouts, balances, offers, cart totals and emails line up in a column.
+ *
+ * Both take CENTS, never dollars.
+ */
+
+const wholeDollarFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+
+const exactFormatter = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+export interface FormatPriceOptions {
+  /** Always pad to two decimals, even when the cents are zero. Defaults to false. */
+  showCents?: boolean;
+}
+
+/**
+ * Formats a value in cents as US dollars, with thousands separators.
+ *
+ * Trailing zero cents are dropped (14000 → "$140", 140000 → "$1,400"), real cents are
+ * kept (2999 → "$29.99"). Pass `{ showCents: true }`, or call `formatPriceExact`, to pad
+ * whole amounts to two decimals on a ledger surface.
+ */
+export function formatPrice(cents: number, opts?: FormatPriceOptions): string {
+  const safeCents = Number.isFinite(cents) ? cents : 0;
+  // Quantize to whole cents first, so a fractional value that rounds away to nothing
+  // prints "$0" rather than a signed "-$0".
+  const quantized = Math.round(safeCents);
+  const dollars = quantized === 0 ? 0 : quantized / 100;
+  // Either two decimals or none — "$29.5" is not how money is written.
+  const dropCents = !opts?.showCents && quantized % 100 === 0;
+  return dropCents ? wholeDollarFormatter.format(dollars) : exactFormatter.format(dollars);
+}
+
+/** Formats a value in cents with two decimals always shown — 500 → "$5.00". */
+export function formatPriceExact(cents: number): string {
+  return formatPrice(cents, { showCents: true });
 }
 
 export function calculateFee(priceCents: number): number {

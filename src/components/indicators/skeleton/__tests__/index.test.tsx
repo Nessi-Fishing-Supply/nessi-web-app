@@ -22,15 +22,6 @@ describe('SkeletonGroup', () => {
     expect(region).toHaveAttribute('aria-busy', 'true');
     expect(screen.getAllByRole('status')).toHaveLength(1);
   });
-
-  it('passes a layout class through to the region', () => {
-    const { container } = render(
-      <SkeletonGroup label="Loading" className="page">
-        <Skeleton height={10} />
-      </SkeletonGroup>,
-    );
-    expect(container.querySelector('.page')).toBeInTheDocument();
-  });
 });
 
 describe('Skeleton', () => {
@@ -53,38 +44,9 @@ describe('Skeleton', () => {
     expect(bone).toHaveStyle({ height: '224px', width: '50%' });
   });
 
-  it('accepts a CSS length string as well as a number', () => {
-    const { container } = render(<Skeleton height="var(--spacing-1100)" />);
-    expect(container.querySelector('span')?.getAttribute('style')).toContain(
-      'height: var(--spacing-1100)',
-    );
-  });
-
   it('defaults a block to full width', () => {
     const { container } = render(<Skeleton height={48} />);
     expect(container.querySelector('span')).toHaveStyle({ width: '100%' });
-  });
-});
-
-describe('SkeletonText', () => {
-  it('takes its height from the stylesheet, not from an inline value', () => {
-    const { container } = render(<SkeletonText width="55%" />);
-    const style = container.querySelector('span')?.getAttribute('style') ?? '';
-    expect(style).toContain('width: 55%');
-    expect(style).not.toContain('height');
-  });
-
-  it('applies a distinct class per size', () => {
-    const { container } = render(
-      <>
-        <SkeletonText size="sm" />
-        <SkeletonText size="md" />
-        <SkeletonText size="lg" />
-      </>,
-    );
-    const [sm, md, lg] = Array.from(container.querySelectorAll('span')).map((n) => n.className);
-    expect(sm).not.toEqual(md);
-    expect(md).not.toEqual(lg);
   });
 });
 

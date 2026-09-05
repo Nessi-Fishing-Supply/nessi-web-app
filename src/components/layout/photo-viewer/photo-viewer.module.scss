@@ -1,0 +1,154 @@
+@use '../../../styles/mixins/breakpoints' as *;
+
+// The full-screen ground. `--scrim-strong` is true black at 95% — the one sanctioned deviation
+// from the DS's "never pure black" scrim, because a warm tint casts onto every photo shown here.
+// See src/styles/CLAUDE.md, colors.scss.
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-1050);
+  background: var(--scrim-strong);
+  display: flex;
+}
+
+// The dialog surface. Capped at the page maximum so the wide-viewport gutters are real scrim —
+// a mousedown there dismisses, via useOverlay.
+.viewer {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--width-page-max);
+  margin-inline: auto;
+  min-height: 0;
+  outline: none;
+}
+
+// Three columns so the counter is optically centered and can never collide with the close
+// button, whatever the photo count grows to. Pads the notch: this is the top of the screen.
+.header {
+  display: grid;
+  grid-template-columns: var(--min-touch-target) 1fr var(--min-touch-target);
+  align-items: center;
+  flex-shrink: 0;
+  min-height: var(--height-nav-top);
+  padding: var(--spacing-200) var(--spacing-300);
+  padding-top: calc(var(--spacing-200) + env(safe-area-inset-top, 0px));
+
+  @include breakpoint(md) {
+    padding-inline: var(--spacing-400);
+  }
+}
+
+.counter {
+  grid-column: 2;
+  text-align: center;
+  color: var(--color-white);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.close {
+  grid-column: 3;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: transparent;
+  color: var(--color-white);
+  cursor: pointer;
+  transition: var(--transition-color);
+
+  &:hover {
+    background: var(--color-neutral-800);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  > svg {
+    width: var(--size-icon-lg);
+    height: var(--size-icon-lg);
+  }
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+// Real buttons at every width — Swiper's generated divs were hidden below md, which left a
+// keyboard user on a phone with no way to reach the second photo.
+.nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-200);
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: var(--scrim);
+  color: var(--color-white);
+  cursor: pointer;
+  transition: var(--transition-color);
+
+  &:hover {
+    background: var(--scrim-strong);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  > svg {
+    width: var(--size-icon-lg);
+    height: var(--size-icon-lg);
+  }
+}
+
+.navPrev {
+  left: var(--spacing-200);
+
+  @include breakpoint(md) {
+    left: var(--spacing-400);
+  }
+}
+
+.navNext {
+  right: var(--spacing-200);
+
+  @include breakpoint(md) {
+    right: var(--spacing-400);
+  }
+}
+
+.caption {
+  flex-shrink: 0;
+  margin: 0;
+  padding: var(--spacing-300) var(--spacing-400);
+  padding-bottom: calc(var(--spacing-300) + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  color: var(--color-white);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+}

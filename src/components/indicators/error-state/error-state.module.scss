@@ -1,153 +1,137 @@
 @use '@/styles/mixins/breakpoints' as *;
 
+////////////////////
+/// Error State — Design System v1
+///
+/// Only two of the three variants draw anything here. The `banner` variant composes
+/// `components/indicators/inline-banner`, which IS the DS's page-level error banner, so there is no
+/// `.banner` rule in this file any more — deleting it is the point of the change. What used to live
+/// here had drifted from the shipped banner: `--radius-300` (8px) against the DS's `--radius-400`
+/// (10px), an `--color-error-500` icon against `--color-error-700` copy, and an action that was a
+/// bare underlined text link with no tap target at all.
+///
+/// EXCEPTION — the inline variant sits on the `--color-error-700` ramp, not the
+/// `--color-error-500` that `controls/input/input.module.scss` uses for `.errorText`. Same reasoning
+/// InlineBanner records: the -700 step is the one that clears WCAG 2.1 AA comfortably on the warm
+/// page ground, and accessibility outranks a matching hex. Input's own `.errorText` should follow;
+/// that file is not ours to change here.
+////////////////////
+
+/// Non-field inline errors. Matches Input's `.errorText` metrics — 13px, and a 16px glyph — so the
+/// two read as one treatment wherever they appear near each other.
 .inline {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
-  font-size: var(--font-size-400);
+  color: var(--color-error-700);
+  font-size: var(--font-size-500);
   font-weight: var(--font-weight-400);
-  color: var(--color-error-500);
   line-height: var(--line-height-300);
 }
 
 .inlineIcon {
   flex-shrink: 0;
-  font-size: var(--font-size-500);
+  font-size: var(--font-size-750);
 }
 
-.banner {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-error-100);
-  border: 1px solid var(--color-error-200);
-  border-radius: var(--radius-300);
-}
-
-.bannerIcon {
-  flex-shrink: 0;
-  font-size: var(--font-size-600);
-  color: var(--color-error-500);
-  margin-top: 1px;
-}
-
-.bannerBody {
-  flex: 1;
-  min-width: 0;
-}
-
-.bannerTitle {
-  margin: 0;
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--color-error-700);
-  line-height: var(--line-height-200);
-}
-
-.bannerDescription {
-  margin: var(--spacing-50) 0 0;
-  font-size: var(--font-size-400);
-  color: var(--color-error-700);
-  line-height: var(--line-height-300);
-}
-
-.bannerAction {
-  margin-top: var(--spacing-200);
-  display: inline-block;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  color: var(--color-error-700);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-error-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
-}
-
+////////////////////
+/// 404 — the DS's empty-state anatomy, which is exactly what the DS says a 404 should be:
+/// icon (48px, 50% opacity) → serif headline (22px) → description (14px, max 280px, 1.65) → CTA.
+/// Mobile-first: the phone gets the tighter vertical rhythm and desktop opens it up.
+////////////////////
 .page {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  padding: var(--spacing-900) var(--spacing-400);
   gap: var(--spacing-300);
+  padding: var(--spacing-1000) var(--spacing-400);
+  text-align: center;
 
   @include breakpoint(md) {
-    padding: var(--spacing-1000) var(--spacing-600);
+    padding: var(--spacing-1100) var(--spacing-600);
   }
 }
 
+/// Sized off the type ramp and drawn at 1em so a bare `react-icons` glyph lands on the DS's 48px
+/// without the caller passing a size. Decorative and `aria-hidden`, so half opacity carries no
+/// contrast obligation.
 .pageIcon {
-  font-size: 56px;
-  color: var(--color-neutral-400);
-  flex-shrink: 0;
-
-  @include breakpoint(md) {
-    font-size: 72px;
-  }
-}
-
-.pageHeadline {
-  margin: 0;
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1300);
-  font-weight: var(--font-weight-400);
-  color: var(--color-neutral-800);
-  line-height: var(--line-height-100);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1400);
-  }
-}
-
-.pageMessage {
-  margin: 0;
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-400);
-  color: var(--color-neutral-600);
-  line-height: var(--line-height-300);
-  max-width: 480px;
-}
-
-.pageDescription {
-  margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
-  line-height: var(--line-height-400);
-  max-width: 400px;
-}
-
-.pageAction {
-  margin-top: var(--spacing-200);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  margin-bottom: var(--spacing-100);
+  color: var(--color-primary-500);
+  font-size: var(--font-size-1600);
+  opacity: 0.5;
+
+  > svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+}
+
+/// The display serif ships a single weight, so this stays at 400 — asking for 600 only synthesizes
+/// a faux bold, which on a display face reads as a rendering fault.
+.pageHeadline {
+  max-width: 20ch;
+  margin: 0;
+  color: var(--color-neutral-900);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1000);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-200);
+}
+
+.pageMessage {
+  max-width: 280px;
+  margin: 0;
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+}
+
+/// The optional second line. Same narrow measure, one step quieter, so the error itself stays the
+/// thing that is read first.
+.pageDescription {
+  max-width: 280px;
+  margin: 0;
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+}
+
+/// A CTA that navigates has to be an anchor and `Button` renders only a `<button>`, so the pill is
+/// restated from the same tokens rather than reaching into Button's stylesheet — the same
+/// arrangement EmptyState carries, and the same reason.
+.pageAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--height-btn-md);
+  margin-top: var(--spacing-200);
   padding: var(--spacing-200) var(--spacing-500);
+  border-radius: var(--radius-800);
   background-color: var(--color-primary-500);
   color: var(--color-white);
-  border: none;
-  border-radius: var(--radius-300);
+  font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  cursor: pointer;
-  transition: background-color 0.15s ease;
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  text-decoration: none;
+  transition: var(--transition-basic);
 
   &:hover {
     background-color: var(--color-primary-600);
   }
 
+  /// The global :focus-visible rule squares the radius off, so the pill is re-asserted — the same
+  /// workaround Button and EmptyState carry.
   &:focus-visible {
+    border-radius: var(--radius-800);
+    background-color: var(--color-primary-600);
     outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline-offset: var(--focus-ring-offset);
   }
 }

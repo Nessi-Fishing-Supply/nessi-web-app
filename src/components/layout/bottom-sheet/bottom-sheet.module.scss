@@ -1,10 +1,26 @@
 @use '@/styles/mixins/breakpoints' as *;
 
+// BottomSheet — Design System v1
+// Handle 36x4px in the sand border color, 17px semibold title, max 85vh, slide up 300ms ease-out.
+
+// WRITTEN EXCEPTION — the top radius is 24px, and the DS contradicts itself about it.
+// `docs/design/v1/components/extraction.md:436` (§Bottom Sheet, the section that describes THIS
+// component) specifies "Rounded top corners (24px)". Two other places say 16px: the shared modal
+// specs a few lines above at `components/extraction.md:428`, and `docs/design/v1/extraction.md:756`
+// under "Modals & Bottom Sheets". We follow §Bottom Sheet because it is the section written about
+// this component rather than about the modal family it is filed under, so `--radius-700` (24px)
+// below is deliberate and must not be "corrected" to `--radius-600` by a later alignment pass.
+
+// The modal tier (scrim 500 / surface 510), the same one `Modal` uses and the one the DS names.
+// This previously sat on --z-700/--z-800 (400/410), which is the TOPBAR's tier: the scrim tied the
+// header at 400, so an open dialog left the header undimmed AND clickable behind an
+// `aria-modal="true"` surface. A sticky header makes its own stacking context, so the tie was
+// settled by DOM order rather than by intent.
 .scrim {
   position: fixed;
   inset: 0;
   background: transparent;
-  z-index: var(--z-700);
+  z-index: var(--z-900);
   pointer-events: none;
   transition: background var(--duration-300) var(--easing-out);
 }
@@ -19,7 +35,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: var(--z-800);
+  z-index: var(--z-1000);
   background: var(--surface-raised);
   border-radius: var(--radius-700) var(--radius-700) 0 0;
   max-height: 85vh;
@@ -38,11 +54,35 @@
     outline: none;
   }
 
+  // ── md and up: this stops being a bottom sheet and becomes a centered dialog ──
+
+  // The DS specifies the bottom sheet as a MOBILE pattern and is explicit that it does not cover
+  // desktop: `components/extraction.md:55` ends the navigation spec with "Mobile only -- desktop
+  // nav is a different pattern (not defined in this DS version)". The sheet exists because the
+  // bottom of a phone is where a thumb reaches; with a mouse on a wide screen that reasoning is
+  // simply absent, and a panel welded to the bottom edge with a drag grabber reads as a phone UI
+  // pasted onto a desktop.
+
+  // So, per the program's standing rule for where the DS is silent -- design it anyway, in
+  // alignment with what the DS does define -- this adopts the DS's own CENTERED MODAL treatment
+  // above `md`: centered on both axes, all four corners at the modal radius, and the modal's
+  // fade-and-scale entrance instead of a slide-up. Both presentations are one component, so the
+  // eight flows that use it get the right one at every width without choosing.
   @include breakpoint(md) {
-    max-width: var(--width-sheet);
-    left: 50%;
-    right: auto;
-    transform: translateX(-50%) translateY(100%);
+    // Both `left` and `right` are released so the panel can be centre-translated, which means it
+    // no longer stretches and would otherwise shrink-wrap its content -- a login form collapses to
+    // ~283px. An explicit width is what replaces the two edges it gave up.
+    width: calc(100vw - 2 * var(--spacing-700));
+    max-width: var(--width-modal);
+    inset: 50% auto auto 50%;
+    max-height: 85vh;
+    border-radius: var(--radius-500);
+    transform: translate(-50%, -50%) scale(0.96);
+    opacity: 0;
+    transition:
+      transform var(--duration-200) var(--easing-out),
+      opacity var(--duration-200) var(--easing-out),
+      visibility 0s var(--duration-200);
   }
 }
 
@@ -54,17 +94,31 @@
     visibility 0s;
 
   @include breakpoint(md) {
-    transform: translateX(-50%) translateY(0);
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    transition:
+      transform var(--duration-200) var(--easing-out),
+      opacity var(--duration-200) var(--easing-out),
+      visibility 0s;
   }
 }
 
+// 36x4px pill in the DS's sand border color (`--c-border` maps to --color-surface-400), not the
+// cool gray --color-neutral-300 it used to carry — a gray grabber reads as foreign on parchment.
 .handle {
   width: var(--size-grabber-width);
   height: var(--spacing-100);
-  background: var(--color-neutral-300);
+  background: var(--color-surface-400);
   border-radius: var(--radius-800);
   margin: var(--spacing-300) auto var(--spacing-100);
   flex-shrink: 0;
+
+  // The grabber is a drag affordance for a thumb. Above md this is a centered dialog that never
+  // slides, so the handle would be promising a gesture that does nothing. It is already
+  // aria-hidden, so removing it costs a screen reader nothing.
+  @include breakpoint(md) {
+    display: none;
+  }
 }
 
 .header {
@@ -74,12 +128,18 @@
   gap: var(--spacing-300);
   padding: var(--spacing-200) var(--spacing-400) var(--spacing-400) var(--spacing-600);
   flex-shrink: 0;
+
+  // The hidden grabber took its own top margin with it, so the title would otherwise sit hard
+  // against the dialog's top edge. This restores the DS's centered-modal internal padding.
+  @include breakpoint(md) {
+    padding: var(--spacing-650) var(--spacing-400) var(--spacing-400) var(--spacing-700);
+  }
 }
 
 .title {
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-900);
-  font-weight: 600;
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
   line-height: var(--line-height-200);
   margin: 0;
@@ -126,48 +186,24 @@
   }
 }
 
+// The CTA itself is the shared Button at primary/lg/full-width — this owns only its gutter and the
+// home-indicator inset. There is deliberately no `.ctaButton` rule here any more: the hand-rolled
+// copy that used to live at this spot had drifted to a 10px radius while the DS button became a
+// 999px pill, which is exactly what composing the primitive prevents.
 .footer {
   flex-shrink: 0;
   padding: var(--spacing-400) var(--spacing-600);
   padding-bottom: calc(var(--spacing-400) + var(--shell-bottom-safe));
 
+  // No home-indicator inset above md: the dialog is centered and its bottom edge is nowhere near
+  // the screen's, so `--shell-bottom-safe` would only add dead space under the CTA.
   @include breakpoint(md) {
-    padding: var(--spacing-400) var(--spacing-700);
-    padding-bottom: calc(var(--spacing-400) + var(--shell-bottom-safe));
+    padding: var(--spacing-400) var(--spacing-700) var(--spacing-650);
   }
 }
 
-.ctaButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: var(--height-btn-lg);
-  background: var(--color-primary-500);
-  color: var(--color-white);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
-  font-weight: 600;
-  border: none;
-  border-radius: var(--radius-400);
-  cursor: pointer;
-  transition: var(--transition-color);
-
-  &:hover {
-    background: var(--color-primary-600);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: var(--focus-ring-offset);
-    box-shadow: var(--shadow-focus-primary);
-  }
-
-  &:active {
-    background: var(--color-primary-700);
-  }
-}
-
+// The global reduced-motion floor only clamps transition-duration; `none` drops the property
+// entirely, so the sheet appears in place rather than sliding at 0.01ms.
 @media (prefers-reduced-motion: reduce) {
   .scrim,
   .sheet,

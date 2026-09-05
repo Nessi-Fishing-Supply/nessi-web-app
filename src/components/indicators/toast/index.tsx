@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import styles from './toast.module.scss';
 import { HiCheckCircle, HiExclamationCircle, HiInformationCircle, HiX } from 'react-icons/hi';
 
@@ -12,7 +12,13 @@ interface ToastProps {
   subtitle?: string;
   type: ToastType;
   duration?: number;
-  onDismiss?: () => void;
+  /**
+   * Identity of this toast within a stack. The auto-dismiss timer is keyed on it, so a
+   * different toast never inherits an already-running timer from the one before it, and
+   * it is handed back to `onDismiss` so one stable callback can serve the whole stack.
+   */
+  toastId?: string;
+  onDismiss?: (toastId?: string) => void;
   visible: boolean;
 }
 
@@ -26,21 +32,34 @@ const icons = {
   info: HiInformationCircle,
 };
 
+/**
+ * The pill only. The fixed, bottom-anchored stack container lives in ToastProvider, so
+ * several of these can share one column — a Toast that owned its own fixed container
+ * could only ever be the single toast on screen.
+ */
 const Toast: React.FC<ToastProps> = ({
   message,
   description,
   subtitle,
   type,
   duration = 8000,
+  toastId,
   onDismiss,
   visible,
 }) => {
-  useEffect(() => {
-    if (!visible || !onDismiss) return;
+  const onDismissRef = useRef(onDismiss);
+  const hasDismiss = Boolean(onDismiss);
 
-    const timer = setTimeout(onDismiss, duration);
+  useEffect(() => {
+    onDismissRef.current = onDismiss;
+  }, [onDismiss]);
+
+  useEffect(() => {
+    if (!visible || !hasDismiss) return;
+
+    const timer = setTimeout(() => onDismissRef.current?.(toastId), duration);
     return () => clearTimeout(timer);
-  }, [visible, duration, onDismiss]);
+  }, [visible, duration, toastId, hasDismiss]);
 
   if (!visible) return null;
 
@@ -48,29 +67,27 @@ const Toast: React.FC<ToastProps> = ({
 
   return (
     <div
-      className={styles.overlay}
+      className={`${styles.toast} ${styles[type]}`}
       role={type === 'error' ? 'alert' : 'status'}
       aria-live={type === 'error' ? 'assertive' : 'polite'}
       aria-atomic="true"
     >
-      <div className={`${styles.toast} ${styles[type]}`}>
-        <Icon className={styles.icon} aria-hidden="true" />
-        <div className={styles.body}>
-          <p className={styles.message}>{message}</p>
-          <p className={styles.description}>{description}</p>
-          {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
-        </div>
-        {onDismiss && (
-          <button
-            type="button"
-            className={styles.close}
-            onClick={onDismiss}
-            aria-label="Dismiss notification"
-          >
-            <HiX aria-hidden="true" />
-          </button>
-        )}
+      <Icon className={styles.icon} aria-hidden="true" />
+      <div className={styles.body}>
+        <p className={styles.message}>{message}</p>
+        <p className={styles.description}>{description}</p>
+        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
       </div>
+      {onDismiss && (
+        <button
+          type="button"
+          className={styles.close}
+          onClick={() => onDismiss(toastId)}
+          aria-label="Dismiss notification"
+        >
+          <HiX aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 };

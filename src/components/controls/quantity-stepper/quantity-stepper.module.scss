@@ -18,9 +18,12 @@
   font-size: var(--font-size-800);
   line-height: 1;
   cursor: pointer;
-  transition:
-    background-color var(--transition-basic),
-    color var(--transition-basic);
+
+  /* --transition-basic already carries its own property (`all`), so naming a property in front
+     of it produced `background-color all 180ms …` — an invalid declaration the browser dropped,
+     leaving the hover un-animated. --transition-color is the composite token for exactly this
+     pair. */
+  transition: var(--transition-color);
   min-width: 44px;
   min-height: 44px;
   flex-shrink: 0;

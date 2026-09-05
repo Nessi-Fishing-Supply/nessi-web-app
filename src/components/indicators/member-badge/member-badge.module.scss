@@ -24,9 +24,17 @@
   color: var(--color-white);
 }
 
+/* neutral-100 is a COLD near-white: 1.006:1 against --surface-overlay, so the locked chip had
+   no fill anyone could see once the card behind it stopped being white. It takes the same shape
+   the DS pill's `new` variant already uses — a --surface-raised ground inside a --color-surface-500
+   edge (1.358:1, which is what draws the chip).
+
+   `opacity: 0.6` came off with it. A badge is CONTENT, not an inactive control, so WCAG 1.4.3's
+   disabled exemption does not cover it: at 60% the label composited to 2.11:1 with neutral-600 ink
+   and would still have been 2.80:1 with neutral-700. Locked now reads as pale-vs-saturated against
+   `.earned`, which is the same distinction without an illegible name. Ink is 7.01:1. */
 .locked {
-  background-color: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
-  color: var(--color-neutral-600);
-  opacity: 0.6;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--color-surface-500);
+  color: var(--color-neutral-700);
 }

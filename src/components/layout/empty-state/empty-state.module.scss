@@ -1,0 +1,95 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+////////////////////
+/// Empty State — Design System v1
+///
+/// Icon (48px, 50% opacity) → serif headline (22px) → description (14px, max 280px) → primary CTA.
+/// The measure is deliberately narrow: an empty state is read in one glance, and a description
+/// running the full width of a browse grid stops being a glance.
+////////////////////
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-300);
+  padding: var(--spacing-1000) var(--spacing-400);
+  text-align: center;
+
+  @include breakpoint(md) {
+    padding: var(--spacing-1100) var(--spacing-600);
+  }
+}
+
+/// The glyph is sized off the type ramp and drawn at 1em, so a react-icons SVG inherits the DS's
+/// 48px without the caller passing a size. Decorative and aria-hidden, so the half opacity has no
+/// contrast obligation.
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--spacing-100);
+  color: var(--color-primary-500);
+  font-size: var(--font-size-1600);
+  opacity: 0.5;
+
+  > svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+}
+
+/// The display serif ships a single weight, so this stays at 400. Asking for 600 would only
+/// synthesize a faux bold, which on a display face reads as a rendering fault.
+.message {
+  max-width: 20ch;
+  margin: 0;
+  color: var(--color-neutral-900);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1000);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-200);
+}
+
+.description {
+  max-width: 280px;
+  margin: 0;
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+}
+
+/// A CTA that navigates has to be an anchor, and Button only renders a <button>. The pill is
+/// restated here from the same tokens rather than reaching into Button's stylesheet.
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--height-btn-md);
+  margin-top: var(--spacing-200);
+  padding: var(--spacing-200) var(--spacing-500);
+  border-radius: var(--radius-800);
+  background-color: var(--color-primary-500);
+  color: var(--color-white);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  text-decoration: none;
+  transition: var(--transition-basic);
+
+  &:hover {
+    background-color: var(--color-primary-600);
+  }
+
+  /// The global :focus-visible rule squares the radius off, so the pill is re-asserted — the same
+  /// workaround Button carries.
+  &:focus-visible {
+    border-radius: var(--radius-800);
+    background-color: var(--color-primary-600);
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

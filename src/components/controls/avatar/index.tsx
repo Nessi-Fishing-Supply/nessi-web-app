@@ -27,12 +27,29 @@ const SIZE_PX: Record<AvatarSize, number> = {
   lg: 48,
 };
 
-const GRADIENTS = [
-  'linear-gradient(135deg, var(--color-primary-400) 0%, var(--color-primary-600) 100%)',
-  'linear-gradient(135deg, var(--color-accent-400) 0%, var(--color-accent-600) 100%)',
+/**
+ * The six deterministic initials gradients — the DS's green / orange / maroon trio as three
+ * single-hue ramps plus the three hue pairings.
+ *
+ * **Every stop is dark enough to carry white text on its own.** The initials are 9-17px and
+ * never bold enough to count as large text, so WCAG 1.4.3 asks 4.5:1 across the whole circle,
+ * not 3:1. The original ramps started too light and failed: primary-300 measured 2.60:1,
+ * accent-500 3.03:1, accent-400 2.47:1, primary-400 4.03:1. Each light stop moved down its own
+ * hue ramp — never off it — to the lightest step that clears 4.5:1 against #fff: primary-500
+ * (9.96:1), accent-700 (4.71:1), destructive-400 (5.46:1). The two ramps that already passed
+ * at both ends (destructive-400 -> -600, primary-500 -> destructive-400) are unchanged.
+ *
+ * Only the endpoints need checking. A CSS gradient interpolates componentwise in sRGB, and
+ * sRGB -> linear-light is convex, so no interpolated pixel is ever lighter than the lighter
+ * endpoint. Proving both stops clear 4.5:1 proves the entire circle does — and
+ * `__tests__/index.test.tsx` recomputes exactly that from the hex values in colors.scss.
+ */
+export const GRADIENTS = [
+  'linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-700) 100%)',
+  'linear-gradient(135deg, var(--color-accent-700) 0%, var(--color-accent-900) 100%)',
   'linear-gradient(135deg, var(--color-destructive-400) 0%, var(--color-destructive-600) 100%)',
-  'linear-gradient(135deg, var(--color-primary-300) 0%, var(--color-accent-500) 100%)',
-  'linear-gradient(135deg, var(--color-accent-500) 0%, var(--color-destructive-500) 100%)',
+  'linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-accent-800) 100%)',
+  'linear-gradient(135deg, var(--color-accent-700) 0%, var(--color-destructive-500) 100%)',
   'linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-destructive-400) 100%)',
 ];
 

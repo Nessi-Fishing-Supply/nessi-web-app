@@ -62,11 +62,21 @@ describe('OnboardingBanner', () => {
     renderBanner();
     const status = await screen.findByRole('status');
     expect(status).toHaveAttribute('aria-live', 'polite');
-    expect(status).toHaveTextContent('Your profile is incomplete');
-    expect(screen.getByRole('link', { name: /complete your profile/i })).toHaveAttribute(
-      'href',
-      '/onboarding',
-    );
+    expect(status).toHaveTextContent('Finish setting up your profile');
+  });
+
+  it('sends the action to onboarding', async () => {
+    renderBanner();
+    const action = await screen.findByRole('button', { name: 'Continue setup' });
+    fireEvent.click(action);
+    expect(nav.push).toHaveBeenCalledWith('/onboarding');
+  });
+
+  it('keeps the dismiss control outside the live region', async () => {
+    renderBanner();
+    const status = await screen.findByRole('status');
+    const close = screen.getByRole('button', { name: 'Dismiss profile completion reminder' });
+    expect(status).not.toContainElement(close);
   });
 
   it('renders nothing once onboarding is complete', async () => {
@@ -107,13 +117,6 @@ describe('OnboardingBanner', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
-  it('starts hidden when the session already dismissed it', async () => {
-    sessionStorage.setItem(DISMISS_KEY, 'true');
-    renderBanner();
-    await flushQueries();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-  });
-
   it('getServerSnapshot renders the not-dismissed state, ignoring sessionStorage', () => {
     // SSR hazard guard: the server has no request-scoped sessionStorage, so
     // getServerSnapshot must be a hard-coded "not dismissed" — never a read of
@@ -132,6 +135,6 @@ describe('OnboardingBanner', () => {
     );
 
     expect(html).toContain('role="status"');
-    expect(html).toContain('Your profile is incomplete');
+    expect(html).toContain('Finish setting up your profile');
   });
 });

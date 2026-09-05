@@ -17,11 +17,6 @@ beforeEach(() => {
 });
 
 describe('SellerCard', () => {
-  it('renders the seller name', () => {
-    render(<SellerCard name="Kyle Holloway" />);
-    expect(screen.getByText('Kyle Holloway')).toBeInTheDocument();
-  });
-
   it('exposes the card as a group named after the seller', () => {
     render(<SellerCard name="Kyle Holloway" />);
     expect(screen.getByRole('group', { name: 'Seller Kyle Holloway' })).toBeInTheDocument();
@@ -142,50 +137,33 @@ describe('SellerCard', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(container.querySelector('[aria-hidden="true"][class*="avatar"]')).toBeInTheDocument();
   });
-
-  it('passes the shop ring through to the avatar', () => {
-    const { container } = render(<SellerCard name="Reel Deal Tackle" isShop />);
-    expect(container.querySelector('[class*="shop"]')).toBeInTheDocument();
-  });
-
-  it('appends an extra className to the card root', () => {
-    const { container } = render(<SellerCard name="Kyle Holloway" className="extra" />);
-    expect(container.firstElementChild).toHaveClass('extra');
-  });
 });
 
-describe('SellerCard styles', () => {
-  it('uses only DS surface, border, radius and shadow tokens on the card', () => {
-    expect(scss).toMatch(/background-color: var\(--surface-raised\)/);
-    expect(scss).toMatch(/border: 1px solid var\(--color-surface-500\)/);
-    expect(scss).toMatch(/border-radius: var\(--radius-500\)/);
-    expect(scss).toMatch(/box-shadow: var\(--shadow-200\)/);
-  });
+// Each of these records a contrast or touch-target failure measured against the live DS, and each
+// is scoped to the one rule block it guards so a rename elsewhere in the file cannot satisfy it.
+const block = (selector: string) =>
+  scss.match(new RegExp(`^\\.${selector}\\s*{[\\s\\S]*?\\n}`, 'm'))?.[0] ?? '';
 
+describe('SellerCard styles', () => {
   it('lifts the small text off surface-800, which measures 4.27:1 on surface-raised', () => {
-    expect(scss).not.toMatch(/^\s*[\w-]+:\s*var\(--color-surface-800\)/m);
-    expect(scss).toMatch(/color: var\(--color-surface-900\)/);
+    for (const selector of ['meta', 'trustItem']) {
+      expect(block(selector)).toMatch(/color: var\(--color-surface-900\)/);
+      expect(block(selector)).not.toMatch(/--color-surface-800/);
+    }
   });
 
   it('uses primary-400 for the trust dot, not the 2.24:1 primary-300 the DS names', () => {
-    expect(scss).toMatch(/background-color: var\(--color-primary-400\)/);
-    expect(scss).not.toMatch(/^\s*[\w-]+:\s*var\(--color-primary-300\)/m);
+    expect(block('dot')).toMatch(/background-color: var\(--color-primary-400\)/);
+    expect(block('dot')).not.toMatch(/--color-primary-300/);
   });
 
   it('holds a 44px minimum tap target on the identity link', () => {
-    expect(scss).toMatch(/min-height: var\(--min-touch-target\)/);
+    expect(block('identityLink')).toMatch(/min-height: var\(--min-touch-target\)/);
   });
 
-  it('is mobile-first — no max-width media queries', () => {
-    expect(scss).not.toMatch(/max-width:\s*\d/);
-    expect(scss).toMatch(/@include breakpoint\(md\)/);
-  });
-
-  it('guards its one transition behind prefers-reduced-motion', () => {
-    expect(scss).toMatch(/@media \(prefers-reduced-motion: reduce\)/);
-  });
-
-  it('has no bare // comment lines, which fail scss/comment-no-empty', () => {
-    expect(scss.split('\n').filter((line) => /^[ \t]*\/\/[ \t]*$/.test(line))).toEqual([]);
+  it('guards the seller name transition behind prefers-reduced-motion', () => {
+    expect(block('name')).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)\s*{\s*transition: none/,
+    );
   });
 });

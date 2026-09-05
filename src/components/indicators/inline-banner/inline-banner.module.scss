@@ -1,27 +1,44 @@
 /* DS `.n-banner` — a PASTEL-TINTED RECTANGLE: 10px radius, a 1px border, colored text
    on a light ground. Ambient, and the deliberate visual opposite of Toast, which is a
-   solid-filled 999px pill. Keep the two apart: no solid fill and no pill radius here.
+   solid-filled 999px pill. Keep the two apart: no solid fill and no pill radius on the
+   banner itself.
 
-   Text stays on the -700 ramp rather than the DS's -500. The DS's own warning pairing
-   (warning-500 on warning-100) measures 3.62:1, which fails WCAG 2.1 AA for body text.
-   See the component report; accessibility outranks the DS. */
+   Anatomy is the DS's three ROW siblings — Icon (16px, flex-shrink:0) + Content
+   (title 13px semibold + description 12px regular) + optional Action — not a stack.
+   The row wraps rather than crushing the content on a narrow phone, so the action
+   drops to its own right-aligned line when it no longer fits beside the copy.
+
+   EXCEPTION 1 — text sits on the -700 ramp, not the DS's -500. All four variants.
+   The DS's own warning pairing (warning-500 on warning-100) measures 3.62:1, which
+   fails WCAG 2.1 AA for body text. Accessibility outranks the DS.
+
+   EXCEPTION 2 — the action is a 44x44 minimum target, not the DS's bare text link.
+   The root CLAUDE.md makes 44x44 a hard requirement on every interactive element.
+
+   KNOWN TOKEN COLLISION, for the owner rather than a silent fix: `--color-info-100`,
+   `-200`, `-500` and `-700` are byte-identical to `--color-primary-*` of the same step
+   (colors.scss:82-85 vs :6-14). So the `info` variant renders in exactly the brand
+   forest green and is indistinguishable from a primary-tinted surface. Inventing a
+   new hue here would be inventing a token, so it is recorded, not fixed. */
 .root {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--spacing-300);
+  gap: var(--spacing-200) var(--spacing-300);
   border-radius: var(--radius-400);
   padding: var(--spacing-300) var(--spacing-400);
-  border: 1px solid transparent;
+  border: 1px solid var(--banner-edge);
+  background-color: var(--banner-fill);
+  color: var(--banner-ink);
 }
 
 .icon {
   flex-shrink: 0;
-  font-size: var(--font-size-600);
-  margin-top: 1px;
+  font-size: var(--font-size-750);
 }
 
 .body {
-  flex: 1;
+  flex: 1 1 60%;
   min-width: 0;
 }
 
@@ -39,68 +56,58 @@
 }
 
 .action {
-  margin-top: var(--spacing-200);
-  display: inline-block;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
+  max-width: 100%;
+  padding: 0 var(--spacing-300);
+  border: 1px solid currentcolor;
+  border-radius: var(--radius-800);
   background: none;
-  border: none;
-  padding: 0;
+  color: inherit;
   cursor: pointer;
+  font-family: inherit;
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  line-height: var(--line-height-200);
+  white-space: nowrap;
+  transition: background-color var(--duration-200) var(--easing-out);
+
+  &:hover {
+    background-color: var(--banner-edge);
+  }
 
   &:focus-visible {
     outline: 2px solid currentcolor;
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .info {
-  background-color: var(--color-info-100);
-  border-color: var(--color-info-200);
-
-  .icon,
-  .title,
-  .description,
-  .action {
-    color: var(--color-info-500);
-  }
+  --banner-fill: var(--color-info-100);
+  --banner-edge: var(--color-info-200);
+  --banner-ink: var(--color-info-700);
 }
 
 .success {
-  background-color: var(--color-success-100);
-  border-color: var(--color-success-200);
-
-  .icon,
-  .title,
-  .description,
-  .action {
-    color: var(--color-success-700);
-  }
+  --banner-fill: var(--color-success-100);
+  --banner-edge: var(--color-success-200);
+  --banner-ink: var(--color-success-700);
 }
 
 .warning {
-  background-color: var(--color-warning-100);
-  border-color: var(--color-warning-200);
-
-  .icon,
-  .title,
-  .description,
-  .action {
-    color: var(--color-warning-700);
-  }
+  --banner-fill: var(--color-warning-100);
+  --banner-edge: var(--color-warning-200);
+  --banner-ink: var(--color-warning-700);
 }
 
 .error {
-  background-color: var(--color-error-100);
-  border-color: var(--color-error-200);
-
-  .icon,
-  .title,
-  .description,
-  .action {
-    color: var(--color-error-700);
-  }
+  --banner-fill: var(--color-error-100);
+  --banner-edge: var(--color-error-200);
+  --banner-ink: var(--color-error-700);
 }

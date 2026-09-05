@@ -1,4 +1,9 @@
 .link {
+  // Focus ring defaults. Each variant re-points these so the ring reads as part of the link it
+  // belongs to rather than a stray green halo on a red or muted link.
+  --app-link-focus-outline: var(--color-primary-500);
+  --app-link-focus-ring: var(--shadow-focus-primary);
+
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
@@ -24,6 +29,17 @@
     text-underline-offset: 2px;
   }
 
+  // The DS draws focus as a box-shadow ring with `outline: none`. We keep the outline as well.
+  // The DS's ring is a 28%-alpha tint that does not clear WCAG 1.4.11's 3:1 bar for a non-text
+  // indicator on these sand surfaces, so it is additive here, not a replacement. Accessibility
+  // outranks the DS. No `border-radius` — see the note in globals.scss; setting one here would
+  // reshape the element on focus rather than round the ring.
+  &:focus-visible {
+    outline: 2px solid var(--app-link-focus-outline);
+    outline-offset: 2px;
+    box-shadow: var(--app-link-focus-ring);
+  }
+
   // Sizes
   &.sm {
     font-size: var(--font-size-500);
@@ -43,6 +59,13 @@
     justify-content: center;
   }
 
+  // Disabled — the DS's own value. Paired with `role="link"` + `aria-disabled` in the component,
+  // which is what actually makes it inert; this is the visual half.
+  &.disabled {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+
   // Styles
   &.primary {
     color: var(--color-primary-500);
@@ -56,10 +79,57 @@
   // the page background and 3.03:1 on white — below 4.5:1 on every surface in this palette.
   // accent-800 is the first step that reads as the same orange and passes (5.70 / 7.43).
   &.secondary {
+    --app-link-focus-outline: var(--color-accent-800);
+    --app-link-focus-ring: var(--shadow-focus-accent);
+
     color: var(--color-accent-800);
 
     &:hover {
       color: var(--color-accent-900);
+    }
+  }
+
+  // The DS's "secondary muted" link — a de-emphasized neutral for a link that must not compete
+  // with the primary action beside it. neutral-700 is the lightest neutral that clears 4.5:1 on
+  // all three sand surfaces (7.63 overlay / 7.01 raised / 6.26 page). neutral-600 measures
+  // 4.30 / 3.95 / 3.53 and neutral-500 is worse, so neither may carry text on this palette.
+  &.muted {
+    color: var(--color-neutral-700);
+
+    &:hover {
+      color: var(--color-neutral-900);
+    }
+  }
+
+  // Destructive — "remove this", "delete my account". error-700 measures 10.29 on
+  // --surface-overlay, 9.46 on --surface-raised and 8.45 on --surface-page.
+  // It is also the darkest error step in the palette, so hover brightens to error-500
+  // (6.05 / 5.56 / 4.97, still AA) rather than darkening — the same trade Button's danger
+  // variant already makes.
+  &.destructive {
+    --app-link-focus-outline: var(--color-error-700);
+    --app-link-focus-ring: var(--shadow-focus-error);
+
+    color: var(--color-error-700);
+
+    &:hover {
+      color: var(--color-error-500);
+    }
+  }
+
+  // Inline body copy — a link inside a paragraph. It inherits the prose color instead of being
+  // forced to forest green, so the sentence reads as one voice, and it always carries the
+  // underline: with no color difference at all, the underline is the ONLY thing distinguishing
+  // it from the text around it (WCAG 1.4.1). Hover thickens that underline, since color cannot
+  // change here.
+  &.inline {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-thickness: 2px;
     }
   }
 }

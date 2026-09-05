@@ -64,7 +64,10 @@
     border: 2px solid currentcolor;
     border-top-color: transparent;
     border-radius: var(--radius-circle);
-    animation: spin 1s linear infinite;
+
+    // 1s is deliberate and stays raw: a spinner's rotation PERIOD is not a transition duration,
+    // so it does not belong on the --duration-* ramp (100–600ms) and has no token to take.
+    animation: spin 1s var(--easing-linear) infinite;
   }
 
   &.fullWidth {
@@ -75,6 +78,26 @@
   // a shipped prop is not removed without an owner ruling.
   &.round {
     border-radius: var(--radius-800);
+  }
+
+  // Icon-only — a square disc whose width equals its height at every step. The DS ships this as
+  // "square 44x44, always 44px min touch target even if visually smaller" and offers a subtle
+  // circle among its three icon-button treatments; the circle is what the app already draws
+  // everywhere (SellFAB, the favorite button, the photo-overlay controls), so that is the one
+  // taken here. The 44px floor is asserted on BOTH axes and is never traded away — the size
+  // classes below may grow the disc, never shrink it.
+  &.iconOnly {
+    gap: 0;
+    padding: 0;
+    min-width: var(--min-touch-target);
+    min-height: var(--min-touch-target);
+    border-radius: var(--radius-circle);
+
+    // Same reason as the pill above: the global :focus-visible rule squares the disc off at
+    // exactly the moment a keyboard user is looking at it.
+    &:focus-visible {
+      border-radius: var(--radius-circle);
+    }
   }
 
   &.marginBottom {
@@ -127,10 +150,37 @@
   font-size: var(--font-size-750);
 }
 
+// Icon-only squares. `sm` and `md` both rest on the 44px floor: the DS allows a visually smaller
+// icon button and this project's tap-target minimum does not, and a 36px disc with a 44px hit area
+// would need a second painted element to fake. Only `lg` grows past the floor. `.sm.iconOnly` is
+// two classes, so it outranks the `.sm` shrink above even from inside that rule's media query.
+.sm.iconOnly,
+.md.iconOnly {
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+}
+
+.lg.iconOnly {
+  width: var(--height-btn-lg);
+  height: var(--height-btn-lg);
+}
+
 ////////////////////
 /// Variants
 ////////////////////
 
+// Every label here is normal text for WCAG purposes — 13 / 14 / 16px at weight 500 — so all of them
+// answer to 4.5:1, never 3:1. The whole set was recomputed from `variables/colors.scss` on
+// 2026-09-05; only `secondary` failed, and its fix is documented at the declaration.
+//   primary    #fff on #1e4a40  9.96   hover #163831  12.77
+//   secondary  #1c1c1c on #e27739 5.63  hover #e89048  6.91   (was #fff on #e27739, 3.03 — FAILED)
+//   dark       #fff on #1c1c1c 17.04   hover #2e2c28  13.93
+//   light      #1c1c1c on #faf7f2 15.95 hover #efefed 14.80
+//   danger     #fff on #7a1010 11.00   hover #b91c1c   6.47
+//   ghost      #1e4a40 on the sand ramp 6.66-9.96, hover #d6e9e4 7.89
+// The `outline` forms are ink on whatever surface they sit on. Worst case across the four surfaces
+// this app paints (surface-100 through -400): secondary #8a4018 4.97, primary #1e4a40 6.66,
+// danger #7a1010 7.36, dark/light #1c1c1c 11.40. All clear.
 .primary {
   background-color: var(--color-primary-500);
   color: var(--color-white);
@@ -149,17 +199,39 @@
   }
 }
 
+// Dark ink, not white, on the orange fill. The DS draws this button as accent-500 with white text
+// and that pairing cannot ship: #fff on #e27739 measures 3.03:1 against WCAG 1.4.3's 4.5:1 bar.
+// The 3:1 allowance is for LARGE text only — >=24px, or >=18.66px AND bold — and this label is
+// 13 / 14 / 16px at weight 500 across the three size steps, so none of them qualify. One of the
+// two colors has to move, and accessibility outranks the DS (exceptions register, ground A).
+// The FILL is the half worth keeping. Ruling 2 in the exceptions register — "accent-500 fills,
+// accent-800 writes" — already settles that #e27739 is right as a background and wrong as ink, and
+// the orange is the single most recognizable thing about this button. So the ink moves instead:
+//   --color-neutral-900 #1c1c1c on --color-accent-500 #e27739 = 5.63:1  (was #fff, 3.03:1)
+// Rejected alternative — keep white ink, darken the fill. The first accent step that carries white
+// at 4.5:1 is --color-accent-700 #b55a28 at 4.71:1, which no longer reads as the DS's orange; it is
+// a burnt brown, and it takes the brand hue with it. accent-600 #cc6830 — the step the DS itself
+// names for the hover — reaches only 3.76:1, and accent-800 #8a4018 (7.43:1) is darker still.
+// Hover BRIGHTENS rather than darkens. Under dark ink the two directions are not symmetric: a
+// darker fill loses contrast (#1c1c1c on accent-600 = 4.54:1, a 0.04 margin over the bar) while a
+// lighter one gains it. `.danger` below already makes the same inversion for the same reason.
+//   --color-neutral-900 #1c1c1c on --color-accent-400 #e89048 = 6.91:1
 .secondary {
   background-color: var(--color-accent-500);
-  color: var(--color-white);
+  color: var(--color-neutral-900);
 
   &:hover:not(:disabled),
   &:focus-visible:not(:disabled) {
-    background-color: var(--color-accent-600);
+    background-color: var(--color-accent-400);
   }
 
+  // accent-500 fills, accent-800 writes. On a transparent ground #e27739 measures 2.84:1 on
+  // --surface-overlay, 2.61:1 on --surface-raised and 2.33:1 on --surface-page, all under the
+  // 4.5:1 bar for a label this size. accent-800 is the first step that still reads as the same
+  // orange and passes: 6.95 / 6.39 / 5.70, and 6.27:1 on the accent-100 hover ground.
+  // The fill above is untouched — as a background accent-500 is correct.
   &.outline {
-    color: var(--color-accent-500);
+    color: var(--color-accent-800);
 
     &:hover:not(:disabled) {
       background-color: var(--color-accent-100);

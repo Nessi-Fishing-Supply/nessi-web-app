@@ -27,6 +27,17 @@
   align-items: center;
   min-height: var(--height-input);
   padding: 0 var(--spacing-400);
+
+  /* DS INPUT BORDER — 1.5px, per the DS. The DS's own sand hue is NOT used.
+     The field ground (--surface-overlay #faf7f2) sits at only 1.23:1 against the
+     page (--surface-page #ede0cb), so the border IS the control boundary and has
+     to clear WCAG 1.4.11's 3:1. Measured on --surface-overlay:
+       --color-surface-400 (#e3d1b4, the DS sand)  1.41:1  FAIL
+       --color-surface-500 (#d9ccba)               1.51:1  FAIL
+       --color-surface-700 (#a89278)               2.84:1  FAIL
+       --color-surface-800 (#7a6e62)               4.69:1  PASS
+     surface-800 is the first step on the sand ramp that passes, so it stays.
+     Recorded as a written exception: DS shape and weight, accessible hue. */
   border: 1.5px solid var(--color-surface-800);
   border-radius: var(--radius-400);
   background-color: var(--surface-overlay);
@@ -46,9 +57,12 @@
     border-color: var(--color-success-500);
   }
 
+  /* Sunken sand rather than the old --color-neutral-400: a cool gray reads as
+     browser chrome on a warm field, and the rule had never been reachable
+     because the component took no `disabled` prop until now. */
   &.disabled {
-    background-color: var(--color-neutral-400);
-    border-color: var(--color-neutral-400);
+    background-color: var(--surface-sunken);
+    border-color: var(--color-surface-600);
   }
 
   /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
@@ -102,7 +116,8 @@
   }
 
   &:disabled {
-    color: var(--color-neutral-400);
+    color: var(--color-neutral-600);
+    cursor: not-allowed;
   }
 }
 

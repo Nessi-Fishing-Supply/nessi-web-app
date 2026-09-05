@@ -1,0 +1,81 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+////////////////////
+/// Pagination — Design System v1
+///
+/// The DS draws this as a quiet centered stack under the results: counter, a hairline progress
+/// bar, then the ghost-green Load more button. It is a footer for the content above it, not a
+/// control panel, so it carries no surface of its own and no border.
+////////////////////
+
+.sentinel {
+  width: 100%;
+  height: 1px;
+  visibility: hidden;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-300);
+  padding: var(--spacing-600) var(--spacing-400) var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-700) var(--spacing-400) var(--spacing-500);
+  }
+}
+
+/// Loading upwards, the controls sit ABOVE the content, so the breathing room flips with them.
+.controlsUp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-300);
+  padding: var(--spacing-400) var(--spacing-400) var(--spacing-600);
+  flex-shrink: 0;
+}
+
+.loading {
+  width: 100%;
+}
+
+/// Counter + bar read as one unit, and the DS caps its width so the bar never stretches the full
+/// width of a desktop grid — at that length a 3px rule reads as a divider, not as progress.
+.progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-200);
+  width: 100%;
+  max-width: var(--width-pill-max);
+}
+
+.counter {
+  margin: 0;
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-300);
+  text-align: center;
+}
+
+.progressBarWrap {
+  width: 100%;
+}
+
+/// The DS's bar is 3px; the shared ProgressBar ships 4px and has other callers, so it is thinned
+/// here rather than in the shared component. The track is ProgressBar's own child element — it
+/// carries the progressbar role, which is what this selector reaches for.
+.progressBar {
+  > [role='progressbar'] {
+    height: 3px;
+  }
+}
+
+.endMessage {
+  margin: 0;
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-300);
+  text-align: center;
+}

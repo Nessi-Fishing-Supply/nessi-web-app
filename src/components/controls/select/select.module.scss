@@ -32,6 +32,9 @@
   /* The right inset clears the chevron. */
   padding: 0 var(--spacing-900) 0 var(--spacing-400);
   appearance: none;
+
+  /* Matches input/input.module.scss exactly — see the measured border note
+     there for why the DS's sand hue is not used at 3:1. */
   border: 1.5px solid var(--color-surface-800);
   border-radius: var(--radius-400);
   background-color: var(--surface-overlay);
@@ -58,8 +61,15 @@
     color: var(--color-neutral-700);
   }
 
-  &:hover {
+  &:hover:not(:disabled) {
     border-color: var(--color-primary-400);
+  }
+
+  &:disabled {
+    background-color: var(--surface-sunken);
+    border-color: var(--color-surface-600);
+    color: var(--color-neutral-600);
+    cursor: not-allowed;
   }
 
   /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
