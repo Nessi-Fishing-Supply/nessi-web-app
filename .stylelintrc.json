@@ -17,7 +17,17 @@
       {
         "ignore": ["--max-collapsed-lines", "--font-dm-sans", "--font-dm-serif", "--x"]
       }
+    ],
+    "nessi/no-raw-design-values": [
+      true,
+      {
+        "include": ["src/"],
+        "ignoreAnimations": ["spin", "swim", "bounce", "progress-fill"]
+      }
     ]
   },
-  "plugins": ["./stylelint/no-undefined-custom-properties.mjs"]
+  "plugins": [
+    "./stylelint/no-undefined-custom-properties.mjs",
+    "./stylelint/no-raw-design-values.mjs"
+  ]
 }
