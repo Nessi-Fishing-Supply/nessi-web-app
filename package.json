@@ -13,6 +13,8 @@
     "format:check": "prettier --check .",
     "test": "vitest",
     "test:run": "vitest run",
+    "audit:contrast": "node scripts/contrast-audit.mjs",
+    "smoke:shell": "node scripts/shell-smoke.mjs",
     "db:types": "supabase gen types typescript --linked > src/types/database.ts"
   },
   "dependencies": {
