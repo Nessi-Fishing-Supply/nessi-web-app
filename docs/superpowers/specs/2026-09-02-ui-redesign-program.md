@@ -300,17 +300,17 @@ nothing. That migration is now unblocked and belongs to SP2-SP7.
 
 ## Route coverage — all 30 routes, each owned by exactly one phase
 
-| Phase                                                               | Routes                                                                                                                                                                                     |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **SP1** Navigation shell + account hub _(in progress, step 8 open)_ | Shell chrome on **every** route; `/dashboard` (account hub); `/dashboard/notifications` (new); `/search` landing (thin — SP2 owns the body)                                                |
-| **Phase 0** Component layer _(complete 2026-09-05)_                 | none directly — underpins all of them                                                                                                                                                      |
-| **SP2** Home + Browse                                               | `/` · `/search` (results body) · `/category/[slug]`                                                                                                                                        |
-| **SP3** Listing detail + cart                                       | `/listing/[id]` · `/cart`                                                                                                                                                                  |
-| **SP4** Sell flow                                                   | `/sell` · `/dashboard/listings/new` · `/dashboard/listings/[id]/edit`                                                                                                                      |
-| **SP5** Seller + orders                                             | `/dashboard/listings` · `/dashboard/sales` · `/dashboard/orders` · `/dashboard/payouts` · `/shop/[slug]` · `/dashboard/shop/create` · `/dashboard/shop/settings` · `/dashboard/shop/roles` |
-| **SP6** Inbox + Saved                                               | `/dashboard/messages` · `/dashboard/messages/[thread_id]` · `/dashboard/watchlist` · `/dashboard/following`                                                                                |
-| **SP7** Profiles + entry                                            | `/member/[slug]` · `/dashboard/account` · `/dashboard/account/blocked-members` · `/onboarding` · `/auth/reset-password` · `/invite/[token]` · `/shop/transfer/[token]`                     |
-| **SP1 step 8**                                                      | `/dev/components` (the showcase)                                                                                                                                                           |
+| Phase                                                          | Routes                                                                                                                                                                                     |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **SP1** Navigation shell + account hub _(complete 2026-09-08)_ | Shell chrome on **every** route; `/dashboard` (account hub); `/dashboard/notifications` (new); `/search` landing (thin — SP2 owns the body)                                                |
+| **Phase 0** Component layer _(complete 2026-09-05)_            | none directly — underpins all of them                                                                                                                                                      |
+| **SP2** Home + Browse _(designed 2026-09-08)_                  | `/` · `/search` (results body) · `/category/[slug]` · the **site footer** (shell chrome, previously unowned) · stub `/terms`, `/privacy`, `/about`                                         |
+| **SP3** Listing detail + cart                                  | `/listing/[id]` · `/cart`                                                                                                                                                                  |
+| **SP4** Sell flow                                              | `/sell` · `/dashboard/listings/new` · `/dashboard/listings/[id]/edit`                                                                                                                      |
+| **SP5** Seller + orders                                        | `/dashboard/listings` · `/dashboard/sales` · `/dashboard/orders` · `/dashboard/payouts` · `/shop/[slug]` · `/dashboard/shop/create` · `/dashboard/shop/settings` · `/dashboard/shop/roles` |
+| **SP6** Inbox + Saved                                          | `/dashboard/messages` · `/dashboard/messages/[thread_id]` · `/dashboard/watchlist` · `/dashboard/following`                                                                                |
+| **SP7** Profiles + entry                                       | `/member/[slug]` · `/dashboard/account` · `/dashboard/account/blocked-members` · `/onboarding` · `/auth/reset-password` · `/invite/[token]` · `/shop/transfer/[token]`                     |
+| **SP1 step 8**                                                 | `/dev/components` (the showcase)                                                                                                                                                           |
 
 **When you add a route, add it to this table in the same PR.** A route absent from this table is a route
 nobody is redesigning.
@@ -354,6 +354,19 @@ therefore owned by nobody — every item was re-checked against the tree on 2026
 written here.
 
 ### SP2 — Home + Browse
+
+**Design spec: [`2026-09-08-redesign-sp2-home-browse-design.md`](./2026-09-08-redesign-sp2-home-browse-design.md)**
+— read it before this list. SP2 grew well past the paragraph below at design time: it now also owns the
+editorial data layer (a schema migration), the live in-place search rewrite, a compact listing-card
+layout, and the site footer.
+
+**The footer was unowned by any phase until 2026-09-08.** It is absent from the app, absent from this
+roadmap, and the design system is silent on it — the `ref-footer-cta.png` capture that looks like a
+specification is the DS's own marketing page. Its destinations do not exist either: there is no
+`/terms`, `/privacy`, `/about`, `/help` or `/contact` route. For a marketplace taking payments through
+Stripe, **missing Terms and a Privacy Policy is a launch blocker**, tracked in
+`docs/launch-checklist.md`. The route table above enumerates routes that exist, so it could never have
+surfaced a route that ought to exist and does not — a limitation worth remembering when using it.
 
 1. **Pass `context="card"` to `PriceDisplay`** on the listing card rather than restyling a price
    inline. The DS's card price rule is implemented and waiting; it has no consumer until this lands.

@@ -56,3 +56,17 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
 - [x] **Lightbox above toast** — ~~Lightboxes use a raw `z-index` outside the `--z-*` tiers, so a toast fired while one is open renders behind it.~~ Resolved before this section was written: the lightboxes were consolidated into `src/components/layout/photo-viewer`, which sits on `--z-1050` (`photo-viewer.module.scss:9`) — above the modal surface tier and deliberately below the `--z-1100` toast tier, so a confirmation toast stays readable over an open viewer. No raw `z-index: 9999` remains in `src/`. Rationale is recorded in `src/styles/variables/z-index.scss:34-41`.
 - [ ] **Notification pagination past 100** — `/dashboard/notifications` grows its `limit` by `NOTIFICATIONS_PAGE_SIZE` per "Load more" and clamps at `NOTIFICATIONS_MAX` (100), re-requesting from offset 0 each time, then states "Showing your latest 100 notifications" (`src/app/(frontend)/dashboard/notifications/notifications-page.tsx:22,33-37,97`); older items are unreachable. Replace with true offset pagination when the summary-endpoint work touches notifications.
 - [ ] **Tablet dashboard sidebar** — `SideNav` is `display: none` until `lg` (1024px) (`src/components/navigation/side-nav/side-nav.module.scss:13-18`), so the 768–1023px band gets the pill + detail TopBar and no sidebar. Reintroduce a labeled tablet sidebar in a later sub-project without touching the shell.
+
+## Legal pages — blocker (added 2026-09-08)
+
+- [ ] **Terms of Service** — no `/terms` route exists. Required before launch: Nessi takes payments
+      through Stripe, holds funds in escrow, and hosts user-generated listings. Stripe's connected-account
+      requirements expect published terms.
+- [ ] **Privacy Policy** — no `/privacy` route exists. Required: the app stores personal data, uploaded
+      photos and message history.
+- [ ] **About / Help** — no `/about`, `/help`, `/contact` or `/faq` route exists.
+
+SP2 ships the site footer and **stub routes** so its links resolve rather than 404, but the copy is
+writing, not engineering, and is not covered by any redesign phase. Found on 2026-09-08 when the owner
+asked whether a footer was planned — no phase owned one, and the route coverage table could not have
+surfaced it, because it enumerates routes that exist.
