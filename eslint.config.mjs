@@ -8,7 +8,16 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   prettier,
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    'next-env.d.ts',
+    // Written by `supabase start` — bundled edge-runtime code, minified, not ours to lint.
+    // Without this, running the local stack fails `pnpm lint`, which is a CI gate.
+    'supabase/.temp/**',
+    'supabase/.branches/**',
+  ]),
   {
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
