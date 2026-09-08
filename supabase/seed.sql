@@ -27,9 +27,14 @@
 -- members are never inserted directly here.
 -- ============================================================
 
+-- The four empty-string columns are not padding. GoTrue scans confirmation_token,
+-- recovery_token, email_change_token_new and email_change as non-nullable Go strings, so a NULL
+-- in any of them fails EVERY sign-in with a 500 "Database error querying schema" — the row looks
+-- perfectly fine in psql, and the error names neither the column nor the table.
 INSERT INTO auth.users (
   instance_id, id, aud, role, email, encrypted_password,
   email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
   created_at, updated_at
 )
 VALUES
@@ -37,17 +42,20 @@ VALUES
    'authenticated', 'authenticated', 'dana@nessi.test',
    extensions.crypt('password123', extensions.gen_salt('bf')), now(),
    '{"provider":"email","providers":["email"]}',
-   '{"firstName":"Dana","lastName":"Rivers"}', now() - interval '400 days', now()),
+   '{"firstName":"Dana","lastName":"Rivers"}', '', '', '', '',
+   now() - interval '400 days', now()),
   ('00000000-0000-0000-0000-000000000000', '22222222-2222-2222-2222-222222222222',
    'authenticated', 'authenticated', 'kyle@nessi.test',
    extensions.crypt('password123', extensions.gen_salt('bf')), now(),
    '{"provider":"email","providers":["email"]}',
-   '{"firstName":"Kyle","lastName":"Holloway"}', now() - interval '300 days', now()),
+   '{"firstName":"Kyle","lastName":"Holloway"}', '', '', '', '',
+   now() - interval '300 days', now()),
   ('00000000-0000-0000-0000-000000000000', '33333333-3333-3333-3333-333333333333',
    'authenticated', 'authenticated', 'osprey@nessi.test',
    extensions.crypt('password123', extensions.gen_salt('bf')), now(),
    '{"provider":"email","providers":["email"]}',
-   '{"firstName":"Mara","lastName":"Vance"}', now() - interval '900 days', now())
+   '{"firstName":"Mara","lastName":"Vance"}', '', '', '', '',
+   now() - interval '900 days', now())
 ON CONFLICT (id) DO NOTHING;
 
 -- ============================================================
@@ -221,11 +229,11 @@ VALUES
   ('a0000001-0000-4000-8000-000000000001', 'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
   ('a0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1636404052981-a107622e09e0?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1657071825728-390f4dad9b31?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
-  ('a0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1592929043000-fbea34bc8ad5?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1750944730385-c99159c4baee?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1618323915383-3512a81165e9?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
   ('a0000004-0000-4000-8000-000000000004', 'https://images.unsplash.com/photo-1597957722301-dc702c4e91ec?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1618323915383-3512a81165e9?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
-  ('a0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1592929043000-fbea34bc8ad5?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
+  ('a0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1750944730385-c99159c4baee?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
   ('a0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000008-0000-4000-8000-000000000008', 'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
@@ -251,7 +259,7 @@ VALUES
    'A fly is a promise you make to water you have not seen yet.',
    'Mara Vance started tying at a kitchen table in Livingston because the shop patterns kept coming apart on the Yellowstone. Twenty years later the table is a bench, the bench is a garage, and the patterns still get tested before they get sold. Nothing leaves with a name on it until it has been fished through a season.',
    'Mara Vance',
-   'https://images.unsplash.com/photo-1592929043000-fbea34bc8ad5?w=1200&q=75&fm=jpg&fit=crop',
+   'https://images.unsplash.com/photo-1750944730385-c99159c4baee?w=1200&q=75&fm=jpg&fit=crop',
    'Streamers drying on the bench, Livingston MT',
    true, 0),
   ('44444444-4444-4444-4444-444444444444',

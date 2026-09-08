@@ -1,0 +1,89 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+/* Scrolls on a phone, settles into a row once there is room. `scroll-snap` rather than a carousel
+   library: native momentum, no JavaScript. */
+
+.row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 42%;
+  gap: var(--spacing-300);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include breakpoint(sm) {
+    grid-auto-columns: 30%;
+  }
+
+  @include breakpoint(md) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+}
+
+.item {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-500);
+  overflow: hidden;
+  isolation: isolate;
+  text-decoration: none;
+
+  @include breakpoint(md) {
+    aspect-ratio: 1;
+  }
+
+  &:hover .photo {
+    transform: scale(1.04);
+  }
+
+  &:focus-visible {
+    outline: var(--spacing-50) solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.photo {
+  z-index: -2;
+  transition: transform var(--duration-300) var(--easing-out);
+}
+
+/* A translucent black film over photography — the sanctioned exception to the raw-value gate: a
+   category photograph is not a palette ground, and no alpha ramp is tokenized. */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 78%) 0%,
+    rgb(0 0 0 / 62%) 34%,
+    rgb(0 0 0 / 18%) 72%,
+    rgb(0 0 0 / 4%) 100%
+  );
+}
+
+.label {
+  padding: var(--spacing-300);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  color: var(--color-surface-100);
+}

@@ -7,7 +7,6 @@ import type {
   FeaturedListing,
   HighlightShop,
   MakerStory,
-  MarketplaceStat,
   RecentSale,
 } from '@/features/editorial/types';
 
@@ -210,35 +209,6 @@ export async function getRecentSales(limit = 8): Promise<RecentSale[]> {
       thumbnail: row.cover_photo_url as string,
       soldAt: row.sold_at as string,
     }));
-  } catch {
-    return [];
-  }
-}
-
-export async function getMarketplaceStats(): Promise<MarketplaceStat[]> {
-  try {
-    const supabase = await createClient();
-
-    // Head-only counts: the numbers are the whole payload, so no rows are transferred.
-    const [listings, members, sales] = await Promise.all([
-      supabase
-        .from('listings')
-        .select('id', { count: 'exact', head: true })
-        .eq('status', 'active')
-        .eq('is_visible', true),
-      supabase.from('members').select('id', { count: 'exact', head: true }).eq('status', 'active'),
-      supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'sold'),
-    ]);
-
-    const stats: MarketplaceStat[] = [];
-    if (listings.count)
-      stats.push({ label: 'Gear listed', value: listings.count.toLocaleString() });
-    if (members.count) stats.push({ label: 'Anglers', value: members.count.toLocaleString() });
-    if (sales.count) stats.push({ label: 'Sold', value: sales.count.toLocaleString() });
-
-    // An empty array renders no block at all, which is the right answer for a brand-new
-    // marketplace: "0 sold" is worse than saying nothing.
-    return stats;
   } catch {
     return [];
   }

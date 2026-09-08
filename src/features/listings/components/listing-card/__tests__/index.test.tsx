@@ -167,14 +167,21 @@ describe('ListingCard', () => {
     );
   });
 
-  it('keeps the full condition label in the accessible name at compact density', () => {
+  it('shows the short condition label at compact density, and still announces the full one', () => {
     const { container } = render(
       <ListingCard listing={makeListing({ condition: 'poor' })} density="compact" />,
     );
 
     expect(container.querySelector('article')).toHaveAttribute('data-density', 'compact');
-    // The chip clips visually at 3-up phone width, so the label must survive for assistive tech —
-    // exactly once. A second copy would make every card announce its condition twice.
-    expect(screen.getAllByText('Poor / For Parts')).toHaveLength(1);
+    // Visible: "Parts", which fits the 3-up photo well. A colored dot fits too, but it means
+    // nothing to the person looking at it.
+    expect(screen.getByText('Parts')).toBeInTheDocument();
+    // Announced: the full tier, because "Parts" is not something a screen reader can unpack.
+    expect(screen.getByRole('button', { name: 'Poor / For Parts' })).toBeInTheDocument();
+  });
+
+  it('shows the full condition label at comfortable density', () => {
+    render(<ListingCard listing={makeListing({ condition: 'poor' })} />);
+    expect(screen.getByText('Poor / For Parts')).toBeInTheDocument();
   });
 });

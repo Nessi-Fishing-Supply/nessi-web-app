@@ -48,11 +48,15 @@ export default function ListingCard({
   return (
     <article className={styles.card} data-density={density}>
       <div className={styles.carousel}>
-        {/* No duplicate label here: ConditionBadge renders the tier as its button's text, which IS
-            the accessible name. The compact variant hides those glyphs visually without removing
-            them from the accessibility tree, so the label survives a well too narrow to show it. */}
+        {/* Compact shows the tier's SHORT form ("Parts"), not a colored dot. A dot fits, but it
+            means nothing to anyone looking at it — the label only survived in the accessible name,
+            which is exactly backwards. The short label fits the well and says what it is. */}
         <span className={styles.conditionBadge}>
-          <ConditionBadge condition={listing.condition} size="sm" />
+          <ConditionBadge
+            condition={listing.condition}
+            size="sm"
+            abbreviated={density === 'compact'}
+          />
         </span>
         <WatchButton listingId={listing.id} className={styles.watchButton} />
         <div className={styles.photos} data-photos>

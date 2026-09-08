@@ -140,9 +140,9 @@
   }
 }
 
-/* The 3-up phone card. One component, one attribute — not a fork. The chip is 107px wide for
-   "Poor / For Parts" against an ~88px well at 375px, so it clipped to "POOR / FOR PA". A dot
-   cannot clip, and the label survives in the accessible name above. */
+/* The 3-up phone card. One component, one attribute — not a fork. The condition chip shows the
+   tier's short form at this density (see index.tsx), which is what keeps it inside the photo well
+   without reducing it to an unlabelled dot. */
 
 .card[data-density='compact'] {
   gap: var(--spacing-200);
@@ -150,24 +150,5 @@
 
   .title {
     font-size: var(--font-size-400);
-  }
-
-  .conditionBadge button {
-    width: var(--spacing-400);
-    height: var(--spacing-400);
-
-    // Both minimums, or the badge's own min-height keeps it a 22px oval rather than a dot.
-    min-width: 0;
-    min-height: 0;
-    padding: 0;
-    border-radius: var(--radius-circle);
-    overflow: hidden;
-
-    // Removes the glyphs, not the name. An accessible name is computed from text content, which
-    // font-size does not affect — so the dot still announces "Poor / For Parts". The 44px tap
-    // target is unaffected too: condition-badge's ::after sizes itself from --min-touch-target
-    // rather than from the button.
-    font-size: 0;
-    line-height: 0;
   }
 }

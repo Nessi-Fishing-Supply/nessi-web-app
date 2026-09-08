@@ -75,13 +75,12 @@ in it:
 2. **Nothing throws.** Home composes nine blocks; one failing query must not take the front door
    down, so each function catches and returns its empty value.
 
-| Function              | Primary                                      | Fallback                    | If neither |
-| --------------------- | -------------------------------------------- | --------------------------- | ---------- |
-| `getFeaturedListing`  | `is_featured AND status='active'`            | most-watched active listing | `null`     |
-| `getHighlightShop`    | `is_featured` active shop **with a tagline** | highest-rated shop with one | `null`     |
-| `getMakerStories`     | published stories on an active shop          | —                           | `[]`       |
-| `getRecentSales`      | sold listings                                | —                           | `[]`       |
-| `getMarketplaceStats` | live counts                                  | —                           | `[]`       |
+| Function             | Primary                                      | Fallback                    | If neither |
+| -------------------- | -------------------------------------------- | --------------------------- | ---------- |
+| `getFeaturedListing` | `is_featured AND status='active'`            | most-watched active listing | `null`     |
+| `getHighlightShop`   | `is_featured` active shop **with a tagline** | highest-rated shop with one | `null`     |
+| `getMakerStories`    | published stories on an active shop          | —                           | `[]`       |
+| `getRecentSales`     | sold listings                                | —                           | `[]`       |
 
 `FeaturedListing.derived` records which branch answered, so "why is this on the front page?" has an
 answer.
@@ -93,6 +92,11 @@ answer.
   `RecentlySoldTicker` does not render. Exposing them is a product decision about seller privacy —
   what someone sold and for how much — not a query to fix. Do not reach for the admin client to
   route around a policy that was written deliberately.
+- **There is deliberately no stats query.** `SocialProofStrip`'s `stats` variant was on Home and
+  came off on 2026-09-08: with real data it read "7 gear listed, 3 anglers", and small true numbers
+  are anti-proof — worse for trust than saying nothing. Its `activity` variant ("someone in
+  Nashville just sold…") would be the right social proof, but it needs sold listings, which RLS
+  does not expose. Revisit when that ruling lands, not before.
 - **`shops.tagline` is the shop's own words**, written by its owner. A shop without one is skipped
   rather than given copy written about it, which is why the tagline filter is in both branches.
 

@@ -6,11 +6,10 @@ import Container from '@/components/layout/container';
 import Reveal from '@/components/layout/reveal';
 import Skeleton from '@/components/indicators/skeleton';
 import FeaturedHero from '@/features/editorial/components/home/featured-hero';
-import CategoryRow from '@/features/editorial/components/home/category-row';
+import CategoryTiles from '@/features/editorial/components/category-tiles';
 import ListingsSection from '@/features/editorial/components/home/listings-section';
 import ShopHighlightSection from '@/features/editorial/components/home/shop-highlight-section';
 import MakerStorySection from '@/features/editorial/components/home/maker-story-section';
-import StatsSection from '@/features/editorial/components/home/stats-section';
 import { RecentlyViewedStrip } from '@/features/recently-viewed';
 import FollowedSellersStrip from '@/features/listings/components/followed-sellers-strip';
 import AppLink from '@/components/controls/app-link';
@@ -45,7 +44,7 @@ export default function Home() {
       <div className={styles.stripBand}>
         <Container>
           <span className={styles.eyebrow}>Shop by category</span>
-          <CategoryRow />
+          <CategoryTiles />
         </Container>
       </div>
 
@@ -81,12 +80,6 @@ export default function Home() {
       <Suspense fallback={null}>
         <Reveal>
           <MakerStorySection />
-        </Reveal>
-      </Suspense>
-
-      <Suspense fallback={null}>
-        <Reveal>
-          <StatsSection />
         </Reveal>
       </Suspense>
 

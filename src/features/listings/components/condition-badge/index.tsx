@@ -26,9 +26,21 @@ const TIER_VARIANT: Record<ListingCondition, string> = {
 interface ConditionBadgeProps {
   condition: ListingCondition;
   size?: 'sm' | 'md';
+  /**
+   * Renders the tier's short form — "Parts" rather than "Poor / For Parts". For the 3-up phone
+   * grid, where the full label is wider than the photo well it sits in.
+   *
+   * The accessible name stays the FULL label either way: an abbreviation a sighted user reads in
+   * context is not one a screen reader can unpack from "Parts".
+   */
+  abbreviated?: boolean;
 }
 
-export default function ConditionBadge({ condition, size = 'sm' }: ConditionBadgeProps) {
+export default function ConditionBadge({
+  condition,
+  size = 'sm',
+  abbreviated = false,
+}: ConditionBadgeProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [placement, setPlacement] = useState<'top' | 'bottom'>('top');
   const wrapperRef = useRef<HTMLSpanElement>(null);
@@ -78,12 +90,13 @@ export default function ConditionBadge({ condition, size = 'sm' }: ConditionBadg
         ref={badgeRef}
         type="button"
         className={`${styles.badge} ${styles[size]} ${TIER_VARIANT[tier.value]}`}
+        aria-label={abbreviated ? tier.label : undefined}
         aria-describedby={isOpen ? popoverId : undefined}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onClick={handleClick}
       >
-        {tier.label}
+        {abbreviated ? tier.shortLabel : tier.label}
       </button>
 
       {isOpen && (

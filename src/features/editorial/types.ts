@@ -54,8 +54,3 @@ export interface RecentSale {
   thumbnail: string;
   soldAt: string;
 }
-
-export interface MarketplaceStat {
-  label: string;
-  value: string;
-}
