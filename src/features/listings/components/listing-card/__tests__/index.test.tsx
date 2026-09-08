@@ -10,17 +10,6 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: (...args: unknown[]) => push(...args) }),
 }));
 
-// Swiper ships browser-only ESM and its own CSS; the carousel is stubbed so the assertions stay
-// about the card's own markup.
-vi.mock('swiper/react', () => ({
-  Swiper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  SwiperSlide: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-vi.mock('swiper/modules', () => ({ Navigation: {}, Pagination: {} }));
-vi.mock('swiper/css', () => ({}));
-vi.mock('swiper/css/navigation', () => ({}));
-vi.mock('swiper/css/pagination', () => ({}));
-
 // The watch button reaches for a session, a toast provider and two query hooks. None of that is
 // what this file is testing.
 vi.mock('@/features/watchlist/components/watch-button', () => ({
@@ -96,8 +85,13 @@ describe('ListingCard', () => {
     expect(screen.getByText('Shimano Curado DC')).toBeInTheDocument();
   });
 
-  it('gives every photo alternative text', () => {
-    render(
+  // Replaces an assertion that every photo carried its own alt text. The slides are now
+  // aria-hidden decorative links, so alt would never be announced: the card's accessible content
+  // is the title, the price and the seller, and a grid of 32 cards must not read
+  // "<title> image 1, <title> image 2" for each one. The gallery on the listing page is where
+  // photos are content.
+  it('renders every photo as a snap slide, hidden from assistive tech', () => {
+    const { container } = render(
       <ListingCard
         listing={makeListing({
           listing_photos: [
@@ -108,7 +102,79 @@ describe('ListingCard', () => {
       />,
     );
 
-    expect(screen.getByAltText('Shimano Curado DC image 1')).toBeInTheDocument();
-    expect(screen.getByAltText('Shimano Curado DC image 2')).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-slide]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-photos]')).toHaveLength(1);
+    container.querySelectorAll('[data-slide]').forEach((slide) => {
+      expect(slide).toHaveAttribute('aria-hidden', 'true');
+      expect(slide).toHaveAttribute('tabindex', '-1');
+    });
+    // Exactly one link is exposed for the listing, however many photos there are.
+    expect(screen.getAllByRole('link', { name: 'Shimano Curado DC' })).toHaveLength(1);
+  });
+
+  it('is an article, not an anchor, so the seller link is valid HTML', () => {
+    const { container } = render(<ListingCard listing={makeListing()} />);
+
+    expect(container.querySelector('article')).not.toBeNull();
+    expect(container.querySelector('a > a')).toBeNull();
+  });
+
+  it('leaves the title link unhijacked, so a modified click can open a new tab', () => {
+    render(<ListingCard listing={makeListing()} />);
+
+    const link = screen.getByRole('link', { name: 'Shimano Curado DC' });
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true });
+    link.dispatchEvent(event);
+
+    // preventDefault would strip a Cmd-click of its "open in a new tab" meaning.
+    expect(event.defaultPrevented).toBe(false);
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it('links a member seller to their profile', () => {
+    render(
+      <ListingCard
+        listing={makeListing({
+          seller: { kind: 'member', name: 'Dale Hollow', slug: 'dale', avatar_url: null },
+        })}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: /Dale Hollow/ })).toHaveAttribute(
+      'href',
+      '/member/dale',
+    );
+  });
+
+  it('links a shop seller to its shop page', () => {
+    render(
+      <ListingCard
+        listing={makeListing({
+          seller: {
+            kind: 'shop',
+            name: 'Osprey Tackle',
+            slug: 'osprey-tackle',
+            avatar_url: null,
+            is_verified: true,
+          },
+        })}
+      />,
+    );
+
+    expect(screen.getByRole('link', { name: /Osprey Tackle/ })).toHaveAttribute(
+      'href',
+      '/shop/osprey-tackle',
+    );
+  });
+
+  it('keeps the full condition label in the accessible name at compact density', () => {
+    const { container } = render(
+      <ListingCard listing={makeListing({ condition: 'poor' })} density="compact" />,
+    );
+
+    expect(container.querySelector('article')).toHaveAttribute('data-density', 'compact');
+    // The chip clips visually at 3-up phone width, so the label must survive for assistive tech —
+    // exactly once. A second copy would make every card announce its condition twice.
+    expect(screen.getAllByText('Poor / For Parts')).toHaveLength(1);
   });
 });
