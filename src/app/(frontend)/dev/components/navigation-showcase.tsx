@@ -2,6 +2,7 @@
 
 import type { MouseEvent } from 'react';
 import Link from 'next/link';
+import { HiSearch } from 'react-icons/hi';
 import LogoFull from '@/assets/logos/logo_full.svg';
 import Avatar from '@/components/controls/avatar';
 import TopBar from '@/components/navigation/top-bar';
@@ -45,6 +46,17 @@ function onSell(event: MouseEvent<HTMLButtonElement>) {
   useShellStore.getState().openGate('sell-guest', event.currentTarget, { kind: 'sell' });
 }
 
+// A decorative stand-in, not the real SiteSearch. SiteSearch hard-codes four DOM ids
+// (site-search, site-search-row, site-search-dropdown, desktop-search-suggestions) and mounts a
+// role="search" landmark its own docstring promises is the only one at any breakpoint, so a second
+// instance would duplicate both. Same reason AccountTrigger is shown as swatches below: the live
+// one is in this page's own TopBar.
+const searchStandIn = (
+  <span className={styles.searchToggle} aria-hidden="true">
+    <HiSearch />
+  </span>
+);
+
 // Same node AppShell passes to the TopBar `brand` slot.
 const brand = (
   <Link href="/" aria-label="Nessi — Home">
@@ -58,21 +70,27 @@ export default function NavigationShowcase() {
       {/* ── TopBar variants ─────────────────────────────────────────── */}
       <div className={styles.block}>
         <p className={styles.label}>
-          TopBar · brand (below lg: logo · search pill · cart · avatar; lg+: adds the Primary row)
+          TopBar · brand (below lg: logo · search icon · cart · avatar; lg+: adds the Primary row
+          and the Sell pill)
         </p>
         <div className={styles.shellFrame}>
           <TopBar
             variant="brand"
             brand={brand}
-            search={<SearchPill tone="light" />}
-            primaryNav={
-              <PrimaryNav items={DEMO_ITEMS} sell={<SellFab variant="pill" onClick={onSell} />} />
-            }
+            search={searchStandIn}
+            primaryNav={<PrimaryNav items={DEMO_ITEMS} />}
             actions={
               <span className={styles.actions}>
                 <CartIcon tone="light" />
                 <span className={styles.memberRing}>
                   <Avatar size="md" name="Kyle Holloway" />
+                </span>
+                {/* Mirrors AppShell exactly: Sell rides in `actions`, never inside nav[Primary].
+                    It creates a listing rather than going anywhere, and keeping it out is what
+                    lets the nav center on the bar. lg-only — below that the BottomTabBar's FAB
+                    is the Sell entry point. */}
+                <span className={styles.sellAction}>
+                  <SellFab variant="pill" onClick={onSell} />
                 </span>
               </span>
             }
@@ -124,6 +142,17 @@ export default function NavigationShowcase() {
           Inbox is a guest gate (<code>button[aria-haspopup=&quot;dialog&quot;]</code>) that opens
           the shell&apos;s <code>NavGateSheet</code> with <code>continueWith</code> set to the tab
           href; Home is the active link; the FAB opens the Sell gate.
+        </p>
+      </div>
+
+      {/* ── SearchPill ──────────────────────────────────────────────── */}
+      <div className={styles.block}>
+        <p className={styles.label}>SearchPill · the Browse landing affordance</p>
+        <SearchPill />
+        <p className={styles.note}>
+          Not TopBar chrome — the bar uses <code>SiteSearch</code>, a 44×44 icon toggle. This pill
+          is the in-page entry point on <code>/search</code>; it opens the same overlay.
+          <code>tone=&quot;light&quot;</code> exists for a green ground.
         </p>
       </div>
 

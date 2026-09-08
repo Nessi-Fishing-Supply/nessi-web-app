@@ -2,6 +2,11 @@
 
 .root {
   display: grid;
+
+  // minmax(0, 1fr), never a bare single-column grid: a grid item's default `min-width: auto` is its
+  // min-content width, and TopBar's is ~467px. Without this the blocks refuse to shrink and the
+  // section overflows the viewport on a phone — invisibly, because html/body carry overflow-x: clip.
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-700);
 }
 
@@ -43,6 +48,21 @@
   border: 1px solid var(--color-surface-500);
   border-radius: var(--radius-500);
   background: var(--surface-page);
+
+  // TopBar switches to its lg composition on the *viewport*, but this frame is only as wide as the
+  // showcase's content column (~786px at 1280). .primaryNav and .actions are both flex-shrink: 0,
+  // so with no free space between them the nav butts straight into the search icon — a frame
+  // artifact the real bar never hits, because lg implies a viewport of at least 1024px. Scroll the
+  // frame instead of lying about the spacing.
+  @include breakpoint(lg) {
+    overflow-x: auto;
+  }
+}
+
+.shellFrame > :first-child {
+  @include breakpoint(lg) {
+    min-width: 64rem; // 1024px — the lg breakpoint the composition is designed against
+  }
 }
 
 .frameBody {
@@ -61,12 +81,46 @@
   gap: var(--spacing-200);
 }
 
+// Mirrors SiteSearch's collapsed 44x44 toggle. Decorative — see the comment at its call site.
+
+.searchToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  color: var(--color-white);
+
+  svg {
+    width: var(--spacing-500);
+    height: var(--spacing-500);
+  }
+}
+
+// Matches AppShell's own .sellAction: the pill is an lg-only entry point, because below lg the
+// BottomTabBar's FAB is the one that exists.
+
+.sellAction {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: flex;
+    align-items: center;
+  }
+}
+
 // contain: paint makes the frame the containing block for the fixed pill and clips it.
 
 .phoneFrame {
   position: relative;
   contain: paint;
   height: var(--spacing-1200);
+
+  // width is load-bearing, not redundant with max-width. The only child is the fixed pill, which is
+  // out of flow, so the box has no in-flow content — and an `auto` cross-axis margin suppresses the
+  // flex `stretch` that would otherwise size it. Without this the frame collapses to its 2px borders
+  // and the pill renders 18px wide.
+  width: 100%;
   max-width: var(--width-phone-frame);
   margin: 0 auto;
   border: 1px solid var(--color-surface-500);

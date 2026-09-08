@@ -134,4 +134,18 @@ describe('NavigationShowcase', () => {
     renderShowcase();
     expect(document.querySelector('main')).toBeNull();
   });
+
+  it('duplicates no landmark or DOM id the live shell already owns', () => {
+    renderShowcase();
+    // SiteSearch promises exactly one role="search" at any breakpoint and hard-codes four ids,
+    // so the brand bar shows a decorative stand-in instead of a second instance.
+    expect(document.querySelectorAll('[role="search"]')).toHaveLength(0);
+    for (const id of ['site-search', 'site-search-row', 'shell-account-trigger']) {
+      expect(document.getElementById(id)).toBeNull();
+    }
+    // Sell rides in the TopBar actions, never inside nav[Primary] — same as AppShell.
+    const rows = screen.getAllByRole('navigation', { name: 'Primary' });
+    const desktopRow = rows.find((r) => !r.className.includes('pill'));
+    expect(desktopRow?.querySelector('[aria-label="Sell your gear"]')).toBeNull();
+  });
 });
