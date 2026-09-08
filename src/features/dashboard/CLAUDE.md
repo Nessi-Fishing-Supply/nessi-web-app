@@ -2,33 +2,58 @@
 
 ## Overview
 
-The **Account Hub** at `/dashboard` — a single-column page (max-width `var(--width-column)`) built
-from the DS dashboard components with **zero new endpoints**. It composes existing feature queries
+The **Account Hub** at `/dashboard` — a single-column page (max-width `var(--width-column)`) built from
+the finished DS dashboard components with **zero new endpoints**. It composes existing feature queries
 through one hook rather than adding an API surface of its own.
+
+`src/app/(frontend)/dashboard/page.tsx` is a thin `'use client'` wrapper that renders `<AccountHub />`.
+`AccountHub` renders a plain `<div>` root carrying the page `<h1>` (inside `HubHeader`) — the shell owns
+`<main>`, so the hub must never add one. Everything context-dependent sits behind `useIsMounted()` and
+`!authLoading`, and shop context additionally waits for `permsReady`.
 
 The domain also owns the four reusable dashboard molecules the design system names: KPI Stat Tile,
 Quick Action Card, Sparkline and Shop Upgrade Prompt.
 
 ## Components
 
-- **components/account-hub/** — the page body; calls `useHubSummary()` once and composes the sections
-- **components/hub-header/** — `Avatar size="lg"` + welcome heading (member) or shop name (shop), profile links, `SettingsRow`s
-- **components/hub-kpi-grid/** — `{ tiles: HubKpiTile[]; note?: string }`, 2×2 at base, 4-up at md
-- **components/hub-quick-actions/** — renders `QuickActionCard`s from `HubQuickAction[]`
-- **components/hub-sales-card/** — `Sparkline` plus an sr-only sentence carrying the same figures
-- **components/hub-activity/** — the latest `HUB_ACTIVITY_LIMIT` (5) notification rows, "See all" → `/dashboard/notifications`, empty state, `ErrorState` + Retry
-- **components/hub-skeleton/** — the hub's loading view
+- **components/account-hub/** — the page body; calls `useHubSummary()` once and composes every section below
+- **components/hub-header/** — `Avatar size="lg" decorative`, plus:
+  - member context: `<h1>Welcome back, {name}</h1>`, a "View profile" link to `/member/{slug}` when the
+    member has a slug
+  - shop context: `<h1>{shop_name}</h1>`, a meta line "{follower_count} followers · Logged in as {member}",
+    and a "View shop page" link to `/shop/{slug}`
+  - both: a `SettingsRow type="nav"` labeled `Acting as {name}` with `value="Switch"`, rendered only when
+    `shops.length > 0`, calling the `onSwitch` prop (`AccountHub` passes `useShellStore.use.openContextSheet()`)
+- **components/hub-kpi-grid/** — `{ tiles: HubKpiTile[]; note?: string }`; the grid renders only when
+  `tiles.length > 0`, 2-up at base and 4-up at `md`. `HubKpiTile = { id, label, value, trend?, isLoading? }`
+- **components/hub-quick-actions/** — `{ actions: HubQuickAction[] }` rendering `QuickActionCard`s.
+  `HubQuickAction = { id, icon, label, href, badge?, badgeLabel?, badgeLoading?, subtitle? }` —
+  `badgeLoading` reserves the badge slot with an em dash and marks the link `aria-busy` while a count
+  query loads. **There is no `highlighted` prop.**
+- **components/hub-sales-card/** — `{ weeklyOrders, ordersLast8Weeks, ordersThisWeek }`; a `Sparkline`
+  beside an `aria-hidden` figure, with an sr-only "{n} orders in the last 8 weeks, {m} this week"
+  carrying the same numbers
+- **components/hub-activity/** — the latest `HUB_ACTIVITY_LIMIT` (5) `NotificationItem` rows, an
+  `<h2>Activity</h2>` with "See all" → `/dashboard/notifications`, an empty state ("No activity yet"),
+  and `ErrorState variant="banner"` + Retry
+- **components/hub-skeleton/** — the hub's loading view; a `SkeletonGroup label="Loading your dashboard"`
+  around a `SkeletonCircle` + two `SkeletonText` header lines, a four-bone grid and three row bones
 - **components/kpi-stat-tile/** — label + value + optional trend; `isLoading` renders `—` with `aria-busy`
-- **components/quick-action-card/** — icon + label + badge + chevron link, named by `aria-labelledby`
-- **components/sparkline/** — SVG micro-chart, no library, `aria-hidden`
-- **components/shop-upgrade-prompt/** — conversion card for the shop upgrade, snoozeable
+  and suppresses the trend row. `KpiTrend = { direction: 'up' | 'down' | 'flat'; value: string; period: string }`
+- **components/quick-action-card/** — icon + label + badge + chevron `Link`. The link is named by
+  `aria-labelledby` (the label only); `subtitle` and the sr-only badge sentence are folded into
+  `aria-describedby`. A badge over 99 renders `99+`
+- **components/sparkline/** — SVG micro-chart, no library, `aria-hidden`; color is applied through
+  `style={{ stroke }}` / `style={{ fill }}` so `var(--token)` resolves (default `var(--color-primary-400)`).
+  Returns `null` for fewer than two points
+- **components/shop-upgrade-prompt/** — the conversion card for the shop upgrade, snoozeable via its
+  `onDismiss`
 
 ## Loading states — one shared skeleton, and its ARIA shape is load-bearing
 
-**Both loading views compose `@/components/indicators/skeleton`. Neither hand-rolls a shimmer, and
-nothing here may.** Phase 0 collapsed eleven hand-rolled shimmers and three unrelated skeleton
-components into that one implementation; `grep -i shimmer src/` returning no implementation is a
-standing invariant.
+**Every loading view here composes `@/components/indicators/skeleton`. Nothing hand-rolls a shimmer, and
+nothing here may.** Phase 0 collapsed eleven hand-rolled shimmers and three unrelated skeleton components
+into that one implementation; `grep -i shimmer src/` returning no implementation is a standing invariant.
 
 `SkeletonGroup` renders **one** element carrying both the role and the busy state:
 
@@ -39,18 +64,17 @@ standing invariant.
 </div>
 ```
 
-It is a `<div>`, not a `<section>`, and the `role="status"` sits on the **same** element as
-`aria-busy` rather than on a nested `<p>`. A screen reader hears the label once and then silence; the
-bones themselves are silent by design. The bones paint `--color-surface-600` and breathe on opacity —
-they do **not** sweep a gradient, because the DS has no gradient anywhere.
+It is a `<div>`, not a `<section>`, and `role="status"` sits on the **same** element as `aria-busy`
+rather than on a nested `<p>`. A screen reader hears the label once and then silence; the bones carry
+`aria-hidden` themselves. They paint `--color-surface-600` and breathe on opacity — they do **not**
+sweep a gradient, because the DS has no gradient anywhere.
 
-- **`HubSkeleton`** — `SkeletonGroup label="Loading your dashboard"` wrapping a `SkeletonCircle` +
-  two `SkeletonText` header rows, a four-bone grid and three row bones.
+- **`HubSkeleton`** — `SkeletonGroup label="Loading your dashboard"`.
 - **`HubActivity`'s loading state** — `SkeletonGroup label="Loading your activity"` on the **raised
-  card**, matching `.list` exactly, so there is no ground-and-position jump the moment data arrives.
-  It renders no `listitem`s while loading. Its avatar bone is `SkeletonCircle size="var(--spacing-800)"`
-  (40px) against the real 36px icon circle: no token names 36px, the token files are frozen, and a
-  bone is a placeholder rather than a measurement.
+  card**, matching `.list` exactly, so there is no ground-and-position jump the moment data arrives. It
+  renders no `listitem`s while loading. Its avatar bone is `SkeletonCircle size="var(--spacing-800)"`
+  (40px) against the real 36px icon circle: no token names 36px, the token files are frozen, and a bone
+  is a placeholder rather than a measurement.
 
 If you change the sr-only phrasing, the hub-activity tests break — they assert a single `role="status"`
 carrying `aria-busy` and the sentence. That coupling is deliberate: the change is entirely about what a
@@ -61,21 +85,154 @@ screen reader hears.
 
 ## Architecture
 
-- **hooks/use-hub-summary.ts** — client-side composition of every hub query with an `enabled` matrix; returns `HubSummary`
-- **utils/derive-hub-stats.ts** — pure reducers: `deriveHubStats({ listings, sellerOrders, buyerOrders, now })` → `HubStats`; `isShopUpgradeSnoozed(now)` / `snoozeShopUpgrade(now)`
-- **constants.ts** — `SHOP_UPGRADE_DISMISSED_KEY`, `SHOP_UPGRADE_SNOOZE_MS` (30 days), `SHOP_UPGRADE_MIN_ACTIVE_LISTINGS`, `SHOP_UPGRADE_MIN_SALES`, `HUB_ACTIVITY_LIMIT`
+- **hooks/use-hub-summary.ts** — client-side composition of every hub query with the `enabled` matrix
+  below; returns `HubSummary`
+- **utils/derive-hub-stats.ts** — pure reducers: `deriveHubStats({ listings, sellerOrders, buyerOrders, now })`
+  → `HubStats` (`now` is injectable for tests; the hub does not pass it), plus
+  `isShopUpgradeSnoozed(now)` / `snoozeShopUpgrade(now)`
+- **constants.ts** — `SHOP_UPGRADE_DISMISSED_KEY = 'nessi-shop-upgrade-dismissed-until'`,
+  `SHOP_UPGRADE_SNOOZE_MS` (30 days), `SHOP_UPGRADE_MIN_ACTIVE_LISTINGS = 3`,
+  `SHOP_UPGRADE_MIN_SALES = 1`, `HUB_ACTIVITY_LIMIT = 5`, `HUB_SPARKLINE_WEEKS = 8`
 
-Every query is context-aware: member context and shop context enable different subsets, and several
-can 403 in shop context without the right permission. Read the `enabled` matrix before adding a query.
+## `useHubSummary` — the `enabled` matrix
+
+Let `isMemberCtx = mounted && isAuthenticated && activeContext.type === 'member'`,
+`isShopCtx = mounted && isAuthenticated && activeContext.type === 'shop'`,
+`permsReady = !useShopPermissions(shopId).isPending`,
+`can(f) = isShopCtx && permsReady && hasAccess(permissions, f)`, `isSeller = member?.is_seller === true`.
+
+**Every hook call in `useHubSummary` appears in this table; a hook not in the table is not called from
+the hub.** The hub must never trigger a 403 in shop context — a 403 causes context revocation.
+
+| Hook                                           | Key                                             | Can 403?                         | `enabled`                                                  |
+| ---------------------------------------------- | ----------------------------------------------- | -------------------------------- | ---------------------------------------------------------- |
+| `useMember(user.id, …)`                        | `['members', id]`                               | no                               | `!!user`                                                   |
+| `useShopsByMember(user.id, …)`                 | `['shops', 'member', id]`                       | no                               | `!!user`                                                   |
+| `useShop(shopId, …)`                           | `['shops', id]`                                 | no                               | `isShopCtx`                                                |
+| `useShopPermissions(shopId)`                   | `['shops', id, 'my-permissions']`               | no                               | internal `!!shopId`                                        |
+| `useSellerListings(undefined, …)`              | `['listings', 'seller', contextKey, undefined]` | membership only                  | `isMemberCtx ? isSeller : can('listings')`                 |
+| `useSellerOrders(undefined, …)`                | `['orders', 'seller', undefined]`               | no (member-scoped)               | `isMemberCtx && isSeller` — never in shop ctx              |
+| `useOrders(…)`                                 | `['orders']`                                    | no                               | `isMemberCtx`                                              |
+| `useWatchlist(…)`                              | `['watchlist']`                                 | no                               | `isMemberCtx`                                              |
+| `useFollowing(undefined, …)`                   | `['follows', 'following', undefined]`           | no                               | `isMemberCtx`                                              |
+| `useUnreadCount(…)`                            | `['messages', 'unread-count']`                  | **yes** (shop w/o `messaging`)   | `isMemberCtx \|\| can('messaging')`                        |
+| `useUnreadNotificationCount(…)`                | `['notifications', 'unread-count']`             | no                               | `isAuthenticated`                                          |
+| `useNotifications(NOTIFICATIONS_PAGE_SIZE, …)` | `['notifications', 'list', 20]`                 | no                               | `isAuthenticated`                                          |
+| `useSellerBalance(…)`                          | `['stripe', 'balance']`                         | **yes** (`!is_stripe_connected`) | `isMemberCtx && isSeller && !!member?.is_stripe_connected` |
+| `useShopInvites(id \| undefined)`              | `['shops', id, 'invites']`                      | **yes** (`members:view`)         | pass `can('members') ? shopId : undefined`                 |
+| `useOwnershipTransfer(id \| undefined)`        | `['shops', id, 'ownership-transfer']`           | **yes** (`members:view`)         | pass `can('members') ? shopId : undefined`                 |
+| `useShopMembers(shopId, …)`                    | `['shops', id, 'members']`                      | no                               | `can('members')`                                           |
+
+`isMemberCtx` / `isShopCtx` fold in `isAuthenticated` on purpose, so a guest or a still-loading session
+never fires a request. The last three rows are gated by passing `undefined` for the shop id rather than
+by an `enabled` flag, because those hooks compute their own `enabled` from `!!shopId`.
+
+`HubSummary` also exposes `stats = deriveHubStats(...)` and
+
+```ts
+showShopUpgrade =
+  mounted &&
+  isSeller &&
+  !hasShops &&
+  (stats.activeListings >= SHOP_UPGRADE_MIN_ACTIVE_LISTINGS ||
+    stats.salesCount >= SHOP_UPGRADE_MIN_SALES) &&
+  !isShopUpgradeSnoozed();
+```
+
+where `hasShops = shopsQuery.isLoading || shops.length > 0` — loading counts as "has shops" so the
+CTA never flashes.
+
+## `deriveHubStats` (`HubStats`)
+
+Seventeen fields, all pure reductions over query payloads the hub already holds:
+
+`activeListings`, `draftListings` (listing `status`), `totalViews` (Σ `view_count`), `totalWatchers`
+(Σ `watcher_count`), `toShip` (seller orders with `status === 'paid'`), `pendingEscrowCents`
+(Σ `amount_cents − nessi_fee_cents` where `escrow_status === 'held'`), `salesThisMonth` /
+`salesLastMonth` / `salesTrend`, `salesCount` (`sellerOrders.length`), `weeklyOrders`
+(`HUB_SPARKLINE_WEEKS` = 8 buckets, oldest → newest), `ordersLast8Weeks`, `ordersThisWeek`,
+`nonEmptyWeeks` (the sales card shows at ≥ 2), `buyerActiveOrders` (paid/shipped/delivered/verification),
+`awaitingConfirmation` (delivered/verification without `buyer_accepted_at`).
+
+`salesTrend` is a `KpiTrend | null`: `null` when both months are 0, `flat`/`0%` when they are equal,
+otherwise up/down with a rounded percentage (`100%` when last month was 0) and the period
+`'vs last month'`. It is **the only tile with an honest trend** — no other KPI passes one.
+
+## Sections
+
+**Member context** (`AccountHub`, top to bottom):
+
+1. `HubHeader`
+2. Attention — `InlineBanner variant="warning" announce="none"` "Finish setting up your profile" with a
+   "Continue setup" action pushing `/onboarding`, shown while `!member.onboarding_completed_at`; then
+   `MemberCompleteness`
+3. `StartSellingCta` for non-sellers, opening the shell's shared seller-onboarding modal via
+   `useShellStore.use.openSellerOnboarding()`
+4. KPI grid for sellers under an `<h2>Your selling</h2>` — Active listings, To ship, Pending escrow,
+   Sales this month (the only tile carrying `salesTrend`)
+5. `HubSalesCard`, when `isSeller && stats.nonEmptyWeeks >= 2`
+6. Quick actions under `<h2>Quick actions</h2>` — Messages, Notifications, Orders, Saved
+   (`/dashboard/watchlist`), Following, then Listings + Sales for sellers, Payouts when the seller also
+   has `is_stripe_connected`, and finally Account settings
+7. Grow — `ShopUpgradePrompt` when `showShopUpgrade` and it has not been dismissed this render
+   (`onDismiss` snoozes 30 days through `snoozeShopUpgrade()`), otherwise `CreateShopCta` when `!hasShops`
+8. `HubActivity`
+9. `RecentlyViewedStrip`
+10. A `SettingsRow type="nav"` "Log out" calling `useLogout()`
+
+**Shop context:** the shop header (shop avatar, follower count, "Logged in as {member}"). KPI tiles come
+from the context-scoped `useSellerListings()` alone — Active, Drafts, Total views, Watchers, no trend —
+under an `<h2>Shop performance</h2>`, and only when `can('listings')`; the grid always carries the note
+"Shop sales reporting is coming — your personal sales are under your member profile". Quick actions are
+gated with `can()`: Messages (`messaging`), Notifications (**unconditional** — notifications are per-user
+and no shop permission gates them), Listings (`listings`), "Roles & permissions" (`members`, badge =
+pending invites), Shop settings (`shop_settings`), and Team (`members`, subtitle
+"{n} of {MAX_MEMBERS_PER_SHOP} members", or "Ownership transfer pending" when one is). **There is no
+Sales quick action and there are no sales, escrow or payout tiles** — `/api/orders/seller` and
+`/api/stripe/*` are member-scoped. Rendering waits for `permsReady`. `HubActivity` and the log-out row
+render in both contexts; `RecentlyViewedStrip` and the Grow section are member-only.
+
+## States
+
+- **Loading:** while `!mounted || authLoading || (isShopCtx && !permsReady)` the whole body is
+  `HubSkeleton` — the header is not painted early. After that gate, individual sections show their own
+  loading affordances: KPI tiles render `—` with `aria-busy`, quick actions reserve their badge slot
+  through `badgeLoading` (no layout shift), and `HubActivity` shows its own skeleton
+- **Error:** two sections carry an `ErrorState variant="banner"` — the selling stats (`listings` +
+  `sellerOrders`) and Activity (`notifications`) — each retrying only its own failed queries, so one
+  failing endpoint never blanks the hub. The selling-stats action swaps Retry for "Sign in again"
+  (opening the login modal via `useAuthModalStore.getState().openLogin()`) when a failure is a
+  `FetchError` with status 401
+- **Empty:** a seller whose listings query succeeded with 0 active listings gets a panel under the KPI
+  grid — "Your gear is waiting for its first listing." plus a primary `Button` "Create your first
+  listing" wired to `useSellEntry()`. That is spec §5's "highlighted action": a primary Button panel,
+  **not** a highlighted quick-action card, because `HubQuickAction` has no `highlighted` prop
+
+## Rules
+
+- Badges render `—` while loading so tests can distinguish loading from zero
+- Never surface `members.total_transactions` / `average_rating` / `review_count` or the `shops.*`
+  equivalents — app code never writes them
+- Gate on `useShopPermissions().isPending`, never `isLoading`
+- Context switching from the hub goes through the shell's context sheet (`openContextSheet()`);
+  switching never navigates
+- Every query is context-aware. Read the `enabled` matrix before adding one, and check whether it can
+  403 in shop context
 
 ## Known duplication
 
 A member with incomplete onboarding sees the same nudge twice on `/dashboard`: once from
-`OnboardingBanner`'s global chrome strip and once from the account hub's own `InlineBanner`. Same
-title, same variant, same "Continue setup" action. This predates Phase 0 — it was just less obvious
-when the two looked different. Someone owning the hub should decide which instance suppresses itself.
+`OnboardingBanner`'s global chrome strip (mounted by `AppShell`) and once from the account hub's own
+`InlineBanner`. Same title, same variant, same "Continue setup" action. This predates Phase 0 — it was
+just less obvious when the two looked different. Someone owning the hub should decide which instance
+suppresses itself.
 
 ## Future
 
-- `services/analytics.ts` — dashboard analytics data
-- `hooks/use-dashboard.ts` — Tanstack Query hooks
+A single `GET /api/dashboard/summary` — context-aware via the `X-Nessi-Context` header, validated with
+`requireShopPermission(request, 'listings', 'view')`, cached under `['dashboard', 'summary', contextKey]`
+— would collapse the ~16 requests above into one and unlock shop sales, pending offers and price-drop
+counts. Deferred by design for SP1.
+
+`services/analytics.ts` and `hooks/use-dashboard.ts` are the names reserved for it. Neither file exists
+yet.

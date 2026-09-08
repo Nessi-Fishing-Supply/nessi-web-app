@@ -65,12 +65,16 @@ Package manager is **pnpm** (v10.13.1). Do not use npm or yarn.
 
 ### Routing
 
-Next.js App Router with a `(frontend)` route group for all UI pages. No Pages Router usage. Route protection handled by `proxy.ts` — unauthenticated users are redirected from `/dashboard/*` and `/watchlist` to `/`.
+Next.js App Router with a `(frontend)` route group for all UI pages. No Pages Router usage. Route protection handled by `proxy.ts` — unauthenticated users requesting a path under `/dashboard` or `/shop/transfer` are redirected to `/?login=true&returnTo=<pathname + search>`; the shell's `AuthQueryListener` opens the login dialog and, after sign-in, continues to `returnTo`. Persistent chrome (TopBar, BottomTabBar, dialogs, the single `main#main-content`) is rendered by `AppShell` in `src/features/shell/`; every page declares its chrome in `src/features/shell/config/routes.ts` (`SHELL_ROUTES`), renders a `<div>` root with exactly one `<h1>`, never renders `<main>`, and never links to a standalone login or register page — neither route exists, auth is dialog-only (see `src/features/shell/CLAUDE.md`).
 
 ### Authentication
 
 - **Cookie-based sessions** via `@supabase/ssr` — no localStorage
-- **proxy.ts** refreshes Supabase sessions on every request and guards `/dashboard/*` routes
+- **proxy.ts** refreshes Supabase sessions on every request and guards `/dashboard` and `/shop/transfer` (prefix match) — guests are sent to `/?login=true&returnTo=<encoded path>`, never a silent bounce
+- **Login/Register dialogs are shell-owned** — `AuthModals` (`src/features/shell/components/auth-modals/`) renders both `Modal`s from `useAuthModalStore`. Open them from anywhere with `useAuthModalStore.getState().openLogin({ continueWith })` / `openRegister(inviteToken, { continueWith })`, always passing where the user was going (`{ kind: 'href', href }` or `{ kind: 'sell' }`) so sign-in continues without a second tap. Guest gates on the tab bar and Sell FAB use `useShellStore.getState().openGate(reason, opener, continueWith)` (`NavGateSheet` below `lg`, the login dialog at `lg`)
+- **URL params** `?login=true`, `?register=true[&invite=]`, `?verified=true`, `?auth_error=true`, `?account_deleted=true` and `?returnTo=` are consumed (toast/dialog + `history.replaceState` strip) by `AuthQueryListener`, the shell's only `useSearchParams` consumer; `returnTo` must be a same-origin path (`sanitizeReturnTo`)
+- **Session-wide effects** — guest cart / recently-viewed merges, the two Supabase Realtime channels, the online heartbeat, context-change query invalidation and the sign-out watcher live in `SessionEffects` (mounted once by `AppShell`). Never mount those hooks elsewhere
+- **Logout** goes through `useLogout(redirectTo = '/')`: `setSigningOut(true)` → `useContextStore.getState().reset()` → `logout()` → hard redirect
 - **Server-side:** API routes use server client from `src/libs/supabase/server.ts` (user JWT from cookies)
 - **Client-side:** Components use browser client from `src/libs/supabase/client.ts`
 - **Admin operations:** Registration uses admin client from `src/libs/supabase/admin.ts` (bypasses RLS)
@@ -138,7 +142,7 @@ All images in Nessi follow a strict pipeline: **validate → optimize → store 
   - Listing detail: `sizes="(max-width: 480px) 100vw, (max-width: 768px) 80vw, 600px"`
   - Fixed-size avatars: `sizes="120px"` or use `width`/`height` props
 - **Use `fill` layout** when the image should fill its container (carousel slides, avatar circles). Parent must have `position: relative`.
-- **Use `width`/`height`** for fixed-size inline images (navbar avatar at 32x32)
+- **Use `width`/`height`** for fixed-size inline images (e.g. the 32×32 seller avatar in a cart seller-group header)
 - **Add `priority`** on the first above-the-fold image (LCP candidate) — e.g., `priority={index === 0}`
 - **Always provide `alt` text** — descriptive for content images, empty `alt=""` for decorative
 - **`object-fit: cover`** via `style={{ objectFit: 'cover' }}` when using `fill`, or via CSS Modules
@@ -185,13 +189,15 @@ DELETE /api/auth/delete-account
 - `src/features/addresses/` — Addresses domain: saved shipping addresses with CRUD, 5-cap, default management (see its CLAUDE.md)
 - `src/features/shops/` — Shops domain: types, services, hooks for shop management (see its CLAUDE.md)
 - `src/features/messaging/` — Messaging domain: buyer-seller threads, direct messages, offer negotiations, safety filter, types + server/client services (see its CLAUDE.md)
-- `src/features/notifications/` — Notifications domain: bell icon, activity feed, unread badges, server-side dispatch, 30s polling (see its CLAUDE.md)
+- `src/features/notifications/` — Notifications domain: `/dashboard/notifications` page (Load more to the 100-row cap), unread dot on the TopBar account avatar, Supabase Realtime invalidation, server-side dispatch (see its CLAUDE.md)
 - `src/features/blocks/` — Blocks domain: view and unblock blocked members from account settings, optimistic unblock (see its CLAUDE.md)
 - `src/features/watchlist/` — Watchlist domain: watch/unwatch listings, price drop email alerts via Vercel Cron, optimistic UI (see its CLAUDE.md)
 - `src/features/reservations/` — Reservations domain: checkout-time inventory locking for 1-of-1 listings, 10-minute TTL, partial reservation support, admin client for cross-user status mutations (see its CLAUDE.md)
 - `src/features/email/` — Email domain: Resend client, generic sender, branded templates with shared layout (see its CLAUDE.md)
 - `src/features/webhooks/` — Webhooks domain: Stripe webhook ingestion, signature verification, event deduplication, handler registry (see its CLAUDE.md)
 - `src/features/context/` — Context switching: Zustand store for member/shop identity switching (see its CLAUDE.md)
+- `src/features/shell/` — App shell: route registry (`config/routes.ts`), `AppShell`, TopBar/BottomTabBar orchestration hooks, `useShellStore` + `useAuthModalStore`, `SessionEffects`, `AuthQueryListener`, `AuthModals`, sell entry + nav gates, context sheet (see its CLAUDE.md)
+- `src/features/dashboard/` — Account hub at `/dashboard`: `AccountHub`, `useHubSummary`, `deriveHubStats`, KPI / quick-action / sparkline / activity tiles (see its CLAUDE.md)
 - `src/features/shared/` — Shared hooks (use-form, use-form-state) and types (FormState)
 - `src/app/api/` — API routes (auth, listings, upload)
 - `src/app/(frontend)/` — UI pages (App Router with route group)
@@ -230,7 +236,7 @@ When building a feature that hits these thresholds, flag it for domain evaluatio
 ### State Management
 
 - **Server state (data fetching):** Tanstack Query (`@tanstack/react-query`). All data fetching should use `useQuery`/`useMutation` hooks, not `useEffect` + `useState`. Query hooks live in `features/{domain}/hooks/`. The `QueryClientProvider` is configured in `src/libs/providers.tsx` with 60s default `staleTime`.
-- **Client state (UI/app state):** Zustand for cross-component client state (cart, filters, multi-step flows). Stores live in `features/{domain}/stores/`. Use the `createSelectors` utility from `src/libs/create-selectors.ts` for auto-generated typed selectors (`useStore.use.propertyName()`).
+- **Client state (UI/app state):** Zustand for cross-component client state (cart, filters, multi-step flows). Stores live in `features/{domain}/stores/`. Use the `createSelectors` utility from `src/libs/create-selectors.ts` for auto-generated typed selectors (`useStore.use.propertyName()`). Shell UI state (search overlay, gates, account menu, context sheet, pending sell) lives in `src/features/shell/stores/shell-store.ts`; auth dialogs in `src/features/shell/stores/auth-modal-store.ts`.
 - **Auth state:** Supabase `onAuthStateChange` via `AuthProvider` in `src/features/auth/context.tsx`. Access with `useAuth()`.
 
 ### Icons & Brand Assets

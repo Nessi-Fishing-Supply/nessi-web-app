@@ -8,7 +8,7 @@ The context feature manages which entity (member or shop) the user is currently 
 
 - **stores/context-store.ts** — Zustand store with localStorage persistence managing the active context
 - **utils/handle-context-revocation.ts** — Revocation handler utility: switches context to member, cancels in-flight queries, invalidates the query cache, and dispatches a `CustomEvent` for the listener component to display a toast
-- **components/context-revocation-listener.tsx** — React component mounted in the dashboard layout that listens for the revocation `CustomEvent` and triggers a toast notification + navigation back to the member dashboard
+- **components/context-revocation-listener.tsx** — React component mounted once in `src/libs/providers.tsx` (`Providers`), so it is live on every route; listens for the revocation `CustomEvent` and triggers a toast notification + navigation back to the member dashboard
 
 ## ActiveContext Type
 
@@ -46,7 +46,10 @@ useContextStore.use.activeContext();
 ## Consumers
 
 - **AccountTrigger / AccountMenu** (`src/features/shell/components/account-trigger/`, `.../account-menu/`) — display the active identity (member or shop avatar and name) in the TopBar
-- **ContextSwitcher / ContextSheet** (`src/features/shell/components/context-switcher/`, `.../context-sheet/`) — let the member switch between their own identity and any shop they belong to
+- **ContextSwitcher / ContextSheet** (`src/features/shell/components/context-switcher/`, `.../context-sheet/`) — let the member switch between their own identity and any shop they belong to. `ContextSwitcher` renders inside the lg account popover (`AccountMenu`) and inside the global `ContextSheet`, opened from anywhere via `useShellStore.getState().openContextSheet()`
+- **useShellIdentity** (`src/features/shell/hooks/use-shell-identity.ts`) — reads `activeContext` via selectors and resolves the shop row through `useShop(shopId)`; the single identity source for the TopBar
+- **useContextSwitch** (`src/features/shell/hooks/use-context-switch.ts`) — the single writer used by every switch UI; wraps `switchToShop` / `switchToMember` with the "Now acting as {name}" toast and never navigates
+- **SessionEffects** (`src/features/shell/components/session-effects/`) — subscribes to this store and invalidates `['messages']` and `['orders']` on every context change, whichever component wrote the store
 - **Fetch wrapper** (`src/libs/fetch.ts`) — attaches `X-Nessi-Context` header on every request (`member` or `shop:{shopId}`) by reading from `useContextStore.getState()` outside React
 - **Query client** (`src/libs/query-client.ts`) — global `onError` callback calls `handleContextRevocation()` when a `FetchError` with status 403 is detected, acting as a safety net for queries that bypass the fetch wrapper
 
@@ -65,7 +68,7 @@ API response 403
       → queryClient.cancelQueries() — cancels any in-flight queries
       → queryClient.invalidateQueries() — marks cache as stale so fresh data is fetched for member context
       → window.dispatchEvent(new CustomEvent('nessi:context-revoked', { detail: { shopName } }))
-  → ContextRevocationListener (mounted in dashboard layout) receives the event
+  → ContextRevocationListener (mounted once in Providers) receives the event
       → displays a toast: "Access to [shopName] was revoked"
       → navigates to /dashboard (member root)
 ```
@@ -90,13 +93,14 @@ API response 403
 | `src/libs/fetch.ts`                                               | Throws `FetchError` on non-OK responses; calls `handleContextRevocation()` on 403    |
 | `src/libs/query-client.ts`                                        | Global `QueryCache` `onError` handler as safety net                                  |
 | `src/features/context/utils/handle-context-revocation.ts`         | Core revocation handler: dedup, store reset, query cancel/invalidate, event dispatch |
-| `src/features/context/components/context-revocation-listener.tsx` | Dashboard-mounted listener; shows toast and navigates on revocation event            |
+| `src/features/context/components/context-revocation-listener.tsx` | Mounted once in `Providers`; shows toast and navigates on revocation event           |
 
 ## Key Patterns
 
-- **Navbar integration** — the navbar reads `activeContext` via selectors and conditionally renders member or shop identity. Shop data is fetched via `useShop(shopId)` when in shop context, with member identity as loading fallback
-- **Dashboard-wide consumption** — the active context is read by the dashboard layout and feature components to determine which data source (member vs. shop) to query
-- **Logout cleanup** — call `reset()` on logout to clear any shop context and return to the member default. The navbar calls `useContextStore.getState().reset()` before `logout()`
+- **Shell integration** — `useShellIdentity` reads `activeContext` via selectors and resolves the shop through `useShop(shopId)` in shop context (member identity while it loads); `isReady` gates the avatar so there is no guest → member flash
+- **Dashboard-wide consumption** — the active context is read by `SideNav`, `ShopRouteGuard`, `useHubSummary` and feature components to determine which data source (member vs. shop) to query; hooks that can 403 in shop context are enabled from `useShopPermissions().isPending` + `hasAccess`
+- **Logout cleanup** — `useLogout()` (`src/features/shell/hooks/use-logout.ts`) sets `signingOut` on the shell store, calls `useContextStore.getState().reset()`, then `logout()`; do not hand-roll this order elsewhere
 - **Cross-refresh persistence** — localStorage ensures the active context survives page refreshes without requiring a re-selection
-- **Hydration safety** — context-dependent rendering in the navbar is guarded behind the `mounted` check (via `useSyncExternalStore`) to prevent SSR/client hydration mismatches
-- **Revocation listener placement** — `ContextRevocationListener` is mounted once in the dashboard layout so it is present for the full authenticated session and removed when the user leaves the dashboard
+- **Hydration safety** — context-dependent rendering sits behind `useIsMounted()` (`src/features/shared/hooks/use-is-mounted.ts`) to prevent SSR/client hydration mismatches
+- **Revocation listener placement** — `ContextRevocationListener` is mounted once in `Providers` (`src/libs/providers.tsx`), so it is present on every route for the whole session
+- **Staleness after a switch** — handled once by the `SessionEffects` store subscription, which covers the `['messages']` and `['orders']` key families; any other context-dependent query must include a context key of its own (see `contextKey` in `src/features/listings/hooks/use-listings.ts`) or it shows cached data from the previous identity

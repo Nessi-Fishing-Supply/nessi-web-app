@@ -48,21 +48,22 @@ Server-side validation enforced in `addToCartServer` and `mergeGuestCartServer`:
 - **Guest merge** — `mergeGuestCartServer` treats all guest data as untrusted: validates UUID format, re-fetches listings from DB, ignores guest-provided prices, skips invalid/own/duplicate items, and respects the 25-item cap.
 - **Server client** — Uses `@/libs/supabase/server` (not admin client), matching the listings service pattern.
 - **Client services** — Thin `@/libs/fetch` wrappers calling future `/api/cart/*` routes. No direct Supabase usage on client.
+- **Bottom inset** — the mobile sticky checkout bar uses `bottom: var(--shell-bottom-inset); padding-bottom: calc(<own padding> + var(--shell-bottom-safe))` (`src/app/(frontend)/cart/cart-page.module.scss`), so it floats above the shell's BottomTabBar on `/cart` (the pill stays visible there by design)
 
 ## Hooks
 
-| Hook                  | Query Key                       | Purpose                                                  | Optimistic                                                         |
-| --------------------- | ------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
-| `useCart()`           | `['cart', userId]`              | Full cart with listing + seller data                     | —                                                                  |
-| `useCartCount()`      | `['cart-count', userId]`        | Lightweight count for badge                              | —                                                                  |
-| `useAddToCart()`      | mutation, invalidates both keys | Add item to cart                                         | Yes — increments count, rollback on error                          |
-| `useRemoveFromCart()` | mutation, invalidates both keys | Remove item from cart                                    | Yes — filters item from cache, decrements count, rollback on error |
-| `useClearCart()`      | mutation, invalidates both keys | Clear entire cart                                        | Yes — sets empty cart and zero count, rollback on error            |
-| `useValidateCart()`   | mutation (no invalidation)      | Pre-checkout validation                                  | No — server is source of truth                                     |
-| `useMergeGuestCart()` | mutation, invalidates both keys | Merge guest cart on login                                | No — calls `clearGuestCart()` on success                           |
-| `useRefreshExpiry()`  | mutation, invalidates cart key  | Reset item expiry timer                                  | No                                                                 |
-| `useCartBadgeCount()` | wrapper (no own key)            | Unified badge count for auth + guest                     | — returns DB count when auth'd, guest count when not               |
-| `useCartMerge()`      | side-effect (no own key)        | Detects login transition, merges guest cart, shows toast | — fire-and-forget, wired into Navbar                               |
+| Hook                  | Query Key                       | Purpose                                                  | Optimistic                                                                                             |
+| --------------------- | ------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `useCart()`           | `['cart', userId]`              | Full cart with listing + seller data                     | —                                                                                                      |
+| `useCartCount()`      | `['cart-count', userId]`        | Lightweight count for badge                              | —                                                                                                      |
+| `useAddToCart()`      | mutation, invalidates both keys | Add item to cart                                         | Yes — increments count, rollback on error                                                              |
+| `useRemoveFromCart()` | mutation, invalidates both keys | Remove item from cart                                    | Yes — filters item from cache, decrements count, rollback on error                                     |
+| `useClearCart()`      | mutation, invalidates both keys | Clear entire cart                                        | Yes — sets empty cart and zero count, rollback on error                                                |
+| `useValidateCart()`   | mutation (no invalidation)      | Pre-checkout validation                                  | No — server is source of truth                                                                         |
+| `useMergeGuestCart()` | mutation, invalidates both keys | Merge guest cart on login                                | No — calls `clearGuestCart()` on success                                                               |
+| `useRefreshExpiry()`  | mutation, invalidates cart key  | Reset item expiry timer                                  | No                                                                                                     |
+| `useCartBadgeCount()` | wrapper (no own key)            | Unified badge count for auth + guest                     | — returns DB count when auth'd, guest count when not                                                   |
+| `useCartMerge()`      | side-effect (no own key)        | Detects login transition, merges guest cart, shows toast | — fire-and-forget, mounted once in `SessionEffects` (`src/features/shell/components/session-effects/`) |
 
 **Query key convention:** Both `['cart', userId]` and `['cart-count', userId]` are user-scoped. All mutations that modify cart contents invalidate both keys in `onSettled`.
 
@@ -84,9 +85,9 @@ The guest cart enables unauthenticated users to add items to a localStorage-back
 
 ### CartIcon
 
-`components/cart-icon/index.tsx` — Client component (`'use client'`) that renders a linked shopping bag icon with a badge count overlay. Integrated into the navbar at `src/components/navigation/navbar/index.tsx`.
+`components/cart-icon/index.tsx` — Client component (`'use client'`) that renders a linked shopping bag icon with a badge count overlay. Rendered in the TopBar `actions` slot by `AppShell` (`src/features/shell/components/app-shell/`) with `tone="light"`.
 
-**Props:** None — reads count internally via `useCartBadgeCount()`.
+**Props:** `tone?: 'dark' | 'light'` (default `'dark'`; `'light'` colors the link `--color-white`, drops the icon to `0.85` opacity and swaps the focus ring to `var(--surface-page)` for the green bar — the badge stays `--color-accent-500` with `--color-neutral-900` text), `className?`. Reads the count internally via `useCartBadgeCount()`.
 
 **Behavior:**
 
@@ -164,7 +165,7 @@ The guest cart enables unauthenticated users to add items to a localStorage-back
   - Loading: skeleton placeholders matching cart layout
   - Empty: centered icon + "Your cart is empty" + "Start Shopping" CTA
   - Authenticated: items grouped by seller (header with 32px avatar + name + profile link), two-column layout at lg+, sticky sidebar summary, mobile sticky checkout bar, "You Might Also Like" recommendations strip (below layout, above sticky bar)
-  - Guest: minimal item list with "Sign in to checkout" CTA
+  - Guest: minimal item list with a "Sign In to Checkout" `Button` that calls `useAuthModalStore.getState().openLogin()` (no `/auth/login` link)
   - Stale items: auto-removal on mount + dismissible banner with per-item reasons
   - Recommendations: `AlsoLikedStrip` renders for authenticated users with non-empty carts. Uses `useRecommendations({ context: 'also_liked', userId })` — server resolves recently viewed IDs. Cart item listing IDs are excluded client-side. Hidden for guests and empty carts.
 

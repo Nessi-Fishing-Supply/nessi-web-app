@@ -16,18 +16,18 @@ Authentication feature using Supabase Auth with cookie-based sessions via `@supa
 ## Session Flow
 
 1. `proxy.ts` refreshes Supabase sessions on every request via `getUser()` (server-side)
-2. `proxy.ts` redirects unauthenticated users away from `/dashboard/*` routes
+2. `proxy.ts` redirects unauthenticated users away from `/dashboard/*` and `/shop/transfer/*` to `/?login=true&returnTo=<pathname + search>`; the shell's `AuthQueryListener` opens the login dialog and, after sign-in, `AuthModals` pushes the sanitized `returnTo`
 3. `AuthProvider` listens to `onAuthStateChange` for client-side state
 4. Auth forms call services which use the Supabase browser client
 5. Registration goes through `/api/auth/register` (uses admin client to bypass RLS)
 6. After registration, the modal transitions inline to the OTP input step — user enters the 8-digit code, `verifyOtp()` establishes the session, and the user is auto-logged in and stays on the current page. No `emailRedirectTo`, no callback redirect.
-7. After successful login, `LoginForm` calls `onSuccess` (closes modal, user stays on current page). Onboarding is handled by a persistent banner — not a redirect gate.
+7. After successful login, `LoginForm` calls `onSuccess`; `AuthModals.handleLoginSuccess` closes the dialog and takes the store's continuation exactly once (`{ kind: 'href' }` → `router.push(href)`, `{ kind: 'sell' }` → shell-store `pendingSell`, consumed by `SellEntryController`); with no continuation the user stays on the current page. Onboarding is handled by a persistent banner — not a redirect gate.
 
 ## API Routes
 
 - **`/api/auth/register`** (POST) -- Server-side registration. Validates via `validateRegisterInput()`, creates user with admin client (bypasses RLS), returns `409 DUPLICATE_EMAIL` for existing accounts, sets `Cache-Control: private, no-store`. No `emailRedirectTo` is set — verification is OTP-based.
 - **`/api/auth/check-email`** (POST) -- Checks if an email address is already registered. Requires authenticated session (server client). Uses admin client's `auth.admin.listUsers()` with pagination to find matches. Returns `{ available: true }` (200) or `{ available: false, error: 'DUPLICATE_EMAIL' }` (409). Sets `Cache-Control: private, no-store`. Used by the email change flow to pre-check before initiating the change.
-- **`/api/auth/callback`** (GET) -- Simplified for backwards compatibility. Recovery tokens redirect to `/auth/reset-password`. Signup verification is no longer handled here (OTP replaces it). Sanitizes redirect paths to prevent open redirects.
+- **`/api/auth/callback`** (GET) -- Simplified for backwards compatibility. Recovery tokens redirect to `/auth/reset-password`. Signup verification is no longer handled here (OTP replaces it). Sanitizes redirect paths to prevent open redirects. Its `?verified=true` / `?auth_error=true` redirect params are consumed (toast, and the login dialog for guests) and stripped by `AuthQueryListener`.
 - **`/api/auth/delete-account`** (DELETE) -- Permanently deletes the authenticated member's account. Requires an authenticated session (server client). Before deletion: checks for active shops owned by the member and releases the member's slug from the `slugs` table. After cleanup, calls `deleteUser()` via admin client.
 
   **Shop ownership guard:** If the member owns one or more shops, the route returns `409` before deleting:
@@ -41,7 +41,7 @@ Authentication feature using Supabase Auth with cookie-based sessions via `@supa
 ## Auth Pages
 
 - **`/auth/reset-password`** -- Multi-step page: email → OTP → new password. Step 1 submits the email to trigger a reset code. Step 2 uses the shared `otp-input` component for code entry. Step 3 collects and sets the new password. NOT protected by proxy.ts — authenticated users need access during recovery.
-- **No dedicated login/register pages** -- Login and registration are modal-based, rendered in the navbar.
+- **No dedicated login/register pages** -- Login and registration are bottom-sheet dialogs, rendered once by `AuthModals` (`src/features/shell/components/auth-modals/`) and driven by `useAuthModalStore` (`openLogin({ returnFocusTo, continueWith })` / `openRegister(inviteToken, opts)` / `switchToLogin` / `switchToRegister` / `close` / `takeContinuation`). The URL contract `?login=true[&returnTo=]` and `?register=true[&invite=]` is consumed by `AuthQueryListener`. Never link to `/auth/login` or `/register` — neither route exists.
 
 ## Security
 
@@ -79,10 +79,11 @@ All auth service functions except `logout` and `getUserProfile` apply an 8-secon
 - Server-side: API routes use server client from `src/libs/supabase/server.ts`
 - Client-side: Components use browser client from `src/libs/supabase/client.ts`
 - Admin operations: Registration uses admin client from `src/libs/supabase/admin.ts`
-- Route protection: `proxy.ts` guards routes in both directions -- unauthenticated users redirected from `/dashboard/*` to `/`, authenticated users redirected from guarded auth pages to `/`; `/auth/reset-password` is excluded from this guard (needed during recovery)
+- Route protection: `proxy.ts` guards routes in both directions -- unauthenticated users are redirected from `/dashboard/*` and `/shop/transfer/*` to `/?login=true&returnTo=<path>`, authenticated users redirected from guarded auth pages to `/`; `/auth/reset-password` is excluded from this guard (needed during recovery)
 - No `emailRedirectTo` usage -- OTP verification is fully in-app; no redirect URLs are passed to Supabase for registration
 - Onboarding is banner-based, not redirect-based -- `LoginForm` does not call `checkOnboardingComplete()` or redirect to `/onboarding`
 - Validation split: Yup schemas for client-side forms, pure functions for server-side API routes (no shared dependency)
+- Logout: `useLogout(redirectTo)` from `src/features/shell/hooks/use-logout.ts` is the single implementation (sets `signingOut`, resets the context store, calls `logout()`, then hard-redirects via `window.location.href`); account deletion uses `useLogout('/?account_deleted=true')` and `AuthQueryListener` shows the "Your account has been deleted" toast
 
 ## Components
 

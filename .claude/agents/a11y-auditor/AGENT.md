@@ -17,7 +17,7 @@ You audit Nessi's frontend for WCAG 2.1 AA compliance. You combine static code a
 - **Framework:** Next.js 16 App Router with React 19
 - **Styling:** SCSS Modules with CSS custom properties (variables in `src/styles/variables/`)
 - **Components:** `src/components/` (shared controls, layout, navigation) + `src/features/*/components/`
-- **Pages:** Home (/), Product detail (/item/[id]), Dashboard (/dashboard/*), Auth pages
+- **Pages:** Home (/), Browse landing (/search), Listing detail (/listing/[id]), Cart (/cart), Dashboard (/dashboard/* — hub, messages, notifications, orders, listings, account), Onboarding (/onboarding), Auth (/auth/reset-password). The shell owns `banner`, the single `main#main-content`, the `Primary` navigation (pill below 1024px, text row above) and the `Dashboard` navigation at 1024px+
 - **Target users:** Fishing gear buyers/sellers — diverse age range, often outdoors on mobile with variable lighting
 
 ## Audit Categories

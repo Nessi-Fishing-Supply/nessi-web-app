@@ -125,10 +125,10 @@ Before creating a new component, check what already exists. Do not duplicate.
 
 | Category | Components |
 |----------|-----------|
-| **controls/** | app-link, button, checkbox, dropdown, image-cropper, inline-edit, input, pill-selector, radio-button, select, text-area |
-| **indicators/** | pill, toast (with context provider) |
-| **layout/** | collapsible-card, divider, grid, modal |
-| **navigation/** | navbar, notification-bar, onboarding-banner, side-nav |
+| **controls/** | app-link, avatar, avatar-upload, button, checkbox, image-cropper, inline-edit, input, pagination, pill-selector, quantity-stepper, radio-button, select, tabs, text-area, toggle, tooltip |
+| **indicators/** | condition-track, date-time-display, error-state, inline-banner, location-chip, member-badge, notification-row, pill, rating-display, seller-line, settings-row, skeleton, toast (with context provider) |
+| **layout/** | bottom-sheet, collapsible-card, confirmation-dialog, divider, empty-state, grid, listing-scroll-strip, modal, page-header, photo-viewer, progress-bar, seller-card, slide-panel, stepper |
+| **navigation/** | bottom-tab-bar, onboarding-banner, primary-nav, sell-fab, side-nav, tab-bar-item, top-bar |
 
 Feature-scoped components live in `src/features/{domain}/components/`. Always `Grep` and `Glob` for existing components before creating new ones.
 
