@@ -4,18 +4,17 @@
   width: 100%;
   margin-inline: auto;
 
-  // Mobile-first: the gutter is the whole job at small widths, and the cap never bites there.
-  padding-inline: var(--spacing-400);
+  /* The page gutter tokens, which exist for exactly this — 16 / 24 / 40. Do not substitute the
+     raw spacing ramp: `--spacing-page-*` is what every other page-level surface uses, and a
+     parallel set drifts out of alignment the moment one of them moves. */
+  padding-inline: var(--spacing-page-sm);
 
   @include breakpoint(md) {
-    padding-inline: var(--spacing-600);
+    padding-inline: var(--spacing-page-md);
   }
 
-  /* 32px, matching `.brandRow` in top-bar.module.scss exactly, so the wordmark sits directly
-     above the page's first column of content. These two gutter ramps are a pair — 16/24/32 — and
-     changing one without the other knocks the header 8px out of line with everything below it. */
   @include breakpoint(lg) {
-    padding-inline: var(--spacing-700);
+    padding-inline: var(--spacing-page-lg);
   }
 
   &[data-size='wide'] {

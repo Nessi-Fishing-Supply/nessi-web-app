@@ -52,12 +52,11 @@
   align-items: center;
   gap: var(--spacing-300);
   height: var(--height-nav-top);
-  padding: 0 var(--spacing-400);
+  padding: 0 var(--spacing-page-sm);
 
   /* Shares the page content column, so the wordmark sits directly above the page's first column
-     of content instead of hugging the viewport edge on a wide screen. The gutters below are
-     deliberately the same 16/24/32 ramp the shared `Container` uses — if one moves, move both, or
-     the logo stops aligning with everything beneath it. */
+     of content instead of hugging the viewport edge on a wide screen. Gutters come from the same
+     `--spacing-page-*` tokens `Container` uses, so the two cannot drift apart. */
   width: 100%;
   max-width: var(--width-page-max);
   margin-inline: auto;
@@ -69,12 +68,12 @@
   position: static;
 
   @include breakpoint(md) {
-    padding: 0 var(--spacing-600);
+    padding: 0 var(--spacing-page-md);
   }
 
   @include breakpoint(lg) {
     gap: var(--spacing-500);
-    padding: 0 var(--spacing-700);
+    padding: 0 var(--spacing-page-lg);
   }
 }
 

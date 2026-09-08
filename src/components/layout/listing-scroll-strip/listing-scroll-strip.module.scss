@@ -4,6 +4,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-400);
+
+  /* The strip already had the page gutters but no cap, so on a wide screen it ran the full
+     viewport while every other section stopped at the content column — it visibly broke out.
+     Same column, same tokens as `Container`. */
+  width: 100%;
+  max-width: var(--width-page-max);
+  margin-inline: auto;
   padding: var(--spacing-400) var(--spacing-page-sm);
 
   @include breakpoint(md) {
