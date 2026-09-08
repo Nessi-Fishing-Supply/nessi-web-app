@@ -63,7 +63,50 @@ Five of the seven test files were outside the Phase 0 item's ownership and were 
 featured card's stretched-link restructure in particular deserves a test asserting the watch button is
 **not** inside the anchor. All five pass unchanged.
 
+## Data layer (SP2)
+
+`services/editorial.ts` is server-only and feeds Home's blocks. Two rules hold for every function
+in it:
+
+1. **Every block degrades.** A flagged listing that has since sold falls through to a rule
+   (most-watched active listing); a rule that finds nothing returns `null`. A block renders or it is
+   absent — it is never broken. Curation pointing at a deleted row is a defect this program has
+   already paid for.
+2. **Nothing throws.** Home composes nine blocks; one failing query must not take the front door
+   down, so each function catches and returns its empty value.
+
+| Function              | Primary                                      | Fallback                    | If neither |
+| --------------------- | -------------------------------------------- | --------------------------- | ---------- |
+| `getFeaturedListing`  | `is_featured AND status='active'`            | most-watched active listing | `null`     |
+| `getHighlightShop`    | `is_featured` active shop **with a tagline** | highest-rated shop with one | `null`     |
+| `getMakerStories`     | published stories on an active shop          | —                           | `[]`       |
+| `getRecentSales`      | sold listings                                | —                           | `[]`       |
+| `getMarketplaceStats` | live counts                                  | —                           | `[]`       |
+
+`FeaturedListing.derived` records which branch answered, so "why is this on the front page?" has an
+answer.
+
+### Two things to know before changing this
+
+- **`getRecentSales` returns `[]` today and that is correct.** The listings RLS policy is
+  `status IN ('active','reserved') OR you own it`, so sold listings are not publicly readable and
+  `RecentlySoldTicker` does not render. Exposing them is a product decision about seller privacy —
+  what someone sold and for how much — not a query to fix. Do not reach for the admin client to
+  route around a policy that was written deliberately.
+- **`shops.tagline` is the shop's own words**, written by its owner. A shop without one is skipped
+  rather than given copy written about it, which is why the tagline filter is in both branches.
+
+### Editing the content
+
+There is no admin UI, and no platform-admin role exists in the schema. Featured flags and maker
+stories are set in the Supabase dashboard. `maker_stories` has a public SELECT policy for published
+rows and **no write policy at all**, so writes are service-role only — a leaked publishable key
+cannot author the front page.
+
+`image_url` currently references existing storage objects. **If maker-story images ever become their
+own upload, `DELETE /api/auth/delete-account` must gain cleanup for them** — database triggers
+cannot reach the Storage API.
+
 ## Future
 
-- `services/editorial.ts` — Editorial content data
-- `hooks/use-editorial.ts` — Tanstack Query hooks
+- `hooks/use-editorial.ts` — Tanstack Query hooks, if any block ever needs client-side refresh

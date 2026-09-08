@@ -1,0 +1,233 @@
+import 'server-only';
+
+import { createClient } from '@/libs/supabase/server';
+import { LISTING_CARD_SELECT, attachSellers } from '@/features/listings/services/listing-seller';
+import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import type {
+  FeaturedListing,
+  HighlightShop,
+  MakerStory,
+  MarketplaceStat,
+  RecentSale,
+} from '@/features/editorial/types';
+
+/**
+ * The Home page's editorial reads.
+ *
+ * Two rules hold for every function here, and they are the reason this file exists rather than the
+ * queries living inline in the page:
+ *
+ * 1. **Every block degrades.** Curation that points at a sold or deleted row is a defect this
+ *    program has already paid for, so a flagged listing that is no longer active falls back to a
+ *    rule, and a rule that finds nothing returns null. A block renders or it is absent; it is never
+ *    broken.
+ * 2. **Nothing throws.** Home composes nine blocks. One failing query must not take the front door
+ *    down with it, so each function catches and returns its empty value.
+ *
+ * All of it is server-only: these run during the render of a React Server Component, not from a
+ * hook, which is what lets the fold ship as HTML instead of waiting on a client round trip.
+ */
+
+/** How many preview thumbnails ShopHighlight shows beside the quote. */
+const SHOP_PREVIEW_COUNT = 3;
+
+export async function getFeaturedListing(): Promise<FeaturedListing | null> {
+  try {
+    const supabase = await createClient();
+
+    // The hand-picked one first, and `status` is part of the filter rather than checked afterwards:
+    // a feature that has since sold should fall through to the rule, not render as sold.
+    const { data: flagged } = await supabase
+      .from('listings')
+      .select(LISTING_CARD_SELECT)
+      .eq('is_featured', true)
+      .eq('status', 'active')
+      .eq('is_visible', true)
+      .order('published_at', { ascending: false })
+      .limit(1);
+
+    const flaggedRows = attachSellers(flagged);
+    if (flaggedRows.length > 0) {
+      return { listing: flaggedRows[0], derived: false };
+    }
+
+    // Nothing flagged, or the flag pointed at something no longer for sale. Most-watched is the
+    // rule because it is the closest honest proxy for "the thing people are interested in".
+    const { data: derived } = await supabase
+      .from('listings')
+      .select(LISTING_CARD_SELECT)
+      .eq('status', 'active')
+      .eq('is_visible', true)
+      .order('watcher_count', { ascending: false })
+      .limit(1);
+
+    const derivedRows = attachSellers(derived);
+    if (derivedRows.length === 0) return null;
+
+    return { listing: derivedRows[0], derived: true };
+  } catch {
+    return null;
+  }
+}
+
+export async function getHighlightShop(): Promise<HighlightShop | null> {
+  try {
+    const supabase = await createClient();
+
+    const select =
+      'id, slug, shop_name, tagline, identity_tags, avatar_url, hero_banner_url, average_rating, total_transactions';
+
+    // A flagged shop with no tagline is skipped rather than shown with invented copy: the quote is
+    // the shop's own words or the block does not run.
+    const { data: flagged } = await supabase
+      .from('shops')
+      .select(select)
+      .eq('is_featured', true)
+      .eq('status', 'active')
+      .not('tagline', 'is', null)
+      .limit(1);
+
+    let row = flagged?.[0];
+
+    if (!row) {
+      const { data: fallback } = await supabase
+        .from('shops')
+        .select(select)
+        .eq('status', 'active')
+        .not('tagline', 'is', null)
+        .order('average_rating', { ascending: false, nullsFirst: false })
+        .limit(1);
+      row = fallback?.[0];
+    }
+
+    if (!row?.tagline) return null;
+
+    const { data: preview } = await supabase
+      .from('listings')
+      .select('price_cents, cover_photo_url')
+      .eq('shop_id', row.id)
+      .eq('status', 'active')
+      .not('cover_photo_url', 'is', null)
+      .limit(SHOP_PREVIEW_COUNT);
+
+    return {
+      slug: row.slug,
+      shopName: row.shop_name,
+      tagline: row.tagline,
+      identityTags: row.identity_tags ?? [],
+      avatarUrl: row.avatar_url,
+      heroImage: row.hero_banner_url,
+      rating: row.average_rating ?? 0,
+      salesCount: row.total_transactions ?? 0,
+      previewItems: (preview ?? []).map((p) => ({
+        image: p.cover_photo_url as string,
+        price: p.price_cents,
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getMakerStories(limit = 1): Promise<MakerStory[]> {
+  try {
+    const supabase = await createClient();
+
+    // The shop embed is what enforces "published stories on a live shop": an inner join means a
+    // story whose shop was archived simply does not come back.
+    const { data } = await supabase
+      .from('maker_stories')
+      .select(
+        'id, quote, narrative, author, image_url, image_caption, shops!inner(slug, shop_name, status)',
+      )
+      .eq('is_published', true)
+      .eq('shops.status', 'active')
+      .order('sort_order', { ascending: true })
+      .limit(limit);
+
+    return (data ?? []).map((row) => {
+      const shop = row.shops as unknown as { slug: string; shop_name: string };
+      return {
+        id: row.id,
+        quote: row.quote,
+        narrative: row.narrative,
+        author: row.author,
+        imageUrl: row.image_url,
+        imageCaption: row.image_caption,
+        shopSlug: shop.slug,
+        shopName: shop.shop_name,
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Recently sold gear.
+ *
+ * **This returns an empty array today, and that is not a bug.** The listings RLS policy is
+ * `status IN ('active','reserved') OR you own it`, so sold listings are deliberately not readable
+ * by the public. RecentlySoldTicker therefore does not render.
+ *
+ * Making it render is a product decision nobody has taken: showing what a member sold, and for how
+ * much, is seller information. The two ways forward are a narrow RLS policy that exposes sold rows
+ * (row-level, so it would expose every column of them), or an aggregate the seller cannot be read
+ * out of. Both are decisions, so this function stays honest instead of reaching for the admin
+ * client to route around a policy someone wrote on purpose.
+ */
+export async function getRecentSales(limit = 8): Promise<RecentSale[]> {
+  try {
+    const supabase = await createClient();
+
+    const { data } = await supabase
+      .from('listings')
+      .select('id, title, price_cents, cover_photo_url, sold_at')
+      .eq('status', 'sold')
+      .not('sold_at', 'is', null)
+      .not('cover_photo_url', 'is', null)
+      .order('sold_at', { ascending: false })
+      .limit(limit);
+
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      title: row.title,
+      price: row.price_cents,
+      thumbnail: row.cover_photo_url as string,
+      soldAt: row.sold_at as string,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export async function getMarketplaceStats(): Promise<MarketplaceStat[]> {
+  try {
+    const supabase = await createClient();
+
+    // Head-only counts: the numbers are the whole payload, so no rows are transferred.
+    const [listings, members, sales] = await Promise.all([
+      supabase
+        .from('listings')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'active')
+        .eq('is_visible', true),
+      supabase.from('members').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+      supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'sold'),
+    ]);
+
+    const stats: MarketplaceStat[] = [];
+    if (listings.count)
+      stats.push({ label: 'Gear listed', value: listings.count.toLocaleString() });
+    if (members.count) stats.push({ label: 'Anglers', value: members.count.toLocaleString() });
+    if (sales.count) stats.push({ label: 'Sold', value: sales.count.toLocaleString() });
+
+    // An empty array renders no block at all, which is the right answer for a brand-new
+    // marketplace: "0 sold" is worse than saying nothing.
+    return stats;
+  } catch {
+    return [];
+  }
+}
+
+export type { ListingWithPhotos };
