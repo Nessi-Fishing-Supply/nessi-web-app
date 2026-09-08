@@ -10,12 +10,8 @@ const redirect = vi.hoisted(() =>
 );
 vi.mock('next/navigation', () => ({ redirect }));
 
-vi.mock('../search-results', () => ({
-  default: () => <div data-testid="search-results" />,
-}));
-
-vi.mock('@/features/listings/components/browse-landing', () => ({
-  default: () => <div data-testid="browse-landing" />,
+vi.mock('@/features/listings/components/browse-search', () => ({
+  default: () => <div data-testid="browse-search" />,
 }));
 
 import SearchPage from '../page';
@@ -32,33 +28,27 @@ beforeEach(() => {
 });
 
 describe('SearchPage', () => {
-  it('renders the Browse landing without redirecting when there is no q and no filter', async () => {
-    render(await SearchPage(props({})));
-    expect(screen.getByTestId('browse-landing')).toBeInTheDocument();
-    expect(screen.queryByTestId('search-results')).toBeNull();
-    expect(redirect).not.toHaveBeenCalled();
-  });
-
-  it('treats a whitespace-only q as no query', async () => {
-    render(await SearchPage(props({ q: '   ' })));
-    expect(screen.getByTestId('browse-landing')).toBeInTheDocument();
+  /**
+   * These replace four tests that asserted the route branched between BrowseLanding and
+   * SearchResults depending on the query. That branch was the defect — the same URL rendered two
+   * entirely different pages, which is why searching read as a navigation — so the assertions now
+   * pin the opposite: one surface, whatever the params.
+   */
+  it.each([
+    ['no query and no filters', {}],
+    ['a whitespace-only query', { q: '   ' }],
+    ['a category-only URL', { category: 'rods' }],
+    ['a two-character query', { q: 'ro' }],
+    ['a query and filters together', { q: 'reel', category: 'reels' }],
+  ])('renders one search surface for %s', async (_label, params) => {
+    render(await SearchPage(props(params as SearchParams)));
+    expect(screen.getByTestId('browse-search')).toBeInTheDocument();
     expect(redirect).not.toHaveBeenCalled();
   });
 
   it('redirects to /search when q is exactly one character', async () => {
+    // A single character can never match: both autocomplete and full-text search need two.
     await expect(SearchPage(props({ q: 'a' }))).rejects.toThrow('NEXT_REDIRECT:/search');
     expect(redirect).toHaveBeenCalledWith('/search');
-  });
-
-  it('renders results for a category-only URL (no q)', async () => {
-    render(await SearchPage(props({ category: 'rods' })));
-    expect(screen.getByTestId('search-results')).toBeInTheDocument();
-    expect(redirect).not.toHaveBeenCalled();
-  });
-
-  it('renders results for a two-character query', async () => {
-    render(await SearchPage(props({ q: 'ro' })));
-    expect(screen.getByTestId('search-results')).toBeInTheDocument();
-    expect(redirect).not.toHaveBeenCalled();
   });
 });

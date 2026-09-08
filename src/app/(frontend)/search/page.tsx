@@ -1,8 +1,7 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import BrowseLanding from '@/features/listings/components/browse-landing';
-import SearchResults from './search-results';
+import BrowseSearch from '@/features/listings/components/browse-search';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -53,19 +52,22 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const q = readQuery(params);
 
   // A single character can never match (autocomplete and full-text search need >= 2):
-  // drop it and show the landing instead of bouncing to the home page.
+  // drop it rather than run a query that cannot return anything.
   if (q.length === 1) {
     redirect('/search');
   }
 
-  // No query and no filters → the Browse landing (the Browse tab's destination).
-  if (!q && !hasFilterParams(params)) {
-    return <BrowseLanding />;
-  }
-
+  /**
+   * One component for both states, and that is the whole point of this route now.
+   *
+   * It used to branch here — `BrowseLanding` with no query, `SearchResults` with one — so the same
+   * URL rendered two entirely different pages and searching read as a navigation. The server part
+   * still earns its place: `generateMetadata`, the `robots` directive on filtered views, and the
+   * single-character redirect above all belong here rather than in the client.
+   */
   return (
     <Suspense>
-      <SearchResults />
+      <BrowseSearch />
     </Suspense>
   );
 }

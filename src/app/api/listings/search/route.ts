@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { LISTING_CARD_SELECT, attachSellers } from '@/features/listings/services/listing-seller';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import { NextResponse } from 'next/server';
 
@@ -103,7 +104,7 @@ export async function GET(req: Request) {
 
       if ((ftsCount ?? 0) > 0) {
         // FTS has results — fetch them
-        let dataQuery = applyFilters(supabase.from('listings').select('*, listing_photos(*)'))
+        let dataQuery = applyFilters(supabase.from('listings').select(LISTING_CARD_SELECT))
           .textSearch('search_vector', q, { type: 'websearch' })
           .range(offset, offset + limit - 1);
 
@@ -120,7 +121,7 @@ export async function GET(req: Request) {
           return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
         }
 
-        listings = (data ?? []) as ListingWithPhotos[];
+        listings = attachSellers(data);
         total = ftsCount ?? 0;
       } else {
         // FTS returned 0 — fall back to ilike trigram-style search
@@ -137,9 +138,7 @@ export async function GET(req: Request) {
           return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
         }
 
-        let fallbackDataQuery = applyFilters(
-          supabase.from('listings').select('*, listing_photos(*)'),
-        )
+        let fallbackDataQuery = applyFilters(supabase.from('listings').select(LISTING_CARD_SELECT))
           .or(`title.ilike.%${q}%,brand.ilike.%${q}%`)
           .range(offset, offset + limit - 1);
 
@@ -156,7 +155,7 @@ export async function GET(req: Request) {
           return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
         }
 
-        listings = (fallbackData ?? []) as ListingWithPhotos[];
+        listings = attachSellers(fallbackData);
         total = fallbackCount ?? 0;
       }
     } else {
@@ -172,7 +171,7 @@ export async function GET(req: Request) {
         return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
       }
 
-      let dataQuery = applyFilters(supabase.from('listings').select('*, listing_photos(*)')).range(
+      let dataQuery = applyFilters(supabase.from('listings').select(LISTING_CARD_SELECT)).range(
         offset,
         offset + limit - 1,
       );
@@ -190,7 +189,7 @@ export async function GET(req: Request) {
         return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
       }
 
-      listings = (data ?? []) as ListingWithPhotos[];
+      listings = attachSellers(data);
       total = count ?? 0;
     }
 
