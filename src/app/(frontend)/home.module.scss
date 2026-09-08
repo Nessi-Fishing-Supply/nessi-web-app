@@ -74,6 +74,24 @@
   }
 }
 
+/* Subordinate to .sectionTitle on purpose. The category rail is a way IN to browse, not a chapter
+   of the page — at the full 48px it competed with "Just listed" for the same attention, and at the
+   10px eyebrow it read as a caption. This sits between: unmistakably a heading, clearly not the
+   main event. Weight 500 rather than the section title's 300, because light weights need scale to
+   carry and this one does not have it. */
+
+.railTitle {
+  margin: 0;
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1100);
+  }
+}
+
 .sectionLink {
   flex: none;
   padding-bottom: var(--spacing-100);

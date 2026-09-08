@@ -42,8 +42,12 @@ export default function Home() {
       </Suspense>
 
       <div className={styles.stripBand}>
-        <Container>
-          <span className={styles.eyebrow}>Shop by category</span>
+        <Container as="section" aria-labelledby="home-categories">
+          <div className={styles.sectionHead}>
+            <h2 id="home-categories" className={styles.railTitle}>
+              Shop by category
+            </h2>
+          </div>
           <CategoryTiles />
         </Container>
       </div>
