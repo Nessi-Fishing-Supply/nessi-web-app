@@ -11,9 +11,10 @@
 -- production ever writes one (real photos go to Supabase Storage).
 --
 -- Sign in locally with any of:
---   dana@nessi.test / password123
---   kyle@nessi.test / password123
---   osprey@nessi.test / password123
+--   hollowayalexh@gmail.com / password123   (the owner's own address)
+--   dana@nessi.test          / password123
+--   kyle@nessi.test          / password123
+--   osprey@nessi.test        / password123
 --
 -- Safe to delete wholesale — the app works against an empty database, it
 -- just has nothing to show.
@@ -55,7 +56,13 @@ VALUES
    extensions.crypt('password123', extensions.gen_salt('bf')), now(),
    '{"provider":"email","providers":["email"]}',
    '{"firstName":"Mara","lastName":"Vance"}', '', '', '', '',
-   now() - interval '900 days', now())
+   now() - interval '900 days', now()),
+  ('00000000-0000-0000-0000-000000000000', '55555555-5555-5555-5555-555555555555',
+   'authenticated', 'authenticated', 'hollowayalexh@gmail.com',
+   extensions.crypt('password123', extensions.gen_salt('bf')), now(),
+   '{"provider":"email","providers":["email"]}',
+   '{"firstName":"Alex","lastName":"Holloway"}', '', '', '', '',
+   now() - interval '500 days', now())
 ON CONFLICT (id) DO NOTHING;
 
 -- ============================================================
@@ -101,6 +108,20 @@ UPDATE public.members SET
   total_transactions = 210,
   follower_count = 640
 WHERE id = '33333333-3333-3333-3333-333333333333';
+
+UPDATE public.members SET
+  status = 'active',
+  is_seller = true,
+  onboarding_completed_at = now() - interval '400 days',
+  home_state = 'TN',
+  years_fishing = 18,
+  primary_species = ARRAY['largemouth-bass', 'trout'],
+  bio = 'Building Nessi. Fishes more than he lists.',
+  average_rating = 5.0,
+  review_count = 12,
+  total_transactions = 15,
+  follower_count = 40
+WHERE id = '55555555-5555-5555-5555-555555555555';
 
 -- ============================================================
 -- 3. A shop, with the highlight copy SP2's ShopHighlight reads
