@@ -16,7 +16,7 @@
  * Fixtures are allowed and expected: props, rows and photos are made up. Markup is not.
  */
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import {
   HiArrowRight,
@@ -33,15 +33,6 @@ import {
   HiX,
 } from 'react-icons/hi';
 import Image from 'next/image';
-
-// Client-only mount detection without useEffect + setState. Every portalled overlay on this page
-// is gated on it — #modal-root only exists in the browser.
-const subscribe = () => () => {};
-const getSnapshot = () => true;
-const getServerSnapshot = () => false;
-function useIsMounted() {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-}
 
 // ── Shared controls ──────────────────────────────────────────────
 import Button from '@/components/controls/button';
@@ -145,6 +136,10 @@ import SpeciesBrowseRow from '@/features/editorial/components/species-browse-row
 import SocialProofStrip from '@/features/editorial/components/social-proof-strip';
 import PriceDropAlert from '@/features/editorial/components/price-drop-alert';
 import RecentlySoldTicker from '@/features/editorial/components/recently-sold-ticker';
+
+import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
+import NavigationShowcase from './navigation-showcase';
+import HubShowcase from './hub-showcase';
 
 import styles from './components.module.scss';
 
@@ -707,167 +702,26 @@ export default function ComponentShowcase() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════
-          02 — Navigation. OWNED BY SP1 STEP 8 — do not rebuild here.
-          The illustrations below are the last hand-drawn markup on this
-          page; step 8 replaces them with the shipped TopBar and
-          BottomTabBar and deletes .navDemo / .navCard / .topNavDemo /
-          .bottomNavDemo. The DS's always-visible parchment search row
-          has been removed from the top-bar illustration: the owner
-          ruled on 2026-09-03 that search is an icon that opens into the
-          bar, on mobile and desktop, and this page must not contradict
-          a shipped decision.
+          02 — Navigation. Rendered from the shipped shell components,
+          not illustrated: TopBar, PrimaryNav, BottomTabBar and SellFab
+          are the same modules AppShell mounts. See navigation-showcase.tsx.
           ════════════════════════════════════════════════════════════ */}
       <section id="navigation" className={styles.section}>
         <div className={styles.sectionNumber}>02 — Navigation</div>
         <h2 className={styles.sectionTitle}>Navigation System</h2>
         <p className={styles.sectionDesc}>
-          Two nav bars. The top bar is forest green — brand anchor, search icon, and account. The
-          bottom bar is a floating parchment glass pill: Home · Browse · Sell (FAB) · Inbox · Saved.
-          Account lives top-right, not in the bottom row.{' '}
-          <strong>These two are illustrations</strong> — the only ones left on this page. SP1 step 8
-          replaces them with the shipped components.
+          Two nav bars, rendered from the real shell components. The top bar is forest green — brand
+          anchor, search, cart, account — and becomes a parchment <code>detail</code> row (44px back
+          link + readable title) on dashboard sub-pages below 1024px, or a logo-only{' '}
+          <code>minimal</code> row on linear flows. The bottom bar is a floating parchment glass
+          pill: Home · Browse · Sell (FAB) · Inbox · Saved; at 1024px it is removed and the{' '}
+          <code>Primary</code> text row in the top bar takes over. Account lives top-right, never in
+          the bottom row. This page is wrapped by the live shell too, so the previews sit inside
+          frames and the gate triggers open the shell&apos;s own sheet.
         </p>
 
-        <div className={styles.navDemo}>
-          <div className={styles.navCard}>
-            <h4>Top navigation</h4>
-            <div className={styles.navCardInner}>
-              <div className={styles.topNavDemo}>
-                <div className={styles.topNavGreen}>
-                  <span className={styles.topNavBrand}>Nessi</span>
-                  <div className={styles.topNavIcons}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <circle cx="11" cy="11" r="8" stroke="currentColor" strokeWidth="2" />
-                      <path
-                        d="M21 21l-4.35-4.35"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <span className={styles.topNavNotifDot}>
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                        />
-                        <circle cx="12" cy="7" r="4" stroke="currentColor" strokeWidth="2" />
-                      </svg>
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.navCard}>
-            <h4>Bottom tab bar</h4>
-            <div className={styles.navCardInner}>
-              <div className={styles.bottomNavDemo}>
-                <div className={styles.bottomNavContent}>
-                  <div className={styles.bottomNavContentInner}>…content…</div>
-                </div>
-                <div className={styles.bottomNavBar}>
-                  <div className={`${styles.bottomNavItem} ${styles.bottomNavItemActive}`}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <span>Home</span>
-                  </div>
-                  <div className={styles.bottomNavItem}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <rect
-                        x="3"
-                        y="3"
-                        width="7"
-                        height="7"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        rx="1"
-                      />
-                      <rect
-                        x="14"
-                        y="3"
-                        width="7"
-                        height="7"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        rx="1"
-                      />
-                      <rect
-                        x="3"
-                        y="14"
-                        width="7"
-                        height="7"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        rx="1"
-                      />
-                      <rect
-                        x="14"
-                        y="14"
-                        width="7"
-                        height="7"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        rx="1"
-                      />
-                    </svg>
-                    <span>Browse</span>
-                  </div>
-                  <div className={styles.bottomNavSell}>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M12 5v14M5 12h14"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </div>
-                  <div className={styles.bottomNavItem}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <span>Inbox</span>
-                  </div>
-                  <div className={styles.bottomNavItem}>
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                      <path
-                        d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <span>Saved</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <NavigationShowcase />
+        <HubShowcase />
       </section>
 
       {/* ════════════════════════════════════════════════════════════
