@@ -29,6 +29,14 @@ const nextConfig = {
         hostname: 'api.dicebear.com',
         pathname: '/7.x/**',
       },
+      {
+        // Local seed photography only (supabase/seed.sql). Real listing photos are uploaded to
+        // Supabase Storage by the listing routes and served from the pattern above; nothing in
+        // production writes an Unsplash URL.
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        pathname: '/**',
+      },
     ],
   },
 

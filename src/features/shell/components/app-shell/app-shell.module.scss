@@ -70,7 +70,9 @@
 }
 
 .logo {
-  height: var(--spacing-600); /* 24px wordmark */
+  /* 32px in a 56px bar, up from 24px — the wordmark is the only brand mark in the chrome and at
+     24px it read as a label rather than an identity. Leaves 12px of air above and below. */
+  height: var(--spacing-700);
   width: auto;
   fill: var(--color-white);
 }

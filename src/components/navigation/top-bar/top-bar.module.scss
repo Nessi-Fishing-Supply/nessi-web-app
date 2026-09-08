@@ -54,6 +54,14 @@
   height: var(--height-nav-top);
   padding: 0 var(--spacing-400);
 
+  /* Shares the page content column, so the wordmark sits directly above the page's first column
+     of content instead of hugging the viewport edge on a wide screen. The gutters below are
+     deliberately the same 16/24/32 ramp the shared `Container` uses — if one moves, move both, or
+     the logo stops aligning with everything beneath it. */
+  width: 100%;
+  max-width: var(--width-page-max);
+  margin-inline: auto;
+
   /* Guard, not decoration: SiteSearch's expanded .row is `position: absolute;
      top: 100%`, resolved against .header (position: sticky) — that only works
      while every element between .row and .header, this one included, stays
@@ -105,6 +113,11 @@
 .detailRow {
   display: flex;
   height: var(--height-nav-top);
+
+  /* Same column as .brandRow above. */
+  width: 100%;
+  max-width: var(--width-page-max);
+  margin-inline: auto;
 }
 
 .detailRow .detail {

@@ -1,0 +1,29 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.container {
+  width: 100%;
+  margin-inline: auto;
+
+  // Mobile-first: the gutter is the whole job at small widths, and the cap never bites there.
+  padding-inline: var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding-inline: var(--spacing-600);
+  }
+
+  /* 32px, matching `.brandRow` in top-bar.module.scss exactly, so the wordmark sits directly
+     above the page's first column of content. These two gutter ramps are a pair — 16/24/32 — and
+     changing one without the other knocks the header 8px out of line with everything below it. */
+  @include breakpoint(lg) {
+    padding-inline: var(--spacing-700);
+  }
+
+  &[data-size='wide'] {
+    max-width: var(--width-page-max);
+  }
+
+  // The reading measure, for long-form copy where 1200px would be unreadable.
+  &[data-size='prose'] {
+    max-width: var(--width-prose);
+  }
+}

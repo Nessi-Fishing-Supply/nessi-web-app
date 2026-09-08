@@ -1,3 +1,5 @@
+@use '@/styles/mixins/breakpoints' as *;
+
 .page {
   display: grid;
 
@@ -6,18 +8,136 @@
   // wider than the viewport, which on a phone widens the layout viewport and takes the fixed shell
   // chrome off screen with it.
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-800);
-  padding-block: var(--spacing-500);
 }
 
-.hero {
-  display: grid;
-  gap: var(--spacing-300);
+/* Bands run edge to edge; their contents sit in a Container. That is what lets the hero and the
+   dark shop band bleed while every column of text and cards stays on one shared measure. */
+
+.band {
+  padding-block: var(--spacing-800);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-1000);
+  }
+}
+
+.bandForest {
+  background: var(--surface-nav);
+  color: var(--color-white);
+}
+
+.bandRaised {
+  background: var(--surface-raised);
+}
+
+.bandSunken {
+  background: var(--surface-sunken);
+}
+
+/* ── Section headers ─────────────────────────────────────────────
+   Eyebrow, then a LIGHT large heading. The weight is the design system's own page language: it
+   sets section titles in DM Sans 300 at a large size, which reads as editorial rather than as an
+   app's bold section label. */
+
+.sectionHead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-400);
+  margin-bottom: var(--spacing-500);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: var(--spacing-200);
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-500);
+  letter-spacing: var(--letter-spacing-500);
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+}
+
+.eyebrowOnForest {
+  color: var(--color-primary-200);
 }
 
 .sectionTitle {
   margin: 0;
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-700);
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-300);
+  line-height: var(--line-height-200);
+  letter-spacing: var(--letter-spacing-200);
   color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+  }
+}
+
+.sectionLink {
+  flex: none;
+  padding-bottom: var(--spacing-100);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--color-primary-500);
+  white-space: nowrap;
+}
+
+/* ── Hero ────────────────────────────────────────────────────────
+   A photographic plate, not a card — the design system's field-journal language. */
+
+.heroBand {
+  position: relative;
+  overflow: hidden;
+}
+
+.stripBand {
+  padding-block: var(--spacing-700);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-800);
+  }
+}
+
+/* ── Sell CTA ──────────────────────────────────────────────────── */
+
+.sellCta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-400);
+  text-align: center;
+  padding-block: var(--spacing-800);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-1000);
+  }
+}
+
+.sellTitle {
+  margin: 0;
+  max-width: 16ch;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1400);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+    max-width: 22ch;
+  }
+}
+
+.sellTitleAccent {
+  font-style: italic;
+  color: var(--color-primary-500);
+}
+
+.sellBody {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
 }

@@ -1,4 +1,6 @@
 import SocialProofStrip from '@/features/editorial/components/social-proof-strip';
+import Band from '@/components/layout/band';
+import Container from '@/components/layout/container';
 import { getMarketplaceStats } from '@/features/editorial/services/editorial';
 
 /**
@@ -11,5 +13,11 @@ export default async function StatsSection() {
   const stats = await getMarketplaceStats();
   if (stats.length === 0) return null;
 
-  return <SocialProofStrip variant="stats" stats={stats} />;
+  return (
+    <Band tone="sunken" as="section" aria-label="Marketplace at a glance">
+      <Container>
+        <SocialProofStrip variant="stats" stats={stats} />
+      </Container>
+    </Band>
+  );
 }

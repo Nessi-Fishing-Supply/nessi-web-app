@@ -1,0 +1,37 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.band {
+  &[data-space='md'] {
+    padding-block: var(--spacing-800);
+
+    @include breakpoint(md) {
+      padding-block: var(--spacing-1000);
+    }
+  }
+
+  &[data-space='lg'] {
+    padding-block: var(--spacing-900);
+
+    @include breakpoint(md) {
+      padding-block: var(--spacing-1100);
+    }
+  }
+
+  &[data-tone='page'] {
+    background: var(--surface-page);
+  }
+
+  &[data-tone='raised'] {
+    background: var(--surface-raised);
+  }
+
+  &[data-tone='sunken'] {
+    background: var(--surface-sunken);
+  }
+
+  // Sets the ink once, so children on the dark ground do not each have to know they landed on it.
+  &[data-tone='forest'] {
+    background: var(--surface-nav);
+    color: var(--color-white);
+  }
+}

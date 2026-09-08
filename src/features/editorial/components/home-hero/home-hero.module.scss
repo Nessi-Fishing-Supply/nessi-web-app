@@ -1,0 +1,162 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 26rem;
+  overflow: hidden;
+  isolation: isolate;
+
+  @include breakpoint(md) {
+    min-height: 32rem;
+    align-items: center;
+  }
+}
+
+.photo {
+  z-index: -2;
+}
+
+/* Plateau then fade. The copy sits ~32px off the base, so the scrim has to be at full strength
+   THERE rather than only at the very edge — a plain `to top` gradient is only opaque at the last
+   pixel row, which is how white text over a pale photograph ends up at 1:1 contrast.
+
+   A translucent BLACK film over photography is the sanctioned exception to the raw-value gate
+   (exceptions.md): a seller's photo is not a palette ground, and no alpha ramp is tokenized. */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 92%) 0%,
+    rgb(0 0 0 / 88%) 28%,
+    rgb(0 0 0 / 40%) 62%,
+    rgb(0 0 0 / 12%) 100%
+  );
+
+  @include breakpoint(md) {
+    background: linear-gradient(
+      to right,
+      rgb(0 0 0 / 90%) 0%,
+      rgb(0 0 0 / 80%) 38%,
+      rgb(0 0 0 / 24%) 72%,
+      rgb(0 0 0 / 6%) 100%
+    );
+  }
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-300);
+  padding-block: var(--spacing-700);
+
+  @include breakpoint(md) {
+    max-width: var(--width-page-max);
+    padding-block: var(--spacing-900);
+  }
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-200);
+}
+
+.featured {
+  display: inline-flex;
+  align-items: center;
+  height: var(--spacing-600);
+  padding-inline: var(--spacing-300);
+  border-radius: var(--radius-800);
+  background: var(--color-accent-500);
+
+  // Near-black on the brand orange, not white: white measures 3.03:1 there, which is the defect
+  // Phase 0 found across every secondary button.
+  color: var(--color-neutral-900);
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-700);
+  letter-spacing: var(--letter-spacing-500);
+  text-transform: uppercase;
+}
+
+.kicker {
+  margin: 0;
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-500);
+  letter-spacing: var(--letter-spacing-500);
+  text-transform: uppercase;
+  color: var(--color-accent-200);
+}
+
+.title {
+  margin: 0;
+  max-width: 18ch;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1400);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+  color: var(--color-surface-100);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+    max-width: 14ch;
+  }
+}
+
+.titleTail {
+  font-style: italic;
+  color: var(--color-surface-500);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-300);
+  margin: 0;
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-700);
+  color: var(--color-surface-100);
+}
+
+.priceNote {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-400);
+  color: var(--color-surface-500);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-400);
+  margin-top: var(--spacing-200);
+}
+
+.seller {
+  font-size: var(--font-size-600);
+  color: var(--color-surface-400);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  padding-inline: var(--spacing-600);
+  border-radius: var(--radius-800);
+  background: var(--color-accent-500);
+  color: var(--color-neutral-900);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-700);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--color-accent-300);
+  }
+}

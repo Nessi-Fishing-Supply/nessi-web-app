@@ -1,6 +1,14 @@
 // The hidden state is scoped under the attribute the component sets on mount, never on `.reveal`
 // itself. That is the whole fail-open mechanism: no script, no attribute, no hiding.
 
+/* Declared here rather than relying on a var() fallback: the component sets --reveal-index inline
+   per item, and a stylesheet that only ever renders its fallback is indistinguishable from a dead
+   token — which is exactly what the undefined-custom-property gate exists to catch. */
+
+.reveal {
+  --reveal-index: 0;
+}
+
 .reveal[data-reveal='ready'] {
   opacity: 0;
   transform: translateY(var(--spacing-400));
@@ -14,5 +22,5 @@
   transition:
     opacity var(--duration-400) var(--easing-out),
     transform var(--duration-400) var(--easing-out);
-  transition-delay: calc(var(--reveal-index, 0) * var(--duration-100));
+  transition-delay: calc(var(--reveal-index) * var(--duration-100));
 }

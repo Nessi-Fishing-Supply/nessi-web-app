@@ -6,9 +6,9 @@
 -- seeding editorial content through a migration would insert invented
 -- maker stories into production the moment anyone applied it.
 --
--- Everything here is fictional. Photos point at public objects already in
--- the hosted storage bucket so the local app renders real gear rather than
--- grey boxes; nothing is uploaded or written there.
+-- Everything here is fictional. Photos are Unsplash URLs so the local app
+-- renders real gear rather than grey boxes — dev only; nothing in
+-- production ever writes one (real photos go to Supabase Storage).
 --
 -- Sign in locally with any of:
 --   dana@nessi.test / password123
@@ -101,7 +101,8 @@ WHERE id = '33333333-3333-3333-3333-333333333333';
 INSERT INTO public.shops (
   id, owner_id, shop_name, slug, description, status,
   average_rating, review_count, total_transactions, follower_count,
-  is_verified, is_featured, tagline, identity_tags, created_at
+  is_verified, is_featured, tagline, identity_tags,
+  avatar_url, hero_banner_url, created_at
 )
 VALUES (
   '44444444-4444-4444-4444-444444444444',
@@ -111,6 +112,8 @@ VALUES (
   'active', 4.9, 132, 210, 640, true, true,
   'We build what we fish. If it has not survived a season on the Yellowstone, it does not get a name.',
   ARRAY['Small batch', 'Montana', 'Fly gear', 'Repairs welcome'],
+  'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=200&q=75&fm=jpg&fit=crop',
+  'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1400&q=75&fm=jpg&fit=crop',
   now() - interval '600 days'
 )
 ON CONFLICT (id) DO NOTHING;
@@ -203,25 +206,30 @@ ON CONFLICT (id) DO NOTHING;
 -- ============================================================
 -- 5. Photos
 --
--- Public objects already in the hosted bucket. next.config.mjs allows
--- *.supabase.co/storage/v1/object/public/**, so they render locally.
--- Several listings get two photos, which is what exercises the card's
--- scroll-snap strip.
+-- Unsplash gear photography, chosen so the local app looks like the
+-- approved Home design rather than like three repeated placeholders.
+-- Dev-only: `images.unsplash.com` is in next.config.mjs remotePatterns
+-- for exactly this, and nothing in production ever writes such a URL —
+-- real listing photos are uploaded to Supabase Storage by the listing
+-- routes. Several listings carry two photos, which is what exercises the
+-- card's scroll-snap strip.
 -- ============================================================
 
 INSERT INTO public.listing_photos (listing_id, image_url, thumbnail_url, position)
 VALUES
-  ('a0000001-0000-4000-8000-000000000001', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/674f4791-3eae-4bc7-b319-8f40aee0ef0b/d67cda09-a926-4f66-b563-7a85adcb9bf4.webp', NULL, 0),
-  ('a0000001-0000-4000-8000-000000000001', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/674f4791-3eae-4bc7-b319-8f40aee0ef0b/85db1876-e9ed-47bd-aef3-ab7d6dc4fa81.webp', NULL, 1),
-  ('a0000002-0000-4000-8000-000000000002', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/674f4791-3eae-4bc7-b319-8f40aee0ef0b/546ba00f-5e78-4a3c-968a-187a0c2bba4f.webp', NULL, 0),
-  ('a0000003-0000-4000-8000-000000000003', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/5d4615c4-7582-4c0f-957c-041c15ee7199/6651e5d6-6e2f-4eca-8245-ca87a10c11a2.webp', NULL, 0),
-  ('a0000003-0000-4000-8000-000000000003', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/5d4615c4-7582-4c0f-957c-041c15ee7199/a19dce31-c9a6-4aae-bd21-b46e4bceeed0.webp', NULL, 1),
-  ('a0000004-0000-4000-8000-000000000004', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/d0757f9f-0734-47e0-a20d-f49214aa50de/8d2c68fd-776d-496b-bd95-4134e3cfebcb.webp', NULL, 0),
-  ('a0000005-0000-4000-8000-000000000005', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/674f4791-3eae-4bc7-b319-8f40aee0ef0b/d67cda09-a926-4f66-b563-7a85adcb9bf4.webp', NULL, 0),
-  ('a0000006-0000-4000-8000-000000000006', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/5d4615c4-7582-4c0f-957c-041c15ee7199/6651e5d6-6e2f-4eca-8245-ca87a10c11a2.webp', NULL, 0),
-  ('a0000007-0000-4000-8000-000000000007', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/d0757f9f-0734-47e0-a20d-f49214aa50de/8d2c68fd-776d-496b-bd95-4134e3cfebcb.webp', NULL, 0),
-  ('a0000008-0000-4000-8000-000000000008', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/674f4791-3eae-4bc7-b319-8f40aee0ef0b/85db1876-e9ed-47bd-aef3-ab7d6dc4fa81.webp', NULL, 0),
-  ('a0000009-0000-4000-8000-000000000009', 'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/5d4615c4-7582-4c0f-957c-041c15ee7199/a19dce31-c9a6-4aae-bd21-b46e4bceeed0.webp', NULL, 0);
+  ('a0000001-0000-4000-8000-000000000001', 'https://images.unsplash.com/photo-1593442998882-7cb49031174b?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000001-0000-4000-8000-000000000001', 'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
+  ('a0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1636404052981-a107622e09e0?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1657071825728-390f4dad9b31?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
+  ('a0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1592929043000-fbea34bc8ad5?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1618323915383-3512a81165e9?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
+  ('a0000004-0000-4000-8000-000000000004', 'https://images.unsplash.com/photo-1597957722301-dc702c4e91ec?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1618323915383-3512a81165e9?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1592929043000-fbea34bc8ad5?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
+  ('a0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000008-0000-4000-8000-000000000008', 'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000009-0000-4000-8000-000000000009', 'https://images.unsplash.com/photo-1636404052981-a107622e09e0?w=1200&q=75&fm=jpg&fit=crop', NULL, 0);
 
 UPDATE public.listings l
 SET cover_photo_url = (
@@ -243,13 +251,13 @@ VALUES
    'A fly is a promise you make to water you have not seen yet.',
    'Mara Vance started tying at a kitchen table in Livingston because the shop patterns kept coming apart on the Yellowstone. Twenty years later the table is a bench, the bench is a garage, and the patterns still get tested before they get sold. Nothing leaves with a name on it until it has been fished through a season.',
    'Mara Vance',
-   'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/5d4615c4-7582-4c0f-957c-041c15ee7199/6651e5d6-6e2f-4eca-8245-ca87a10c11a2.webp',
+   'https://images.unsplash.com/photo-1592929043000-fbea34bc8ad5?w=1200&q=75&fm=jpg&fit=crop',
    'Streamers drying on the bench, Livingston MT',
    true, 0),
   ('44444444-4444-4444-4444-444444444444',
    'Secondhand gear has already told you the truth about itself.',
    'The best rod in the garage is a Fenwick that came out of an estate sale with a cracked tip. Rebuilt once, fished for eleven seasons. That is the argument for buying used: a rod that has survived somebody else is a rod that will survive you.',
    'Mara Vance',
-   'https://aquubzufyrgkokvjggze.supabase.co/storage/v1/object/public/listing-images/6b2e3b04-0d84-4be7-afb1-968882379125/674f4791-3eae-4bc7-b319-8f40aee0ef0b/546ba00f-5e78-4a3c-968a-187a0c2bba4f.webp',
+   'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1200&q=75&fm=jpg&fit=crop',
    'The rebuilt Fenwick',
    true, 1);

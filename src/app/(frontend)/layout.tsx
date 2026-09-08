@@ -39,8 +39,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${dmSans.variable} ${dmSans.className} ${dmSerif.variable}`}>
+    /* The font variables belong on <html>, not <body>.
+       `src/styles/variables/typography.scss` declares --font-family-sans and --font-family-serif
+       on `:root`, and each is `var(--font-dm-*), 'Name', fallback`. A custom property whose value
+       references an undefined variable is invalid at computed-value time, and descendants inherit
+       that invalid result rather than re-evaluating it — so while these lived on <body>, both
+       tokens were dead for the whole document. The sans one was masked by dmSans.className setting
+       font-family directly; the serif one had no mask, so every `var(--font-family-serif)` in the
+       app silently rendered in DM Sans. */
+    <html lang="en" className={`${dmSans.variable} ${dmSerif.variable}`}>
+      <body className={dmSans.className}>
         <Providers>
           <AppShell>{children}</AppShell>
           <div id={MODAL_ROOT_ID} />
