@@ -41,6 +41,7 @@ vi.mock('@/features/listings/components/create-wizard/steps/review-step', () => 
 
 const listing: ListingWithPhotos = {
   id: 'listing-1',
+  is_featured: false,
   seller_id: 'user-1',
   member_id: 'user-1',
   shop_id: null,

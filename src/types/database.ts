@@ -7,11 +7,6 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.4"
-  }
   graphql_public: {
     Tables: {
       [_ in never]: never
@@ -199,6 +194,54 @@ export type Database = {
           },
         ]
       }
+      listing_drafts: {
+        Row: {
+          created_at: string
+          current_step: number
+          data: Json
+          expires_at: string
+          id: string
+          seller_id: string
+          shop_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_step?: number
+          data?: Json
+          expires_at?: string
+          id?: string
+          seller_id: string
+          shop_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_step?: number
+          data?: Json
+          expires_at?: string
+          id?: string
+          seller_id?: string
+          shop_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_drafts_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_drafts_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_photos: {
         Row: {
           created_at: string
@@ -246,6 +289,7 @@ export type Database = {
           favorite_count: number
           id: string
           inquiry_count: number
+          is_featured: boolean
           is_visible: boolean
           location_city: string | null
           location_state: string | null
@@ -280,6 +324,7 @@ export type Database = {
           favorite_count?: number
           id?: string
           inquiry_count?: number
+          is_featured?: boolean
           is_visible?: boolean
           location_city?: string | null
           location_state?: string | null
@@ -314,6 +359,7 @@ export type Database = {
           favorite_count?: number
           id?: string
           inquiry_count?: number
+          is_featured?: boolean
           is_visible?: boolean
           location_city?: string | null
           location_state?: string | null
@@ -339,6 +385,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "listings_member_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "listings_seller_id_fkey"
             columns: ["seller_id"]
             isOneToOne: false
@@ -354,6 +407,56 @@ export type Database = {
           },
           {
             foreignKeyName: "products_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      maker_stories: {
+        Row: {
+          author: string
+          created_at: string
+          id: string
+          image_caption: string | null
+          image_url: string
+          is_published: boolean
+          narrative: string
+          quote: string
+          shop_id: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          author: string
+          created_at?: string
+          id?: string
+          image_caption?: string | null
+          image_url: string
+          is_published?: boolean
+          narrative: string
+          quote: string
+          shop_id: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          author?: string
+          created_at?: string
+          id?: string
+          image_caption?: string | null
+          image_url?: string
+          is_published?: boolean
+          narrative?: string
+          quote?: string
+          shop_id?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "maker_stories_shop_id_fkey"
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
@@ -1142,7 +1245,7 @@ export type Database = {
       }
       shop_ownership_transfers: {
         Row: {
-          created_at: string | null
+          created_at: string
           expires_at: string
           from_member_id: string
           id: string
@@ -1152,7 +1255,7 @@ export type Database = {
           token: string
         }
         Insert: {
-          created_at?: string | null
+          created_at?: string
           expires_at: string
           from_member_id: string
           id?: string
@@ -1162,7 +1265,7 @@ export type Database = {
           token?: string
         }
         Update: {
-          created_at?: string | null
+          created_at?: string
           expires_at?: string
           from_member_id?: string
           id?: string
@@ -1247,6 +1350,8 @@ export type Database = {
           follower_count: number
           hero_banner_url: string | null
           id: string
+          identity_tags: string[]
+          is_featured: boolean
           is_stripe_connected: boolean
           is_verified: boolean
           owner_id: string
@@ -1259,6 +1364,7 @@ export type Database = {
           stripe_subscription_id: string | null
           subscription_status: string
           subscription_tier: string
+          tagline: string | null
           total_transactions: number
           updated_at: string
         }
@@ -1272,6 +1378,8 @@ export type Database = {
           follower_count?: number
           hero_banner_url?: string | null
           id?: string
+          identity_tags?: string[]
+          is_featured?: boolean
           is_stripe_connected?: boolean
           is_verified?: boolean
           owner_id: string
@@ -1284,6 +1392,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_status?: string
           subscription_tier?: string
+          tagline?: string | null
           total_transactions?: number
           updated_at?: string
         }
@@ -1297,6 +1406,8 @@ export type Database = {
           follower_count?: number
           hero_banner_url?: string | null
           id?: string
+          identity_tags?: string[]
+          is_featured?: boolean
           is_stripe_connected?: boolean
           is_verified?: boolean
           owner_id?: string
@@ -1309,6 +1420,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_status?: string
           subscription_tier?: string
+          tagline?: string | null
           total_transactions?: number
           updated_at?: string
         }
@@ -1389,7 +1501,7 @@ export type Database = {
           event_id: string
           event_type: string
           id: string
-          payload: Json
+          payload: Json | null
           processed_at: string | null
           source: string
           status: string
@@ -1400,7 +1512,7 @@ export type Database = {
           event_id: string
           event_type: string
           id?: string
-          payload?: Json
+          payload?: Json | null
           processed_at?: string | null
           source: string
           status?: string
@@ -1411,7 +1523,7 @@ export type Database = {
           event_id?: string
           event_type?: string
           id?: string
-          payload?: Json
+          payload?: Json | null
           processed_at?: string | null
           source?: string
           status?: string
@@ -1435,8 +1547,6 @@ export type Database = {
         Returns: undefined
       }
       check_slug_available: { Args: { p_slug: string }; Returns: boolean }
-      is_thread_creator: { Args: { p_thread_id: string }; Returns: boolean }
-      is_thread_participant: { Args: { p_thread_id: string }; Returns: boolean }
       release_expired_reservations: { Args: never; Returns: undefined }
       release_slug: {
         Args: { p_entity_id: string; p_entity_type: string }
@@ -1446,6 +1556,8 @@ export type Database = {
         Args: { p_entity_id: string; p_entity_type: string; p_slug: string }
         Returns: undefined
       }
+      show_limit: { Args: never; Returns: number }
+      show_trgm: { Args: { "": string }; Returns: string[] }
     }
     Enums: {
       flag_reason:
@@ -1695,3 +1807,4 @@ export const Constants = {
     },
   },
 } as const
+
