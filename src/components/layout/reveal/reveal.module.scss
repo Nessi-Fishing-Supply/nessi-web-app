@@ -1,0 +1,18 @@
+// The hidden state is scoped under the attribute the component sets on mount, never on `.reveal`
+// itself. That is the whole fail-open mechanism: no script, no attribute, no hiding.
+
+.reveal[data-reveal='ready'] {
+  opacity: 0;
+  transform: translateY(var(--spacing-400));
+}
+
+.reveal[data-reveal='shown'] {
+  opacity: 1;
+  transform: none;
+
+  // Composited properties only — no layout, so no cumulative layout shift.
+  transition:
+    opacity var(--duration-400) var(--easing-out),
+    transform var(--duration-400) var(--easing-out);
+  transition-delay: calc(var(--reveal-index, 0) * var(--duration-100));
+}

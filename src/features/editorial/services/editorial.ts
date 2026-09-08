@@ -104,22 +104,36 @@ export async function getHighlightShop(): Promise<HighlightShop | null> {
 
     const { data: preview } = await supabase
       .from('listings')
-      .select('price_cents, cover_photo_url')
+      .select('price_cents, cover_photo_url, location_city, location_state')
       .eq('shop_id', row.id)
       .eq('status', 'active')
       .not('cover_photo_url', 'is', null)
       .limit(SHOP_PREVIEW_COUNT);
+
+    const items = preview ?? [];
+
+    // The DS block is built around a photograph. Rather than render it empty, fall back to the
+    // shop's own first listing photo, and skip the block entirely when there is neither.
+    const heroImage = row.hero_banner_url ?? items[0]?.cover_photo_url ?? null;
+    if (!heroImage) return null;
+
+    // Shops have no location column, so the honest answer is where their gear is.
+    const withPlace = items.find((i) => i.location_city && i.location_state);
+    const location = withPlace
+      ? `${withPlace.location_city}, ${withPlace.location_state}`
+      : 'Location not given';
 
     return {
       slug: row.slug,
       shopName: row.shop_name,
       tagline: row.tagline,
       identityTags: row.identity_tags ?? [],
+      location,
       avatarUrl: row.avatar_url,
-      heroImage: row.hero_banner_url,
+      heroImage,
       rating: row.average_rating ?? 0,
       salesCount: row.total_transactions ?? 0,
-      previewItems: (preview ?? []).map((p) => ({
+      previewItems: items.map((p) => ({
         image: p.cover_photo_url as string,
         price: p.price_cents,
       })),

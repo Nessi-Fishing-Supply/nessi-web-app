@@ -1,0 +1,23 @@
+.page {
+  display: grid;
+
+  // minmax(0, 1fr), never a bare 1fr: a grid item's default `min-width: auto` is its min-content
+  // width, and a listing card's photo strip reports a large one. A bare track lets the page grow
+  // wider than the viewport, which on a phone widens the layout viewport and takes the fixed shell
+  // chrome off screen with it.
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-800);
+  padding-block: var(--spacing-500);
+}
+
+.hero {
+  display: grid;
+  gap: var(--spacing-300);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-700);
+  color: var(--color-neutral-900);
+}

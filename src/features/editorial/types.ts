@@ -24,8 +24,11 @@ export interface HighlightShop {
   shopName: string;
   tagline: string;
   identityTags: string[];
+  /** Shops carry no location column — this is derived from where their listings are. */
+  location: string;
   avatarUrl: string | null;
-  heroImage: string | null;
+  /** Guaranteed non-null: the block is skipped when there is no image to run it with. */
+  heroImage: string;
   rating: number;
   salesCount: number;
   previewItems: { image: string; price: number }[];
