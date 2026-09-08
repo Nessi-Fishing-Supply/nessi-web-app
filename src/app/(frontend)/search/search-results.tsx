@@ -158,7 +158,12 @@ export default function SearchResults() {
             >
               <ListingGrid>
                 {listings.map((listing, index) => (
-                  <ListingCard key={listing.id} listing={listing} priority={index === 0} />
+                  <ListingCard
+                    key={listing.id}
+                    listing={listing}
+                    priority={index === 0}
+                    density="compact"
+                  />
                 ))}
               </ListingGrid>
             </Pagination>
