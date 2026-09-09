@@ -59,14 +59,24 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
 
 ## Legal pages — blocker (added 2026-09-08)
 
-- [ ] **Terms of Service** — no `/terms` route exists. Required before launch: Nessi takes payments
-      through Stripe, holds funds in escrow, and hosts user-generated listings. Stripe's connected-account
-      requirements expect published terms.
-- [ ] **Privacy Policy** — no `/privacy` route exists. Required: the app stores personal data, uploaded
-      photos and message history.
-- [ ] **About / Help** — no `/about`, `/help`, `/contact` or `/faq` route exists.
+- [ ] **Terms of Service** — `/terms` now exists and is **deliberately empty of terms**
+      (`src/app/(frontend)/terms/page.tsx`). It carries a notice saying the document is unpublished, a
+      list of what it will cover, and nothing a reader could mistake for a contract. Required before
+      launch: Nessi takes payments through Stripe, holds funds in escrow, and hosts user-generated
+      listings. Stripe's connected-account requirements expect published terms. **The page must not be
+      filled in by anyone but counsel** — plausible-sounding clauses are worse than the placeholder,
+      because a buyer would read them and believe them.
+- [ ] **Privacy Policy** — `/privacy` exists under the same rule
+      (`src/app/(frontend)/privacy/page.tsx`). Its "What Nessi handles today" section is a plain
+      description of current practice, every line of it checkable against the code (Stripe for cards,
+      Resend for email, `src/libs/moderation` for message screening, `orders_buyer_id_fkey ON DELETE
+  SET NULL` for what survives account deletion). The published policy still needs the legal basis
+      per item, retention periods, every processor named, and the data-subject request route.
+- [x] **About** — ~~no `/about` route exists.~~ Done: `src/app/(frontend)/about/page.tsx`, real copy,
+      no placeholder. `/help`, `/contact` and `/faq` still do not exist and are not linked from
+      anywhere — there is no published support address to point them at.
 
-SP2 ships the site footer and **stub routes** so its links resolve rather than 404, but the copy is
-writing, not engineering, and is not covered by any redesign phase. Found on 2026-09-08 when the owner
-asked whether a footer was planned — no phase owned one, and the route coverage table could not have
-surfaced it, because it enumerates routes that exist.
+SP2 shipped the site footer (`src/components/navigation/site-footer/`) and these routes so its links
+resolve rather than 404. Found on 2026-09-08 when the owner asked whether a footer was planned — no
+phase owned one, and the route coverage table could not have surfaced it, because it enumerates
+routes that exist.

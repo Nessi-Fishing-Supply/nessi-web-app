@@ -1,0 +1,75 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.title {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1400);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+  }
+}
+
+.intro {
+  margin: var(--spacing-500) 0 0;
+  font-size: var(--font-size-800);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
+}
+
+.body {
+  margin-top: var(--spacing-800);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-800);
+
+  h2 {
+    margin: var(--spacing-800) 0 var(--spacing-300);
+    font-size: var(--font-size-1000);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-200);
+    color: var(--color-neutral-900);
+  }
+
+  p {
+    margin: 0 0 var(--spacing-500);
+  }
+
+  ul {
+    margin: 0 0 var(--spacing-500);
+    padding-left: var(--spacing-500);
+  }
+
+  li {
+    margin-bottom: var(--spacing-200);
+  }
+
+  /* Underlined, not just recolored. The link green and the body neutral are a shade apart at this
+     size, so color alone would be the only thing marking a link in running text — which is WCAG
+     1.4.1, and is unreadable for anyone who cannot tell the two apart. */
+  a {
+    color: var(--color-primary-500);
+    text-decoration: underline;
+    text-underline-offset: var(--spacing-50);
+
+    &:hover {
+      color: var(--color-primary-400);
+    }
+  }
+}
+
+/* A boxed aside for a status note the reader has to see before they act on the page. */
+.notice {
+  margin: var(--spacing-700) 0 0;
+  padding: var(--spacing-500);
+  border-left: 3px solid var(--color-accent-500);
+  border-radius: var(--radius-200);
+  background: var(--surface-overlay);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-800);
+}

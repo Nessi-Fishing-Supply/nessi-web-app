@@ -32,10 +32,16 @@
   }
 }
 
-// The only in-flow consumer of the bottom inset (0 at lg and on opt-out routes).
+// The in-flow consumer of the bottom inset (0 at lg and on opt-out routes) — unless a footer
+// follows, in which case the clearance belongs to the footer as the genuinely last element.
 .content {
   display: block;
   padding-bottom: var(--shell-bottom-inset);
+
+  // Both paying for it would leave a band of empty page between the content and the footer.
+  &[data-footer='true'] {
+    padding-bottom: 0;
+  }
 
   // Programmatic skip-link target, not an interactive control.
   &:focus-visible {

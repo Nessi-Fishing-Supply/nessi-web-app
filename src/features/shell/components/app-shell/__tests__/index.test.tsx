@@ -84,14 +84,18 @@ vi.mock('@/features/notifications/services/notifications', () => ({
 const messagingUnread = vi.hoisted(() => vi.fn());
 vi.mock('@/features/messaging/services/messaging', () => ({ getUnreadCount: messagingUnread }));
 
-function renderShell(children: ReactNode = <p>Page</p>) {
+function renderShell(children: ReactNode = <p>Page</p>, footer?: ReactNode) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={queryClient}>
-      <AppShell>{children}</AppShell>
+      <AppShell footer={footer}>{children}</AppShell>
     </QueryClientProvider>,
   );
 }
+
+// A stand-in for the real SiteFooter: this test is about whether the slot renders, and on which
+// routes — the footer's own contents have their own test.
+const footerSlot = <footer data-testid="site-footer">Footer</footer>;
 
 // PrimaryNav (lg+) and BottomTabBar (below lg) are both real, unmocked, and both carry
 // aria-label="Primary" — CSS-toggled per breakpoint so exactly one is exposed at a time (see
@@ -261,5 +265,29 @@ describe('AppShell', () => {
     useShellStore.setState({ searchOverlayOpen: true });
     renderShell();
     expect(document.querySelector('[data-shell-bottom-bar]')).toHaveAttribute('inert');
+  });
+
+  it('renders the footer slot after main on a public surface', () => {
+    nav.pathname = '/';
+    renderShell(<p>Page</p>, footerSlot);
+    const main = document.getElementById(MAIN_CONTENT_ID) as HTMLElement;
+    const footer = screen.getByTestId('site-footer');
+    expect(main.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // The footer is then the last in-flow element, so it — not <main> — owns the bottom-bar
+    // clearance. This flag is what hands the inset over in app-shell.module.scss.
+    expect(main).toHaveAttribute('data-footer', 'true');
+  });
+
+  it('withholds the footer from a private account surface', () => {
+    nav.pathname = '/dashboard/orders';
+    renderShell(<p>Page</p>, footerSlot);
+    expect(screen.queryByTestId('site-footer')).not.toBeInTheDocument();
+    expect(document.getElementById(MAIN_CONTENT_ID)).not.toHaveAttribute('data-footer');
+  });
+
+  it('renders no footer when the layout passes none', () => {
+    nav.pathname = '/';
+    renderShell();
+    expect(document.querySelector('footer')).toBeNull();
   });
 });

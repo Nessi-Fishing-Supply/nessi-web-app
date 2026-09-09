@@ -228,6 +228,23 @@ export const SHELL_ROUTES: readonly ShellRoute[] = [
   },
 ];
 
+/**
+ * Does this route get the site footer?
+ *
+ * Derived from the top bar rather than carried as a per-row flag, because the two answer the same
+ * question. The footer is public wayfinding — categories, the sell pitch, the legal links — and it
+ * belongs to exactly the surfaces that wear the brand bar. A dashboard page carries a back-titled
+ * `detail` bar because it is a private account surface; a wizard carries no bar at all because it
+ * owns its own exits; an auth or invite flow carries `minimal` because everything but the flow is
+ * a distraction. None of those wants a wall of links under it.
+ *
+ * A separate `footer` field on every row would say the same thing in twenty places and drift the
+ * first time someone added a route and set only one of them.
+ */
+export function hasFooter(config: ShellConfig): boolean {
+  return config.topBar === 'brand';
+}
+
 function normalisePathname(pathname: string): string {
   const stripped = pathname.replace(/\/+$/, '');
   return stripped === '' ? '/' : stripped;

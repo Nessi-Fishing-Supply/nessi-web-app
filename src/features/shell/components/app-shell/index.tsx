@@ -25,6 +25,7 @@ import {
 } from '@/features/shell/constants';
 import { useKeyboardOpen } from '@/features/shell/hooks/use-keyboard-open';
 import { useSellEntry } from '@/features/shell/hooks/use-sell-entry';
+import { hasFooter } from '@/features/shell/config/routes';
 import { useShellConfig } from '@/features/shell/hooks/use-shell-config';
 import { useTabItems } from '@/features/shell/hooks/use-tab-items';
 import useShellStore, { selectAnyShellOverlayOpen } from '@/features/shell/stores/shell-store';
@@ -32,6 +33,14 @@ import styles from './app-shell.module.scss';
 
 export interface AppShellProps {
   children: React.ReactNode;
+  /**
+   * The site footer, passed in as a slot rather than imported here.
+   *
+   * This component is `'use client'`, so anything it imports is client code. The footer is static
+   * markup and links with no behaviour at all — handing it in from the server layout keeps every
+   * byte of it out of the browser bundle. The route registry still decides whether it renders.
+   */
+  footer?: React.ReactNode;
 }
 
 /**
@@ -41,12 +50,13 @@ export interface AppShellProps {
  * route registry so the step-1 `--shell-bottom-inset` / `--shell-top-inset` tokens resolve per
  * route.
  */
-export default function AppShell({ children }: AppShellProps) {
+export default function AppShell({ children, footer }: AppShellProps) {
   const config = useShellConfig();
   const items = useTabItems();
   const { onSell, busy } = useSellEntry();
   // Registry rows with `none` at both breakpoints (wizards) render no banner at all.
   const showTopBar = !(config.topBar === 'none' && config.topBarDesktop === 'none');
+  const showFooter = footer != null && hasFooter(config);
   const detail =
     config.topBar === 'detail' && config.detailTitle && config.backHref && config.backLabel
       ? { title: config.detailTitle, backHref: config.backHref, backLabel: config.backLabel }
@@ -109,9 +119,15 @@ export default function AppShell({ children }: AppShellProps) {
       <Suspense fallback={null}>
         <AuthQueryListener />
       </Suspense>
-      <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.content}>
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className={styles.content}
+        data-footer={showFooter ? 'true' : undefined}
+      >
         {children}
       </main>
+      {showFooter ? footer : null}
       <BottomTabBar
         items={items}
         sell={<SellFab onClick={(event) => onSell(event.currentTarget)} busy={busy} />}

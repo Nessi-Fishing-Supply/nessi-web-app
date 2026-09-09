@@ -4,6 +4,7 @@ import type { Viewport } from 'next';
 import '@/styles/globals.scss';
 import Providers from '@/libs/providers';
 import AppShell from '@/features/shell/components/app-shell';
+import SiteFooter from '@/components/navigation/site-footer';
 import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
@@ -50,7 +51,9 @@ export default function RootLayout({
     <html lang="en" className={`${dmSans.variable} ${dmSerif.variable}`}>
       <body className={dmSans.className}>
         <Providers>
-          <AppShell>{children}</AppShell>
+          {/* SiteFooter is passed as a slot, not imported by AppShell: AppShell is a client
+              component, and the footer is static markup that has no business in the bundle. */}
+          <AppShell footer={<SiteFooter />}>{children}</AppShell>
           <div id={MODAL_ROOT_ID} />
         </Providers>
         <Analytics />
