@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 /* Block padding only — Container owns the inline gutters, and its --spacing-page-* ramp is what
    every other page-level surface in the app is measured against. */
@@ -122,15 +123,14 @@
   }
 }
 
-.title {
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-  margin: 0;
+/* This module declared `.title` TWICE. The second one, written later for a different job, silently
+   won — so /search's page heading was styled by a rule nobody wrote for it, and the rule that was
+   written for it was dead. One rule now, on the shared mixin. */
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1300);
-  }
+.title {
+  @include page-title;
+
+  margin-bottom: var(--spacing-400);
 }
 
 /* ── The field ────────────────────────────────────────────────────
@@ -200,18 +200,6 @@
   &:focus-visible {
     outline: var(--spacing-50) solid var(--color-primary-500);
     outline-offset: var(--focus-ring-offset);
-  }
-}
-
-.title {
-  margin: 0 0 var(--spacing-400);
-  font-size: var(--font-size-1300);
-  font-weight: var(--font-weight-300);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1500);
   }
 }
 
