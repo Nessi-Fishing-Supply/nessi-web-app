@@ -305,11 +305,11 @@ nothing. That migration is now unblocked and belongs to SP2-SP7.
 | **SP1** Navigation shell + account hub _(complete 2026-09-08)_ | Shell chrome on **every** route; `/dashboard` (account hub); `/dashboard/notifications` (new); `/search` landing (thin — SP2 owns the body)                                                 |
 | **Phase 0** Component layer _(complete 2026-09-05)_            | none directly — underpins all of them                                                                                                                                                       |
 | **SP2** Home + Browse _(complete 2026-09-09)_                  | `/` · `/search` (results body) · `/category/[slug]` · the **site footer** (shell chrome, previously unowned) · `/terms`, `/privacy` (placeholders — launch blockers) · `/about` (real copy) |
-| **SP3** Listing detail + cart                                  | `/listing/[id]` · `/cart`                                                                                                                                                                   |
-| **SP4** Sell flow                                              | `/sell` · `/dashboard/listings/new` · `/dashboard/listings/[id]/edit`                                                                                                                       |
-| **SP5** Seller + orders                                        | `/dashboard/listings` · `/dashboard/sales` · `/dashboard/orders` · `/dashboard/payouts` · `/shop/[slug]` · `/dashboard/shop/create` · `/dashboard/shop/settings` · `/dashboard/shop/roles`  |
-| **SP6** Inbox + Saved                                          | `/dashboard/messages` · `/dashboard/messages/[thread_id]` · `/dashboard/watchlist` · `/dashboard/following`                                                                                 |
-| **SP7** Profiles + entry                                       | `/member/[slug]` · `/dashboard/account` · `/dashboard/account/blocked-members` · `/onboarding` · `/auth/reset-password` · `/invite/[token]` · `/shop/transfer/[token]`                      |
+| **SP3** Listing detail + cart _(pass complete 2026-09-09)_     | `/listing/[id]` · `/cart`                                                                                                                                                                   |
+| **SP4** Sell flow _(pass complete 2026-09-09)_                 | `/sell` · `/dashboard/listings/new` · `/dashboard/listings/[id]/edit`                                                                                                                       |
+| **SP5** Seller + orders _(pass complete 2026-09-09)_           | `/dashboard/listings` · `/dashboard/sales` · `/dashboard/orders` · `/dashboard/payouts` · `/shop/[slug]` · `/dashboard/shop/create` · `/dashboard/shop/settings` · `/dashboard/shop/roles`  |
+| **SP6** Inbox + Saved _(pass complete 2026-09-09)_             | `/dashboard/messages` · `/dashboard/messages/[thread_id]` · `/dashboard/watchlist` · `/dashboard/following`                                                                                 |
+| **SP7** Profiles + entry _(pass complete 2026-09-09)_          | `/member/[slug]` · `/dashboard/account` · `/dashboard/account/blocked-members` · `/onboarding` · `/auth/reset-password` · `/invite/[token]` · `/shop/transfer/[token]`                      |
 | **SP1 step 8**                                                 | `/dev/components` (the showcase)                                                                                                                                                            |
 
 **When you add a route, add it to this table in the same PR.** A route absent from this table is a route
@@ -555,9 +555,32 @@ DONE 09-08      DONE 09-05     browse         cart             orders  saved   e
   watchlist, orders, following, messages and payouts were rewritten in the voice guide's own
   register; `/shop/[slug]` and `/member/[slug]` joined the shared 1200px column.
 
-**What is left in SP5-SP7 is the page bodies themselves** — the order detail panel, the shop
-settings sections, the thread view, the onboarding wizard. The sweep above made them consistent;
-it did not redesign them.
+**SP5-SP7 page bodies had their pass on 2026-09-09.** What that found, beyond consistency:
+
+- **`/dashboard/orders` had its two halves swapped.** The page is a `3fr 2fr` grid and its `<h1>`
+  was simply the first cell, so every item after it shifted one place — the order list rendered in
+  the right-hand column at the top and the detail panel in the left column below it. It also
+  rendered "Select an order to view details" beside an empty state saying there are no orders.
+- **`/dashboard/payouts` instructed sellers to do something impossible.** There is no Stripe
+  Connect onboarding route (`src/app/api/stripe/` has `balance` and `payouts` only), so "Connect a
+  bank account" was an instruction with nothing behind it. The page says what is true instead.
+- **`/dashboard/messages` had five tabs in a 280px panel**, two of them unreachable with no
+  scrollbar or fade to say so.
+- **The profiles disagreed with each other and with the design system.** The member page centered
+  its header over left-aligned sections; both pages put a `--color-neutral-200` gray slab on the
+  sand ground; `primary_species` rendered raw, so a stored `largemouth-bass` reached the reader as
+  "LARGEMOUTH-BASS".
+- **The app had no background.** `globals.scss` painted none, so every page shorter than the
+  viewport ended in browser white — more than half the screen on most dashboard routes at 375.
+
+**The measures are mixins now, not per-page decisions.** `page-title` and `section-title` in
+`src/styles/mixins/typography.scss`; `dashboard-page` and `dashboard-form-page` in
+`src/styles/mixins/layout.scss`. Before them the same `<h1>` rendered at seven sizes and the
+dashboard column at four widths, two of which were not tokens.
+
+**What is genuinely left is feature work, not redesign**: the Stripe Connect onboarding route, the
+dashboard summary endpoint, browse-by-species, and the Terms and Privacy copy. All four are in
+`docs/launch-checklist.md`.
 
 **Three things SP3 inherits, none of them optional:**
 

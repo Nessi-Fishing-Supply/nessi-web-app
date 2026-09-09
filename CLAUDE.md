@@ -38,8 +38,13 @@ every route and every catalogued component to exactly one phase. Read it before 
 to it when you add a route.
 
 SP1 navigation shell + account hub **(complete)** · Phase 0 shared component layer **(complete)** ·
-SP2 Home + Browse **(complete)** · **SP3 Listing detail + cart (next)** · SP4 Sell flow ·
-SP5 Seller + orders · SP6 Inbox + Saved · SP7 Profiles + entry.
+SP2 Home + Browse **(complete)** · SP3 Listing detail + cart **(pass complete)** · SP4 Sell flow
+**(pass complete)** · SP5 Seller + orders **(pass complete)** · SP6 Inbox + Saved **(pass
+complete)** · SP7 Profiles + entry **(pass complete)**.
+
+Every route has now had a redesign pass. What remains is feature work the redesign surfaced and
+could not fix — the Stripe Connect onboarding route, the dashboard summary endpoint,
+browse-by-species, and the Terms and Privacy copy — all tracked in `docs/launch-checklist.md`.
 
 Phase 0 is not optional and runs before every page-body phase: the DS catalog has 14 primitives that
 exist but lack their DS variants (Button, Modal, Pill among them) and 8 with no shared implementation at
@@ -306,6 +311,9 @@ All file and folder names use **kebab-case**, enforced by `eslint-plugin-check-f
   misspelled — the assertion checks the proxy, not the code.
 - **TypeScript** — `strict: true`. Run `pnpm typecheck` for standalone type checking.
 - **CI** — GitHub Actions runs lint, lint:styles, typecheck, format:check, test:run, and build on every PR and push to main.
+- **Layout measures are mixins too.** `src/styles/mixins/layout.scss` defines `dashboard-page` and
+  `dashboard-form-page`. Before them the dashboard's pages capped themselves at four different
+  widths, so the content column moved as you navigated beside a sidebar that did not.
 - **Typography is a mixin, not a per-page decision.** `src/styles/mixins/typography.scss` defines
   `page-title` (the `<h1>` naming a page) and `section-title` (the `<h2>` naming a block within
   one). Consume them; never restate their declarations. Before they existed the same `<h1>` rendered
