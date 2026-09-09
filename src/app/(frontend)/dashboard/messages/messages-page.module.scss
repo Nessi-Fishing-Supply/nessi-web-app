@@ -21,14 +21,19 @@
   flex: 1;
   min-height: 0;
 
+  /* 280px could not hold five tabs. "Custom" was clipped mid-word and "Direct" was off the panel
+     entirely, with no scrollbar and no fade to say so — five filters of which three were reachable.
+     The thread list is also the thing you actually navigate with, and it had the narrower half of
+     the screen against a chat panel that is empty until you pick something. */
+
   @include breakpoint(lg) {
     flex: none;
-    width: 280px;
+    width: 340px;
     border-right: 1px solid var(--color-neutral-200);
   }
 
   @include breakpoint(xl) {
-    width: 320px;
+    width: 380px;
   }
 }
 
@@ -44,9 +49,20 @@
   @include page-title;
 }
 
+/* Scrolls rather than clips. Even at 380px five tabs are tight at the largest text size, and a
+   filter you cannot reach is worse than one you have to swipe to — same treatment the listings
+   dashboard's tab row already uses. */
+
 .tabsWrap {
   padding: 0 var(--spacing-400);
+  overflow-x: auto;
   border-bottom: 1px solid var(--color-neutral-200);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .listContent {

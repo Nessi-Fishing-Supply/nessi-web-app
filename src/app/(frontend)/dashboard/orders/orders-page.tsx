@@ -74,7 +74,10 @@ export default function OrdersPage() {
         )}
       </div>
 
-      <div className={styles.detailColumn}>
+      {/* No detail column at all when there are no orders. It used to render a panel reading
+          "Select an order to view details" beside an empty state explaining that there are no
+          orders — an instruction to pick from nothing. */}
+      <div className={styles.detailColumn} hidden={!isLoading && !isError && orders.length === 0}>
         <SlidePanel isOpen={isOrderSelected} onClose={handleClose} ariaLabel="Order details">
           {isDetailLoading ? (
             <div className={styles.detailLoading}>

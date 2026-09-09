@@ -19,6 +19,15 @@
 
 .heading {
   @include page-title;
+
+  /* Spans both columns. Without this it was simply the grid's FIRST CELL, so every item after it
+     shifted one place: the order list rendered in the right-hand column at the top, and the detail
+     panel in the left-hand column below it. The page had its two halves swapped and stacked
+     diagonally, which is what "grid-template-rows: auto 1fr" was written to prevent. */
+
+  @include breakpoint(lg) {
+    grid-column: 1 / -1;
+  }
 }
 
 .listColumn {

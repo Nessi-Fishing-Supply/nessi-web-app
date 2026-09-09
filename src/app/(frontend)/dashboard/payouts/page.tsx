@@ -28,11 +28,20 @@ export default function PayoutsPage() {
     return (
       <div className={styles.page}>
         <h1 className={styles.heading}>Payouts</h1>
+        {/* No "Connect" button, because there is nothing to connect to yet: `src/app/api/stripe/`
+            has `balance` and `payouts` and no onboarding route, so a seller who followed that
+            instruction would find no way to follow it. Telling someone to do something impossible
+            is worse than telling them it is not ready. Tracked in docs/launch-checklist.md. */}
         <div className={styles.onboardingCard}>
-          <h2 className={styles.onboardingTitle}>Connect a bank account</h2>
+          <h2 className={styles.onboardingTitle}>Payouts are not open yet</h2>
           <p className={styles.onboardingText}>
-            Nessi pays out through Stripe, so the money from a sale goes from the buyer to your bank
-            without passing through us. It takes a few minutes and only has to be done once.
+            When they are, this is where they will run. Nessi pays out through Stripe, so money from
+            a sale goes from the buyer to your bank without passing through us — you will connect an
+            account once, and it takes a few minutes.
+          </p>
+          <p className={styles.onboardingText}>
+            Selling still works in the meantime. A completed sale is held against your account and
+            will be paid out once this is switched on.
           </p>
         </div>
       </div>
