@@ -1,33 +1,28 @@
 @use '@/styles/mixins/breakpoints' as *;
 
-.container {
-  padding: var(--spacing-600) var(--spacing-300);
+.results {
+  padding-block: var(--spacing-700);
 
   @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-600);
+    padding-block: var(--spacing-800);
   }
 }
 
-.header {
+.controls {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--spacing-300);
   margin-bottom: var(--spacing-600);
-
-  @include breakpoint(md) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
-.title {
-  font-size: var(--font-size-1300);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+.count {
   margin: 0;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1400);
-  }
+  /* Reserves its own line height so the row does not jump when the count arrives after the
+     query settles. */
+  min-height: var(--spacing-500);
+  font-size: var(--font-size-600);
+  color: var(--color-neutral-700);
 }

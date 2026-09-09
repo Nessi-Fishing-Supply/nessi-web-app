@@ -92,19 +92,10 @@ export default function Home() {
         </Container>
       </div>
 
-      <Container>
-        <div className={styles.sellCta}>
-          <h2 className={styles.sellTitle}>
-            Got gear that&rsquo;s <span className={styles.sellTitleAccent}>earned its rest?</span>
-          </h2>
-          <p className={styles.sellBody}>
-            List it in a few minutes. Nothing to pay until it sells.
-          </p>
-          <AppLink href="/sell" variant="primary">
-            Start a listing
-          </AppLink>
-        </div>
-      </Container>
+      {/* Home's own sell CTA was here — "Got gear that's earned its rest?" — and the site footer
+          that landed underneath it opens on "Got gear that deserves another season?". Two sell
+          pitches in the same serif voice, a few hundred pixels apart, read as a stutter rather
+          than as two chances. The footer's is on every page, so this one goes. */}
     </div>
   );
 }

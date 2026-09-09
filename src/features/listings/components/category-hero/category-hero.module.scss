@@ -1,0 +1,98 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  isolation: isolate;
+
+  /* Deliberately shorter than the front door's hero. That one is the page; this one is a label on
+     a grid, and a full-height plate would push the first row of gear below the fold. */
+  &[data-photo='true'] {
+    min-height: 15rem;
+
+    @include breakpoint(md) {
+      min-height: 19rem;
+    }
+  }
+
+  // No photograph: a forest plate carrying the same type, sized to the copy rather than to an image.
+  &[data-photo='false'] {
+    background: var(--surface-nav);
+  }
+}
+
+.photo {
+  z-index: -2;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  /* A translucent black film over photography is the sanctioned exception to the raw-value gate
+     (exceptions.md): a category photograph is not a palette ground, and no alpha ramp is
+     tokenized. */
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 88%) 0%,
+    rgb(0 0 0 / 80%) 34%,
+    rgb(0 0 0 / 34%) 68%,
+    rgb(0 0 0 / 8%) 100%
+  );
+
+  @include breakpoint(md) {
+    background: linear-gradient(
+      to right,
+      rgb(0 0 0 / 86%) 0%,
+      rgb(0 0 0 / 74%) 40%,
+      rgb(0 0 0 / 22%) 74%,
+      rgb(0 0 0 / 4%) 100%
+    );
+  }
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-200);
+  padding-block: var(--spacing-700);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-800);
+  }
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-500);
+  letter-spacing: var(--letter-spacing-500);
+  text-transform: uppercase;
+  color: var(--color-accent-200);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1400);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+  color: var(--color-surface-100);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+  }
+}
+
+.tagline {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-300);
+  color: var(--color-surface-300);
+}

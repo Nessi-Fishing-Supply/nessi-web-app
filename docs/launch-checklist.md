@@ -70,7 +70,7 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
       (`src/app/(frontend)/privacy/page.tsx`). Its "What Nessi handles today" section is a plain
       description of current practice, every line of it checkable against the code (Stripe for cards,
       Resend for email, `src/libs/moderation` for message screening, `orders_buyer_id_fkey ON DELETE
-  SET NULL` for what survives account deletion). The published policy still needs the legal basis
+SET NULL` for what survives account deletion). The published policy still needs the legal basis
       per item, retention periods, every processor named, and the data-subject request route.
 - [x] **About** — ~~no `/about` route exists.~~ Done: `src/app/(frontend)/about/page.tsx`, real copy,
       no placeholder. `/help`, `/contact` and `/faq` still do not exist and are not linked from

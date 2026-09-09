@@ -1,10 +1,13 @@
 @use '@/styles/mixins/breakpoints' as *;
 
+/* Block padding only — Container owns the inline gutters, and its --spacing-page-* ramp is what
+   every other page-level surface in the app is measured against. */
+
 .root {
-  padding: var(--spacing-500) var(--spacing-300);
+  padding-block: var(--spacing-500);
 
   @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-500);
+    padding-block: var(--spacing-700);
   }
 }
 

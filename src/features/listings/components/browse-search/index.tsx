@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { HiOutlineFilter, HiOutlineSearch, HiOutlineSearchCircle, HiX } from 'react-icons/hi';
+import Container from '@/components/layout/container';
 import EmptyState from '@/components/layout/empty-state';
 import CategoryTiles from '@/features/editorial/components/category-tiles';
 import FilterChips from '@/features/listings/components/filter-chips';
@@ -113,7 +114,10 @@ export default function BrowseSearch() {
   }, [query]);
 
   return (
-    <div className={styles.root}>
+    /* A Container, not a hand-rolled gutter. This surface ran the full viewport width with a 20px
+       inset of its own, so at 1440 the results sat in 1400px while the footer directly beneath
+       them sat in 1200 — the break-out the owner spotted first on Home. */
+    <Container className={styles.root}>
       <h1 className={styles.title}>{query ? `Results for “${query}”` : 'Browse gear'}</h1>
 
       <div className={styles.field}>
@@ -245,6 +249,6 @@ export default function BrowseSearch() {
           </div>
         </div>
       )}
-    </div>
+    </Container>
   );
 }
