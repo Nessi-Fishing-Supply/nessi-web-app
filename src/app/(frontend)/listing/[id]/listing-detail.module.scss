@@ -1,6 +1,9 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 
-// Page container
+/* Container owns the width and the inline gutters; this only sets the rhythm down the page. The
+   72px of bottom padding is clearance for the sticky purchase bar, which is why it is larger than
+   any spacing step and why it goes away at lg where that bar does not render. */
+
 .page {
   display: flex;
   flex-direction: column;
@@ -8,9 +11,6 @@
 
   @include breakpoint(lg) {
     padding-bottom: var(--spacing-800);
-    max-width: 1200px;
-    margin: 0 auto;
-    width: 100%;
   }
 }
 
@@ -22,7 +22,7 @@
   @include breakpoint(lg) {
     flex-direction: row;
     gap: var(--spacing-800);
-    padding: var(--spacing-600) var(--spacing-400);
+    padding-block: var(--spacing-600);
   }
 }
 
@@ -49,7 +49,7 @@
 
 // Details column — right side, sticky on desktop
 .detailsColumn {
-  padding: var(--spacing-400);
+  padding-block: var(--spacing-500);
 
   @include breakpoint(lg) {
     flex: 1;
@@ -77,17 +77,20 @@
   font-weight: var(--font-weight-500);
 }
 
-// Title
-.title {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-200);
-  line-height: 1.3;
+/* The title is the subject of the page, and it was set smaller than the price — 20/22px sans-600
+   against a 24/32px sans-700 number. Serif now, and the same size as the price: the two are the
+   page's two headline facts, and it is the change of FAMILY that separates them rather than a
+   size contest. That pairing is the design system's own — DM Serif Display for the thing, DM Sans
+   in bold for the figure. */
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1000);
-  }
+.title {
+  margin: 0 0 var(--spacing-300);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-200);
+  letter-spacing: var(--letter-spacing-100);
+  color: var(--color-neutral-900);
 }
 
 // Price
@@ -96,13 +99,10 @@
 }
 
 .price {
-  font-size: var(--font-size-1100);
+  font-size: var(--font-size-1300);
   font-weight: var(--font-weight-700);
+  line-height: var(--line-height-100);
   color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1300);
-  }
 }
 
 // Shipping
@@ -204,11 +204,12 @@
 }
 
 // Below-fold content
-.belowFold {
-  padding: 0 var(--spacing-400);
 
+/* Inline padding removed with the move to Container — it was duplicating the page gutter one level
+   in, so the below-fold copy sat 32px from the edge on a phone where everything else sat at 16. */
+
+.belowFold {
   @include breakpoint(lg) {
-    padding: 0 var(--spacing-400);
     max-width: 58%;
   }
 }
@@ -227,14 +228,19 @@
   border-bottom: none;
 }
 
+/* Section heads on the redesigned surfaces are 20/24px at weight 500 — the size the owner settled
+   on for "Shop by category" after 10px read as small and 48px read as shouting. These were 17/20px
+   at 700, which is the old weight-as-hierarchy habit rather than the system's. */
+
 .sectionTitle {
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-700);
+  margin: 0 0 var(--spacing-400);
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
   color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-300);
 
   @include breakpoint(md) {
-    font-size: var(--font-size-900);
+    font-size: var(--font-size-1100);
   }
 }
 

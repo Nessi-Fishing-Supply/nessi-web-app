@@ -59,7 +59,7 @@ beforeEach(() => {
 });
 
 describe('CartPage — guest', () => {
-  it('opens the login modal from "Sign In to Checkout" instead of linking to /auth/login', () => {
+  it('opens the login modal from the checkout button instead of linking to /auth/login', () => {
     localStorage.setItem(
       GUEST_CART_KEY,
       JSON.stringify([
@@ -68,19 +68,22 @@ describe('CartPage — guest', () => {
     );
     render(<CartPage />, { wrapper: createWrapper() });
 
-    expect(screen.queryByRole('link', { name: 'Sign In to Checkout' })).toBeNull();
+    // There is no standalone login route; auth is dialog-only.
+    expect(screen.queryByRole('link', { name: /sign in/i })).toBeNull();
     expect(document.querySelector('a[href="/auth/login"]')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sign In to Checkout' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to check out' }));
 
     expect(useAuthModalStore.getState().modal).toBe('login');
     expect(cartService.getCart).not.toHaveBeenCalled();
     expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it('keeps the empty-state "Start Shopping" link for a guest with no items', () => {
+  it('sends a guest with an empty cart to browse, not back to the front page', () => {
     render(<CartPage />, { wrapper: createWrapper() });
-    expect(screen.getByRole('link', { name: 'Start Shopping' })).toHaveAttribute('href', '/');
+    // /search is the surface that lists everything; `/` is an editorial page that happens to
+    // carry a grid. Someone who has just been told their cart is empty wants the former.
+    expect(screen.getByRole('link', { name: 'Browse gear' })).toHaveAttribute('href', '/search');
     expect(useAuthModalStore.getState().modal).toBeNull();
   });
 });

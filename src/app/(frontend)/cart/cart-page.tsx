@@ -20,6 +20,7 @@ import { groupCartBySeller } from '@/features/cart/utils/group-cart';
 import CartItemCard from '@/features/cart/components/cart-item-card';
 import CartSummary from '@/features/cart/components/cart-summary';
 import Button from '@/components/controls/button';
+import Container from '@/components/layout/container';
 import Skeleton, {
   SkeletonCircle,
   SkeletonGroup,
@@ -127,33 +128,35 @@ export default function CartPage() {
 
   if (authLoading || (isAuthenticated && cartLoading)) {
     return (
-      <SkeletonGroup className={styles.page} label="Loading your cart">
-        <span className={styles.skeletonTitle}>
-          <Skeleton height="100%" />
-        </span>
-        <div className={styles.layout}>
-          <div className={styles.itemsColumn}>
-            <div className={styles.skeletonGroup}>
-              <div className={styles.skeletonSellerHeader}>
-                <SkeletonCircle size={32} />
-                <SkeletonText width={120} />
+      <Container>
+        <SkeletonGroup className={styles.page} label="Loading your cart">
+          <span className={styles.skeletonTitle}>
+            <Skeleton height="100%" />
+          </span>
+          <div className={styles.layout}>
+            <div className={styles.itemsColumn}>
+              <div className={styles.skeletonGroup}>
+                <div className={styles.skeletonSellerHeader}>
+                  <SkeletonCircle size={32} />
+                  <SkeletonText width={120} />
+                </div>
+                <Skeleton height={96} />
+                <Skeleton height={96} />
               </div>
-              <Skeleton height={96} />
-              <Skeleton height={96} />
+              <div className={styles.skeletonGroup}>
+                <div className={styles.skeletonSellerHeader}>
+                  <SkeletonCircle size={32} />
+                  <SkeletonText width={120} />
+                </div>
+                <Skeleton height={96} />
+              </div>
             </div>
-            <div className={styles.skeletonGroup}>
-              <div className={styles.skeletonSellerHeader}>
-                <SkeletonCircle size={32} />
-                <SkeletonText width={120} />
-              </div>
-              <Skeleton height={96} />
+            <div className={styles.summaryColumn}>
+              <Skeleton height={240} radius="lg" />
             </div>
           </div>
-          <div className={styles.summaryColumn}>
-            <Skeleton height={240} radius="lg" />
-          </div>
-        </div>
-      </SkeletonGroup>
+        </SkeletonGroup>
+      </Container>
     );
   }
 
@@ -163,29 +166,31 @@ export default function CartPage() {
 
     if (guestItems.length === 0) {
       return (
-        <div className={styles.page}>
-          <h1 className={styles.pageTitle}>Your Cart</h1>
+        <Container className={styles.page}>
+          <h1 className={styles.pageTitle}>Your cart</h1>
           <div className={styles.emptyState}>
             <HiOutlineShoppingCart className={styles.emptyIcon} aria-hidden="true" />
             <h2 className={styles.emptyHeading}>Your cart is empty</h2>
-            <p className={styles.emptyText}>Browse fishing gear to find something you love</p>
-            <Link href="/">
-              <Button variant="primary">Start Shopping</Button>
+            <p className={styles.emptyText}>
+              Nothing in it yet. New gear lands most days — the newest is on the front page.
+            </p>
+            <Link href="/search">
+              <Button variant="primary">Browse gear</Button>
             </Link>
           </div>
-        </div>
+        </Container>
       );
     }
 
     const guestSubtotal = guestItems.reduce((sum, item) => sum + item.priceAtAdd, 0);
 
     return (
-      <div className={styles.page}>
-        <h1 className={styles.pageTitle}>Your Cart</h1>
+      <Container className={styles.page}>
+        <h1 className={styles.pageTitle}>Your cart</h1>
         <div className={styles.guestNotice} role="status">
-          <p>Sign in to complete your purchase and save your cart.</p>
+          <p>Your cart is saved here. Sign in to check out — it keeps what you have added.</p>
           <Button variant="primary" onClick={() => useAuthModalStore.getState().openLogin()}>
-            Sign In to Checkout
+            Sign in to check out
           </Button>
         </div>
         <div className={styles.guestItems}>
@@ -214,24 +219,26 @@ export default function CartPage() {
           </span>
           <span>{formatPriceExact(guestSubtotal)}</span>
         </div>
-      </div>
+      </Container>
     );
   }
 
   // Authenticated cart — empty state
   if (!cartItems || cartItems.length === 0) {
     return (
-      <div className={styles.page}>
-        <h1 className={styles.pageTitle}>Your Cart</h1>
+      <Container className={styles.page}>
+        <h1 className={styles.pageTitle}>Your cart</h1>
         <div className={styles.emptyState}>
           <HiOutlineShoppingCart className={styles.emptyIcon} aria-hidden="true" />
           <h2 className={styles.emptyHeading}>Your cart is empty</h2>
-          <p className={styles.emptyText}>Browse fishing gear to find something you love</p>
-          <Link href="/">
-            <Button variant="primary">Start Shopping</Button>
+          <p className={styles.emptyText}>
+            Nothing in it yet. New gear lands most days — the newest is on the front page.
+          </p>
+          <Link href="/search">
+            <Button variant="primary">Browse gear</Button>
           </Link>
         </div>
-      </div>
+      </Container>
     );
   }
 
@@ -239,8 +246,8 @@ export default function CartPage() {
   const subtotalCents = cartItems.reduce((sum, item) => sum + item.listing.price_cents, 0);
 
   return (
-    <div className={styles.page}>
-      <h1 className={styles.pageTitle}>Your Cart</h1>
+    <Container className={styles.page}>
+      <h1 className={styles.pageTitle}>Your cart</h1>
 
       {showStaleBanner && staleBannerItems.length > 0 && (
         <div className={styles.staleBanner} role="status" aria-live="polite">
@@ -328,6 +335,6 @@ export default function CartPage() {
           </Button>
         </div>
       </div>
-    </div>
+    </Container>
   );
 }

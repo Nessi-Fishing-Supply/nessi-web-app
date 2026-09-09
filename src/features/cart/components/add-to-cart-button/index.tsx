@@ -18,6 +18,15 @@ interface AddToCartButtonProps {
   sellerId: string;
   shopId?: string | null;
   fullWidth?: boolean;
+  /**
+   * The button's weight in the surface around it. `secondary` (default) is the outlined form the
+   * cart icon and the strips use; `primary` is the filled one.
+   *
+   * The listing page passes `primary`: it used to sit beneath a filled "Buy Now" that was
+   * `disabled` on every listing in the app, so the loudest control on the page did nothing and the
+   * one that worked was drawn as the alternative. Buy Now is gone and this is the buy action now.
+   */
+  emphasis?: 'primary' | 'secondary';
 }
 
 export default function AddToCartButton({
@@ -27,6 +36,7 @@ export default function AddToCartButton({
   sellerId,
   shopId,
   fullWidth = true,
+  emphasis = 'secondary',
 }: AddToCartButtonProps) {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -54,7 +64,7 @@ export default function AddToCartButton({
   if (isAlreadyInCart) {
     return (
       <Link href="/cart" className={styles.inCartLink}>
-        In Your Cart
+        In your cart
       </Link>
     );
   }
@@ -116,8 +126,8 @@ export default function AddToCartButton({
   return (
     <div className={fullWidth ? styles.wrapper : styles.wrapperAuto}>
       <Button
-        variant="secondary"
-        outline
+        variant={emphasis === 'primary' ? 'primary' : 'secondary'}
+        outline={emphasis !== 'primary'}
         fullWidth={fullWidth}
         loading={addToCart.isPending}
         onClick={handleClick}

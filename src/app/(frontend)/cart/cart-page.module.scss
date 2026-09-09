@@ -1,25 +1,30 @@
 @use '../../../styles/mixins/breakpoints' as *;
 
+/* Container owns the width and the inline gutters. The generous bottom padding is clearance for
+   the sticky checkout bar below lg, which is why it shrinks where that bar stops rendering. */
+
 .page {
-  padding: var(--spacing-400);
-  padding-bottom: var(--spacing-1100);
+  padding-block: var(--spacing-500) var(--spacing-1100);
 
   @include breakpoint(lg) {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding-bottom: var(--spacing-800);
+    padding-block: var(--spacing-600) var(--spacing-800);
   }
 }
 
+/* Serif, like every other page title in the redesign. It was 24/32px sans-600, which is the
+   dashboard's voice rather than the storefront's. */
+
 .pageTitle {
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-600);
+  margin: 0 0 var(--spacing-600);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
   color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-500);
 
   @include breakpoint(lg) {
-    font-size: var(--font-size-1300);
-    margin-bottom: var(--spacing-600);
+    font-size: var(--font-size-1400);
   }
 }
 

@@ -15,6 +15,7 @@ import SimilarItemsStrip from '@/features/listings/components/similar-items-stri
 import MoreFromSellerStrip from '@/features/listings/components/more-from-seller-strip';
 import { useRouter, usePathname } from 'next/navigation';
 import Button from '@/components/controls/button';
+import Container from '@/components/layout/container';
 import OfferSheet from '@/features/messaging/components/offer-sheet';
 import AddToCartButton from '@/features/cart/components/add-to-cart-button';
 import WatchButton from '@/features/watchlist/components/watch-button';
@@ -135,7 +136,10 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
         : 'Shipping: calculated at checkout';
 
   return (
-    <div className={styles.page}>
+    /* A Container, not a local `max-width: 1200px`. Same measure, same gutter ramp and same left
+       edge as every other page and as the footer — the cap here happened to be right, but a page
+       that spells its own column is one rename away from disagreeing with the rest. */
+    <Container className={styles.page}>
       {/* Two-column wrapper at lg */}
       <div className={styles.layout}>
         {/* Left column: Gallery */}
@@ -236,9 +240,6 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 </Button>
               </div>
               <div className={styles.actionButtons}>
-                <Button variant="primary" fullWidth disabled ariaLabel="Buy Now — Coming Soon">
-                  Buy Now
-                </Button>
                 <AddToCartButton
                   listingId={listing.id}
                   priceCents={listing.price_cents}
@@ -246,6 +247,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   sellerId={listing.seller_id}
                   shopId={listing.shop_id}
                   fullWidth
+                  emphasis="primary"
                 />
                 <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
                   Make Offer
@@ -268,9 +270,11 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
             </div>
           ) : (
             <div className={styles.actionButtons}>
-              <Button variant="primary" fullWidth disabled ariaLabel="Buy Now — Coming Soon">
-                Buy Now
-              </Button>
+              {/* No "Buy Now". There was one, `disabled` on every listing in the app with
+                  aria-label "Buy Now — Coming Soon", drawn as the filled primary directly above a
+                  working Add to Cart that was drawn as the outlined alternative. The loudest
+                  control on the busiest page did nothing, and the one that worked looked like the
+                  alternative to it. Checkout runs through the cart; the cart button says so. */}
               <AddToCartButton
                 listingId={listing.id}
                 priceCents={listing.price_cents}
@@ -278,6 +282,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 sellerId={listing.seller_id}
                 shopId={listing.shop_id}
                 fullWidth
+                emphasis="primary"
               />
               <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
                 Make Offer
@@ -388,7 +393,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
         />
       </div>
 
-      {/* Sticky Buy Now bar — mobile only, hidden for own member listings and shop context */}
+      {/* Sticky purchase bar — mobile only, hidden for own member listings and shop context */}
       {!isSold && !isOwnListing && !isShopContext && (
         <div className={styles.stickyBar}>
           <div className={styles.stickyPrice}>{formatPrice(listing.price_cents)}</div>
@@ -399,6 +404,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
             sellerId={listing.seller_id}
             shopId={listing.shop_id}
             fullWidth={false}
+            emphasis="primary"
           />
         </div>
       )}
@@ -425,6 +431,6 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
         onClose={() => setIsLightboxOpen(false)}
         label={`Photo viewer: ${listing.title}`}
       />
-    </div>
+    </Container>
   );
 }
