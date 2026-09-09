@@ -37,8 +37,9 @@ matches the DS _design_ (layout, density, composition, hierarchy), never by whet
 every route and every catalogued component to exactly one phase. Read it before starting UI work, and add
 to it when you add a route.
 
-SP1 navigation shell + account hub (in progress) · **Phase 0 shared component layer** · SP2 Home + Browse ·
-SP3 Listing detail + cart · SP4 Sell flow · SP5 Seller + orders · SP6 Inbox + Saved · SP7 Profiles + entry.
+SP1 navigation shell + account hub **(complete)** · Phase 0 shared component layer **(complete)** ·
+SP2 Home + Browse **(complete)** · **SP3 Listing detail + cart (next)** · SP4 Sell flow ·
+SP5 Seller + orders · SP6 Inbox + Saved · SP7 Profiles + entry.
 
 Phase 0 is not optional and runs before every page-body phase: the DS catalog has 14 primitives that
 exist but lack their DS variants (Button, Modal, Pill among them) and 8 with no shared implementation at

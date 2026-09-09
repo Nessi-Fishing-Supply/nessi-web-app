@@ -5,10 +5,22 @@
 Discovery and editorial content — shop highlights, maker stories, featured listings, social proof and
 the price-drop and recently-sold strips.
 
-**All seven have exactly one importer: `/dev/components`.** None renders in production. That is
-adoption work owned by SP2 (home and browse) and SP7 (profiles), not a design gap — every one of them
-had its DS pass in Phase 0. Bear it in mind when you change one: the showcase is the only place you
-will see the result, and the showcase is not a real listing photo.
+**Two of the seven now render in production; five still have exactly one importer,
+`/dev/components`.** Every one of them had its DS pass in Phase 0, so this is adoption work, not a
+design gap. Where each stands after SP2 (2026-09-09):
+
+| Component               | On screen?                       | What it is waiting for                                                                                                                                                              |
+| ----------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shop-highlight`        | **Yes** — Home, "Shop in focus"  | —                                                                                                                                                                                   |
+| `maker-story-block`     | **Yes** — Home, "From the bench" | —                                                                                                                                                                                   |
+| `featured-listing-card` | No                               | **Nothing. It has no owner.** Home built `HomeHero`, a full-bleed photographic plate, rather than adopting it. SP3 either puts it on the listing page's related rail or deletes it. |
+| `social-proof-strip`    | No                               | Its `stats` variant was cut from Home on 2026-09-08 (see below); its `activity` variant needs sold listings, which RLS does not expose.                                             |
+| `species-browse-row`    | No                               | Superseded on both surfaces that would have used it — Home and `/search` both run `CategoryTiles` instead. Decide whether it survives.                                              |
+| `price-drop-alert`      | No                               | SP6 (Saved).                                                                                                                                                                        |
+| `recently-sold-ticker`  | No                               | Sold listings, which RLS does not expose. An owner ruling on seller privacy, not a query to fix.                                                                                    |
+
+For the five: the showcase is the only place you will see your change, and the showcase is not a
+real listing photo.
 
 ## Components
 
