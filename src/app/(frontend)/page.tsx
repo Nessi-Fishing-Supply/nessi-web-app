@@ -41,21 +41,8 @@ export default function Home() {
         <FeaturedHero />
       </Suspense>
 
-      <div className={styles.stripBand}>
-        <Container as="section" aria-labelledby="home-categories">
-          <div className={styles.sectionHead}>
-            <h2 id="home-categories" className={styles.railTitle}>
-              Shop by category
-            </h2>
-          </div>
-          <CategoryTiles />
-        </Container>
-      </div>
-
-      {/* Personalization — each renders nothing when empty. */}
-      <FollowedSellersStrip />
-      <RecentlyViewedStrip />
-
+      {/* The inventory first: it is what most people came for, and putting a browse rail above it
+          asks someone to choose a category before they have seen anything for sale. */}
       <Band as="section" aria-labelledby="home-listings">
         <Container>
           <div className={styles.sectionHead}>
@@ -75,6 +62,10 @@ export default function Home() {
         </Container>
       </Band>
 
+      {/* Personalization — each renders nothing when empty. */}
+      <FollowedSellersStrip />
+      <RecentlyViewedStrip />
+
       <Suspense fallback={null}>
         <Reveal>
           <ShopHighlightSection />
@@ -86,6 +77,20 @@ export default function Home() {
           <MakerStorySection />
         </Reveal>
       </Suspense>
+
+      {/* Last of the browse surfaces on purpose. It and the recently-viewed strip are both
+          horizontal rows of photo tiles, so side by side they read as the same component twice;
+          the listings grid and the shop feature between them break that up. */}
+      <div className={styles.stripBand}>
+        <Container as="section" aria-labelledby="home-categories">
+          <div className={styles.sectionHead}>
+            <h2 id="home-categories" className={styles.railTitle}>
+              Shop by category
+            </h2>
+          </div>
+          <CategoryTiles />
+        </Container>
+      </div>
 
       <Container>
         <div className={styles.sellCta}>
