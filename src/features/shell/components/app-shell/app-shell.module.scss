@@ -70,11 +70,15 @@
 }
 
 .logo {
-  /* 32px in a 56px bar, up from 24px — the wordmark is the only brand mark in the chrome and at
-     24px it read as a label rather than an identity. Leaves 12px of air above and below. */
+  /* The wordmark is the only brand mark in the chrome, so it carries the identity. 32px in the
+     56px phone bar, 40px in the 72px desktop one — the same 12px/16px of air either side. */
   height: var(--spacing-700);
   width: auto;
   fill: var(--color-white);
+
+  @include breakpoint(lg) {
+    height: var(--spacing-800);
+  }
 }
 
 // Sell is an lg-only affordance in the TopBar. Below lg the BottomTabBar's Sell FAB is the

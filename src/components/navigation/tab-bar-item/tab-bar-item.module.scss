@@ -122,12 +122,12 @@
   }
 
   .icon {
-    width: var(--spacing-500);
-    height: var(--spacing-500);
+    width: var(--size-icon-lg);
+    height: var(--size-icon-lg);
   }
 
   .label {
-    font-size: var(--font-size-600);
+    font-size: var(--font-size-750);
     letter-spacing: var(--letter-spacing-200);
     text-transform: none;
   }

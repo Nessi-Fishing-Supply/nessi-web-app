@@ -1,3 +1,5 @@
+@use '@/styles/mixins/breakpoints' as *;
+
 ////////////////////
 /// Heights — Design System v1
 ////////////////////
@@ -36,4 +38,16 @@
   --size-dot: 8px;
   --size-dot-lg: 10px;
   --size-grabber-width: 36px;
+}
+
+// Responsive override — the desktop bar is taller than the phone bar.
+
+// Overriding the TOKEN rather than the TopBar's own height is deliberate: globals.scss derives
+// --shell-top-inset from this, and every sticky column, the SideNav and the onboarding banner are
+// offset from that inset. Setting a height on the component alone would leave all of them
+// measuring 56px against a 72px bar.
+@include breakpoint(lg) {
+  :root {
+    --height-nav-top: 72px;
+  }
 }
