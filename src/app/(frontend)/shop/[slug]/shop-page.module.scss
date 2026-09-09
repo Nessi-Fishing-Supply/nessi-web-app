@@ -1,12 +1,15 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
+
+/* Container owns the width and the inline gutters. This page used to cap itself at its own
+   number — 1000px on a shop, 800px on a member — so at 1440 the profile sat in a narrower column
+   than the footer directly beneath it, offset from it, and from every other page in the app. */
 
 .page {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: var(--spacing-600) var(--spacing-300);
+  padding-block: var(--spacing-600);
 
   @include breakpoint(md) {
-    padding: var(--spacing-800) var(--spacing-600);
+    padding-block: var(--spacing-800);
   }
 }
 
@@ -88,12 +91,7 @@
 }
 
 .shopName {
-  font-size: var(--font-size-1000);
-  margin-bottom: var(--spacing-50);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  @include page-title;
 }
 
 .handle {

@@ -12,7 +12,7 @@ export default function RecentlyViewedStrip() {
 
   return (
     <ListingScrollStrip
-      title="Recently Viewed"
+      title="Recently viewed"
       listings={listings}
       ariaLabel="Recently viewed listings"
       isLoading={isLoading}

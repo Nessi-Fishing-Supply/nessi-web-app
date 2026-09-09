@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import Container from '@/components/layout/container';
 import Image from 'next/image';
 import type { Metadata } from 'next';
 import { getMemberBySlugServer } from '@/features/members/services/member-server';
@@ -86,7 +87,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
     (member.primary_technique && member.primary_technique.length > 0);
 
   return (
-    <div className={styles.page}>
+    <Container className={styles.page}>
       <div className={styles.header}>
         <div className={styles.avatarContainer}>
           {member.avatar_url ? (
@@ -190,6 +191,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         targetType="member"
         targetId={member.id}
       />
-    </div>
+    </Container>
   );
 }

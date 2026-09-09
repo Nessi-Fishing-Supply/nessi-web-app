@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .root {
   display: flex;
@@ -20,16 +21,11 @@
 }
 
 .title {
-  margin: 0;
-  font-size: var(--font-size-1000);
-  font-weight: var(--font-weight-600);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
-  overflow-wrap: anywhere;
+  @include page-title;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1200);
-  }
+  /* A member's own name goes here, and a long one with no spaces would otherwise push the hub
+     header wider than its column. */
+  overflow-wrap: anywhere;
 }
 
 .meta {

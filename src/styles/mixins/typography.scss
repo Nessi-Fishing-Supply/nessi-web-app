@@ -1,0 +1,53 @@
+@use 'breakpoints' as *;
+
+////////////////////////
+/// Page title
+////////////////////////
+///
+/// The one treatment for the `<h1>` that names a page.
+///
+/// It exists because there was no such thing. Measured across the app on 2026-09-09, the same
+/// element rendered at SEVEN different sizes: 20px on Messages, 22px on Create your shop, 24px on
+/// Listings / Sales / Orders / Payouts / Following / Notifications / Your account / Blocked
+/// members / a member profile, 28px on Watchlist and on the dashboard hub (at a different weight
+/// again), and 40px on Reset your password. Every one of them was DM Sans at weight 600 or 700.
+///
+/// Serif, because that is what the design system uses for a headline and what every redesigned
+/// surface in this program already does — the home hero, the category plates, the listing title,
+/// the cart, the sell page. A dashboard is not a different product.
+///
+/// Consume it; do not restate its declarations. A page that needs a different size needs a
+/// different mixin, and probably a conversation.
+
+@mixin page-title {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1400);
+  }
+}
+
+////////////////////////
+/// Section title
+////////////////////////
+///
+/// The `<h2>` that names a block within a page. 20/24px at weight 500 — the size the owner settled
+/// on for "Shop by category" after 10px read as small and 48px read as shouting.
+
+@mixin section-title {
+  margin: 0;
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1100);
+  }
+}

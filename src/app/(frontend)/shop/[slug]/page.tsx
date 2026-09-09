@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import Container from '@/components/layout/container';
 import Image from 'next/image';
 import type { Metadata } from 'next';
 import { getShopBySlugServer } from '@/features/shops/services/shop-server';
@@ -81,7 +82,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const initials = shop.shop_name.charAt(0).toUpperCase();
 
   return (
-    <div className={styles.page}>
+    <Container className={styles.page}>
       {shop.hero_banner_url && (
         <div className={styles.heroBanner}>
           <Image
@@ -165,6 +166,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         targetType="shop"
         targetId={shop.id}
       />
-    </div>
+    </Container>
   );
 }

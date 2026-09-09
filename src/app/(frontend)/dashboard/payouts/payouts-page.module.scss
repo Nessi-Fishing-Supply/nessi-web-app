@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .page {
   display: flex;
@@ -15,14 +16,7 @@
 }
 
 .heading {
-  margin: 0;
-  font-size: var(--font-size-1000);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  @include page-title;
 }
 
 .loading {

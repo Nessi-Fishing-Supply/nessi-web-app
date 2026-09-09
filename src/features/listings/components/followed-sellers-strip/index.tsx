@@ -13,7 +13,7 @@ export default function FollowedSellersStrip() {
 
   return (
     <ListingScrollStrip
-      title="From Sellers You Follow"
+      title="From sellers you follow"
       listings={listings}
       ariaLabel="Listings from sellers you follow"
       isLoading={isLoading}
