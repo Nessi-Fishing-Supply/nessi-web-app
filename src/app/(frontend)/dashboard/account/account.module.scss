@@ -15,16 +15,20 @@
 .hero {
   position: relative;
   width: 100%;
-  padding: var(--spacing-700) var(--spacing-400);
+
+  /* Inline padding on the page ramp, not a hand-picked step. It was 16 / 32 / 48px against every
+     other dashboard page's 16 / 24 / 40, so this page's heading sat 8px right of every other
+     one's — a nudge you feel navigating and cannot name. */
+  padding: var(--spacing-700) var(--spacing-page-sm);
   background: var(--color-surface-100);
   border-bottom: 3px solid var(--color-accent-500);
 
   @include breakpoint(md) {
-    padding: var(--spacing-800) var(--spacing-700);
+    padding: var(--spacing-800) var(--spacing-page-md);
   }
 
   @include breakpoint(lg) {
-    padding: var(--spacing-800) var(--spacing-900);
+    padding: var(--spacing-800) var(--spacing-page-lg);
   }
 }
 
@@ -204,23 +208,22 @@
 /* ── Two-column layout ── */
 .layout {
   width: 100%;
-  padding: var(--spacing-400);
+  padding: var(--spacing-600) var(--spacing-page-sm);
 
   @include breakpoint(md) {
-    padding: var(--spacing-600);
+    padding: var(--spacing-700) var(--spacing-page-md);
   }
 
   @include breakpoint(lg) {
     display: grid;
     grid-template-columns: 380px 1fr;
     gap: var(--spacing-600);
-    padding: var(--spacing-700) var(--spacing-700);
+    padding: var(--spacing-700) var(--spacing-page-lg);
   }
 
   @include breakpoint(xl) {
     grid-template-columns: 420px 1fr;
     gap: var(--spacing-700);
-    padding: var(--spacing-700) var(--spacing-900);
   }
 }
 
@@ -350,12 +353,17 @@
 }
 
 /* ── Right main content ── */
+
+/* The reading measure for a column of form rows. 720px is --width-column; it was written as a
+   raw number here, which is how the dashboard came to have four different widths, two of which
+   were not tokens at all. */
+
 .main {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-600);
   min-width: 0;
-  max-width: 720px;
+  max-width: var(--width-column);
 }
 
 .sections {

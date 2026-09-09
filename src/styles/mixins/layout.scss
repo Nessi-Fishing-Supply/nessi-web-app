@@ -1,0 +1,57 @@
+@use 'breakpoints' as *;
+
+////////////////////////
+/// Dashboard page column
+////////////////////////
+///
+/// The gutter and measure for a page inside the dashboard shell.
+///
+/// It exists because there was no such thing. Measured on 2026-09-09, the dashboard's own pages
+/// capped themselves at FOUR different widths — 720px, 960px, 1280px, and unset — so the content
+/// column moved as you navigated between them, next to a sidebar that did not. Two of those
+/// numbers (960, 1280) were not tokens at all.
+///
+/// The gutters are `--spacing-page-*`, the same ramp `Container` uses, so a dashboard page and a
+/// storefront page share one inset.
+///
+/// `dashboard-page` is the wide measure, for lists and tables. `dashboard-form-page` is the
+/// reading measure, for the settings and creation forms where 1200px of input row is unusable.
+/// Both take their number from a token; neither invents one.
+
+@mixin dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-500);
+  width: 100%;
+  max-width: var(--width-page-max);
+  margin-inline: auto;
+  padding: var(--spacing-600) var(--spacing-page-sm);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-700) var(--spacing-page-md);
+  }
+
+  @include breakpoint(lg) {
+    padding: var(--spacing-700) var(--spacing-page-lg);
+  }
+}
+
+@mixin dashboard-form-page {
+  @include dashboard-page;
+
+  /* Left-aligned, not centered. A centered 720px page beside a fixed 240px sidebar puts its title
+     240px further right than every list page's title, so the heading lurches sideways the moment
+     you navigate from Listings to Shop settings. The measure is the content width plus whatever
+     gutter this breakpoint already has, which keeps the content exactly --width-column wide while
+     its left edge stays put. */
+  margin-inline: 0;
+  max-width: calc(var(--width-column) + (2 * var(--spacing-page-sm)));
+
+  @include breakpoint(md) {
+    max-width: calc(var(--width-column) + (2 * var(--spacing-page-md)));
+  }
+
+  @include breakpoint(lg) {
+    max-width: calc(var(--width-column) + (2 * var(--spacing-page-lg)));
+  }
+}

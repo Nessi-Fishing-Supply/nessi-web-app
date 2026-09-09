@@ -1,13 +1,9 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
 
 .page {
-  max-width: 720px;
-  padding: var(--spacing-600) var(--spacing-300);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-600);
-  }
+  @include dashboard-form-page;
 }
 
 .title {

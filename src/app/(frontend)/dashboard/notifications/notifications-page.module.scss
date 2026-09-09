@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -7,20 +8,7 @@
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
-  width: 100%;
-  max-width: var(--width-column);
-  padding: var(--spacing-600) var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-600);
-  }
-
-  @include breakpoint(lg) {
-    padding: var(--spacing-700);
-  }
+  @include dashboard-page;
 }
 
 .header {

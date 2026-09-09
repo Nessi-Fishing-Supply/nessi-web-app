@@ -1,24 +1,19 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-  padding: var(--spacing-400);
+/* The orders page is the one dashboard surface with a real two-column layout: a list beside a
+   detail panel. It takes the shared column and then becomes a grid inside it, rather than
+   inventing its own 1280px measure as it used to. */
 
-  @include breakpoint(md) {
-    padding: var(--spacing-700);
-  }
+.page {
+  @include dashboard-page;
 
   @include breakpoint(lg) {
     display: grid;
     grid-template-columns: 3fr 2fr;
     grid-template-rows: auto 1fr;
-    gap: var(--spacing-500);
-    max-width: 1280px;
-    margin: 0 auto;
-    width: 100%;
+    gap: var(--spacing-600);
   }
 }
 
