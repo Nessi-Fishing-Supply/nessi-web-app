@@ -175,7 +175,7 @@ export default function ListingsDashboard() {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1 className={styles.heading}>My Listings</h1>
+        <h1 className={styles.heading}>Your listings</h1>
         <Button variant="primary" onClick={() => router.push('/dashboard/listings/new')}>
           Create Listing
         </Button>

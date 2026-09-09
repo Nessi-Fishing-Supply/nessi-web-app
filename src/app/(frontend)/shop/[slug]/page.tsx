@@ -20,7 +20,7 @@ export async function generateMetadata({
   const shop = await getShopBySlugServer(slug);
 
   if (!shop) {
-    return { title: 'Shop Not Found' };
+    return { title: 'Shop not found' };
   }
 
   const supabase = await createClient();
@@ -30,7 +30,7 @@ export async function generateMetadata({
   const blocked = await isBlockedByServer(user?.id ?? null, shop.owner_id);
 
   if (blocked) {
-    return { title: 'Shop Not Found' };
+    return { title: 'Shop not found' };
   }
 
   const description = shop.description

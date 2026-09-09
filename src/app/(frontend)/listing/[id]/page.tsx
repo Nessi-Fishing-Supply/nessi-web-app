@@ -16,7 +16,7 @@ export async function generateMetadata({
   const listing = await getListingWithSellerServer(id);
 
   if (!listing) {
-    return { title: 'Listing Not Found' };
+    return { title: 'Listing not found' };
   }
 
   const supabase = await createClient();
@@ -26,7 +26,7 @@ export async function generateMetadata({
   const blocked = await isBlockedByServer(user?.id ?? null, listing.seller_id);
 
   if (blocked) {
-    return { title: 'Listing Not Found' };
+    return { title: 'Listing not found' };
   }
 
   const conditionTier = CONDITION_TIERS.find((t) => t.value === listing.condition);

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import ProsePage from '@/components/layout/prose-page';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy',
+  title: 'Privacy policy',
   description: 'What Nessi collects, why, and who else sees it.',
 };
 

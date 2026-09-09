@@ -3,7 +3,7 @@ import Link from 'next/link';
 import ProsePage from '@/components/layout/prose-page';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service',
+  title: 'Terms of service',
   description: 'The terms that govern buying and selling on Nessi.',
 };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Your Orders',
+  title: 'Your orders',
 };
 
 export default function OrdersLayout({ children }: { children: React.ReactNode }) {

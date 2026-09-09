@@ -35,7 +35,7 @@ export default function OrdersPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>Your Orders</h1>
+      <h1 className={styles.heading}>Your orders</h1>
 
       <div className={styles.listColumn}>
         {isError ? (

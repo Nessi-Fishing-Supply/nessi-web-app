@@ -28,7 +28,7 @@ export default function ShopUpgradePrompt({
   return (
     <div className={`${styles.prompt}${className ? ` ${className}` : ''}`}>
       <span className={styles.pill}>Upgrade Available</span>
-      <h2 className={styles.headline}>Open Your Shop</h2>
+      <h2 className={styles.headline}>Open your shop</h2>
       <p className={styles.subtext}>
         You have {listingCount} listing{listingCount !== 1 ? 's' : ''} and {totalSales} sale
         {totalSales !== 1 ? 's' : ''}. Take your selling to the next level.

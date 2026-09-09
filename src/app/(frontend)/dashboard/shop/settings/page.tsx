@@ -46,7 +46,7 @@ export default function ShopSettings() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Shop Settings</h1>
+      <h1 className={styles.title}>Shop settings</h1>
       {shop?.slug && (
         <Link href={`/shop/${shop.slug}`} className={styles.viewShop}>
           View public shop page <HiExternalLink aria-hidden="true" />

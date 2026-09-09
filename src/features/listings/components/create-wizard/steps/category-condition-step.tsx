@@ -23,7 +23,7 @@ export default function CategoryConditionStep() {
   return (
     <div className={styles.step}>
       <section className={styles.section}>
-        <h2 className={styles.heading}>Select a Category</h2>
+        <h2 className={styles.heading}>Select a category</h2>
         <CategorySelector value={category} onChange={handleCategoryChange} />
       </section>
 

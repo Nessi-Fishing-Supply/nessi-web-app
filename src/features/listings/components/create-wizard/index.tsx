@@ -363,7 +363,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
       if (draftId) {
         // Update existing draft
         await updateListing(draftId, {
-          title: title || 'Untitled Draft',
+          title: title || 'Untitled draft',
           description: description || undefined,
           category: category ?? undefined,
           condition: condition ?? undefined,
@@ -375,7 +375,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
       } else {
         // Create new draft
         const listing = await createListing({
-          title: title || 'Untitled Draft',
+          title: title || 'Untitled draft',
           description: description || undefined,
           category: category ?? 'other',
           condition: condition ?? 'good',

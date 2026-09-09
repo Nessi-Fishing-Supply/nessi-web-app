@@ -16,7 +16,7 @@ export default function BlockedMembersPage() {
     return (
       <div className={styles.page}>
         <div className={styles.header}>
-          <h1 className={styles.heading}>Blocked Members</h1>
+          <h1 className={styles.heading}>Blocked members</h1>
         </div>
         <SkeletonGroup className={styles.skeletonList} label="Loading your blocked members">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -33,7 +33,7 @@ export default function BlockedMembersPage() {
     return (
       <div className={styles.page}>
         <div className={styles.header}>
-          <h1 className={styles.heading}>Blocked Members</h1>
+          <h1 className={styles.heading}>Blocked members</h1>
         </div>
         <ErrorState
           variant="banner"
@@ -49,7 +49,7 @@ export default function BlockedMembersPage() {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1 className={styles.heading}>Blocked Members</h1>
+        <h1 className={styles.heading}>Blocked members</h1>
       </div>
 
       {isEmpty ? (

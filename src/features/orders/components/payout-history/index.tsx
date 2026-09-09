@@ -21,7 +21,7 @@ export default function PayoutHistory() {
   if (isLoading) {
     return (
       <div className={styles.container}>
-        <h2 className={styles.heading}>Payout History</h2>
+        <h2 className={styles.heading}>Payout history</h2>
         <SkeletonGroup className={styles.skeletonList} label="Loading your payout history">
           <Skeleton height={48} radius="sm" />
           <Skeleton height={48} radius="sm" />
@@ -34,7 +34,7 @@ export default function PayoutHistory() {
   if (transfers.length === 0) {
     return (
       <div className={styles.container}>
-        <h2 className={styles.heading}>Payout History</h2>
+        <h2 className={styles.heading}>Payout history</h2>
         <p className={styles.empty}>No payouts yet</p>
       </div>
     );
@@ -42,7 +42,7 @@ export default function PayoutHistory() {
 
   return (
     <div className={styles.container}>
-      <h2 className={styles.heading}>Payout History</h2>
+      <h2 className={styles.heading}>Payout history</h2>
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <caption className="sr-only">

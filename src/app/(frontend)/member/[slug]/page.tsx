@@ -22,7 +22,7 @@ export async function generateMetadata({
   const member = await getMemberBySlugServer(slug);
 
   if (!member) {
-    return { title: 'Member Not Found' };
+    return { title: 'Member not found' };
   }
 
   const supabase = await createClient();
@@ -32,7 +32,7 @@ export async function generateMetadata({
   const blocked = await isBlockedByServer(user?.id ?? null, member.id);
 
   if (blocked) {
-    return { title: 'Member Not Found' };
+    return { title: 'Member not found' };
   }
 
   const memberName = formatMemberName(member.first_name, member.last_name);
@@ -127,7 +127,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
       {hasPreferences && (
         <section className={styles.preferences}>
-          <h2 className={styles.sectionHeading}>Fishing Preferences</h2>
+          <h2 className={styles.sectionHeading}>Fishing preferences</h2>
           <div className={styles.pills}>
             {member.primary_species?.map((s) => (
               <Pill key={s} color="primary">

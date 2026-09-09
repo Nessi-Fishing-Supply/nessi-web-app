@@ -15,7 +15,7 @@ export async function generateMetadata({
   const category = getCategoryBySlug(slug);
 
   if (!category) {
-    return { title: 'Category Not Found' };
+    return { title: 'Category not found' };
   }
 
   return {

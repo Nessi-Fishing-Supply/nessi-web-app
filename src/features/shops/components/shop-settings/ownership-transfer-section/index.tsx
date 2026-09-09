@@ -114,7 +114,7 @@ export default function OwnershipTransferSection({ shop }: OwnershipTransferSect
 
   return (
     <section className={styles.card}>
-      <h2 className={styles.heading}>Transfer Ownership</h2>
+      <h2 className={styles.heading}>Transfer ownership</h2>
       <p className={styles.description}>
         Transfer ownership of this shop to another member. You will lose owner privileges
         immediately.

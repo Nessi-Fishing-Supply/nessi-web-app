@@ -135,7 +135,7 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
   return (
     <>
       <section className={styles.card}>
-        <h2 className={styles.heading}>Shop Details</h2>
+        <h2 className={styles.heading}>Shop details</h2>
         <div className={styles.content}>
           <div className={styles.avatarSection}>
             <AvatarUpload

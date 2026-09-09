@@ -63,7 +63,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.errorState}>
-            <h1 className={styles.errorTitle}>Invitation Expired</h1>
+            <h1 className={styles.errorTitle}>Invitation expired</h1>
             <p className={styles.errorMessage}>
               This invitation has expired. Please ask the shop owner to send a new invite.
             </p>
@@ -78,7 +78,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.errorState}>
-            <h1 className={styles.errorTitle}>Already Accepted</h1>
+            <h1 className={styles.errorTitle}>Already accepted</h1>
             <p className={styles.errorMessage}>This invitation has already been accepted.</p>
           </div>
         </div>
@@ -91,7 +91,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.errorState}>
-            <h1 className={styles.errorTitle}>Invitation Revoked</h1>
+            <h1 className={styles.errorTitle}>Invitation revoked</h1>
             <p className={styles.errorMessage}>This invitation has been revoked.</p>
           </div>
         </div>

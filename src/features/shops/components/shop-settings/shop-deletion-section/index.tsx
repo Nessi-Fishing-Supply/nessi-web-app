@@ -48,7 +48,7 @@ export default function ShopDeletionSection({ shop }: ShopDeletionSectionProps) 
   return (
     <>
       <section className={styles.dangerZone}>
-        <h2 className={styles.heading}>Delete Shop</h2>
+        <h2 className={styles.heading}>Delete shop</h2>
         <p className={styles.description}>
           Permanently delete this shop, all its listings, and associated data. This action cannot be
           undone.

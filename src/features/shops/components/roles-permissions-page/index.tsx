@@ -68,7 +68,7 @@ export default function RolesPermissionsPage() {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1 className={styles.title}>Roles &amp; Permissions</h1>
+        <h1 className={styles.title}>Roles &amp; permissions</h1>
         {isOwner && (
           <div className={styles.addButton}>
             <Button variant="secondary" onClick={() => setIsUpsellOpen(true)}>

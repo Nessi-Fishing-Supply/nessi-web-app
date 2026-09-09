@@ -124,7 +124,7 @@ export default function PersonalInfo({ member, userId }: PersonalInfoProps) {
           <span className={styles.headingIcon} aria-hidden="true">
             <HiUser />
           </span>
-          <h2 className={styles.heading}>Personal Info</h2>
+          <h2 className={styles.heading}>Personal info</h2>
         </div>
 
         <div className={styles.nameRow}>

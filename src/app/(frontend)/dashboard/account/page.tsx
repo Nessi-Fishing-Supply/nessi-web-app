@@ -90,7 +90,7 @@ export default function Account() {
       <div className={styles.hero}>
         <div className={styles.heroContent}>
           <div className={styles.heroText}>
-            <h1 className={styles.heroTitle}>Your Account</h1>
+            <h1 className={styles.heroTitle}>Your account</h1>
             <p className={styles.heroSubtitle}>Manage your profile, preferences, and identity</p>
             {member?.slug && (
               <Link href={`/member/${member.slug}`} className={styles.viewProfile}>

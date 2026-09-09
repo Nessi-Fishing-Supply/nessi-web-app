@@ -46,7 +46,7 @@ export default function TransferAccept({ transfer }: Props) {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.errorState}>
-            <h1 className={styles.errorTitle}>Transfer Expired</h1>
+            <h1 className={styles.errorTitle}>Transfer expired</h1>
             <p className={styles.errorMessage}>
               This ownership transfer request has expired. Please ask the current owner to send a
               new request.

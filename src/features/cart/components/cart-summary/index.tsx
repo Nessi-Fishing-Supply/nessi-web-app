@@ -20,7 +20,7 @@ export default function CartSummary({
 }: CartSummaryProps) {
   return (
     <div className={styles.summary}>
-      <h2 className={styles.heading}>Order Summary</h2>
+      <h2 className={styles.heading}>Order summary</h2>
 
       <div className={styles.lineItems}>
         <div className={styles.lineRow}>

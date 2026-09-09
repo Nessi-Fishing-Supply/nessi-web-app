@@ -21,7 +21,7 @@ export default function CreateShop() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Create Your Shop</h1>
+      <h1 className={styles.title}>Create your shop</h1>
       <p className={styles.subtitle}>Set up your shop to start selling fishing gear on Nessi.</p>
       <ShopCreationForm ownerId={user.id} />
     </div>

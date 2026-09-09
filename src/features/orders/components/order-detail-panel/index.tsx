@@ -66,7 +66,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.headerLeft}>
-          <h2 className={styles.heading}>Order Details</h2>
+          <h2 className={styles.heading}>Order details</h2>
           <OrderStatusBadge status={status} />
         </div>
         <button
@@ -104,7 +104,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
 
       {/* Price breakdown */}
       <div className={styles.section}>
-        <h3 className={styles.sectionTitle}>Price Breakdown</h3>
+        <h3 className={styles.sectionTitle}>Price breakdown</h3>
         <dl className={styles.priceList}>
           <div className={styles.priceRow}>
             <dt>Item price</dt>
@@ -125,7 +125,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
 
       {/* Order timeline */}
       <div className={styles.section}>
-        <h3 className={styles.sectionTitle}>Order Progress</h3>
+        <h3 className={styles.sectionTitle}>Order progress</h3>
         <OrderTimeline steps={steps} currentStep={currentStep} />
       </div>
 
@@ -154,7 +154,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       {/* Shipping address */}
       {shippingAddress && (
         <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Shipping Address</h3>
+          <h3 className={styles.sectionTitle}>Shipping address</h3>
           <address className={styles.shippingAddress}>
             <span>{shippingAddress.line1}</span>
             {shippingAddress.line2 && <span>{shippingAddress.line2}</span>}
