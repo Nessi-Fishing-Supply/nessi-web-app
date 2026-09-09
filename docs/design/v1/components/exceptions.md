@@ -445,3 +445,19 @@ Kept rather than deleted, because each was escalated somewhere and someone will 
   each page-body phase widens its `include` list as it cleans its own routes.
 - **Anything with no code behind it.** If a row here does not resolve to a real file and a real line,
   delete the row.
+
+## Tap targets below the 44px floor — one, deliberate (2026-09-09)
+
+The project's rule is 44×44 for every interactive element on mobile. One control does not meet it,
+on purpose. Both rows below were measured with `document.elementFromPoint`, scanning the owned
+extent independently in each direction, on a compact card at 375px — a `getBoundingClientRect()`
+reading is not evidence here, because it cannot see a `::after` hit area.
+
+| Control                        | Bare rect | Real target | Ruling                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------ | --------: | ----------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ListingCard` seller-name link |     93×17 |       93×33 | **Deviation, accepted.** A 32px band over the name — 4px up into the gap, 12px down through the card's padding (`listing-card.module.scss`, `.sellerLink::after`). 44 is not the target and should not be made one: the card's primary action is the listing, the whole card is that target via the title's stretched `::after`, and a 44px band across a 109px compact card hands a fifth of its area to a secondary link. Someone aiming at the card's lower half would land on a profile instead of the gear. WCAG 2.2 AA's actual minimum (2.5.8) is 24px, which 33 clears. |
+| `ConditionBadge` chip          |     40×22 |       45×46 | **Not a deviation — this one was a bug, now fixed.** The rule intended 44×44 and its comment asserted "nothing clips it". Measured, the real target was 45×**31**: the overlay grew downward from the chip's top edge, and on a listing card the chip sits 8px above the base of `.carousel`, which is `overflow: hidden`, so half the box fell outside the well. It grows upward now, into photograph that is never shorter than 85px.                                                                                                                                         |
+
+The lesson is the measurement, not either ruling. A hit area written as a pseudo-element is
+invisible to a rect reading and invisible to jsdom, so neither a test nor a glance can tell you
+whether it works — only the document can, and only in a browser.

@@ -1,3 +1,5 @@
+@use '@/styles/mixins/breakpoints' as *;
+
 .card {
   position: relative;
   display: flex;
@@ -132,6 +134,29 @@
 
     &:hover {
       text-decoration: underline;
+    }
+
+    /* A 32px band over the name — 4px up into the 8px gap, 12px down through the card's own
+       padding — where the rest of the app's floor is 44. Measured, the bare link was 93x17.
+
+       44 is deliberately NOT the target here, and this is a recorded deviation
+       (docs/design/v1/components/exceptions.md). The card's primary action is the listing, and
+       the whole card is that target via the title's stretched ::after. A 44px band across a
+       109px compact card is a fifth of its area handed to a secondary link: someone aiming at
+       the card's lower half would land on the seller's profile instead of the gear. It stays
+       over the name's own width for the same reason, never the full column. 32px clears WCAG
+       2.2 AA's actual 24px minimum with room to spare. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc(var(--spacing-100) * -1) 0 calc(var(--spacing-300) * -1);
+    }
+
+    // A fine pointer does not need the slop, and the hover underline already marks the target.
+    @include breakpoint(md) {
+      &::after {
+        content: none;
+      }
     }
   }
 

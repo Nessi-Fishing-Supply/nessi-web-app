@@ -44,17 +44,21 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  /* The DS chip is 22px tall; a tap target must be 44x44. An overlay grows the target to 44px
-     without inflating the chip. It is anchored to the chip's TOP edge, not centered: on the
-     listing card this badge is absolutely positioned 8px inside `.carousel`, which is
-     `overflow: hidden`, so a centered box hangs 11px above the chip and gets clipped to 42.6px
-     (measured at 320/375/414px). Growing downward instead reproduces exactly the 44px-tall
-     button this badge was before it shrank, and nothing clips it.
+  /* The DS chip is 22px tall; a tap target must be 44x44. An overlay grows the target without
+     inflating the chip.
+
+     It grows UPWARD, anchored to the chip's bottom edge. This rule used to grow downward from the
+     top edge and its comment claimed "nothing clips it" — measured on a compact card at 375px,
+     the real target was 45x31. On the listing card the chip sits 8px above the base of
+     `.carousel`, which is `overflow: hidden`, so 22px of a 44px downward box falls outside the
+     well and is clipped away. Above the chip is photograph all the way up, and the well is never
+     shorter than 85px, so upward is the direction that actually fits.
+
      Desktop drops it — pointers do not need the slop. */
   &::after {
     content: '';
     position: absolute;
-    top: 0;
+    bottom: 0;
     left: 50%;
     width: 100%;
     height: 100%;
