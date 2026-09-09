@@ -118,8 +118,25 @@
 }
 
 .price {
+  flex-shrink: 0;
+  text-align: right;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-700);
+  line-height: var(--line-height-200);
   color: var(--color-neutral-900);
-  flex-shrink: 0;
+}
+
+/* "asked", under the figure. The ticker states an asking price, and a bare number under a
+   "Recently Sold" heading would be read as the sale price — which Nessi does not publish, because
+   an accepted offer can land below asking and the real figure is on a private orders row. */
+
+.priceQualifier {
+  display: block;
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-400);
+  letter-spacing: var(--letter-spacing-300);
+  text-transform: uppercase;
+
+  // neutral-600 measured 3.95:1 on this sand ground; at 10px the bar is 4.5.
+  color: var(--color-neutral-700);
 }

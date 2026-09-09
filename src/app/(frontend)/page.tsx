@@ -8,6 +8,7 @@ import Skeleton from '@/components/indicators/skeleton';
 import FeaturedHero from '@/features/editorial/components/home/featured-hero';
 import CategoryTiles from '@/features/editorial/components/category-tiles';
 import ListingsSection from '@/features/editorial/components/home/listings-section';
+import RecentSalesSection from '@/features/editorial/components/home/recent-sales-section';
 import ShopHighlightSection from '@/features/editorial/components/home/shop-highlight-section';
 import MakerStorySection from '@/features/editorial/components/home/maker-story-section';
 import { RecentlyViewedStrip } from '@/features/recently-viewed';
@@ -39,6 +40,12 @@ export default function Home() {
 
       <Suspense fallback={<Skeleton height="26rem" />}>
         <FeaturedHero />
+      </Suspense>
+
+      {/* One strip, straight off the hero: gear moves here. It says that before the grid asks
+          anyone to browse, and it renders nothing when there is nothing to say. */}
+      <Suspense fallback={null}>
+        <RecentSalesSection />
       </Suspense>
 
       {/* The inventory first: it is what most people came for, and putting a browse rail above it

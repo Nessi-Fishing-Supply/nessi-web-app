@@ -131,9 +131,6 @@ import ShopUpgradePrompt from '@/features/dashboard/components/shop-upgrade-prom
 // ── Editorial ────────────────────────────────────────────────────
 import ShopHighlight from '@/features/editorial/components/shop-highlight';
 import MakerStoryBlock from '@/features/editorial/components/maker-story-block';
-import FeaturedListingCard from '@/features/editorial/components/featured-listing-card';
-import SpeciesBrowseRow from '@/features/editorial/components/species-browse-row';
-import SocialProofStrip from '@/features/editorial/components/social-proof-strip';
 import PriceDropAlert from '@/features/editorial/components/price-drop-alert';
 import RecentlySoldTicker from '@/features/editorial/components/recently-sold-ticker';
 
@@ -2827,36 +2824,12 @@ export default function ComponentShowcase() {
         <div className={styles.sectionNumber}>08 — Editorial (live)</div>
         <h2 className={styles.sectionTitle}>Editorial Components</h2>
         <p className={styles.sectionDesc}>
-          All seven, on the shared price formatter and the semantic surface layer. Two changed
-          behavior rather than only color: the featured card&apos;s title now carries the link
-          through a stretched pseudo-element, so the watch button is no longer nested inside an
-          anchor; and only the price-drop banner is a live region — the saved row deliberately is
-          not.
+          Four, down from seven. <code>FeaturedListingCard</code>, <code>SocialProofStrip</code> and{' '}
+          <code>SpeciesBrowseRow</code> were retired on 2026-09-09 — each had been through its Phase
+          0 pass and none of them had a surface left to render on. The reasons are in{' '}
+          <code>src/features/editorial/CLAUDE.md</code>; git has the code. Of what remains, only the
+          price-drop banner is a live region — the saved row deliberately is not.
         </p>
-
-        <Specimen label="SocialProofStrip — stats">
-          <SocialProofStrip
-            variant="stats"
-            stats={[
-              { label: 'Total listings', value: '12,480' },
-              { label: 'Total sales', value: '8,320' },
-              { label: 'Active sellers', value: '1,840' },
-            ]}
-          />
-        </Specimen>
-
-        <Specimen label="SocialProofStrip — activity">
-          <SocialProofStrip
-            variant="activity"
-            activity={{
-              userName: 'Marcus',
-              location: 'Tennessee',
-              itemName: 'Shimano Stradic FL',
-              price: 14000,
-              timeAgo: '2 min ago',
-            }}
-          />
-        </Specimen>
 
         <Specimen label="PriceDropAlert — banner">
           <PriceDropAlert
@@ -2878,20 +2851,6 @@ export default function ComponentShowcase() {
             newPrice={32000}
             thumbnail={PHOTO_ROD}
             href="/"
-          />
-        </Specimen>
-
-        <Specimen label="SpeciesBrowseRow">
-          <SpeciesBrowseRow
-            species={[
-              { id: '1', name: 'Bass', emoji: '🐟', isActive: true },
-              { id: '2', name: 'Trout', emoji: '🐠', isActive: false },
-              { id: '3', name: 'Walleye', emoji: '🐡', isActive: false },
-              { id: '4', name: 'Catfish', emoji: '🐈', isActive: false },
-              { id: '5', name: 'Pike', emoji: '🦈', isActive: false },
-              { id: '6', name: 'Crappie', emoji: '🎣', isActive: false },
-            ]}
-            onSelect={() => {}}
           />
         </Specimen>
 
@@ -2917,24 +2876,6 @@ export default function ComponentShowcase() {
                 timeAgo: '15 min ago',
               },
             ]}
-          />
-        </Specimen>
-
-        <Specimen
-          label="FeaturedListingCard"
-          note="With isFeatured and onWatch set, so the tinted Featured chip and the frosted watch button both render."
-        >
-          <FeaturedListingCard
-            title="Shimano Stradic FL 2500"
-            price={14000}
-            sellerName="Kyle H."
-            image={PHOTO_REEL}
-            conditionLabel="Very Good"
-            conditionVariant="success"
-            watcherCount={12}
-            isFeatured
-            onWatch={() => {}}
-            href="/"
           />
         </Specimen>
 

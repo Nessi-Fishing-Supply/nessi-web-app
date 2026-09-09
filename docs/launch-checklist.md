@@ -80,3 +80,24 @@ SP2 shipped the site footer (`src/components/navigation/site-footer/`) and these
 resolve rather than 404. Found on 2026-09-08 when the owner asked whether a footer was planned — no
 phase owned one, and the route coverage table could not have surfaced it, because it enumerates
 routes that exist.
+
+## Opened by SP2's close-out (2026-09-09)
+
+- [ ] **Browse by target species** — `SpeciesBrowseRow` was retired because the filter it fed
+      cannot filter: `primary_species` is a column on `members` (an angler's own interests), not on
+      `listings`, and `src/app/api/listings/search/route.ts` states plainly at its top that
+      "species and listing_type are accepted but no-op (columns don't exist yet)". For a fishing
+      marketplace this is a genuinely differentiating browse axis — bass, trout, walleye, musky,
+      saltwater — and it is a feature, not a fix: a `species` column on `listings`, an input in
+      both listing wizards, a facet in the filter panel, and the search route wired through. Owns
+      no phase. The retired component is in git if the design is wanted back.
+- [ ] **Per-listing "hide after sale"** — sold listings became publicly readable on 2026-09-09
+      (`supabase/migrations/20260909000000_sold_listings_publicly_readable.sql`), which is what the
+      application layer had always assumed. A seller has no way to opt a sold listing out of that.
+      Nothing new is exposed except the fact and date of the sale, and the amount paid stays private
+      on `orders` — but if sellers ask for the control, `is_visible` is the column already sitting
+      there for it, and it would need adding to the policy's public branch. SP5 (seller pages) is
+      the natural home.
+- [ ] **`GET /api/flags/check` 401s for signed-out visitors** — fired three times on a listing page
+      by a guest who cannot report anything. Not a security problem; a wasted round trip and console
+      noise on the busiest page in the app. Gate the call on a session.

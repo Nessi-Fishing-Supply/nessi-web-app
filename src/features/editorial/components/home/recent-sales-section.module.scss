@@ -1,0 +1,12 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+/* Tighter than a `Band`. The ticker is one row tall and reads as a strip under the hero, not as a
+   chapter of the page — giving it a section's block padding would make it claim more than it says. */
+
+.band {
+  padding-block: var(--spacing-500);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-600);
+  }
+}

@@ -5,22 +5,20 @@
 Discovery and editorial content — shop highlights, maker stories, featured listings, social proof and
 the price-drop and recently-sold strips.
 
-**Two of the seven now render in production; five still have exactly one importer,
-`/dev/components`.** Every one of them had its DS pass in Phase 0, so this is adoption work, not a
-design gap. Where each stands after SP2 (2026-09-09):
+**Four components, three of them live.** Seven became four on 2026-09-09: three were retired, not
+because they were unfinished but because each had been through its Phase 0 pass and had no surface
+left to render on. Carrying a redesigned component with no consumer is how the March catalog drifted
+in the first place. Git has all three if a surface ever wants one back.
 
-| Component               | On screen?                       | What it is waiting for                                                                                                                                                              |
-| ----------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shop-highlight`        | **Yes** — Home, "Shop in focus"  | —                                                                                                                                                                                   |
-| `maker-story-block`     | **Yes** — Home, "From the bench" | —                                                                                                                                                                                   |
-| `featured-listing-card` | No                               | **Nothing. It has no owner.** Home built `HomeHero`, a full-bleed photographic plate, rather than adopting it. SP3 either puts it on the listing page's related rail or deletes it. |
-| `social-proof-strip`    | No                               | Its `stats` variant was cut from Home on 2026-09-08 (see below); its `activity` variant needs sold listings, which RLS does not expose.                                             |
-| `species-browse-row`    | No                               | Superseded on both surfaces that would have used it — Home and `/search` both run `CategoryTiles` instead. Decide whether it survives.                                              |
-| `price-drop-alert`      | No                               | SP6 (Saved).                                                                                                                                                                        |
-| `recently-sold-ticker`  | No                               | Sold listings, which RLS does not expose. An owner ruling on seller privacy, not a query to fix.                                                                                    |
-
-For the five: the showcase is the only place you will see your change, and the showcase is not a
-real listing photo.
+| Component                   | Status                            | Why                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `shop-highlight`            | **Live** — Home, "Shop in focus"  | —                                                                                                                                                                                                                                                                                                                                                      |
+| `maker-story-block`         | **Live** — Home, "From the bench" | —                                                                                                                                                                                                                                                                                                                                                      |
+| `recently-sold-ticker`      | **Live** — Home, under the hero   | Could not render before 2026-09-09: `getRecentSales` always returned `[]` because RLS stopped at 'active'. See "Sold listings" below.                                                                                                                                                                                                                  |
+| `price-drop-alert`          | Not yet — SP6 owns it             | Saved / watchlist. A real owner and a real date.                                                                                                                                                                                                                                                                                                       |
+| ~~`featured-listing-card`~~ | **Retired 2026-09-09**            | Home built `HomeHero`, a full-bleed photographic plate, rather than adopting it, and nothing else wants a 16:9 hero card. It was the last component in the app waiting on a surface that no phase was going to build.                                                                                                                                  |
+| ~~`social-proof-strip`~~    | **Retired 2026-09-09**            | Both variants are decided-no. The owner cut `stats` from Home on 2026-09-08 — with real data it read "7 gear listed, 3 anglers", and a small true number is anti-proof. `activity` broadcasts a named person, their town, what they sold and for how much; the ticker makes the same point about the ITEM.                                             |
+| ~~`species-browse-row`~~    | **Retired 2026-09-09**            | It filtered into `?species=`, which **cannot filter**: `primary_species` is a column on `members` (an angler's own interests), not on `listings`, and `api/listings/search/route.ts` says so at its top — "species and listing_type are accepted but no-op (columns don't exist yet)". Browse-by-species is a schema feature, in the launch checklist. |
 
 ## Components
 
@@ -99,16 +97,25 @@ answer.
 
 ### Two things to know before changing this
 
-- **`getRecentSales` returns `[]` today and that is correct.** The listings RLS policy is
-  `status IN ('active','reserved') OR you own it`, so sold listings are not publicly readable and
-  `RecentlySoldTicker` does not render. Exposing them is a product decision about seller privacy —
-  what someone sold and for how much — not a query to fix. Do not reach for the admin client to
-  route around a policy that was written deliberately.
-- **There is deliberately no stats query.** `SocialProofStrip`'s `stats` variant was on Home and
-  came off on 2026-09-08: with real data it read "7 gear listed, 3 anglers", and small true numbers
-  are anti-proof — worse for trust than saying nothing. Its `activity` variant ("someone in
-  Nashville just sold…") would be the right social proof, but it needs sold listings, which RLS
-  does not expose. Revisit when that ruling lands, not before.
+- **`getRecentSales` works as of 2026-09-09.** The listings SELECT policy now reads
+  `status IN ('active','reserved','sold')`
+  (`supabase/migrations/20260909000000_sold_listings_publicly_readable.sql`). The app had always
+  intended this — `GET /api/listings/[id]` and `/listing/[id]/page.tsx` both let `status === 'sold'`
+  through, and both branches were dead code while RLS withheld the row.
+
+  **What it newly exposes is exactly two facts: that a listing sold, and when.** Every other column
+  was public for the whole time it was active. It does **not** expose the buyer or the amount paid:
+  that lives on `orders`, and `listings.price_cents` is the ASKING price, which an accepted offer
+  may have undercut. Anything built on this may say "listed at $X, sold" and must never say "sold
+  for $X" — which is why `RecentlySoldTicker` prints "asked" under the figure rather than leaving a
+  bare number under a "Recently Sold" heading to be misread.
+
+- **There is deliberately no stats query, and there never will be.** `SocialProofStrip` is gone
+  (see the table above). Its `stats` variant was cut by the owner on 2026-09-08 — "7 gear listed, 3
+  anglers" is anti-proof. Its `activity` variant became possible when sold listings opened up, and
+  was still declined: it broadcasts a named seller, their town, their item and their price in one
+  sentence. `RecentlySoldTicker` makes the same point naming the ITEM instead of the person, and
+  that is the version that shipped.
 - **`shops.tagline` is the shop's own words**, written by its owner. A shop without one is skipped
   rather than given copy written about it, which is why the tagline filter is in both branches.
 
