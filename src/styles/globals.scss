@@ -126,6 +126,22 @@ body {
   overflow-x: clip;
 }
 
+/* The app's ground.
+   Nothing painted a background here, so the page's color came only from whatever component
+   happened to set one — a Band, the dashboard layout — and every gap between them fell through to
+   the browser's white. Any page shorter than the viewport ended in a white slab, which is most of
+   the dashboard: at 375 the Listings page is 337px tall in an 812px viewport, so more than half
+   the screen was white.
+
+   The design system's first stated non-negotiable is "surfaces float above it — never white, never
+   chrome", and this is that ground. `Band tone="page"` paints the same token, so a band and the
+   body it sits on agree rather than differing by an accident of coverage. */
+
+body {
+  background-color: var(--surface-page);
+  color: var(--color-neutral-900);
+}
+
 // Shell insets — toggled by AppShell through body classes from step 4; until then the :root defaults hold
 :root {
   // distance a fixed element must sit above the viewport bottom to clear the pill

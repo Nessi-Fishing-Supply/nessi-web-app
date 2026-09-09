@@ -224,7 +224,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
             loading={saving}
             disabled={saving}
           >
-            Save Changes
+            Save changes
           </Button>
           <Button variant="secondary" fullWidth outline onClick={handleCancel} disabled={saving}>
             Cancel

@@ -175,7 +175,7 @@ export default function OwnershipTransferSection({ shop }: OwnershipTransferSect
             disabled={!selectedMemberId}
             ariaLabel="Transfer ownership"
           >
-            Transfer Ownership
+            Transfer ownership
           </Button>
         </div>
       )}
@@ -274,7 +274,7 @@ export default function OwnershipTransferSection({ shop }: OwnershipTransferSect
               loading={cancelTransferMutation.isPending}
               ariaLabel="Yes, cancel ownership transfer"
             >
-              Yes, Cancel
+              Yes, cancel
             </Button>
           </div>
         </div>

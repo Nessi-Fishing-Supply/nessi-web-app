@@ -109,14 +109,14 @@ describe('OfferUi — accepted status', () => {
         onCheckout={onCheckout}
       />,
     );
-    const btn = screen.getByRole('button', { name: /checkout now/i });
+    const btn = screen.getByRole('button', { name: /check out/i });
     fireEvent.click(btn);
     expect(onCheckout).toHaveBeenCalledTimes(1);
   });
 
   it('does not render checkout button when onCheckout is not provided', () => {
     render(<OfferUi amount={80} originalPrice={120} expiresAt={futureDate} status="accepted" />);
-    expect(screen.queryByRole('button', { name: /checkout now/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /check out/i })).not.toBeInTheDocument();
   });
 });
 

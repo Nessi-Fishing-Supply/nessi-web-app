@@ -140,7 +140,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
           </SkeletonGroup>
         ) : isAuthenticated ? (
           <Button onClick={handleAccept} loading={acceptMutation.isPending} fullWidth>
-            Accept Invitation
+            Accept invitation
           </Button>
         ) : (
           <div className={styles.unauthState}>

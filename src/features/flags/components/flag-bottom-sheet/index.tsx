@@ -182,7 +182,7 @@ export default function FlagBottomSheet({
           disabled={isSubmitDisabled}
           onClick={handleSubmit}
         >
-          Submit Report
+          Submit report
         </Button>
       </div>
     </Modal>

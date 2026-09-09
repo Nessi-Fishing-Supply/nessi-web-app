@@ -118,7 +118,7 @@ export default function ShopHighlight({
             <span className={styles.sales}>{salesCount} sales</span>
           </div>
           <Link href={shopUrl} className={styles.cta}>
-            Visit Shop
+            Visit shop
           </Link>
         </div>
       </div>

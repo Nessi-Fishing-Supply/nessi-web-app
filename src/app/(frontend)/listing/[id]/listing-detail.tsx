@@ -250,7 +250,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   emphasis="primary"
                 />
                 <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
-                  Make Offer
+                  Make an offer
                 </Button>
               </div>
             </>
@@ -285,7 +285,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 emphasis="primary"
               />
               <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
-                Make Offer
+                Make an offer
               </Button>
               <button
                 type="button"

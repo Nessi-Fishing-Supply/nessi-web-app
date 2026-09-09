@@ -63,7 +63,7 @@ describe('InviteAccept', () => {
     authState.user = { id: 'member-1' };
     render(<InviteAccept invite={invite} isAuthenticated />);
 
-    expect(screen.getByRole('button', { name: 'Accept Invitation' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Accept invitation' })).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 

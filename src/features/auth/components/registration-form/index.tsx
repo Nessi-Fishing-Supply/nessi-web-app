@@ -128,7 +128,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
         />
         <Checkbox name="terms" label="I accept the terms and conditions" isRequired />
         <Button type="submit" fullWidth loading={isLoading}>
-          Sign Up
+          Sign up
         </Button>
       </form>
     </FormProvider>

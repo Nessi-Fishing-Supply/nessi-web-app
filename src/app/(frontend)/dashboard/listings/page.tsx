@@ -177,7 +177,7 @@ export default function ListingsDashboard() {
       <div className={styles.header}>
         <h1 className={styles.heading}>Your listings</h1>
         <Button variant="primary" onClick={() => router.push('/dashboard/listings/new')}>
-          Create Listing
+          Create listing
         </Button>
       </div>
 
@@ -206,11 +206,21 @@ export default function ListingsDashboard() {
         <p className={styles.loading}>Loading your listings...</p>
       ) : visibleListings.length === 0 ? (
         <div className={styles.empty}>
-          <p className={styles.emptyText}>
-            {activeTab === 'all'
-              ? "You don't have any listings yet."
-              : `No ${DASHBOARD_TAB_LABELS[activeTab].toLowerCase()} listings.`}
-          </p>
+          {/* The "all" tab is someone who has never listed; the others are someone who has, and
+              is looking at a filter that happens to be empty. Different people, different lines. */}
+          {activeTab === 'all' ? (
+            <>
+              <h2 className={styles.emptyHeading}>Nothing listed yet</h2>
+              <p className={styles.emptyText}>
+                Photographs, a price, and a few honest lines about how hard you fished it. Five
+                minutes, and nothing to pay to put it up.
+              </p>
+            </>
+          ) : (
+            <p className={styles.emptyText}>
+              Nothing in {DASHBOARD_TAB_LABELS[activeTab].toLowerCase()} right now.
+            </p>
+          )}
           {activeTab === 'all' && (
             <Button variant="primary" onClick={() => router.push('/dashboard/listings/new')}>
               Create your first listing

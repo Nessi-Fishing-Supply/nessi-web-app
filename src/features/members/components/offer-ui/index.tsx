@@ -75,7 +75,7 @@ export default function OfferUi({
         {onCheckout && (
           <div className={styles.actions}>
             <Button onClick={onCheckout} variant="primary" fullWidth>
-              Checkout Now
+              Check out
             </Button>
           </div>
         )}

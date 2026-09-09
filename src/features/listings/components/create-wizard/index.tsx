@@ -513,7 +513,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
               loading={saving}
               disabled={saving}
             >
-              Publish Listing
+              Publish listing
             </Button>
             <Button
               variant="secondary"

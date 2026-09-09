@@ -141,7 +141,7 @@ export default function InviteMemberModal({
             loading={createInvite.isPending}
             disabled={createInvite.isPending}
           >
-            Send Invite
+            Send invite
           </Button>
         </div>
       </div>

@@ -495,7 +495,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                   onClick={handleConfirmRoleChange}
                   disabled={!selectedRoleId || selectedRoleId === modalAction.member.role_id}
                 >
-                  Change Role
+                  Change role
                 </Button>
               </div>
             </div>
@@ -520,7 +520,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                   Cancel
                 </Button>
                 <Button variant="danger" onClick={handleConfirmRemove}>
-                  Remove Member
+                  Remove member
                 </Button>
               </div>
             </div>
@@ -578,7 +578,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                   disabled={!isTransferPhraseMatch}
                   loading={transferOwnership.isPending}
                 >
-                  Transfer Ownership
+                  Transfer ownership
                 </Button>
               </div>
             </div>
@@ -651,7 +651,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                   disabled={!isLeavePhraseMatch}
                   loading={removeShopMember.isPending}
                 >
-                  Leave Shop
+                  Leave shop
                 </Button>
               </div>
             </div>

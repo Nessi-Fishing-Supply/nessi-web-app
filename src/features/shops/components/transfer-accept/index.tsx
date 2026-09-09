@@ -80,7 +80,7 @@ export default function TransferAccept({ transfer }: Props) {
 
         <div className={styles.actions}>
           <Button onClick={handleAccept} loading={acceptMutation.isPending} fullWidth>
-            Accept Ownership
+            Accept ownership
           </Button>
           <Button onClick={() => router.push('/dashboard')} variant="dark" outline fullWidth>
             Decline

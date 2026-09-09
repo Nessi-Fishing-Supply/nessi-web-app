@@ -43,7 +43,7 @@ export default function ShopUpgradePrompt({
       </ul>
       <div className={styles.actions}>
         <button type="button" className={styles.btnUpgrade} onClick={onUpgrade}>
-          Open My Shop
+          Open my shop
         </button>
         <button type="button" className={styles.btnDismiss} onClick={onDismiss}>
           Later

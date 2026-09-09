@@ -203,7 +203,7 @@ export default function PendingInvitesList({
                 Cancel
               </Button>
               <Button variant="danger" onClick={handleRevoke} loading={revokeInvite.isPending}>
-                Revoke Invitation
+                Revoke invitation
               </Button>
             </div>
           </div>

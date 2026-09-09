@@ -12,7 +12,7 @@ export default function ShopSubscriptionSection() {
         Manage your shop&apos;s subscription plan and billing details.
       </p>
       <Button variant="secondary" disabled ariaLabel="Coming soon">
-        Coming Soon
+        Coming soon
       </Button>
     </section>
   );
