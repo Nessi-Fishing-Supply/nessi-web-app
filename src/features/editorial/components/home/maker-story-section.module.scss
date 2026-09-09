@@ -1,0 +1,18 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.head {
+  margin-bottom: var(--spacing-500);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-300);
+  line-height: var(--line-height-200);
+  letter-spacing: var(--letter-spacing-200);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+  }
+}
