@@ -539,7 +539,27 @@ DONE 09-08      DONE 09-05     browse         cart             orders  saved   e
                                DONE 09-09
 ```
 
-**SP3 is next.** Three things it inherits, none of them optional:
+**SP3 and SP4 have had their first pass; SP5-SP7 have had a cross-cutting one.** What landed on
+2026-09-09 after SP2 closed:
+
+- **SP3** — `/listing/[id]` lost a "Buy Now" that was `disabled` on every listing in the app and
+  drawn as the primary above a working Add to Cart; its title was set smaller than its price and is
+  now serif at the price's size. `/cart`'s guest view showed two anonymous prices and now renders
+  the same rows a signed-in shopper sees. Both pages moved onto `Container`.
+- **SP4** — `/sell` gained a photographic hero and "How a sale runs", the escrow flow that is the
+  product's one real differentiator and was nowhere on the page that exists to sell it. Its fee
+  copy is `calculateFee()`'s real numbers. The two listing wizards were audited and found sound —
+  0 contrast failures, 0 short tap targets, real care already in their stylesheets.
+- **SP5-SP7, cross-cutting** — one `page-title` mixin replaced seven different `<h1>` treatments;
+  25 Title Case headings and 17 browser-tab titles became sentence case; the empty states on
+  watchlist, orders, following, messages and payouts were rewritten in the voice guide's own
+  register; `/shop/[slug]` and `/member/[slug]` joined the shared 1200px column.
+
+**What is left in SP5-SP7 is the page bodies themselves** — the order detail panel, the shop
+settings sections, the thread view, the onboarding wizard. The sweep above made them consistent;
+it did not redesign them.
+
+**Three things SP3 inherits, none of them optional:**
 
 - **`FeaturedListingCard` still has no consumer.** Home built its own full-bleed photographic hero
   rather than adopting it, so the card's Phase 0 pass — the stretched-link restructure, the dead

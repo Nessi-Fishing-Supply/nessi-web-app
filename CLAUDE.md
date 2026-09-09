@@ -55,6 +55,11 @@ statement about that phase, never about the program's goal above.
 - **Build:** `pnpm build`
 - **Lint:** `pnpm lint`
 - **Lint styles:** `pnpm lint:styles`
+- **Lint CSS-module keys:** `pnpm lint:css-keys` — fails on `styles.foo` where the imported module
+  defines no `.foo`. That reference renders **no class at all**, and nothing else in the toolchain
+  can see it: TypeScript types the import as an index signature, the stylesheet is valid, and in a
+  test a CSS Module is an identity proxy that invents a class for any key. Eight elements were
+  shipping unstyled when it was added.
 - **Type check:** `pnpm typecheck`
 - **Format:** `pnpm format` (write) / `pnpm format:check` (verify)
 - **Test:** `pnpm test` (watch) / `pnpm test:run` (CI)
@@ -301,6 +306,10 @@ All file and folder names use **kebab-case**, enforced by `eslint-plugin-check-f
   misspelled — the assertion checks the proxy, not the code.
 - **TypeScript** — `strict: true`. Run `pnpm typecheck` for standalone type checking.
 - **CI** — GitHub Actions runs lint, lint:styles, typecheck, format:check, test:run, and build on every PR and push to main.
+- **Typography is a mixin, not a per-page decision.** `src/styles/mixins/typography.scss` defines
+  `page-title` (the `<h1>` naming a page) and `section-title` (the `<h2>` naming a block within
+  one). Consume them; never restate their declarations. Before they existed the same `<h1>` rendered
+  at seven different sizes across the app — every one tokenized, none of them designed.
 
 ## Accessibility (WCAG 2.1 AA)
 
