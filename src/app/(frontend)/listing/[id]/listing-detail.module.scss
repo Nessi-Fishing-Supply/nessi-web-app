@@ -244,15 +244,19 @@
   }
 }
 
+/* The seller's own words, and the most carefully read text on the page — the voice guide's whole
+   listing-description section is about getting this paragraph right. It was 13px on a phone, the
+   ramp's SMALL step, which is the size for metadata rather than for prose. */
+
 .descriptionText {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  line-height: 1.6;
   margin: 0;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-800);
   white-space: pre-line;
 
   @include breakpoint(md) {
-    font-size: var(--font-size-700);
+    font-size: var(--font-size-800);
   }
 }
 
