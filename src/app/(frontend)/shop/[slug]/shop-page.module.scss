@@ -117,16 +117,26 @@
   @include section-title;
 }
 
+/* The one cold surface on a warm page. It was `--color-neutral-200`, a gray from the neutral ramp,
+   sitting on the sand ground — the design system's stated non-negotiable is "never white, never
+   chrome", and a gray slab is the chrome. `--surface-raised` is the sand one step up, which is what
+   every other card on these pages already floats on.
+
+   The figures also sat bunched against the left edge of a 1120px bar. They are a fixed-width row
+   now, so three numbers read as three numbers rather than as a wide empty band with something in
+   the corner. */
+
 .stats {
   display: flex;
-  gap: var(--spacing-600);
+  gap: var(--spacing-700);
+  width: fit-content;
   margin-bottom: var(--spacing-700);
-  padding: var(--spacing-600);
-  background-color: var(--color-neutral-200);
-  border-radius: var(--radius-300);
+  padding: var(--spacing-500) var(--spacing-600);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-400);
 
   @include breakpoint(md) {
-    gap: var(--spacing-700);
+    gap: var(--spacing-800);
   }
 }
 
@@ -150,11 +160,13 @@
   font-size: var(--font-size-200);
 }
 
+/* No `> h2` rule here. It set its own font-size and out-argued `.sectionHeading`, so the two
+   headings on this page were styled by two different rules that happened to agree. */
+
 .listings {
-  > h2 {
-    font-size: var(--font-size-800);
-    margin-bottom: var(--spacing-300);
-  }
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-400);
 }
 
 .listingGrid {
@@ -167,9 +179,12 @@
   }
 }
 
+/* Left, like the heading above it. It was centered under a left-aligned <h2>, which reads as a
+   layout mistake rather than as a choice. */
+
 .emptyState {
+  margin: 0;
+  padding: var(--spacing-700) 0;
+  font-size: var(--font-size-700);
   color: var(--color-neutral-700);
-  font-size: var(--font-size-500);
-  text-align: center;
-  padding: var(--spacing-800) 0;
 }

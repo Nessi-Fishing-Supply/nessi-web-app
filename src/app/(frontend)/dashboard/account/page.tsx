@@ -131,22 +131,23 @@ export default function Account() {
                 onClick={() => setDangerOpen(!isDangerOpen)}
                 aria-expanded={isDangerOpen}
               >
-                Delete Account
+                Delete account
               </button>
             </div>
 
             <div className={`${styles.dangerPanel} ${isDangerOpen ? styles.dangerPanelOpen : ''}`}>
               <div className={styles.dangerPanelInner}>
                 <p className={styles.dangerText}>
-                  Permanently delete your account and all associated data including your profile,
-                  listings, and images. This action cannot be undone.
+                  This removes your profile, your listings and every photograph you uploaded. What a
+                  completed sale legally requires — that an order happened, and for how much —
+                  survives it. Nothing else does, and none of it comes back.
                 </p>
                 <Button
                   variant="danger"
                   onClick={() => setDeleteModalOpen(true)}
                   ariaLabel="Delete account"
                 >
-                  Delete Account
+                  Delete account
                 </Button>
               </div>
             </div>

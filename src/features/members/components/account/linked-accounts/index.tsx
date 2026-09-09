@@ -5,7 +5,7 @@ import styles from './linked-accounts.module.scss';
 
 export default function LinkedAccounts() {
   return (
-    <CollapsibleCard title="Linked Accounts">
+    <CollapsibleCard title="Linked accounts">
       <div className={styles.row}>
         <div className={styles.provider}>
           <span className={styles.icon} aria-hidden="true">

@@ -143,9 +143,9 @@ describe('SideNav — member context', () => {
     );
   });
 
-  it('offers Create a Shop once shops resolve empty, and hides seller items for a non-seller', async () => {
+  it('offers Create a shop once shops resolve empty, and hides seller items for a non-seller', async () => {
     renderSideNav();
-    expect(await screen.findByRole('link', { name: 'Create a Shop' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Create a shop' })).toHaveAttribute(
       'href',
       '/dashboard/shop/create',
     );
@@ -165,12 +165,12 @@ describe('SideNav — member context', () => {
     expect(screen.getByRole('link', { name: 'Sales' })).toBeInTheDocument();
   });
 
-  it('hides Create a Shop while shops are loading and when the member has one', async () => {
+  it('hides Create a shop while shops are loading and when the member has one', async () => {
     getShopsByMember.mockResolvedValue([{ id: 'shop-1', shop_name: 'Reel Deals' }]);
     renderSideNav();
-    expect(screen.queryByRole('link', { name: 'Create a Shop' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
     await waitFor(() => expect(getShopsByMember).toHaveBeenCalledWith('user-1'));
-    expect(screen.queryByRole('link', { name: 'Create a Shop' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
   });
 });
 
@@ -204,6 +204,6 @@ describe('SideNav — shop context', () => {
       '/dashboard/notifications',
     );
     expect(screen.queryByRole('link', { name: 'Payouts' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Create a Shop' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
   });
 });

@@ -62,7 +62,7 @@ export default function FishingIdentity({ member, userId }: FishingIdentityProps
   };
 
   return (
-    <CollapsibleCard title="Fishing Identity">
+    <CollapsibleCard title="Fishing identity">
       <div className={styles.content}>
         <div className={styles.pillGrid}>
           <div className={styles.section}>

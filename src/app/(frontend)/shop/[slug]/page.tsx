@@ -115,15 +115,17 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <div className={styles.headerInfo}>
           <h1 className={styles.shopName}>{shop.shop_name}</h1>
           <p className={styles.handle}>@{shop.slug}</p>
-          <p className={styles.shopSince}>Shop since {shopSince}</p>
+          <p className={styles.shopSince}>On Nessi since {shopSince}</p>
           {shop.description && <p className={styles.description}>{shop.description}</p>}
           {!isOwnShop && (
             <div className={styles.profileActions}>
+              {/* No `initialFollowerCount`: the stats row below already says "640 Followers", and
+                  passing it here put a bare, unlabeled 640 between the Follow and Message buttons —
+                  the same number twice, and meaningless the first time. */}
               <FollowButton
                 targetType="shop"
                 targetId={shop.id}
                 targetName={shop.shop_name}
-                initialFollowerCount={shop.follower_count}
                 size="sm"
               />
               <MessageButton participantId={shop.owner_id} participantName={shop.shop_name} />
@@ -156,7 +158,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             ))}
           </div>
         ) : (
-          <p className={styles.emptyState}>No listings yet</p>
+          <p className={styles.emptyState}>Nothing listed right now.</p>
         )}
       </section>
 

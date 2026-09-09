@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { speciesLabel, techniqueLabel } from '@/features/members/types/onboarding';
 import Container from '@/components/layout/container';
 import Image from 'next/image';
 import type { Metadata } from 'next';
@@ -88,6 +89,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
   return (
     <Container className={styles.page}>
+      {/* Avatar beside the name, not above it — the same composition the shop profile uses. This
+          header was centered while every section under it was left-aligned, so the page had two
+          alignments and no reason for either. */}
       <div className={styles.header}>
         <div className={styles.avatarContainer}>
           {member.avatar_url ? (
@@ -104,26 +108,28 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             </div>
           )}
         </div>
-        <h1 className={styles.displayName}>
-          {formatMemberName(member.first_name, member.last_name)}
-        </h1>
-        <p className={styles.handle}>@{member.slug}</p>
-        <p className={styles.memberSince}>Member since {memberSince}</p>
-        {!isOwnProfile && (
-          <div className={styles.profileActions}>
-            <FollowButton
-              targetType="member"
-              targetId={member.id}
-              targetName={formatMemberName(member.first_name, member.last_name)}
-              initialFollowerCount={member.follower_count}
-              size="sm"
-            />
-            <MessageButton
-              participantId={member.id}
-              participantName={formatMemberName(member.first_name, member.last_name)}
-            />
-          </div>
-        )}
+        <div className={styles.headerText}>
+          <h1 className={styles.displayName}>
+            {formatMemberName(member.first_name, member.last_name)}
+          </h1>
+          <p className={styles.handle}>@{member.slug}</p>
+          <p className={styles.memberSince}>Member since {memberSince}</p>
+          {!isOwnProfile && (
+            <div className={styles.profileActions}>
+              {/* No follower count on the button: the stats row below already carries it. */}
+              <FollowButton
+                targetType="member"
+                targetId={member.id}
+                targetName={formatMemberName(member.first_name, member.last_name)}
+                size="sm"
+              />
+              <MessageButton
+                participantId={member.id}
+                participantName={formatMemberName(member.first_name, member.last_name)}
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {hasPreferences && (
@@ -132,12 +138,12 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <div className={styles.pills}>
             {member.primary_species?.map((s) => (
               <Pill key={s} color="primary">
-                {s}
+                {speciesLabel(s)}
               </Pill>
             ))}
             {member.primary_technique?.map((t) => (
               <Pill key={t} color="secondary">
-                {t}
+                {techniqueLabel(t)}
               </Pill>
             ))}
           </div>
@@ -180,7 +186,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               ))}
             </div>
           ) : (
-            <p className={styles.emptyState}>No listings yet</p>
+            <p className={styles.emptyState}>Nothing listed right now.</p>
           )}
         </section>
       )}

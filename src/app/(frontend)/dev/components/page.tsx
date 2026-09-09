@@ -1970,7 +1970,7 @@ export default function ComponentShowcase() {
             label="card variant"
             note="Collapsed panels are visibility: hidden, so their controls leave the tab order rather than merely being clipped — tab past a closed section to see it. The whole thing goes still under prefers-reduced-motion."
           >
-            <CollapsibleCard title="Fishing Identity" defaultExpanded>
+            <CollapsibleCard title="Fishing identity" defaultExpanded>
               <p className={styles.specimenNote}>
                 Bass and trout, mostly. Twelve years at it, and the last four of them chasing
                 smallmouth on the Caney Fork.

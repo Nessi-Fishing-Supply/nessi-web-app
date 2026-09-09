@@ -59,7 +59,7 @@ export default function SellerSettings({ member }: SellerSettingsProps) {
   };
 
   return (
-    <CollapsibleCard title="Seller Settings">
+    <CollapsibleCard title="Seller settings">
       <div className={styles.item}>
         <div className={styles.label}>
           <span className={styles.labelText}>Enable selling on your profile</span>

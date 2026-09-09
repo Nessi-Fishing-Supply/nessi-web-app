@@ -79,7 +79,7 @@ export default function AddressList() {
   };
 
   return (
-    <CollapsibleCard title="Shipping Addresses">
+    <CollapsibleCard title="Shipping addresses">
       <div className={styles.container}>
         <div className={styles.toolbar}>
           <Button

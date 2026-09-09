@@ -95,7 +95,7 @@ function getMemberNavItems({
       : []),
     ...(hasShops
       ? []
-      : [{ href: '/dashboard/shop/create', label: 'Create a Shop', icon: HiOutlinePlusCircle }]),
+      : [{ href: '/dashboard/shop/create', label: 'Create a shop', icon: HiOutlinePlusCircle }]),
   ];
 }
 
@@ -124,7 +124,7 @@ export default function SideNav() {
   const { user } = useAuth();
   const { data: member } = useMember(user?.id ?? '', !!user);
   const { data: shops, isLoading: shopsLoading } = useShopsByMember(user?.id ?? '', !!user);
-  // Loading counts as "has shops" so the Create a Shop item never flashes in
+  // Loading counts as "has shops" so the Create a shop item never flashes in
   const hasShops = shopsLoading || (shops?.length ?? 0) > 0;
   const isSeller = member?.is_seller ?? false;
 
