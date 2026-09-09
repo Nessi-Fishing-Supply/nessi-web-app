@@ -25,12 +25,13 @@ const TAB_TYPES: (ThreadType | undefined)[] = [
 
 const TAB_LABELS = ['All', 'Inquiries', 'Offers', 'Custom', 'Direct'];
 
+/** One per tab. A seller and a buyer arrive here for different reasons, so they read differently. */
 const EMPTY_DESCRIPTIONS: Record<number, string> = {
-  0: 'Start a conversation by inquiring about a listing',
-  1: 'Start a conversation by inquiring about a listing',
-  2: 'You have no offers yet',
-  3: 'No custom requests yet',
-  4: 'No direct messages yet',
+  0: 'Ask a seller about a listing and the thread starts here.',
+  1: 'Ask a seller about a listing and the thread starts here.',
+  2: 'Offers you make, and offers made on your gear, land in this tab.',
+  3: 'Nobody has asked you to find them anything yet.',
+  4: 'Messages that are not about a particular listing show up here.',
 };
 
 const SKELETON_COUNT = 6;
@@ -88,7 +89,7 @@ export default function MessagesPage() {
           <h2 className={styles.emptyHeading}>No messages yet</h2>
           <p className={styles.emptyText}>{EMPTY_DESCRIPTIONS[activeTabIndex]}</p>
           <Button variant="primary" onClick={() => router.push('/search')}>
-            Browse listings
+            Browse gear
           </Button>
         </div>
       );

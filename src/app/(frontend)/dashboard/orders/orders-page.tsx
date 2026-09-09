@@ -53,12 +53,13 @@ export default function OrdersPage() {
         ) : orders.length === 0 ? (
           <div className={styles.empty}>
             <HiOutlineShoppingBag className={styles.emptyIcon} aria-hidden="true" />
-            <h2 className={styles.emptyHeading}>No orders yet</h2>
+            <h2 className={styles.emptyHeading}>Nothing bought yet</h2>
             <p className={styles.emptyText}>
-              When you purchase gear, your orders will appear here.
+              Orders live here once you buy something — with the tracking, and the payment held
+              until the gear is in your hands.
             </p>
             <Link href="/search" className={styles.browseCta}>
-              Browse listings
+              Browse gear
             </Link>
           </div>
         ) : (

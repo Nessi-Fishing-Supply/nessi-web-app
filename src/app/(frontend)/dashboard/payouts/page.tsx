@@ -29,10 +29,10 @@ export default function PayoutsPage() {
       <div className={styles.page}>
         <h1 className={styles.heading}>Payouts</h1>
         <div className={styles.onboardingCard}>
-          <h2 className={styles.onboardingTitle}>Connect your Stripe account</h2>
+          <h2 className={styles.onboardingTitle}>Connect a bank account</h2>
           <p className={styles.onboardingText}>
-            To receive payouts, you need to complete Stripe Connect onboarding. This lets us
-            securely transfer funds from your sales directly to your bank account.
+            Nessi pays out through Stripe, so the money from a sale goes from the buyer to your bank
+            without passing through us. It takes a few minutes and only has to be done once.
           </p>
         </div>
       </div>

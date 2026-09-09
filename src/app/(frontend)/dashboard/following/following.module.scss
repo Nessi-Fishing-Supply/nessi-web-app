@@ -46,9 +46,25 @@
   color: var(--color-neutral-300);
 }
 
+/* Matches the watchlist and orders empty states, which this one had no heading to match until
+   now — it was a lone <p> where its siblings led with an h2. */
+
+.emptyHeading {
+  margin: 0;
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-800);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1000);
+  }
+}
+
 .emptyText {
   margin: 0;
+  max-width: 42ch;
   font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
   color: var(--color-neutral-700);
 }
 

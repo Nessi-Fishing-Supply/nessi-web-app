@@ -46,12 +46,14 @@ beforeEach(() => {
 });
 
 describe('OrdersPage — empty state', () => {
-  it('links "Browse listings" to the Browse landing at /search', async () => {
+  it('sends someone with an empty list to /search, the surface that lists everything', async () => {
     orderService.getOrders.mockResolvedValue([]);
     render(<OrdersPage />, { wrapper: createWrapper() });
 
-    const link = await screen.findByRole('link', { name: 'Browse listings' });
+    const link = await screen.findByRole('link', { name: 'Browse gear' });
     expect(link).toHaveAttribute('href', '/search');
-    expect(screen.getByRole('heading', { level: 2, name: 'No orders yet' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Nothing bought yet' }),
+    ).toBeInTheDocument();
   });
 });

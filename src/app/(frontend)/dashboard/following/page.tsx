@@ -57,9 +57,12 @@ export default function FollowingPage() {
       {isEmpty ? (
         <div className={styles.empty}>
           <HiOutlineHeart className={styles.emptyIcon} aria-hidden="true" />
-          <p className={styles.emptyText}>You are not following anyone yet</p>
-          <Button variant="primary" onClick={() => router.push('/')}>
-            Browse
+          <h2 className={styles.emptyHeading}>Not following anyone yet</h2>
+          <p className={styles.emptyText}>
+            Follow a seller whose gear you like. What they list next turns up on your front page.
+          </p>
+          <Button variant="primary" onClick={() => router.push('/search')}>
+            Browse gear
           </Button>
         </div>
       ) : (

@@ -32,14 +32,14 @@ beforeEach(() => {
 });
 
 describe('WatchlistPage — empty state', () => {
-  it('links "Browse listings" to the Browse landing at /search', async () => {
+  it('sends someone with an empty list to /search, the surface that lists everything', async () => {
     getWatchedListings.mockResolvedValue([]);
     render(<WatchlistPage />, { wrapper: createWrapper() });
 
-    const link = await screen.findByRole('link', { name: 'Browse listings' });
+    const link = await screen.findByRole('link', { name: 'Browse gear' });
     expect(link).toHaveAttribute('href', '/search');
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Your watchlist is empty' }),
+      screen.getByRole('heading', { level: 2, name: 'Nothing saved yet' }),
     ).toBeInTheDocument();
   });
 });

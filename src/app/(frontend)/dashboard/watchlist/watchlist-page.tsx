@@ -43,10 +43,12 @@ export default function WatchlistPage() {
         <h1 className={styles.heading}>Watchlist</h1>
         <div className={styles.emptyState}>
           <HiOutlineHeart className={styles.emptyIcon} aria-hidden="true" />
-          <h2 className={styles.emptyHeading}>Your watchlist is empty</h2>
-          <p className={styles.emptyText}>Watch listings to get notified when prices drop.</p>
+          <h2 className={styles.emptyHeading}>Nothing saved yet</h2>
+          <p className={styles.emptyText}>
+            Tap the heart on any listing. You&rsquo;ll know the moment the price drops.
+          </p>
           <Link href="/search">
-            <Button variant="primary">Browse listings</Button>
+            <Button variant="primary">Browse gear</Button>
           </Link>
         </div>
       </div>
