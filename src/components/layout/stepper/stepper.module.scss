@@ -188,3 +188,20 @@
     background-color: var(--color-surface-400);
   }
 }
+
+/* Applied to every step when the Stepper is given `onStepClick`. Without a rule, a step you can
+   click looked and behaved exactly like one you cannot — no pointer, no hover, no focus ring. */
+
+.clickable {
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--surface-raised);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-200);
+  }
+}

@@ -51,10 +51,7 @@
 }
 
 .onboardingTitle {
-  margin: 0;
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  @include section-title;
 }
 
 .onboardingText {

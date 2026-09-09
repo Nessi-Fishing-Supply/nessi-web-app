@@ -254,3 +254,14 @@
     }
   }
 }
+
+/* The met-requirement tick in the password checklist. It has been rendering with no class at all —
+   raw react-icons default size and the inherited text color — so "met" read as the same gray as
+   "not met" and the check was doing the whole job alone. */
+
+.checkIcon {
+  flex-shrink: 0;
+  width: var(--font-size-600);
+  height: var(--font-size-600);
+  color: var(--color-success-500);
+}

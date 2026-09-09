@@ -97,8 +97,11 @@ export default function CollapsibleHeader({
             {otherParticipant?.member.first_name ?? 'Unknown'}
           </span>
         </div>
+        {/* One glyph that rotates, not two that swap. `.chevron` has always carried
+            `transition: transform`, and nothing ever changed its transform — the animation the
+            stylesheet was written for could not fire. */}
         <span className={styles.chevron} aria-hidden="true">
-          {isCollapsed ? '▾' : '▴'}
+          ▾
         </span>
       </button>
 

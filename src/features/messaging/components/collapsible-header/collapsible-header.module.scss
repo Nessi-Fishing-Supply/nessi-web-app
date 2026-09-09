@@ -55,6 +55,21 @@
   transition: transform var(--duration-200) var(--easing-out);
 }
 
+/* The button carries one of these two, and neither existed as a rule — `styles.collapsed` and
+   `styles.expanded` both resolved to `undefined`, so the className was the literal string
+   "toggle undefined". Points down when closed, up when open, on the transition above.
+
+   Reduced motion is handled globally: `globals.scss` drops every transition to 0.01ms, which
+   lands on the end state rather than skipping it. */
+
+.collapsed .chevron {
+  transform: rotate(0deg);
+}
+
+.expanded .chevron {
+  transform: rotate(180deg);
+}
+
 .content {
   overflow: hidden;
   max-height: 500px;

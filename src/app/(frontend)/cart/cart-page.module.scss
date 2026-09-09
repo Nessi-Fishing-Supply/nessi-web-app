@@ -1,8 +1,21 @@
 @use '../../../styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
 
+/* Container owns the width and the inline gutters. The generous bottom padding is clearance for
+   the sticky checkout bar below lg, which is why it shrinks where that bar stops rendering. */
+
+.page {
+  padding-block: var(--spacing-500) var(--spacing-1100);
+
+  @include breakpoint(lg) {
+    padding-block: var(--spacing-600) var(--spacing-800);
+  }
+}
+
 .pageTitle {
   @include page-title;
+
+  margin-bottom: var(--spacing-600);
 }
 
 .loading {

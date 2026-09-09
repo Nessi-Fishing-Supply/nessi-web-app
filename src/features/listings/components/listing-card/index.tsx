@@ -89,7 +89,10 @@ export default function ListingCard({
       <div className={styles.contentWrapper}>
         {/* Price above title: the design system's card order (live-ds-structural-diff, product
             card), and the composition the program spec assigns to SP2. */}
-        <PriceDisplay price={listing.price_cents} context="card" className={styles.price} />
+        {/* No className: PriceDisplay owns its own type and color for the `card` context, and
+            the `styles.price` this used to pass resolved to undefined — the stylesheet never had
+            the rule, so it was decorating nothing. */}
+        <PriceDisplay price={listing.price_cents} context="card" />
         <h3 className={styles.title}>
           <Link href={`/listing/${listing.id}`} className={styles.titleLink}>
             {listing.title}

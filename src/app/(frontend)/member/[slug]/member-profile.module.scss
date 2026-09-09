@@ -152,3 +152,25 @@
   text-align: center;
   padding: var(--spacing-800) 0;
 }
+
+/* `page.tsx` renders two <h2>s with `styles.sectionHeading` — "Fishing preferences" and
+   "Listings" — and this stylesheet had no such rule. A CSS Module returns `undefined` for a key it
+   does not define and `className={undefined}` renders no class at all, so both headings have been
+   shipping unstyled, taking whatever globals.scss gives an h2. Nothing failed: not the build, not
+   stylelint, not a test. It is the same shape as the three form controls that shipped stylesheets
+   their components never imported. */
+
+.sectionHeading {
+  @include section-title;
+
+  margin-bottom: var(--spacing-400);
+}
+
+/* "Based in Tennessee", under the member's name. Rendered with no class, so it took the same size
+   and color as body copy rather than reading as the metadata line it is. */
+
+.location {
+  margin: 0;
+  font-size: var(--font-size-600);
+  color: var(--color-neutral-700);
+}

@@ -215,3 +215,13 @@
   color: var(--color-primary-500);
   margin: 0;
 }
+
+/* The cover photo in the review step. Its sibling `.previewPhotoEmpty` was styled and this was
+   not, so the well had a designed empty state and an undesigned filled one — the photo rendered
+   at its natural size and overflowed the frame. */
+
+.previewImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

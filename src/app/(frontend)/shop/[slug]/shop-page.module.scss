@@ -114,8 +114,7 @@
 }
 
 .sectionHeading {
-  font-size: var(--font-size-800);
-  margin-bottom: var(--spacing-300);
+  @include section-title;
 }
 
 .stats {

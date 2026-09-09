@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:styles": "stylelint 'src/**/*.{scss,css}'",
+    "lint:css-keys": "node scripts/check-css-module-keys.mjs src",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

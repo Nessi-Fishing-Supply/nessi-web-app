@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .section {
   display: flex;
@@ -23,11 +24,7 @@
 }
 
 .heading {
-  margin: 0;
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  line-height: var(--line-height-200);
+  @include section-title;
 }
 
 .track {
