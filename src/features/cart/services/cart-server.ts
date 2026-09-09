@@ -14,23 +14,20 @@ const EXPIRY_DAYS = 30;
 
 // ---------- Read operations ----------
 
-export async function getCartServer(userId: string): Promise<CartItemWithListing[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from('cart_items')
-    .select(
-      '*, listing:listings(title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, listing_photos(*))',
-    )
-    .eq('user_id', userId)
-    .order('added_at', { ascending: false });
-
-  if (error) {
-    throw new Error(`Failed to fetch cart: ${error.message}`);
-  }
-
-  const items = (data ?? []) as Omit<CartItemWithListing, 'seller'>[];
-
-  // Collect unique shop_ids and seller_ids for batch fetching
+/**
+ * Resolves the seller behind each cart row.
+ *
+ * Extracted from `getCartServer` so the guest cart can render the same rows as the signed-in one.
+ * Before this, a guest saw only a price and a "View listing" link per item — no photograph, no
+ * title, no seller — because the guest cart stores nothing but listing ids in localStorage and
+ * nothing ever looked them up.
+ *
+ * Two batched queries regardless of cart size: one for shops, one for members.
+ */
+async function attachSellers(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  items: Omit<CartItemWithListing, 'seller'>[],
+): Promise<CartItemWithListing[]> {
   const shopIds = [...new Set(items.map((i) => i.listing?.shop_id).filter(Boolean) as string[])];
   const sellerIds = [
     ...new Set(
@@ -40,7 +37,6 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
     ),
   ];
 
-  // Batch fetch shops
   const shopMap = new Map<
     string,
     {
@@ -62,7 +58,6 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
     }
   }
 
-  // Batch fetch members
   const memberMap = new Map<
     string,
     {
@@ -84,7 +79,6 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
     }
   }
 
-  // Attach seller identity to each cart item
   return items.map((item) => {
     let seller: SellerIdentity | null = null;
 
@@ -119,6 +113,76 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
 
     return { ...item, seller } as CartItemWithListing;
   });
+}
+
+/**
+ * The guest cart, resolved into the same rows the signed-in cart renders.
+ *
+ * `listingIds` come from the browser's localStorage and are therefore untrusted: they are filtered
+ * to well-formed UUIDs and capped at the same MAX_CART_SIZE as a real cart before any query runs.
+ *
+ * Only `status = 'active'` listings come back. A guest whose saved item has since sold simply does
+ * not see that row — the same outcome the signed-in cart reaches through its validation pass, and
+ * better than showing a row that cannot be bought.
+ */
+export async function getGuestCartServer(listingIds: string[]): Promise<CartItemWithListing[]> {
+  const ids = [...new Set(listingIds.filter((id) => UUID_REGEX.test(id)))].slice(0, MAX_CART_SIZE);
+  if (ids.length === 0) return [];
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('listings')
+    .select(
+      'id, title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, listing_photos(*)',
+    )
+    .in('id', ids)
+    .eq('status', 'active')
+    .is('deleted_at', null);
+
+  if (error) {
+    throw new Error(`Failed to fetch guest cart: ${error.message}`);
+  }
+
+  /* A guest cart has no `cart_items` rows, so there is no id to carry. The listing id stands in:
+     it is unique within a cart, which is all the React key and the remove handler need. */
+  const rows = (data ?? []).map((listing) => {
+    const { id, ...rest } = listing;
+    return {
+      id,
+      listing_id: id,
+      user_id: '',
+      price_at_add: rest.price_cents,
+      added_at: new Date().toISOString(),
+      added_from: null,
+      listing: rest,
+    };
+  }) as unknown as Omit<CartItemWithListing, 'seller'>[];
+
+  const withSellers = await attachSellers(supabase, rows);
+  // localStorage order is the order the guest added things in; preserve it.
+  const order = new Map(ids.map((id, index) => [id, index]));
+  return withSellers.sort(
+    (a, b) => (order.get(a.listing_id) ?? 0) - (order.get(b.listing_id) ?? 0),
+  );
+}
+
+export async function getCartServer(userId: string): Promise<CartItemWithListing[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('cart_items')
+    .select(
+      '*, listing:listings(title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, listing_photos(*))',
+    )
+    .eq('user_id', userId)
+    .order('added_at', { ascending: false });
+
+  if (error) {
+    throw new Error(`Failed to fetch cart: ${error.message}`);
+  }
+
+  const items = (data ?? []) as Omit<CartItemWithListing, 'seller'>[];
+
+  return attachSellers(supabase, items);
 }
 
 export async function getCartCountServer(userId: string): Promise<number> {

@@ -14,6 +14,7 @@ import {
   useValidateCart,
 } from '@/features/cart/hooks/use-cart';
 import { useGuestCart } from '@/features/cart/hooks/use-guest-cart';
+import { useGuestCartListings } from '@/features/cart/hooks/use-guest-cart-listings';
 import useContextStore from '@/features/context/stores/context-store';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import { groupCartBySeller } from '@/features/cart/utils/group-cart';
@@ -26,7 +27,7 @@ import Skeleton, {
   SkeletonGroup,
   SkeletonText,
 } from '@/components/indicators/skeleton';
-import { formatPrice, formatPriceExact } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import { formatMemberName, getMemberInitials } from '@/features/members/utils/format-name';
 import type { SellerIdentity } from '@/features/listings/types/listing';
 import type { CartValidationResult } from '@/features/cart/types/cart';
@@ -89,6 +90,8 @@ export default function CartPage() {
   const { mutate: clearCart, isPending: isClearing } = useClearCart();
   const { mutate: validateCart } = useValidateCart();
   const guestCart = useGuestCart();
+  // Unconditional: the guest branch below is a return, not a hook boundary.
+  const guestListings = useGuestCartListings(guestCart.items);
 
   const [staleBannerItems, setStaleBannerItems] = useState<CartValidationResult['removed']>([]);
   const [showStaleBanner, setShowStaleBanner] = useState(false);
@@ -182,7 +185,17 @@ export default function CartPage() {
       );
     }
 
-    const guestSubtotal = guestItems.reduce((sum, item) => sum + item.priceAtAdd, 0);
+    /* The resolved listings, not the localStorage rows. A guest cart holds nothing but ids and the
+       price at the time of adding, and this page used to render exactly that: a price and a "View
+       listing" link per item, so two saved items read as two anonymous numbers. `useGuestCartListings`
+       looks them up so a guest sees the same photograph, title and condition a signed-in shopper does.
+
+       Anything that has sold since it was saved simply does not come back, which is the same
+       outcome the signed-in cart reaches through its validation pass. */
+    const resolved = guestListings.data ?? [];
+    const guestGroups = groupCartBySeller(resolved);
+    const guestSubtotal = resolved.reduce((sum, item) => sum + item.listing.price_cents, 0);
+    const goneCount = guestItems.length - resolved.length;
 
     return (
       <Container className={styles.page}>
@@ -193,32 +206,50 @@ export default function CartPage() {
             Sign in to check out
           </Button>
         </div>
-        <div className={styles.guestItems}>
-          {guestItems.map((item) => (
-            <div key={item.listingId} className={styles.guestItem}>
-              <div className={styles.guestItemInfo}>
-                <Link href={`/listing/${item.listingId}`} className={styles.guestItemLink}>
-                  View listing
-                </Link>
-                <span className={styles.guestItemPrice}>{formatPrice(item.priceAtAdd)}</span>
-              </div>
-              <button
-                type="button"
-                className={styles.guestRemoveButton}
-                onClick={() => guestCart.remove(item.listingId)}
-                aria-label="Remove item from cart"
-              >
-                Remove
-              </button>
+
+        {guestListings.isLoading ? (
+          <SkeletonGroup label="Loading your cart">
+            <Skeleton height={96} />
+            <Skeleton height={96} />
+          </SkeletonGroup>
+        ) : (
+          <>
+            {goneCount > 0 && (
+              <p className={styles.guestGoneNotice} role="status">
+                {goneCount === 1 ? 'One item is' : `${goneCount} items are`} no longer available and
+                {goneCount === 1 ? ' has' : ' have'} been left out.
+              </p>
+            )}
+            <div className={styles.itemsColumn}>
+              {guestGroups.map((group) => {
+                const groupKey =
+                  group.seller?.type === 'shop'
+                    ? `shop:${group.seller.slug}`
+                    : `member:${group.seller?.slug ?? 'unknown'}`;
+                return (
+                  <section key={groupKey} className={styles.sellerGroup}>
+                    <SellerHeader seller={group.seller} />
+                    <div className={styles.sellerItems}>
+                      {group.items.map((item) => (
+                        <CartItemCard
+                          key={item.id}
+                          item={item}
+                          onRemove={() => guestCart.remove(item.listing_id)}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
             </div>
-          ))}
-        </div>
-        <div className={styles.guestSubtotal}>
-          <span>
-            Subtotal ({guestItems.length} {guestItems.length === 1 ? 'item' : 'items'})
-          </span>
-          <span>{formatPriceExact(guestSubtotal)}</span>
-        </div>
+            <div className={styles.guestSubtotal}>
+              <span>
+                Subtotal ({resolved.length} {resolved.length === 1 ? 'item' : 'items'})
+              </span>
+              <span>{formatPriceExact(guestSubtotal)}</span>
+            </div>
+          </>
+        )}
       </Container>
     );
   }

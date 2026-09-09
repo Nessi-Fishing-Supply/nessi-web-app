@@ -314,71 +314,17 @@
   }
 }
 
-.guestItems {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  margin-bottom: var(--spacing-400);
-}
+/* Said when a guest's saved item has sold since they added it. The row is simply absent — the
+   signed-in cart reaches the same outcome through its validation pass — but silently dropping
+   something someone chose is worse than saying it went. */
 
-.guestItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--surface-raised);
+.guestGoneNotice {
+  margin: 0 0 var(--spacing-500);
+  padding: var(--spacing-400);
   border-radius: var(--radius-300);
-}
-
-.guestItemInfo {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-}
-
-.guestItemLink {
+  background: var(--surface-overlay);
   font-size: var(--font-size-600);
-  color: var(--color-primary-500);
-  text-decoration: underline;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-600);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
-}
-
-.guestItemPrice {
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-}
-
-.guestRemoveButton {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: var(--font-size-500);
   color: var(--color-neutral-700);
-  cursor: pointer;
-  text-decoration: underline;
-  transition: var(--transition-basic);
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-neutral-900);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
 }
 
 .guestSubtotal {
