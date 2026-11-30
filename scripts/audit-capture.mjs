@@ -68,11 +68,9 @@ const surfaces = (activeId) => [
   { key: 'not-found', path: '/this-page-does-not-exist' },
 ];
 
-const HIDE_DEV_CHROME = `
-  nextjs-portal [data-nextjs-dev-tools-button],
-  nextjs-portal [data-next-badge-root],
-  nextjs-portal [data-nextjs-toast] { display: none !important; }
-`;
+// The dev indicator lives in a shadow root, so page CSS cannot reach inside it: hide the host.
+// The overlay probe below reads the portal before this is applied.
+const HIDE_DEV_CHROME = 'nextjs-portal { display: none !important; }';
 
 const settle = async (page) => {
   await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
@@ -125,6 +123,13 @@ const captureOne = async (browser, surface, size) => {
 
   const response = await page.goto(`${BASE}${surface.path}`, { waitUntil: 'domcontentloaded' });
   await settle(page);
+
+  const probe = await page.evaluate(() => {
+    const de = document.documentElement;
+    const portal = document.querySelector('nextjs-portal');
+    const overlay = portal?.shadowRoot?.querySelector('[data-nextjs-dialog], [role="dialog"]');
+    return { overflowX: de.scrollWidth > de.clientWidth, devOverlay: Boolean(overlay) };
+  });
   await page.addStyleTag({ content: HIDE_DEV_CHROME }).catch(() => {});
 
   const dir = path.join(OUT, String(size.width));
@@ -134,13 +139,6 @@ const captureOne = async (browser, surface, size) => {
   await settle(page);
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(dir, `${surface.key}--full.png`), fullPage: true });
-
-  const probe = await page.evaluate(() => {
-    const de = document.documentElement;
-    const portal = document.querySelector('nextjs-portal');
-    const overlay = portal?.shadowRoot?.querySelector('[data-nextjs-dialog], [role="dialog"]');
-    return { overflowX: de.scrollWidth > de.clientWidth, devOverlay: Boolean(overlay) };
-  });
 
   await context.close();
   return {
