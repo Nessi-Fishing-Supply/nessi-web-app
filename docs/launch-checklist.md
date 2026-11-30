@@ -112,12 +112,14 @@ item under Critical above, confirmed at both data states.
       `cart-page.tsx` and `cart-summary` are hard-disabled. A guest's "Sign in to check out" leads
       to sign-in and then nowhere. Needs address, shipping, Stripe payment and confirmation.
 - [ ] **One-photo listings show a blank photo below desktop** (B2) — the photo measures 358×0 at
-      390 and 720×0 at 768 on every single-photo listing; the single-photo branch of
-      `photo-gallery` has no height.
-- [ ] **Search does not match category, brand or model** (B3) — "reel" finds 5 of 11 reels and two
-      rods; the empty state then recommends the term that just failed.
-- [ ] **No page lists all gear** (B4) — Browse and Home's "See all" land on `/search`, which shows
-      no listings without a query. Re-test paging once it does.
+      390 and 720×0 at 768 on every single-photo listing. The single-photo `.slide` in
+      `photo-gallery` needs `position: absolute; inset: 0`, as the carousel has.
+- [ ] **Search does not match category or partial words** (B3) — `search_vector` covers title,
+      description, brand and model, not category, so "reel" finds 5 of 11 reels and two rods;
+      the empty state then recommends the term that just failed.
+- [ ] **No page lists all gear** (B4) — Browse and Home's "See all" land on `/search`, which by
+      design shows no listings until a query or filter is set. The API already returns everything
+      with no query, so this is a client-side change.
 - [ ] **Unmatched URLs get the bare Next.js 404** (B5) — the branded not-found only serves bad
       listing, shop and category URLs.
 - [ ] **Cart's "Sign in to check out" button collapses on phone** (B6) — wraps to four lines

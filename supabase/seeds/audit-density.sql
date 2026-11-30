@@ -14,10 +14,25 @@
 -- `on_auth_user_created` builds the members rows and slugs. Sign in as any of them with
 -- <first name>@nessi.test / password123.
 --
--- Safe to apply twice: fixed ids and ON CONFLICT DO NOTHING throughout.
+-- Safe to apply twice: inserts use fixed ids with ON CONFLICT DO NOTHING and the photo insert is
+-- guarded. The member UPDATEs re-run and re-stamp their relative dates, which is harmless.
+-- The whole file is one transaction, so a failure leaves nothing behind.
+--
+-- It refuses to run anywhere but a database already holding supabase/seed.sql: it creates eight
+-- accounts with a well-known password, which must never reach a hosted project.
 --
 -- Generated once from a data table, then committed as plain SQL. Edit it by hand.
 -- ============================================================
+
+BEGIN;
+
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM auth.users WHERE email = 'dana@nessi.test') THEN
+    RAISE EXCEPTION 'audit-density.sql is local only: supabase/seed.sql has not been applied to this database';
+  END IF;
+END
+$$;
 
 -- 1. Auth users (the four empty-string token columns are required — see seed.sql)
 INSERT INTO auth.users (
@@ -795,4 +810,7 @@ SET cover_photo_url = (
   SELECT p.image_url FROM public.listing_photos p
   WHERE p.listing_id = l.id ORDER BY p.position LIMIT 1
 )
-WHERE l.cover_photo_url IS NULL;
+WHERE l.cover_photo_url IS NULL
+  AND l.id::text LIKE 'b00000%';
+
+COMMIT;
