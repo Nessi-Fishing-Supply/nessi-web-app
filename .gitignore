@@ -43,3 +43,6 @@ next-env.d.ts
 /*.png
 /*.jpg
 /.playwright-mcp/
+
+# Screenshots and working notes from scripts/audit-capture.mjs
+/audit-captures/
