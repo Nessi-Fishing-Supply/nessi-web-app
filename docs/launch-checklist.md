@@ -101,3 +101,24 @@ routes that exist.
 - [ ] **`GET /api/flags/check` 401s for signed-out visitors** — fired three times on a listing page
       by a guest who cannot report anything. Not a security problem; a wasted round trip and console
       noise on the busiest page in the app. Gate the call on a session.
+
+## Opened by the customer UI/UX audit (2026-11-30)
+
+Launch blockers from `docs/audits/2026-11-30-customer-ui-ux-audit.md`, which carries the evidence
+and 33 further should-fix and polish findings. B7 there is the "Listing card photo well at 3-up"
+item under Critical above, confirmed at both data states.
+
+- [ ] **Checkout does not exist** (B1) — no checkout route, and the Checkout buttons in
+      `cart-page.tsx` and `cart-summary` are hard-disabled. A guest's "Sign in to check out" leads
+      to sign-in and then nowhere. Needs address, shipping, Stripe payment and confirmation.
+- [ ] **One-photo listings show a blank photo below desktop** (B2) — the photo measures 358×0 at
+      390 and 720×0 at 768 on every single-photo listing; the single-photo branch of
+      `photo-gallery` has no height.
+- [ ] **Search does not match category, brand or model** (B3) — "reel" finds 5 of 11 reels and two
+      rods; the empty state then recommends the term that just failed.
+- [ ] **No page lists all gear** (B4) — Browse and Home's "See all" land on `/search`, which shows
+      no listings without a query. Re-test paging once it does.
+- [ ] **Unmatched URLs get the bare Next.js 404** (B5) — the branded not-found only serves bad
+      listing, shop and category URLs.
+- [ ] **Cart's "Sign in to check out" button collapses on phone** (B6) — wraps to four lines
+      inside its banner at 390.
