@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { listingId, addedFrom } = await req.json();
+    const { listingId, addedFrom, quantity } = await req.json();
 
     if (!listingId || typeof listingId !== 'string') {
       return NextResponse.json(
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const item = await addToCartServer(user.id, listingId, 0, addedFrom);
+    const item = await addToCartServer(user.id, listingId, 0, addedFrom, quantity ?? 1);
 
     return NextResponse.json(item, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
@@ -85,6 +85,12 @@ export async function POST(req: Request) {
         return NextResponse.json(
           { error: 'You cannot purchase this listing' },
           { status: 403, headers: AUTH_CACHE_HEADERS },
+        );
+      }
+      if (error.message.startsWith('Only ') || error.message.startsWith('Quantity must')) {
+        return NextResponse.json(
+          { error: error.message },
+          { status: 422, headers: AUTH_CACHE_HEADERS },
         );
       }
       if (error.message === 'Cart is full (maximum 25 items)') {

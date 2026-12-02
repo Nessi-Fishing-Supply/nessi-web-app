@@ -9,6 +9,8 @@ import {
   getCartCount,
   addToCart,
   removeFromCart,
+  updateCartQuantity,
+  updateCartFulfillment,
   clearCart,
   validateCart,
   mergeGuestCart,
@@ -101,6 +103,66 @@ export function useRemoveFromCart() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['cart', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['cart-count', user?.id] });
+    },
+  });
+}
+
+export function useUpdateCartQuantity() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: ({ cartItemId, quantity }: { cartItemId: string; quantity: number }) =>
+      updateCartQuantity(cartItemId, quantity),
+    onMutate: async ({ cartItemId, quantity }) => {
+      await queryClient.cancelQueries({ queryKey: ['cart', user?.id] });
+      const previousCart = queryClient.getQueryData<CartItemWithListing[]>(['cart', user?.id]);
+      queryClient.setQueryData<CartItemWithListing[]>(['cart', user?.id], (old) =>
+        old?.map((item) => (item.id === cartItemId ? { ...item, quantity } : item)),
+      );
+      return { previousCart };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousCart) {
+        queryClient.setQueryData(['cart', user?.id], context.previousCart);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['cart', user?.id] });
+    },
+  });
+}
+
+/** Ship or collect one cart line. Optimistic, so the totals move the moment the buyer chooses. */
+export function useUpdateCartFulfillment() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: ({
+      cartItemId,
+      fulfillmentMethod,
+    }: {
+      cartItemId: string;
+      fulfillmentMethod: 'shipping' | 'pickup';
+    }) => updateCartFulfillment(cartItemId, fulfillmentMethod),
+    onMutate: async ({ cartItemId, fulfillmentMethod }) => {
+      await queryClient.cancelQueries({ queryKey: ['cart', user?.id] });
+      const previousCart = queryClient.getQueryData<CartItemWithListing[]>(['cart', user?.id]);
+      queryClient.setQueryData<CartItemWithListing[]>(['cart', user?.id], (old) =>
+        old?.map((item) =>
+          item.id === cartItemId ? { ...item, fulfillment_method: fulfillmentMethod } : item,
+        ),
+      );
+      return { previousCart };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousCart) {
+        queryClient.setQueryData(['cart', user?.id], context.previousCart);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['cart', user?.id] });
     },
   });
 }

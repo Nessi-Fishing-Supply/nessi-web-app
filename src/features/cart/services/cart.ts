@@ -17,6 +17,16 @@ export const getCartCount = async (): Promise<{ count: number }> =>
 export const addToCart = async (listingId: string, addedFrom?: string): Promise<CartItem> =>
   post<CartItem>(BASE_URL, { listingId, addedFrom });
 
+export const updateCartQuantity = async (cartItemId: string, quantity: number): Promise<CartItem> =>
+  patch<CartItem>(`${BASE_URL}/${cartItemId}`, { quantity });
+
+/** Ship this line or collect it in person (only where the listing offers both). */
+export const updateCartFulfillment = async (
+  cartItemId: string,
+  fulfillmentMethod: 'shipping' | 'pickup',
+): Promise<CartItem> =>
+  patch<CartItem>(`${BASE_URL}/${cartItemId}`, { fulfillment_method: fulfillmentMethod });
+
 export const removeFromCart = async (cartItemId: string): Promise<{ success: boolean }> =>
   del<{ success: boolean }>(`${BASE_URL}/${cartItemId}`);
 

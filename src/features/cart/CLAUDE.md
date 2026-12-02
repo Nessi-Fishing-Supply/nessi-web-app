@@ -17,15 +17,16 @@ The cart provides authenticated users with a persistent shopping cart backed by 
 
 ### cart_items table
 
-| Column       | Type         | Notes                                             |
-| ------------ | ------------ | ------------------------------------------------- |
-| id           | uuid         | Primary key                                       |
-| user_id      | uuid         | FK → members.id (ON DELETE CASCADE)               |
-| listing_id   | uuid         | FK → listings.id (ON DELETE CASCADE)              |
-| price_at_add | integer      | Snapshot of listing price in cents at add time    |
-| added_from   | text \| null | Source context (e.g., "listing_detail", "search") |
-| added_at     | timestamptz  | Default NOW()                                     |
-| expires_at   | timestamptz  | Default NOW() + 30 days                           |
+| Column       | Type         | Notes                                                            |
+| ------------ | ------------ | ---------------------------------------------------------------- |
+| id           | uuid         | Primary key                                                      |
+| user_id      | uuid         | FK → members.id (ON DELETE CASCADE)                              |
+| listing_id   | uuid         | FK → listings.id (ON DELETE CASCADE)                             |
+| price_at_add | integer      | Snapshot of listing price in cents at add time                   |
+| added_from   | text \| null | Source context (e.g., "listing_detail", "search")                |
+| quantity     | integer      | Default 1, CHECK >= 1; capped at `listings.quantity` server-side |
+| added_at     | timestamptz  | Default NOW()                                                    |
+| expires_at   | timestamptz  | Default NOW() + 30 days                                          |
 
 **Constraints:** UNIQUE(user_id, listing_id) — one item per listing per user.
 
@@ -41,14 +42,46 @@ Server-side validation enforced in `addToCartServer` and `mergeGuestCartServer`:
 4. Cart size < 25 items
 5. `price_at_add` is always snapshotted from the database `listing.price_cents`, never from client input
 
+## Totals and quantity
+
+- `utils/cart-totals.ts` — pure `calculateCartTotals` (cents in, cents out). Items are `price * quantity`; shipping comes from each listing (`shipping_paid_by`, `shipping_price_cents`), charged once per line: free when the seller pays, the listed rate otherwise, unknown (left out of the sum, shown as "Calculated at checkout") when a buyer-paid listing has no rate. These are estimates; checkout recomputes on the server.
+- `utils/cart-quantity.ts` — `checkCartQuantity` (server rejects above `listings.quantity`, `PATCH /api/cart/[id]`, `POST /api/cart`) and `clampCartQuantity` (guest merge clamps).
+- **Local pickup (audit M4).** `cart_items.fulfillment_method` (`shipping` | `pickup` | null =
+  default) records the buyer's choice where a listing offers both; `CartItemCard` renders a
+  two-option radiogroup ("Ship it" / "Local pickup in City, ST") for signed-in carts and a plain
+  "local pickup" line otherwise. `PATCH /api/cart/[id]` with `{ fulfillment_method }`
+  (`updateCartFulfillmentServer`, guarded by `utils/fulfillment-choice.ts`) saves it;
+  `useUpdateCartFulfillment` is optimistic. Totals resolve each line with the listings feature's
+  `resolveFulfillment` — the same call checkout makes — and a pickup line costs $0 to ship and is
+  left out of the shipping state (`pickup` when every line is collected).
+- `utils/checkout-blocker.ts` — the reason checkout is disabled, shown beside the button. Includes
+  checkout's delivery rules up front: a shipped buyer-paid line with no price ("message the seller
+  for a quote", or "choose local pickup" when offered) and a listing with no delivery at all. `CheckoutButton`: signed in is a link to `/checkout`; a guest opens the login dialog with `continueWith: { kind: 'href', href: '/checkout' }`.
+- Guest cart items carry an optional `quantity` in localStorage.
+
 ## Key Patterns
 
 - **Price snapshot** — `price_at_add` captures the listing price at add time. `validateCartServer` compares this against current `listing.price_cents` to detect price changes.
+- **Checkout holds stay in the cart** — a listing in a checkout is `reserved`, which is not a
+  departure from sale (`utils/hold-state.ts`, `isOnSaleForCart`). Each line carries `hold`:
+  `own` (the shopper's own checkout — a normal line, so Back to cart during checkout loses
+  nothing), `other` (someone else's unexpired hold — a "Held" pill with "Someone is checking out
+  with <title>. It may come back.") or
+  null (no hold, or one whose time is up — available). Holds are read with the service role in
+  `attachHolds`; only the own/other verdict reaches the browser. A guest cannot own a checkout, so
+  any live hold is `other`. Only sold, deleted, off-sale (`deactivated`) or blocked-seller lines are
+  removed by validation. **A held line never blocks the rest** (2026-12-02 decision):
+  `splitHeldLines` separates the `other` lines, the cart's totals and item count cover only the
+  lines checkout will buy, `heldLinesNotice` says "N items are held by another shopper and will
+  stay in your cart" under the Checkout button (and above the phone's sticky bar), and
+  `getCheckoutBlocker` blocks only when every line is held. `startCheckout` leaves the same lines
+  out on the server, and only purchased lines leave the cart after payment. (Until 2026-12-02 `reserved` was reported `deactivated` and the cart page
+  deleted the row — for the shopper checking out and for everyone else with it in their cart.)
 - **Cart validation** — `validateCartServer` categorizes items into `valid`, `removed` (with reason: sold/deleted/expired/deactivated), and `priceChanged` (with old/new prices). Called before checkout. The three arrays are mutually exclusive — `priceChanged` items are still purchasable but require user acknowledgment. Downstream consumers (checkout) should treat `valid + priceChanged` (after acknowledgment) as the purchasable set. The `'expired'` reason exists for forward-compatibility; expired items are currently hard-deleted by the DB cleanup trigger before they reach validation.
 - **Guest merge** — `mergeGuestCartServer` treats all guest data as untrusted: validates UUID format, re-fetches listings from DB, ignores guest-provided prices, skips invalid/own/duplicate items, and respects the 25-item cap.
 - **Server client** — Uses `@/libs/supabase/server` (not admin client), matching the listings service pattern.
 - **Client services** — Thin `@/libs/fetch` wrappers calling future `/api/cart/*` routes. No direct Supabase usage on client.
-- **Bottom inset** — the mobile sticky checkout bar uses `bottom: var(--shell-bottom-inset); padding-bottom: calc(<own padding> + var(--shell-bottom-safe))` (`src/app/(frontend)/cart/cart-page.module.scss`), so it floats above the shell's BottomTabBar on `/cart` (the pill stays visible there by design)
+- **Bottom inset** — `/cart` declares no tab bar (`SHELL_ROUTES`; the top bar keeps the logo, a Continue shopping back link, the cart and account), so the mobile sticky checkout bar's `bottom: var(--shell-bottom-inset)` resolves to 0 and it docks at the viewport bottom, padded by `--shell-bottom-safe` (`src/app/(frontend)/cart/cart-page.module.scss`). It used to sit directly on the pill
 
 ## Hooks
 

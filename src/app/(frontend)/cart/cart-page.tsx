@@ -3,21 +3,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { HiOutlineShoppingCart, HiOutlineX } from 'react-icons/hi';
+import { HiOutlineArrowLeft, HiOutlineShoppingCart, HiOutlineX } from 'react-icons/hi';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/context';
 import AlsoLikedStrip from '@/features/listings/components/also-liked-strip';
 import {
   useCart,
   useRemoveFromCart,
+  useUpdateCartQuantity,
+  useUpdateCartFulfillment,
   useClearCart,
   useValidateCart,
 } from '@/features/cart/hooks/use-cart';
 import { useGuestCart } from '@/features/cart/hooks/use-guest-cart';
 import { useGuestCartListings } from '@/features/cart/hooks/use-guest-cart-listings';
 import useContextStore from '@/features/context/stores/context-store';
-import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
-import { groupCartBySeller } from '@/features/cart/utils/group-cart';
+import { groupCartBySeller, sellerKeyFor } from '@/features/cart/utils/group-cart';
+import { calculateCartTotals } from '@/features/cart/utils/cart-totals';
+import { getCheckoutBlocker } from '@/features/cart/utils/checkout-blocker';
+import { heldLinesNotice, splitHeldLines } from '@/features/cart/utils/hold-state';
+import { shippingLabel } from '@/features/cart/utils/shipping-label';
+import { resolveFulfillment, type FulfillmentMethod } from '@/features/listings/utils/fulfillment';
+import CheckoutButton from '@/features/cart/components/checkout-button';
+import { RecentlyViewedStrip } from '@/features/recently-viewed';
 import CartItemCard from '@/features/cart/components/cart-item-card';
 import CartSummary from '@/features/cart/components/cart-summary';
 import Button from '@/components/controls/button';
@@ -30,7 +38,7 @@ import Skeleton, {
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { formatMemberName, getMemberInitials } from '@/features/members/utils/format-name';
 import type { SellerIdentity } from '@/features/listings/types/listing';
-import type { CartValidationResult } from '@/features/cart/types/cart';
+import type { CartItemWithListing, CartValidationResult } from '@/features/cart/types/cart';
 import styles from './cart-page.module.scss';
 
 function getShopInitials(name: string): string {
@@ -77,6 +85,129 @@ function SellerHeader({ seller }: { seller: SellerIdentity | null }) {
   );
 }
 
+interface CartViewProps {
+  items: CartItemWithListing[];
+  isAuthenticated: boolean;
+  onRemove: (item: CartItemWithListing) => void;
+  onQuantityChange: (item: CartItemWithListing, quantity: number) => void;
+  /** Ship or collect a line. Signed-in only: the choice is saved on the cart row for checkout. */
+  onFulfillmentChange?: (item: CartItemWithListing, method: FulfillmentMethod) => void;
+  onClear: () => void;
+  isClearing?: boolean;
+  removingId?: string;
+}
+
+/** Items by seller, then the order summary. The signed-in and guest carts render the same view. */
+function CartView({
+  items,
+  isAuthenticated,
+  onRemove,
+  onQuantityChange,
+  onFulfillmentChange,
+  onClear,
+  isClearing = false,
+  removingId,
+}: CartViewProps) {
+  const groups = groupCartBySeller(items);
+  // Lines another shopper is checking out with stay in the cart but are left out of checkout, so
+  // every total here counts only what will be bought.
+  const { buyable, held } = splitHeldLines(items);
+  const totals = calculateCartTotals(
+    buyable.map((item) => ({
+      sellerKey: sellerKeyFor(item),
+      priceCents: item.listing.price_cents,
+      quantity: item.quantity,
+      shippingPaidBy: item.listing.shipping_paid_by,
+      shippingPriceCents: item.listing.shipping_price_cents,
+      // The same resolution checkout uses, so a pickup line is $0 here and there.
+      fulfillment: resolveFulfillment(item.listing, item.fulfillment_method),
+    })),
+  );
+  const sellerTotals = new Map(totals.sellers.map((seller) => [seller.sellerKey, seller]));
+  const itemCount = buyable.reduce((sum, item) => sum + item.quantity, 0);
+  const blockedReason = getCheckoutBlocker(items);
+  const heldNote = blockedReason ? null : heldLinesNotice(held.length);
+
+  return (
+    <>
+      <div className={styles.layout}>
+        <div className={styles.itemsColumn}>
+          {groups.map((group) => {
+            const seller = sellerTotals.get(group.key);
+            return (
+              <section key={group.key} className={styles.sellerGroup}>
+                <SellerHeader seller={group.seller} />
+                <div className={styles.sellerItems}>
+                  {group.items.map((item) => (
+                    <CartItemCard
+                      key={item.id}
+                      item={item}
+                      onRemove={() => onRemove(item)}
+                      onQuantityChange={(quantity) => onQuantityChange(item, quantity)}
+                      onFulfillmentChange={
+                        onFulfillmentChange
+                          ? (method) => onFulfillmentChange(item, method)
+                          : undefined
+                      }
+                      isRemoving={removingId === item.id}
+                    />
+                  ))}
+                </div>
+                {seller && (
+                  <dl className={styles.sellerTotals}>
+                    <div className={styles.sellerTotalsRow}>
+                      <dt>Shipping</dt>
+                      <dd>{shippingLabel(seller.shippingState, seller.shippingCents)}</dd>
+                    </div>
+                    <div className={`${styles.sellerTotalsRow} ${styles.sellerTotalsStrong}`}>
+                      <dt>Subtotal</dt>
+                      <dd>{formatPriceExact(seller.totalCents)}</dd>
+                    </div>
+                  </dl>
+                )}
+              </section>
+            );
+          })}
+
+          <Link href="/search" className={styles.continueLink}>
+            <HiOutlineArrowLeft aria-hidden="true" />
+            Continue shopping
+          </Link>
+        </div>
+
+        <div className={styles.summaryColumn}>
+          <CartSummary
+            itemCount={itemCount}
+            totals={totals}
+            isAuthenticated={isAuthenticated}
+            blockedReason={blockedReason}
+            checkoutNote={heldNote}
+            onClearCart={onClear}
+            isClearing={isClearing}
+          />
+        </div>
+      </div>
+
+      <div className={styles.stickyBar}>
+        {heldNote && <p className={styles.stickyBarNote}>{heldNote}</p>}
+        <div className={styles.stickyBarContent}>
+          <div className={styles.stickyBarPrice}>
+            <span className={styles.stickyBarLabel}>
+              {totals.hasUnknownShipping ? 'Total so far' : 'Total'}
+            </span>
+            <span className={styles.stickyBarValue}>{formatPriceExact(totals.totalCents)}</span>
+          </div>
+          <CheckoutButton
+            isAuthenticated={isAuthenticated}
+            blockedReason={blockedReason}
+            reasonId="cart-bar-checkout-reason"
+          />
+        </div>
+      </div>
+    </>
+  );
+}
+
 export default function CartPage() {
   const router = useRouter();
   const activeContext = useContextStore.use.activeContext();
@@ -87,6 +218,8 @@ export default function CartPage() {
     isPending: isRemoving,
     variables: removingId,
   } = useRemoveFromCart();
+  const { mutate: updateQuantity } = useUpdateCartQuantity();
+  const { mutate: updateFulfillment } = useUpdateCartFulfillment();
   const { mutate: clearCart, isPending: isClearing } = useClearCart();
   const { mutate: validateCart } = useValidateCart();
   const guestCart = useGuestCart();
@@ -181,20 +314,16 @@ export default function CartPage() {
               <Button variant="primary">Browse gear</Button>
             </Link>
           </div>
+          <RecentlyViewedStrip />
         </Container>
       );
     }
 
     /* The resolved listings, not the localStorage rows. A guest cart holds nothing but ids and the
-       price at the time of adding, and this page used to render exactly that: a price and a "View
-       listing" link per item, so two saved items read as two anonymous numbers. `useGuestCartListings`
-       looks them up so a guest sees the same photograph, title and condition a signed-in shopper does.
-
-       Anything that has sold since it was saved simply does not come back, which is the same
-       outcome the signed-in cart reaches through its validation pass. */
+       price at the time of adding; `useGuestCartListings` looks them up so a guest sees the same
+       photograph, title and condition a signed-in shopper does. Anything that has sold since it was
+       saved does not come back, which is the outcome the signed-in cart reaches through validation. */
     const resolved = guestListings.data ?? [];
-    const guestGroups = groupCartBySeller(resolved);
-    const guestSubtotal = resolved.reduce((sum, item) => sum + item.listing.price_cents, 0);
     const goneCount = guestItems.length - resolved.length;
 
     return (
@@ -202,9 +331,13 @@ export default function CartPage() {
         <h1 className={styles.pageTitle}>Your cart</h1>
         <div className={styles.guestNotice} role="status">
           <p>Your cart is saved here. Sign in to check out — it keeps what you have added.</p>
-          <Button variant="primary" onClick={() => useAuthModalStore.getState().openLogin()}>
-            Sign in to check out
-          </Button>
+          <div className={styles.guestAction}>
+            <CheckoutButton
+              isAuthenticated={false}
+              fullWidth
+              reasonId="cart-guest-checkout-reason"
+            />
+          </div>
         </div>
 
         {guestListings.isLoading ? (
@@ -220,34 +353,17 @@ export default function CartPage() {
                 {goneCount === 1 ? ' has' : ' have'} been left out.
               </p>
             )}
-            <div className={styles.itemsColumn}>
-              {guestGroups.map((group) => {
-                const groupKey =
-                  group.seller?.type === 'shop'
-                    ? `shop:${group.seller.slug}`
-                    : `member:${group.seller?.slug ?? 'unknown'}`;
-                return (
-                  <section key={groupKey} className={styles.sellerGroup}>
-                    <SellerHeader seller={group.seller} />
-                    <div className={styles.sellerItems}>
-                      {group.items.map((item) => (
-                        <CartItemCard
-                          key={item.id}
-                          item={item}
-                          onRemove={() => guestCart.remove(item.listing_id)}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
-            </div>
-            <div className={styles.guestSubtotal}>
-              <span>
-                Subtotal ({resolved.length} {resolved.length === 1 ? 'item' : 'items'})
-              </span>
-              <span>{formatPriceExact(guestSubtotal)}</span>
-            </div>
+            {resolved.length > 0 && (
+              <CartView
+                items={resolved}
+                isAuthenticated={false}
+                onRemove={(item) => guestCart.remove(item.listing_id)}
+                onQuantityChange={(item, quantity) =>
+                  guestCart.setQuantity(item.listing_id, quantity)
+                }
+                onClear={() => guestCart.clear()}
+              />
+            )}
           </>
         )}
       </Container>
@@ -269,12 +385,10 @@ export default function CartPage() {
             <Button variant="primary">Browse gear</Button>
           </Link>
         </div>
+        <RecentlyViewedStrip />
       </Container>
     );
   }
-
-  const groups = groupCartBySeller(cartItems);
-  const subtotalCents = cartItems.reduce((sum, item) => sum + item.listing.price_cents, 0);
 
   return (
     <Container className={styles.page}>
@@ -314,58 +428,24 @@ export default function CartPage() {
         </div>
       )}
 
-      <div className={styles.layout}>
-        <div className={styles.itemsColumn}>
-          {groups.map((group) => {
-            const groupKey =
-              group.seller?.type === 'shop'
-                ? `shop:${group.seller.slug}`
-                : `member:${group.seller?.slug ?? 'unknown'}`;
-            return (
-              <section key={groupKey} className={styles.sellerGroup}>
-                <SellerHeader seller={group.seller} />
-                <div className={styles.sellerItems}>
-                  {group.items.map((item) => (
-                    <CartItemCard
-                      key={item.id}
-                      item={item}
-                      onRemove={(cartItemId) => removeFromCart(cartItemId)}
-                      isRemoving={isRemoving && removingId === item.id}
-                    />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-
-        <div className={styles.summaryColumn}>
-          <CartSummary
-            itemCount={cartItems.length}
-            subtotalCents={subtotalCents}
-            onClearCart={() => clearCart()}
-            isClearing={isClearing}
-          />
-        </div>
-      </div>
+      <CartView
+        items={cartItems}
+        isAuthenticated
+        onRemove={(item) => removeFromCart(item.id)}
+        onQuantityChange={(item, quantity) => updateQuantity({ cartItemId: item.id, quantity })}
+        onFulfillmentChange={(item, method) =>
+          updateFulfillment({ cartItemId: item.id, fulfillmentMethod: method })
+        }
+        onClear={() => clearCart()}
+        isClearing={isClearing}
+        removingId={isRemoving ? removingId : undefined}
+      />
 
       {user && (
         <div className={styles.recommendations}>
           <AlsoLikedStrip userId={user.id} excludeListingIds={cartListingIds} />
         </div>
       )}
-
-      <div className={styles.stickyBar}>
-        <div className={styles.stickyBarContent}>
-          <div className={styles.stickyBarPrice}>
-            <span className={styles.stickyBarLabel}>Subtotal</span>
-            <span className={styles.stickyBarValue}>{formatPriceExact(subtotalCents)}</span>
-          </div>
-          <Button variant="primary" disabled>
-            Checkout
-          </Button>
-        </div>
-      </div>
     </Container>
   );
 }

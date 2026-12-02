@@ -21,6 +21,7 @@
   height: 80px;
   border-radius: var(--radius-200);
   overflow: hidden;
+  display: block;
 
   // Recessed well on the --surface-raised card: neutral-200 would be 1.010:1 here and
   // the empty-photo placeholder below would vanish. --surface-page holds 1.120:1.
@@ -47,9 +48,15 @@
   font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   text-decoration: none;
+
+  // Two lines before truncating: a one-line ellipsis made "Shimano Stradic FL 2500…" and
+  // "Shimano Stradic FL 4000…" the same row on a phone.
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 
   &:hover,
   &:focus-visible {
@@ -90,6 +97,44 @@
 
 .priceChangedNotice {
   margin-top: var(--spacing-50);
+}
+
+// Same slot and pill as "Price changed", with the reason beside it.
+.heldNotice {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--spacing-100);
+  margin-top: var(--spacing-50);
+}
+
+.heldText {
+  font-size: var(--font-size-400);
+  color: var(--color-neutral-700);
+}
+
+.quantityRow {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--spacing-200);
+  margin-top: var(--spacing-100);
+}
+
+.available {
+  font-size: var(--font-size-400);
+  color: var(--color-neutral-700);
+}
+
+.lineTotal {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+
+  strong {
+    font-weight: var(--font-weight-600);
+    color: var(--color-neutral-900);
+  }
 }
 
 .removeButton {
@@ -137,5 +182,66 @@
       width: 18px;
       height: 18px;
     }
+  }
+}
+
+// Ship-or-collect choice for a listing that offers both (audit M4). Two segmented options that
+// wrap on a narrow phone; each is a 44px tap target with a visible focus ring.
+.fulfillment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-200);
+  margin-top: var(--spacing-100);
+  min-width: 0;
+}
+
+.fulfillmentOption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  min-height: 44px;
+  padding: var(--spacing-100) var(--spacing-300);
+  border: 1px solid var(--color-neutral-400);
+  border-radius: var(--radius-circle);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  color: var(--color-neutral-900);
+  cursor: pointer;
+  transition: var(--transition-basic);
+
+  &:hover {
+    border-color: var(--color-primary-500);
+  }
+
+  &:has(.fulfillmentInput:focus-visible) {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.fulfillmentOptionSelected {
+  border-color: var(--color-primary-500);
+  background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
+}
+
+.fulfillmentInput {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary-500);
+}
+
+.pickupLine {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
   }
 }

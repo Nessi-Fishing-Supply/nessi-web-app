@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { createAdminClient } from '@/libs/supabase/admin';
 import type {
   CartItem,
   CartItemWithListing,
@@ -7,12 +8,41 @@ import type {
 } from '@/features/cart/types/cart';
 import type { SellerIdentity } from '@/features/listings/types/listing';
 import { isBlockedByServer } from '@/features/blocks';
+import { checkCartQuantity, clampCartQuantity } from '@/features/cart/utils/cart-quantity';
+import { checkFulfillmentChoice } from '@/features/cart/utils/fulfillment-choice';
+import { cartHoldFor, isOnSaleForCart, type HoldRow } from '@/features/cart/utils/hold-state';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_CART_SIZE = 25;
 const EXPIRY_DAYS = 30;
 
 // ---------- Read operations ----------
+
+/**
+ * Marks each line's checkout hold (`own`, `other` or null). Holds are read with the service role
+ * because RLS shows a member only their own, and the cart must know about everyone's — but only
+ * the own/other verdict leaves the server, never who the other shopper is.
+ */
+async function attachHolds<T extends { listing_id: string }>(
+  items: T[],
+  viewerId: string | null,
+): Promise<(T & { hold: ReturnType<typeof cartHoldFor> })[]> {
+  const ids = [...new Set(items.map((item) => item.listing_id))];
+  const holds = new Map<string, HoldRow>();
+  if (ids.length > 0) {
+    const { data, error } = await createAdminClient()
+      .from('reservations')
+      .select('listing_id, reserved_by, reserved_until')
+      .in('listing_id', ids);
+    if (error) console.error('[cart] could not read holds:', error.message);
+    for (const row of data ?? []) holds.set(row.listing_id, row);
+  }
+  const now = new Date();
+  return items.map((item) => ({
+    ...item,
+    hold: cartHoldFor(holds.get(item.listing_id), viewerId, now),
+  }));
+}
 
 /**
  * Resolves the seller behind each cart row.
@@ -121,9 +151,10 @@ async function attachSellers(
  * `listingIds` come from the browser's localStorage and are therefore untrusted: they are filtered
  * to well-formed UUIDs and capped at the same MAX_CART_SIZE as a real cart before any query runs.
  *
- * Only `status = 'active'` listings come back. A guest whose saved item has since sold simply does
- * not see that row — the same outcome the signed-in cart reaches through its validation pass, and
- * better than showing a row that cannot be bought.
+ * Only listings on sale come back (`active`, or `reserved` in someone's checkout, shown as held).
+ * A guest whose saved item has since sold simply does not see that row — the same outcome the
+ * signed-in cart reaches through its validation pass, and better than showing a row that cannot
+ * be bought.
  */
 export async function getGuestCartServer(listingIds: string[]): Promise<CartItemWithListing[]> {
   const ids = [...new Set(listingIds.filter((id) => UUID_REGEX.test(id)))].slice(0, MAX_CART_SIZE);
@@ -133,10 +164,11 @@ export async function getGuestCartServer(listingIds: string[]): Promise<CartItem
   const { data, error } = await supabase
     .from('listings')
     .select(
-      'id, title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, listing_photos(*)',
+      'id, title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, quantity, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, listing_photos(*)',
     )
     .in('id', ids)
-    .eq('status', 'active')
+    // A listing in someone's checkout is still for sale; the line shows it as held.
+    .in('status', ['active', 'reserved'])
     .is('deleted_at', null);
 
   if (error) {
@@ -154,11 +186,13 @@ export async function getGuestCartServer(listingIds: string[]): Promise<CartItem
       price_at_add: rest.price_cents,
       added_at: new Date().toISOString(),
       added_from: null,
+      quantity: 1,
+      fulfillment_method: null,
       listing: rest,
     };
   }) as unknown as Omit<CartItemWithListing, 'seller'>[];
 
-  const withSellers = await attachSellers(supabase, rows);
+  const withSellers = await attachHolds(await attachSellers(supabase, rows), null);
   // localStorage order is the order the guest added things in; preserve it.
   const order = new Map(ids.map((id, index) => [id, index]));
   return withSellers.sort(
@@ -171,7 +205,7 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
   const { data, error } = await supabase
     .from('cart_items')
     .select(
-      '*, listing:listings(title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, listing_photos(*))',
+      '*, listing:listings(title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, quantity, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, listing_photos(*))',
     )
     .eq('user_id', userId)
     .order('added_at', { ascending: false });
@@ -182,7 +216,7 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
 
   const items = (data ?? []) as Omit<CartItemWithListing, 'seller'>[];
 
-  return attachSellers(supabase, items);
+  return attachHolds(await attachSellers(supabase, items), userId);
 }
 
 export async function getCartCountServer(userId: string): Promise<number> {
@@ -206,13 +240,14 @@ export async function addToCartServer(
   listingId: string,
   _priceCents: number,
   addedFrom?: string,
+  quantity: number = 1,
 ): Promise<CartItem> {
   const supabase = await createClient();
 
   // 1. Fetch listing — must exist and be active
   const { data: listing, error: listingError } = await supabase
     .from('listings')
-    .select('id, price_cents, status, seller_id, shop_id')
+    .select('id, price_cents, status, seller_id, shop_id, quantity')
     .eq('id', listingId)
     .is('deleted_at', null)
     .single();
@@ -223,6 +258,11 @@ export async function addToCartServer(
 
   if (listing.status !== 'active') {
     throw new Error('Listing not found or no longer active');
+  }
+
+  const quantityCheck = checkCartQuantity(quantity, listing.quantity);
+  if (!quantityCheck.ok) {
+    throw new Error(quantityCheck.reason);
   }
 
   // 2. Check if seller has blocked the buyer
@@ -262,6 +302,7 @@ export async function addToCartServer(
       listing_id: listingId,
       price_at_add: listing.price_cents,
       added_from: addedFrom ?? null,
+      quantity,
     })
     .select()
     .single();
@@ -271,6 +312,95 @@ export async function addToCartServer(
   }
 
   return inserted as CartItem;
+}
+
+/**
+ * Sets how many units of a listing a cart line holds. The ceiling is the listing's own
+ * `quantity`, read from the database here, never from the client.
+ */
+export async function updateCartQuantityServer(
+  userId: string,
+  cartItemId: string,
+  quantity: unknown,
+): Promise<CartItem> {
+  const supabase = await createClient();
+
+  const { data: item } = await supabase
+    .from('cart_items')
+    .select('id, listing:listings(quantity, status)')
+    .eq('id', cartItemId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  const listing = item?.listing as { quantity: number; status: string } | null | undefined;
+  if (!item || !listing) {
+    throw new Error('Cart item not found');
+  }
+
+  const check = checkCartQuantity(quantity, listing.quantity);
+  if (!check.ok) {
+    throw new Error(check.reason);
+  }
+
+  const { data, error } = await supabase
+    .from('cart_items')
+    .update({ quantity: quantity as number })
+    .eq('id', cartItemId)
+    .eq('user_id', userId)
+    .select()
+    .single();
+
+  if (error || !data) {
+    throw new Error('Cart item not found');
+  }
+
+  return data as CartItem;
+}
+
+/**
+ * Sets how a cart line reaches the buyer — shipped or collected in person — when its listing offers
+ * both. The listing's offer is read from the database here; checkout re-resolves it on start.
+ */
+export async function updateCartFulfillmentServer(
+  userId: string,
+  cartItemId: string,
+  choice: unknown,
+): Promise<CartItem> {
+  const supabase = await createClient();
+
+  const { data: item } = await supabase
+    .from('cart_items')
+    .select('id, listing:listings(shipping_paid_by, local_pickup)')
+    .eq('id', cartItemId)
+    .eq('user_id', userId)
+    .maybeSingle();
+
+  const listing = item?.listing as
+    | { shipping_paid_by: string | null; local_pickup: boolean }
+    | null
+    | undefined;
+  if (!item || !listing) {
+    throw new Error('Cart item not found');
+  }
+
+  const check = checkFulfillmentChoice(listing, choice);
+  if (!check.ok) {
+    throw new Error(`Fulfillment: ${check.reason}`);
+  }
+
+  const { data, error } = await supabase
+    .from('cart_items')
+    .update({ fulfillment_method: check.value })
+    .eq('id', cartItemId)
+    .eq('user_id', userId)
+    .select()
+    .single();
+
+  if (error || !data) {
+    throw new Error('Cart item not found');
+  }
+
+  return data as CartItem;
 }
 
 export async function removeFromCartServer(userId: string, cartItemId: string): Promise<void> {
@@ -368,7 +498,9 @@ export async function validateCartServer(userId: string): Promise<CartValidation
       continue;
     }
 
-    if (listing.status !== 'active') {
+    // `reserved` is a checkout hold, not a departure: the line stays (as the shopper's own, or as
+    // temporarily held — `getCheckoutBlocker` names it). Only off-sale listings are removed.
+    if (!isOnSaleForCart(listing.status)) {
       result.removed.push({ item, reason: 'deactivated' });
       continue;
     }
@@ -412,12 +544,13 @@ export async function mergeGuestCartServer(
     // Fetch listing from DB — ignore guest-provided price
     const { data: listing } = await supabase
       .from('listings')
-      .select('id, price_cents, status, seller_id')
+      .select('id, price_cents, status, seller_id, quantity')
       .eq('id', guestItem.listingId)
       .is('deleted_at', null)
       .single();
 
-    if (!listing || listing.status !== 'active') {
+    // A listing held in someone's checkout is still for sale; the merged line shows it as held.
+    if (!listing || !isOnSaleForCart(listing.status)) {
       continue;
     }
 
@@ -444,6 +577,7 @@ export async function mergeGuestCartServer(
       listing_id: guestItem.listingId,
       price_at_add: listing.price_cents,
       added_from: guestItem.addedFrom ?? null,
+      quantity: clampCartQuantity(guestItem.quantity, listing.quantity),
     });
 
     if (!insertError) {

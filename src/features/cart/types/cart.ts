@@ -9,7 +9,14 @@ export type CartItemInsert = Omit<
   'id' | 'added_at' | 'expires_at'
 >;
 
+/**
+ * A checkout hold on the line's listing: `own` (the shopper's own checkout), `other` (someone
+ * else's, still running) or null (none, or one whose time is up). Never who holds it.
+ */
+export type CartHold = 'own' | 'other' | null;
+
 export type CartItemWithListing = CartItem & {
+  hold?: CartHold;
   listing: Pick<
     Listing,
     | 'title'
@@ -20,6 +27,12 @@ export type CartItemWithListing = CartItem & {
     | 'member_id'
     | 'shop_id'
     | 'condition'
+    | 'quantity'
+    | 'shipping_paid_by'
+    | 'shipping_price_cents'
+    | 'local_pickup'
+    | 'location_city'
+    | 'location_state'
   > & {
     listing_photos: ListingPhoto[];
   };
@@ -27,6 +40,8 @@ export type CartItemWithListing = CartItem & {
 };
 
 export type CartSellerGroup = {
+  /** `shop:<id>`, `member:<id>` or `unknown` — the same key `calculateCartTotals` groups by. */
+  key: string;
   seller: SellerIdentity | null;
   items: CartItemWithListing[];
   subtotalCents: number;
@@ -37,6 +52,8 @@ export type GuestCartItem = {
   priceAtAdd: number;
   addedAt: string;
   addedFrom?: string;
+  /** Units wanted; absent means 1. */
+  quantity?: number;
 };
 
 export type CartValidationResult = {

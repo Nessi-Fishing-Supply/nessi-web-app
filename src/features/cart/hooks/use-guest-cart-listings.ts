@@ -1,6 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
+import { clampCartQuantity } from '@/features/cart/utils/cart-quantity';
 import type { CartItemWithListing, GuestCartItem } from '@/features/cart/types/cart';
 
 async function fetchGuestCartListings(ids: string[]): Promise<CartItemWithListing[]> {
@@ -33,9 +34,12 @@ export function useGuestCartListings(items: GuestCartItem[]) {
          what lets `CartItemCard` flag a price that has moved since. Without this a guest is the
          only shopper who never learns their item got more expensive. */
       const addedAt = new Map(items.map((item) => [item.listingId, item.priceAtAdd]));
+      const wanted = new Map(items.map((item) => [item.listingId, item.quantity]));
       return rows.map((row) => ({
         ...row,
         price_at_add: addedAt.get(row.listing_id) ?? row.price_at_add,
+        // The browser stores how many the guest wanted; the listing says how many exist.
+        quantity: clampCartQuantity(wanted.get(row.listing_id), row.listing.quantity),
       }));
     },
     enabled: ids.length > 0,

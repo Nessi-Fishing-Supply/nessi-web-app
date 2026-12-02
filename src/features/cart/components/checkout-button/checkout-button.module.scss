@@ -1,0 +1,12 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+}
+
+.reason {
+  margin: 0;
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-300);
+  color: var(--color-neutral-700);
+}

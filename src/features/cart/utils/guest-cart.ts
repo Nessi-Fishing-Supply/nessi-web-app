@@ -50,6 +50,18 @@ export function removeFromGuestCart(listingId: string): void {
   writeStorage(items.filter((item) => item.listingId !== listingId));
 }
 
+export function setGuestCartQuantity(listingId: string, quantity: number): void {
+  if (typeof window === 'undefined') return;
+  const items = readStorage();
+  writeStorage(
+    items.map((item) =>
+      item.listingId === listingId
+        ? { ...item, quantity: Math.max(1, Math.floor(quantity)) }
+        : item,
+    ),
+  );
+}
+
 export function clearGuestCart(): void {
   if (typeof window === 'undefined') return;
   writeStorage([]);

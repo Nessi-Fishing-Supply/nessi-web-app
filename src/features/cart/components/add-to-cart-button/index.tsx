@@ -11,6 +11,8 @@ import type { CartItemWithListing } from '@/features/cart/types/cart';
 
 import styles from './add-to-cart-button.module.scss';
 
+const VIEW_CART_ACTION = { label: 'View cart', href: '/cart' };
+
 interface AddToCartButtonProps {
   listingId: string;
   priceCents: number;
@@ -64,7 +66,7 @@ export default function AddToCartButton({
   if (isAlreadyInCart) {
     return (
       <Link href="/cart" className={styles.inCartLink}>
-        In your cart
+        In your cart · View cart
       </Link>
     );
   }
@@ -78,6 +80,7 @@ export default function AddToCartButton({
             message: 'Added to cart',
             description: 'Your item has been added to your cart.',
             type: 'success',
+            action: VIEW_CART_ACTION,
           });
         },
         onError: (error: Error) => {
@@ -104,6 +107,7 @@ export default function AddToCartButton({
         message: 'Added to cart',
         description: 'Your item has been added to your cart.',
         type: 'success',
+        action: VIEW_CART_ACTION,
       });
     } else if (result === 'full') {
       showToast({
