@@ -1,60 +1,91 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from './category-tiles.module.scss';
+import { LISTING_CATEGORIES } from '@/features/listings/constants/category';
 
-interface CategoryTile {
-  slug: string;
-  label: string;
-  /** Lives in `public/categories/`. */
-  image: string;
+/**
+ * Categories that have a photograph in `public/categories/`. A category without one still gets a
+ * tile (an icon on a forest ground) because "has stock" is what earns a place here, not "has a
+ * photo shoot". Add a file and an entry and the tile upgrades itself.
+ */
+const PHOTOS: Record<string, string> = {
+  rods: '/categories/rods.jpg',
+  reels: '/categories/reels.jpg',
+  lures: '/categories/lures.jpg',
+  flies: '/categories/flies.jpg',
+  tackle: '/categories/tackle.jpg',
+  apparel: '/categories/apparel.jpg',
+};
+
+/** What renders when the caller does not say: the six that have photographs. */
+const DEFAULT_CATEGORIES = Object.keys(PHOTOS);
+
+interface CategoryTilesProps {
+  /**
+   * The category values to show, in `LISTING_CATEGORIES` order. Home passes every category with
+   * active stock (`CategoryTilesSection`); a caller that passes nothing gets the six
+   * photographed ones, which is what Browse has always shown.
+   */
+  categories?: string[];
+  /**
+   * One short row from md up instead of the wrapping grid, so Browse's results stay near the top
+   * of the screen. On a phone it is the same scrolling row either way; Home keeps the larger tiles.
+   */
+  compact?: boolean;
 }
 
 /**
- * Six, not all ten. The front door's job is one fast way in, not a full index — browse already
- * lists every category. Each has a photograph in `public/categories/`; a category without one does
- * not belong here, which is why this list is explicit rather than derived from LISTING_CATEGORIES.
+ * Category tiles.
+ *
+ * On a phone the row scrolls, and the next tile always peeks past the edge (the column width is
+ * 2.5 tiles, never a whole number) so the scroll is visible without a label saying so. From md the
+ * tiles lay out as a grid and nothing scrolls.
+ *
+ * No data fetching and no `'use client'`, so it renders on either side: these are links, and links
+ * need no JavaScript.
  */
-const TILES: CategoryTile[] = [
-  { slug: 'rods', label: 'Rods', image: '/categories/rods.jpg' },
-  { slug: 'reels', label: 'Reels', image: '/categories/reels.jpg' },
-  { slug: 'lures', label: 'Lures', image: '/categories/lures.jpg' },
-  { slug: 'flies', label: 'Flies', image: '/categories/flies.jpg' },
-  { slug: 'tackle', label: 'Tackle', image: '/categories/tackle.jpg' },
-  { slug: 'apparel', label: 'Apparel', image: '/categories/apparel.jpg' },
-];
+export default function CategoryTiles({ categories, compact = false }: CategoryTilesProps) {
+  const shown = new Set(categories ?? DEFAULT_CATEGORIES);
+  const tiles = LISTING_CATEGORIES.filter((c) => shown.has(c.value));
+  if (tiles.length === 0) return null;
 
-/**
- * Photographic category tiles.
- *
- * These replaced a row of emoji in outlined circles. The circles were the one place on a
- * photography-led page with no photography in them, and emoji are a different visual language
- * altogether — the design system draws its own marks and never uses them.
- *
- * A server component on purpose: these are links, and links need no JavaScript. The previous row
- * was a client island only because the design-system component it wrapped took an `onSelect`
- * callback rather than an href.
- */
-export default function CategoryTiles() {
   return (
-    <ul className={styles.row}>
-      {TILES.map((tile) => (
-        <li key={tile.slug} className={styles.item}>
-          <Link href={`/category/${tile.slug}`} className={styles.tile}>
-            <Image
-              src={tile.image}
-              alt=""
-              fill
-              sizes="(max-width: 768px) 40vw, 200px"
-              className={styles.photo}
-              style={{ objectFit: 'cover' }}
-            />
-            {/* Plateau then fade — the label sits off the base, so a plain `to top` gradient would
-                be at full strength only below it. */}
-            <span className={styles.scrim} aria-hidden="true" />
-            <span className={styles.label}>{tile.label}</span>
-          </Link>
-        </li>
-      ))}
+    <ul
+      className={styles.row}
+      data-dense={tiles.length > 6 ? 'true' : undefined}
+      data-compact={compact ? 'true' : undefined}
+    >
+      {tiles.map((tile) => {
+        const photo = PHOTOS[tile.value];
+        const Icon = tile.icon;
+        return (
+          <li key={tile.value} className={styles.item}>
+            <Link
+              href={`/category/${tile.value}`}
+              className={`${styles.tile}${photo ? '' : ` ${styles.plain}`}`}
+            >
+              {photo ? (
+                <>
+                  <Image
+                    src={photo}
+                    alt=""
+                    fill
+                    sizes="(max-width: 767px) 40vw, 200px"
+                    className={styles.photo}
+                    style={{ objectFit: 'cover' }}
+                  />
+                  {/* Plateau then fade — the label sits off the base, so a plain `to top` gradient
+                      would be at full strength only below it. */}
+                  <span className={styles.scrim} aria-hidden="true" />
+                </>
+              ) : (
+                <Icon className={styles.icon} aria-hidden="true" />
+              )}
+              <span className={styles.label}>{tile.label}</span>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

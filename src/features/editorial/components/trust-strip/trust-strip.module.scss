@@ -1,0 +1,82 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.strip {
+  padding-block: var(--spacing-600);
+  background: var(--surface-raised);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-700);
+  }
+}
+
+.lede {
+  max-width: 40ch;
+  margin: 0 0 var(--spacing-500);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-300);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    max-width: 52ch;
+    font-size: var(--font-size-1100);
+  }
+}
+
+.points {
+  display: grid;
+  gap: var(--spacing-400);
+  margin: 0 0 var(--spacing-500);
+  padding: 0;
+  list-style: none;
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-600);
+  }
+}
+
+.point {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-300);
+}
+
+.icon {
+  flex: none;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  color: var(--color-primary-500);
+}
+
+.pointTitle {
+  margin: 0 0 var(--spacing-50);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+}
+
+.pointBody {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--color-primary-500);
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-100);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

@@ -1,11 +1,18 @@
 import 'server-only';
 
 import { createClient } from '@/libs/supabase/server';
+import { createAdminClient } from '@/libs/supabase/admin';
+import {
+  MERCH_MAX_LISTINGS,
+  hasEnoughStock,
+  selectPriceDrops,
+} from '@/features/editorial/utils/merchandising';
 import { LISTING_CARD_SELECT, attachSellers } from '@/features/listings/services/listing-seller';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import type {
   FeaturedListing,
   HighlightShop,
+  MerchandisedRow,
   MakerStory,
   RecentSale,
 } from '@/features/editorial/types';
@@ -209,6 +216,123 @@ export async function getRecentSales(limit = 8): Promise<RecentSale[]> {
       thumbnail: row.cover_photo_url as string,
       soldAt: row.sold_at as string,
     }));
+  } catch {
+    return [];
+  }
+}
+
+/** "Under $50", in cents. A strict ceiling: a $50.00 listing is not under fifty. */
+const UNDER_PRICE_CENTS = 5000;
+
+/**
+ * The merchandised rows: price drops, most watched, under $50.
+ *
+ * Each row exists only when stock supports it (`hasEnoughStock`), so a thin marketplace renders
+ * nothing here and a deep one renders depth. A failing query drops its own row, never the others.
+ *
+ * Price drops read `price_drop_notifications`, which the database keeps service-role only because
+ * it feeds the notification cron. The columns read here are a listing id and two prices, which are
+ * public on the listing itself, so the admin client is used for this one narrow select and nothing
+ * else; the listings they point at are fetched with the ordinary client and its RLS.
+ */
+export async function getMerchandisedRows(): Promise<MerchandisedRow[]> {
+  const supabase = await createClient();
+
+  const priceDrops = async (): Promise<MerchandisedRow | null> => {
+    const admin = createAdminClient();
+    const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+    const { data: drops } = await admin
+      .from('price_drop_notifications')
+      .select('listing_id, old_price_cents, new_price_cents, created_at')
+      .gte('created_at', since)
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (!drops || drops.length === 0) return null;
+
+    const { data } = await supabase
+      .from('listings')
+      .select(LISTING_CARD_SELECT)
+      .in('id', [...new Set(drops.map((d) => d.listing_id))])
+      .eq('status', 'active')
+      .eq('is_visible', true)
+      .is('deleted_at', null);
+
+    const picked = selectPriceDrops(drops, attachSellers(data)).slice(0, MERCH_MAX_LISTINGS);
+    if (!hasEnoughStock(picked)) return null;
+    return {
+      id: 'price-drops',
+      eyebrow: 'Lower than they were',
+      title: 'Price drops',
+      href: null,
+      items: picked.map((p) => ({ listing: p.listing, previousPriceCents: p.previousPriceCents })),
+    };
+  };
+
+  const mostWatched = async (): Promise<MerchandisedRow | null> => {
+    const { data } = await supabase
+      .from('listings')
+      .select(LISTING_CARD_SELECT)
+      .eq('status', 'active')
+      .eq('is_visible', true)
+      .is('deleted_at', null)
+      .gt('watcher_count', 0)
+      .order('watcher_count', { ascending: false })
+      .limit(MERCH_MAX_LISTINGS);
+    const rows = attachSellers(data);
+    if (!hasEnoughStock(rows)) return null;
+    return {
+      id: 'most-watched',
+      eyebrow: 'What anglers are saving',
+      title: 'Most watched',
+      href: '/search?sort=watched',
+      items: rows.map((listing) => ({ listing })),
+    };
+  };
+
+  const underFifty = async (): Promise<MerchandisedRow | null> => {
+    const { data } = await supabase
+      .from('listings')
+      .select(LISTING_CARD_SELECT)
+      .eq('status', 'active')
+      .eq('is_visible', true)
+      .is('deleted_at', null)
+      .lt('price_cents', UNDER_PRICE_CENTS)
+      .order('watcher_count', { ascending: false })
+      .order('created_at', { ascending: false })
+      .limit(MERCH_MAX_LISTINGS);
+    const rows = attachSellers(data);
+    if (!hasEnoughStock(rows)) return null;
+    return {
+      id: 'under-50',
+      eyebrow: 'Easy to say yes to',
+      title: 'Under $50',
+      href: `/search?price_max=${UNDER_PRICE_CENTS - 1}`,
+      items: rows.map((listing) => ({ listing })),
+    };
+  };
+
+  const settled = await Promise.allSettled([priceDrops(), mostWatched(), underFifty()]);
+  return settled.flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []));
+}
+
+/**
+ * Every category that has active stock, as category values.
+ *
+ * "Shop by category" used to be a fixed six, so a buyer looking for line, electronics or a boat had
+ * no way in from the front door and a category with nothing in it was offered anyway. Derived
+ * rather than listed, so a category appears the day it gets its first listing.
+ */
+export async function getCategoriesWithStock(): Promise<string[]> {
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from('listings')
+      .select('category')
+      .eq('status', 'active')
+      .eq('is_visible', true)
+      .is('deleted_at', null)
+      .limit(2000);
+    return [...new Set((data ?? []).map((row) => row.category as string))];
   } catch {
     return [];
   }

@@ -6,8 +6,10 @@ import Container from '@/components/layout/container';
 import Reveal from '@/components/layout/reveal';
 import Skeleton from '@/components/indicators/skeleton';
 import FeaturedHero from '@/features/editorial/components/home/featured-hero';
-import CategoryTiles from '@/features/editorial/components/category-tiles';
+import CategoryTilesSection from '@/features/editorial/components/home/category-tiles-section';
 import ListingsSection from '@/features/editorial/components/home/listings-section';
+import TrustStrip from '@/features/editorial/components/trust-strip';
+import MerchandisedRows from '@/features/editorial/components/home/merchandised-rows';
 import RecentSalesSection from '@/features/editorial/components/home/recent-sales-section';
 import ShopHighlightSection from '@/features/editorial/components/home/shop-highlight-section';
 import MakerStorySection from '@/features/editorial/components/home/maker-story-section';
@@ -42,6 +44,9 @@ export default function Home() {
         <FeaturedHero />
       </Suspense>
 
+      {/* What Nessi is and why to trust it, before anything asks for a decision. */}
+      <TrustStrip />
+
       {/* One strip, straight off the hero: gear moves here. It says that before the grid asks
           anyone to browse, and it renders nothing when there is nothing to say. */}
       <Suspense fallback={null}>
@@ -69,6 +74,12 @@ export default function Home() {
         </Container>
       </Band>
 
+      {/* Depth: price drops, most watched, under $50. Each row renders only when stock supports it,
+          so a thin marketplace shows none of them. */}
+      <Suspense fallback={null}>
+        <MerchandisedRows />
+      </Suspense>
+
       {/* Personalization — each renders nothing when empty. */}
       <FollowedSellersStrip />
       <RecentlyViewedStrip />
@@ -95,7 +106,9 @@ export default function Home() {
               Shop by category
             </h2>
           </div>
-          <CategoryTiles />
+          <Suspense fallback={<Skeleton height="10rem" />}>
+            <CategoryTilesSection />
+          </Suspense>
         </Container>
       </div>
 

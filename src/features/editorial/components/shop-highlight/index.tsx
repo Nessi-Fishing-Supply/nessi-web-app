@@ -94,7 +94,7 @@ export default function ShopHighlight({
           </div>
         )}
         {previewItems.length > 0 && (
-          <div className={styles.previewGrid}>
+          <div className={styles.previewGrid} data-count={Math.min(previewItems.length, 3)}>
             {previewItems.slice(0, 3).map((item, index) => (
               <div key={index} className={styles.previewItem}>
                 <Image

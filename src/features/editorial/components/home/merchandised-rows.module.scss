@@ -1,0 +1,100 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.row {
+  padding-block: var(--spacing-600);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-700);
+  }
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-400);
+  margin-bottom: var(--spacing-400);
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: var(--spacing-100);
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-500);
+  letter-spacing: var(--letter-spacing-500);
+  text-transform: uppercase;
+  color: var(--color-neutral-600);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1100);
+  }
+}
+
+.seeAll {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--color-primary-500);
+  white-space: nowrap;
+}
+
+// Two cards and a peek of the third on a phone: 2.4 across, the gap already taken off. From md the
+// row stops scrolling and shows three, then four from lg, matching the app's listing grid.
+
+.track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--spacing-200)) / 2.4);
+  gap: var(--spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @include breakpoint(md) {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+
+    // Three cards fill the first row; any beyond are for the phone's scroll, not an extra row.
+    > :nth-child(n + 4) {
+      display: none;
+    }
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    > :nth-child(n + 4) {
+      display: block;
+    }
+
+    > :nth-child(n + 5) {
+      display: none;
+    }
+  }
+}
+
+.item {
+  min-width: 0;
+  scroll-snap-align: start;
+}

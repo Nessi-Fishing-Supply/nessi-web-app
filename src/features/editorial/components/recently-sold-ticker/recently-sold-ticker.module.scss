@@ -1,3 +1,5 @@
+@use '@/styles/mixins/breakpoints' as *;
+
 ////////////////////
 /// Recently Sold Ticker
 ///
@@ -57,37 +59,52 @@
 }
 
 .feed {
-  position: relative;
-  height: 52px;
-  overflow: hidden;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 78%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  // From md the row stops scrolling and fills the measure. At most three across, so a title keeps
+  // room to read; the count follows the number of sales, so six are two full rows of three and
+  // two are two halves, never a row with a hole in it.
+  @include breakpoint(md) {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+
+    &[data-count='1'] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &[data-count='2'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }
 
 .row {
   display: flex;
   align-items: center;
   gap: var(--spacing-300);
-  padding: var(--spacing-200) var(--spacing-400);
-  position: absolute;
-  inset: 0;
-  transition:
-    opacity var(--duration-300) var(--easing-out),
-    transform var(--duration-300) var(--easing-out);
-}
-
-.rowVisible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.rowHidden {
-  opacity: 0;
-  transform: translateY(8px);
-  pointer-events: none;
+  padding: var(--spacing-300) var(--spacing-400);
+  scroll-snap-align: start;
+  min-width: 0;
 }
 
 .thumbnail {
-  width: 36px;
-  height: 36px;
+  position: relative;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-200);
   overflow: hidden;
   flex-shrink: 0;
@@ -124,19 +141,4 @@
   font-weight: var(--font-weight-700);
   line-height: var(--line-height-200);
   color: var(--color-neutral-900);
-}
-
-/* "asked", under the figure. The ticker states an asking price, and a bare number under a
-   "Recently Sold" heading would be read as the sale price — which Nessi does not publish, because
-   an accepted offer can land below asking and the real figure is on a private orders row. */
-
-.priceQualifier {
-  display: block;
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-400);
-  letter-spacing: var(--letter-spacing-300);
-  text-transform: uppercase;
-
-  // neutral-600 measured 3.95:1 on this sand ground; at 10px the bar is 4.5.
-  color: var(--color-neutral-700);
 }

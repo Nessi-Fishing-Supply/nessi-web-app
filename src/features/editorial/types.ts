@@ -54,3 +54,13 @@ export interface RecentSale {
   thumbnail: string;
   soldAt: string;
 }
+
+/** One merchandised Home row. Present only when stock supports it. */
+export interface MerchandisedRow {
+  id: 'price-drops' | 'most-watched' | 'under-50';
+  eyebrow: string;
+  title: string;
+  /** Where "See all" goes, or null when no search expresses the row. */
+  href: string | null;
+  items: { listing: ListingWithPhotos; previousPriceCents?: number }[];
+}

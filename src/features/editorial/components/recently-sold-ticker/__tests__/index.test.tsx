@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, act } from '@testing-library/react';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import RecentlySoldTicker from '../index';
 
 const sales = [
@@ -11,44 +11,34 @@ const sales = [
 
 beforeEach(() => {
   cleanup();
-  vi.useFakeTimers();
-});
-
-afterEach(() => {
-  vi.useRealTimers();
 });
 
 describe('RecentlySoldTicker', () => {
-  it('renders all sale item titles in the DOM', () => {
+  it('shows every sale at once, all of them readable', () => {
     render(<RecentlySoldTicker sales={sales} />);
-    expect(screen.getByText('Shimano Baitrunner')).toBeInTheDocument();
-    expect(screen.getByText('Orvis Battenkill')).toBeInTheDocument();
-    expect(screen.getByText('Penn Senator')).toBeInTheDocument();
-  });
-
-  it('renders formatted price for the first item', () => {
-    render(<RecentlySoldTicker sales={sales} />);
+    for (const sale of sales) {
+      expect(screen.getByText(sale.title)).toBeVisible();
+    }
     expect(screen.getByText('$129.99')).toBeInTheDocument();
+    expect(screen.getByText('5m ago')).toBeInTheDocument();
   });
 
-  it('advances to the next item after 4 seconds', () => {
+  // The price is the seller's asking price: Nessi does not publish what a buyer paid. Labeling it
+  // "asked" read as a defect; claiming "sold for" would be untrue. It is shown plainly.
+  it('shows the price plainly, with no "asked" or "sold for" label', () => {
     render(<RecentlySoldTicker sales={sales} />);
-    // Initially the first row is visible (activeIndex=0)
-    const firstRow = screen.getByText('Shimano Baitrunner').closest('[aria-hidden]');
-    expect(firstRow).toHaveAttribute('aria-hidden', 'false');
+    expect(screen.queryByText(/asked/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/sold for/i)).not.toBeInTheDocument();
+  });
 
-    act(() => {
-      vi.advanceTimersByTime(4000);
-    });
-
-    // After 4s, second row should be visible
-    const secondRow = screen.getByText('Orvis Battenkill').closest('[aria-hidden]');
-    expect(secondRow).toHaveAttribute('aria-hidden', 'false');
+  it('renders a labeled list of sales', () => {
+    render(<RecentlySoldTicker sales={sales} />);
+    expect(screen.getByRole('list', { name: 'Recently sold items' })).toBeInTheDocument();
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 
   it('renders without crashing when sales array is empty', () => {
-    const { container } = render(<RecentlySoldTicker sales={[]} />);
-    expect(container).toBeInTheDocument();
+    render(<RecentlySoldTicker sales={[]} />);
     expect(screen.getByText('Recently Sold')).toBeInTheDocument();
   });
 });

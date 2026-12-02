@@ -174,6 +174,24 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--spacing-200);
+
+  // The grid is as wide as the listings it has: two listings fill the row in halves, one in a
+  // single wide tile. Three fixed tracks left the right third empty for a shop with two.
+  &[data-count='2'] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  &[data-count='1'] {
+    grid-template-columns: 1fr;
+
+    .previewItem {
+      aspect-ratio: 2;
+
+      @include breakpoint(md) {
+        aspect-ratio: 4;
+      }
+    }
+  }
 }
 
 .previewItem {
@@ -181,6 +199,12 @@
   aspect-ratio: 1;
   border-radius: var(--radius-300);
   overflow: hidden;
+
+  // Three squares across a 1200px card are 350px tall each. Wider than tall from md keeps the row
+  // a strip under the quote instead of the whole card.
+  @include breakpoint(md) {
+    aspect-ratio: 16 / 9;
+  }
 
   /* The tile's scrim. A generated box rather than an element because the markup here is
      photo-plus-price and nothing else; it paints after the <span>, so both carry a z-index.
