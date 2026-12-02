@@ -212,6 +212,17 @@ UPDATE public.members SET
   avatar_url = 'https://images.unsplash.com/photo-1536045976839-45d2ab9d56ef?w=200&q=75&fm=jpg&fit=crop'
 WHERE id = '55550008-0000-4000-8000-000000000008';
 
+-- 2b. Member since. `on_auth_user_created` stamps members.created_at with the moment the seed
+--     ran, so every seeded member (Mara Vance of Osprey Tackle among them, from seed.sql) read as
+--     joining after the shop they own and "Member since" said this year. A member joins when
+--     their account does: take the auth user's backdated created_at.
+UPDATE public.members m
+SET created_at = u.created_at
+FROM auth.users u
+WHERE u.id = m.id
+  AND u.email LIKE '%@nessi.test'
+  AND m.created_at > u.created_at;
+
 -- 3. Shops. North Shore Rod Works has no hero banner on purpose.
 INSERT INTO public.shops (
   id, owner_id, shop_name, slug, description, status,
