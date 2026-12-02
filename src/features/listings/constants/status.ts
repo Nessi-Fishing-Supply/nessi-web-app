@@ -3,8 +3,8 @@ import type { ListingStatus } from '../types/listing';
 export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
   draft: 'Draft',
   active: 'Active',
-  // reserved: exists in the DB enum but has no transitions — unreachable in app code
-  reserved: 'Reserved',
+  // reserved: a buyer's live checkout hold (the manager shows when it ends)
+  reserved: 'On hold',
   sold: 'Sold',
   archived: 'Deactivated',
   deleted: 'Deleted',
@@ -16,8 +16,8 @@ export const LISTING_STATUS_COLORS: Record<
 > = {
   draft: 'default',
   active: 'success',
-  // reserved: exists in the DB enum but has no transitions — unreachable in app code
-  reserved: 'default',
+  // reserved: a buyer's live checkout hold
+  reserved: 'secondary',
   sold: 'primary',
   archived: 'warning',
   deleted: 'error',

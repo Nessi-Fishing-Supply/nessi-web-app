@@ -5,6 +5,13 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// True only when the app is pointed at a local Supabase stack. Next 16's image optimizer refuses
+// to fetch from a private address (127.0.0.1, localhost) unless told to, so the local Storage
+// patterns below would still render broken without it. Never true against a hosted project.
+const usesLocalSupabase = /^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(
+  process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
+);
+
 const nextConfig = {
   reactStrictMode: true,
 
@@ -20,6 +27,7 @@ const nextConfig = {
   },
 
   images: {
+    dangerouslyAllowLocalIP: usesLocalSupabase,
     remotePatterns: [
       {
         protocol: 'https',
@@ -38,6 +46,21 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'images.unsplash.com',
         pathname: '/**',
+      },
+      // Local development only: the local Supabase stack (`supabase start`) serves Storage over
+      // plain http on port 54421. Without these, every uploaded listing photo and avatar renders
+      // broken in a locally served app. Nothing in production is served from these hosts.
+      {
+        protocol: 'http',
+        hostname: '127.0.0.1',
+        port: '54421',
+        pathname: '/storage/v1/object/public/**',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '54421',
+        pathname: '/storage/v1/object/public/**',
       },
     ],
   },

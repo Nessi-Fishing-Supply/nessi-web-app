@@ -61,6 +61,7 @@ export default function DetailsStep({ errors = {} }: { errors?: Record<string, s
               label="Title"
               placeholder="[Brand] [Model] [Category] -- [Condition]"
               isRequired
+              error={errors.title}
             />
             <p className={styles.counter} aria-live="polite">
               {titleValue.length} / 80
@@ -73,6 +74,7 @@ export default function DetailsStep({ errors = {} }: { errors?: Record<string, s
               label="Description"
               placeholder="Describe the item's features, condition details, and anything a buyer should know."
               isRequired
+              error={errors.description}
             />
             <p className={styles.counter} aria-live="polite">
               {descriptionValue.length} / 2000

@@ -244,13 +244,10 @@
 }
 
 // Minimum photos indicator
-.minPhotosHint {
+.fileError {
   margin-top: var(--spacing-200);
-  font-size: var(--font-size-200);
-
-  // The 10px line telling the seller how many more photos are required: neutral-500 is 2.53:1 on
-  // --surface-overlay, neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  font-size: var(--font-size-600);
+  color: var(--color-error-700);
 }
 
 // Mobile bottom sheet for photo source selection

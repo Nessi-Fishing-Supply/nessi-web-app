@@ -18,5 +18,5 @@ export default async function Page({
     initialDraft = await getListingByIdServer(draftId);
   }
 
-  return <CreateWizard initialDraft={initialDraft} />;
+  return <CreateWizard initialDraft={initialDraft} requestedDraftId={draftId ?? null} />;
 }

@@ -23,6 +23,8 @@ interface PhotosStepProps {
   onPhotosChange: (photos: WizardPhoto[]) => void;
   onPhotosAdd: (files: File[]) => void;
   onPhotoRemove: (id: string) => void;
+  /** Why Next refused (too few photos). */
+  error?: string;
 }
 
 export default function PhotosStep({
@@ -30,6 +32,7 @@ export default function PhotosStep({
   onPhotosChange,
   onPhotosAdd,
   onPhotoRemove,
+  error,
 }: PhotosStepProps) {
   const [showGuidance, setShowGuidance] = useState(false);
 
@@ -47,10 +50,12 @@ export default function PhotosStep({
         </button>
       </div>
 
-      {photos.length < 2 && (
-        <p className={styles.minPhotosHint} role="status" aria-live="polite">
-          Add at least 2 photos
+      {error ? (
+        <p id="photos-error" className={styles.error}>
+          {error}. You have {photos.length}.
         </p>
+      ) : (
+        photos.length < 2 && <p className={styles.minPhotosHint}>Add at least 2 photos</p>
       )}
 
       <PhotoManager
@@ -59,6 +64,8 @@ export default function PhotosStep({
         onPhotosAdd={onPhotosAdd}
         onPhotoRemove={onPhotoRemove}
         minPhotos={2}
+        invalid={!!error}
+        describedBy={error ? 'photos-error' : undefined}
       />
 
       {/* Read-only and educational, which is the shape the DS gives its bottom sheets rather than

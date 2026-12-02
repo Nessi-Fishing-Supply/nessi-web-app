@@ -103,6 +103,15 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
   }
 
   const hasValidPrice = feeCents >= 100 && feeCents <= 999900;
+  // Save is disabled for these, so the sheet says why rather than leaving a dead button.
+  const priceProblem =
+    displayValue.trim() === ''
+      ? 'Enter a price.'
+      : feeCents < 100
+        ? 'Enter a price of at least $1.00.'
+        : feeCents > 999900
+          ? 'Enter a price of $9,999.00 or less.'
+          : null;
   const nessiFeeCents = hasValidPrice ? calculateFee(feeCents) : 0;
   const netCents = hasValidPrice ? calculateNet(feeCents) : 0;
 
@@ -136,8 +145,15 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
               onBlur={handleBlur}
               placeholder="0.00"
               autoComplete="off"
+              aria-invalid={priceProblem ? 'true' : 'false'}
+              aria-describedby={priceProblem ? 'quick-price-problem' : undefined}
             />
           </div>
+          {priceProblem && (
+            <p id="quick-price-problem" className={styles.problem}>
+              {priceProblem}
+            </p>
+          )}
         </div>
 
         {hasValidPrice && (

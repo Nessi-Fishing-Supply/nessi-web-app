@@ -1,7 +1,7 @@
-import { post } from '@/libs/fetch';
+import { post, put } from '@/libs/fetch';
 import { FetchError } from '@/libs/fetch-error';
 import useContextStore from '@/features/context/stores/context-store';
-import type { UploadResult } from '../types/listing-photo';
+import type { ListingPhoto, UploadResult } from '../types/listing-photo';
 
 const UPLOAD_URL = '/api/listings/upload';
 const DELETE_URL = '/api/listings/upload/delete';
@@ -43,3 +43,10 @@ export const deleteListingPhoto = async (
 
   return res.json();
 };
+
+/** The listing's final photo order; photos left out are deleted (`PUT /api/listings/[id]/photos`). */
+export const setListingPhotoOrder = async (
+  listingId: string,
+  order: string[],
+): Promise<{ photos: ListingPhoto[] }> =>
+  put<{ photos: ListingPhoto[] }>(`/api/listings/${listingId}/photos`, { order });

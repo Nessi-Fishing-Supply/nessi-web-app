@@ -7,9 +7,17 @@ import styles from './category-selector.module.scss';
 interface CategorySelectorProps {
   value: string | null;
   onChange: (category: string) => void;
+  /** Marks the group invalid and names the message that says why. */
+  invalid?: boolean;
+  describedBy?: string;
 }
 
-export default function CategorySelector({ value, onChange }: CategorySelectorProps) {
+export default function CategorySelector({
+  value,
+  onChange,
+  invalid = false,
+  describedBy,
+}: CategorySelectorProps) {
   const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>, index: number) {
@@ -28,7 +36,13 @@ export default function CategorySelector({ value, onChange }: CategorySelectorPr
   }
 
   return (
-    <fieldset className={styles.fieldset} role="radiogroup" aria-required="true">
+    <fieldset
+      className={styles.fieldset}
+      role="radiogroup"
+      aria-required="true"
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+    >
       <legend className="sr-only">Select a category</legend>
 
       <div className={styles.grid}>
@@ -45,6 +59,7 @@ export default function CategorySelector({ value, onChange }: CategorySelectorPr
               role="radio"
               aria-checked={isSelected}
               tabIndex={isSelected || (value === null && index === 0) ? 0 : -1}
+              data-error-focus={invalid && index === 0 ? true : undefined}
               className={`${styles.tile}${isSelected ? ` ${styles.tileSelected}` : ''}`}
               onClick={() => onChange(category.value)}
               onKeyDown={(e) => handleKeyDown(e, index)}

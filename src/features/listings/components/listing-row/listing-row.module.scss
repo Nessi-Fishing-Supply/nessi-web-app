@@ -32,6 +32,14 @@
   inset-inline-end: 0;
   display: flex;
 
+  /* Shut, the panel is not painted at all: the surface's rounded corners and a sold row's
+     translucent content would otherwise show a sliver of red Delete behind every row. */
+  visibility: hidden;
+
+  &[data-revealed] {
+    visibility: visible;
+  }
+
   @include breakpoint(md) {
     display: none;
   }
@@ -211,8 +219,20 @@
 }
 
 .priceEditable {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  position: relative;
   cursor: pointer;
   transition: var(--transition-color);
+
+  /* The visible control is one line tall; this widens what a thumb can hit to 44px without
+     making the row taller. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--spacing-300) * -1) calc(var(--spacing-200) * -1);
+  }
 
   &:hover,
   &:focus-visible {
@@ -265,7 +285,9 @@
 /// clears 4.5:1. Accessibility outranks the DS; here they can both be had.
 ////////////////////
 
-.sold .surface {
+/* The CONTENT dims, never the surface: a translucent surface let the swipe panel behind it show
+   through, painting Edit and Delete over a sold row's price. The ground stays opaque. */
+.sold .surface > * {
   opacity: 0.6;
 }
 
@@ -280,4 +302,64 @@
   background-color: var(--surface-overlay);
   color: var(--color-neutral-900);
   border: 1px solid var(--color-neutral-400);
+}
+
+/* The pencil is what tells a seller the price is a control, not a label. */
+.priceIcon {
+  width: var(--spacing-400);
+  height: var(--spacing-400);
+  color: var(--color-neutral-700);
+}
+
+.priceEditable:hover .priceIcon,
+.priceEditable:focus-visible .priceIcon {
+  color: var(--color-primary-500);
+}
+
+/* A draft's one action, where a live listing shows its price. */
+.resume {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  padding: var(--spacing-100) var(--spacing-300);
+  border-radius: var(--radius-800);
+  border: 1px solid var(--color-primary-500);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--color-primary-500);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--spacing-200) * -1) 0;
+  }
+
+  &:hover {
+    background-color: var(--color-primary-500);
+    color: var(--color-white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* A buyer's checkout hold, in place of the metrics it interrupts. */
+.holdLine {
+  margin: 0;
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  color: var(--color-warning-700);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-300);
+  line-height: var(--line-height-200);
+  color: var(--color-warning-700);
 }

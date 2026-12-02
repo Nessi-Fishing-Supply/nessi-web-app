@@ -32,3 +32,14 @@
   flex-direction: column;
   gap: var(--spacing-200);
 }
+
+// The server's refusal (a buyer's checkout hold, for one), in the dialog that asked for it.
+.error {
+  margin: 0;
+  padding: var(--spacing-300);
+  border-radius: var(--radius-300);
+  background-color: var(--color-error-100);
+  color: var(--color-error-700);
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+}

@@ -1,14 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 
-.title {
-  margin: 0 0 var(--spacing-300);
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+// Listing actions — a bottom sheet below `lg` (the sheet owns the title) and, at `lg`, a popover
+// hung from the row's ⋮ button: the account menu's surface, radius and shadow.
 
 .actionList {
   list-style: none;
@@ -16,41 +9,89 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-100);
+  gap: var(--spacing-50);
 }
 
 .actionButton {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-300);
   background: none;
   border: none;
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-200);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   cursor: pointer;
   text-align: left;
 
-  // The Modal panel is --surface-overlay and neutral-100 is 1.006:1 against it, so this hover
-  // painted nothing. --surface-raised is the wash every other list row in the app presses to.
-  &:hover {
-    background-color: var(--surface-raised);
+  &:hover:not(:disabled) {
+    background-color: var(--color-surface-300);
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
     outline-offset: -2px;
-    border-radius: var(--radius-100);
+  }
+
+  // Kept visible so the seller can see what a hold is holding back; the note above says why.
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--color-neutral-700);
+    text-decoration: line-through;
+    text-decoration-color: var(--color-neutral-400);
+  }
+
+  @include breakpoint(lg) {
+    min-height: var(--height-btn-md);
+    font-size: var(--font-size-500);
   }
 }
 
-.actionDanger {
+.actionDanger:not(:disabled) {
   color: var(--color-error-500);
 
   &:hover {
-    background-color: color-mix(in srgb, var(--color-error-500) 5%, transparent);
+    background-color: color-mix(in srgb, var(--color-error-500) 6%, transparent);
   }
+}
+
+.holdNote {
+  margin: 0 0 var(--spacing-300);
+  padding: var(--spacing-300);
+  border-radius: var(--radius-300);
+  background-color: var(--color-warning-100);
+  color: var(--color-warning-700);
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+}
+
+.popover {
+  position: fixed;
+  z-index: var(--z-800);
+  width: var(--width-menu);
+  margin-top: var(--spacing-100);
+  padding: var(--spacing-200);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-600);
+  background: var(--surface-overlay);
+  box-shadow: var(--shadow-400);
+
+  .holdNote {
+    margin: 0 var(--spacing-100) var(--spacing-200);
+    font-size: var(--font-size-300);
+  }
+}
+
+.popoverTitle {
+  margin: 0;
+  padding: var(--spacing-200) var(--spacing-300);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

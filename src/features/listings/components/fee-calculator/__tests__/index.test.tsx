@@ -116,7 +116,7 @@ describe('FeeCalculator — comparison table', () => {
     render(<FeeCalculator price={10000} feeRate={0.06} comparison />);
     const table = screen.getByRole('table', { name: /fee comparison/i });
     expect(within(table).getByText('eBay')).toBeInTheDocument();
-    expect(within(table).getByText('Tackle Traders')).toBeInTheDocument();
+    expect(within(table).getByText('Etsy')).toBeInTheDocument();
     expect(within(table).getByText('Nessi')).toBeInTheDocument();
   });
 
@@ -126,9 +126,9 @@ describe('FeeCalculator — comparison table', () => {
     // eBay at 13.25% of $100 → $13.25 fee, $86.75 kept.
     expect(within(table).getByText('$13.25')).toBeInTheDocument();
     expect(within(table).getByText('$86.75')).toBeInTheDocument();
-    // Tackle Traders at 10% → $10.00 fee, $90.00 kept.
-    expect(within(table).getByText('$10.00')).toBeInTheDocument();
-    expect(within(table).getByText('$90.00')).toBeInTheDocument();
+    // Etsy at ~9.5% → $9.50 fee, $90.50 kept.
+    expect(within(table).getByText('$9.50')).toBeInTheDocument();
+    expect(within(table).getByText('$90.50')).toBeInTheDocument();
   });
 
   it('falls back to advertised rates before a price is entered', () => {

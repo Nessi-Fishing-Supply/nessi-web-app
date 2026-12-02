@@ -36,10 +36,18 @@ export interface FeeComparisonRow {
   rate: number;
 }
 
-const DEFAULT_COMPARISON: FeeComparisonRow[] = [
+/**
+ * The platforms Nessi's fee is compared with, everywhere a comparison appears (`/sell` and the
+ * listing wizard's pricing step). One list, so the two never name different competitors. Rates
+ * are approximate all-in seller fees: eBay's final value fee for most categories, and Etsy's
+ * transaction fee plus payment processing.
+ */
+export const FEE_COMPETITORS: FeeComparisonRow[] = [
   { name: 'eBay', rateLabel: '~13.25%', rate: 0.1325 },
-  { name: 'Tackle Traders', rateLabel: '~10%', rate: 0.1 },
+  { name: 'Etsy', rateLabel: '~9.5%', rate: 0.095 },
 ];
+
+const DEFAULT_COMPARISON = FEE_COMPETITORS;
 
 interface FeeCalculatorProps {
   /** Listing price in cents. With `editable`, this only seeds the field. */

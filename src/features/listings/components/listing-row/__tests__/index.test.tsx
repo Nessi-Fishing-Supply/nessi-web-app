@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 
 import ListingRow from '../index';
-import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import type { SellerListing } from '@/features/listings/types/listing';
 
 beforeEach(() => {
   cleanup();
@@ -11,7 +11,7 @@ beforeEach(() => {
 
 const DAY_MS = 1000 * 60 * 60 * 24;
 
-function makeListing(overrides: Partial<ListingWithPhotos> = {}): ListingWithPhotos {
+function makeListing(overrides: Partial<SellerListing> = {}): SellerListing {
   return {
     id: 'listing-1',
     title: 'St. Croix Mojo Bass 7′2" MH',
@@ -24,7 +24,7 @@ function makeListing(overrides: Partial<ListingWithPhotos> = {}): ListingWithPho
     published_at: new Date(Date.now() - 3 * DAY_MS).toISOString(),
     created_at: new Date(Date.now() - 5 * DAY_MS).toISOString(),
     ...overrides,
-  } as unknown as ListingWithPhotos;
+  } as unknown as SellerListing;
 }
 
 function touch(x: number) {
@@ -106,7 +106,7 @@ describe('ListingRow', () => {
     const menu = screen.getByRole('button', { name: `Actions for ${listing.title}` });
     expect(menu.textContent).toBe('');
     fireEvent.click(menu);
-    expect(onActionsClick).toHaveBeenCalledWith(listing);
+    expect(onActionsClick).toHaveBeenCalledWith(listing, menu);
   });
 
   it('shows a draft pill and no "Continue editing" link on a draft', () => {
@@ -124,7 +124,48 @@ describe('ListingRow', () => {
     );
 
     rerender(<ListingRow listing={makeListing({ status: 'draft' })} />);
-    expect(screen.queryByRole('link', { name: /St. Croix/ })).not.toBeInTheDocument();
+    const links = screen.queryAllByRole('link');
+    expect(links.some((a) => a.getAttribute('href') === '/listing/listing-1')).toBe(false);
+  });
+
+  it('reads a draft as a draft: what it needs, when it was saved, and Resume — no $0 or views', () => {
+    render(
+      <ListingRow
+        listing={makeListing({
+          status: 'draft',
+          title: 'Untitled draft',
+          price_cents: 0,
+          published_at: null,
+          updated_at: new Date().toISOString(),
+        })}
+      />,
+    );
+
+    expect(
+      screen.getByText(/^Needs photos, title, description, price and shipping$/),
+    ).toBeVisible();
+    expect(screen.getByText('Saved today')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /resume/i })).toHaveAttribute(
+      'href',
+      '/dashboard/listings/new?draftId=listing-1',
+    );
+    expect(screen.queryByText('$0')).toBeNull();
+    expect(screen.queryByText(/views?$/)).toBeNull();
+    expect(screen.queryByText(/^Listed/)).toBeNull();
+  });
+
+  it('says when a buyer is checking out, in place of the metrics', () => {
+    const holdUntil = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+    render(<ListingRow listing={makeListing({ status: 'reserved', hold_until: holdUntil })} />);
+
+    expect(screen.getByText(/^A buyer is checking out\. Held until .+\.$/)).toBeInTheDocument();
+    expect(screen.getByText('On hold')).toBeInTheDocument();
+  });
+
+  it('treats a reserved row whose hold lapsed as active', () => {
+    render(<ListingRow listing={makeListing({ status: 'reserved', hold_until: null })} />);
+    expect(screen.getByText('Active')).toBeInTheDocument();
+    expect(screen.queryByText(/checking out/)).toBeNull();
   });
 
   it('keeps the swipe panel inert until the row is dragged left', () => {
@@ -188,7 +229,7 @@ describe('ListingRow', () => {
     fireEvent.touchEnd(surface);
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
-    expect(onActionsClick).toHaveBeenCalledWith(listing);
+    expect(onActionsClick).toHaveBeenCalledWith(listing, null);
   });
 
   it('points the swipe edit action at the edit route, and at the draft wizard for a draft', () => {

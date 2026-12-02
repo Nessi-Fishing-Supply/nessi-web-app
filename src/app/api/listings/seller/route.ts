@@ -1,5 +1,10 @@
 import { createClient } from '@/libs/supabase/server';
-import type { ListingStatus, ListingWithPhotos } from '@/features/listings/types/listing';
+import { createAdminClient } from '@/libs/supabase/admin';
+import type {
+  ListingStatus,
+  ListingWithPhotos,
+  SellerListing,
+} from '@/features/listings/types/listing';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
 
@@ -79,9 +84,29 @@ export async function GET(req: Request) {
       );
     }
 
-    return NextResponse.json((listings ?? []) as ListingWithPhotos[], {
-      headers: AUTH_CACHE_HEADERS,
-    });
+    const rows = (listings ?? []) as ListingWithPhotos[];
+
+    // A buyer's live checkout hold, so the manager can say "held until 3:42 PM". A seller cannot
+    // read a buyer's reservation row under RLS, so the end time comes through the admin client,
+    // and only for the seller's own `reserved` rows. A lapsed hold is left out: it is no hold.
+    const reservedIds = rows.filter((l) => l.status === 'reserved').map((l) => l.id);
+    const holdUntil = new Map<string, string>();
+    if (reservedIds.length > 0) {
+      const { data: holds, error: holdError } = await createAdminClient()
+        .from('reservations')
+        .select('listing_id, reserved_until')
+        .in('listing_id', reservedIds)
+        .gt('reserved_until', new Date().toISOString());
+      if (holdError) console.error('Seller listings hold lookup error:', holdError);
+      for (const hold of holds ?? []) holdUntil.set(hold.listing_id, hold.reserved_until);
+    }
+
+    const body: SellerListing[] = rows.map((l) => ({
+      ...l,
+      hold_until: holdUntil.get(l.id) ?? null,
+    }));
+
+    return NextResponse.json(body, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
     console.error('Error fetching seller listings:', error);
     return NextResponse.json(

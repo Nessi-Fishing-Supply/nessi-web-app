@@ -4,17 +4,23 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DndContext,
   closestCenter,
+  KeyboardSensor,
   PointerSensor,
   TouchSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import type { DragEndEvent } from '@dnd-kit/core';
-import { SortableContext, rectSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
+import type { Announcements, DragEndEvent, UniqueIdentifier } from '@dnd-kit/core';
+import {
+  SortableContext,
+  rectSortingStrategy,
+  useSortable,
+  arrayMove,
+  sortableKeyboardCoordinates,
+} from '@dnd-kit/sortable';
 import { HiPhoto, HiCamera, HiPlus } from 'react-icons/hi2';
 import BottomSheet from '@/components/layout/bottom-sheet';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
-import { useToast } from '@/components/indicators/toast/context';
 import PhotoThumbnail from './photo-thumbnail';
 import type { WizardPhoto } from '../../stores/wizard-photo-store';
 import styles from './photo-manager.module.scss';
@@ -25,7 +31,11 @@ interface PhotoManagerProps {
   onPhotosAdd: (files: File[]) => void;
   onPhotoRemove: (id: string) => void;
   maxPhotos?: number;
+  /** Unused: the photos step says how many are needed. Kept so call sites compile. */
   minPhotos?: number;
+  /** The step refused Next for want of photos: the add control takes focus and the message. */
+  invalid?: boolean;
+  describedBy?: string;
 }
 
 interface SortableItemRenderProps {
@@ -42,9 +52,15 @@ function SortableItem({
   id: string;
   children: (props: SortableItemRenderProps) => React.ReactNode;
 }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id,
-  });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id });
   const style: React.CSSProperties = {
     transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
     transition,
@@ -53,7 +69,12 @@ function SortableItem({
   return (
     <div role="listitem">
       {children({
-        setNodeRef,
+        // The tile is both the sortable node and its only activator, so Space on the tile's own
+        // Delete button deletes rather than picking the tile up.
+        setNodeRef: (node) => {
+          setNodeRef(node);
+          setActivatorNodeRef(node);
+        },
         style,
         dragAttributes: attributes as unknown as Record<string, unknown>,
         dragListeners: listeners as Record<string, unknown>,
@@ -71,9 +92,12 @@ export default function PhotoManager({
   onPhotosAdd,
   onPhotoRemove,
   maxPhotos = 12,
-  minPhotos = 2,
+  invalid = false,
+  describedBy,
 }: PhotoManagerProps) {
-  const { showToast } = useToast();
+  // Rejected files are said here, under the photos, rather than in toasts that stack over the
+  // wizard's own Next button.
+  const [fileError, setFileError] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [showSourceSheet, setShowSourceSheet] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
@@ -90,48 +114,58 @@ export default function PhotoManager({
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  const positionOf = (id: UniqueIdentifier) => photosRef.current.findIndex((p) => p.id === id) + 1;
+  const total = photos.length;
+  const announcements: Announcements = {
+    onDragStart: ({ active }) =>
+      `Picked up photo ${positionOf(active.id)} of ${total}. Use the arrow keys to move it, Space to drop it, Escape to cancel.`,
+    onDragOver: ({ active, over }) =>
+      over
+        ? `Photo ${positionOf(active.id)} is over position ${positionOf(over.id)} of ${total}.`
+        : `Photo ${positionOf(active.id)} is no longer over a position.`,
+    onDragEnd: ({ active, over }) => {
+      if (!over) return `Photo ${positionOf(active.id)} dropped where it was.`;
+      const to = positionOf(over.id);
+      return `Photo moved to position ${to} of ${total}.${to === 1 ? ' It is now the cover photo.' : ''}`;
+    },
+    onDragCancel: ({ active }) =>
+      `Moving cancelled. Photo ${positionOf(active.id)} stayed where it was.`,
+  };
 
   const processFiles = useCallback(
     (files: File[]) => {
       const validFiles: File[] = [];
+      const problems: string[] = [];
       for (const file of files) {
         if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-          showToast({
-            message: 'Invalid file',
-            description: 'Only JPEG, PNG, WebP, and HEIC images are accepted',
-            type: 'error',
-          });
+          problems.push(`${file.name} is not a photo we can use (JPEG, PNG, WebP or HEIC).`);
           continue;
         }
         if (file.size > MAX_FILE_SIZE_BYTES) {
-          showToast({
-            message: 'File too large',
-            description: 'Images must be under 20MB',
-            type: 'error',
-          });
+          problems.push(`${file.name} is over 20MB.`);
           continue;
         }
         validFiles.push(file);
       }
 
-      const available = maxPhotos - photosRef.current.length;
-      if (available <= 0) return;
-
+      const available = Math.max(maxPhotos - photosRef.current.length, 0);
       if (validFiles.length > available) {
-        showToast({
-          message: 'Photo limit',
-          description: `Maximum ${maxPhotos} photos allowed`,
-          type: 'error',
-        });
+        problems.push(
+          `A listing holds ${maxPhotos} photos, so ${available === 0 ? 'none' : `only ${available}`} of these could be added.`,
+        );
       }
+      setFileError(problems.length > 0 ? problems.join(' ') : null);
+      if (available <= 0) return;
 
       const filesToAdd = validFiles.slice(0, available);
       if (filesToAdd.length > 0) {
         onPhotosAdd(filesToAdd);
       }
     },
-    [maxPhotos, showToast, onPhotosAdd],
+    [maxPhotos, onPhotosAdd],
   );
 
   const handleFileChange = useCallback(
@@ -236,13 +270,26 @@ export default function PhotoManager({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           aria-label="Add photos — drag photos here or tap to upload"
+          aria-describedby={describedBy}
+          data-error-focus={invalid || undefined}
         >
           <HiPhoto className={styles.dropZoneIcon} aria-hidden="true" />
           <span className={styles.dropZoneText}>Drag photos here or tap to upload</span>
           <span className={styles.dropZoneHint}>JPEG, PNG, WebP, or HEIC — 20MB max per photo</span>
         </div>
       ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+          accessibility={{
+            announcements,
+            screenReaderInstructions: {
+              draggable:
+                'To reorder, press Space to pick the photo up, the arrow keys to move it, and Space again to drop it. Escape cancels. The first photo is the cover.',
+            },
+          }}
+        >
           <SortableContext items={photos.map((p) => p.id)} strategy={rectSortingStrategy}>
             <div
               role="list"
@@ -283,6 +330,8 @@ export default function PhotoManager({
                   className={styles.addButton}
                   onClick={handleAddClick}
                   aria-label="Add more photos"
+                  aria-describedby={describedBy}
+                  data-error-focus={invalid || undefined}
                 >
                   <HiPlus className={styles.addButtonIcon} aria-hidden="true" />
                 </button>
@@ -292,9 +341,9 @@ export default function PhotoManager({
         </DndContext>
       )}
 
-      {photos.length < minPhotos && (
-        <p className={styles.minPhotosHint} role="status" aria-live="polite">
-          At least {minPhotos} photos recommended
+      {fileError && (
+        <p className={styles.fileError} role="alert">
+          {fileError}
         </p>
       )}
 
@@ -308,7 +357,7 @@ export default function PhotoManager({
         onClose={() => setShowDeleteConfirm(null)}
         onConfirm={handleDeleteConfirm}
         title="Delete this photo?"
-        message="It comes off your listing straight away. You can add it back before you publish."
+        message="It comes off this listing when you save or publish. Until then, you can add it again."
         confirmLabel="Delete"
         variant="destructive"
       />

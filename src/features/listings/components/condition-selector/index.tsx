@@ -9,6 +9,9 @@ interface ConditionSelectorProps {
   value: ListingCondition | null;
   onChange: (value: ListingCondition) => void;
   category?: ListingCategory;
+  /** Marks the first choice as where focus goes, and names the message that says why. */
+  invalid?: boolean;
+  describedBy?: string;
 }
 
 function toCategoryDisplayName(category: string): string {
@@ -18,17 +21,23 @@ function toCategoryDisplayName(category: string): string {
     .join(' ');
 }
 
-export default function ConditionSelector({ value, onChange, category }: ConditionSelectorProps) {
+export default function ConditionSelector({
+  value,
+  onChange,
+  category,
+  invalid = false,
+  describedBy,
+}: ConditionSelectorProps) {
   const guidanceKey = category && CATEGORY_PHOTO_GUIDANCE[category] ? category : '_default';
   const guidanceText = category ? CATEGORY_PHOTO_GUIDANCE[guidanceKey] : null;
   const categoryDisplayName = category ? toCategoryDisplayName(category) : null;
 
   return (
-    <fieldset className={styles.fieldset} aria-required="true">
+    <fieldset className={styles.fieldset} aria-required="true" aria-describedby={describedBy}>
       <legend className="sr-only">Select item condition</legend>
 
       <div className={styles.tierList}>
-        {CONDITION_TIERS.map((tier) => {
+        {CONDITION_TIERS.map((tier, index) => {
           const inputId = `condition-${tier.value}`;
           const isSelected = value === tier.value;
 
@@ -45,6 +54,7 @@ export default function ConditionSelector({ value, onChange, category }: Conditi
                 value={tier.value}
                 checked={isSelected}
                 onChange={() => onChange(tier.value)}
+                data-error-focus={invalid && index === 0 ? true : undefined}
                 className={styles.radioInput}
               />
               <span className={styles.radioCircle} aria-hidden="true" />

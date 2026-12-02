@@ -10,12 +10,12 @@ const pickupLocation = {
 };
 
 export const photosSchema = Yup.object().shape({
-  photoCount: Yup.number().min(2, 'At least 2 photos are required').required(),
+  photoCount: Yup.number().min(2, 'Add at least 2 photos').required('Add at least 2 photos'),
 });
 
 export const categoryConditionSchema = Yup.object().shape({
-  category: Yup.string().required('Category is required'),
-  condition: Yup.string().required('Condition is required'),
+  category: Yup.string().required('Choose a category'),
+  condition: Yup.string().required('Choose a condition'),
 });
 
 export const detailsSchema = Yup.object().shape({
@@ -56,9 +56,7 @@ export const pricingSchema = Yup.object().shape({
 });
 
 export const shippingSchema = Yup.object().shape({
-  weightOz: Yup.number()
-    .positive('Weight must be a positive number')
-    .required('Weight is required'),
+  weightOz: Yup.number().positive('Add the package weight').required('Weight is required'),
   shippingPaidBy: Yup.string()
     .oneOf(['buyer', 'seller'], 'Shipping must be paid by buyer or seller')
     .required('Shipping paid by is required'),

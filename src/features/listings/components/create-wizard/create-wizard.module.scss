@@ -12,13 +12,19 @@
   background-color: var(--surface-overlay);
 }
 
-// Header: back link | progress | save draft
+// Header. On a phone the six-step stepper cannot share a 390px row with Back and "Save draft and
+// exit" (six 44px pips alone are 264px; the row measured 455px and pushed the page sideways), so
+// it takes a row of its own under them, with "Step 2 of 6" naming the step between. From md the
+// three sit in one row, and the stepper's own labels name the steps.
 .header {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'back count save'
+    'stepper stepper stepper';
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-400);
+  column-gap: var(--spacing-200);
+  padding: var(--spacing-200) var(--spacing-400) 0;
 
   // .wizard is already --surface-overlay, so this sticky chrome takes --surface-raised to stay a
   // distinct band (1.088:1 against the body, where white gave 1.069:1).
@@ -29,13 +35,32 @@
   z-index: 10;
 
   @include breakpoint(md) {
+    grid-template-areas: 'back stepper save';
     padding: var(--spacing-300) var(--spacing-700);
   }
 }
 
+.stepCount {
+  grid-area: count;
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
+.stepper {
+  grid-area: stepper;
+  min-width: 0;
+}
+
 // Text-link style button — Back
 .backLink {
-  flex-shrink: 0;
+  grid-area: back;
   background: none;
   border: none;
   padding: var(--spacing-100) 0;
@@ -64,13 +89,13 @@
 
 // Invisible spacer so progress stays centered when Back is hidden
 .backPlaceholder {
-  flex-shrink: 0;
+  grid-area: back;
   min-width: 44px;
 }
 
 // Text-link style button — Save draft and exit
 .saveDraftLink {
-  flex-shrink: 0;
+  grid-area: save;
   background: none;
   border: none;
   padding: var(--spacing-100) 0;
@@ -194,6 +219,14 @@
       width: auto;
     }
   }
+}
+
+// Why Save or Publish failed, above the buttons it is about — never a toast laid over them.
+.formError {
+  margin: 0 0 var(--spacing-200);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--color-error-700);
 }
 
 // Review step footer — two stacked buttons

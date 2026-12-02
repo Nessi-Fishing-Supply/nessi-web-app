@@ -109,3 +109,10 @@
   font-size: var(--font-size-500);
   color: var(--color-neutral-700);
 }
+
+// Why Save is disabled: under $1, over $9,999, or empty.
+.problem {
+  margin: var(--spacing-100) 0 0;
+  font-size: var(--font-size-500);
+  color: var(--color-error-700);
+}

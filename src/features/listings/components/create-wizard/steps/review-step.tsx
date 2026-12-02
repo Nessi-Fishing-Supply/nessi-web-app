@@ -1,19 +1,18 @@
 'use client';
 
-import ConditionBadge from '@/features/listings/components/condition-badge';
+import ListingCard from '@/features/listings/components/listing-card';
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
 import { getCategoryLabel } from '@/features/listings/constants/category';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
 import { formatListingAttributes } from '@/features/listings/utils/listing-attributes';
 import { pickupLocationLabel } from '@/features/listings/utils/fulfillment';
-import type { ListingCategory, ListingCondition } from '@/features/listings/types/listing';
-import {
-  calculateFee,
-  calculateNet,
-  formatPrice,
-  formatPriceExact,
-} from '@/features/shared/utils/format';
+import type {
+  ListingCategory,
+  ListingCondition,
+  ListingWithPhotos,
+} from '@/features/listings/types/listing';
+import { calculateFee, calculateNet, formatPriceExact } from '@/features/shared/utils/format';
 
 import styles from './review-step.module.scss';
 
@@ -47,8 +46,21 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
   });
   const attributeRows = formatListingAttributes(category, attributes);
 
-  const coverPhoto = photos[0] ?? null;
-  const coverUrl = coverPhoto?.previewUrl ?? null;
+  const previewListing = {
+    id: 'listing-preview',
+    title: title || 'Untitled listing',
+    price_cents: priceCents,
+    condition: (condition ?? 'good') as ListingCondition,
+    shipping_paid_by: pickupOnly ? null : shippingPaidBy,
+    listing_photos: photos.map((p, position) => ({
+      id: p.id,
+      listing_id: 'listing-preview',
+      image_url: p.previewUrl,
+      thumbnail_url: p.previewUrl,
+      position,
+      created_at: '',
+    })),
+  } as unknown as ListingWithPhotos;
 
   const conditionTier = condition ? CONDITION_TIERS.find((t) => t.value === condition) : null;
 
@@ -64,30 +76,14 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
     <div className={styles.step}>
       <h2 className={styles.heading}>Review your listing</h2>
 
-      <div className={styles.previewCard}>
-        <div className={styles.previewPhoto}>
-          {coverUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={coverUrl}
-              alt={title || 'Listing cover photo'}
-              className={styles.previewImage}
-            />
-          ) : (
-            <div className={styles.previewPhotoEmpty} aria-hidden="true" />
-          )}
-          {condition && (
-            <span className={styles.previewBadge}>
-              <ConditionBadge condition={condition as ListingCondition} size="sm" />
-            </span>
-          )}
+      {/* The card buyers will see in search and browse, built from what is in the wizard. It is a
+          picture of the card, so nothing in it can be clicked or focused. */}
+      <figure className={styles.preview}>
+        <div className={styles.previewFrame} inert>
+          <ListingCard listing={previewListing} />
         </div>
-        <div className={styles.previewContent}>
-          <p className={styles.previewTitle}>{title || 'Untitled listing'}</p>
-          <p className={styles.previewPrice}>{formatPrice(priceCents)}</p>
-          {conditionTier && <p className={styles.previewCondition}>{conditionTier.label}</p>}
-        </div>
-      </div>
+        <figcaption className={styles.previewCaption}>How buyers will see it</figcaption>
+      </figure>
 
       <div className={styles.summary}>
         <h3 className={styles.summaryHeading}>Details</h3>

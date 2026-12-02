@@ -1,5 +1,5 @@
 import { get, post, put, del, patch } from '@/libs/fetch';
-import type { ListingWithPhotos, Listing } from '@/features/listings/types/listing';
+import type { ListingWithPhotos, Listing, SellerListing } from '@/features/listings/types/listing';
 
 const BASE_URL = '/api/listings';
 
@@ -41,8 +41,8 @@ export const getListings = async (filters: ListingFilters = {}): Promise<Paginat
 export const getListingById = async (id: string): Promise<ListingWithPhotos> =>
   get<ListingWithPhotos>(`${BASE_URL}/${id}`);
 
-export const getSellerListings = async (status?: string): Promise<ListingWithPhotos[]> =>
-  get<ListingWithPhotos[]>(`${BASE_URL}/seller${status ? `?status=${status}` : ''}`);
+export const getSellerListings = async (status?: string): Promise<SellerListing[]> =>
+  get<SellerListing[]>(`${BASE_URL}/seller${status ? `?status=${status}` : ''}`);
 
 export const getDrafts = async (): Promise<ListingWithPhotos[]> =>
   get<ListingWithPhotos[]>(`${BASE_URL}/drafts`);

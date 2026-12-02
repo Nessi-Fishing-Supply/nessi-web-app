@@ -12,21 +12,30 @@ import {
 
 import Pill from '@/components/indicators/pill';
 import { LISTING_STATUS_LABELS, LISTING_STATUS_COLORS } from '@/features/listings/constants/status';
+import {
+  draftProgress,
+  formatHoldTime,
+  isOnHold,
+  joinGaps,
+} from '@/features/listings/utils/seller-listings';
 import { formatPrice } from '@/features/shared/utils/format';
-import type { ListingWithPhotos, ListingStatus } from '@/features/listings/types/listing';
+import type { ListingStatus, SellerListing } from '@/features/listings/types/listing';
 
 import styles from './listing-row.module.scss';
 
 interface ListingRowProps {
-  listing: ListingWithPhotos;
-  onActionsClick?: (listing: ListingWithPhotos) => void;
-  onPriceClick?: (listing: ListingWithPhotos) => void;
+  listing: SellerListing;
+  /** Receives the ⋮ button too, so a desktop menu can hang from it. */
+  onActionsClick?: (listing: SellerListing, anchor: HTMLElement | null) => void;
+  onPriceClick?: (listing: SellerListing) => void;
+  /** A line about why this row wants its seller ("No watchers after 34 days"). */
+  note?: string | null;
   /**
    * Optional. Wires the swipe panel's Delete straight to the caller's delete flow. Without it
    * Delete opens the overflow menu, which owns the destructive confirm — a swipe must never
    * destroy anything on its own.
    */
-  onDeleteClick?: (listing: ListingWithPhotos) => void;
+  onDeleteClick?: (listing: SellerListing) => void;
 }
 
 /**
@@ -39,15 +48,14 @@ const SWIPE_REVEAL_PX = 128;
 /** How far the row must travel before releasing snaps it open rather than shut. */
 const SWIPE_THRESHOLD_PX = 48;
 
-function getDaysListed(listing: ListingWithPhotos): number {
-  const dateStr = listing.published_at ?? listing.created_at;
+function daysSince(dateStr: string): number {
   const diff = Date.now() - new Date(dateStr).getTime();
   return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
 }
 
-function formatAge(days: number): string {
-  if (days === 0) return 'Listed today';
-  return `Listed ${days}d ago`;
+function formatAge(days: number, verb = 'Listed'): string {
+  if (days === 0) return `${verb} today`;
+  return `${verb} ${days}d ago`;
 }
 
 function formatCount(count: number, singular: string, plural: string): string {
@@ -59,14 +67,20 @@ export default function ListingRow({
   onActionsClick,
   onPriceClick,
   onDeleteClick,
+  note,
 }: ListingRowProps) {
-  const status = listing.status as ListingStatus;
+  const onHold = isOnHold(listing);
+  // A `reserved` row whose hold has lapsed is on sale again: it reads, and acts, as Active.
+  const status: ListingStatus =
+    listing.status === 'reserved' && !onHold ? 'active' : (listing.status as ListingStatus);
   const thumbnail = listing.listing_photos?.[0]?.thumbnail_url ?? listing.cover_photo_url;
-  const daysListed = getDaysListed(listing);
+  const daysListed = daysSince(listing.published_at ?? listing.created_at);
   const isDraft = status === 'draft';
   const isSold = status === 'sold';
   const isActive = status === 'active';
-  const hasDetailPage = status === 'active' || status === 'sold';
+  const hasDetailPage = isActive || onHold || isSold;
+  const draft = isDraft ? draftProgress(listing) : null;
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const detailHref = `/listing/${listing.id}`;
   const editHref = isDraft
     ? `/dashboard/listings/new?draftId=${listing.id}`
@@ -126,20 +140,27 @@ export default function ListingRow({
   return (
     <div className={`${styles.row}${isSold ? ` ${styles.sold}` : ''}`}>
       {hasSwipeActions && (
-        <div className={styles.swipeActions} inert={!isSwipeOpen}>
+        // Hidden outright while the row is shut, so no sliver of it shows at the row's rounded
+        // corners or through a dimmed row; it appears the moment a drag starts.
+        <div
+          className={styles.swipeActions}
+          inert={!isSwipeOpen}
+          data-revealed={translateX < 0 ? 'true' : undefined}
+        >
           <Link href={editHref} className={styles.swipeEdit} onClick={closeSwipe}>
             <HiOutlinePencil size={18} aria-hidden="true" />
             Edit
           </Link>
           <button
             type="button"
+            data-swipe-action="delete"
             className={styles.swipeDelete}
             onClick={() => {
               closeSwipe();
               if (onDeleteClick) {
                 onDeleteClick(listing);
               } else {
-                onActionsClick?.(listing);
+                onActionsClick?.(listing, null);
               }
             }}
           >
@@ -175,21 +196,48 @@ export default function ListingRow({
           ) : (
             <p className={styles.title}>{listing.title}</p>
           )}
-          <p className={styles.metrics}>
-            <span className={styles.stat}>{formatCount(listing.view_count, 'view', 'views')}</span>
-            <span className={styles.separator} aria-hidden="true">
-              ·
-            </span>
-            <span className={styles.stat}>{listing.watcher_count} watching</span>
-            <span className={styles.separator} aria-hidden="true">
-              ·
-            </span>
-            <span className={styles.stat}>{formatAge(daysListed)}</span>
-          </p>
+          {draft ? (
+            // A draft has no price, views or age on sale yet: it has what it still needs.
+            <p className={styles.metrics}>
+              <span className={styles.stat}>
+                {draft.isComplete ? 'Ready to publish' : `Needs ${joinGaps(draft.missing)}`}
+              </span>
+              <span className={styles.separator} aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.stat}>
+                {formatAge(daysSince(listing.updated_at ?? listing.created_at), 'Saved')}
+              </span>
+            </p>
+          ) : onHold && listing.hold_until ? (
+            <p className={styles.holdLine}>
+              A buyer is checking out. Held until {formatHoldTime(listing.hold_until)}.
+            </p>
+          ) : (
+            <p className={styles.metrics}>
+              <span className={styles.stat}>
+                {formatCount(listing.view_count, 'view', 'views')}
+              </span>
+              <span className={styles.separator} aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.stat}>{listing.watcher_count} watching</span>
+              <span className={styles.separator} aria-hidden="true">
+                ·
+              </span>
+              <span className={styles.stat}>{formatAge(daysListed)}</span>
+            </p>
+          )}
+          {note && <p className={styles.note}>{note}</p>}
         </div>
 
         <div className={styles.trailing}>
-          {isPriceEditable ? (
+          {isDraft ? (
+            <Link href={editHref} className={styles.resume}>
+              Resume
+              <span className="sr-only"> {listing.title}</span>
+            </Link>
+          ) : isPriceEditable ? (
             <button
               type="button"
               className={`${styles.price} ${styles.priceEditable}`}
@@ -197,6 +245,7 @@ export default function ListingRow({
               aria-label={`Edit price: ${price}`}
             >
               {price}
+              <HiOutlinePencil className={styles.priceIcon} aria-hidden="true" />
             </button>
           ) : (
             <span className={styles.price}>{price}</span>
@@ -208,11 +257,12 @@ export default function ListingRow({
 
         {onActionsClick && (
           <button
+            ref={menuButtonRef}
             type="button"
             className={styles.menuButton}
             onClick={() => {
               closeSwipe();
-              onActionsClick(listing);
+              onActionsClick(listing, menuButtonRef.current);
             }}
             aria-label={`Actions for ${listing.title}`}
           >

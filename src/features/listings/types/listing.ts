@@ -66,6 +66,13 @@ export type ListingWithPhotos = Listing & {
   seller?: ListingSeller | null;
 };
 
+/**
+ * A row of the seller's own listings manager (`GET /api/listings/seller`). `hold_until` is the end
+ * of a buyer's live checkout hold — set only while one is live, so a `reserved` row whose hold has
+ * lapsed reads as on sale again before any sweep has run.
+ */
+export type SellerListing = ListingWithPhotos & { hold_until?: string | null };
+
 export type ListingDraft = Partial<ListingInsert>;
 
 export type SellerProfile = {

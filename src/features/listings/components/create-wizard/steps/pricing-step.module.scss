@@ -264,3 +264,10 @@
   line-height: 1.6;
   vertical-align: middle;
 }
+
+.feeNote {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
+}

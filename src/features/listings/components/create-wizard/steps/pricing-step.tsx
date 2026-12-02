@@ -10,6 +10,8 @@ import {
   formatPriceExact,
 } from '@/features/shared/utils/format';
 
+import { FEE_COMPETITORS } from '@/features/listings/components/fee-calculator';
+
 import PickupLocationFields from './pickup-location-fields';
 import styles from './pricing-step.module.scss';
 
@@ -25,14 +27,6 @@ function displayToCents(display: string): number {
   const parsed = parseFloat(display);
   if (isNaN(parsed)) return 0;
   return Math.round(parsed * 100);
-}
-
-function calcEbayFee(cents: number): number {
-  return Math.round(cents * 0.13);
-}
-
-function calcEtsyFee(cents: number): number {
-  return Math.round(cents * 0.065) + 20;
 }
 
 export default function PricingStep({ errors = {} }: { errors?: Record<string, string> }) {
@@ -93,10 +87,10 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
   const hasValidPrice = feeDisplay >= MIN_CENTS && feeDisplay <= MAX_CENTS;
   const nessiFeeCents = hasValidPrice ? calculateFee(feeDisplay) : 0;
   const netCents = hasValidPrice ? calculateNet(feeDisplay) : 0;
-  const ebayFeeCents = hasValidPrice ? calcEbayFee(feeDisplay) : 0;
-  const etsyFeeCents = hasValidPrice ? calcEtsyFee(feeDisplay) : 0;
 
   const errorId = 'price-error';
+  // Live checking as the seller types, else the reason Next refused.
+  const priceError = validationError ?? errors.priceCents ?? null;
 
   return (
     <div className={styles.step}>
@@ -110,9 +104,7 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
             <span className="sr-only"> (required)</span>
           </label>
 
-          <div
-            className={`${styles.priceInputWrapper} ${validationError ? styles.inputError : ''}`}
-          >
+          <div className={`${styles.priceInputWrapper} ${priceError ? styles.inputError : ''}`}>
             <span className={styles.currencyPrefix} aria-hidden="true">
               $
             </span>
@@ -126,15 +118,15 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
               onBlur={handleBlur}
               placeholder="0.00"
               aria-required="true"
-              aria-invalid={validationError ? 'true' : 'false'}
-              aria-describedby={validationError ? errorId : undefined}
+              aria-invalid={priceError ? 'true' : 'false'}
+              aria-describedby={priceError ? errorId : undefined}
               autoComplete="off"
             />
           </div>
 
-          {validationError && (
-            <small id={errorId} className={styles.errorText} role="alert">
-              {validationError}
+          {priceError && (
+            <small id={errorId} className={styles.errorText}>
+              {priceError}
             </small>
           )}
         </div>
@@ -154,16 +146,23 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
 
             <div className={styles.feeComparison}>
               <span className={styles.feeComparisonLabel}>How we compare</span>
-              <span className={styles.feeComparisonItem}>
-                eBay: ~{formatPrice(ebayFeeCents)} fee (13%)
-              </span>
-              <span className={styles.feeComparisonDot} aria-hidden="true">
-                ·
-              </span>
-              <span className={styles.feeComparisonItem}>
-                Etsy: ~{formatPrice(etsyFeeCents)} fee (6.5% + $0.20)
-              </span>
+              {FEE_COMPETITORS.map((platform, i) => (
+                <span key={platform.name} className={styles.feeComparisonItem}>
+                  {i > 0 && (
+                    <span className={styles.feeComparisonDot} aria-hidden="true">
+                      ·{' '}
+                    </span>
+                  )}
+                  {platform.name}: ~{formatPrice(Math.round(feeDisplay * platform.rate))} fee (
+                  {platform.rateLabel.replace('~', '')})
+                </span>
+              ))}
             </div>
+            {/* Where the money goes, said where the price is set (SS-S13). */}
+            <p className={styles.feeNote}>
+              Nessi holds the buyer’s payment until they have it. Payouts to your bank are coming
+              soon; until then, your completed sales wait for you on Nessi.
+            </p>
           </div>
         )}
       </section>

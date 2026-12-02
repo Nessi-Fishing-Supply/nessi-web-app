@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
@@ -20,6 +20,9 @@ vi.mock('@/components/indicators/toast/context', () => ({ useToast: () => ({ sho
 
 const updateListing = vi.hoisted(() => vi.fn());
 vi.mock('@/features/listings/services/listing', () => ({ updateListing }));
+
+const photoApi = vi.hoisted(() => ({ uploadListingPhoto: vi.fn(), setListingPhotoOrder: vi.fn() }));
+vi.mock('@/features/listings/services/listing-photo', () => photoApi);
 
 // The step bodies pull in forms, selectors and pricing maths covered by their own tests;
 // this test is about the wizard chrome (header / footer actions).
@@ -73,7 +76,32 @@ const listing: ListingWithPhotos = {
   created_at: '2026-08-01T00:00:00.000Z',
   updated_at: '2026-08-01T00:00:00.000Z',
   deleted_at: null,
-  listing_photos: [],
+  listing_photos: [
+    {
+      id: 'p1',
+      listing_id: 'listing-1',
+      image_url: 'http://s/p1',
+      thumbnail_url: null,
+      position: 0,
+      created_at: '',
+    },
+    {
+      id: 'p2',
+      listing_id: 'listing-1',
+      image_url: 'http://s/p2',
+      thumbnail_url: null,
+      position: 1,
+      created_at: '',
+    },
+    {
+      id: 'p3',
+      listing_id: 'listing-1',
+      image_url: 'http://s/p3',
+      thumbnail_url: null,
+      position: 2,
+      created_at: '',
+    },
+  ],
 };
 
 const originalReset = useEditWizardStore.getState().reset;
@@ -99,7 +127,18 @@ describe('EditWizard — Cancel', () => {
   it('hydrates the store from the listing on mount', () => {
     renderWizard();
     expect(useEditWizardStore.getState().title).toBe('Sage X 9ft 5wt');
-    expect(useEditWizardStore.getState().step).toBe(2);
+    expect(useEditWizardStore.getState().step).toBe(1);
+  });
+
+  it('opens on Photos with every section of the published listing marked done', () => {
+    renderWizard();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Edit: Photos');
+    for (const label of ['Category', 'Details', 'Pricing', 'Review']) {
+      expect(
+        screen.getByRole('button', { name: new RegExp(`^Go to ${label}, step \\d of 6 — done$`) }),
+      ).toBeInTheDocument();
+    }
+    expect(screen.queryByText(/not started/)).toBeNull();
   });
 
   it('header Cancel resets the store, then pushes /dashboard/listings — never router.back()', () => {
@@ -130,5 +169,42 @@ describe('EditWizard — Cancel', () => {
     renderWizard();
     expect(document.querySelector('main')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Edit: /);
+  });
+});
+
+describe('EditWizard — Save', () => {
+  it('saves a removed photo by saving the new order, and nothing else', async () => {
+    photoApi.setListingPhotoOrder.mockResolvedValue({ photos: [] });
+    if (!document.getElementById('modal-root')) {
+      const el = document.createElement('div');
+      el.id = 'modal-root';
+      document.body.appendChild(el);
+    }
+    renderWizard();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete photo 2' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
+
+    await vi.waitFor(() =>
+      expect(photoApi.setListingPhotoOrder).toHaveBeenCalledWith('listing-1', ['p1', 'p3']),
+    );
+    await vi.waitFor(() => expect(nav.push).toHaveBeenCalledWith('/listing/listing-1'));
+    expect(updateListing).not.toHaveBeenCalled();
+  });
+
+  it('stops on the field at fault, inline, instead of a toast', async () => {
+    renderWizard();
+    act(() => {
+      useEditWizardStore.getState().setField('shippingPaidBy', 'buyer');
+      useEditWizardStore.getState().setField('shippingPriceCents', 0);
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
+
+    expect(await screen.findByRole('alert', { name: /fix/i })).toHaveTextContent(
+      'Add what the buyer pays for shipping',
+    );
+    expect(useEditWizardStore.getState().step).toBe(5);
+    expect(showToast).not.toHaveBeenCalled();
+    expect(updateListing).not.toHaveBeenCalled();
   });
 });

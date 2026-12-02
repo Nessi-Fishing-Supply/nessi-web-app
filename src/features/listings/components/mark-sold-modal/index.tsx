@@ -15,6 +15,8 @@ interface MarkSoldModalProps {
   onClose: () => void;
   onConfirm: (soldPriceCents?: number) => void;
   loading?: boolean;
+  /** Why the server refused, e.g. a buyer checking out with it. Shown in the dialog. */
+  error?: string | null;
 }
 
 function displayToCents(display: string): number {
@@ -29,6 +31,7 @@ export default function MarkSoldModal({
   onClose,
   onConfirm,
   loading = false,
+  error = null,
 }: MarkSoldModalProps) {
   const titleId = useId();
   const [priceDisplay, setPriceDisplay] = useState('');
@@ -49,7 +52,7 @@ export default function MarkSoldModal({
     <Modal isOpen={isOpen} onClose={onClose} ariaLabelledBy={titleId}>
       <div className={styles.content}>
         <h3 id={titleId} className={styles.title}>
-          Mark as Sold
+          Mark as sold
         </h3>
         <p className={styles.listingTitle}>{listing.title}</p>
         <p id={`${titleId}-listed-price`} className={styles.listedPrice}>
@@ -78,6 +81,12 @@ export default function MarkSoldModal({
           </div>
         </div>
 
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
+
         <div className={styles.actions}>
           <Button
             variant="primary"
@@ -86,7 +95,7 @@ export default function MarkSoldModal({
             loading={loading}
             disabled={loading}
           >
-            Mark as Sold
+            Mark as sold
           </Button>
           <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>
             Cancel

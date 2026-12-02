@@ -79,6 +79,8 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
                   placeholder="0"
                   className={styles.numberInput}
                   aria-label="Weight in pounds"
+                  aria-invalid={errors.weightOz ? 'true' : 'false'}
+                  aria-describedby={errors.weightOz ? 'weight-error' : undefined}
                 />
                 <span className={styles.suffix} aria-hidden="true">
                   lbs
@@ -102,7 +104,7 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
               </div>
             </div>
             {errors.weightOz && (
-              <p className={styles.error} role="alert">
+              <p id="weight-error" className={styles.error}>
                 {errors.weightOz}
               </p>
             )}
@@ -143,11 +145,7 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
                 <span className={styles.radioLabel}>I&apos;ll offer free shipping</span>
               </label>
             </div>
-            {errors.shippingPaidBy && (
-              <p className={styles.error} role="alert">
-                {errors.shippingPaidBy}
-              </p>
-            )}
+            {errors.shippingPaidBy && <p className={styles.error}>{errors.shippingPaidBy}</p>}
           </fieldset>
         </section>
 
@@ -191,7 +189,7 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
               />
             </div>
             {errors.shippingPriceCents && (
-              <p id="shipping-price-error" className={styles.error} role="alert">
+              <p id="shipping-price-error" className={styles.error}>
                 {errors.shippingPriceCents}
               </p>
             )}

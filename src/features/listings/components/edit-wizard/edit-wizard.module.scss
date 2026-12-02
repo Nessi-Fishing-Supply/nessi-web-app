@@ -10,12 +10,17 @@
   background-color: var(--surface-overlay);
 }
 
+// Header: see create-wizard.module.scss. On a phone the stepper takes its own row under Cancel
+// and Save, so the three never push the page wider than the screen.
 .header {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'cancel count save'
+    'stepper stepper stepper';
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-400);
+  column-gap: var(--spacing-200);
+  padding: var(--spacing-200) var(--spacing-400) 0;
 
   // .wizard is already --surface-overlay, so this sticky chrome takes --surface-raised to stay a
   // distinct band.
@@ -26,13 +31,31 @@
   z-index: 10;
 
   @include breakpoint(md) {
+    grid-template-areas: 'cancel stepper save';
     padding: var(--spacing-300) var(--spacing-700);
   }
 }
 
+.stepCount {
+  grid-area: count;
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
+.stepper {
+  grid-area: stepper;
+  min-width: 0;
+}
+
 .cancelLink,
 .saveLink {
-  flex-shrink: 0;
   background: none;
   border: none;
   padding: var(--spacing-100) 0;
@@ -60,10 +83,12 @@
 }
 
 .cancelLink {
+  grid-area: cancel;
   text-align: left;
 }
 
 .saveLink {
+  grid-area: save;
   text-align: right;
   color: var(--color-primary-500);
   font-weight: var(--font-weight-600);
@@ -113,6 +138,14 @@
     margin: 0 auto var(--spacing-600);
     border-top: none;
   }
+}
+
+// Why Save failed, above the buttons it is about — never a toast laid over them.
+.formError {
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--color-error-700);
 }
 
 .savingOverlay {

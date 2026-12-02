@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { HiOutlineSearch } from 'react-icons/hi';
 
 import Button from '@/components/controls/button';
+import Select from '@/components/controls/select';
 import { useToast } from '@/components/indicators/toast/context';
 import { useAuth } from '@/features/auth/context';
 import {
@@ -23,19 +25,23 @@ import {
   DASHBOARD_TAB_LABELS,
   type DashboardStatusTab,
 } from '@/features/listings/constants/status';
-import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import {
+  SELLER_LISTING_SORTS,
+  attentionReason,
+  filterSellerListings,
+  sellerTabCount,
+  sortSellerListings,
+  type SellerListingSort,
+} from '@/features/listings/utils/seller-listings';
+import { LG_MEDIA_QUERY } from '@/features/shared/hooks/use-media-query';
+import type { SellerListing } from '@/features/listings/types/listing';
 
 import styles from './listings-dashboard.module.scss';
 
 type ModalType = 'actions' | 'mark-sold' | 'delete' | 'quick-price' | null;
 
-function filterByTab(listings: ListingWithPhotos[], tab: DashboardStatusTab): ListingWithPhotos[] {
-  if (tab === 'all') return listings.filter((l) => l.status !== 'deleted');
-  return listings.filter((l) => l.status === tab);
-}
-
-function getTabCount(listings: ListingWithPhotos[], tab: DashboardStatusTab): number {
-  return filterByTab(listings, tab).length;
+function isDesktop(): boolean {
+  return typeof window !== 'undefined' && !!window.matchMedia?.(LG_MEDIA_QUERY).matches;
 }
 
 export default function ListingsDashboard() {
@@ -43,26 +49,60 @@ export default function ListingsDashboard() {
   const { showToast } = useToast();
   const { isAuthenticated } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardStatusTab>('all');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<SellerListingSort>('newest');
   const [openModal, setOpenModal] = useState<ModalType>(null);
-  const [targetListing, setTargetListing] = useState<ListingWithPhotos | null>(null);
+  // Kept until the dialog it feeds has closed: every dialog below renders only with a target.
+  const [targetListing, setTargetListing] = useState<SellerListing | null>(null);
+  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+  const [menuVariant, setMenuVariant] = useState<'sheet' | 'popover'>('sheet');
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => new Date());
 
   const { data: allListings = [], isLoading } = useSellerListings();
   const duplicateListing = useDuplicateListing();
   const updateStatus = useUpdateListingStatus();
   const deleteListing = useDeleteListing();
 
+  // Re-render when the next checkout hold ends, so its row stops saying "held until" on time.
+  const nextHoldEnd = useMemo(() => {
+    const ends = allListings
+      .map((l) => (l.hold_until ? new Date(l.hold_until).getTime() : NaN))
+      .filter((t) => t > now.getTime());
+    return ends.length > 0 ? Math.min(...ends) : null;
+  }, [allListings, now]);
+
+  useEffect(() => {
+    if (nextHoldEnd === null) return;
+    const timer = setTimeout(() => setNow(new Date()), nextHoldEnd - Date.now() + 500);
+    return () => clearTimeout(timer);
+  }, [nextHoldEnd]);
+
+  const visibleListings = useMemo(
+    () =>
+      sortSellerListings(filterSellerListings(allListings, { tab: activeTab, query }), sort, now),
+    [allListings, activeTab, query, sort, now],
+  );
+
   if (!isAuthenticated) {
     return <p>Please sign in to view your listings.</p>;
   }
 
-  const visibleListings = filterByTab(allListings, activeTab);
-
-  function openActions(listing: ListingWithPhotos) {
+  function openActions(listing: SellerListing, anchor: HTMLElement | null) {
     setTargetListing(listing);
+    setMenuAnchor(anchor);
+    setMenuVariant(anchor && isDesktop() ? 'popover' : 'sheet');
     setOpenModal('actions');
   }
 
-  function openQuickPrice(listing: ListingWithPhotos) {
+  function openDialog(type: 'mark-sold' | 'delete', listing = targetListing) {
+    if (!listing) return;
+    setActionError(null);
+    setTargetListing(listing);
+    setOpenModal(type);
+  }
+
+  function openQuickPrice(listing: SellerListing) {
     setTargetListing(listing);
     setOpenModal('quick-price');
   }
@@ -70,11 +110,23 @@ export default function ListingsDashboard() {
   function closeModal() {
     setOpenModal(null);
     setTargetListing(null);
+    setActionError(null);
+    // The menu and its dialogs unmount rather than animate shut, so nothing hands focus back.
+    // Return it to the row's ⋮ button unless something else has already taken it.
+    const anchor = menuAnchor;
+    if (anchor) {
+      requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (anchor.isConnected && (!active || active === document.body)) anchor.focus();
+      });
+    }
   }
 
   function handleDuplicate() {
     if (!targetListing) return;
-    duplicateListing.mutate(targetListing.id, {
+    const source = targetListing;
+    closeModal();
+    duplicateListing.mutate(source.id, {
       onSuccess: (newDraft) => {
         showToast({
           type: 'success',
@@ -92,42 +144,22 @@ export default function ListingsDashboard() {
     });
   }
 
-  function handleDeactivate() {
+  function changeStatus(status: 'archived' | 'active') {
     if (!targetListing) return;
+    const listing = targetListing;
+    closeModal();
+    const done =
+      status === 'archived'
+        ? { message: 'Listing deactivated', description: 'Hidden from public search.' }
+        : { message: 'Listing activated', description: 'Now visible to buyers.' };
     updateStatus.mutate(
-      { id: targetListing.id, status: 'archived' },
+      { id: listing.id, status },
       {
-        onSuccess: () =>
-          showToast({
-            type: 'success',
-            message: 'Listing deactivated',
-            description: 'Hidden from public search.',
-          }),
+        onSuccess: () => showToast({ type: 'success', ...done }),
         onError: (error) =>
           showToast({
             type: 'error',
-            message: 'Failed to deactivate',
-            description: listingActionErrorDescription(error),
-          }),
-      },
-    );
-  }
-
-  function handleActivate() {
-    if (!targetListing) return;
-    updateStatus.mutate(
-      { id: targetListing.id, status: 'active' },
-      {
-        onSuccess: () =>
-          showToast({
-            type: 'success',
-            message: 'Listing activated',
-            description: 'Now visible to buyers.',
-          }),
-        onError: (error) =>
-          showToast({
-            type: 'error',
-            message: 'Failed to activate',
+            message: status === 'archived' ? 'Failed to deactivate' : 'Failed to activate',
             description: listingActionErrorDescription(error),
           }),
       },
@@ -136,6 +168,7 @@ export default function ListingsDashboard() {
 
   function handleMarkSold(soldPriceCents?: number) {
     if (!targetListing) return;
+    setActionError(null);
     updateStatus.mutate(
       { id: targetListing.id, status: 'sold', sold_price_cents: soldPriceCents },
       {
@@ -147,36 +180,30 @@ export default function ListingsDashboard() {
             description: 'Congrats on the sale!',
           });
         },
-        onError: (error) =>
-          showToast({
-            type: 'error',
-            message: 'Failed to mark as sold',
-            description: listingActionErrorDescription(error),
-          }),
+        // A 409 carries the server's reason, e.g. a buyer checking out with it right now.
+        onError: (error) => setActionError(listingActionErrorDescription(error)),
       },
     );
   }
 
   function handleDelete() {
     if (!targetListing) return;
+    setActionError(null);
+    const wasDraft = targetListing.status === 'draft';
     deleteListing.mutate(targetListing.id, {
       onSuccess: () => {
         closeModal();
         showToast({
           type: 'success',
-          message: 'Listing deleted',
-          description: 'The listing has been removed.',
+          message: wasDraft ? 'Draft deleted' : 'Listing deleted',
+          description: 'It has been removed.',
         });
       },
-      // A 409 carries the server's reason, e.g. a buyer checking out with it right now.
-      onError: (error) =>
-        showToast({
-          type: 'error',
-          message: 'Failed to delete',
-          description: listingActionErrorDescription(error),
-        }),
+      onError: (error) => setActionError(listingActionErrorDescription(error)),
     });
   }
+
+  const hasListings = allListings.some((l) => l.status !== 'deleted');
 
   return (
     <div className={styles.page}>
@@ -190,7 +217,7 @@ export default function ListingsDashboard() {
       <nav className={styles.tabs} aria-label="Listing status filter">
         <div className={styles.tabScroller}>
           {DASHBOARD_STATUS_TABS.map((tab) => {
-            const count = getTabCount(allListings, tab);
+            const count = sellerTabCount(allListings, tab);
             const isActive = activeTab === tab;
             return (
               <button
@@ -208,13 +235,49 @@ export default function ListingsDashboard() {
         </div>
       </nav>
 
+      {hasListings && (
+        <div className={styles.toolbar}>
+          <div className={styles.search}>
+            <label htmlFor="listing-search" className="sr-only">
+              Search your listings
+            </label>
+            <HiOutlineSearch className={styles.searchIcon} aria-hidden="true" />
+            <input
+              id="listing-search"
+              type="search"
+              className={styles.searchInput}
+              placeholder="Search by title"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              autoComplete="off"
+            />
+          </div>
+          <div className={styles.sort}>
+            <Select
+              name="listing-sort"
+              label="Sort"
+              options={SELLER_LISTING_SORTS}
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SellerListingSort)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Announces the result count as the seller types or switches tabs. */}
+      <p className="sr-only" role="status" aria-live="polite">
+        {isLoading ? '' : `${visibleListings.length} listings shown`}
+      </p>
+
       {isLoading ? (
         <p className={styles.loading}>Loading your listings...</p>
       ) : visibleListings.length === 0 ? (
         <div className={styles.empty}>
           {/* The "all" tab is someone who has never listed; the others are someone who has, and
               is looking at a filter that happens to be empty. Different people, different lines. */}
-          {activeTab === 'all' ? (
+          {query.trim() ? (
+            <p className={styles.emptyText}>No listings match &ldquo;{query.trim()}&rdquo;.</p>
+          ) : activeTab === 'all' ? (
             <>
               <h2 className={styles.emptyHeading}>Nothing listed yet</h2>
               <p className={styles.emptyText}>
@@ -227,7 +290,7 @@ export default function ListingsDashboard() {
               Nothing in {DASHBOARD_TAB_LABELS[activeTab].toLowerCase()} right now.
             </p>
           )}
-          {activeTab === 'all' && (
+          {activeTab === 'all' && !query.trim() && (
             <Button variant="primary" onClick={() => router.push('/dashboard/listings/new')}>
               Create your first listing
             </Button>
@@ -241,22 +304,25 @@ export default function ListingsDashboard() {
               listing={listing}
               onActionsClick={openActions}
               onPriceClick={openQuickPrice}
+              onDeleteClick={(l) => openDialog('delete', l)}
+              note={sort === 'attention' ? attentionReason(listing, now) : null}
             />
           ))}
         </div>
       )}
 
-      {/* Action modals */}
       {targetListing && openModal === 'actions' && (
         <ListingActionsMenu
           listing={targetListing}
           isOpen
+          variant={menuVariant}
+          anchor={menuAnchor}
           onClose={closeModal}
-          onMarkSold={() => setOpenModal('mark-sold')}
-          onDeactivate={handleDeactivate}
-          onActivate={handleActivate}
+          onMarkSold={() => openDialog('mark-sold')}
+          onDeactivate={() => changeStatus('archived')}
+          onActivate={() => changeStatus('active')}
           onDuplicate={handleDuplicate}
-          onDelete={() => setOpenModal('delete')}
+          onDelete={() => openDialog('delete')}
         />
       )}
 
@@ -267,6 +333,7 @@ export default function ListingsDashboard() {
           onClose={closeModal}
           onConfirm={handleMarkSold}
           loading={updateStatus.isPending}
+          error={actionError}
         />
       )}
 
@@ -277,6 +344,7 @@ export default function ListingsDashboard() {
           onClose={closeModal}
           onConfirm={handleDelete}
           loading={deleteListing.isPending}
+          error={actionError}
         />
       )}
 

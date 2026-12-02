@@ -111,3 +111,11 @@
     color: var(--color-primary-500);
   }
 }
+
+// Why Next refused, beside the photos it is about. The summary above the step announces it.
+.error {
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--color-error-700);
+}
