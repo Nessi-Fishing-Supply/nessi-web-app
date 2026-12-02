@@ -104,23 +104,90 @@ routes that exist.
 
 ## Opened by the customer UI/UX audit (2026-11-30)
 
-Launch blockers from `docs/audits/2026-11-30-customer-ui-ux-audit.md`, which carries the evidence
-and 33 further should-fix and polish findings. B7 there is the "Listing card photo well at 3-up"
-item under Critical above, confirmed at both data states.
+Launch blockers from `docs/audits/2026-11-30-customer-ui-ux-audit.md`. All 40 findings in that audit
+were implemented on 2026-12-01 and 2026-12-02; the audit's "Status after the fix pass" section says
+which were seen fixed in the running app. B7 there is the "Listing card photo well at 3-up" item
+under Critical above.
 
-- [ ] **Checkout does not exist** (B1) — no checkout route, and the Checkout buttons in
-      `cart-page.tsx` and `cart-summary` are hard-disabled. A guest's "Sign in to check out" leads
-      to sign-in and then nowhere. Needs address, shipping, Stripe payment and confirmation.
-- [ ] **One-photo listings show a blank photo below desktop** (B2) — the photo measures 358×0 at
-      390 and 720×0 at 768 on every single-photo listing. The single-photo `.slide` in
-      `photo-gallery` needs `position: absolute; inset: 0`, as the carousel has.
-- [ ] **Search does not match category or partial words** (B3) — `search_vector` covers title,
-      description, brand and model, not category, so "reel" finds 5 of 11 reels and two rods;
-      the empty state then recommends the term that just failed.
-- [ ] **No page lists all gear** (B4) — Browse and Home's "See all" land on `/search`, which by
-      design shows no listings until a query or filter is set. The API already returns everything
-      with no query, so this is a client-side change.
-- [ ] **Unmatched URLs get the bare Next.js 404** (B5) — the branded not-found only serves bad
-      listing, shop and category URLs.
-- [ ] **Cart's "Sign in to check out" button collapses on phone** (B6) — wraps to four lines
-      inside its banner at 390.
+- [ ] **Checkout cannot take a payment yet** (B1) — the flow is built (`/checkout`: address, review
+      with a 10-minute hold, pay, `/checkout/complete`; see `src/features/checkout/CLAUDE.md`) and
+      was driven to the pay step, but no card payment has ever been run: the local environment has
+      no Stripe keys. See "Opened by the audit fix pass" below for the test steps.
+- [x] **One-photo listings show a blank photo below desktop** (B2) — fixed; the photo measures
+      358×358 at 390.
+- [x] **Search does not match category or partial words** (B3) — fixed; "reel" and "ree" return
+      every reel first.
+- [x] **No page lists all gear** (B4) — fixed; `/search` with no query lists everything.
+- [x] **Unmatched URLs get the bare Next.js 404** (B5) — fixed with `global-not-found`; real 404
+      status.
+- [x] **Cart's "Sign in to check out" button collapses on phone** (B6) — fixed.
+
+## Opened by the audit fix pass (2026-12-02)
+
+Found while implementing and reviewing the audit's recommendations. None of these is done.
+
+### Must do before taking real money
+
+- [ ] **Run a real test payment.** Set `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` and
+      `STRIPE_WEBHOOK_SECRET` (test mode), run
+      `stripe listen --forward-to localhost:3001/api/webhooks/stripe`, then: pay with
+      4242 4242 4242 4242 and expect one order per listing; 4000 0000 0000 0002 (declined) and
+      expect the error with a working retry; 4000 0027 6000 3184 (3D Secure) and expect the return
+      to the confirmation page; `stripe events resend <id>` and expect no duplicate orders; let a
+      hold lapse, sell the item elsewhere, pay, and expect that line refunded. Then accept an order
+      twice at once and confirm a single transfer (idempotency key `order-release:<order id>`).
+- [ ] **Escrow release has only unit tests.** The release claim (`orders.release_claimed_at`), the
+      auto-release and auto-deliver crons, `POST /api/orders/[id]/deliver` and
+      `POST /api/orders/[id]/picked-up` have never run against Stripe or a connected seller. Before
+      this pass no order could ever auto-release (nothing set the `verification` status); that is
+      fixed in code and untested end to end.
+- [ ] **A sale to a seller without Stripe connected holds the money indefinitely.** The purchase
+      succeeds, the buyer's accept fails with "Seller Stripe account not configured", and
+      auto-release skips the order every day. Depends on the "Stripe Connect onboarding dead end"
+      item above. Decide whether to block the purchase, or the listing, until the seller connects.
+- [ ] **Cron frequency.** `vercel.json` runs the hold sweep and escrow release daily (Hobby plan). A
+      release that fails just after a run waits about 25 hours, past Stripe's 24-hour idempotency
+      window. Holds are also swept every minute by pg_cron (installed by migration
+      `20261201000600`); confirm pg_cron is enabled on the hosted project.
+- [ ] **No in-app way to dispute an order.** The order panel offers an email link, so "tell us
+      within 3 days" depends on someone reading `support@nessifishingsupply.com`. Confirm that
+      mailbox exists; `/help` and the order screen both print it.
+- [ ] **A card dispute on an already-released order is only logged.** Decide what happens to the
+      seller's payout (`charge-dispute-created.ts`).
+- [ ] **Sellers can mark sold, delete or deactivate a listing during a buyer's checkout.** The buyer
+      is refunded for that line, but the seller action is not blocked or warned.
+
+### Product decisions left open
+
+- [ ] **"Split" shipping is charged as the full listed rate** in cart and checkout. Define it.
+- [ ] **Buyer-paid shipping with no price is refused at checkout** ("message the seller for a
+      quote"). The sell wizard now requires a price, so only older rows are affected.
+- [ ] **A hold on a multi-unit listing locks the whole listing** for 10 minutes, not the units held.
+- [ ] **Search no longer supports quoted phrases or `-word`.** Every word is a prefix match and all
+      must match. Search result pages with a query are now `noindex`.
+- [ ] **The buyer-protection copy says "we review it"**, not "refund", because nothing in the code
+      refunds a not-as-described order automatically.
+- [ ] **Reviews cannot be edited or deleted**, by their author or by moderation (`is_hidden` exists
+      with no UI).
+
+### Smaller
+
+- [ ] **`total_transactions` ("210 sales") is not derived from orders**; seeded values are fiction
+      and nothing increments it on release.
+- [ ] **Listing `attributes` can be written directly through the Supabase API**, bypassing the
+      per-category validation in `src/features/listings/config/attributes.ts`. Rendered escaped.
+- [ ] **Bad listing, shop and category URLs return HTTP 200** with the branded not-found page.
+- [ ] **The "Price drops" row on Home has never been seen rendering**; the seed has no price-drop
+      rows. Selection logic is unit-tested only.
+- [ ] **"Mark as picked up" has never been seen in the app**; no seeded order is a pickup order.
+- [ ] **Local storage has no buckets**, so publishing a listing from the sell wizard fails locally
+      at photo upload. The attribute and pickup fields were verified by finishing the listing in the
+      database.
+- [ ] **nessi-docs `FEATURE_TO_DOMAIN` needs `checkout` and `reviews`**, or both features are
+      silently left out of the docs site.
+- [ ] **Five `react-hooks/set-state-in-effect` exemptions** were added when Next moved to 16.4.6
+      (three in `checkout-flow`, one each in `site-search` and the messages thread page). Each
+      carries its reason; revisit when those components are next reworked.
+- [ ] **The avatar that once went missing from the desktop top bar** (audit P10) was never
+      reproduced. A failed session lookup now resolves to signed-out instead of hanging, which may
+      or may not have been the cause.

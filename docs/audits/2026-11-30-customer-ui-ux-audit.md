@@ -16,6 +16,31 @@ Date: 2026-11-30 · Scope: everything a shopper can reach without signing in · 
   bring the listing page's trust content up to the standard `/sell` already sets for sellers.
 - 7 launch blockers, 22 should-fix, 11 polish. Nothing in the app was changed by this audit.
 
+## Status after the fix pass (2026-12-02)
+
+Every recommendation below was implemented on 2026-12-01 and 2026-12-02. The findings tables are
+left as written, as the record of what was found. An independent verifier then drove a production
+build as a shopper, at 390 and 1440, in the dense data state, in two rounds.
+
+| Status                         | Findings                                                              |
+| ------------------------------ | --------------------------------------------------------------------- |
+| Fixed, seen in the running app | B2–B7, T1–T9, M1–M6, F1–F7, P1–P9, P11 (38)                           |
+| Built, not proven              | B1: checkout runs to the pay step; no card payment has ever been made |
+| Never reproduced               | P10: a possible cause was fixed, the bug was never seen again         |
+
+Not seen in a browser by anyone: the seller's "Mark as picked up" action (no seeded pickup order)
+and the "Price drops" row on Home (no seeded price drops). One known edge remains in B4/T9: on
+phone, two searches submitted back to back at script speed leave one history entry, so Back skips
+the first; with a normal pause it behaves.
+
+An independent code review of the same change found two critical and four important defects in the
+new payment, hold and review code (a seller could be paid twice; an abandoned checkout took its
+listings off sale indefinitely). All were fixed with tests that failed first. What that work left
+open, including everything needed before taking real money, is in `docs/launch-checklist.md` under
+"Opened by the audit fix pass (2026-12-02)".
+
+Before and after captures: `audit-captures/dense-before/` and `audit-captures/dense/`.
+
 Evidence paths are relative to `audit-captures/`, which is git-ignored. Regenerate with
 `pnpm audit:capture sparse` or `pnpm audit:capture dense` (apply
 `supabase/seeds/audit-density.sql` first for dense). "Sparse" is the 7-listing database; "dense"
