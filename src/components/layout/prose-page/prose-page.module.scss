@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .title {
   margin: 0;
@@ -12,6 +13,13 @@
   @include breakpoint(md) {
     font-size: var(--font-size-1500);
   }
+}
+
+.meta {
+  @include micro-label;
+
+  margin: var(--spacing-400) 0 0;
+  color: var(--color-neutral-600);
 }
 
 .intro {
@@ -28,6 +36,7 @@
   color: var(--color-neutral-800);
 
   h2 {
+    scroll-margin-top: calc(var(--height-nav-top) + var(--spacing-500));
     margin: var(--spacing-800) 0 var(--spacing-300);
     font-size: var(--font-size-1000);
     font-weight: var(--font-weight-600);
@@ -39,9 +48,27 @@
     margin: 0 0 var(--spacing-500);
   }
 
-  ul {
+  h3 {
+    margin: var(--spacing-600) 0 var(--spacing-200);
+    font-size: var(--font-size-800);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-200);
+    color: var(--color-neutral-900);
+  }
+
+  ul,
+  ol {
     margin: 0 0 var(--spacing-500);
     padding-left: var(--spacing-500);
+  }
+
+  /* A blank left for counsel to fill. Marked, not hidden: a reader must see that the clause is
+     unfinished rather than read a guess as a fact. */
+  mark {
+    padding: 0 var(--spacing-100);
+    border-radius: var(--radius-100);
+    background: var(--color-accent-100);
+    color: var(--color-neutral-900);
   }
 
   li {
@@ -72,4 +99,69 @@
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
   color: var(--color-neutral-800);
+
+  a {
+    color: var(--color-primary-500);
+    text-decoration: underline;
+    text-underline-offset: var(--spacing-50);
+  }
+}
+
+.noticeLabel {
+  @include micro-label;
+
+  margin: 0 0 var(--spacing-200);
+  color: var(--color-accent-700);
+}
+
+.noticeText {
+  margin: 0;
+}
+
+/* Table of contents. It sits inside `.body`, so it restates only what differs from running text:
+   a quieter ground, a tighter list, and links that read as a list rather than as prose. */
+.body .contents {
+  margin: 0 0 var(--spacing-800);
+  padding: var(--spacing-500);
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-200);
+  background: var(--surface-page);
+}
+
+.contentsLabel {
+  @include micro-label;
+
+  margin: 0 0 var(--spacing-300);
+  color: var(--color-neutral-600);
+}
+
+.body .contentsList {
+  margin: 0;
+  padding-left: var(--spacing-600);
+
+  li {
+    margin: 0;
+  }
+
+  /* 44px rows on a phone: these are tap targets, not a paragraph of links. */
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--min-touch-target);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  @include breakpoint(md) {
+    columns: 2;
+    column-gap: var(--spacing-700);
+
+    a {
+      min-height: 0;
+      padding: var(--spacing-100) 0;
+    }
+  }
 }
