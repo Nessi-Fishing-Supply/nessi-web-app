@@ -3,7 +3,7 @@ import { formatPrice } from '@/features/shared/utils/format';
 import styles from './recently-sold-ticker.module.scss';
 
 /**
- * Recently Sold — a sand band with a pulsing green dot in its header (DS,
+ * Recently sold — a sand band with a pulsing green dot in its header (DS,
  * docs/design/v1/components/extraction.md:401-404), and the recent sales laid side by side.
  *
  * It used to show one sale at a time and rotate every four seconds. That left a one-row strip
@@ -37,7 +37,7 @@ export default function RecentlySoldTicker({ sales, className }: RecentlySoldTic
       aria-label="Recently sold"
     >
       <div className={styles.header}>
-        <span className={styles.headerLabel}>Recently Sold</span>
+        <span className={styles.headerLabel}>Recently sold</span>
         <span className={styles.pulse} aria-hidden="true" />
       </div>
       <ul

@@ -310,7 +310,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                     disabled={duplicateMutation.isPending}
                     loading={duplicateMutation.isPending}
                   >
-                    {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as Draft'}
+                    {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as draft'}
                   </Button>
                 </div>
               )}
@@ -330,7 +330,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 disabled={duplicateMutation.isPending}
                 loading={duplicateMutation.isPending}
               >
-                {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as Draft'}
+                {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as draft'}
               </Button>
             </div>
           ) : isOwnShopListing ? (
@@ -407,7 +407,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   disabled={isThreadPending}
                   aria-busy={isThreadPending}
                 >
-                  {isThreadPending ? 'Opening chat...' : 'Message Seller'}
+                  {isThreadPending ? 'Opening chat...' : 'Message seller'}
                 </button>
               </div>
               <div className={styles.protection}>
@@ -511,7 +511,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
           {/* Condition details accordion */}
           {conditionTier && (
             <section className={`${styles.contentSection} ${styles.accordionSection}`}>
-              <CollapsibleCard title="Condition Details" variant="flat" defaultExpanded>
+              <CollapsibleCard title="Condition details" variant="flat" defaultExpanded>
                 <p className={styles.descriptionText}>{conditionTier.description}</p>
               </CollapsibleCard>
             </section>

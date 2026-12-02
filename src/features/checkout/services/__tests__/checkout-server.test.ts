@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   abandonCheckout,
   confirmTestPayment,
+  getCheckoutStatus,
   getCurrentCheckout,
   startCheckout,
   startPayment,
@@ -51,7 +52,18 @@ function setup(candidates: CheckoutCandidate[], gateway: PaymentGateway | null =
     getAddress: vi.fn(async (_buyer, id) =>
       id === 'addr-1'
         ? { id, line1: '1 Lake Rd', line2: null, city: 'Duluth', state: 'MN', zip: '55802' }
-        : null,
+        : id === 'addr-gift'
+          ? {
+              id,
+              recipient_name: 'Sam Rivera',
+              phone: '(218) 555-0101',
+              line1: '9 Bay St',
+              line2: null,
+              city: 'Duluth',
+              state: 'MN',
+              zip: '55802',
+            }
+          : null,
     ),
     getBuyerName: vi.fn(async () => 'Bea Buyer'),
     loadCandidates: vi.fn(async () => candidates),
@@ -126,6 +138,18 @@ function fakeGateway(initial: Partial<PaymentIntentSnapshot> = {}) {
 
 const start = (deps: CheckoutDeps) =>
   startCheckout(deps, { buyerId: BUYER, buyerEmail: 'bea@nessi.test', addressId: 'addr-1' });
+
+describe('startCheckout — recipient', () => {
+  it("ships to the address's recipient, with their phone, not the account holder", async () => {
+    const { deps } = setup([candidate('reel')]);
+    const summary = await startCheckout(deps, {
+      buyerId: BUYER,
+      buyerEmail: 'bea@nessi.test',
+      addressId: 'addr-gift',
+    });
+    expect(summary.shippingAddress).toMatchObject({ name: 'Sam Rivera', phone: '(218) 555-0101' });
+  });
+});
 
 describe('startCheckout — local pickup', () => {
   const pickupOnly = { shipping_paid_by: null, shipping_price_cents: null, local_pickup: true };
@@ -600,5 +624,67 @@ describe('test payments (NESSI_TEST_PAYMENTS)', () => {
     const error = await confirmTestPayment(ctx.deps, 'intruder', 'co-1', 'succeed').catch((e) => e);
     expect(error.status).toBe(404);
     expect(ctx.fulfilled).toEqual([]);
+  });
+});
+
+describe('getCheckoutStatus (the confirmation page)', () => {
+  it('says what was bought, from whom, for how much, and how it reaches the buyer', async () => {
+    const shop = candidate('b', {
+      local_pickup: true,
+      shipping_paid_by: null,
+      location_city: 'Lyons',
+      location_state: 'CO',
+      cover_photo_url: 'https://x.test/b.webp',
+    } as Partial<CheckoutListingRow>);
+    shop.seller = {
+      key: 'shop:s1',
+      name: 'Gulfside Salt Co.',
+      href: '/shop/gulfside',
+      avatarUrl: null,
+    };
+    const { deps, checkouts, repo } = setup([candidate('a'), shop]);
+    await start(deps);
+    const record = checkouts[0];
+    record.status = 'completed';
+    vi.mocked(repo.getOrdersForCheckout).mockResolvedValue([
+      { id: 'order-a', listingId: 'a', title: 'Listing a' },
+      { id: 'order-b', listingId: 'b', title: 'Listing b' },
+    ]);
+
+    const status = await getCheckoutStatus(deps, BUYER, record.id);
+
+    expect(status.shippingAddress).toMatchObject({ line1: '1 Lake Rd', city: 'Duluth' });
+    expect(status.chargedCents).toBe(10800 + 10000);
+    expect(status.orders).toEqual([
+      expect.objectContaining({
+        id: 'order-a',
+        sellerName: 'Seller',
+        amountCents: 10800,
+        fulfillmentMethod: 'shipping',
+      }),
+      expect.objectContaining({
+        id: 'order-b',
+        sellerName: 'Gulfside Salt Co.',
+        sellerHref: '/shop/gulfside',
+        coverPhotoUrl: 'https://x.test/b.webp',
+        amountCents: 10000,
+        fulfillmentMethod: 'pickup',
+        pickupLocation: 'Lyons, CO',
+      }),
+    ]);
+  });
+
+  it('leaves refunded lines out of what was charged', async () => {
+    const { deps, checkouts, repo } = setup([candidate('a'), candidate('b')]);
+    await start(deps);
+    const record = checkouts[0];
+    record.status = 'completed';
+    record.refundedLines = [{ listingId: 'b', title: 'Listing b', amountCents: 10800 }] as never;
+    vi.mocked(repo.getOrdersForCheckout).mockResolvedValue([
+      { id: 'order-a', listingId: 'a', title: 'Listing a' },
+    ]);
+
+    const status = await getCheckoutStatus(deps, BUYER, record.id);
+    expect(status.chargedCents).toBe(10800);
   });
 });

@@ -6,4 +6,5 @@ export type {
   TextScanResult,
   ModerationContext,
   ModerationViolation,
+  RedactedKind,
 } from './types';

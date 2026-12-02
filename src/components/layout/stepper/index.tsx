@@ -9,6 +9,11 @@ export interface StepperStep {
   label?: string;
   /** A step the flow legitimately jumps over — local pickup skips Shipping, for example. */
   skipped?: boolean;
+  /**
+   * Done regardless of where `current` is — every step of a listing that is already published,
+   * opened in the edit wizard. Without it a step after `current` reads "not started".
+   */
+  completed?: boolean;
 }
 
 interface StepperProps {
@@ -28,7 +33,7 @@ function stateOf(index: number, current: number, step: StepperStep): StepState {
   const number = index + 1;
   if (number === current) return 'current';
   if (step.skipped) return 'skipped';
-  if (number < current) return 'completed';
+  if (number < current || step.completed) return 'completed';
   return 'upcoming';
 }
 

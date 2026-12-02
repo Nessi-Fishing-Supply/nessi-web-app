@@ -106,7 +106,7 @@ export function createCheckoutRepository(
     async getAddress(buyerId, addressId) {
       const { data } = await admin
         .from('addresses')
-        .select('id, line1, line2, city, state, zip')
+        .select('id, recipient_name, phone, line1, line2, city, state, zip')
         .eq('id', addressId)
         .eq('user_id', buyerId)
         .maybeSingle();
@@ -136,6 +136,21 @@ export function createCheckoutRepository(
       if (error) throw new Error(`Failed to read listings: ${error.message}`);
       const byId = new Map((listings ?? []).map((l) => [l.id, l as CheckoutListingRow]));
 
+      // An offer the seller and buyer agreed on, still inside its checkout window, sets the price.
+      const { data: offers } = await admin
+        .from('offers')
+        .select('listing_id, amount_cents')
+        .eq('buyer_id', buyerId)
+        .eq('status', 'accepted')
+        .gt('expires_at', new Date().toISOString())
+        .in('listing_id', ids);
+      const agreedByListing = new Map<string, number>();
+      for (const o of offers ?? []) {
+        const prior = agreedByListing.get(o.listing_id);
+        if (prior == null || o.amount_cents < prior)
+          agreedByListing.set(o.listing_id, o.amount_cents);
+      }
+
       return cart.map<CheckoutCandidate>((item) => {
         const listing = byId.get(item.listing_id) ?? null;
         // `quantity` arrives with the cart's quantity column; until then every line is one unit.
@@ -147,6 +162,7 @@ export function createCheckoutRepository(
           listing,
           seller: sellerSnapshot(item.seller, listing),
           fulfillmentChoice: item.fulfillment_method ?? null,
+          agreedPriceCents: agreedByListing.get(item.listing_id) ?? null,
         };
       });
     },

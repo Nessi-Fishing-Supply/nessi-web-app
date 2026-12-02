@@ -40,9 +40,11 @@ export type Database = {
           created_at: string
           id: string
           is_default: boolean
-          label: string
+          label: string | null
           line1: string
           line2: string | null
+          phone: string | null
+          recipient_name: string | null
           state: string
           updated_at: string
           user_id: string
@@ -54,9 +56,11 @@ export type Database = {
           created_at?: string
           id?: string
           is_default?: boolean
-          label: string
+          label?: string | null
           line1: string
           line2?: string | null
+          phone?: string | null
+          recipient_name?: string | null
           state: string
           updated_at?: string
           user_id: string
@@ -67,9 +71,11 @@ export type Database = {
           created_at?: string
           id?: string
           is_default?: boolean
-          label?: string
+          label?: string | null
           line1?: string
           line2?: string | null
+          phone?: string | null
+          recipient_name?: string | null
           state?: string
           updated_at?: string
           user_id?: string
@@ -623,6 +629,8 @@ export type Database = {
           stripe_account_id: string | null
           stripe_onboarding_status: string
           total_transactions: number
+          terms_accepted_at: string | null
+          terms_version: string | null
           updated_at: string
           years_fishing: number | null
         }
@@ -652,6 +660,8 @@ export type Database = {
           stripe_account_id?: string | null
           stripe_onboarding_status?: string
           total_transactions?: number
+          terms_accepted_at?: string | null
+          terms_version?: string | null
           updated_at?: string
           years_fishing?: number | null
         }
@@ -680,6 +690,8 @@ export type Database = {
           stripe_account_id?: string | null
           stripe_onboarding_status?: string
           total_transactions?: number
+          terms_accepted_at?: string | null
+          terms_version?: string | null
           updated_at?: string
           years_fishing?: number | null
         }
@@ -944,6 +956,7 @@ export type Database = {
           expires_at: string
           id: string
           listing_id: string
+          offered_by: string
           parent_offer_id: string | null
           seller_id: string
           status: Database["public"]["Enums"]["offer_status"]
@@ -958,6 +971,7 @@ export type Database = {
           expires_at: string
           id?: string
           listing_id: string
+          offered_by: string
           parent_offer_id?: string | null
           seller_id: string
           status?: Database["public"]["Enums"]["offer_status"]
@@ -971,6 +985,7 @@ export type Database = {
           expires_at?: string
           id?: string
           listing_id?: string
+          offered_by?: string
           parent_offer_id?: string | null
           seller_id?: string
           status?: Database["public"]["Enums"]["offer_status"]
@@ -1086,6 +1101,7 @@ export type Database = {
           release_claimed_at: string | null
           sale_counted_at: string | null
           seller_id: string
+          shop_id: string | null
           shipped_at: string | null
           shipping_address: Json | null
           shipping_cost_cents: number
@@ -1115,6 +1131,7 @@ export type Database = {
           release_claimed_at?: string | null
           sale_counted_at?: string | null
           seller_id: string
+          shop_id?: string | null
           shipped_at?: string | null
           shipping_address?: Json | null
           shipping_cost_cents?: number
@@ -1143,6 +1160,7 @@ export type Database = {
           release_claimed_at?: string | null
           sale_counted_at?: string | null
           seller_id?: string
+          shop_id?: string | null
           shipped_at?: string | null
           shipping_address?: Json | null
           shipping_cost_cents?: number
@@ -1179,6 +1197,13 @@ export type Database = {
             columns: ["seller_id"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
             referencedColumns: ["id"]
           },
         ]

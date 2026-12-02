@@ -59,6 +59,8 @@ export type NewCheckoutRecord = Omit<
 
 export interface SavedAddress {
   id: string;
+  recipient_name?: string | null;
+  phone?: string | null;
   line1: string;
   line2: string | null;
   city: string;
@@ -313,13 +315,15 @@ export async function startCheckout(
     addressId: address?.id ?? null,
     shippingAddress: address
       ? {
-          name: await deps.repo.getBuyerName(buyerId),
+          // The address's recipient; older rows have none and ship to the account holder.
+          name: address.recipient_name?.trim() || (await deps.repo.getBuyerName(buyerId)),
           line1: address.line1,
           line2: address.line2,
           city: address.city,
           state: address.state,
           zip: address.zip,
           country: 'US',
+          phone: address.phone ?? null,
         }
       : null,
     fulfillmentMethod: checkoutFulfillment(lines),
@@ -575,12 +579,31 @@ export async function getCheckoutStatus(
     deps.repo.getOrdersForCheckout(record.id),
     record.status === 'completed' ? Promise.resolve('succeeded') : paymentStatus(deps, record),
   ]);
+  // The confirmation names what was bought, from whom, for how much and how it arrives: all of it
+  // is on the checkout line the order was created from.
+  const lineFor = new Map(record.lines.map((line) => [line.listingId, line]));
+  const refundedCents = record.refundedLines.reduce((sum, line) => sum + line.amountCents, 0);
   return {
     id: record.id,
     status: record.status,
     paymentStatus: status,
-    orders,
+    orders: orders.map((order) => {
+      const line = lineFor.get(order.listingId);
+      if (!line) return order;
+      return {
+        ...order,
+        coverPhotoUrl: line.coverPhotoUrl,
+        sellerName: line.seller?.name ?? null,
+        sellerHref: line.seller?.href ?? null,
+        amountCents: line.totalCents,
+        quantity: line.quantity,
+        fulfillmentMethod: line.fulfillmentMethod,
+        pickupLocation: line.pickupLocation ?? null,
+      };
+    }),
     refundedLines: record.refundedLines,
     totalCents: record.totalCents,
+    chargedCents: record.totalCents - refundedCents,
+    shippingAddress: record.shippingAddress,
   };
 }

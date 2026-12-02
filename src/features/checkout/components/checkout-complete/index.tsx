@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -12,6 +13,10 @@ import buttonStyles from '@/components/controls/button/button.module.scss';
 import { useAuth } from '@/features/auth/context';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { useCheckoutStatus } from '@/features/checkout/hooks/use-checkout';
+import {
+  confirmationLead,
+  confirmationNextStep,
+} from '@/features/checkout/utils/confirmation-copy';
 import styles from './checkout-complete.module.scss';
 
 const MAX_POLLS = 30;
@@ -149,6 +154,9 @@ export default function CheckoutComplete() {
 
   const orders = data.orders;
   const refunded = data.refundedLines;
+  const address = orders.some((order) => order.fulfillmentMethod !== 'pickup')
+    ? data.shippingAddress
+    : null;
 
   return (
     <Container className={styles.page}>
@@ -158,22 +166,75 @@ export default function CheckoutComplete() {
           {orders.length > 0 ? 'Order placed' : 'Your payment was refunded'}
         </h1>
         {orders.length > 0 && (
-          <p className={styles.lead}>
-            Your payment is held by Nessi until the gear arrives and you confirm it. Each seller has
-            been told to ship.
-          </p>
+          <p className={styles.lead}>{confirmationLead(data.chargedCents ?? data.totalCents)}</p>
         )}
 
         {orders.length > 0 && (
           <ul className={styles.orders} aria-label="Your new orders">
             {orders.map((order) => (
-              <li key={order.id}>
-                <Link href={`/dashboard/orders?orderId=${order.id}`} className={styles.orderLink}>
-                  {order.title}
-                </Link>
+              <li key={order.id} className={styles.order}>
+                <span className={styles.orderThumb}>
+                  {order.coverPhotoUrl ? (
+                    <Image
+                      src={order.coverPhotoUrl}
+                      alt=""
+                      fill
+                      sizes="64px"
+                      style={{ objectFit: 'cover' }}
+                    />
+                  ) : null}
+                </span>
+                <div className={styles.orderBody}>
+                  <div className={styles.orderHead}>
+                    <Link
+                      href={`/dashboard/orders?orderId=${order.id}`}
+                      className={styles.orderLink}
+                    >
+                      {order.title}
+                    </Link>
+                    {order.amountCents !== undefined && (
+                      <span className={styles.orderPrice}>
+                        {formatPriceExact(order.amountCents)}
+                      </span>
+                    )}
+                  </div>
+                  {order.sellerName && (
+                    <p className={styles.orderMeta}>
+                      From{' '}
+                      {order.sellerHref ? (
+                        <Link href={order.sellerHref} className={styles.sellerLink}>
+                          {order.sellerName}
+                        </Link>
+                      ) : (
+                        order.sellerName
+                      )}
+                      {order.quantity && order.quantity > 1 ? ` · Qty ${order.quantity}` : ''}
+                    </p>
+                  )}
+                  <p className={styles.orderNext}>{confirmationNextStep(order)}</p>
+                </div>
               </li>
             ))}
           </ul>
+        )}
+
+        {address && (
+          <section className={styles.shipTo} aria-labelledby="confirmation-ship-to">
+            <h2 id="confirmation-ship-to" className={styles.shipToTitle}>
+              Shipping to
+            </h2>
+            <address className={styles.address}>
+              <span>{address.name}</span>
+              <span>
+                {address.line1}
+                {address.line2 ? `, ${address.line2}` : ''}
+              </span>
+              <span>
+                {address.city}, {address.state} {address.zip}
+              </span>
+              {address.phone && <span>{address.phone}</span>}
+            </address>
+          </section>
         )}
 
         {refunded.length > 0 && (

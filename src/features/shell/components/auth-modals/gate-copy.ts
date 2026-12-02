@@ -46,6 +46,6 @@ export function getAuthGateCopy(
   }
 }
 
-export function getRegisterTitle(): string {
-  return 'Create an account';
+export function getRegisterTitle(step: 'form' | 'code' = 'form'): string {
+  return step === 'code' ? 'Check your email' : 'Create an account';
 }

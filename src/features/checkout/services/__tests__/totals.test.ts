@@ -182,3 +182,25 @@ describe('computeCheckoutTotals and groupLinesBySeller', () => {
     expect(groups[1].lines).toHaveLength(1);
   });
 });
+
+describe('buildCheckoutLine with an accepted offer (audit SB-B3)', () => {
+  it('charges the agreed price instead of the asking price', () => {
+    const line = buildCheckoutLine({ ...candidate(), agreedPriceCents: 12000 });
+    expect(line).toMatchObject({
+      unitPriceCents: 12000,
+      subtotalCents: 12000,
+      totalCents: 12000 + 1200,
+      agreedPriceCents: 12000,
+    });
+  });
+
+  it('applies the agreed price to one unit; further units are at the asking price', () => {
+    const line = buildCheckoutLine({ ...candidate({ quantity: 3 }, 2), agreedPriceCents: 12000 });
+    expect(line.subtotalCents).toBe(12000 + 14000);
+  });
+
+  it('never raises the price above the asking price', () => {
+    const line = buildCheckoutLine({ ...candidate(), agreedPriceCents: 20000 });
+    expect(line.subtotalCents).toBe(14000);
+  });
+});

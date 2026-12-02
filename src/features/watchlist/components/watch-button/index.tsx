@@ -54,7 +54,7 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
                   mutate(false);
                   showToast({
                     type: 'success',
-                    message: 'Added to Watchlist',
+                    message: 'Saved',
                     description: "We'll tell you if the price drops.",
                   });
                 })
@@ -77,13 +77,13 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
       if (wasWatching) {
         showToast({
           type: 'success',
-          message: 'Removed from Watchlist',
+          message: 'Removed from Saved',
           description: 'You will no longer receive alerts.',
         });
       } else {
         showToast({
           type: 'success',
-          message: 'Added to Watchlist',
+          message: 'Saved',
           description: "We'll tell you if the price drops.",
         });
       }
@@ -92,7 +92,7 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
   );
 
   const isDisabled = isPending || isStatusLoading;
-  const ariaLabel = isWatching ? 'Remove from watchlist' : 'Add to watchlist';
+  const ariaLabel = isWatching ? 'Remove from Saved' : 'Save';
 
   return (
     <button

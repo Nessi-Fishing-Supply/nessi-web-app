@@ -14,6 +14,13 @@ interface AvatarUploadProps {
   disabled?: boolean;
   uploadUrl?: string;
   extraFormData?: Record<string, string>;
+  /**
+   * Upload the cropped image yourself and resolve to its URL. A shop avatar needs this: its route
+   * reads the shop context header, which only the `@/libs/fetch` wrapper sends (audit SS-B8).
+   */
+  upload?: (image: Blob) => Promise<string>;
+  /** Called when the upload fails, so the page can say so instead of showing nothing. */
+  onError?: (error: unknown) => void;
 }
 
 export default function AvatarUpload({
@@ -23,6 +30,8 @@ export default function AvatarUpload({
   disabled,
   uploadUrl,
   extraFormData,
+  upload,
+  onError,
 }: AvatarUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [cropSource, setCropSource] = useState<string | null>(null);
@@ -49,6 +58,10 @@ export default function AvatarUpload({
   const handleCrop = async (croppedBlob: Blob) => {
     setIsUploading(true);
     try {
+      if (upload) {
+        onUpload(await upload(croppedBlob));
+        return;
+      }
       const formData = new FormData();
       formData.append('file', croppedBlob, 'avatar.webp');
 
@@ -69,6 +82,8 @@ export default function AvatarUpload({
 
       const data = await response.json();
       onUpload(data.url);
+    } catch (error) {
+      onError?.(error);
     } finally {
       setIsUploading(false);
       handleCancelCrop();
@@ -97,7 +112,7 @@ export default function AvatarUpload({
         ) : (
           <span className={styles.placeholder} aria-hidden="true">
             <HiCamera className={styles.placeholderIcon} />
-            <span className={styles.placeholderText}>Upload photo</span>
+            <span className={styles.placeholderText}>Add photo</span>
           </span>
         )}
 
@@ -108,9 +123,13 @@ export default function AvatarUpload({
         )}
       </button>
 
-      <span className={styles.cameraIcon} aria-hidden="true">
-        <HiCamera />
-      </span>
+      {/* The badge marks an existing photo as changeable. With no photo the placeholder already
+          shows a camera and its label, and a badge on top covered the label (audit SB-S22). */}
+      {avatarUrl && (
+        <span className={styles.cameraIcon} aria-hidden="true">
+          <HiCamera />
+        </span>
+      )}
 
       <input
         ref={inputRef}

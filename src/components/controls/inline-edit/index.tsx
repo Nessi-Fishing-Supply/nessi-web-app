@@ -15,6 +15,8 @@ interface InlineEditProps {
   ariaLabel?: string;
   compact?: boolean;
   readOnly?: boolean;
+  /** Returns a message when the trimmed draft cannot be saved; the edit stays open and says so. */
+  validate?: (value: string) => string | null;
 }
 
 export default function InlineEdit({
@@ -28,10 +30,12 @@ export default function InlineEdit({
   ariaLabel,
   compact = false,
   readOnly = false,
+  validate,
 }: InlineEditProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -74,6 +78,7 @@ export default function InlineEdit({
   };
 
   const handleCancel = () => {
+    setError(null);
     setDraft(value);
     onChange?.('');
     finishEditing();
@@ -81,6 +86,12 @@ export default function InlineEdit({
 
   const handleSave = async () => {
     const trimmed = draft.trim();
+    const invalid = validate?.(trimmed) ?? null;
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
+    setError(null);
     if (trimmed === value) {
       // The compact field is never "editing"; leaving it must not pull focus anywhere.
       if (isEditing) finishEditing();
@@ -114,6 +125,7 @@ export default function InlineEdit({
     }
   };
 
+  const errorId = `inline-edit-error-${(ariaLabel ?? 'value').replace(/\s+/g, '-')}`;
   const charCount = draft.length;
   const isOverLimit = maxLength !== undefined && charCount > maxLength;
   const showCounter = multiline && maxLength !== undefined;
@@ -177,10 +189,13 @@ export default function InlineEdit({
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
+            setError(null);
             onChange?.(e.target.value);
           }}
           onKeyDown={handleKeyDown}
           maxLength={maxLength !== undefined ? maxLength + 1 : undefined}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
           placeholder={placeholder}
           aria-label={ariaLabel ?? 'Edit value'}
           aria-multiline="true"
@@ -195,10 +210,13 @@ export default function InlineEdit({
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
+            setError(null);
             onChange?.(e.target.value);
           }}
           onKeyDown={handleKeyDown}
           maxLength={maxLength}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
           placeholder={placeholder}
           aria-label={ariaLabel ?? 'Edit value'}
           disabled={isDisabled}
@@ -212,6 +230,12 @@ export default function InlineEdit({
         >
           {charCount} / {maxLength}
         </span>
+      )}
+
+      {error && (
+        <p id={errorId} className={styles.error} role="alert">
+          {error}
+        </p>
       )}
 
       <div className={styles.actions}>

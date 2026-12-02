@@ -14,7 +14,7 @@ export default function PendingBalance() {
 
   if (isLoading) {
     return (
-      <SkeletonGroup className={styles.card} label="Loading pending escrow">
+      <SkeletonGroup className={styles.card} label="Loading held money">
         <Skeleton height={80} radius="sm" />
       </SkeletonGroup>
     );
@@ -22,12 +22,12 @@ export default function PendingBalance() {
 
   return (
     <div className={styles.card}>
-      <p className={styles.label}>Pending Escrow</p>
+      <p className={styles.label}>Held for buyers</p>
       <p className={styles.amount}>{formatPriceExact(pendingTotal)}</p>
       <p className={styles.detail}>
         {heldOrders.length === 0
-          ? 'No pending funds'
-          : `${heldOrders.length} order${heldOrders.length !== 1 ? 's' : ''} in escrow`}
+          ? 'Nothing held'
+          : `${heldOrders.length} order${heldOrders.length !== 1 ? 's' : ''} held`}
       </p>
     </div>
   );

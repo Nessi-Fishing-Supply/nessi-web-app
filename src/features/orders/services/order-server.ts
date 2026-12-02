@@ -8,12 +8,13 @@ import {
   isReleasable,
 } from '@/features/orders/utils/lifecycle';
 import { RELEASE_CLAIM_STALE_MS } from '@/features/orders/services/release-escrow';
+import { canActAsOrderSeller } from '@/libs/shop-permissions';
 
 const ORDER_WITH_LISTING_SELECT = `
   *,
-  listing:listings(title, cover_photo_url),
+  listing:listings(title, cover_photo_url, location_city, location_state, shop:shops(shop_name, slug)),
   buyer:members!orders_buyer_id_fkey(first_name, last_name, avatar_url),
-  seller:members!orders_seller_id_fkey(first_name, last_name, avatar_url, stripe_account_id),
+  seller:members!orders_seller_id_fkey(first_name, last_name, avatar_url, slug, stripe_account_id),
   disputes:order_disputes(id, reason, description, status, created_at)
 `;
 
@@ -34,14 +35,29 @@ export async function getOrdersByBuyerServer(): Promise<OrderWithListing[]> {
   return data as unknown as OrderWithListing[];
 }
 
-export async function getOrdersBySellerServer(status?: string): Promise<OrderWithListing[]> {
+/**
+ * Sales for the identity being acted as (audit SS-S17): a shop's orders in shop context (the
+ * caller has checked the Orders permission; RLS `orders_shop_staff_select` agrees), and in member
+ * context only the member's own sales that were not made as a shop.
+ */
+export async function getOrdersBySellerServer(
+  status?: string,
+  scope: { type: 'member' } | { type: 'shop'; shopId: string } = { type: 'member' },
+): Promise<OrderWithListing[]> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return [];
 
-  let query = supabase.from('orders').select(ORDER_WITH_LISTING_SELECT).eq('seller_id', user.id);
+  let query =
+    scope.type === 'shop'
+      ? supabase.from('orders').select(ORDER_WITH_LISTING_SELECT).eq('shop_id', scope.shopId)
+      : supabase
+          .from('orders')
+          .select(ORDER_WITH_LISTING_SELECT)
+          .eq('seller_id', user.id)
+          .is('shop_id', null);
 
   if (status) {
     query = query.eq('status', status);
@@ -69,7 +85,10 @@ export async function getOrderByIdServer(orderId: string): Promise<OrderWithList
   if (error || !data) return null;
 
   const order = data as unknown as OrderWithListing;
-  if (order.buyer_id !== user.id && order.seller_id !== user.id) return null;
+  // The buyer, the member who listed it, or staff of the shop it was sold by.
+  if (order.buyer_id !== user.id && !(await canActAsOrderSeller(user.id, order, 'view'))) {
+    return null;
+  }
 
   return order;
 }

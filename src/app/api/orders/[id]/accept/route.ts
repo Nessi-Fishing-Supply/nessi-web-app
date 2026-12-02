@@ -3,6 +3,8 @@ import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { getOrderByIdServer } from '@/features/orders/services/order-server';
 import { releaseOrderEscrow } from '@/features/orders/services/release-escrow';
+import { notifyOrderReleased } from '@/features/notifications/utils/order-notifications';
+import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
 import {
   createEscrowReleaseStore,
   stripeSellerTransfer,
@@ -99,23 +101,27 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
+    notifyOrderReleased({
+      orderId: id,
+      buyerId: order.buyer_id,
+      sellerId: order.seller_id,
+      listingTitle: order.listing?.title ?? 'your item',
+    });
+
     void (async () => {
       try {
-        const { createAdminClient } = await import('@/libs/supabase/admin');
-        const admin = createAdminClient();
-        const {
-          data: { user: sellerUser },
-        } = await admin.auth.admin.getUserById(order.seller_id);
-        if (!sellerUser?.email) return;
-
         const { orderReleased } = await import('@/features/email/templates/order-released');
-        const { sendEmail } = await import('@/features/email/services/send-email');
         const { subject, html } = orderReleased({
           sellerFirstName: order.seller?.first_name ?? 'there',
           listingTitle: order.listing?.title ?? 'your item',
           amountCents: transferAmount,
         });
-        await sendEmail({ to: sellerUser.email, subject, html });
+        await sendMemberEmail({
+          memberId: order.seller_id,
+          category: 'order_updates',
+          subject,
+          html,
+        });
       } catch (emailError) {
         console.error('Failed to send order released email:', emailError);
       }

@@ -74,4 +74,27 @@ describe('InlineEdit', () => {
     expect(onSave).toHaveBeenCalledWith('next');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit Name' }));
   });
+
+  it('says why it will not save, keeps editing, and never calls onSave for an invalid value', async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <InlineEdit
+        value="Dana"
+        onSave={onSave}
+        ariaLabel="first name"
+        validate={(v) => (v ? null : 'Enter your first name')}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit first name' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '   ' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    });
+    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter your first name');
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Dee' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
 });

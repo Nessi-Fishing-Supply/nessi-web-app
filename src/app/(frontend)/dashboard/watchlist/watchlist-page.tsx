@@ -15,12 +15,12 @@ export default function WatchlistPage() {
   if (isLoading) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.heading}>Watchlist</h1>
+        <h1 className={styles.heading}>Saved</h1>
         <ListingGrid>
           <ListingSkeleton count={8} />
         </ListingGrid>
         <span className="sr-only" role="status" aria-live="polite">
-          Loading your watchlist
+          Loading your saved gear
         </span>
       </div>
     );
@@ -29,9 +29,9 @@ export default function WatchlistPage() {
   if (isError) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.heading}>Watchlist</h1>
+        <h1 className={styles.heading}>Saved</h1>
         <p className={styles.error} role="alert">
-          Something went wrong loading your watchlist. Please try again.
+          Something went wrong loading your saved gear. Please try again.
         </p>
       </div>
     );
@@ -40,7 +40,7 @@ export default function WatchlistPage() {
   if (!listings || listings.length === 0) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.heading}>Watchlist</h1>
+        <h1 className={styles.heading}>Saved</h1>
         <div className={styles.emptyState}>
           <HiOutlineHeart className={styles.emptyIcon} aria-hidden="true" />
           <h2 className={styles.emptyHeading}>Nothing saved yet</h2>
@@ -57,7 +57,7 @@ export default function WatchlistPage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>Watchlist</h1>
+      <h1 className={styles.heading}>Saved</h1>
       <ListingGrid>
         {listings.map((listing, index) => {
           const isSold = listing.status === 'sold';

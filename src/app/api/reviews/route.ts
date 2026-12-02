@@ -130,6 +130,9 @@ export async function POST(req: Request) {
     }
 
     const review = await createReviewServer(user.id, input);
+    void import('@/features/notifications/services/review-notify-server').then((m) =>
+      m.notifyReviewReceived(input.order_id),
+    );
     return NextResponse.json(review, { status: 201, headers: AUTH_CACHE_HEADERS });
   } catch (error) {
     if (error instanceof ReviewAlreadyExistsError) {

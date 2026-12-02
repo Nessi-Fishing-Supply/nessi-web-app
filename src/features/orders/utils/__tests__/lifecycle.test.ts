@@ -16,6 +16,11 @@ import {
   disputeUpdate,
   isProblemReason,
   problemReportStatuses,
+  NOT_SHIPPED_REPORT_AFTER_DAYS,
+  notShippedReportOpensAt,
+  canBuyerReportNotShipped,
+  availableProblemReasons,
+  reportFromStatuses,
 } from '../lifecycle';
 
 const NOW = new Date('2026-12-02T12:00:00Z');
@@ -257,9 +262,93 @@ describe('reporting a problem', () => {
       'damaged',
       'wrong_item',
       'never_arrived',
+      'not_shipped',
       'other',
     ]);
     expect(isProblemReason('damaged')).toBe(true);
     expect(isProblemReason('changed_my_mind')).toBe(false);
+  });
+});
+
+describe("the seller never ships (the buyer's way out of a stalled order)", () => {
+  const paidAt = (daysAgo: number) => new Date(NOW.getTime() - days(daysAgo)).toISOString();
+  const order = (overrides: Record<string, unknown> = {}) => ({
+    status: 'paid',
+    escrow_status: 'held',
+    fulfillment_method: 'shipping',
+    verification_deadline: null as string | null,
+    created_at: paidAt(1),
+    ...overrides,
+  });
+
+  it('waits 5 days after payment for a shipped order and 7 for a pickup', () => {
+    expect(NOT_SHIPPED_REPORT_AFTER_DAYS).toEqual({ shipping: 5, pickup: 7 });
+    expect(notShippedReportOpensAt(order({ created_at: '2026-12-01T12:00:00Z' }))).toEqual(
+      new Date('2026-12-06T12:00:00Z'),
+    );
+    expect(
+      notShippedReportOpensAt(
+        order({ created_at: '2026-12-01T12:00:00Z', fulfillment_method: 'pickup' }),
+      ),
+    ).toEqual(new Date('2026-12-08T12:00:00Z'));
+  });
+
+  it('is closed before the wait is over and open after it', () => {
+    expect(canBuyerReportNotShipped(order({ created_at: paidAt(4.9) }), NOW)).toBe(false);
+    expect(canBuyerReportNotShipped(order({ created_at: paidAt(5) }), NOW)).toBe(true);
+    expect(
+      canBuyerReportNotShipped(order({ created_at: paidAt(6), fulfillment_method: 'pickup' }), NOW),
+    ).toBe(false);
+    expect(
+      canBuyerReportNotShipped(order({ created_at: paidAt(7), fulfillment_method: 'pickup' }), NOW),
+    ).toBe(true);
+  });
+
+  it('closes once the seller ships, or once the money has moved', () => {
+    expect(canBuyerReportNotShipped(order({ created_at: paidAt(9), status: 'shipped' }), NOW)).toBe(
+      false,
+    );
+    expect(
+      canBuyerReportNotShipped(
+        order({ created_at: paidAt(9), status: 'disputed', escrow_status: 'disputed' }),
+        NOW,
+      ),
+    ).toBe(false);
+  });
+
+  it('offers only "seller hasn\'t shipped" on a stalled shipped order', () => {
+    expect(availableProblemReasons(order({ created_at: paidAt(1) }), NOW)).toEqual([]);
+    expect(
+      availableProblemReasons(order({ created_at: paidAt(6) }), NOW).map((r) => r.value),
+    ).toEqual(['not_shipped']);
+  });
+
+  it('offers the item reasons once it has shipped, without "not shipped"', () => {
+    expect(
+      availableProblemReasons(order({ status: 'shipped', created_at: paidAt(9) }), NOW).map(
+        (r) => r.value,
+      ),
+    ).toEqual(['not_as_described', 'damaged', 'wrong_item', 'never_arrived', 'other']);
+  });
+
+  it('adds "not arranged" to a pickup order only after its 7 days, and names it for pickup', () => {
+    const early = availableProblemReasons(
+      order({ fulfillment_method: 'pickup', created_at: paidAt(2) }),
+      NOW,
+    );
+    expect(early.map((r) => r.value)).not.toContain('not_shipped');
+    const late = availableProblemReasons(
+      order({ fulfillment_method: 'pickup', created_at: paidAt(8) }),
+      NOW,
+    );
+    expect(late.find((r) => r.value === 'not_shipped')?.label).toBe(
+      'Seller hasn\u2019t arranged the pickup',
+    );
+    expect(late.map((r) => r.value)).not.toContain('never_arrived');
+  });
+
+  it('freezes a not-shipped report only from paid, other reasons from the usual statuses', () => {
+    expect(reportFromStatuses('not_shipped', 'shipping')).toEqual(['paid']);
+    expect(reportFromStatuses('damaged', 'shipping')).toEqual(problemReportStatuses('shipping'));
   });
 });

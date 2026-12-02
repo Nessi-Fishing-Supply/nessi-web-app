@@ -166,13 +166,13 @@ Icon-only toggle button that renders over listing images. Uses `FaRegHeart` (unw
 
 **Toast messages:**
 
-- Watch success: "Added to Watchlist — We'll tell you if the price drops."
+- Watch success: "Saved — We'll tell you if the price drops."
 - Unwatch success: "Removed from Watchlist — You will no longer receive alerts."
 - Error: "Something went wrong — Please try again."
 
 **ARIA attributes:**
 
-- `aria-label` — "Add to watchlist" or "Remove from watchlist"
+- `aria-label` — "Save" or "Remove from Saved"
 - `aria-pressed` — reflects current watch state
 - `aria-busy` — true when mutation is in progress
 - Icons have `aria-hidden="true"`

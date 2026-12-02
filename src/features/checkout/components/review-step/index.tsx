@@ -118,10 +118,16 @@ function SellerGroup({ group }: { group: CheckoutSellerGroup }) {
                   ? `${line.quantity} × ${formatPriceExact(line.unitPriceCents)}`
                   : 'Qty 1'}
               </span>
-              {line.priceAtAddCents !== line.unitPriceCents && (
+              {line.agreedPriceCents != null ? (
                 <span className={styles.priceChanged}>
-                  Price changed from {formatPriceExact(line.priceAtAddCents)} since you added it
+                  Your accepted offer: {formatPriceExact(line.agreedPriceCents)}
                 </span>
+              ) : (
+                line.priceAtAddCents !== line.unitPriceCents && (
+                  <span className={styles.priceChanged}>
+                    Price changed from {formatPriceExact(line.priceAtAddCents)} since you added it
+                  </span>
+                )
               )}
             </span>
             <span className={styles.linePrice}>{formatPriceExact(line.subtotalCents)}</span>
@@ -160,6 +166,7 @@ export default function ReviewStep({ checkout, onChangeAddress }: ReviewStepProp
             <span>
               {address.city}, {address.state} {address.zip}
             </span>
+            {address.phone && <span>{address.phone}</span>}
           </address>
         </section>
       )}

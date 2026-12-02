@@ -4,7 +4,6 @@ import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import Avatar from '@/components/controls/avatar';
-import Button from '@/components/controls/button';
 import { getActiveHref } from '@/components/navigation/side-nav';
 import { useAuth } from '@/features/auth/context';
 import useContextStore from '@/features/context/stores/context-store';
@@ -160,7 +159,9 @@ function AccountMenuPanel() {
     items[nextIndex]?.focus();
   };
 
-  const links: MenuLink[] = [
+  // Grouped as the member thinks of it (SB-P13): where to look first, then buying, selling (or
+  // the shop's own pages), and the account itself. Order within a group is unchanged.
+  const general: MenuLink[] = [
     // Intentionally 'Dashboard', not routes.ts's DASHBOARD_TITLES['/dashboard']
     // ('Account') — this is the hub entry link, not a claim about the landed
     // page's own title. Every other label below must match its routes.ts entry.
@@ -176,28 +177,38 @@ function AccountMenuPanel() {
   if (!isShopCtx || can('messaging')) {
     // Matches routes.ts: DASHBOARD_TITLES['/dashboard/messages'] = 'Inbox', and
     // TABS labels the same destination's bottom tab 'Inbox' too.
-    links.push({ href: '/dashboard/messages', label: 'Inbox' });
+    general.push({ href: '/dashboard/messages', label: 'Inbox' });
   }
-  links.push(
+  const buying: MenuLink[] = [
     { href: '/dashboard/orders', label: 'Orders' },
     // Matches routes.ts: DASHBOARD_TITLES['/dashboard/watchlist'] = 'Saved', and
     // TABS labels the same destination's bottom tab 'Saved' too.
     { href: '/dashboard/watchlist', label: 'Saved' },
     { href: '/dashboard/following', label: 'Following' },
-  );
+  ];
+  const selling: MenuLink[] = [];
   if ((!isShopCtx && isSeller) || can('listings')) {
-    links.push({ href: '/dashboard/listings', label: 'Listings' });
-    links.push({ href: '/dashboard/sales', label: 'Sales' });
+    selling.push({ href: '/dashboard/listings', label: 'Listings' });
+    selling.push({ href: '/dashboard/sales', label: 'Sales' });
   }
-  if (!isShopCtx && isSeller) links.push({ href: '/dashboard/payouts', label: 'Payouts' });
+  if (!isShopCtx && isSeller) selling.push({ href: '/dashboard/payouts', label: 'Payouts' });
   if (can('shop_settings'))
     // Matches routes.ts: DASHBOARD_TITLES['/dashboard/shop/settings'] = 'Shop settings'
     // (sentence case, matching every other label in this list).
-    links.push({ href: '/dashboard/shop/settings', label: 'Shop settings' });
-  if (can('members')) links.push({ href: '/dashboard/shop/roles', label: 'Roles & permissions' });
-  if (!hasShops) links.push({ href: '/dashboard/shop/create', label: 'Create a shop' });
-  links.push({ href: '/dashboard/account', label: 'Account settings' });
-  links.push({ href: '/help', label: 'Help' });
+    selling.push({ href: '/dashboard/shop/settings', label: 'Shop settings' });
+  if (can('members')) selling.push({ href: '/dashboard/shop/roles', label: 'Roles & permissions' });
+  const account: MenuLink[] = [];
+  if (!hasShops) account.push({ href: '/dashboard/shop/create', label: 'Create a shop' });
+  account.push({ href: '/dashboard/account', label: 'Account settings' });
+  account.push({ href: '/help', label: 'Help' });
+
+  const groups: { id: string; label: string | null; links: MenuLink[] }[] = [
+    { id: 'general', label: null, links: general },
+    { id: 'buying', label: 'Buying', links: buying },
+    { id: 'selling', label: isShopCtx ? 'Shop' : 'Selling', links: selling },
+    { id: 'account', label: 'Account', links: account },
+  ].filter((group) => group.links.length > 0);
+  const links = groups.flatMap((group) => group.links);
 
   const activeHref = getActiveHref(
     pathname,
@@ -239,29 +250,52 @@ function AccountMenuPanel() {
         </div>
       ) : null}
 
-      <ul className={styles.list}>
-        {links.map((link, index) => (
-          <li key={link.href}>
-            <Link
-              href={link.href}
-              className={styles.item}
-              onClick={closeAccountMenu}
-              aria-current={link.href === activeHref ? 'page' : undefined}
-              ref={(el) => {
-                linkRefs.current[index] = el;
-              }}
-            >
-              <span>{link.label}</span>
-              {link.pill ? <span className={styles.pill}>{link.pill}</span> : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {groups.map((group) => {
+        const offset = links.indexOf(group.links[0]);
+        const headingId = `${ACCOUNT_MENU_ID}-${group.id}`;
+        return (
+          <div key={group.id} className={styles.group}>
+            {group.label && (
+              <p id={headingId} className={styles.groupLabel}>
+                {group.label}
+              </p>
+            )}
+            <ul className={styles.list} aria-labelledby={group.label ? headingId : undefined}>
+              {group.links.map((link, i) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className={styles.item}
+                    onClick={closeAccountMenu}
+                    aria-current={link.href === activeHref ? 'page' : undefined}
+                    ref={(el) => {
+                      linkRefs.current[offset + i] = el;
+                    }}
+                  >
+                    <span>{link.label}</span>
+                    {link.pill ? <span className={styles.pill}>{link.pill}</span> : null}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
 
       <div className={styles.footer}>
-        <Button onClick={logout} fullWidth loading={signingOut}>
-          Log out
-        </Button>
+        {/* A quiet row, not the menu's only filled button: signing out is the least likely
+            reason anyone opened this. */}
+        <button
+          type="button"
+          className={`${styles.item} ${styles.signOut}`}
+          onClick={() => {
+            if (!signingOut) void logout();
+          }}
+          aria-busy={signingOut || undefined}
+          disabled={signingOut}
+        >
+          Sign out
+        </button>
       </div>
     </div>
   );

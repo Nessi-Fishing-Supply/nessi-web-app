@@ -3,13 +3,15 @@ import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { getOrderByIdServer } from '@/features/orders/services/order-server';
 import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
+import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
 import {
   PROBLEM_DESCRIPTION_MAX,
   PROBLEM_DESCRIPTION_MIN,
   PROBLEM_REASONS,
-  canBuyerReportProblem,
+  availableProblemReasons,
   isProblemReason,
-  problemReportStatuses,
+  reportFromStatuses,
 } from '@/features/orders/utils/lifecycle';
 
 /** Where the team reads reports until there is an admin queue. Printed on `/help` too. */
@@ -54,7 +56,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!order) return json({ error: 'Order not found' }, 404);
     if (order.buyer_id !== user.id) return json({ error: 'Forbidden' }, 403);
 
-    if (!canBuyerReportProblem(order)) {
+    // Item reasons from shipment to the end of the check window; "seller hasn't shipped" once the
+    // wait after payment is over (lifecycle.ts). The function re-checks both under its row lock.
+    const allowed = availableProblemReasons(order);
+    if (!allowed.some((option) => option.value === reason)) {
+      if (reason === 'not_shipped' && order.status === 'paid') {
+        return json(
+          {
+            error:
+              'The seller still has time to ship. You can report it from the date shown on your order.',
+          },
+          400,
+        );
+      }
       return json(
         {
           error:
@@ -72,7 +86,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       p_order_id: id,
       p_reason: reason,
       p_description: description,
-      p_from_statuses: problemReportStatuses(order.fulfillment_method),
+      p_from_statuses: reportFromStatuses(reason, order.fulfillment_method),
     });
     if (rpcError) {
       console.error(`Report problem: open_order_dispute failed for ${id}:`, rpcError.message);
@@ -86,7 +100,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     const listingTitle = order.listing?.title ?? 'your item';
-    const reasonLabel = PROBLEM_REASONS.find((r) => r.value === reason)?.label ?? reason;
+    const reasonLabel =
+      allowed.find((r) => r.value === reason)?.label ??
+      PROBLEM_REASONS.find((r) => r.value === reason)?.label ??
+      reason;
 
     dispatchNotification({
       userId: order.seller_id,
@@ -94,13 +111,22 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       title: 'A buyer reported a problem',
       body: `${reasonLabel}: ${listingTitle}. Your payment is on hold while we review it.`,
       data: { order_id: id, dispute_id: disputeId },
-      link: '/dashboard/sales',
+      link: notificationLinks.sellerOrder(id),
     });
+    if (order.buyer_id) {
+      dispatchNotification({
+        userId: order.buyer_id,
+        type: 'order_problem_received',
+        title: 'We got your report',
+        body: `${listingTitle}: the seller's payment is on hold while we look into it.`,
+        data: { order_id: id, dispute_id: disputeId },
+        link: notificationLinks.buyerOrder(id),
+      });
+    }
 
     // Both parties hear it from us, and the team gets the report: resolution is manual.
     void (async () => {
       try {
-        const { createAdminClient } = await import('@/libs/supabase/admin');
         const { orderDisputed } = await import('@/features/email/templates/order-disputed');
         const { problemReported } = await import('@/features/email/templates/problem-reported');
         const { sendEmail } = await import('@/features/email/services/send-email');
@@ -111,20 +137,26 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           orderId: id,
           role: 'buyer',
         });
-        await sendEmail({ to: order.buyer_email, ...buyerMail });
-
-        const {
-          data: { user: sellerUser },
-        } = await createAdminClient().auth.admin.getUserById(order.seller_id);
-        if (sellerUser?.email) {
-          const sellerMail = orderDisputed({
-            recipientFirstName: order.seller?.first_name ?? 'there',
-            listingTitle,
-            orderId: id,
-            role: 'seller',
+        if (order.buyer_id) {
+          await sendMemberEmail({
+            memberId: order.buyer_id,
+            category: 'order_updates',
+            to: order.buyer_email,
+            ...buyerMail,
           });
-          await sendEmail({ to: sellerUser.email, ...sellerMail });
         }
+
+        const sellerMail = orderDisputed({
+          recipientFirstName: order.seller?.first_name ?? 'there',
+          listingTitle,
+          orderId: id,
+          role: 'seller',
+        });
+        await sendMemberEmail({
+          memberId: order.seller_id,
+          category: 'order_updates',
+          ...sellerMail,
+        });
 
         await sendEmail({
           to: SUPPORT_EMAIL,

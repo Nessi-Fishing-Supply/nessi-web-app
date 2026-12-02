@@ -2,56 +2,170 @@
 @use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
 
+/* Payouts answers one question: where is my money. A notice when payouts are not connected, the
+   figures as KPI tiles (the hub's), then each figure's sales as quiet rows linking to the sale. */
+
 .page {
   @include dashboard-page;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-600);
 }
 
 .heading {
   @include page-title;
 }
 
-.loading {
-  text-align: center;
-  color: var(--color-neutral-700);
-  padding: var(--spacing-800) 0;
+.notice {
+  display: flex;
+  gap: var(--spacing-300);
+  padding: var(--spacing-400);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-300);
+  box-shadow:
+    inset 3px 0 0 var(--color-accent-500),
+    var(--shadow-100);
 }
 
-.balanceRow {
+.noticeIcon {
+  flex-shrink: 0;
+  width: var(--spacing-600);
+  height: var(--spacing-600);
+  color: var(--color-accent-500);
+}
+
+.noticeBody {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing-200);
+}
+
+.noticeTitle {
+  @include section-title;
+
+  margin: 0;
+}
+
+.noticeText {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-300);
 
   @include breakpoint(md) {
-    flex-direction: row;
-
-    > * {
-      flex: 1;
-    }
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-/* Left-aligned and on the reading measure. Centered, it put two sentences across 960px of card,
-   which is a lot of room for a page that has nothing for you to do yet. */
+.tilesNote {
+  margin: calc(-1 * var(--spacing-400)) 0 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
 
-.onboardingCard {
+.section {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-400);
-  max-width: var(--width-column);
-  padding: var(--spacing-600);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-400);
-  background-color: var(--surface-overlay);
+  gap: var(--spacing-200);
 }
 
-.onboardingTitle {
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+}
+
+.sectionTitle {
   @include section-title;
+
+  margin: 0;
 }
 
-.onboardingText {
-  margin: 0;
-  max-width: 58ch;
+.sectionTotal {
   font-size: var(--font-size-700);
+  font-weight: var(--font-weight-700);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-neutral-900);
+}
+
+.sectionLead {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--font-size-500);
   line-height: var(--line-height-400);
   color: var(--color-neutral-700);
+}
+
+.orderList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-300);
+  box-shadow: var(--shadow-100);
+
+  > li + li {
+    border-top: 1px solid var(--color-neutral-200);
+  }
+}
+
+.orderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-400);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover .orderTitle {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: -2px;
+  }
+}
+
+.orderText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-50);
+  min-width: 0;
+}
+
+.orderTitle {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.orderMeta {
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.orderAmount {
+  flex-shrink: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-neutral-900);
 }

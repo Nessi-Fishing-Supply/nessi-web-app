@@ -5,6 +5,9 @@ import type {
   RefundedLine,
   ShippingAddressSnapshot,
 } from '@/features/checkout/types/checkout';
+import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
+import { formatPriceExact } from '@/features/shared/utils/format';
 
 /**
  * Turn one succeeded payment into its orders: one order per listing, each with its own amount,
@@ -243,8 +246,17 @@ export async function fulfillCheckoutPayment({
       continue;
     }
 
-    if (orderId) result.created.push(line.listingId);
-    else result.alreadyCreated.push(line.listingId);
+    if (orderId) {
+      result.created.push(line.listingId);
+      dispatchNotification({
+        userId: line.sellerId,
+        type: 'item_sold',
+        title: 'You made a sale',
+        body: `${line.title} sold for ${formatPriceExact(line.subtotalCents)}. Ship it or arrange the pickup.`,
+        data: { order_id: orderId, listing_id: line.listingId },
+        link: notificationLinks.sellerOrder(orderId),
+      });
+    } else result.alreadyCreated.push(line.listingId);
   }
 
   await store.completeCheckout(checkout.id, {

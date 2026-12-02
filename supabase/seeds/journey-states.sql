@@ -263,38 +263,39 @@ VALUES
    '55550003-0000-4000-8000-000000000003', 'seller', 'member', '55550003-0000-4000-8000-000000000003', now() - interval '6 hours')
 ON CONFLICT (id) DO NOTHING;
 
--- Counter offers swap buyer_id/seller_id, as counterOfferServer does.
-INSERT INTO public.offers (id, thread_id, listing_id, buyer_id, seller_id, amount_cents, status, expires_at, parent_offer_id, created_at)
+-- buyer_id / seller_id are always the listing's buyer and seller; offered_by says who made each
+-- offer (migration 20261203000200). Tom's counter is addressed to Kyle.
+INSERT INTO public.offers (id, thread_id, listing_id, buyer_id, seller_id, offered_by, amount_cents, status, expires_at, parent_offer_id, created_at)
 VALUES
   ('7e570006-0000-4000-8000-000000000001', '7e570004-0000-4000-8000-000000000001',
    'b0000006-0000-4000-8000-000000000006', '11111111-1111-1111-1111-111111111111',
-   '55550004-0000-4000-8000-000000000004', 12500, 'pending', now() + interval '21 hours', NULL,
-   now() - interval '3 hours'),
+   '55550004-0000-4000-8000-000000000004', '11111111-1111-1111-1111-111111111111', 12500, 'pending',
+   now() + interval '21 hours', NULL, now() - interval '3 hours'),
   ('7e570006-0000-4000-8000-000000000002', '7e570004-0000-4000-8000-000000000002',
    'b0000004-0000-4000-8000-000000000004', '22222222-2222-2222-2222-222222222222',
-   '55550003-0000-4000-8000-000000000003', 3000, 'countered', now() + interval '18 hours', NULL,
-   now() - interval '6 hours'),
+   '55550003-0000-4000-8000-000000000003', '22222222-2222-2222-2222-222222222222', 3000, 'countered',
+   now() + interval '18 hours', NULL, now() - interval '6 hours'),
   ('7e570006-0000-4000-8000-000000000003', '7e570004-0000-4000-8000-000000000002',
-   'b0000004-0000-4000-8000-000000000004', '55550003-0000-4000-8000-000000000003',
-   '22222222-2222-2222-2222-222222222222', 3500, 'pending', now() + interval '22 hours',
-   '7e570006-0000-4000-8000-000000000002', now() - interval '2 hours')
+   'b0000004-0000-4000-8000-000000000004', '22222222-2222-2222-2222-222222222222',
+   '55550003-0000-4000-8000-000000000003', '55550003-0000-4000-8000-000000000003', 3500, 'pending',
+   now() + interval '22 hours', '7e570006-0000-4000-8000-000000000002', now() - interval '2 hours')
 ON CONFLICT (id) DO NOTHING;
 
 -- Messages last: their insert triggers set the thread preview and unread counts.
 INSERT INTO public.messages (id, thread_id, sender_id, content, type, metadata, created_at)
 VALUES
   ('7e570007-0000-4000-8000-000000000001', '7e570004-0000-4000-8000-000000000001',
-   '11111111-1111-1111-1111-111111111111', 'Offer: 125.00', 'offer_node',
+   '11111111-1111-1111-1111-111111111111', 'Offer: $125.00', 'offer_node',
    jsonb_build_object('offer_id', '7e570006-0000-4000-8000-000000000001', 'amount_cents', 12500,
      'original_price_cents', 15000, 'status', 'pending', 'expires_at', now() + interval '21 hours'),
    now() - interval '3 hours'),
   ('7e570007-0000-4000-8000-000000000002', '7e570004-0000-4000-8000-000000000002',
-   '22222222-2222-2222-2222-222222222222', 'Offer: 30.00', 'offer_node',
+   '22222222-2222-2222-2222-222222222222', 'Offer: $30.00', 'offer_node',
    jsonb_build_object('offer_id', '7e570006-0000-4000-8000-000000000002', 'amount_cents', 3000,
      'original_price_cents', 4000, 'status', 'countered', 'expires_at', now() + interval '18 hours'),
    now() - interval '6 hours'),
   ('7e570007-0000-4000-8000-000000000003', '7e570004-0000-4000-8000-000000000002',
-   '55550003-0000-4000-8000-000000000003', 'Offer: 35.00', 'offer_node',
+   '55550003-0000-4000-8000-000000000003', 'Offer: $35.00', 'offer_node',
    jsonb_build_object('offer_id', '7e570006-0000-4000-8000-000000000003', 'amount_cents', 3500,
      'original_price_cents', 4000, 'status', 'pending', 'expires_at', now() + interval '22 hours'),
    now() - interval '2 hours')

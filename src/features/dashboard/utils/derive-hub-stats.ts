@@ -2,6 +2,15 @@ import type { Listing } from '@/features/listings/types/listing';
 import type { OrderWithListing } from '@/features/orders/types/order';
 import type { KpiTrend } from '@/features/dashboard/components/kpi-stat-tile';
 import {
+  describeBuyerOrder,
+  toBuyerOrderInput,
+  type BuyerOrderTone,
+} from '@/features/orders/utils/buyer-order-status';
+import {
+  summarizeSellerEarnings,
+  toSellerOrderInput,
+} from '@/features/orders/utils/seller-order-status';
+import {
   HUB_SPARKLINE_WEEKS,
   SHOP_UPGRADE_DISMISSED_KEY,
   SHOP_UPGRADE_SNOOZE_MS,
@@ -11,6 +20,20 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const BUYER_ACTIVE_STATUSES = new Set(['paid', 'shipped', 'delivered', 'verification']);
 const AWAITING_CONFIRMATION_STATUSES = new Set(['delivered', 'verification']);
 const TREND_PERIOD = 'vs last month';
+/** Below this many sales last month a percentage says nothing; the hub states the count. */
+const TREND_MIN_BASE = 5;
+const BUYER_NEXT_UP_LIMIT = 3;
+const BUYER_NEXT_UP_STATUSES = new Set([...BUYER_ACTIVE_STATUSES, 'disputed']);
+
+/** One buyer order in progress, as the hub lists it: what it is and the next step. */
+export interface HubBuyerOrder {
+  id: string;
+  title: string;
+  label: string;
+  tone: BuyerOrderTone;
+  headline: string;
+  nextStep: string;
+}
 
 export interface HubStats {
   activeListings: number;
@@ -29,12 +52,22 @@ export interface HubStats {
   nonEmptyWeeks: number;
   buyerActiveOrders: number;
   awaitingConfirmation: number;
+  /** The buyer's orders in progress, those needing them first, at most three. */
+  buyerNextUp: HubBuyerOrder[];
+  /** What the seller receives for sales still held (including those releasing now). */
+  heldCents: number;
+  /** What the seller received for released sales. */
+  releasedCents: number;
+  /** Released money is waiting with Nessi because payouts are not set up. */
+  releasedAwaitingPayouts: boolean;
 }
 
 export interface DeriveHubStatsInput {
   listings?: Listing[];
   sellerOrders?: OrderWithListing[];
   buyerOrders?: OrderWithListing[];
+  /** The seller has a connected payout account. */
+  payoutsReady?: boolean;
   now?: Date;
 }
 
@@ -43,10 +76,16 @@ function isSameMonth(date: Date, ref: Date): boolean {
 }
 
 function buildSalesTrend(thisMonth: number, lastMonth: number): KpiTrend | null {
-  if (thisMonth === 0 && lastMonth === 0) return null;
+  // Nothing last month: nothing to compare. A first sale is not "+100%".
+  if (lastMonth === 0) return null;
+  if (lastMonth < TREND_MIN_BASE) {
+    // "−100%" greeted a seller who simply had not sold yet this month. Say the count instead.
+    const direction =
+      thisMonth > lastMonth ? 'up' : thisMonth < lastMonth && thisMonth > 0 ? 'down' : 'flat';
+    return { direction, value: String(lastMonth), period: 'last month' };
+  }
   if (thisMonth === lastMonth) return { direction: 'flat', value: '0%', period: TREND_PERIOD };
-  const pct =
-    lastMonth === 0 ? 100 : Math.round((Math.abs(thisMonth - lastMonth) / lastMonth) * 100);
+  const pct = Math.round((Math.abs(thisMonth - lastMonth) / lastMonth) * 100);
   return thisMonth > lastMonth
     ? { direction: 'up', value: `+${pct}%`, period: TREND_PERIOD }
     : { direction: 'down', value: `−${pct}%`, period: TREND_PERIOD };
@@ -57,6 +96,7 @@ export function deriveHubStats({
   listings = [],
   sellerOrders = [],
   buyerOrders = [],
+  payoutsReady = false,
   now = new Date(),
 }: DeriveHubStatsInput): HubStats {
   let activeListings = 0;
@@ -101,6 +141,31 @@ export function deriveHubStats({
     }
   }
 
+  const nextUp: (HubBuyerOrder & { rank: number })[] = [];
+  for (const order of buyerOrders) {
+    if (!BUYER_NEXT_UP_STATUSES.has(order.status)) continue;
+    const view = describeBuyerOrder(toBuyerOrderInput(order), now);
+    nextUp.push({
+      id: order.id,
+      title: order.listing?.title ?? 'Your order',
+      label: view.label,
+      tone: view.tone,
+      headline: view.headline,
+      nextStep: view.nextStep,
+      rank: view.tone === 'action' ? 0 : view.tone === 'attention' ? 1 : 2,
+    });
+  }
+  const buyerNextUp = nextUp
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, BUYER_NEXT_UP_LIMIT)
+    .map(({ rank: _rank, ...order }) => order);
+
+  const earnings = summarizeSellerEarnings(
+    sellerOrders.map(toSellerOrderInput),
+    { payoutsReady },
+    now,
+  );
+
   return {
     activeListings,
     draftListings,
@@ -118,6 +183,10 @@ export function deriveHubStats({
     nonEmptyWeeks: weeklyOrders.filter((n) => n > 0).length,
     buyerActiveOrders,
     awaitingConfirmation,
+    buyerNextUp,
+    heldCents: earnings.held.cents + earnings.releasing.cents,
+    releasedCents: earnings.released.cents,
+    releasedAwaitingPayouts: !payoutsReady && earnings.released.cents > 0,
   };
 }
 

@@ -11,6 +11,7 @@ import ReviewStars from '@/features/reviews/components/review-stars';
 import { useOrderReview } from '@/features/reviews/hooks/use-order-review';
 import { useCreateReview } from '@/features/reviews/hooks/use-create-review';
 import { REVIEW_BODY_MAX } from '@/features/reviews/validations/review';
+import { reviewBodyPlaceholder } from '@/features/reviews/utils/review-prompt';
 import styles from './leave-review.module.scss';
 
 interface LeaveReviewProps {
@@ -19,13 +20,20 @@ interface LeaveReviewProps {
   status: string;
   /** The listing title, so the dialog names what is being reviewed. */
   itemTitle: string;
+  /** `pickup` asks about the handover instead of the packing and shipping. */
+  fulfillmentMethod?: string | null;
 }
 
 /**
  * The buyer's review entry point on a released order. Shows "Leave a review" while one is
  * possible, the buyer's own review once it exists, and nothing for any other order.
  */
-export default function LeaveReview({ orderId, status, itemTitle }: LeaveReviewProps) {
+export default function LeaveReview({
+  orderId,
+  status,
+  itemTitle,
+  fulfillmentMethod,
+}: LeaveReviewProps) {
   const isReleased = status === 'released';
   const { data } = useOrderReview(orderId, isReleased);
   const { showToast } = useToast();
@@ -80,6 +88,7 @@ export default function LeaveReview({ orderId, status, itemTitle }: LeaveReviewP
       </p>
       <Button
         variant="primary"
+        fullWidth
         icon={<HiOutlineStar aria-hidden="true" />}
         iconPosition="left"
         onClick={() => setOpen(true)}
@@ -101,7 +110,7 @@ export default function LeaveReview({ orderId, status, itemTitle }: LeaveReviewP
           <Textarea
             name="review-body"
             label="Your review (optional)"
-            placeholder="How was the gear against the listing? How was the packing and the shipping?"
+            placeholder={reviewBodyPlaceholder(fulfillmentMethod)}
             helperText={`${body.length} / ${REVIEW_BODY_MAX}`}
             rows={5}
             maxLength={REVIEW_BODY_MAX}

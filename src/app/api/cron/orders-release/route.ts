@@ -11,7 +11,8 @@ import {
 } from '@/features/orders/services/release-escrow-store';
 import { RELEASABLE_STATUSES } from '@/features/orders/utils/lifecycle';
 import type { OrderWithListing } from '@/features/orders/types/order';
-import { sendEmail } from '@/features/email/services/send-email';
+import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
+import { notifyOrderReleased } from '@/features/notifications/utils/order-notifications';
 import { orderReleased } from '@/features/email/templates/order-released';
 
 /** The update for a release nobody accepted: the window ran out (or a crashed release resumes). */
@@ -77,18 +78,25 @@ export async function GET(request: Request) {
       }
       if (result.outcome !== 'released') continue;
 
+      notifyOrderReleased({
+        orderId: order.id,
+        buyerId: order.buyer_id,
+        sellerId: order.seller_id,
+        listingTitle: order.listing?.title ?? 'your item',
+      });
+
       try {
-        const {
-          data: { user: sellerUser },
-        } = await admin.auth.admin.getUserById(order.seller_id);
-        if (sellerUser?.email) {
-          const { subject, html } = orderReleased({
-            sellerFirstName: order.seller?.first_name ?? 'there',
-            listingTitle: order.listing?.title ?? 'your item',
-            amountCents: result.amountCents,
-          });
-          await sendEmail({ to: sellerUser.email, subject, html });
-        }
+        const { subject, html } = orderReleased({
+          sellerFirstName: order.seller?.first_name ?? 'there',
+          listingTitle: order.listing?.title ?? 'your item',
+          amountCents: result.amountCents,
+        });
+        await sendMemberEmail({
+          memberId: order.seller_id,
+          category: 'order_updates',
+          subject,
+          html,
+        });
       } catch (emailError) {
         console.error(`Auto-release: failed to send email for order ${order.id}:`, emailError);
       }

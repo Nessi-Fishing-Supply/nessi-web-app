@@ -126,8 +126,9 @@ export function useHubSummary(): HubSummary {
         listings: listings.data,
         sellerOrders: sellerOrders.data,
         buyerOrders: orders.data,
+        payoutsReady: !!member?.is_stripe_connected,
       }),
-    [listings.data, sellerOrders.data, orders.data],
+    [listings.data, sellerOrders.data, orders.data, member?.is_stripe_connected],
   );
 
   const showShopUpgrade =

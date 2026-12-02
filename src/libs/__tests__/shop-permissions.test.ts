@@ -147,6 +147,53 @@ describe('requireShopPermission', () => {
     expect((result as NextResponse).status).toBe(403);
   });
 
+  // Audit SS-B6: the client revokes shop context on a 403, so the body must say WHICH 403 it is.
+  // Only a missing membership means access is gone; a role lacking one permission is still a member.
+  it('says SHOP_ACCESS_REVOKED when the user has no membership in the context shop', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: mockUser } });
+    mockSingle.mockResolvedValue({ data: null, error: { message: 'Not found' } });
+
+    const result = (await requireShopPermission(
+      createRequest(`shop:${mockShopId}`),
+      'listings',
+      'full',
+    )) as NextResponse;
+
+    expect(result.status).toBe(403);
+    expect((await result.json()).code).toBe('SHOP_ACCESS_REVOKED');
+  });
+
+  it('says SHOP_PERMISSION_DENIED when a member lacks the permission', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: mockUser } });
+    mockSingle.mockResolvedValue({
+      data: { ...mockMemberRow, shop_roles: mockManagerRole },
+      error: null,
+    });
+
+    const result = (await requireShopPermission(
+      createRequest(`shop:${mockShopId}`),
+      'members',
+      'view',
+    )) as NextResponse;
+
+    expect(result.status).toBe(403);
+    expect((await result.json()).code).toBe('SHOP_PERMISSION_DENIED');
+  });
+
+  it('does not call a context mismatch a revocation', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: mockUser } });
+
+    const result = (await requireShopPermission(
+      createRequest(`shop:${mockShopId}`),
+      'listings',
+      'full',
+      { expectedShopId: 'other-shop' },
+    )) as NextResponse;
+
+    expect(result.status).toBe(403);
+    expect((await result.json()).code).toBe('SHOP_CONTEXT_MISMATCH');
+  });
+
   it('returns 403 when user has insufficient permission (manager has view for shop_settings but full required)', async () => {
     mockGetUser.mockResolvedValue({ data: { user: mockUser } });
     mockSingle.mockResolvedValue({

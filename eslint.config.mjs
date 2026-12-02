@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     // Without this, running the local stack fails `pnpm lint`, which is a CI gate.
     'supabase/.temp/**',
     'supabase/.branches/**',
+    // Git-ignored audit evidence: screenshots and the throwaway scripts that produced them.
+    'audit-captures/**',
   ]),
   {
     rules: {

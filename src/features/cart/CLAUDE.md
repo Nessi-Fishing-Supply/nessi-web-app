@@ -78,6 +78,14 @@ Server-side validation enforced in `addToCartServer` and `mergeGuestCartServer`:
   out on the server, and only purchased lines leave the cart after payment. (Until 2026-12-02 `reserved` was reported `deactivated` and the cart page
   deleted the row — for the shopper checking out and for everyone else with it in their cart.)
 - **Cart validation** — `validateCartServer` categorizes items into `valid`, `removed` (with reason: sold/deleted/expired/deactivated), and `priceChanged` (with old/new prices). Called before checkout. The three arrays are mutually exclusive — `priceChanged` items are still purchasable but require user acknowledgment. Downstream consumers (checkout) should treat `valid + priceChanged` (after acknowledgment) as the purchasable set. The `'expired'` reason exists for forward-compatibility; expired items are currently hard-deleted by the DB cleanup trigger before they reach validation.
+- **Signing in from a guest cart** — `useCartMerge` (SessionEffects) marks `useCartMergeStore`
+  `merging`, merges, fetches the merged cart, invalidates `['checkout', uid]`, then `finish()`es.
+  Lines the guest did not add (`linesSavedEarlier`) set a `notice` (`mergeNotice`) and
+  `returnToCart`. `/checkout` waits (skeleton) while a merge is pending or a guest cart is still in
+  localStorage, then, if `returnToCart`, goes to `/cart`, which shows "Your saved cart is back"
+  until "Got it" and clears `returnToCart`. Nothing added → straight on to checkout. An open
+  checkout from before the merge whose lines differ from the cart (`checkoutMatchesCart`) is
+  ignored and restarted (`cartChanged`, cleared when a checkout starts).
 - **Guest merge** — `mergeGuestCartServer` treats all guest data as untrusted: validates UUID format, re-fetches listings from DB, ignores guest-provided prices, skips invalid/own/duplicate items, and respects the 25-item cap.
 - **Server client** — Uses `@/libs/supabase/server` (not admin client), matching the listings service pattern.
 - **Client services** — Thin `@/libs/fetch` wrappers calling future `/api/cart/*` routes. No direct Supabase usage on client.

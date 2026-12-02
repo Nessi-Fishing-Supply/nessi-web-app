@@ -2,7 +2,11 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
+import { canActAsOrderSeller } from '@/libs/shop-permissions';
 import { getOrderByIdServer } from '@/features/orders/services/order-server';
+import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
+import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
 import {
   VERIFICATION_WINDOW_DAYS,
   canSellerMarkPickedUp,
@@ -39,7 +43,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         { status: 404, headers: AUTH_CACHE_HEADERS },
       );
     }
-    if (order.seller_id !== user.id) {
+    // The member who listed it, or shop staff whose role grants Orders (SS-S17).
+    if (!(await canActAsOrderSeller(user.id, order))) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
@@ -68,18 +73,36 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       );
     }
 
+    if (order.buyer_id) {
+      dispatchNotification({
+        userId: order.buyer_id,
+        type: 'order_picked_up',
+        title: 'Marked as picked up',
+        body: `${order.listing?.title ?? 'Your item'}: you have ${VERIFICATION_WINDOW_DAYS} days to report a problem.`,
+        data: { order_id: order.id },
+        link: notificationLinks.buyerOrder(order.id),
+      });
+    }
+
     // The buyer has 3 days to raise a problem, the same as after "it arrived".
     void (async () => {
       try {
         const { orderDelivered } = await import('@/features/email/templates/order-delivered');
-        const { sendEmail } = await import('@/features/email/services/send-email');
         const { subject, html } = orderDelivered({
           buyerFirstName: order.buyer?.first_name ?? 'there',
           listingTitle: order.listing?.title ?? 'your item',
           verificationDays: VERIFICATION_WINDOW_DAYS,
           orderId: order.id,
         });
-        await sendEmail({ to: order.buyer_email, subject, html });
+        if (order.buyer_id) {
+          await sendMemberEmail({
+            memberId: order.buyer_id,
+            category: 'order_updates',
+            to: order.buyer_email,
+            subject,
+            html,
+          });
+        }
       } catch (emailError) {
         console.error('Failed to send picked-up email:', emailError);
       }

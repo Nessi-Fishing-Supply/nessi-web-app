@@ -94,6 +94,16 @@
   }
 }
 
+.input[aria-invalid='true'] {
+  border-color: var(--color-error-700);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-error-700);
+}
+
 .textarea {
   min-height: 88px;
   resize: vertical;

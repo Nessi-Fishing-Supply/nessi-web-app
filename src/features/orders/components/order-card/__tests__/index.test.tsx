@@ -78,9 +78,31 @@ describe('OrderCard', () => {
     expect(screen.getByText('$25.00')).toBeInTheDocument();
   });
 
-  it('renders OrderStatusBadge with correct status text', () => {
+  it("speaks the buyer's words for the status, not the escrow ledger", () => {
     render(<OrderCard order={createMockOrder({ status: 'shipped' })} />);
-    expect(screen.getByText('Shipped')).toBeInTheDocument();
+    expect(screen.getByText('On its way')).toBeInTheDocument();
+    cleanup();
+    render(
+      <OrderCard order={createMockOrder({ status: 'released', escrow_status: 'released' })} />,
+    );
+    expect(screen.getByText('Complete')).toBeInTheDocument();
+    expect(screen.queryByText(/released/i)).not.toBeInTheDocument();
+  });
+
+  it('names the shop, not its owner, when a shop sold it', () => {
+    render(
+      <OrderCard
+        order={createMockOrder({
+          listing: {
+            title: 'Plano 3700',
+            cover_photo_url: null,
+            shop: { shop_name: 'Ozark Bait & Barrel', slug: 'ozark' },
+          },
+        })}
+      />,
+    );
+    expect(screen.getByText('Ozark Bait & Barrel')).toBeInTheDocument();
+    expect(screen.queryByText('John Smith')).not.toBeInTheDocument();
   });
 
   it('renders thumbnail image with sizes="80px"', () => {

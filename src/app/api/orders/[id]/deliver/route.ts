@@ -6,6 +6,8 @@ import {
   updateOrderStatusServer,
 } from '@/features/orders/services/order-server';
 import { canBuyerConfirmDelivery, deliveredUpdate } from '@/features/orders/utils/lifecycle';
+import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 
 // Buyer says the gear arrived, starting their 3-day window to check it over
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -50,6 +52,15 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
+
+    dispatchNotification({
+      userId: order.seller_id,
+      type: 'order_delivered',
+      title: 'The buyer confirmed it arrived',
+      body: `${order.listing?.title ?? 'Your item'}: payment releases when they accept, or after the 3-day check.`,
+      data: { order_id: id },
+      link: notificationLinks.sellerOrder(id),
+    });
 
     const { stripe_payment_intent_id: _omitted, ...safeOrder } = updated;
     return NextResponse.json(safeOrder, { headers: AUTH_CACHE_HEADERS });

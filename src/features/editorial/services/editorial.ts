@@ -40,6 +40,12 @@ const SHOP_PREVIEW_COUNT = 3;
 export async function getFeaturedListing(): Promise<FeaturedListing | null> {
   try {
     const supabase = await createClient();
+    // A signed-in member is never shown their own listing as the front page's feature (SB-S27).
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    // A UUID no listing has, so the filter is the same shape signed in or not.
+    const viewerId = user?.id ?? '00000000-0000-0000-0000-000000000000';
 
     // The hand-picked one first, and `status` is part of the filter rather than checked afterwards:
     // a feature that has since sold should fall through to the rule, not render as sold.
@@ -49,6 +55,7 @@ export async function getFeaturedListing(): Promise<FeaturedListing | null> {
       .eq('is_featured', true)
       .eq('status', 'active')
       .eq('is_visible', true)
+      .neq('seller_id', viewerId)
       .order('published_at', { ascending: false })
       .limit(1);
 
@@ -64,6 +71,7 @@ export async function getFeaturedListing(): Promise<FeaturedListing | null> {
       .select(LISTING_CARD_SELECT)
       .eq('status', 'active')
       .eq('is_visible', true)
+      .neq('seller_id', viewerId)
       .order('watcher_count', { ascending: false })
       .limit(1);
 

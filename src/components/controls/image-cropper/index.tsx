@@ -79,7 +79,7 @@ export default function ImageCropper({
       </div>
 
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={onCancel} disabled={loading}>
+        <Button variant="light" outline onClick={onCancel} disabled={loading}>
           Cancel
         </Button>
         <Button variant="primary" onClick={handleConfirm} loading={loading} disabled={loading}>

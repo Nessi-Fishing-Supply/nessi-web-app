@@ -55,7 +55,12 @@ describe('getAuthGateCopy', () => {
 });
 
 describe('getRegisterTitle', () => {
-  it('is "Create an account"', () => {
+  it('is "Create an account" on the form', () => {
     expect(getRegisterTitle()).toBe('Create an account');
+    expect(getRegisterTitle('form')).toBe('Create an account');
+  });
+
+  it('is "Check your email" once the code has been sent', () => {
+    expect(getRegisterTitle('code')).toBe('Check your email');
   });
 });

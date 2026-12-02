@@ -33,6 +33,11 @@ export type OrderWithListing = Order & {
   listing: {
     title: string;
     cover_photo_url: string | null;
+    /** The listing's published pickup area ("City, ST"), never a street address. */
+    location_city?: string | null;
+    location_state?: string | null;
+    /** Set when a shop sold it: the buyer is shown the shop, not its owner. */
+    shop?: { shop_name: string; slug: string } | null;
   };
   buyer: {
     first_name: string;
@@ -43,6 +48,7 @@ export type OrderWithListing = Order & {
     first_name: string;
     last_name: string;
     avatar_url: string | null;
+    slug?: string | null;
     stripe_account_id: string | null;
   };
 };
@@ -58,7 +64,7 @@ export type TimelineStepDef = {
 export const TIMELINE_STEPS: TimelineStepDef[] = [
   {
     key: 'paid',
-    label: 'Payment Confirmed',
+    label: 'Payment confirmed',
     getDescription: (order) =>
       order.created_at
         ? `Paid on ${new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
@@ -86,7 +92,7 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
   },
   {
     key: 'verification',
-    label: 'Buyer Verification',
+    label: 'Buyer verification',
     getDescription: (order) => {
       if (order.verification_deadline) {
         const deadline = new Date(order.verification_deadline);
@@ -102,7 +108,7 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
   },
   {
     key: 'released',
-    label: 'Funds Released',
+    label: 'Funds released',
     getDescription: (order) =>
       order.released_at
         ? `Released on ${new Date(order.released_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`

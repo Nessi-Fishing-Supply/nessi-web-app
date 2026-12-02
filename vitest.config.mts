@@ -2,12 +2,36 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
+// Two projects, because the two kinds of test need opposite things.
+//
+// `unit` runs in parallel and touches nothing shared. `db` (files named *.db.test.ts) runs against
+// the local Supabase stack, and each file skips itself when that stack is not reachable. Those
+// files share one database: the checkout journey creates and sells a listing while the search test
+// is paging through listings, so run in parallel they make each other flaky. They run one file at
+// a time.
 export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'happy-dom',
     setupFiles: ['./vitest.setup.mts'],
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['src/**/*.{test,spec}.{ts,tsx}'],
+          exclude: ['src/**/*.db.test.ts', 'node_modules/**'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'db',
+          include: ['src/**/*.db.test.ts'],
+          fileParallelism: false,
+        },
+      },
+    ],
   },
   resolve: {
     alias: {

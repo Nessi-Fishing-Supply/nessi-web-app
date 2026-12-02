@@ -10,13 +10,13 @@ import {
   HiOutlineClipboardList,
   HiOutlineCog,
   HiOutlineCurrencyDollar,
-  HiOutlineEye,
   HiOutlineHeart,
   HiOutlineHome,
   HiOutlinePlusCircle,
   HiOutlineShieldCheck,
   HiOutlineShoppingBag,
   HiOutlineUserCircle,
+  HiOutlineUsers,
 } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import useContextStore from '@/features/context/stores/context-store';
@@ -55,17 +55,17 @@ const SHOP_NAV_ITEMS: readonly SideNavItem[] = [
     href: '/dashboard/sales',
     label: 'Sales',
     icon: HiOutlineCurrencyDollar,
-    requiredFeature: 'listings',
+    requiredFeature: 'orders',
   },
   {
     href: '/dashboard/shop/roles',
-    label: 'Roles & Permissions',
+    label: 'Roles & permissions',
     icon: HiOutlineShieldCheck,
     requiredFeature: 'members',
   },
   {
     href: '/dashboard/shop/settings',
-    label: 'Shop Settings',
+    label: 'Shop settings',
     icon: HiOutlineCog,
     requiredFeature: 'shop_settings',
   },
@@ -83,8 +83,8 @@ function getMemberNavItems({
     { href: '/dashboard/account', label: 'Account', icon: HiOutlineUserCircle },
     { href: '/dashboard/messages', label: 'Messages', icon: HiOutlineChatAlt2 },
     { href: '/dashboard/notifications', label: 'Notifications', icon: HiOutlineBell },
-    { href: '/dashboard/watchlist', label: 'Watchlist', icon: HiOutlineEye },
-    { href: '/dashboard/following', label: 'Following', icon: HiOutlineHeart },
+    { href: '/dashboard/watchlist', label: 'Saved', icon: HiOutlineHeart },
+    { href: '/dashboard/following', label: 'Following', icon: HiOutlineUsers },
     { href: '/dashboard/orders', label: 'Orders', icon: HiOutlineClipboardList },
     ...(isSeller
       ? [

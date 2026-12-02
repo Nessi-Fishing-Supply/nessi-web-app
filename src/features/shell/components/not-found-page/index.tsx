@@ -56,7 +56,7 @@ export default function NotFoundPage() {
             Browse gear
           </Link>
           <Link href="/" className={styles.secondary}>
-            Back to Home
+            Back to home
           </Link>
         </div>
       </Container>

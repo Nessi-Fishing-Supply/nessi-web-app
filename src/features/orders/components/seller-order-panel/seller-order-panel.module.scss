@@ -1,0 +1,310 @@
+@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
+
+// The seller's order page, built on the buyer's so the two read as one product. Top to bottom as
+// the seller asks: what do I do now (status), what sold to whom (item), where does it go
+// (ship to, with a copy button), where is my money (money), how far along (progress).
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-500);
+  padding: var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-500);
+  }
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+}
+
+.closeBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-circle);
+  color: var(--color-neutral-700);
+  font-size: var(--font-size-800);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color var(--transition-color);
+
+  &:hover {
+    color: var(--color-neutral-900);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+// ---- Status: headline, next step, actions ----
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1100);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  color: var(--color-neutral-900);
+  overflow-wrap: anywhere;
+}
+
+.nextStep {
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
+}
+
+// One full-width primary, then secondaries at the same width: the hierarchy is the variant,
+// never the size.
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  margin-top: var(--spacing-200);
+}
+
+// ---- Item ----
+
+.item {
+  display: flex;
+  gap: var(--spacing-300);
+  padding-top: var(--spacing-500);
+  border-top: 1px solid var(--color-neutral-200);
+}
+
+.itemThumb {
+  position: relative;
+  display: block;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-300);
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: var(--surface-raised);
+
+  @include breakpoint(md) {
+    width: 96px;
+    height: 96px;
+  }
+}
+
+.placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--surface-sunken);
+}
+
+.itemInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-100);
+  min-width: 0;
+}
+
+.itemTitle {
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.soldBy {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.sellerName {
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+// ---- Delivery, progress, price ----
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  padding-top: var(--spacing-500);
+  border-top: 1px solid var(--color-neutral-200);
+}
+
+.blockTitle {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--color-neutral-700);
+}
+
+.blockText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-100) var(--spacing-200);
+  margin: 0;
+  font-size: var(--font-size-600);
+  color: var(--color-neutral-900);
+}
+
+.inlineIcon {
+  flex-shrink: 0;
+  color: var(--color-neutral-700);
+}
+
+.blockHint {
+  flex-basis: 100%;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
+}
+
+.address {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-50);
+  font-size: var(--font-size-600);
+  font-style: normal;
+  color: var(--color-neutral-900);
+}
+
+.tracking {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-200);
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.trackingLabel {
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+.trackingLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  min-height: var(--min-touch-target);
+  color: var(--color-primary-500);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.priceList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  margin: 0;
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+  font-size: var(--font-size-600);
+  color: var(--color-neutral-700);
+
+  dt,
+  dd {
+    margin: 0;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.priceTotal {
+  padding-top: var(--spacing-200);
+  border-top: 1px solid var(--color-neutral-200);
+  font-weight: var(--font-weight-700);
+  color: var(--color-neutral-900);
+}
+
+.orderMeta {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.blockHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+}
+
+// A quiet text button beside the heading: copying the address is the seller's next move.
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-100);
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-200);
+  border: none;
+  border-radius: var(--radius-200);
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-primary-500);
+  cursor: pointer;
+  transition: background-color var(--transition-color);
+
+  &:hover {
+    background-color: var(--surface-overlay);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.moneyLine {
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-900);
+}

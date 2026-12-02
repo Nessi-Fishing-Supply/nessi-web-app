@@ -17,6 +17,9 @@ import { useShellIdentity } from '@/features/shell/hooks/use-shell-identity';
 import { useAddresses } from '@/features/addresses/hooks/use-addresses';
 import AddressFormModal from '@/features/addresses/components/address-form-modal';
 import { useCart, useRemoveFromCart } from '@/features/cart/hooks/use-cart';
+import { useGuestCart } from '@/features/cart/hooks/use-guest-cart';
+import useCartMergeStore from '@/features/cart/stores/cart-merge-store';
+import { cartEstimate, checkoutMatchesCart } from '@/features/checkout/utils/cart-estimate';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { resolveFulfillment } from '@/features/listings/utils/fulfillment';
 import { heldLinesNotice, splitHeldLines } from '@/features/cart/utils/hold-state';
@@ -106,8 +109,23 @@ export default function CheckoutFlow() {
   );
   const heldNotice = heldLinesNotice(heldCart.length);
 
+  // Signing in from a guest cart merges it into the account's cart. Until that is done (and the
+  // merged cart fetched), nothing here prices or holds anything: the summary would be stale.
+  const mergeRunning = useCartMergeStore.use.merging();
+  const mergeFailed = useCartMergeStore.use.failed();
+  const cartChanged = useCartMergeStore.use.cartChanged();
+  const guestCartCount = useGuestCart().count;
+  const mergePending = mergeRunning || (!!user && guestCartCount > 0 && !mergeFailed);
+
   const record = current.data ?? null;
-  const checkout: CheckoutSummary | null = record?.status === 'open' && !holdEnded ? record : null;
+  // A checkout opened before the merge priced a different cart: start afresh rather than resume it.
+  const staleAfterMerge =
+    cartChanged &&
+    record?.status === 'open' &&
+    !cart.isFetching &&
+    !checkoutMatchesCart(record.lines, buyableCart);
+  const checkout: CheckoutSummary | null =
+    record?.status === 'open' && !holdEnded && !staleAfterMerge ? record : null;
   const lapsed = holdEnded || record?.status === 'expired';
 
   // Only a shipped line needs an address. A cart of nothing but local-pickup lines skips the
@@ -134,6 +152,12 @@ export default function CheckoutFlow() {
     },
     [router],
   );
+
+  // The merge added lines the buyer did not just choose: show them the cart before charging.
+  useEffect(() => {
+    if (mergePending) return;
+    if (useCartMergeStore.getState().consumeReturnToCart()) router.replace('/cart');
+  }, [mergePending, router]);
 
   // Shops sell; members buy. Same rule as the cart.
   useEffect(() => {
@@ -248,6 +272,7 @@ export default function CheckoutFlow() {
     setStartError(null);
     start.mutate(addressId, {
       onSuccess: () => {
+        useCartMergeStore.getState().checkoutStarted();
         setProblems([]);
         setHoldEnded(false);
         setPay(null);
@@ -295,29 +320,30 @@ export default function CheckoutFlow() {
   useEffect(() => {
     if (autoStarted.current || checkout || needsAddress || !cartReady) return;
     if (current.isLoading || start.isPending || problems.length > 0 || startError) return;
+    if (mergePending || useCartMergeStore.getState().returnToCart) return;
     autoStarted.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the pickup-only checkout mutation, which clears error state first
     startWithAddress();
     // startWithAddress reads the same state listed here; it is not memoized.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkout, needsAddress, cartReady, current.isLoading, start.isPending, problems, startError]);
+  }, [
+    checkout,
+    needsAddress,
+    cartReady,
+    current.isLoading,
+    start.isPending,
+    problems,
+    startError,
+    mergePending,
+  ]);
 
-  const cartTotals = useMemo(() => {
-    return buyableCart.reduce(
-      (acc, item) => {
-        const qty = (item as { quantity?: number }).quantity ?? 1;
-        return {
-          itemCount: acc.itemCount + qty,
-          subtotalCents: acc.subtotalCents + item.listing.price_cents * qty,
-        };
-      },
-      { itemCount: 0, subtotalCents: 0 },
-    );
-  }, [buyableCart]);
+  // Before checkout starts, the summary shows what the cart already showed (same arithmetic);
+  // the server's numbers replace it from Review on, and they agree.
+  const cartTotals = useMemo(() => cartEstimate(buyableCart), [buyableCart]);
 
   if (activeContext.type === 'shop') return null;
 
-  const loading = authLoading || current.isLoading || cart.isLoading;
+  const loading = authLoading || current.isLoading || cart.isLoading || mergePending;
   if (loading) {
     return (
       <Container className={styles.page}>
@@ -367,7 +393,11 @@ export default function CheckoutFlow() {
         subtotalCents: checkout.totals.subtotalCents,
         shippingCents: checkout.totals.shippingCents,
       }
-    : { ...cartTotals, shippingCents: null };
+    : {
+        itemCount: cartTotals.itemCount,
+        subtotalCents: cartTotals.subtotalCents,
+        shippingCents: cartTotals.shippingCents,
+      };
 
   const totalLabel =
     summaryNumbers.shippingCents === null
@@ -524,7 +554,9 @@ export default function CheckoutFlow() {
             description="The items went back on sale. Confirm your address to hold them again — nothing was charged."
           />
         )}
-        {checkout && <HoldNotice expiresAt={checkout.expiresAt} onExpired={handleHoldExpired} />}
+        {checkout && (
+          <HoldNotice expiresAt={checkout.expiresAt} onExpired={handleHoldExpired} step={step} />
+        )}
         {heldNotice && (
           <InlineBanner variant="info" title="Not in this order" description={heldNotice} />
         )}

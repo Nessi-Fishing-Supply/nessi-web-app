@@ -3,10 +3,15 @@
 import Image from 'next/image';
 import { HiOutlinePhotograph } from 'react-icons/hi';
 
+import Pill from '@/components/indicators/pill';
 import { formatPriceExact } from '@/features/shared/utils/format';
-import OrderStatusBadge from '@/features/orders/components/order-status-badge';
-import { STATUS_LABELS } from '@/features/orders/types/order';
-import type { OrderStatus, OrderWithListing } from '@/features/orders/types/order';
+import {
+  BUYER_TONE_PILL,
+  describeBuyerOrder,
+  orderSellerDisplay,
+  toBuyerOrderInput,
+} from '@/features/orders/utils/buyer-order-status';
+import type { OrderWithListing } from '@/features/orders/types/order';
 
 import styles from './order-card.module.scss';
 
@@ -17,11 +22,12 @@ interface OrderCardProps {
 }
 
 export default function OrderCard({ order, isSelected = false, onSelect }: OrderCardProps) {
-  const status = order.status as OrderStatus;
   const title = order.listing?.title ?? 'Item';
   const price = formatPriceExact(order.amount_cents);
-  const statusLabel = STATUS_LABELS[status] ?? status;
-  const sellerName = `${order.seller.first_name} ${order.seller.last_name}`;
+  // The same words the order page uses (utils/buyer-order-status.ts).
+  const view = describeBuyerOrder(toBuyerOrderInput(order));
+  const statusLabel = view.label;
+  const sellerName = orderSellerDisplay(order).name;
   const date = new Date(order.created_at).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
@@ -70,7 +76,7 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
         </p>
       </div>
       <div className={styles.status}>
-        <OrderStatusBadge status={status} />
+        <Pill color={BUYER_TONE_PILL[view.tone]}>{statusLabel}</Pill>
       </div>
     </article>
   );

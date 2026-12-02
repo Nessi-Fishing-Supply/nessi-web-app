@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Band from '@/components/layout/band';
 import Container from '@/components/layout/container';
-import SellCta from '@/features/shell/components/sell-cta';
 import FeeCalculator from '@/features/listings/components/fee-calculator';
+import SellHeroActions from './sell-hero-actions';
 import styles from './sell-page.module.scss';
 
 /**
@@ -26,8 +26,8 @@ const STEPS = [
   },
   {
     n: '03',
-    title: 'You get paid',
-    body: 'The hold releases when the buyer has it in hand and says it is what you described — or on its own if they go quiet.',
+    title: 'The hold releases',
+    body: 'When the buyer has it in hand and says it is what you described, or on its own if they go quiet. Payouts to your bank are coming soon; until then, released money waits for you on Nessi.',
   },
 ];
 
@@ -58,7 +58,7 @@ export default function SellPage() {
             Six percent when it sells — 99&cent; on anything under $15 — and nothing at all before
             that. No listing fee, no monthly fee, no charge for sitting there.
           </p>
-          <SellCta />
+          <SellHeroActions />
         </Container>
       </section>
 

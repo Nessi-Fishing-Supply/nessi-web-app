@@ -56,7 +56,7 @@ describe('WatchButton', () => {
   it('is a real button with an accessible label and an off toggle state', () => {
     render(<WatchButton listingId="listing-1" />);
 
-    const button = screen.getByRole('button', { name: 'Add to watchlist' });
+    const button = screen.getByRole('button', { name: 'Save' });
     expect(button).toHaveAttribute('type', 'button');
     expect(button).toHaveAttribute('aria-pressed', 'false');
   });
@@ -65,7 +65,7 @@ describe('WatchButton', () => {
     statusState.is_watching = true;
     render(<WatchButton listingId="listing-1" />);
 
-    const button = screen.getByRole('button', { name: 'Remove from watchlist' });
+    const button = screen.getByRole('button', { name: 'Remove from Saved' });
     expect(button).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -76,7 +76,7 @@ describe('WatchButton', () => {
 
     expect(mutate).toHaveBeenCalledWith(false);
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'success', message: 'Added to Watchlist' }),
+      expect.objectContaining({ type: 'success', message: 'Saved' }),
     );
   });
 
@@ -88,7 +88,7 @@ describe('WatchButton', () => {
 
     expect(mutate).toHaveBeenCalledWith(true);
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'success', message: 'Removed from Watchlist' }),
+      expect.objectContaining({ type: 'success', message: 'Removed from Saved' }),
     );
   });
 

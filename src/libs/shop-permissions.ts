@@ -22,6 +22,31 @@ export type RequireShopPermissionOptions = {
   expectedShopId?: string;
 };
 
+/**
+ * Why a shop request was refused. The client revokes the shop context ONLY on
+ * `SHOP_ACCESS_REVOKED` (no membership in the context shop any more); every other 403 is an
+ * answer about one action, and the member stays in the shop (audit SS-B6).
+ */
+export type ShopDenialCode =
+  | 'SHOP_CONTEXT_REQUIRED'
+  | 'SHOP_CONTEXT_MISMATCH'
+  | 'SHOP_ACCESS_REVOKED'
+  | 'SHOP_PERMISSION_DENIED';
+
+const DENIAL_MESSAGES: Record<ShopDenialCode, string> = {
+  SHOP_CONTEXT_REQUIRED: 'Switch to the shop to do this.',
+  SHOP_CONTEXT_MISMATCH: 'You are acting as a different shop.',
+  SHOP_ACCESS_REVOKED: 'You no longer have access to this shop.',
+  SHOP_PERMISSION_DENIED: "Your role in this shop doesn't allow this.",
+};
+
+export function shopDenial(code: ShopDenialCode): NextResponse {
+  return NextResponse.json(
+    { error: DENIAL_MESSAGES[code], code },
+    { status: 403, headers: AUTH_CACHE_HEADERS },
+  );
+}
+
 export async function getShopMemberWithRole(
   userId: string,
   shopId: string,
@@ -74,21 +99,21 @@ export async function requireShopPermission(
 
   const contextHeader = request.headers.get('X-Nessi-Context');
   if (!contextHeader || !contextHeader.startsWith('shop:')) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: AUTH_CACHE_HEADERS });
+    return shopDenial('SHOP_CONTEXT_REQUIRED');
   }
 
   const shopId = contextHeader.slice('shop:'.length);
   if (!shopId) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: AUTH_CACHE_HEADERS });
+    return shopDenial('SHOP_CONTEXT_REQUIRED');
   }
 
   if (options?.expectedShopId && shopId !== options.expectedShopId) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: AUTH_CACHE_HEADERS });
+    return shopDenial('SHOP_CONTEXT_MISMATCH');
   }
 
   const member = await getShopMemberWithRole(user.id, shopId);
   if (!member) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: AUTH_CACHE_HEADERS });
+    return shopDenial('SHOP_ACCESS_REVOKED');
   }
 
   if (member.shop_roles.is_system === true && member.shop_roles.slug === 'owner') {
@@ -96,8 +121,39 @@ export async function requireShopPermission(
   }
 
   if (!meetsLevel(member.shop_roles.permissions, feature, level)) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: AUTH_CACHE_HEADERS });
+    return shopDenial('SHOP_PERMISSION_DENIED');
   }
 
   return { user, shopId, member };
+}
+
+/**
+ * Whether a member's role in a shop grants `feature` at `level` (Owner always does). The same
+ * reading of the matrix as requireShopPermission, for code that already knows which shop an
+ * object belongs to (an order's shop_id) rather than reading it from the context header.
+ */
+export async function hasShopPermission(
+  userId: string,
+  shopId: string,
+  feature: ShopPermissionFeature,
+  level: ShopPermissionLevel,
+): Promise<boolean> {
+  const member = await getShopMemberWithRole(userId, shopId);
+  if (!member) return false;
+  if (member.shop_roles.is_system === true && member.shop_roles.slug === 'owner') return true;
+  return meetsLevel(member.shop_roles.permissions, feature, level);
+}
+
+/**
+ * Whether this member may act as the seller of an order: they listed it, or it is a shop's order
+ * and their role in that shop grants Orders at `level` (a Manager fulfilling the shop's sales).
+ */
+export async function canActAsOrderSeller(
+  userId: string,
+  order: { seller_id: string | null; shop_id: string | null },
+  level: ShopPermissionLevel = 'full',
+): Promise<boolean> {
+  if (order.seller_id === userId) return true;
+  if (!order.shop_id) return false;
+  return hasShopPermission(userId, order.shop_id, 'orders', level);
 }

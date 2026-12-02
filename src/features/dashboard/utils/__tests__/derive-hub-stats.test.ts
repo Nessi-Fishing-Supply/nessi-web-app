@@ -110,57 +110,119 @@ describe('deriveHubStats', () => {
     expect(stats.salesCount).toBe(3);
   });
 
-  it('derives month-over-month sales trend (up, down, flat, from-zero, null)', () => {
+  it('derives month-over-month sales trend (up, down, flat) against a meaningful base', () => {
     const thisMonth = new Date(2026, 8, 3).toISOString();
     const lastMonth = new Date(2026, 7, 20).toISOString();
+    const many = (n: number, created_at: string, prefix: string) =>
+      Array.from({ length: n }, (_, i) => makeOrder({ id: `${prefix}${i}`, created_at }));
+
     const up = deriveHubStats({
       now: NOW,
-      sellerOrders: [
-        makeOrder({ id: '1', created_at: thisMonth }),
-        makeOrder({ id: '2', created_at: thisMonth }),
-        makeOrder({ id: '3', created_at: thisMonth }),
-        makeOrder({ id: '4', created_at: lastMonth }),
-        makeOrder({ id: '5', created_at: lastMonth }),
-      ],
+      sellerOrders: [...many(9, thisMonth, 't'), ...many(6, lastMonth, 'l')],
     });
-    expect(up.salesThisMonth).toBe(3);
-    expect(up.salesLastMonth).toBe(2);
+    expect(up.salesThisMonth).toBe(9);
+    expect(up.salesLastMonth).toBe(6);
     expect(up.salesTrend).toEqual({ direction: 'up', value: '+50%', period: 'vs last month' });
 
     const down = deriveHubStats({
       now: NOW,
-      sellerOrders: [
-        makeOrder({ id: '1', created_at: thisMonth }),
-        makeOrder({ id: '4', created_at: lastMonth }),
-        makeOrder({ id: '5', created_at: lastMonth }),
-      ],
+      sellerOrders: [...many(3, thisMonth, 't'), ...many(6, lastMonth, 'l')],
     });
     expect(down.salesTrend).toEqual({ direction: 'down', value: '−50%', period: 'vs last month' });
 
     const flat = deriveHubStats({
       now: NOW,
+      sellerOrders: [...many(6, thisMonth, 't'), ...many(6, lastMonth, 'l')],
+    });
+    expect(flat.salesTrend).toEqual({ direction: 'flat', value: '0%', period: 'vs last month' });
+  });
+
+  it('never shows a percentage over a tiny base: it says how many sold last month', () => {
+    const thisMonth = new Date(2026, 8, 3).toISOString();
+    const lastMonth = new Date(2026, 7, 20).toISOString();
+    // Nothing yet this month after 2 last month: not "−100%".
+    const quiet = deriveHubStats({
+      now: NOW,
+      sellerOrders: [
+        makeOrder({ id: '4', created_at: lastMonth }),
+        makeOrder({ id: '5', created_at: lastMonth }),
+      ],
+    });
+    expect(quiet.salesTrend).toEqual({ direction: 'flat', value: '2', period: 'last month' });
+
+    const small = deriveHubStats({
+      now: NOW,
       sellerOrders: [
         makeOrder({ id: '1', created_at: thisMonth }),
+        makeOrder({ id: '2', created_at: thisMonth }),
         makeOrder({ id: '4', created_at: lastMonth }),
       ],
     });
-    expect(flat.salesTrend).toEqual({ direction: 'flat', value: '0%', period: 'vs last month' });
+    expect(small.salesTrend).toEqual({ direction: 'up', value: '1', period: 'last month' });
+  });
 
+  it('has no trend when there is nothing to compare against', () => {
     const fromZero = deriveHubStats({
       now: NOW,
-      sellerOrders: [makeOrder({ id: '1', created_at: thisMonth })],
+      sellerOrders: [makeOrder({ id: '1', created_at: new Date(2026, 8, 3).toISOString() })],
     });
-    expect(fromZero.salesTrend).toEqual({
-      direction: 'up',
-      value: '+100%',
-      period: 'vs last month',
-    });
+    expect(fromZero.salesTrend).toBeNull();
 
     const none = deriveHubStats({
       now: NOW,
       sellerOrders: [makeOrder({ id: '1', created_at: daysAgo(90) })],
     });
     expect(none.salesTrend).toBeNull();
+  });
+
+  it('says where the seller’s money is: held, and released but waiting for payouts', () => {
+    const stats = deriveHubStats({
+      now: NOW,
+      payoutsReady: false,
+      sellerOrders: [
+        makeOrder({ id: '1' }), // held 9400
+        makeOrder({
+          id: '2',
+          status: 'released',
+          escrow_status: 'released',
+          released_at: daysAgo(2),
+          amount_cents: 5000,
+          nessi_fee_cents: 300,
+        }),
+      ],
+    });
+    expect(stats.heldCents).toBe(9400);
+    expect(stats.releasedCents).toBe(4700);
+    expect(stats.releasedAwaitingPayouts).toBe(true);
+  });
+
+  it('lists the buyer’s orders in progress, the ones needing them first, with the next step', () => {
+    const stats = deriveHubStats({
+      now: NOW,
+      buyerOrders: [
+        makeOrder({
+          id: 'waiting',
+          status: 'paid',
+          listing: { title: 'Reel', cover_photo_url: null },
+          seller: { first_name: 'Tom', last_name: 'B' },
+        } as Partial<OrderWithListing>),
+        makeOrder({
+          id: 'check',
+          status: 'delivered',
+          verification_deadline: new Date(NOW.getTime() + 2 * DAY).toISOString(),
+          listing: { title: 'Rod', cover_photo_url: null },
+          seller: { first_name: 'Dana', last_name: 'R' },
+        } as Partial<OrderWithListing>),
+        makeOrder({ id: 'done', status: 'released' }),
+      ],
+    });
+    expect(stats.buyerNextUp.map((o) => o.id)).toEqual(['check', 'waiting']);
+    expect(stats.buyerNextUp[0]).toMatchObject({
+      title: 'Rod',
+      label: 'Check it over',
+      tone: 'action',
+    });
+    expect(stats.buyerNextUp[1].label).toBe('Waiting to ship');
   });
 
   it('buckets seller orders into 8 weekly windows ending now, oldest first', () => {

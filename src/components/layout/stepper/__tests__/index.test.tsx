@@ -86,4 +86,11 @@ describe('Stepper', () => {
     first.focus();
     expect(first).toHaveFocus();
   });
+
+  it('marks a step after the current one done when it says so', () => {
+    render(
+      <Stepper steps={[{ label: 'Photos' }, { label: 'Details', completed: true }]} current={1} />,
+    );
+    expect(screen.getByText('Details, step 2 of 2 — done')).toBeInTheDocument();
+  });
 });

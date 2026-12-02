@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import BottomSheet from '@/components/layout/bottom-sheet';
 import Button from '@/components/controls/button';
 import LoginForm from '@/features/auth/components/login-form';
-import RegisterForm from '@/features/auth/components/registration-form';
+import RegisterForm, { type RegisterStep } from '@/features/auth/components/registration-form';
 import { useToast } from '@/components/indicators/toast/context';
 import { createClient } from '@/libs/supabase/client';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
@@ -47,6 +47,7 @@ export default function AuthModals() {
   // synchronous stretch (otp-input/index.tsx:56,62), so a scheduled state update would not be
   // visible to handleRegisterSuccess and the invite branch could never run.
   const inviteAcceptedShopNameRef = useRef<string | null>(null);
+  const [registerStep, setRegisterStep] = useState<RegisterStep>('form');
 
   // BottomSheet does not expose useOverlay's `returnFocusTo`, so the gate's explicit opener is
   // restored here instead. The sheets' own restore runs first (child effects flush before the
@@ -99,6 +100,7 @@ export default function AuthModals() {
 
   const handleRegisterClose = () => {
     inviteAcceptedShopNameRef.current = null;
+    setRegisterStep('form');
     close();
   };
 
@@ -110,7 +112,7 @@ export default function AuthModals() {
     if (acceptedShopName) {
       showToast({
         type: 'success',
-        message: `You've joined ${acceptedShopName}!`,
+        message: `You've joined ${acceptedShopName}`,
         description: 'You now have access to this shop.',
       });
       close(); // any continuation is discarded — the invite flow owns the destination
@@ -130,10 +132,11 @@ export default function AuthModals() {
     }
 
     const continuation = takeContinuation();
+    setRegisterStep('form');
     close();
     showToast({
       type: 'success',
-      message: 'Welcome to Nessi!',
+      message: 'Welcome to Nessi',
       description: 'Your account is ready.',
     });
     runContinuation(continuation);
@@ -164,15 +167,18 @@ export default function AuthModals() {
       </BottomSheet>
 
       <BottomSheet
-        title={getRegisterTitle()}
+        title={getRegisterTitle(registerStep)}
         isOpen={modal === 'register'}
         onClose={handleRegisterClose}
       >
         {modal === 'register' && (
           <div style={SHEET_BODY_GUTTER}>
-            {copy.description && <p className={styles.reason}>{copy.description}</p>}
+            {copy.description && registerStep === 'form' && (
+              <p className={styles.reason}>{copy.description}</p>
+            )}
             <RegisterForm
               onSuccess={handleRegisterSuccess}
+              onStepChange={setRegisterStep}
               onSwitchToLogin={switchToLogin}
               inviteToken={inviteToken ?? undefined}
               onInviteAccepted={(data) => {

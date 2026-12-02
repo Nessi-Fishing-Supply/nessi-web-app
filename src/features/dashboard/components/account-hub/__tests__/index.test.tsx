@@ -165,7 +165,7 @@ describe('AccountHub', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
   });
 
-  it('member (non-seller): welcome h1, StartSellingCta opens seller onboarding, no seller actions, Log out calls useLogout', async () => {
+  it('member (non-seller): welcome h1, StartSellingCta opens seller onboarding, no seller actions, Sign out calls useLogout', async () => {
     renderHub();
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
@@ -179,12 +179,12 @@ describe('AccountHub', () => {
     expect(screen.queryByRole('link', { name: /payouts/i })).not.toBeInTheDocument();
     await waitFor(() => expect(screen.getByText('2 items')).toBeInTheDocument());
     expect(screen.getByRole('link', { name: /messages/i })).toHaveAccessibleDescription('2 unread');
-    fireEvent.click(screen.getByRole('button', { name: /log out/i }));
+    fireEvent.click(screen.getByRole('button', { name: /sign out/i }));
     expect(shell.logout).toHaveBeenCalledTimes(1);
     expect(document.querySelector('main')).toBeNull();
   });
 
-  it('member seller: tiles, seller actions, Payouts only with Stripe, upgrade prompt with snooze', async () => {
+  it('member seller: tiles, seller actions, Payouts for every seller, upgrade prompt with snooze', async () => {
     svc.getMember.mockResolvedValue(member({ is_seller: true, is_stripe_connected: true }));
     svc.getSellerListings.mockResolvedValue([
       listing('a'),
@@ -202,7 +202,11 @@ describe('AccountHub', () => {
       'href',
       '/dashboard/sales',
     );
-    await waitFor(() => expect(screen.getByText('$125.00 available')).toBeInTheDocument());
+    // Payouts works without a payout account, so every seller has it.
+    expect(screen.getByRole('link', { name: /^payouts/i })).toHaveAttribute(
+      'href',
+      '/dashboard/payouts',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Later' }));
     expect(localStorage.getItem(SHOP_UPGRADE_DISMISSED_KEY)).not.toBeNull();
     expect(screen.queryByRole('heading', { name: /open your shop/i })).not.toBeInTheDocument();
@@ -215,7 +219,40 @@ describe('AccountHub', () => {
     const cta = await screen.findByRole('button', { name: 'Create your first listing' });
     fireEvent.click(cta);
     expect(shell.onSell).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('link', { name: /payouts/i })).not.toBeInTheDocument();
+  });
+
+  it('a seller sees their selling first and their buying beneath', async () => {
+    svc.getMember.mockResolvedValue(member({ is_seller: true }));
+    renderHub();
+    const selling = await screen.findByRole('heading', { name: 'Your selling' });
+    const buying = screen.getByRole('heading', { name: 'Your buying' });
+    expect(selling.compareDocumentPosition(buying) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('a member who never sold sees their buying, with their orders’ next steps, and no selling', async () => {
+    svc.getOrders.mockResolvedValue([
+      {
+        id: 'o-1',
+        status: 'paid',
+        escrow_status: 'held',
+        fulfillment_method: 'shipping',
+        created_at: new Date().toISOString(),
+        shipped_at: null,
+        delivered_at: null,
+        verification_deadline: null,
+        released_at: null,
+        buyer_accepted_at: null,
+        carrier: null,
+        listing: { title: 'Stradic reel', cover_photo_url: null },
+        seller: { first_name: 'Tom', last_name: 'Baker' },
+      },
+    ]);
+    renderHub();
+    await screen.findByRole('heading', { name: 'Your buying' });
+    expect(screen.queryByRole('heading', { name: 'Your selling' })).not.toBeInTheDocument();
+    const row = await screen.findByRole('link', { name: /Stradic reel/ });
+    expect(row).toHaveAttribute('href', '/dashboard/orders?orderId=o-1');
+    expect(row).toHaveTextContent('Waiting to ship');
   });
 
   it('onboarding-incomplete member sees a non-live nudge (no alert role)', async () => {

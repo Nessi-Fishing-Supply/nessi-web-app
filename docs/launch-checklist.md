@@ -14,7 +14,32 @@ Items to address before Nessi goes to production. Organized by priority.
 
 ## High Priority (should-have for launch)
 
-- [ ] **Branded email templates** — Replace Supabase default auth email templates with branded versions using React Email + Resend. Covers: signup verification, password reset, email change confirmation.
+- [ ] **`seller_id` is nullable in the database but not in `src/types/database.ts`** (2026-12-03) —
+      `20261203000400` made `orders.seller_id` and `listings.seller_id` nullable (`ON DELETE SET NULL`)
+      so a seller with past sales can delete their account; their orders survive as "Former member".
+      The hand-edited types keep both `string`, because ~25 call sites in orders, cart, listings and
+      webhooks pass them on as non-null. Null only occurs on records of a deleted seller, which are
+      finished (deletion is refused while an order is in flight) and whose listings are soft-deleted.
+      The next `pnpm db:types` will make them `string | null` and `pnpm typecheck` will list each site
+      to guard.
+- [ ] **Auth email templates on the hosted project** (audit SB-B4, 2026-12-03) — The app asks for an
+      8-digit code at sign-up, password reset and email change. Supabase's default templates send only a
+      link, so on a project with the defaults those journeys strand the member. The repo now ships the
+      templates (`supabase/templates/confirmation.html`, `recovery.html`, `email_change.html`), wired in
+      `supabase/config.toml`, but **hosted template settings cannot be seen or set from the repo**. Before
+      launch, in Dashboard → Authentication:
+  - **Email Templates**: paste each file into "Confirm signup", "Reset password" and "Change email
+    address", with the subjects from `config.toml` ("Your Nessi code", "Reset your Nessi password",
+    "Confirm your new email for Nessi"). Each must contain `{{ .Token }}`.
+  - **Providers → Email**: "Confirm email" ON; "Email OTP Length" = 8 (`OTP_LENGTH`); OTP expiry 3600.
+  - **URL Configuration**: Redirect URLs must include `<NEXT_PUBLIC_APP_URL>/api/auth/callback` for
+    every deployed origin (the email's fallback link is `{{ .RedirectTo }}`, which the app sets from
+    `NEXT_PUBLIC_APP_URL`; a URL not on the list falls back to Site URL and the link lands on Home).
+  - **SMTP**: a real sender (Resend SMTP) — the built-in one is rate-limited to a few emails an hour.
+  - Then run the journey on the hosted project: create an account, enter the code, sign in; reset a
+    password by code and by link. Locally, `pnpm tsx --env-file=.env.local scripts/prove-auth-email.ts`
+    does this against Mailpit.
+- [ ] **Branded email templates** — The auth templates above are hand-written HTML in step with `src/features/email/templates/layout.ts`; replace with React Email + Resend if the transactional emails move there.
 - [ ] **Transactional email layer** — Mostly shipped. The Resend layer lives in `src/features/email/` (client, sender, shared HTML layout) with 9 templates: order-shipped, order-delivered, order-released, order-disputed, new-message, offer-notification, price-drop, invite-to-shop, ownership-transfer. Not React Email — the templates are plain TS functions that return an `EmailTemplate`, and there is no `react-email` dependency in `package.json`. Remaining: an order-confirmation email to the buyer at purchase time, which no template covers.
 - [ ] **Error monitoring** — Sentry (free tier: 5K errors/month) for error aggregation, deduplication, alerting. Install with `npx @sentry/wizard@latest -i nextjs`. Purely additive.
 - [ ] **Rate limiting** ([#48](https://github.com/Nessi-Fishing-Supply/Nessi-Web-App/issues/48)) — Application-level rate limiting via Upstash Redis on critical API routes. Checkpoint audit findings:
@@ -23,7 +48,7 @@ Items to address before Nessi goes to production. Organized by priority.
   - `POST /api/listings/upload` — storage/CPU abuse risk (20 req/min per user)
   - No `vercel.json` WAF rules configured yet — consider Vercel Firewall rules as defense-in-depth
 - [ ] **Heartbeat fetch has no timeout** — `useOnlineStatus` fires `fetch('/api/members/heartbeat')` on mount and every 60s with no `AbortSignal.timeout()` and a bare `.catch()` that swallows everything (`src/features/messaging/hooks/use-online-status.ts:15-24`); `AbortSignal.timeout` appears nowhere in `src/`. A hung request is never abandoned — a 52-second hang reached the logs during Phase 0 — and the interval keeps queueing new ones behind it. Give it a timeout signal; the auth services already have the pattern in `withTimeout`.
-- [ ] **`slugs` has no foreign keys** (checkpoint audit 2026-03-22, finding #9) — `slugs` is polymorphic (`entity_type` + `entity_id`, `supabase/migrations/20260320000003_create_shops_shop_members_slugs_tables.sql:46-51`) with no FK to `members` or `shops` and no `ON DELETE CASCADE`. Re-checked 2026-09-05 and the orphan is no longer reachable through anything we ship: the `on_member_before_delete` trigger releases the member's slug and their owned shops' slugs (`supabase/migrations/20260320000005_fix_shop_members_rls_and_cascade.sql:54-74`), `DELETE /api/auth/delete-account` repeats it belt-and-suspenders (`src/app/api/auth/delete-account/route.ts:220-226`), and `DELETE /api/shops/[id]` now releases the shop slug (`src/app/api/shops/[id]/route.ts:102-107`) — which also closes checkpoint finding #20. What remains is that integrity lives in one trigger and three call sites rather than in the schema, so the next deletion path that forgets reserves a name forever. Add the FKs while the table is still small.
+- [ ] **`slugs` has no foreign keys** (checkpoint audit 2026-03-22, finding #9) — `slugs` is polymorphic (`entity_type` + `entity_id`, `supabase/migrations/20260320000003_create_shops_shop_members_slugs_tables.sql:46-51`) with no FK to `members` or `shops` and no `ON DELETE CASCADE`. Re-checked 2026-09-05 and the orphan is no longer reachable through anything we ship: the `on_member_before_delete` trigger releases the member's slug and their owned shops' slugs (`supabase/migrations/20260320000005_fix_shop_members_rls_and_cascade.sql:54-74`), `DELETE /api/auth/delete-account` used to repeat it (it no longer does: since 2026-12-03 the route touches nothing before the delete, and the trigger is the one place), and `DELETE /api/shops/[id]` now releases the shop slug (`src/app/api/shops/[id]/route.ts:102-107`) — which also closes checkpoint finding #20. What remains is that integrity lives in one trigger and three call sites rather than in the schema, so the next deletion path that forgets reserves a name forever. Add the FKs while the table is still small.
 - [ ] **API route tests** (checkpoint audit 2026-03-22, finding #28) — March recorded "18+ API routes have no tests". Re-counted 2026-09-05 the gap is much larger: 95 `route.ts` files exporting 116 handlers, against 3 test files covering 5 handlers — `POST /api/auth/register`, `POST /api/auth/check-email`, and GET/PUT/DELETE on `/api/listings/[id]`. Nothing covers orders, payments, messaging, reservations or the cron endpoints, which are the routes that move money.
 
 ## High Priority — Auth Polish
@@ -49,7 +74,7 @@ Items to address before Nessi goes to production. Organized by priority.
 
 Recorded when the navigation shell + account hub landed (`docs/superpowers/specs/2026-09-02-redesign-sp1-navigation-shell-design.md`). None blocks launch; each is a conscious deferral.
 
-- [ ] **Dashboard summary endpoint + shop-context Sales** — There is no `src/app/api/dashboard/` at all; the hub composes itself from 16 separate query hooks (`src/features/dashboard/hooks/use-hub-summary.ts:93-121`). Add `GET /api/dashboard/summary` (context-aware via the `X-Nessi-Context` header the listings routes already read, validated with `requireShopPermission` from `src/libs/shop-permissions.ts:57`, key `['dashboard', 'summary', contextKey]`) to collapse those requests and unlock shop sales / escrow / payout tiles and a shop-context Sales quick action. Until then the shop hub shows "Shop sales reporting is coming — your personal sales are under your member profile" (`src/features/dashboard/components/account-hub/index.tsx:49`), and the SideNav's shop-context "Sales" item (`src/components/navigation/side-nav/index.tsx:54-58`) still opens the acting member's personal sales — `/api/orders/seller` delegates to `getOrdersBySellerServer`, which filters `seller_id = user.id` with no shop scoping (`src/features/orders/services/order-server.ts:36`).
+- [ ] **Dashboard summary endpoint + shop-context Sales** — There is no `src/app/api/dashboard/` at all; the hub composes itself from 16 separate query hooks (`src/features/dashboard/hooks/use-hub-summary.ts:93-121`). Add `GET /api/dashboard/summary` (context-aware via the `X-Nessi-Context` header the listings routes already read, validated with `requireShopPermission` from `src/libs/shop-permissions.ts:57`, key `['dashboard', 'summary', contextKey]`) to collapse those requests and unlock shop sales / escrow / payout tiles and a shop-context Sales quick action. Until then the shop hub shows "Shop sales reporting is coming — your personal sales are under your member profile" (`src/features/dashboard/components/account-hub/index.tsx:49`), and the hub has no shop sales totals. Sales itself is scoped by context since 2026-12-03 (audit SS-S17): `orders.shop_id` records the selling shop, `/api/orders/seller` lists the shop's orders in shop context (Orders permission required) and only non-shop sales in member context.
 - [ ] **Stripe Connect onboarding dead end** — The hub's Payouts action only appears when `member.is_stripe_connected` (`src/features/dashboard/components/account-hub/index.tsx:184`; the balance query is gated the same way at `src/features/dashboard/hooks/use-hub-summary.ts:117`). There is no "Set up payouts" entry because no Connect onboarding route exists under `src/app/api/`. Add the route, then a "Set up payouts" quick action for sellers without a connected account.
 - [ ] **Cart icon placement** — Kept in the TopBar `actions` slot (`src/components/navigation/top-bar/index.tsx:25-26`) with its numeric count on every width (`src/features/cart/components/cart-icon/index.tsx:25-28`) — a documented DS deviation, since the "no count badge" rule is scoped to the tab bar. SP3 (listing detail + cart) decides its final home.
 - [ ] **Persistent toast live-region** — The provider renders a plain `<div className={styles.overlay}>` only while a toast exists (`src/components/indicators/toast/context.tsx:61-63`), and each `Toast` carries its own `role="status"` / `role="alert"` and `aria-live` (`src/components/indicators/toast/index.tsx:72`). Because the region mounts with its content, an announcement can be missed on first render. Add a permanently mounted live-region the toasts write into.
@@ -59,19 +84,60 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
 
 ## Legal pages — blocker (added 2026-09-08)
 
-- [ ] **Terms of Service** — `/terms` now exists and is **deliberately empty of terms**
-      (`src/app/(frontend)/terms/page.tsx`). It carries a notice saying the document is unpublished, a
-      list of what it will cover, and nothing a reader could mistake for a contract. Required before
-      launch: Nessi takes payments through Stripe, holds funds in escrow, and hosts user-generated
-      listings. Stripe's connected-account requirements expect published terms. **The page must not be
-      filled in by anyone but counsel** — plausible-sounding clauses are worse than the placeholder,
-      because a buyer would read them and believe them.
-- [ ] **Privacy Policy** — `/privacy` exists under the same rule
-      (`src/app/(frontend)/privacy/page.tsx`). Its "What Nessi handles today" section is a plain
-      description of current practice, every line of it checkable against the code (Stripe for cards,
-      Resend for email, `src/libs/moderation` for message screening, `orders_buyer_id_fkey ON DELETE
-SET NULL` for what survives account deletion). The published policy still needs the legal basis
-      per item, retention periods, every processor named, and the data-subject request route.
+- [ ] **Terms of Service — drafted 2026-12-02, needs counsel review before launch.** Until then
+      `/terms` held no terms at all, on the rule that plausible-sounding clauses a buyer would believe
+      are worse than a placeholder. The owner then asked for a first-pass draft as a starting point.
+      `src/app/(frontend)/terms/page.tsx` now carries it, under a "Draft for review" notice that says
+      it is not in effect, not reviewed by a lawyer and not a contract. Every factual clause describes
+      what the code does today (sources in the page's header comment); where the product does not do
+      what a term would normally promise, the clause says so instead of inventing it. Blanks counsel
+      must fill render as highlighted `[… — for counsel]` marks. Required before launch: Nessi takes
+      payments through Stripe, holds funds, and hosts user-generated listings, and Stripe's
+      connected-account requirements expect published terms. **Do not remove the draft notice until
+      counsel has signed off.**
+- [ ] **Privacy Policy — drafted 2026-12-02, needs counsel review before launch.**
+      `src/app/(frontend)/privacy/page.tsx`, same rule and same notice. Names every processor the code
+      uses (Supabase, Stripe, Resend, Vercel incl. Analytics and Speed Insights), and describes
+      retention as `DELETE /api/auth/delete-account` and the foreign keys actually behave.
+- [ ] **For counsel — decisions and blanks in the two drafts, most important first:**
+  1. **Legal entity, address, governing law and venue.** No company name, entity type, state or
+     address exists anywhere in the repo; all are marked blanks. Also: courts or arbitration, and
+     any class-action waiver.
+  2. **Chargeback after release.** A card dispute on money already paid to a seller is only logged
+     (`charge-dispute-created.ts`). Who bears it (reverse the Transfer, debit the seller, Nessi
+     absorbs) must be decided before the terms can say.
+  3. **Dispute outcomes.** Problem reports are settled by hand with no written standard: partial
+     refunds, return shipping and who pays for it, evidence, and timelines are undefined.
+  4. **Cancellations.** No in-app cancel for buyer or seller after payment; the draft routes it to
+     support. Decide whether that is acceptable or a feature is needed. No ship-by deadline exists.
+  5. **Sales tax.** Nessi collects and remits none; most US states treat a marketplace like this as
+     a marketplace facilitator.
+  6. **Minimum age and identity.** Sign-up checks neither. The registration checkbox ("I accept the
+     terms and conditions") links to nothing and the acceptance is not stored with a date or
+     version, so there is no record of which terms anyone agreed to.
+  7. **Shop payouts.** A shop sale pays the member who created the listing, not the shop or its
+     owner. Owner responsibility for shop members' conduct is marked "confirm".
+  8. **Prohibited items.** The list (firearms, live bait/animals, protected-wildlife fly-tying
+     materials, licenses, counterfeits, hazmat) is a suggestion; nothing enforces it beyond text
+     screening and member reports.
+  9. **Content license scope** (promotional use beyond Nessi) and a **DMCA agent/procedure**.
+  10. **Liability cap, fee-change notice period, terms-change notice period, suspension
+      notice/appeal.**
+  11. **Privacy:** applicable state laws (CCPA/CPRA and others) and required disclosures; non-US
+      visitors; fixed retention periods; business-transfer clause; that pre-redaction message text
+      is retained (`messages.original_content`, `moderation_flags`); that message photos sit in a
+      **public** bucket; that the "marketing" email switch defaults on and no email carries an
+      unsubscribe link.
+  12. **Support mailbox.** Both pages, `/help` and the order screen use
+      `support@nessifishingsupply.com`; confirm the mailbox exists and is monitored.
+- [ ] **Product gaps the drafts had to describe rather than promise** (fix or keep the wording):
+      account deletion cannot complete for anyone who has sold (`orders_seller_id_fkey` RESTRICT, and
+      personal listings with orders block the `products_member_id_fkey` cascade), and the route
+      soft-deletes every listing **before** that failure, so a failed deletion leaves the account
+      alive with all its listings taken down; `cleanupMessageImages` runs after the participant
+      rows have cascaded away, so message photos are never removed; only the "messages" email
+      switch is honored, the other three are saved and ignored; there is no Stripe Connect
+      onboarding, so seller funds stay held (see "Stripe Connect onboarding dead end").
 - [x] **About** — ~~no `/about` route exists.~~ Done: `src/app/(frontend)/about/page.tsx`, real copy,
       no placeholder. `/help`, `/contact` and `/faq` still do not exist and are not linked from
       anywhere — there is no published support address to point them at.
@@ -209,3 +275,29 @@ Found while implementing and reviewing the audit's recommendations. None of thes
 - [ ] **The avatar that once went missing from the desktop top bar** (audit P10) was never
       reproduced. A failed session lookup now resolves to signed-out instead of hanging, which may
       or may not have been the cause.
+
+## Opened by the shops fix pass (2026-12-03)
+
+- [ ] **Shop sales still pay the member who listed the item.** Since migration
+      `20261203000600_shop_ownership_and_permissions.sql` an order for a shop listing records the
+      shop (`orders.shop_id`, set from the listing on insert and backfilled), Sales reports it under
+      the shop, Managers can ship it, and staff with Pricing answer its offers. The money does not
+      follow: `createEscrowReleaseStore` (`src/features/orders/services/release-escrow-store.ts`)
+      selects `seller:members!orders_seller_id_fkey(stripe_account_id)`, so the transfer goes to the
+      lister's Stripe account, which for a Contributor's listing is not the owner's. Left on purpose:
+      `shops.stripe_account_id` / `is_stripe_connected` exist but nothing can set them (there is no
+      Stripe Connect onboarding route for members or shops, see above), so pointing release at the
+      shop today would strand every shop payout. To do once onboarding exists: (1) shop onboarding
+      writes `shops.stripe_account_id`; (2) `CLAIM_SELECT` also selects
+      `shop:shops!orders_shop_id_fkey(stripe_account_id)` and `toReleasable` prefers it when
+      `shop_id` is set; (3) `releaseOrderEscrow` reports `no_seller_account` against the shop; (4)
+      the Terms' "Shop payouts" clause (Legal pages, item 7) is rewritten to match.
+- [ ] **Shop order notifications reach only the lister.** `item_sold`, problem reports and
+      release notifications go to `orders.seller_id`. A shop's Owner and Managers (Orders) should
+      all hear about a shop sale.
+- [ ] **Order detail actions for shop staff** — ship and picked-up accept staff with Orders: full
+      (`canActAsOrderSeller` in `src/libs/shop-permissions.ts`); any other seller-side order
+      action added later must use the same helper rather than `seller_id === user.id`.
+- [ ] **Custom roles and shop subscriptions are hidden, not built.** The "Add Custom Role" upsell
+      and the disabled "Subscription & billing" section promised a Premium plan that cannot be
+      bought; both were removed (audit SS-S19). Bring them back only with a real plan behind them.

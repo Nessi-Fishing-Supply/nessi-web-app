@@ -107,6 +107,74 @@
   color: var(--color-surface-300);
 }
 
+/* A signed-in seller's version of the hero's ask: what is waiting for them, then the next
+   listing. Light on the dark scrim, like the rest of the hero copy. */
+
+.sellerActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  width: 100%;
+  max-width: 28rem;
+}
+
+.nextSteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nextStep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-400);
+  border: 1px solid color-mix(in srgb, var(--color-surface-100) 35%, transparent);
+  border-radius: var(--radius-300);
+  background: color-mix(in srgb, var(--color-surface-100) 10%, transparent);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-surface-100);
+  text-decoration: none;
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-surface-100) 18%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-surface-100);
+    outline-offset: 2px;
+  }
+}
+
+.sellerButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-400);
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-surface-100);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-surface-100);
+    outline-offset: 2px;
+  }
+}
+
 /* ── Sections ───────────────────────────────────────────────────── */
 
 .sectionTitle {

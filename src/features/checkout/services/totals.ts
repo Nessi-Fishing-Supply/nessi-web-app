@@ -45,7 +45,13 @@ export function computeLineShippingCents(
 export function buildCheckoutLine(candidate: CheckoutCandidate): CheckoutLine {
   const listing = candidate.listing!;
   const quantity = Math.max(1, Math.floor(candidate.quantity) || 1);
-  const subtotalCents = listing.price_cents * quantity;
+  // An accepted offer prices one unit, and only ever downward.
+  const agreed =
+    candidate.agreedPriceCents != null && candidate.agreedPriceCents < listing.price_cents
+      ? candidate.agreedPriceCents
+      : null;
+  const subtotalCents =
+    agreed != null ? agreed + listing.price_cents * (quantity - 1) : listing.price_cents * quantity;
   // `validateCheckoutCandidates` rejects a listing that offers neither before it gets here.
   const method = resolveFulfillment(listing, candidate.fulfillmentChoice) ?? 'shipping';
   const shippingCents = computeLineShippingCents(listing, method);
@@ -63,7 +69,7 @@ export function buildCheckoutLine(candidate: CheckoutCandidate): CheckoutLine {
     },
     title: listing.title,
     coverPhotoUrl: listing.cover_photo_url,
-    unitPriceCents: listing.price_cents,
+    unitPriceCents: agreed ?? listing.price_cents,
     priceAtAddCents: candidate.priceAtAddCents,
     quantity,
     subtotalCents,
@@ -78,6 +84,7 @@ export function buildCheckoutLine(candidate: CheckoutCandidate): CheckoutLine {
             location_state: listing.location_state ?? null,
           })
         : null,
+    ...(agreed != null ? { agreedPriceCents: agreed } : {}),
   };
 }
 

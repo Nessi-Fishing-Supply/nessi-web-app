@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 /* Non-modal popover anchored under the AccountTrigger inside the sticky header.
    Sheet tier (--z-800) within the header's own stacking context. lg-only. */
@@ -120,8 +121,39 @@
   text-transform: uppercase;
 }
 
+.group + .group {
+  padding-top: var(--spacing-200);
+  margin-top: var(--spacing-200);
+  border-top: 1px solid var(--color-surface-400);
+}
+
+.groupLabel {
+  @include micro-label;
+
+  margin: 0;
+  padding: var(--spacing-100) var(--spacing-300);
+  color: var(--color-neutral-700);
+}
+
 .footer {
-  padding-top: var(--spacing-300);
+  padding-top: var(--spacing-200);
   border-top: 1px solid var(--color-surface-400);
   margin-top: var(--spacing-200);
+}
+
+// "Sign out" as a quiet row in the item style, never a filled button.
+.signOut {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-600);
+  color: var(--color-neutral-700);
+  text-align: left;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.6;
+  }
 }

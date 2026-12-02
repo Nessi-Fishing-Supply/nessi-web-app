@@ -10,12 +10,12 @@ import {
   HiOutlineClipboardList,
   HiOutlineCog,
   HiOutlineCurrencyDollar,
-  HiOutlineEye,
   HiOutlineHeart,
   HiOutlineShieldCheck,
   HiOutlineShoppingBag,
   HiOutlineUserCircle,
   HiOutlineUserGroup,
+  HiOutlineUsers,
 } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import ErrorState from '@/components/indicators/error-state';
@@ -41,6 +41,7 @@ import HubQuickActions, {
 import HubSalesCard from '@/features/dashboard/components/hub-sales-card';
 import HubActivity from '@/features/dashboard/components/hub-activity';
 import HubSkeleton from '@/features/dashboard/components/hub-skeleton';
+import HubBuyerOrders from '@/features/dashboard/components/hub-buyer-orders';
 import { useHubSummary, type HubSummary } from '@/features/dashboard/hooks/use-hub-summary';
 import { snoozeShopUpgrade, type HubStats } from '@/features/dashboard/utils/derive-hub-stats';
 import styles from './account-hub.module.scss';
@@ -95,9 +96,9 @@ function memberTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
       isLoading: s.sellerOrders.isLoading,
     },
     {
-      id: 'escrow',
-      label: 'Pending escrow',
-      value: formatPriceExact(stats.pendingEscrowCents),
+      id: 'held',
+      label: 'Held for you',
+      value: formatPriceExact(stats.heldCents),
       isLoading: s.sellerOrders.isLoading,
     },
     {
@@ -120,22 +121,14 @@ function shopTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
   ];
 }
 
-function memberActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
-  const actions: HubQuickAction[] = [
-    {
-      id: 'messages',
-      icon: <HiOutlineChatAlt2 />,
-      label: 'Messages',
-      href: '/dashboard/messages',
-      ...countBadge(s.unreadMessages, 'unread'),
-    },
-    {
-      id: 'notifications',
-      icon: <HiOutlineBell />,
-      label: 'Notifications',
-      href: '/dashboard/notifications',
-      ...countBadge(s.unreadNotifications, 'unread'),
-    },
+/** The money line under the selling tiles: where released money is while payouts are not set up. */
+function sellerMoneyNote(stats: HubStats): string | undefined {
+  if (!stats.releasedAwaitingPayouts) return undefined;
+  return `${formatPriceExact(stats.releasedCents)} released from the hold waits with Nessi until payouts are set up.`;
+}
+
+function buyingActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
+  return [
     {
       id: 'orders',
       icon: <HiOutlineClipboardList />,
@@ -148,60 +141,69 @@ function memberActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
         : undefined,
     },
     {
+      id: 'messages',
+      icon: <HiOutlineChatAlt2 />,
+      label: 'Messages',
+      href: '/dashboard/messages',
+      ...countBadge(s.unreadMessages, 'unread'),
+    },
+    {
       id: 'saved',
-      icon: <HiOutlineEye />,
+      icon: <HiOutlineHeart />,
       label: 'Saved',
       href: '/dashboard/watchlist',
       subtitle: s.watchlist.data ? plural(s.watchlist.data.length, 'item') : undefined,
     },
     {
       id: 'following',
-      icon: <HiOutlineHeart />,
+      icon: <HiOutlineUsers />,
       label: 'Following',
       href: '/dashboard/following',
       subtitle: s.following.data ? plural(s.following.data.length, 'seller') : undefined,
     },
+    {
+      id: 'notifications',
+      icon: <HiOutlineBell />,
+      label: 'Notifications',
+      href: '/dashboard/notifications',
+      ...countBadge(s.unreadNotifications, 'unread'),
+    },
+    {
+      id: 'account',
+      icon: <HiOutlineUserCircle />,
+      label: 'Account settings',
+      href: '/dashboard/account',
+    },
   ];
-  if (s.isSeller) {
-    actions.push(
-      {
-        id: 'listings',
-        icon: <HiOutlineShoppingBag />,
-        label: 'Listings',
-        href: '/dashboard/listings',
-        badge: stats.draftListings,
-        badgeLabel: stats.draftListings ? plural(stats.draftListings, 'draft') : undefined,
-      },
-      {
-        id: 'sales',
-        icon: <HiOutlineCurrencyDollar />,
-        label: 'Sales',
-        href: '/dashboard/sales',
-        badge: stats.toShip,
-        badgeLabel: stats.toShip ? `${stats.toShip} to ship` : undefined,
-      },
-    );
-    if (s.member?.is_stripe_connected) {
-      actions.push({
-        id: 'payouts',
-        icon: <HiOutlineCash />,
-        label: 'Payouts',
-        href: '/dashboard/payouts',
-        subtitle: s.balance.data
-          ? `${formatPriceExact(s.balance.data.available)} available`
-          : s.balance.isLoading
-            ? '—'
-            : undefined,
-      });
-    }
-  }
-  actions.push({
-    id: 'account',
-    icon: <HiOutlineUserCircle />,
-    label: 'Account settings',
-    href: '/dashboard/account',
-  });
-  return actions;
+}
+
+function sellingActions(stats: HubStats): HubQuickAction[] {
+  return [
+    {
+      id: 'sales',
+      icon: <HiOutlineCurrencyDollar />,
+      label: 'Sales',
+      href: '/dashboard/sales',
+      badge: stats.toShip,
+      badgeLabel: stats.toShip ? `${stats.toShip} to ship` : undefined,
+    },
+    {
+      id: 'listings',
+      icon: <HiOutlineShoppingBag />,
+      label: 'Listings',
+      href: '/dashboard/listings',
+      badge: stats.draftListings,
+      badgeLabel: stats.draftListings ? plural(stats.draftListings, 'draft') : undefined,
+    },
+    {
+      // Payouts works without a payout account: it shows where every sale's money is.
+      id: 'payouts',
+      icon: <HiOutlineCash />,
+      label: 'Payouts',
+      href: '/dashboard/payouts',
+      subtitle: stats.heldCents > 0 ? `${formatPriceExact(stats.heldCents)} held` : undefined,
+    },
+  ];
 }
 
 function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
@@ -303,6 +305,59 @@ export default function AccountHub() {
   const sellerEmpty = isSeller && summary.listings.isSuccess && stats.activeListings === 0;
   const showKpis = isShopCtx ? summary.can('listings') : isSeller;
 
+  const sellingSection = isMemberCtx && isSeller && (
+    <section className={styles.section} aria-labelledby="hub-selling-title">
+      <h2 id="hub-selling-title" className={styles.sectionTitle}>
+        Your selling
+      </h2>
+      {sellerError ? (
+        <ErrorState
+          variant="banner"
+          message="Couldn't load your selling stats"
+          action={errorAction(sellerQueries)}
+        />
+      ) : (
+        <HubKpiGrid tiles={memberTiles(summary, stats)} note={sellerMoneyNote(stats)} />
+      )}
+      {sellerEmpty && (
+        <div className={styles.emptySeller}>
+          <p className={styles.emptyText}>Your gear is waiting for its first listing.</p>
+          <Button variant="primary" loading={sellBusy} onClick={() => onSell()}>
+            Create your first listing
+          </Button>
+        </div>
+      )}
+      {stats.nonEmptyWeeks >= 2 && (
+        <HubSalesCard
+          weeklyOrders={stats.weeklyOrders}
+          ordersLast8Weeks={stats.ordersLast8Weeks}
+          ordersThisWeek={stats.ordersThisWeek}
+        />
+      )}
+      <HubQuickActions actions={sellingActions(stats)} />
+    </section>
+  );
+
+  const buyingSection = isMemberCtx && (
+    <section className={styles.section} aria-labelledby="hub-buying-title">
+      <h2 id="hub-buying-title" className={styles.sectionTitle}>
+        Your buying
+      </h2>
+      {summary.orders.isError ? (
+        <ErrorState
+          variant="banner"
+          message="Couldn't load your orders"
+          action={errorAction([summary.orders])}
+        />
+      ) : (
+        !summary.orders.isLoading && (
+          <HubBuyerOrders orders={stats.buyerNextUp} activeCount={stats.buyerActiveOrders} />
+        )
+      )}
+      <HubQuickActions actions={buyingActions(summary, stats)} />
+    </section>
+  );
+
   return (
     <div className={styles.root}>
       <HubHeader summary={summary} onSwitch={openContextSheet} />
@@ -311,7 +366,7 @@ export default function AccountHub() {
         <>
           {!member.onboarding_completed_at && (
             <InlineBanner
-              variant="warning"
+              variant="info"
               announce="none"
               title="Finish setting up your profile"
               description="Add your fishing identity so buyers and sellers know who they're dealing with."
@@ -322,93 +377,81 @@ export default function AccountHub() {
         </>
       )}
 
-      {isMemberCtx && !isSeller && (
-        <section aria-label="Start selling">
-          <StartSellingCta onStartSelling={openSellerOnboarding} />
-        </section>
-      )}
+      <div className={styles.columns}>
+        <div className={styles.main}>
+          {/* A seller sees their selling first and their buying beneath; a member who has never
+              sold sees only their buying, with one calm invitation in the side column. */}
+          {sellingSection}
+          {buyingSection}
 
-      {(showKpis || isShopCtx) && (
-        <section className={styles.section} aria-labelledby="hub-kpis-title">
-          <h2 id="hub-kpis-title" className={styles.sectionTitle}>
-            {isShopCtx ? 'Shop performance' : 'Your selling'}
-          </h2>
-          {sellerError ? (
-            <ErrorState
-              variant="banner"
-              message="Couldn't load your selling stats"
-              action={errorAction(sellerQueries)}
-            />
-          ) : (
-            <HubKpiGrid
-              tiles={
-                isShopCtx
-                  ? showKpis
-                    ? shopTiles(summary, stats)
-                    : []
-                  : memberTiles(summary, stats)
-              }
-              note={isShopCtx ? SHOP_SALES_NOTE : undefined}
-            />
+          {isShopCtx && (
+            <>
+              <section className={styles.section} aria-labelledby="hub-kpis-title">
+                <h2 id="hub-kpis-title" className={styles.sectionTitle}>
+                  Shop performance
+                </h2>
+                {sellerError ? (
+                  <ErrorState
+                    variant="banner"
+                    message="Couldn't load your selling stats"
+                    action={errorAction(sellerQueries)}
+                  />
+                ) : (
+                  <HubKpiGrid
+                    tiles={showKpis ? shopTiles(summary, stats) : []}
+                    note={SHOP_SALES_NOTE}
+                  />
+                )}
+              </section>
+              <section className={styles.section} aria-labelledby="hub-actions-title">
+                <h2 id="hub-actions-title" className={styles.sectionTitle}>
+                  Quick actions
+                </h2>
+                <HubQuickActions actions={shopActions(summary, stats)} />
+              </section>
+            </>
           )}
-          {sellerEmpty && (
-            <div className={styles.emptySeller}>
-              <p className={styles.emptyText}>Your gear is waiting for its first listing.</p>
-              <Button variant="primary" loading={sellBusy} onClick={() => onSell()}>
-                Create your first listing
-              </Button>
-            </div>
+        </div>
+
+        <div className={styles.aside}>
+          <HubActivity
+            notifications={summary.notifications.data?.notifications ?? []}
+            isLoading={summary.notifications.isLoading}
+            isError={summary.notifications.isError}
+            onRetry={() => void summary.notifications.refetch()}
+          />
+
+          {isMemberCtx && !isSeller && (
+            <section aria-label="Start selling">
+              <StartSellingCta onStartSelling={openSellerOnboarding} />
+            </section>
           )}
-        </section>
-      )}
 
-      {isMemberCtx && isSeller && stats.nonEmptyWeeks >= 2 && (
-        <HubSalesCard
-          weeklyOrders={stats.weeklyOrders}
-          ordersLast8Weeks={stats.ordersLast8Weeks}
-          ordersThisWeek={stats.ordersThisWeek}
-        />
-      )}
-
-      <section className={styles.section} aria-labelledby="hub-actions-title">
-        <h2 id="hub-actions-title" className={styles.sectionTitle}>
-          Quick actions
-        </h2>
-        <HubQuickActions
-          actions={isShopCtx ? shopActions(summary, stats) : memberActions(summary, stats)}
-        />
-      </section>
-
-      {isMemberCtx && (
-        <section className={styles.section} aria-label="Grow">
-          {summary.showShopUpgrade && !upgradeDismissed ? (
-            <ShopUpgradePrompt
-              listingCount={stats.activeListings}
-              totalSales={stats.salesCount}
-              onUpgrade={() => router.push('/dashboard/shop/create')}
-              onDismiss={() => {
-                snoozeShopUpgrade();
-                setUpgradeDismissed(true);
-              }}
-            />
-          ) : (
-            !hasShops && <CreateShopCta />
+          {isMemberCtx && isSeller && (
+            <section className={styles.section} aria-label="Grow">
+              {summary.showShopUpgrade && !upgradeDismissed ? (
+                <ShopUpgradePrompt
+                  listingCount={stats.activeListings}
+                  totalSales={stats.salesCount}
+                  onUpgrade={() => router.push('/dashboard/shop/create')}
+                  onDismiss={() => {
+                    snoozeShopUpgrade();
+                    setUpgradeDismissed(true);
+                  }}
+                />
+              ) : (
+                !hasShops && <CreateShopCta />
+              )}
+            </section>
           )}
-        </section>
-      )}
-
-      <HubActivity
-        notifications={summary.notifications.data?.notifications ?? []}
-        isLoading={summary.notifications.isLoading}
-        isError={summary.notifications.isError}
-        onRetry={() => void summary.notifications.refetch()}
-      />
+        </div>
+      </div>
 
       {isMemberCtx && <RecentlyViewedStrip />}
 
       <SettingsRow
         type="nav"
-        label="Log out"
+        label="Sign out"
         onClick={() => void logout()}
         className={styles.logoutRow}
       />

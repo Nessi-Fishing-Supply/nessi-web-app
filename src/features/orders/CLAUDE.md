@@ -17,7 +17,7 @@ Sellers mark orders as shipped (providing tracking). The buyer marks it arrived 
 | `id`                       | UUID        | PK, `gen_random_uuid()`                                        |
 | `listing_id`               | UUID        | NOT NULL, FK `listings(id)`                                    |
 | `buyer_id`                 | UUID        | NULL, FK `members(id)` — NULL on account deletion              |
-| `seller_id`                | UUID        | NOT NULL, FK `members(id)`                                     |
+| `seller_id`                | UUID        | NULL, FK `members(id)` ON DELETE SET NULL — "Former member"    |
 | `buyer_email`              | TEXT        | NOT NULL — snapshot at purchase time                           |
 | `amount_cents`             | INTEGER     | NOT NULL — total charged to buyer                              |
 | `nessi_fee_cents`          | INTEGER     | NOT NULL — platform fee retained by Nessi                      |
@@ -392,7 +392,7 @@ the 3-day promise on `/buying`, `/help` and the buyer-protection block.
   (`open` / `resolved`), `resolution`, `resolved_at`. RLS: buyer and seller of the order can read;
   no INSERT/UPDATE/DELETE policy, so a row exists only alongside a frozen order. One open dispute
   per order (partial unique index). Embedded as `disputes` in `ORDER_WITH_LISTING_SELECT`.
-- **Who hears:** the seller gets an `order_problem_reported` notification (link `/dashboard/sales`)
+- **Who hears:** the seller gets an `order_problem_reported` notification (link `/dashboard/sales?orderId=<id>`)
   and the `order-disputed` email; the buyer gets the same email; the report itself is emailed to
   `support@nessifishingsupply.com` (`problem-reported.ts`).
 - **What both see:** `OrderReviewNotice` ("Under review", the reason and description, what
@@ -401,6 +401,63 @@ the 3-day promise on `/buying`, `/help` and the buyer-protection block.
   then sets the order (`refunded`, or `released` with `escrow_status = 'released'`) and the
   dispute (`status = 'resolved'`, `resolution`, `resolved_at`) in SQL. The copy promises only
   "We review it and email you."
+
+### "Seller hasn't shipped" (2026-12-02)
+
+A paid order whose seller never ships used to be a dead end (item reasons open only from
+shipment; auto-deliver counts from shipment). `not_shipped` is a reason in `PROBLEM_REASONS`,
+open once `canBuyerReportNotShipped`: still `paid`, escrow held, and
+`NOT_SHIPPED_REPORT_AFTER_DAYS` (5 for a shipped order, 7 for pickup) after payment
+(`notShippedReportOpensAt`). The form offers `availableProblemReasons(order)` only; the route
+checks the reason against it and passes `reportFromStatuses(reason, method)` (`['paid']` for
+`not_shipped`). `open_order_dispute()` enforces the same wait itself
+(`20261203000300_order_not_shipped_report.sql`). The order page states the date from day one
+("If it hasn't shipped by Dec 13, you can report it here.").
+
+## The buyer's view (`utils/buyer-order-status.ts`)
+
+Every word the buyer reads about an order's state comes from `describeBuyerOrder` (status,
+method, deadlines → pill label + tone, headline, one next-step sentence, primary/secondary
+actions, which report the link opens, the line beside it). The orders list row (`OrderCard`) and
+the page (`OrderDetailPanel`) both use it. `buyerOrderTimeline` gives sentence-case steps with one
+date each ("Paid, Shipped, Arrived, Complete"; pickup "Paid, Collected, Complete"; a report ends
+on "Under review", a refund on "Refunded"), all done on a finished order. `orderSellerDisplay`
+names the shop (linked to `/shop/<slug>`) when the listing has one, else the member. The embed
+carries `listing.location_city/state` (the published pickup area, never a street) and
+`listing.shop(shop_name, slug)`, `seller.slug`. `STATUS_LABELS`/`TIMELINE_STEPS`/
+`getTimelineSteps` remain for the seller's Sales page only.
+
+## The seller's view (`utils/seller-order-status.ts`, 2026-12-02)
+
+The seller side mirrors the buyer's. `describeSellerOrder(order, { payoutsReady })` gives the pill
+label + tone ("To ship", "Arrange pickup", "Shipped", "Arrived", "Complete", "Under review",
+"Refunded"), headline, next step and actions (`ship`, `mark_picked_up`, `message_buyer`).
+`describeSellerMoney` is the one money line: "Held by Nessi until you ship…", "Held until the buyer
+confirms, or Dec 5" (shipped: `shipped_at` + 30 + 3 days), "Releasing" (claim in flight, or check
+window over), "Paid out on Nov 28" **only when payouts are ready**, otherwise "Waiting: set up
+payouts", "Under review", "Refunded". `summarizeSellerEarnings` totals what the seller receives
+(`amount_cents − nessi_fee_cents`) per bucket with the orders behind it. `SALES_TABS`,
+`salesTabFor`, `firstSalesTabWithOrders` drive Sales' tabs (it opens on the first tab with orders,
+or the tab holding `?orderId=`).
+
+- **Sales** (`dashboard/sales/page.tsx`) is list + `SellerOrderPanel` like the buyer's orders page:
+  `?orderId=` opens the sale (SlidePanel below `lg`, a column at `lg`). The panel shows the item,
+  buyer, full ship-to address (recipient and phone when the snapshot has them) with "Copy address",
+  or the pickup arrangement, the money breakdown (item, shipping, Nessi fee, you receive) with the
+  money line, progress and the actions. "Message buyer" / "Arrange pickup" open (or reuse) a
+  `direct` thread between the person handling the sale and the buyer.
+- **Ship dialog** repeats the address and checks the tracking number loosely
+  (`utils/tracking-number.ts`: letters/digits, per-carrier length, a named carrier's number carries
+  digits) with a per-carrier hint; `POST /api/orders/[id]/ship` applies the same check (400).
+- **Seller notifications** link to the sale: `notificationLinks.sellerOrder(id)`
+  (`/dashboard/sales?orderId=…`).
+- **Payouts** reads `GET /api/stripe/earnings` (`services/seller-earnings-server.ts`): held,
+  releasing, under review and released totals and their orders, computed from orders, so it works
+  with no Stripe keys. `mode`: `live` (Stripe configured and seller connected; the page adds the
+  real balance and transfer history), `test` (`NESSI_TEST_PAYMENTS`; lists the recorded `test_tr_`
+  transfers), `not_connected` (a designed "Payouts aren't connected yet" notice). `/api/stripe/balance`
+  and `/api/stripe/payouts` answer from the same ledger instead of calling Stripe when it is not
+  configured or test payments are on.
 
 ## Sales count (`total_transactions`)
 
@@ -490,7 +547,7 @@ Both cron endpoints are protected by `CRON_SECRET` header validation (same patte
 
 **Fire-and-forget emails** — Email dispatch happens after the order update succeeds. Route handlers do not `await` email calls and do not return errors to the client if email fails. This keeps the order mutation fast and decoupled from email deliverability.
 
-**Seller cannot delete account with active orders** — The account deletion gate in `DELETE /api/auth/delete-account` should block deletion if the seller has orders in `paid`, `shipped`, `delivered`, or `verification` status. (To be enforced when account deletion is wired up for sellers.)
+**No one deletes an account with an order in flight** — `DELETE /api/auth/delete-account` refuses while the member is buyer or seller on an order in `paid`, `shipped`, `delivered`, `verification` or `disputed` (see `src/features/auth/CLAUDE.md`). A finished order survives either party's deletion with that side null; `orderSellerDisplay` and the Sales row name the missing party "Former member". The TS types still say `seller_id: string` (see the launch checklist).
 
 **Buyer `null` on deletion** — `buyer_id` is nullable (`ON DELETE SET NULL`). Order history is preserved for the seller even after the buyer deletes their account. `buyer_email` is a snapshot at purchase time and is always present.
 

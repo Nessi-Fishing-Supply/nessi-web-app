@@ -127,6 +127,7 @@ export const PROBLEM_REASONS = [
   { value: 'damaged', label: 'Arrived damaged' },
   { value: 'wrong_item', label: 'Wrong item' },
   { value: 'never_arrived', label: 'Never arrived' },
+  { value: 'not_shipped', label: 'Seller hasn’t shipped' },
   { value: 'other', label: 'Something else' },
 ] as const;
 
@@ -171,4 +172,83 @@ export function canBuyerReportProblem(
 /** The update a report applies: order and escrow frozen together, as a card dispute does. */
 export function disputeUpdate() {
   return { status: 'disputed' as const, escrow_status: 'disputed' as const };
+}
+
+/**
+ * The seller never ships. Without this a paid order whose seller goes quiet is a dead end: the
+ * item reasons open only once it ships, and the auto-deliver cron counts from shipment. After a
+ * fair wait (5 days for a shipped order, 7 for a pickup, which needs two diaries to line up) the
+ * buyer can report it; that freezes the order like any other report and the team refunds it.
+ */
+export const NOT_SHIPPED_REPORT_AFTER_DAYS = { shipping: 5, pickup: 7 } as const;
+
+/** The moment "Seller hasn't shipped" becomes reportable. The order page states it from day one. */
+export function notShippedReportOpensAt(order: {
+  created_at: string;
+  fulfillment_method: string | null;
+}): Date {
+  const wait =
+    order.fulfillment_method === 'pickup'
+      ? NOT_SHIPPED_REPORT_AFTER_DAYS.pickup
+      : NOT_SHIPPED_REPORT_AFTER_DAYS.shipping;
+  return new Date(new Date(order.created_at).getTime() + wait * DAY_MS);
+}
+
+export function canBuyerReportNotShipped(
+  order: {
+    status: string;
+    escrow_status: string;
+    fulfillment_method: string | null;
+    created_at: string;
+  },
+  now: Date = new Date(),
+): boolean {
+  return (
+    order.status === 'paid' &&
+    order.escrow_status === 'held' &&
+    notShippedReportOpensAt(order).getTime() <= now.getTime()
+  );
+}
+
+export type ProblemReasonOption = { value: ProblemReason; label: string };
+
+/**
+ * The reasons the report form offers for this order right now. Item reasons follow
+ * `canBuyerReportProblem`; "not shipped" follows `canBuyerReportNotShipped`, and on a pickup order
+ * reads as the pickup it is ("never arrived" means nothing there).
+ */
+export function availableProblemReasons(
+  order: {
+    status: string;
+    escrow_status: string;
+    fulfillment_method: string | null;
+    verification_deadline: string | null;
+    created_at: string;
+  },
+  now: Date = new Date(),
+): ProblemReasonOption[] {
+  const isPickup = order.fulfillment_method === 'pickup';
+  const itemReasons = canBuyerReportProblem(order, now);
+  const notShipped = canBuyerReportNotShipped(order, now);
+  const options: ProblemReasonOption[] = [];
+  for (const reason of PROBLEM_REASONS) {
+    if (reason.value === 'not_shipped') {
+      if (notShipped) {
+        options.push({
+          value: reason.value,
+          label: isPickup ? 'Seller hasn’t arranged the pickup' : reason.label,
+        });
+      }
+      continue;
+    }
+    if (!itemReasons) continue;
+    if (isPickup && reason.value === 'never_arrived') continue;
+    options.push({ value: reason.value, label: reason.label });
+  }
+  return options;
+}
+
+/** The statuses a report with this reason may freeze, passed to `open_order_dispute()`. */
+export function reportFromStatuses(reason: ProblemReason, method: string = 'shipping'): string[] {
+  return reason === 'not_shipped' ? ['paid'] : problemReportStatuses(method);
 }

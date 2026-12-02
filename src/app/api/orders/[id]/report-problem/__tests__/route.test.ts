@@ -59,7 +59,12 @@ function fakeOpenOrderDispute(rows: Row[], disputes: Row[], caller: () => string
       row.escrow_status === 'held' &&
       row.release_claimed_at === null &&
       (args.p_from_statuses as string[]).includes(row.status as string) &&
-      (deadline === null || new Date(deadline).getTime() > Date.now());
+      (deadline === null || new Date(deadline).getTime() > Date.now()) &&
+      // The migration's own wait for "seller hasn't shipped" (20261203000300).
+      (args.p_reason !== 'not_shipped' ||
+        (row.status === 'paid' &&
+          new Date(row.created_at as string).getTime() <=
+            Date.now() - (row.fulfillment_method === 'pickup' ? 7 : 5) * DAY));
     if (!claimable) return { data: null, error: null };
     Object.assign(row, { status: 'disputed', escrow_status: 'disputed' });
     const id = `dispute-${disputes.length + 1}`;
@@ -179,5 +184,60 @@ describe('POST /api/orders/[id]/report-problem', () => {
     vi.mocked(getOrderByIdServer).mockImplementation(async () => ({ ...rows[0] }) as never);
     expect((await report(VALID)).status).toBe(400);
     expect(disputes).toHaveLength(1);
+  });
+
+  describe('the seller never shipped', () => {
+    const NOT_SHIPPED = {
+      reason: 'not_shipped',
+      description: 'Paid a week ago and no word or tracking since.',
+    };
+    const paidOrder = (daysAgo: number, overrides: Row = {}) =>
+      deliveredOrder({
+        status: 'paid',
+        delivered_at: null,
+        verification_deadline: null,
+        created_at: new Date(Date.now() - daysAgo * DAY).toISOString(),
+        ...overrides,
+      });
+
+    it('is refused before the 5-day wait, with the reason why', async () => {
+      rows[0] = paidOrder(3);
+      const res = await report(NOT_SHIPPED);
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toMatch(/still has time to ship/);
+      expect(disputes).toHaveLength(0);
+    });
+
+    it('freezes a paid order once the wait is over', async () => {
+      rows[0] = paidOrder(6);
+      const res = await report(NOT_SHIPPED);
+      expect(res.status).toBe(200);
+      expect(rows[0]).toMatchObject({ status: 'disputed', escrow_status: 'disputed' });
+      expect(disputes).toEqual([expect.objectContaining({ reason: 'not_shipped' })]);
+      expect(dispatchNotification).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: SELLER,
+          body: expect.stringContaining('hasn’t shipped'),
+        }),
+      );
+    });
+
+    it('waits 7 days for a pickup order', async () => {
+      rows[0] = paidOrder(6, { fulfillment_method: 'pickup' });
+      expect((await report(NOT_SHIPPED)).status).toBe(400);
+      rows[0] = paidOrder(8, { fulfillment_method: 'pickup' });
+      expect((await report(NOT_SHIPPED)).status).toBe(200);
+    });
+
+    it('is not a reason once the order has shipped', async () => {
+      rows[0] = paidOrder(9, { status: 'shipped' });
+      expect((await report(NOT_SHIPPED)).status).toBe(400);
+      expect(disputes).toHaveLength(0);
+    });
+
+    it('still refuses item reasons on an unshipped order', async () => {
+      rows[0] = paidOrder(9);
+      expect((await report(VALID)).status).toBe(400);
+    });
   });
 });

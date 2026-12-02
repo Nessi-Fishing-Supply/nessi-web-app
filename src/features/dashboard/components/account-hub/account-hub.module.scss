@@ -1,19 +1,36 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/layout' as *;
+
+/* The hub takes the dashboard's wide measure like every list page (it stopped at ~630px and left
+   half the screen empty at 1440). At lg it becomes two columns: what the member does (selling,
+   buying, their quick actions) on the left, what happened (activity) and the one invitation on
+   the right. Recently viewed and Sign out run full width beneath both. */
 
 .root {
+  @include dashboard-page;
+
+  gap: var(--spacing-700);
+}
+
+.columns {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-700);
-  max-width: var(--width-column);
-  padding: var(--spacing-600) var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-600);
-  }
 
   @include breakpoint(lg) {
-    padding: var(--spacing-700);
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--spacing-700);
   }
+}
+
+.main,
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-700);
+  min-width: 0;
 }
 
 .section {

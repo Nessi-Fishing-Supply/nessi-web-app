@@ -2,6 +2,17 @@
 
 ## Overview
 
+> **2026-12-02 layout (audit SS-S31, SS-S32, SB-S7, SB-P14).** The hub takes `dashboard-page` width
+> and at `lg` is two columns: left, "Your selling" (sellers only: tiles incl. "Held for you", a money
+> note when released money waits for payouts, sales card, Sales/Listings/Payouts actions) **above**
+> "Your buying" (`HubBuyerOrders`: `stats.buyerNextUp`, the member's orders in progress with
+> `describeBuyerOrder`'s label and next step, action first; then Orders/Messages/Saved/Following/
+> Notifications/Account actions); right, Activity, then either the calm `StartSellingCta` (never
+> sold) or the Grow section (sellers). A member who never sold sees no selling section. Payouts is a
+> quick action for every seller (the page works without Stripe). `salesTrend` is `null` with no
+> sales last month and states the count ("2 last month") under a base of 5. `/dashboard` has its own
+> title ("Your account"). The section list below predates this.
+
 The **Account Hub** at `/dashboard` — a single-column page (max-width `var(--width-column)`) built from
 the finished DS dashboard components with **zero new endpoints**. It composes existing feature queries
 through one hook rather than adding an API surface of its own.

@@ -7,12 +7,16 @@ export type TextScanAction =
 
 export type ModerationContext = 'listing' | 'member' | 'shop' | 'message' | 'review';
 
+/** What a redaction removed, so the sender can be told. */
+export type RedactedKind = 'phone' | 'email' | 'address' | 'card';
+
 export type TextScanResult = {
   action: TextScanAction;
   filteredContent: string | null;
   originalContent: string;
   isFiltered: boolean;
   nudgeType?: 'off_platform' | 'negotiation';
+  redactedKinds?: RedactedKind[];
   context: ModerationContext;
 };
 

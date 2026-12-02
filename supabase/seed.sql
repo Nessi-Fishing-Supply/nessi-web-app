@@ -151,6 +151,13 @@ INSERT INTO public.slugs (slug, entity_type, entity_id)
 VALUES ('osprey-tackle', 'shop', '44444444-4444-4444-4444-444444444444')
 ON CONFLICT (slug) DO NOTHING;
 
+-- The owner's Owner membership: permission checks read shop_members, not shops.owner_id. The
+-- shops insert trigger (migration 20261203000600) adds it too; this is the explicit record.
+INSERT INTO public.shop_members (shop_id, member_id, role_id)
+VALUES ('44444444-4444-4444-4444-444444444444', '33333333-3333-3333-3333-333333333333',
+        '11111111-1111-1111-1111-111111111101')
+ON CONFLICT (shop_id, member_id) DO NOTHING;
+
 -- ============================================================
 -- 4. Listings
 --

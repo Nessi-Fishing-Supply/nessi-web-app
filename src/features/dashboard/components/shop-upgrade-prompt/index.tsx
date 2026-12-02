@@ -11,11 +11,12 @@ interface ShopUpgradePromptProps {
   className?: string;
 }
 
+// Only what a shop gets today (audit SS-S19). Nothing here is sold: a shop is free.
 const benefits = [
-  'Custom shop page with your branding',
-  'Bulk listing tools and price editor',
-  'Shop analytics and performance insights',
-  'Priority search placement',
+  'A shop page with its own name, handle, photo and banner',
+  'Up to five people on your team, each with a role',
+  'One shared inbox for buyer messages and offers',
+  'Shop sales kept apart from your personal ones',
 ];
 
 export default function ShopUpgradePrompt({
@@ -27,11 +28,12 @@ export default function ShopUpgradePrompt({
 }: ShopUpgradePromptProps) {
   return (
     <div className={`${styles.prompt}${className ? ` ${className}` : ''}`}>
-      <span className={styles.pill}>Upgrade Available</span>
+      <span className={styles.pill}>Free to open</span>
       <h2 className={styles.headline}>Open your shop</h2>
       <p className={styles.subtext}>
         You have {listingCount} listing{listingCount !== 1 ? 's' : ''} and {totalSales} sale
-        {totalSales !== 1 ? 's' : ''}. Take your selling to the next level.
+        {totalSales !== 1 ? 's' : ''}. A shop is free and your current listings stay on your
+        profile.
       </p>
       <ul className={styles.benefits} aria-label="Shop benefits">
         {benefits.map((benefit) => (

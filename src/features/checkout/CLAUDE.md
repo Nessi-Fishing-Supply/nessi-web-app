@@ -58,6 +58,15 @@ guarded in `src/proxy.ts` (guest → `/?login=true&returnTo=/checkout`) and regi
   the Address step (auto-starts and opens on Review; the Stepper marks Address skipped). The
   webhook writes `orders.fulfillment_method` and no address on a pickup order.
 
+- **Address step totals** are `cartEstimate(buyableCart)` (the cart's own arithmetic), so step 1
+  shows the shipping and total the cart showed; the server's numbers take over from Review.
+  `HoldNotice` explains the timer once (`holdExplanation(step)`): reaching Pay gives each hold its
+  one 10-minute extension, so ~9:57 becoming ~19:49 is by design and the copy says so first.
+- **Confirmation** (`getCheckoutStatus`) fills each order from its checkout line: photo, seller
+  (shop name when a shop sold it), amount, quantity, method and pickup area, plus
+  `shippingAddress` and `chargedCents` (total less refunded lines). Next-step copy is
+  `utils/confirmation-copy.ts`.
+
 ## Data
 
 `checkouts` (migration `20261201000300_checkout.sql`): buyer, email, `shipping_address` snapshot

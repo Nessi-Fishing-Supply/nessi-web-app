@@ -2,38 +2,50 @@
 @use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
 
+/* Sales mirrors the buyer's orders page: a list beside the open sale at lg, a slide-in panel
+   below it. A row opens the sale; its one quick action (Ship, Mark as picked up) sits under the
+   row text on phone, full width, so it never covers the title or the price. */
+
 .page {
   @include dashboard-page;
+
+  @include breakpoint(lg) {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: auto 1fr;
+    gap: var(--spacing-600);
+  }
 }
 
 .heading {
   @include page-title;
-}
 
-.tabs {
-  overflow: hidden;
-}
-
-.tabScroller {
-  display: flex;
-  gap: var(--spacing-100);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: var(--spacing-100);
-
-  &::-webkit-scrollbar {
-    display: none;
+  @include breakpoint(lg) {
+    grid-column: 1 / -1;
   }
 }
 
-.tab {
+.listColumn {
   display: flex;
+  flex-direction: column;
+  gap: var(--spacing-400);
+  min-width: 0;
+}
+
+/* Wraps rather than scrolls: four short tabs fit two lines at 390, and a scroller clipped the
+   last tab's count badge at the edge. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-200);
+}
+
+.tab {
+  display: inline-flex;
   align-items: center;
-  gap: var(--spacing-100);
+  gap: var(--spacing-200);
   padding: var(--spacing-100) var(--spacing-300);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   background: none;
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-800);
@@ -42,7 +54,6 @@
   color: var(--color-neutral-700);
   cursor: pointer;
   white-space: nowrap;
-  scroll-snap-align: start;
   transition:
     background-color var(--transition-color),
     border-color var(--transition-color),
@@ -59,23 +70,6 @@
   }
 }
 
-// The quieter of two actions on one row ("Arrange pickup" beside "Mark as picked up").
-.shipBtnSecondary {
-  background-color: transparent;
-  color: var(--color-primary-500);
-  box-shadow: inset 0 0 0 1px var(--color-primary-500);
-
-  &:hover {
-    background-color: var(--color-primary-100);
-  }
-}
-
-.actionError {
-  margin-top: var(--spacing-300);
-  color: var(--color-error-500);
-  font-size: var(--font-size-500);
-}
-
 .tabActive {
   background-color: var(--color-primary-500);
   border-color: var(--color-primary-500);
@@ -87,8 +81,8 @@
   }
 
   .tabCount {
-    background-color: color-mix(in srgb, var(--color-white) 20%, transparent);
-    color: var(--color-white);
+    background-color: var(--color-white);
+    color: var(--color-primary-500);
   }
 }
 
@@ -96,26 +90,210 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
+  min-width: var(--spacing-500);
+  height: var(--spacing-500);
   padding: 0 var(--spacing-100);
   border-radius: var(--radius-800);
   background-color: var(--color-neutral-200);
-  font-size: var(--font-size-200);
+  font-size: var(--font-size-300);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-neutral-900);
 }
 
 .list {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing-300);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orderItem {
+  display: flex;
+  flex-direction: column;
   gap: var(--spacing-200);
+  padding: var(--spacing-300);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-300);
+  box-shadow: var(--shadow-100);
+
+  @include breakpoint(md) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--spacing-300);
+
+    > :not(.orderRow, .orderActions) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.orderItemSelected {
+  box-shadow:
+    inset 0 0 0 2px var(--color-primary-500),
+    var(--shadow-100);
+}
+
+.orderRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-300);
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-200);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+
+  &:hover .orderTitle {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+.orderThumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-200);
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: var(--surface-overlay);
+
+  @include breakpoint(md) {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-neutral-200);
+}
+
+.orderDetails {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-50);
+  min-width: 0;
+}
+
+.orderTitle {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.orderMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+// Decorative separator, but visible text, so 1.4.3 applies.
+.dot {
+  color: var(--color-neutral-700);
+}
+
+.moneyLine {
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+.orderPill {
+  flex-shrink: 0;
+}
+
+.orderActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+
+  @include breakpoint(md) {
+    flex-direction: row;
+  }
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-100) var(--spacing-400);
+  background-color: var(--color-primary-500);
+  color: var(--color-white);
+  border: none;
+  border-radius: var(--radius-200);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-color);
+
+  @include breakpoint(md) {
+    width: auto;
+  }
+
+  &:hover {
+    background-color: var(--color-primary-600);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+// The quieter of two actions on one row ("Arrange pickup" beside "Mark as picked up").
+.actionBtnSecondary {
+  background-color: transparent;
+  color: var(--color-primary-500);
+  box-shadow: inset 0 0 0 1px var(--color-primary-500);
+
+  &:hover {
+    background-color: var(--color-primary-100);
+  }
+}
+
+.actionError {
+  margin: 0;
+  color: var(--color-error-500);
+  font-size: var(--font-size-500);
 }
 
 .loading {
+  margin: 0;
+  padding: var(--spacing-800) 0;
   text-align: center;
   color: var(--color-neutral-700);
-  padding: var(--spacing-800) 0;
 }
 
 .empty {
@@ -127,114 +305,97 @@
   text-align: center;
 }
 
+.emptyIcon {
+  width: var(--spacing-900);
+  height: var(--spacing-900);
+  color: var(--color-neutral-400);
+}
+
+.emptyHeading {
+  @include section-title;
+
+  margin: 0;
+}
+
 .emptyText {
   margin: 0;
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-700);
-}
-
-.orderItem {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-}
-
-.orderRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-200);
-}
-
-.orderInfo {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  min-width: 0;
-  flex: 1;
-}
-
-.orderThumb {
-  position: relative;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-100);
-  overflow: hidden;
-  flex-shrink: 0;
-  background-color: var(--surface-overlay);
-
-  @include breakpoint(md) {
-    width: 60px;
-    height: 60px;
-  }
-}
-
-.placeholder {
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-neutral-200);
-}
-
-.orderDetails {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
-}
-
-.orderTitle {
-  margin: 0;
+  max-width: 40ch;
   font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.orderMeta {
-  margin: 0;
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
-}
-
-// Decorative separator, but visible text, so 1.4.3 applies. neutral-300 is 1.02:1 on the sand
-// page ground the transparent order row sits on; neutral-700 is 6.26:1.
-.dot {
+  line-height: var(--line-height-400);
   color: var(--color-neutral-700);
 }
 
-.orderActions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  flex-shrink: 0;
-}
-
-.shipBtn {
-  // Also drawn on a link ("Arrange pickup"), so it carries its own box and no underline.
+.emptyCta {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
-  padding: var(--spacing-100) var(--spacing-300);
-  min-height: 36px;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-500);
   background-color: var(--color-primary-500);
   color: var(--color-white);
-  border: none;
   border-radius: var(--radius-200);
-  font-size: var(--font-size-500);
+  font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  cursor: pointer;
-  transition: background-color var(--transition-color);
+  text-decoration: none;
 
   &:hover {
     background-color: var(--color-primary-600);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.detailColumn {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: block;
+    position: sticky;
+    top: calc(var(--shell-top-inset) + var(--spacing-400));
+    align-self: start;
+    max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-800));
+    overflow-y: auto;
+    background-color: var(--surface-raised);
+    border-radius: var(--radius-300);
+    box-shadow: var(--shadow-100);
+  }
+}
+
+.detailPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  padding: var(--spacing-600);
+  text-align: center;
+  font-size: var(--font-size-600);
+  color: var(--color-neutral-700);
+}
+
+.notFound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-300);
+  padding: var(--spacing-800) var(--spacing-400);
+  text-align: center;
+}
+
+.clearBtn {
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-400);
+  background-color: transparent;
+  border: 1px solid var(--color-neutral-300);
+  border-radius: var(--radius-200);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+  cursor: pointer;
+
+  &:hover {
+    background-color: var(--surface-overlay);
   }
 
   &:focus-visible {

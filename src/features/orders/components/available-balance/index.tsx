@@ -29,7 +29,7 @@ export default function AvailableBalance() {
     <div className={styles.card}>
       <div className={styles.row}>
         <div>
-          <p className={styles.label}>Available for Payout</p>
+          <p className={styles.label}>Available for payout</p>
           <p className={styles.amount}>{formatPriceExact(data?.available ?? 0)}</p>
         </div>
         <div>

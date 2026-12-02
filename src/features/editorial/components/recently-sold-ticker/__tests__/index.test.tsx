@@ -39,6 +39,6 @@ describe('RecentlySoldTicker', () => {
 
   it('renders without crashing when sales array is empty', () => {
     render(<RecentlySoldTicker sales={[]} />);
-    expect(screen.getByText('Recently Sold')).toBeInTheDocument();
+    expect(screen.getByText('Recently sold')).toBeInTheDocument();
   });
 });

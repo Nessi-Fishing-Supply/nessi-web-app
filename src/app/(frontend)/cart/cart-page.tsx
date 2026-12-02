@@ -25,11 +25,14 @@ import { heldLinesNotice, splitHeldLines } from '@/features/cart/utils/hold-stat
 import { shippingLabel } from '@/features/cart/utils/shipping-label';
 import { resolveFulfillment, type FulfillmentMethod } from '@/features/listings/utils/fulfillment';
 import CheckoutButton from '@/features/cart/components/checkout-button';
+import useCartMergeStore from '@/features/cart/stores/cart-merge-store';
+import InlineBanner from '@/components/indicators/inline-banner';
 import { RecentlyViewedStrip } from '@/features/recently-viewed';
 import CartItemCard from '@/features/cart/components/cart-item-card';
 import CartSummary from '@/features/cart/components/cart-summary';
 import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
+import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import Skeleton, {
   SkeletonCircle,
   SkeletonGroup,
@@ -108,6 +111,7 @@ function CartView({
   isClearing = false,
   removingId,
 }: CartViewProps) {
+  const [confirmClear, setConfirmClear] = useState(false);
   const groups = groupCartBySeller(items);
   // Lines another shopper is checking out with stay in the cart but are left out of checkout, so
   // every total here counts only what will be bought.
@@ -182,11 +186,26 @@ function CartView({
             isAuthenticated={isAuthenticated}
             blockedReason={blockedReason}
             checkoutNote={heldNote}
-            onClearCart={onClear}
+            onClearCart={() => setConfirmClear(true)}
             isClearing={isClearing}
           />
         </div>
       </div>
+
+      {/* Clearing a multi-seller cart used to happen in one tap with no way back (SB-S6). */}
+      <ConfirmationDialog
+        isOpen={confirmClear}
+        onClose={() => setConfirmClear(false)}
+        onConfirm={() => {
+          setConfirmClear(false);
+          onClear();
+        }}
+        title="Clear your cart?"
+        message={`This removes ${items.length === 1 ? 'the 1 item' : `all ${items.length} items`} from ${groups.length === 1 ? 'your cart' : `your cart, from ${groups.length} sellers`}. Saved items stay saved.`}
+        confirmLabel="Clear cart"
+        cancelLabel="Keep them"
+        variant="destructive"
+      />
 
       <div className={styles.stickyBar}>
         {heldNote && <p className={styles.stickyBarNote}>{heldNote}</p>}
@@ -225,6 +244,13 @@ export default function CartPage() {
   const guestCart = useGuestCart();
   // Unconditional: the guest branch below is a return, not a hook boundary.
   const guestListings = useGuestCartListings(guestCart.items);
+
+  // What signing in added from the account's earlier saves (useCartMerge). Seen here, it is
+  // spent: the next checkout goes straight through. The note stays until "Got it".
+  const mergeNotice = useCartMergeStore.use.notice();
+  useEffect(() => {
+    useCartMergeStore.getState().consumeReturnToCart();
+  }, [mergeNotice]);
 
   const [staleBannerItems, setStaleBannerItems] = useState<CartValidationResult['removed']>([]);
   const [showStaleBanner, setShowStaleBanner] = useState(false);
@@ -393,6 +419,20 @@ export default function CartPage() {
   return (
     <Container className={styles.page}>
       <h1 className={styles.pageTitle}>Your cart</h1>
+
+      {mergeNotice && (
+        <div className={styles.mergeNotice}>
+          <InlineBanner
+            variant="info"
+            title="Your saved cart is back"
+            description={mergeNotice}
+            action={{
+              label: 'Got it',
+              onClick: () => useCartMergeStore.getState().dismissNotice(),
+            }}
+          />
+        </div>
+      )}
 
       {showStaleBanner && staleBannerItems.length > 0 && (
         <div className={styles.staleBanner} role="status" aria-live="polite">

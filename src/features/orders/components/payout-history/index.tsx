@@ -59,7 +59,7 @@ export default function PayoutHistory() {
                 Fee
               </th>
               <th scope="col" className={styles.alignRight}>
-                Net Received
+                Net received
               </th>
             </tr>
           </thead>

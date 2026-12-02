@@ -20,6 +20,12 @@
   }
 }
 
+.wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  scroll-snap-type: none;
+}
+
 .pill {
   scroll-snap-align: start;
   flex-shrink: 0;

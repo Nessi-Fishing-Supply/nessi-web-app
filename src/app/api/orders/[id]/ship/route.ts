@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
+import { canActAsOrderSeller } from '@/libs/shop-permissions';
 import {
   getOrderByIdServer,
   updateOrderStatusServer,
 } from '@/features/orders/services/order-server';
+import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
+import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
+import { checkTrackingNumber } from '@/features/orders/utils/tracking-number';
 
 // Mark an order as shipped with tracking info
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -31,7 +36,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
-    if (order.seller_id !== user.id) {
+    // The member who listed it, or shop staff whose role grants Orders (SS-S17).
+    if (!(await canActAsOrderSeller(user.id, order))) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
@@ -62,6 +68,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
+    const tracking = checkTrackingNumber(trackingNumber, carrier.trim());
+    if (!tracking.ok) {
+      return NextResponse.json(
+        { error: tracking.message },
+        { status: 400, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+
     const updated = await updateOrderStatusServer(id, {
       status: 'shipped',
       tracking_number: trackingNumber.trim(),
@@ -80,10 +94,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const buyerFirstName = order.buyer?.first_name ?? 'there';
     const listingTitle = order.listing?.title ?? 'your item';
 
+    if (order.buyer_id) {
+      dispatchNotification({
+        userId: order.buyer_id,
+        type: 'order_shipped',
+        title: 'Your order shipped',
+        body: `${listingTitle} is on its way (${carrier.trim()}).`,
+        data: { order_id: id },
+        link: notificationLinks.buyerOrder(id),
+      });
+    }
+
     void (async () => {
       try {
         const { orderShipped } = await import('@/features/email/templates/order-shipped');
-        const { sendEmail } = await import('@/features/email/services/send-email');
         const { subject, html } = orderShipped({
           buyerFirstName,
           listingTitle,
@@ -91,7 +115,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           carrier: carrier.trim(),
           orderId: id,
         });
-        await sendEmail({ to: buyerEmail, subject, html });
+        if (order.buyer_id) {
+          await sendMemberEmail({
+            memberId: order.buyer_id,
+            category: 'order_updates',
+            to: buyerEmail,
+            subject,
+            html,
+          });
+        }
       } catch (emailError) {
         console.error('Failed to send shipped email:', emailError);
       }

@@ -237,7 +237,7 @@ describe('AuthModals — register success', () => {
     fireEvent.click(screen.getByRole('button', { name: 'register-success' }));
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Welcome to Nessi!',
+      message: 'Welcome to Nessi',
       description: 'Your account is ready.',
     });
     expect(nav.push).toHaveBeenCalledWith('/dashboard/watchlist');
@@ -255,7 +255,7 @@ describe('AuthModals — register success', () => {
     fireEvent.click(screen.getByRole('button', { name: 'invite-accepted-then-success' }));
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: "You've joined Reel Deals!",
+      message: "You've joined Reel Deals",
       description: 'You now have access to this shop.',
     });
     expect(nav.push).toHaveBeenCalledTimes(1);

@@ -9,7 +9,7 @@ import { useReportProblem } from '@/features/orders/hooks/use-report-problem';
 import {
   PROBLEM_DESCRIPTION_MAX,
   PROBLEM_DESCRIPTION_MIN,
-  PROBLEM_REASONS,
+  type ProblemReasonOption,
 } from '@/features/orders/utils/lifecycle';
 import styles from './report-problem-modal.module.scss';
 
@@ -18,6 +18,8 @@ interface ReportProblemModalProps {
   onClose: () => void;
   orderId: string;
   onReported: () => void;
+  /** The reasons open for this order now (`availableProblemReasons`). */
+  reasons: ProblemReasonOption[];
 }
 
 /**
@@ -30,9 +32,14 @@ export default function ReportProblemModal({
   onClose,
   orderId,
   onReported,
+  reasons,
 }: ReportProblemModalProps) {
   const fieldId = useId();
-  const [reason, setReason] = useState('');
+  // A stalled order has one reason only ("Seller hasn't shipped"): it is chosen for the buyer.
+  const onlyReason = reasons.length === 1 ? reasons[0].value : '';
+  const [picked, setReason] = useState('');
+  const reason = picked || onlyReason;
+  const notShipped = reason === 'not_shipped';
   const [description, setDescription] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -63,15 +70,16 @@ export default function ReportProblemModal({
     <Modal isOpen={isOpen} onClose={onClose} title="Report a problem">
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <p className={styles.intro}>
-          Your payment stays on hold while we look into it, so the seller is not paid until it is
-          sorted. We review every report and email you with next steps.
+          {notShipped
+            ? 'Your payment stays on hold while we look into it, and the seller is not paid. We contact the seller and email you with next steps.'
+            : 'Your payment stays on hold while we look into it, so the seller is not paid until it is sorted. We review every report and email you with next steps.'}
         </p>
 
         <RadioButton
           name="reason"
           id={`${fieldId}-reason`}
           label="What went wrong?"
-          options={PROBLEM_REASONS.map(({ value, label }) => ({ value, label }))}
+          options={reasons.map(({ value, label }) => ({ value, label }))}
           value={reason}
           onChange={setReason}
           error={reasonError}
@@ -84,8 +92,16 @@ export default function ReportProblemModal({
           label="Describe the problem"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
-          placeholder="What you expected, what arrived, and anything the seller has said."
-          helperText="Keep any photos of the item and packaging. We will ask for them by email."
+          placeholder={
+            notShipped
+              ? 'When you last heard from the seller, and anything they have said.'
+              : 'What you expected, what arrived, and anything the seller has said.'
+          }
+          helperText={
+            notShipped
+              ? undefined
+              : 'Keep any photos of the item and packaging. We will ask for them by email.'
+          }
           error={descriptionError}
           rows={5}
           maxLength={PROBLEM_DESCRIPTION_MAX}

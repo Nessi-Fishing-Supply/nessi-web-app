@@ -48,7 +48,7 @@ function dismiss() {
  * This used to be a third, hand-rolled banner anatomy — centered text, no icon, an
  * underlined inline link with an arrow — alongside InlineBanner and ErrorState's banner
  * variant. The DS has exactly ONE inline banner, so the message itself is now an
- * InlineBanner: its 16px warning icon, its 13px semibold title, its 44px pill action and
+ * InlineBanner: its 16px icon (info, not warning: this is a friendly nudge, nothing is wrong), its 13px semibold title, its 44px pill action and
  * its live-region derivation. This file contributes only the two things InlineBanner is
  * deliberately not: a full-bleed chrome shell (no radius, no side borders, a hairline
  * rule under it) and the session dismissal.
@@ -82,7 +82,7 @@ export default function OnboardingBanner() {
     <div className={styles.shell}>
       <InlineBanner
         className={styles.banner}
-        variant="warning"
+        variant="info"
         announce="polite"
         title="Finish setting up your profile"
         action={{ label: 'Continue setup', onClick: () => router.push('/onboarding') }}

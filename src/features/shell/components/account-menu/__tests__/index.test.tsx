@@ -196,7 +196,7 @@ describe('AccountMenu', () => {
     ]);
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
   });
 
   it('adds Listings, Sales and Payouts for a member seller', async () => {
@@ -333,22 +333,22 @@ describe('AccountMenu', () => {
     expect(useShellStore.getState().accountMenuOpen).toBe(false);
   });
 
-  it('Log out flags signingOut, resets the context and calls the auth service', async () => {
+  it('Sign out flags signingOut, resets the context and calls the auth service', async () => {
     useContextStore.setState({
       activeContext: { type: 'shop', shopId: 'shop-1', shopName: 'Reel Deals' },
     });
     useShellStore.getState().openAccountMenu();
     renderMenu();
-    fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(useShellStore.getState().signingOut).toBe(true);
     expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
     await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
   });
 
-  it('marks Log out busy while signing out and ignores a second click', async () => {
+  it('marks Sign out busy while signing out and ignores a second click', async () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
-    const button = screen.getByRole('button', { name: 'Log out' });
+    const button = screen.getByRole('button', { name: 'Sign out' });
 
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-busy', 'true');

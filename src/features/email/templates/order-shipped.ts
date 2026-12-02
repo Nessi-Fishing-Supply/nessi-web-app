@@ -41,7 +41,7 @@ export function orderShipped({
       </tr>
       <tr>
         <td style="padding-bottom: 8px;">
-          <span style="color: #6b7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Tracking Number</span>
+          <span style="color: #6b7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Tracking number</span>
         </td>
       </tr>
       <tr>

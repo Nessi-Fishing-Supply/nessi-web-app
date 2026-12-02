@@ -1,4 +1,4 @@
-import { FetchError } from '@/libs/fetch-error';
+import { FetchError, isShopAccessRevoked } from '@/libs/fetch-error';
 import useContextStore from '@/features/context/stores/context-store';
 import { handleContextRevocation } from '@/features/context/utils/handle-context-revocation';
 
@@ -20,17 +20,20 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 
   if (!res.ok) {
     let message = `Request failed with status ${res.status}`;
+    let code: string | undefined;
     try {
       const errorData = await res.json();
       if (errorData.error) message = errorData.error;
       else if (errorData.message) message = errorData.message;
+      if (typeof errorData.code === 'string') code = errorData.code;
     } catch {
       // Response body is not JSON — use default message
     }
-    if (res.status === 403) {
+    const error = new FetchError(message, res.status, code);
+    if (isShopAccessRevoked(error)) {
       handleContextRevocation();
     }
-    throw new FetchError(message, res.status);
+    throw error;
   }
 
   return res.json();

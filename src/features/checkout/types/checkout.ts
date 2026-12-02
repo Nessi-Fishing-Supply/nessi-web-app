@@ -51,6 +51,8 @@ export interface CheckoutCandidate {
   seller: CheckoutSeller | null;
   /** The buyer's per-line choice from the cart (`cart_items.fulfillment_method`); null = default. */
   fulfillmentChoice?: string | null;
+  /** An accepted, unexpired offer's amount for one unit (read from `offers` on the server). */
+  agreedPriceCents?: number | null;
 }
 
 export type CheckoutProblemReason =
@@ -93,6 +95,8 @@ export interface CheckoutLine {
   fulfillmentMethod: FulfillmentMethod;
   /** For a pickup line: "City, ST" where the seller hands it over. Never a street. */
   pickupLocation?: string | null;
+  /** Set when an accepted offer priced one unit of this line below the asking price. */
+  agreedPriceCents?: number | null;
 }
 
 export interface CheckoutTotals {
@@ -119,6 +123,8 @@ export interface ShippingAddressSnapshot {
   state: string;
   zip: string;
   country: 'US';
+  /** For the carrier. Optional; absent on snapshots taken before 2026-12-03. */
+  phone?: string | null;
 }
 
 /** A checkout as the API returns it to the buyer. */
@@ -154,9 +160,29 @@ export interface CheckoutStatusResponse {
   status: CheckoutStatus;
   /** Stripe's PaymentIntent status when known — `processing`, `succeeded`, `requires_payment_method`… */
   paymentStatus: string | null;
-  orders: { id: string; listingId: string; title: string }[];
+  orders: ConfirmedOrder[];
   refundedLines: RefundedLine[];
   totalCents: number;
+  /** What the card was actually charged for: the total less any line refunded at fulfillment. */
+  chargedCents: number;
+  /** Where the shipped lines go; null when every line is collected. */
+  shippingAddress: ShippingAddressSnapshot | null;
+}
+
+/** An order the confirmation page lists, filled in from the checkout line it came from. */
+export interface ConfirmedOrder {
+  id: string;
+  listingId: string;
+  title: string;
+  coverPhotoUrl?: string | null;
+  /** The shop's name when a shop sold it, otherwise the member's. */
+  sellerName?: string | null;
+  sellerHref?: string | null;
+  amountCents?: number;
+  quantity?: number;
+  fulfillmentMethod?: FulfillmentMethod;
+  /** "City, ST" for a pickup line; never a street. */
+  pickupLocation?: string | null;
 }
 
 export interface PaymentStartResponse {

@@ -1,5 +1,6 @@
 'use client';
 
+import { addressTitle } from '@/features/addresses/utils/format-address';
 import { HiOutlineLocationMarker, HiPlus } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import Pill from '@/components/indicators/pill';
@@ -60,9 +61,7 @@ export default function AddressStep({
 
   return (
     <fieldset className={styles.fieldset}>
-      <legend className={styles.legend}>
-        Ship to{recipientName ? ` ${recipientName}` : ''} at
-      </legend>
+      <legend className={styles.legend}>Ship to</legend>
 
       <div className={styles.list}>
         {addresses.map((address) => {
@@ -82,10 +81,13 @@ export default function AddressStep({
               />
               <span className={styles.optionBody}>
                 <span className={styles.optionHead}>
-                  <span className={styles.label}>{address.label}</span>
+                  <span className={styles.label}>
+                    {address.recipient_name || recipientName || addressTitle(address)}
+                  </span>
                   {address.is_default && <Pill color="primary">Default</Pill>}
                 </span>
                 <span className={styles.lines}>
+                  {address.label ? `${address.label} · ` : ''}
                   {address.line1}
                   {address.line2 ? `, ${address.line2}` : ''}
                   <br />

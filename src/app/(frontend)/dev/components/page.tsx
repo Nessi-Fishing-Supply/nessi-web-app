@@ -262,7 +262,7 @@ const NOTIFICATION_TYPES = [
   { type: 'order_delivered', title: 'Delivered — check it over' },
   { type: 'review_received', title: 'Marcus left you a review' },
   { type: 'price_drop', title: 'A saved rod dropped to $320' },
-  { type: 'listing_watched', title: 'Three people are watching your reel' },
+  { type: 'offer_countered', title: 'Tom countered at $140' },
 ] as const;
 
 // Stable demo dates — Date.now() at render time is a hydration mismatch waiting to happen.

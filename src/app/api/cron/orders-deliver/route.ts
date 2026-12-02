@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { getOrdersForAutoDeliverServer } from '@/features/orders/services/order-server';
-import { sendEmail } from '@/features/email/services/send-email';
+import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
 import { orderDelivered } from '@/features/email/templates/order-delivered';
 import { VERIFICATION_WINDOW_DAYS, deliveredUpdate } from '@/features/orders/utils/lifecycle';
 
@@ -35,7 +35,15 @@ export async function GET(request: Request) {
           verificationDays: VERIFICATION_WINDOW_DAYS,
           orderId: order.id,
         });
-        await sendEmail({ to: order.buyer_email, subject, html });
+        if (order.buyer_id) {
+          await sendMemberEmail({
+            memberId: order.buyer_id,
+            category: 'order_updates',
+            to: order.buyer_email,
+            subject,
+            html,
+          });
+        }
       } catch (emailError) {
         console.error(`Auto-deliver: failed to send email for order ${order.id}:`, emailError);
       }

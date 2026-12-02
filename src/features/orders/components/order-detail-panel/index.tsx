@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { HiOutlineX } from 'react-icons/hi';
+import { HiOutlineX, HiOutlineLocationMarker, HiOutlineExternalLink } from 'react-icons/hi';
+import Button from '@/components/controls/button';
+import Pill from '@/components/indicators/pill';
 import OrderTimeline from '@/features/orders/components/order-timeline';
-import OrderStatusBadge from '@/features/orders/components/order-status-badge';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import LeaveReview from '@/features/reviews/components/leave-review';
 import { useAcceptOrder } from '@/features/orders/hooks/use-accept-order';
@@ -14,15 +16,21 @@ import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
 import OrderReviewNotice from '@/features/orders/components/order-review-notice';
 import ReportProblemModal from '@/features/orders/components/report-problem-modal';
 import {
-  canBuyerAccept,
-  canBuyerConfirmDelivery,
-  canBuyerReportProblem,
+  VERIFICATION_WINDOW_DAYS,
+  availableProblemReasons,
 } from '@/features/orders/utils/lifecycle';
+import {
+  BUYER_TONE_PILL,
+  buyerOrderTimeline,
+  describeBuyerOrder,
+  orderSellerDisplay,
+  toBuyerOrderInput,
+  type BuyerOrderAction,
+} from '@/features/orders/utils/buyer-order-status';
 import { useToast } from '@/components/indicators/toast/context';
 import { formatPriceExact } from '@/features/shared/utils/format';
-import { getTimelineSteps } from '@/features/orders/utils/get-timeline-steps';
 import { getTrackingUrl } from '@/features/orders/utils/get-tracking-url';
-import type { OrderStatus, OrderWithListing } from '@/features/orders/types/order';
+import type { OrderWithListing } from '@/features/orders/types/order';
 import styles from './order-detail-panel.module.scss';
 
 interface OrderDetailPanelProps {
@@ -30,26 +38,57 @@ interface OrderDetailPanelProps {
   onClose: () => void;
 }
 
+type ShippingAddress = {
+  name?: string;
+  phone?: string | null;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  zip: string;
+};
+
+function longDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+/**
+ * The buyer's order page: what they bought, where it is, what happens next and the one thing they
+ * can do now. Every word about the order's state comes from `describeBuyerOrder`, the same function
+ * the orders list reads, so the list and the page never disagree.
+ */
 export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [showAcceptDialog, setShowAcceptDialog] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
 
+  const seller = orderSellerDisplay(order);
+  const view = describeBuyerOrder(toBuyerOrderInput(order));
+  const { steps, currentStep } = buyerOrderTimeline(toBuyerOrderInput(order));
+  const reasons = availableProblemReasons(order);
+  const isPickup = order.fulfillment_method === 'pickup';
+  const pickupPlace = toBuyerOrderInput(order).pickupPlace;
+  const openDispute = order.disputes?.find((d) => d.status === 'open') ?? null;
+
   const acceptOrder = useAcceptOrder({
     onSuccess: () => {
       setShowAcceptDialog(false);
       showToast({
         type: 'success',
-        message: 'Delivery confirmed',
-        description: 'Funds have been released to the seller.',
+        message: 'Order complete',
+        description: `${seller.name} has been paid. Thanks for buying on Nessi.`,
       });
     },
     onError: () => {
       showToast({
         type: 'error',
-        message: 'Failed to confirm delivery',
-        description: 'Please try again.',
+        message: 'That didn’t go through',
+        description: 'Your payment is still held. Please try again.',
       });
     },
   });
@@ -58,8 +97,8 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
     onSuccess: () => {
       showToast({
         type: 'success',
-        message: 'Marked as arrived',
-        description: 'You have 3 days to check it over before the seller is paid.',
+        message: isPickup ? 'Marked as collected' : 'Marked as arrived',
+        description: `You have ${VERIFICATION_WINDOW_DAYS} days to check it over before the seller is paid.`,
       });
     },
     onError: () => {
@@ -71,9 +110,6 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
     },
   });
 
-  // A pickup order never ships: the buyer arranges the handover with the seller by message and
-  // confirms receipt with the same "it arrived" action as a shipped order.
-  const isPickup = order.fulfillment_method === 'pickup';
   const messageSeller = useCreateThread({
     onSuccess: (thread) => router.push(`/dashboard/messages/${thread.id}`),
     onError: () =>
@@ -84,40 +120,76 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       }),
   });
 
-  const status = order.status as OrderStatus;
-  const { steps, currentStep } = getTimelineSteps(order);
-  const canAccept = canBuyerAccept(status, order.fulfillment_method);
-  const canMarkArrived = canBuyerConfirmDelivery(status, order.fulfillment_method);
-  // From shipment to the end of the 3-day check, never once the money has moved.
-  const canReport = canBuyerReportProblem(order);
-  const openDispute = order.disputes?.find((d) => d.status === 'open') ?? null;
   // `amount_cents` is what the buyer was charged, shipping included.
   const itemCents = order.amount_cents - order.shipping_cost_cents;
-  const totalCents = order.amount_cents;
   const trackingUrl =
     order.carrier && order.tracking_number
       ? getTrackingUrl(order.carrier, order.tracking_number)
       : null;
+  const address = order.shipping_address as ShippingAddress | null;
 
-  const shippingAddress = order.shipping_address as {
-    line1: string;
-    line2?: string;
-    city: string;
-    state: string;
-    zip: string;
-    country: string;
-  } | null;
+  function actionButton(action: BuyerOrderAction, variant: 'primary' | 'secondary') {
+    switch (action) {
+      case 'message_seller':
+        if (!order.buyer_id) return null;
+        return (
+          <Button
+            key={action}
+            variant={variant}
+            fullWidth
+            loading={messageSeller.isPending}
+            onClick={() =>
+              messageSeller.mutate({
+                type: 'inquiry',
+                participantIds: [order.buyer_id!, order.seller_id],
+                roles: ['buyer', 'seller'],
+                listingId: order.listing_id,
+              })
+            }
+          >
+            {`Message ${seller.name}`}
+          </Button>
+        );
+      case 'confirm_collected':
+      case 'confirm_arrived':
+        return (
+          <Button
+            key={action}
+            variant={variant}
+            fullWidth
+            loading={confirmDelivery.isPending}
+            onClick={() => confirmDelivery.mutate(order.id)}
+          >
+            {action === 'confirm_collected' ? 'I’ve collected it' : 'It arrived'}
+          </Button>
+        );
+      case 'accept':
+        return (
+          <Button
+            key={action}
+            variant={variant}
+            fullWidth
+            loading={acceptOrder.isPending}
+            onClick={() => setShowAcceptDialog(true)}
+          >
+            {variant === 'primary' ? 'It’s as described' : 'It arrived and it’s as described'}
+          </Button>
+        );
+      // Rendered by LeaveReview below, which knows whether a review is still possible.
+      case 'leave_review':
+        return null;
+    }
+  }
 
-  const sellerName = `${order.seller.first_name} ${order.seller.last_name}`;
+  const buttons = [
+    view.primary ? actionButton(view.primary, 'primary') : null,
+    ...view.secondary.map((action) => actionButton(action, 'secondary')),
+  ].filter(Boolean);
 
   return (
     <div className={styles.panel}>
-      {/* Header */}
-      <div className={styles.header}>
-        <div className={styles.headerLeft}>
-          <h2 className={styles.heading}>Order details</h2>
-          <OrderStatusBadge status={status} />
-        </div>
+      <div className={styles.topRow}>
+        <Pill color={BUYER_TONE_PILL[view.tone]}>{view.label}</Pill>
         <button
           type="button"
           className={styles.closeBtn}
@@ -128,98 +200,106 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
         </button>
       </div>
 
-      {/* Listing info */}
-      <div className={styles.listingCard}>
-        <div className={styles.listingThumb}>
+      {/* Where it stands and what the buyer can do now */}
+      <section className={styles.status} aria-labelledby={`order-${order.id}-headline`}>
+        <h2 id={`order-${order.id}-headline`} className={styles.headline}>
+          {view.headline}
+        </h2>
+        <p className={styles.nextStep}>{view.nextStep}</p>
+
+        {buttons.length > 0 && <div className={styles.actions}>{buttons}</div>}
+
+        {view.reportNote && (
+          <p className={styles.reportNote}>
+            {view.reportNote}{' '}
+            {view.report && reasons.length > 0 && (
+              <button
+                type="button"
+                className={styles.reportLink}
+                onClick={() => setShowReportModal(true)}
+              >
+                {view.report === 'not_shipped' ? 'Report it' : 'Report a problem'}
+              </button>
+            )}
+          </p>
+        )}
+      </section>
+
+      {order.status === 'disputed' && openDispute && (
+        <OrderReviewNotice role="buyer" dispute={openDispute} reportOnly />
+      )}
+
+      <LeaveReview
+        orderId={order.id}
+        status={order.status}
+        itemTitle={order.listing?.title ?? 'your order'}
+        fulfillmentMethod={order.fulfillment_method}
+      />
+
+      {/* The gear */}
+      <section className={styles.item} aria-label="Item">
+        <Link href={`/listing/${order.listing_id}`} className={styles.itemThumb} tabIndex={-1}>
           {order.listing?.cover_photo_url ? (
             <Image
               src={order.listing.cover_photo_url}
-              alt={order.listing.title ?? 'Order item'}
+              alt=""
               fill
-              sizes="(max-width: 480px) 80px, 100px"
+              sizes="(max-width: 480px) 80px, 96px"
               style={{ objectFit: 'cover' }}
             />
           ) : (
-            <div className={styles.placeholder} aria-hidden="true" />
+            <span className={styles.placeholder} aria-hidden="true" />
           )}
-        </div>
-        <div className={styles.listingInfo}>
-          <p className={styles.listingTitle}>{order.listing?.title ?? 'Item'}</p>
-          <p className={styles.sellerName}>
-            Sold by <span className={styles.sellerLabel}>{sellerName}</span>
+        </Link>
+        <div className={styles.itemInfo}>
+          <Link href={`/listing/${order.listing_id}`} className={styles.itemTitle}>
+            {order.listing?.title ?? 'Item'}
+          </Link>
+          <p className={styles.soldBy}>
+            Sold by{' '}
+            {seller.href ? (
+              <Link href={seller.href} className={styles.sellerLink}>
+                {seller.name}
+              </Link>
+            ) : (
+              <span className={styles.sellerName}>{seller.name}</span>
+            )}
           </p>
+          {order.quantity > 1 && <p className={styles.soldBy}>Quantity {order.quantity}</p>}
         </div>
-      </div>
+      </section>
 
-      {/* Price breakdown */}
-      <div className={styles.section}>
-        <h3 className={styles.sectionTitle}>Price breakdown</h3>
-        <dl className={styles.priceList}>
-          <div className={styles.priceRow}>
-            <dt>Item price</dt>
-            <dd>{formatPriceExact(itemCents)}</dd>
-          </div>
-          {isPickup ? (
-            <div className={styles.priceRow}>
-              <dt>Local pickup</dt>
-              <dd>{formatPriceExact(0)}</dd>
-            </div>
-          ) : (
-            order.shipping_cost_cents > 0 && (
-              <div className={styles.priceRow}>
-                <dt>Shipping</dt>
-                <dd>{formatPriceExact(order.shipping_cost_cents)}</dd>
-              </div>
-            )
-          )}
-          <div className={`${styles.priceRow} ${styles.priceTotal}`}>
-            <dt>Total</dt>
-            <dd>{formatPriceExact(totalCents)}</dd>
-          </div>
-        </dl>
-      </div>
-
-      {/* Order timeline */}
-      <div className={styles.section}>
-        <h3 className={styles.sectionTitle}>Order progress</h3>
-        <OrderTimeline steps={steps} currentStep={currentStep} />
-      </div>
-
-      {/* Local pickup replaces tracking and the shipping address */}
-      {isPickup && (
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Local pickup</h3>
-          <p className={styles.pickupNote}>
-            Nothing ships. Arrange a time and place with {sellerName} by message, then tell us once
-            you have it. Your payment stays held until you do.
+      {/* Where it goes */}
+      <section className={styles.block} aria-labelledby={`order-${order.id}-delivery`}>
+        <h3 id={`order-${order.id}-delivery`} className={styles.blockTitle}>
+          {isPickup ? 'Local pickup' : 'Shipping to'}
+        </h3>
+        {isPickup ? (
+          <p className={styles.blockText}>
+            <HiOutlineLocationMarker className={styles.inlineIcon} aria-hidden="true" />
+            {pickupPlace ? `Pickup in ${pickupPlace}` : 'Pickup near the seller'}
+            {order.status === 'paid' && (
+              <span className={styles.blockHint}>
+                The exact spot and time are agreed with {seller.name} by message.
+              </span>
+            )}
           </p>
-          {order.buyer_id && (
-            <button
-              type="button"
-              className={styles.arrivedBtn}
-              onClick={() =>
-                messageSeller.mutate({
-                  type: 'inquiry',
-                  participantIds: [order.buyer_id!, order.seller_id],
-                  roles: ['buyer', 'seller'],
-                  listingId: order.listing_id,
-                })
-              }
-              aria-busy={messageSeller.isPending}
-              disabled={messageSeller.isPending}
-            >
-              {messageSeller.isPending ? 'Opening chat…' : 'Message the seller'}
-            </button>
-          )}
-        </div>
-      )}
+        ) : address ? (
+          <address className={styles.address}>
+            {address.name && <span>{address.name}</span>}
+            <span>{address.line1}</span>
+            {address.line2 && <span>{address.line2}</span>}
+            <span>
+              {address.city}, {address.state} {address.zip}
+            </span>
+            {address.phone && <span>{address.phone}</span>}
+          </address>
+        ) : null}
 
-      {/* Tracking info */}
-      {!isPickup && order.tracking_number && (
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Tracking</h3>
-          <p className={styles.trackingInfo}>
-            {order.carrier && <span className={styles.carrier}>{order.carrier}</span>}
+        {!isPickup && order.tracking_number && (
+          <p className={styles.tracking}>
+            <span className={styles.trackingLabel}>Tracking</span>
+            {order.carrier && <span>{order.carrier}</span>}
             {trackingUrl ? (
               <a
                 href={trackingUrl}
@@ -228,91 +308,56 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
                 className={styles.trackingLink}
               >
                 {order.tracking_number}
+                <HiOutlineExternalLink aria-hidden="true" />
+                <span className="sr-only">(opens in a new tab)</span>
               </a>
             ) : (
               <span>{order.tracking_number}</span>
             )}
           </p>
-        </div>
-      )}
+        )}
+      </section>
 
-      {/* Shipping address */}
-      {!isPickup && shippingAddress && (
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Shipping address</h3>
-          <address className={styles.shippingAddress}>
-            <span>{shippingAddress.line1}</span>
-            {shippingAddress.line2 && <span>{shippingAddress.line2}</span>}
-            <span>
-              {shippingAddress.city}, {shippingAddress.state} {shippingAddress.zip}
-            </span>
-            <span>{shippingAddress.country}</span>
-          </address>
-        </div>
-      )}
+      {/* Progress */}
+      <section className={styles.block} aria-labelledby={`order-${order.id}-progress`}>
+        <h3 id={`order-${order.id}-progress`} className={styles.blockTitle}>
+          Progress
+        </h3>
+        <OrderTimeline
+          steps={steps.map((step) => ({ label: step.label, timestamp: step.date ?? undefined }))}
+          currentStep={currentStep}
+        />
+      </section>
 
-      {/* Verification deadline notice */}
-      {(status === 'delivered' || status === 'verification') && order.verification_deadline && (
-        <p className={styles.verificationNotice}>
-          You have until{' '}
-          {new Date(order.verification_deadline).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric',
-          })}{' '}
-          to check it over. If you do nothing, the seller is paid then.
-        </p>
-      )}
-
-      {/* Accept delivery action */}
-      {canAccept && (
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.acceptBtn}
-            onClick={() => setShowAcceptDialog(true)}
-            aria-busy={acceptOrder.isPending}
-            disabled={acceptOrder.isPending}
-          >
-            {acceptOrder.isPending ? 'Processing...' : 'Item arrived as described'}
-          </button>
-          {canMarkArrived && (
-            <button
-              type="button"
-              className={styles.arrivedBtn}
-              onClick={() => confirmDelivery.mutate(order.id)}
-              aria-busy={confirmDelivery.isPending}
-              disabled={confirmDelivery.isPending}
-            >
-              {confirmDelivery.isPending
-                ? 'Updating…'
-                : isPickup
-                  ? 'I’ve collected it — I’m still checking it'
-                  : 'It arrived — I’m still checking it'}
-            </button>
-          )}
-          {canReport && (
-            <p className={styles.disputeNote}>
-              Not as described, damaged or missing?{' '}
-              <button
-                type="button"
-                className={styles.disputeLink}
-                onClick={() => setShowReportModal(true)}
-              >
-                Report a problem
-              </button>
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* A reported (or card-disputed) order: frozen until the team resolves it by hand. */}
-      {status === 'disputed' && <OrderReviewNotice role="buyer" dispute={openDispute} />}
+      {/* The money */}
+      <section className={styles.block} aria-labelledby={`order-${order.id}-paid`}>
+        <h3 id={`order-${order.id}-paid`} className={styles.blockTitle}>
+          What you paid
+        </h3>
+        <dl className={styles.priceList}>
+          <div className={styles.priceRow}>
+            <dt>Item</dt>
+            <dd>{formatPriceExact(itemCents)}</dd>
+          </div>
+          <div className={styles.priceRow}>
+            <dt>{isPickup ? 'Local pickup' : 'Shipping'}</dt>
+            <dd>
+              {order.shipping_cost_cents > 0 ? formatPriceExact(order.shipping_cost_cents) : 'Free'}
+            </dd>
+          </div>
+          <div className={`${styles.priceRow} ${styles.priceTotal}`}>
+            <dt>Total</dt>
+            <dd>{formatPriceExact(order.amount_cents)}</dd>
+          </div>
+        </dl>
+        <p className={styles.orderMeta}>Ordered {longDate(order.created_at)}</p>
+      </section>
 
       <ReportProblemModal
         isOpen={showReportModal}
         onClose={() => setShowReportModal(false)}
         orderId={order.id}
+        reasons={reasons}
         onReported={() => {
           setShowReportModal(false);
           showToast({
@@ -323,20 +368,13 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
         }}
       />
 
-      {/* Review entry point — renders only for the buyer of a released order (src/features/reviews) */}
-      <LeaveReview
-        orderId={order.id}
-        status={status}
-        itemTitle={order.listing?.title ?? 'your order'}
-      />
-
       <ConfirmationDialog
         isOpen={showAcceptDialog}
         onClose={() => setShowAcceptDialog(false)}
         onConfirm={() => acceptOrder.mutate(order.id)}
-        title="Confirm delivery"
-        message="This will release the funds to the seller. This action cannot be undone."
-        confirmLabel="Confirm & release funds"
+        title="Pay the seller?"
+        message={`${seller.name} is paid now and the order is complete. Only confirm once you have the gear and it’s as described.`}
+        confirmLabel="Yes, it’s as described"
       />
     </div>
   );

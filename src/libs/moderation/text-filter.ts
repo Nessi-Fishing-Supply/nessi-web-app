@@ -1,4 +1,4 @@
-import type { ModerationContext, TextScanResult } from './types';
+import type { ModerationContext, RedactedKind, TextScanResult } from './types';
 import { EXPLICIT_BLOCKLIST } from './config/blocklist';
 
 // PII patterns — compiled once at module level
@@ -8,7 +8,12 @@ const ADDRESS_RE =
   /\b\d{1,5}\s+[A-Za-z]+(?:\s+[A-Za-z]+)*\s+(?:St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Rd|Road|Way|Ct|Court|Pl|Place)\b/gi;
 const CREDIT_CARD_RE = /\b(?:\d{4}[-\s]?){3}\d{4}\b/g;
 
-const PII_PATTERNS: RegExp[] = [PHONE_RE, EMAIL_RE, ADDRESS_RE, CREDIT_CARD_RE];
+const PII_PATTERNS: [RegExp, RedactedKind][] = [
+  [PHONE_RE, 'phone'],
+  [EMAIL_RE, 'email'],
+  [ADDRESS_RE, 'address'],
+  [CREDIT_CARD_RE, 'card'],
+];
 
 // Off-platform detection patterns — compiled once at module level
 const OFF_PLATFORM_PATTERNS: RegExp[] = [
@@ -78,9 +83,11 @@ export function scanText(content: string, context: ModerationContext): TextScanR
 
   // 2. PII detection — redact all instances of all PII types
   let redacted = content;
+  const redactedKinds: RedactedKind[] = [];
 
-  for (const pattern of PII_PATTERNS) {
+  for (const [pattern, kind] of PII_PATTERNS) {
     pattern.lastIndex = 0;
+    const before = redacted;
     if (pattern === CREDIT_CARD_RE) {
       // Luhn-validate credit card matches to avoid false positives on tracking numbers
       redacted = redacted.replace(pattern, (match) => {
@@ -90,12 +97,14 @@ export function scanText(content: string, context: ModerationContext): TextScanR
     } else {
       redacted = redacted.replace(pattern, '[removed]');
     }
+    if (redacted !== before) redactedKinds.push(kind);
   }
 
   if (redacted !== content) {
     return {
       action: 'redact',
       filteredContent: redacted,
+      redactedKinds,
       originalContent: content,
       isFiltered: true,
       context,

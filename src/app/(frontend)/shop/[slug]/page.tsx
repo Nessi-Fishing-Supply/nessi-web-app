@@ -17,6 +17,7 @@ import type { ListingCategory } from '@/features/listings/types/listing';
 import ProfileHeader from '@/features/members/components/profile-header';
 import { formatMemberName } from '@/features/members/utils/format-name';
 import ShopListingControls from '@/features/shops/components/shop-listing-controls';
+import EditShopButton from '@/features/shops/components/edit-shop-button';
 import {
   applyShopListingQuery,
   getStockedCategories,
@@ -142,7 +143,9 @@ export default async function Page({
         rating={{ average: shop.average_rating, count: shop.review_count ?? 0 }}
         facts={facts}
         actions={
-          !isOwnShop && (
+          isOwnShop ? (
+            <EditShopButton shopId={shop.id} shopName={shop.shop_name} />
+          ) : (
             <>
               {/* The header's facts line carries the labeled count, so the button shows none. */}
               <FollowButton
@@ -152,7 +155,11 @@ export default async function Page({
                 size="sm"
                 showCount={false}
               />
-              <MessageButton participantId={shop.owner_id} participantName={shop.shop_name} />
+              <MessageButton
+                participantId={shop.owner_id}
+                participantName={shop.shop_name}
+                shopId={shop.id}
+              />
             </>
           )
         }

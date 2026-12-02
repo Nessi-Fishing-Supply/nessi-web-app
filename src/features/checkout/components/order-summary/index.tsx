@@ -47,7 +47,7 @@ export default function OrderSummary({
             {pickupOnly && (shippingCents ?? 0) === 0
               ? 'Local pickup'
               : shippingCents === null
-                ? 'Next step'
+                ? 'Calculated at review'
                 : shippingCents === 0
                   ? 'Free'
                   : formatPriceExact(shippingCents)}

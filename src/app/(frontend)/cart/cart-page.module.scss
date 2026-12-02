@@ -206,6 +206,10 @@
 }
 
 // Stale items banner
+.mergeNotice {
+  margin-bottom: var(--spacing-400);
+}
+
 .staleBanner {
   display: flex;
   align-items: flex-start;

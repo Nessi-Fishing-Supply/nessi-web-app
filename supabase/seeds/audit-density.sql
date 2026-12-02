@@ -12,7 +12,8 @@
 -- Same conventions as supabase/seed.sql: everything is fictional, photos are Unsplash URLs
 -- (dev only; the host is allowed in next.config.mjs for exactly this), auth users are inserted so
 -- `on_auth_user_created` builds the members rows and slugs. Sign in as any of them with
--- <first name>@nessi.test / password123.
+-- <first name>@nessi.test / password123. Shop roles: hank owns Ozark Bait & Barrel, where earl
+-- is a Manager and sam a Contributor; lucia and maggie own the other two shops.
 --
 -- Safe to apply twice: inserts use fixed ids with ON CONFLICT DO NOTHING and the photo insert is
 -- guarded. The member UPDATEs re-run and re-stamp their relative dates, which is harmless.
@@ -266,6 +267,25 @@ VALUES
   ('gulfside-salt-co', 'shop', '66660002-0000-4000-8000-000000000002'),
   ('north-shore-rod-works', 'shop', '66660003-0000-4000-8000-000000000003')
 ON CONFLICT (slug) DO NOTHING;
+
+-- 3b. Shop memberships. Every owner needs their Owner row: permission checks read shop_members,
+--     never shops.owner_id, so a shop without one locks its own owner out (the 2026-12-02 audit
+--     added these by hand). The database now creates the owner's row when a shop is inserted;
+--     this keeps the seed correct on a database from before that trigger. Ozark also gets a
+--     Manager (Earl) and a Contributor (Sam), so every system role can be signed in as.
+INSERT INTO public.shop_members (shop_id, member_id, role_id)
+VALUES
+  ('66660001-0000-4000-8000-000000000001', '55550001-0000-4000-8000-000000000001',
+   '11111111-1111-1111-1111-111111111101'),
+  ('66660002-0000-4000-8000-000000000002', '55550002-0000-4000-8000-000000000002',
+   '11111111-1111-1111-1111-111111111101'),
+  ('66660003-0000-4000-8000-000000000003', '55550006-0000-4000-8000-000000000006',
+   '11111111-1111-1111-1111-111111111101'),
+  ('66660001-0000-4000-8000-000000000001', '55550005-0000-4000-8000-000000000005',
+   '11111111-1111-1111-1111-111111111102'),
+  ('66660001-0000-4000-8000-000000000001', '55550008-0000-4000-8000-000000000008',
+   '11111111-1111-1111-1111-111111111103')
+ON CONFLICT (shop_id, member_id) DO NOTHING;
 
 -- 4. Listings: 60 active (b0000001..60) and 10 sold (b0000061..70).
 --    Edge cases are marked with a comment on the row.

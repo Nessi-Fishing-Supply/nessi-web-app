@@ -7,7 +7,8 @@ export interface CheckboxProps {
   name: string;
   /** Defaults to `name`. Pass one when two checkboxes share a name on the same page. */
   id?: string;
-  label: string;
+  /** Text, or inline content such as links ("I agree to the <a>terms</a>"). */
+  label: React.ReactNode;
   helperText?: string;
   /**
    * Standalone validation message. Inside a form context react-hook-form's own

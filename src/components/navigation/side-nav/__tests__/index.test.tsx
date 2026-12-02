@@ -184,8 +184,8 @@ describe('SideNav — shop context', () => {
   it('shows every shop item while permissions are pending', () => {
     getMyShopRole.mockReturnValue(new Promise(() => {}));
     renderSideNav();
-    expect(screen.getByRole('link', { name: 'Shop Settings' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Roles & Permissions' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Shop settings' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Roles & permissions' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Notifications' })).toBeInTheDocument();
   });
 
@@ -194,10 +194,10 @@ describe('SideNav — shop context', () => {
     renderSideNav();
     await waitFor(() => expect(getMyShopRole).toHaveBeenCalledWith('shop-1'));
     await waitFor(() =>
-      expect(screen.queryByRole('link', { name: 'Shop Settings' })).not.toBeInTheDocument(),
+      expect(screen.queryByRole('link', { name: 'Shop settings' })).not.toBeInTheDocument(),
     );
     expect(screen.queryByRole('link', { name: 'Messages' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Roles & Permissions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Roles & permissions' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Listings' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute(
       'href',

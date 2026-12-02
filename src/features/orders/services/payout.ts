@@ -1,5 +1,9 @@
 import { get } from '@/libs/fetch';
-import type { SellerBalance, PayoutHistoryResponse } from '@/features/orders/types/payout';
+import type {
+  SellerBalance,
+  PayoutHistoryResponse,
+  SellerEarningsResponse,
+} from '@/features/orders/types/payout';
 
 export const getSellerBalance = async (): Promise<SellerBalance> =>
   get<SellerBalance>('/api/stripe/balance');
@@ -14,3 +18,6 @@ export const getPayoutHistory = async (params?: {
   const query = searchParams.toString();
   return get<PayoutHistoryResponse>(`/api/stripe/payouts${query ? `?${query}` : ''}`);
 };
+
+export const getSellerEarnings = async (): Promise<SellerEarningsResponse> =>
+  get<SellerEarningsResponse>('/api/stripe/earnings');

@@ -24,9 +24,9 @@ interface AddToCartButtonProps {
    * The button's weight in the surface around it. `secondary` (default) is the outlined form the
    * cart icon and the strips use; `primary` is the filled one.
    *
-   * The listing page passes `primary`: it used to sit beneath a filled "Buy Now" that was
+   * The listing page passes `primary`: it used to sit beneath a filled "Buy now" that was
    * `disabled` on every listing in the app, so the loudest control on the page did nothing and the
-   * one that worked was drawn as the alternative. Buy Now is gone and this is the buy action now.
+   * one that worked was drawn as the alternative. Buy now is gone and this is the buy action now.
    */
   emphasis?: 'primary' | 'secondary';
 }
@@ -137,7 +137,7 @@ export default function AddToCartButton({
         onClick={handleClick}
         ariaLabel="Add to cart"
       >
-        Add to Cart
+        Add to cart
       </Button>
     </div>
   );
