@@ -153,10 +153,10 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
               }
               fullWidth
             >
-              Sign Up
+              Create an account
             </Button>
             <Button onClick={() => router.push('?login=true')} variant="dark" outline fullWidth>
-              Sign In
+              Sign in
             </Button>
           </div>
         )}

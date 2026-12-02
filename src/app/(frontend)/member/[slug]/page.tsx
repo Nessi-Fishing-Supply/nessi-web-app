@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation';
 import { speciesLabel, techniqueLabel } from '@/features/members/types/onboarding';
 import Container from '@/components/layout/container';
-import Image from 'next/image';
+import Link from 'next/link';
+import { HiChevronRight } from 'react-icons/hi';
 import type { Metadata } from 'next';
 import { getMemberBySlugServer } from '@/features/members/services/member-server';
 import { formatMemberName, getMemberInitials } from '@/features/members/utils/format-name';
@@ -9,9 +10,16 @@ import { getListingsByMemberServer } from '@/features/listings/services/listing-
 import { createClient } from '@/libs/supabase/server';
 import { isBlockedByServer } from '@/features/blocks';
 import { FlagTrigger } from '@/features/flags';
-import { FollowButton } from '@/features/follows';
+import { FollowButton, FollowerCountLabel } from '@/features/follows';
 import MessageButton from '@/features/messaging/components/message-button';
 import ListingCard from '@/features/listings/components/listing-card';
+import ListingGrid from '@/features/listings/components/listing-grid';
+import Avatar from '@/components/controls/avatar';
+import RatingDisplay from '@/components/indicators/rating-display';
+import ProfileHeader from '@/features/members/components/profile-header';
+import { getShopsOwnedByMemberServer } from '@/features/shops/services/shop-server';
+import ReviewsSection from '@/features/reviews/components/reviews-section';
+import { getReviewsForSubjectServer } from '@/features/reviews/services/review-server';
 import Pill from '@/components/indicators/pill';
 import styles from './member-profile.module.scss';
 
@@ -73,15 +81,45 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   }
 
   const isOwnProfile = currentUserId === member.id;
+  const memberName = formatMemberName(member.first_name, member.last_name);
 
-  const listings = member.is_seller ? await getListingsByMemberServer(member.id) : [];
+  const [listings, ownedShops, firstReviews] = await Promise.all([
+    member.is_seller ? getListingsByMemberServer(member.id) : Promise.resolve([]),
+    getShopsOwnedByMemberServer(member.id),
+    member.is_seller
+      ? getReviewsForSubjectServer('member', member.id)
+      : Promise.resolve({ reviews: [], total: 0, nextOffset: null }),
+  ]);
 
   const memberSince = new Intl.DateTimeFormat('en-US', {
     month: 'long',
     year: 'numeric',
   }).format(new Date(member.created_at));
 
-  const initials = getMemberInitials(member.first_name, member.last_name);
+  const sales = member.total_transactions ?? 0;
+  const followers = member.follower_count ?? 0;
+  const facts = [
+    ...(member.is_seller && sales > 0
+      ? [`${sales.toLocaleString('en-US')} ${sales === 1 ? 'sale' : 'sales'}`]
+      : []),
+    <FollowerCountLabel
+      key="followers"
+      targetType="member"
+      targetId={member.id}
+      initialCount={followers}
+    />,
+    ...(member.home_state ? [`Based in ${member.home_state}`] : []),
+    `Member since ${memberSince}`,
+    ...(member.is_seller && member.response_time_hours != null
+      ? [`Replies in about ${member.response_time_hours}h`]
+      : []),
+  ];
+
+  // A member who sells through a shop is reviewed there: their personal profile has no reviews of
+  // its own, and "New seller — no reviews yet" beside a shop with a full record would be false.
+  // The shop card below carries the shop's rating instead.
+  const sellsThroughShop = ownedShops.length > 0 && (member.review_count ?? 0) === 0;
+  const showMemberRating = member.is_seller && !sellsThroughShop;
 
   const hasPreferences =
     (member.primary_species && member.primary_species.length > 0) ||
@@ -89,52 +127,81 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
 
   return (
     <Container className={styles.page}>
-      {/* Avatar beside the name, not above it — the same composition the shop profile uses. This
-          header was centered while every section under it was left-aligned, so the page had two
-          alignments and no reason for either. */}
-      <div className={styles.header}>
-        <div className={styles.avatarContainer}>
-          {member.avatar_url ? (
-            <Image
-              src={member.avatar_url}
-              alt={`${formatMemberName(member.first_name, member.last_name)}'s avatar`}
-              fill
-              sizes="120px"
-              style={{ objectFit: 'cover' }}
-            />
-          ) : (
-            <div className={styles.avatarFallback} aria-hidden="true">
-              {initials}
-            </div>
-          )}
-        </div>
-        <div className={styles.headerText}>
-          <h1 className={styles.displayName}>
-            {formatMemberName(member.first_name, member.last_name)}
-          </h1>
-          <p className={styles.handle}>@{member.slug}</p>
-          <p className={styles.memberSince}>Member since {memberSince}</p>
-          {!isOwnProfile && (
-            <div className={styles.profileActions}>
-              {/* No follower count on the button: the stats row below already carries it. */}
+      <ProfileHeader
+        name={memberName}
+        handle={member.slug}
+        avatarUrl={member.avatar_url}
+        avatarAlt={`${memberName}'s avatar`}
+        initials={getMemberInitials(member.first_name, member.last_name)}
+        rating={
+          showMemberRating
+            ? { average: member.average_rating, count: member.review_count ?? 0 }
+            : null
+        }
+        facts={facts}
+        actions={
+          !isOwnProfile && (
+            <>
+              {/* The header's facts line carries the labeled count, so the button shows none. */}
               <FollowButton
                 targetType="member"
                 targetId={member.id}
-                targetName={formatMemberName(member.first_name, member.last_name)}
+                targetName={memberName}
                 size="sm"
+                showCount={false}
               />
-              <MessageButton
-                participantId={member.id}
-                participantName={formatMemberName(member.first_name, member.last_name)}
-              />
-            </div>
-          )}
-        </div>
-      </div>
+              <MessageButton participantId={member.id} participantName={memberName} />
+            </>
+          )
+        }
+      >
+        {member.bio && <p className={styles.bio}>{member.bio}</p>}
+      </ProfileHeader>
+
+      {ownedShops.length > 0 && (
+        <section className={styles.shops} aria-labelledby="member-shops-heading">
+          <h2 id="member-shops-heading" className={styles.sectionHeading}>
+            {ownedShops.length === 1 ? 'Their shop' : 'Their shops'}
+          </h2>
+          <ul className={styles.shopList}>
+            {ownedShops.map((shop) => (
+              <li key={shop.id}>
+                <Link href={`/shop/${shop.slug}`} className={styles.shopCard}>
+                  <Avatar
+                    size="lg"
+                    name={shop.shop_name}
+                    imageUrl={shop.avatar_url ?? undefined}
+                    isShop
+                    decorative
+                  />
+                  <span className={styles.shopText}>
+                    <span className={styles.shopName}>{shop.shop_name}</span>
+                    {shop.review_count > 0 && shop.average_rating != null ? (
+                      <RatingDisplay
+                        average={shop.average_rating}
+                        count={shop.review_count}
+                        size="sm"
+                      />
+                    ) : (
+                      <span className={styles.shopMeta}>
+                        {isOwnProfile ? 'Your shop' : `Run by ${member.first_name}`}
+                      </span>
+                    )}
+                    <span className={styles.shopMeta}>Visit shop</span>
+                  </span>
+                  <HiChevronRight className={styles.shopChevron} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {hasPreferences && (
-        <section className={styles.preferences}>
-          <h2 className={styles.sectionHeading}>Fishing preferences</h2>
+        <section className={styles.preferences} aria-labelledby="member-preferences-heading">
+          <h2 id="member-preferences-heading" className={styles.sectionHeading}>
+            Fishing preferences
+          </h2>
           <div className={styles.pills}>
             {member.primary_species?.map((s) => (
               <Pill key={s} color="primary">
@@ -147,48 +214,40 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
               </Pill>
             ))}
           </div>
-          {member.home_state && <p className={styles.location}>Based in {member.home_state}</p>}
         </section>
       )}
 
-      <section className={styles.stats}>
-        {member.is_seller && (
-          <>
-            <div className={styles.statItem}>
-              <span className={styles.statValue}>{member.total_transactions ?? 0}</span>
-              <span className={styles.statLabel}>Sales</span>
-            </div>
-            <div className={styles.statItem}>
-              <span className={styles.statValue}>{member.review_count ?? 0}</span>
-              <span className={styles.statLabel}>Reviews</span>
-            </div>
-            {member.response_time_hours != null && (
-              <div className={styles.statItem}>
-                <span className={styles.statValue}>{member.response_time_hours}h</span>
-                <span className={styles.statLabel}>Response Time</span>
-              </div>
-            )}
-          </>
-        )}
-        <div className={styles.statItem}>
-          <span className={styles.statValue}>{member.follower_count ?? 0}</span>
-          <span className={styles.statLabel}>Followers</span>
-        </div>
-      </section>
-
       {member.is_seller && (
-        <section className={styles.listings}>
-          <h2 className={styles.sectionHeading}>Listings</h2>
+        <section className={styles.listings} aria-labelledby="member-listings-heading">
+          <h2 id="member-listings-heading" className={styles.sectionHeading}>
+            Listings
+          </h2>
           {listings.length > 0 ? (
-            <div className={styles.listingGrid}>
-              {listings.map((listing) => (
-                <ListingCard key={listing.id} listing={listing} />
+            <ListingGrid>
+              {listings.map((listing, index) => (
+                <ListingCard key={listing.id} listing={listing} priority={index < 2} />
               ))}
-            </div>
+            </ListingGrid>
           ) : (
-            <p className={styles.emptyState}>Nothing listed right now.</p>
+            <p className={styles.emptyState}>
+              {ownedShops.length > 0
+                ? `${member.first_name} sells through ${ownedShops[0].shop_name} — the gear is in the shop.`
+                : 'Nothing listed right now.'}
+            </p>
           )}
         </section>
+      )}
+
+      {showMemberRating && (
+        <ReviewsSection
+          subjectType="member"
+          subjectId={member.id}
+          subjectName={member.first_name}
+          average={member.average_rating}
+          count={member.review_count ?? 0}
+          initialPage={firstReviews}
+          isOwn={isOwnProfile}
+        />
       )}
 
       <FlagTrigger

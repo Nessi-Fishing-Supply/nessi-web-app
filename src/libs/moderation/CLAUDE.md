@@ -18,7 +18,7 @@ Pure function — no side effects, no DB calls. Runs the content through four ch
 4. **nudge_negotiation** — detects informal price negotiation (e.g., "would you take $X"). Returns `action: 'nudge_negotiation'`.
 5. **pass** — no match. Returns `action: 'pass'`, `filteredContent` is the original string.
 
-`context` is one of `'listing' | 'member' | 'shop' | 'message'` and is passed through to the result for caller use.
+`context` is one of `'listing' | 'member' | 'shop' | 'message' | 'review'` and is passed through to the result for caller use.
 
 ### `logModerationFlag(params): Promise<void>`
 
@@ -49,6 +49,7 @@ RLS: insert via service role only (admin client). No user-facing reads.
 | `POST /api/members/profile`                        | `'member'`  | 422 error                   | save redacted content, log flag | treated as `pass`                                                               |
 | `PATCH /api/shops/[id]/profile`                    | `'shop'`    | 422 error                   | save redacted content, log flag | treated as `pass`                                                               |
 | `POST /api/messaging/threads/[thread_id]/messages` | `'message'` | 422 error, message not sent | save redacted content, log flag | insert a system nudge message into the thread, still deliver the user's message |
+| `POST /api/reviews`                                | `'review'`  | 422 error, review not saved | save redacted content, log flag | treated as `pass`                                                               |
 
 ### Nudge behavior in messaging
 

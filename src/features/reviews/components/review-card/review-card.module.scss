@@ -1,0 +1,62 @@
+@use '@/styles/mixins/typography' as *;
+
+/* A review sits on the sand one step up from the page, like every other card on the profile
+   pages, with the reviewer's line on top and the item they bought as a quiet footnote: the item
+   is what makes a review read as a transaction rather than an opinion. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  padding: var(--spacing-400);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-400);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-300);
+}
+
+.byline {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  overflow-wrap: anywhere;
+}
+
+.date {
+  font-size: var(--font-size-300);
+  color: var(--color-neutral-700);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-800);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.item {
+  margin: 0;
+  font-size: var(--font-size-400);
+  color: var(--color-neutral-700);
+  overflow-wrap: anywhere;
+}
+
+.itemLabel {
+  @include micro-label;
+
+  margin-right: var(--spacing-100);
+  color: var(--color-neutral-700);
+}

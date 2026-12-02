@@ -70,7 +70,7 @@ describe('InviteAccept', () => {
   it('offers sign up and sign in to a signed-out visitor', () => {
     render(<InviteAccept invite={invite} isAuthenticated={false} />);
 
-    expect(screen.getByRole('button', { name: 'Sign Up' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign In' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create an account' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
   });
 });

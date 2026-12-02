@@ -5,7 +5,7 @@ export type TextScanAction =
   | 'nudge_off_platform'
   | 'nudge_negotiation';
 
-export type ModerationContext = 'listing' | 'member' | 'shop' | 'message';
+export type ModerationContext = 'listing' | 'member' | 'shop' | 'message' | 'review';
 
 export type TextScanResult = {
   action: TextScanAction;

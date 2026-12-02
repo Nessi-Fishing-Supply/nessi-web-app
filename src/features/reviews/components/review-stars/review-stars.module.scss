@@ -1,0 +1,16 @@
+/* Same colors and reasoning as rating-display: accent-700 solid against surface-800 outline. */
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-50);
+  font-size: var(--font-size-400);
+}
+
+.filled {
+  color: var(--color-accent-700);
+}
+
+.empty {
+  color: var(--color-surface-800);
+}

@@ -1,0 +1,140 @@
+@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
+
+/* The shop page's composition, now both profiles': stacked and centered on a phone, where a
+   left-aligned name beside a 112px avatar leaves a ragged half-empty row; avatar beside the text
+   and everything left-aligned from md, where there is room for the row to read as one unit. */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-400);
+  text-align: center;
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--spacing-700);
+    text-align: left;
+  }
+}
+
+.avatar {
+  position: relative;
+  flex-shrink: 0;
+  width: 112px;
+  height: 112px;
+  border-radius: var(--radius-circle);
+  overflow: hidden;
+  background-color: var(--surface-sunken);
+
+  @include breakpoint(md) {
+    width: 144px;
+    height: 144px;
+  }
+}
+
+/* The shared Avatar marks a shop with an accent ring; the profile-scale mark does the same, so a
+   shop reads as a shop at a glance and a person as a person. */
+.shopAvatar {
+  outline: 3px solid var(--color-accent-500);
+  outline-offset: 3px;
+}
+
+.avatarFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-primary-500);
+  color: var(--color-white);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1300);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-200);
+  min-width: 0;
+
+  @include breakpoint(md) {
+    align-items: flex-start;
+  }
+}
+
+.name {
+  @include page-title;
+
+  overflow-wrap: anywhere;
+}
+
+.handle {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.ratingLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-200);
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.rating {
+  min-height: var(--min-touch-target);
+}
+
+/* "210 sales · 640 followers · On Nessi since May 2025". Every figure carries its own noun, so
+   nothing on the header is a bare number. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-100) var(--spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+
+  /* Trailing, not leading: when the line wraps on a phone, a separator at the end of a line reads
+     as punctuation, one at the start of the next reads as a stray mark. */
+  li:not(:last-child)::after {
+    content: '·';
+    margin-left: var(--spacing-200);
+    color: var(--color-neutral-500);
+  }
+
+  @include breakpoint(md) {
+    justify-content: flex-start;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-200);
+  margin-top: var(--spacing-200);
+
+  @include breakpoint(md) {
+    justify-content: flex-start;
+  }
+}

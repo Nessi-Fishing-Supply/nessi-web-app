@@ -1,0 +1,80 @@
+/* The fill is `--color-accent-700`, the first accent step that clears 3:1 on every warm surface
+   (see rating-display.module.scss for the measurements). Filled and empty differ by glyph form,
+   solid against outline, so the choice survives grayscale. */
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.legend {
+  margin-bottom: var(--spacing-200);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-50);
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-300);
+  font-size: var(--font-size-1000);
+  color: var(--color-surface-800);
+  cursor: pointer;
+  transition: transform var(--duration-100) ease;
+}
+
+.filled {
+  color: var(--color-accent-700);
+}
+
+.radio:focus-visible + .star {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+.star:hover {
+  transform: scale(1.08);
+}
+
+.fieldset:disabled .star {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.caption {
+  margin-left: var(--spacing-200);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-500);
+  color: var(--color-neutral-700);
+}
+
+.error {
+  margin: var(--spacing-200) 0 0;
+  font-size: var(--font-size-400);
+  color: var(--color-error-700);
+}

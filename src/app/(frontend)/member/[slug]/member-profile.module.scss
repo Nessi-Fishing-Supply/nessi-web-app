@@ -1,11 +1,14 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
 
-/* Container owns the width and the inline gutters. This page used to cap itself at its own
-   number — 1000px on a shop, 800px on a member — so at 1440 the profile sat in a narrower column
-   than the footer directly beneath it, offset from it, and from every other page in the app. */
+/* Container owns the width and the inline gutters. The identity block is the shared
+   ProfileHeader, the same one the shop page renders: this page used to be left-aligned while the
+   shop page was centered, two compositions for one idea. */
 
 .page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-800);
   padding-block: var(--spacing-600);
 
   @include breakpoint(md) {
@@ -13,193 +16,99 @@
   }
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-500);
-  margin-bottom: var(--spacing-700);
-
-  @include breakpoint(md) {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--spacing-600);
-  }
-}
-
-.headerText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  min-width: 0;
-}
-
-.avatarContainer {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  border-radius: var(--radius-800);
-  overflow: hidden;
-  margin-bottom: var(--spacing-300);
-  background-color: var(--color-neutral-300);
-
-  @include breakpoint(md) {
-    width: 160px;
-    height: 160px;
-  }
-}
-
-.avatarFallback {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-600);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1300);
-  }
-}
-
-.displayName {
-  @include page-title;
-}
-
-.handle {
+.bio {
+  max-width: var(--width-prose);
   margin: 0;
   font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-800);
 }
 
-.memberSince {
-  margin: 0;
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+.sectionHeading {
+  @include section-title;
 }
 
-.profileActions {
-  display: flex;
-  gap: var(--spacing-200);
-  align-items: center;
-  justify-content: center;
-  margin-top: var(--spacing-300);
-}
-
-.preferences {
-  margin-bottom: var(--spacing-700);
-
-  > h2 {
-    font-size: var(--font-size-800);
-    margin-bottom: var(--spacing-300);
-  }
-}
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-200);
-  margin-bottom: var(--spacing-200);
-}
-
-.homeState {
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-500);
-}
-
-/* The one cold surface on a warm page. It was `--color-neutral-200`, a gray from the neutral ramp,
-   sitting on the sand ground — the design system's stated non-negotiable is "never white, never
-   chrome", and a gray slab is the chrome. `--surface-raised` is the sand one step up, which is what
-   every other card on these pages already floats on.
-
-   The figures also sat bunched against the left edge of a 1120px bar. They are a fixed-width row
-   now, so three numbers read as three numbers rather than as a wide empty band with something in
-   the corner. */
-
-.stats {
-  display: flex;
-  gap: var(--spacing-700);
-  width: fit-content;
-  margin-bottom: var(--spacing-700);
-  padding: var(--spacing-500) var(--spacing-600);
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-400);
-
-  @include breakpoint(md) {
-    gap: var(--spacing-800);
-  }
-}
-
-.statItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.statValue {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-600);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1000);
-  }
-}
-
-.statLabel {
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-200);
-}
-
-/* No `> h2` rule here. It set its own font-size and out-argued `.sectionHeading`, so the two
-   headings on this page were styled by two different rules that happened to agree. */
-
+.shops,
+.preferences,
 .listings {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-400);
 }
 
-.listingGrid {
+.shopList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 300px));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-300);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
   @include breakpoint(md) {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 300px));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Left, like the heading above it. It was centered under a left-aligned <h2>, which reads as a
-   layout mistake rather than as a choice. */
+/* The member-to-shop link: a whole-card target, because "this person runs a shop" is the most
+   useful thing on a seller's personal page and should not hide in a line of text. */
+.shopCard {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-400);
+  padding: var(--spacing-400);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-400);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--transition-color);
+
+  &:hover {
+    background-color: var(--surface-overlay);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.shopText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shopName {
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-800);
+  color: var(--color-neutral-900);
+  overflow-wrap: anywhere;
+}
+
+.shopMeta {
+  font-size: var(--font-size-400);
+  color: var(--color-neutral-700);
+}
+
+.shopChevron {
+  flex-shrink: 0;
+  font-size: var(--size-icon-md);
+  color: var(--color-neutral-700);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-200);
+}
 
 .emptyState {
   margin: 0;
-  padding: var(--spacing-700) 0;
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-700);
-}
-
-/* `page.tsx` renders two <h2>s with `styles.sectionHeading` — "Fishing preferences" and
-   "Listings" — and this stylesheet had no such rule. A CSS Module returns `undefined` for a key it
-   does not define and `className={undefined}` renders no class at all, so both headings have been
-   shipping unstyled, taking whatever globals.scss gives an h2. Nothing failed: not the build, not
-   stylelint, not a test. It is the same shape as the three form controls that shipped stylesheets
-   their components never imported. */
-
-.sectionHeading {
-  @include section-title;
-
-  margin-bottom: var(--spacing-400);
-}
-
-/* "Based in Tennessee", under the member's name. Rendered with no class, so it took the same size
-   and color as body copy rather than reading as the metadata line it is. */
-
-.location {
-  margin: 0;
+  padding: var(--spacing-700) var(--spacing-400);
   font-size: var(--font-size-600);
+  text-align: center;
   color: var(--color-neutral-700);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-400);
 }

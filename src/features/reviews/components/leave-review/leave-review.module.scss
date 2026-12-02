@@ -1,0 +1,55 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-200);
+  padding: var(--spacing-400);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-400);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+.prompt,
+.body {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  color: var(--color-neutral-800);
+  white-space: pre-line;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-500);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-400);
+  color: var(--color-error-700);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--spacing-200);
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

@@ -1,11 +1,14 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
 
-/* Container owns the width and the inline gutters. This page used to cap itself at its own
-   number — 1000px on a shop, 800px on a member — so at 1440 the profile sat in a narrower column
-   than the footer directly beneath it, offset from it, and from every other page in the app. */
+/* Container owns the width and the inline gutters. The identity block is the shared
+   ProfileHeader (src/features/members/components/profile-header), the same one the member page
+   renders, so the two profiles cannot drift into two compositions again. */
 
 .page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-800);
   padding-block: var(--spacing-600);
 
   @include breakpoint(md) {
@@ -17,151 +20,55 @@
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 1;
-  border-radius: var(--radius-300);
+  border-radius: var(--radius-400);
   overflow: hidden;
-  margin-bottom: var(--spacing-600);
 
-  @include breakpoint(md) {
-    margin-bottom: var(--spacing-700);
-  }
+  /* Pulls the header up under the banner's bottom edge: the banner and the identity are one
+     unit, not two sections. */
+  margin-bottom: calc(var(--spacing-800) * -1 + var(--spacing-500));
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
+.owner {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+/* A real link, not browser-default blue: the DS link treatment is the ink color with an
+   underline, which here carries the affordance on its own. */
+.ownerLink {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  margin-bottom: var(--spacing-700);
-
-  @include breakpoint(md) {
-    flex-direction: row;
-    text-align: left;
-    align-items: flex-start;
-    gap: var(--spacing-700);
-  }
-}
-
-.avatarContainer {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  border-radius: var(--radius-800);
-  overflow: hidden;
-  margin-bottom: var(--spacing-300);
-  background-color: var(--color-neutral-300);
-  flex-shrink: 0;
-
-  @include breakpoint(md) {
-    width: 160px;
-    height: 160px;
-    margin-bottom: 0;
-  }
-}
-
-.avatarFallback {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  font-size: var(--font-size-1100);
+  min-height: var(--min-touch-target);
   font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-500);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1300);
+  &:hover {
+    color: var(--color-primary-700);
   }
-}
 
-.headerInfo {
-  display: flex;
-  flex-direction: column;
-}
-
-.profileActions {
-  display: flex;
-  gap: var(--spacing-200);
-  align-items: center;
-  justify-content: center;
-
-  @include breakpoint(md) {
-    justify-content: flex-start;
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: var(--radius-200);
   }
-}
-
-.shopName {
-  @include page-title;
-}
-
-.handle {
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-500);
-  margin-bottom: var(--spacing-50);
-}
-
-.shopSince {
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-500);
-  margin-bottom: var(--spacing-300);
 }
 
 .description {
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-700);
-  line-height: 1.6;
-  max-width: 600px;
+  max-width: var(--width-prose);
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-800);
 }
 
 .sectionHeading {
   @include section-title;
 }
-
-/* The one cold surface on a warm page. It was `--color-neutral-200`, a gray from the neutral ramp,
-   sitting on the sand ground — the design system's stated non-negotiable is "never white, never
-   chrome", and a gray slab is the chrome. `--surface-raised` is the sand one step up, which is what
-   every other card on these pages already floats on.
-
-   The figures also sat bunched against the left edge of a 1120px bar. They are a fixed-width row
-   now, so three numbers read as three numbers rather than as a wide empty band with something in
-   the corner. */
-
-.stats {
-  display: flex;
-  gap: var(--spacing-700);
-  width: fit-content;
-  margin-bottom: var(--spacing-700);
-  padding: var(--spacing-500) var(--spacing-600);
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-400);
-
-  @include breakpoint(md) {
-    gap: var(--spacing-800);
-  }
-}
-
-.statItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.statValue {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-600);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1000);
-  }
-}
-
-.statLabel {
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-200);
-}
-
-/* No `> h2` rule here. It set its own font-size and out-argued `.sectionHeading`, so the two
-   headings on this page were styled by two different rules that happened to agree. */
 
 .listings {
   display: flex;
@@ -169,22 +76,12 @@
   gap: var(--spacing-400);
 }
 
-.listingGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 300px));
-  gap: var(--spacing-300);
-
-  @include breakpoint(md) {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 300px));
-  }
-}
-
-/* Left, like the heading above it. It was centered under a left-aligned <h2>, which reads as a
-   layout mistake rather than as a choice. */
-
 .emptyState {
   margin: 0;
-  padding: var(--spacing-700) 0;
-  font-size: var(--font-size-700);
+  padding: var(--spacing-700) var(--spacing-400);
+  font-size: var(--font-size-600);
+  text-align: center;
   color: var(--color-neutral-700);
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-400);
 }
