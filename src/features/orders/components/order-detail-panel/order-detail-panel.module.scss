@@ -233,6 +233,34 @@
   }
 }
 
+/* The quieter of the two buyer actions: it starts the 3-day check without paying the seller. */
+.arrivedBtn {
+  padding: var(--spacing-300) var(--spacing-500);
+  min-height: var(--min-touch-target);
+  background: none;
+  color: var(--color-neutral-900);
+  border: 1px solid var(--color-neutral-400);
+  border-radius: var(--radius-200);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  cursor: pointer;
+  transition: border-color var(--transition-color);
+
+  &:hover {
+    border-color: var(--color-neutral-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
 .disputeNote {
   margin: 0;
   font-size: var(--font-size-500);
@@ -250,4 +278,12 @@
     outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
   }
+}
+
+// Local pickup: the handover is arranged by message. neutral-700 is 7.63:1 on the panel ground.
+.pickupNote {
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: 1.5;
+  color: var(--color-neutral-700);
 }

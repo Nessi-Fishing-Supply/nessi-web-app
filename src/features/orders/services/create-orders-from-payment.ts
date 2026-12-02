@@ -1,0 +1,256 @@
+import type { PaymentGateway } from '@/libs/stripe/payments';
+import type {
+  CheckoutLine,
+  FulfillmentMethod,
+  RefundedLine,
+  ShippingAddressSnapshot,
+} from '@/features/checkout/types/checkout';
+
+/**
+ * Turn one succeeded payment into its orders: one order per listing, each with its own amount,
+ * fee, shipping and address snapshot.
+ *
+ * The lines come from the server's `checkouts` row (the PaymentIntent's metadata carries only
+ * `checkout_id`), so nothing the browser sent is trusted here either.
+ *
+ * Idempotent. The `orders` table is UNIQUE on (payment intent, listing), and `createOrder` inserts
+ * and settles the listing in one transaction that does nothing on a duplicate, so a replayed or
+ * concurrently-delivered webhook can neither duplicate an order nor sell a unit twice. Refunds use a
+ * Stripe idempotency key per (payment intent, listing) for the same reason.
+ *
+ * Failures come in two kinds. A *transient* one (the database or Stripe did not answer) is thrown,
+ * so the webhook answers non-2xx and Stripe delivers the event again; processing is idempotent, so
+ * the retry finishes the job. A *permanent* one — the charged amount does not match the server's
+ * total, or the checkout row is gone — can never succeed on retry: the whole payment is refunded
+ * and the checkout closed as `refunded`, which the confirmation page shows.
+ */
+
+/** The database refused to sell this listing (sold, removed, short of stock, held by someone else). */
+export class ListingUnavailableError extends Error {
+  constructor(listingId: string) {
+    super(`listing_unavailable: ${listingId}`);
+    this.name = 'ListingUnavailableError';
+  }
+}
+
+export interface FulfillmentCheckout {
+  id: string;
+  buyerId: string;
+  buyerEmail: string;
+  /** Null when every line was collected in person. */
+  shippingAddress: ShippingAddressSnapshot | null;
+  lines: CheckoutLine[];
+  totalCents: number;
+  status: string;
+}
+
+export interface FulfillmentListingState {
+  id: string;
+  status: string;
+  quantity: number;
+  deletedAt: string | null;
+  /** Who holds a reservation on it, if anyone. */
+  reservedBy: string | null;
+  /** The reservation's time is up but the sweep has not removed it yet: it holds nothing. */
+  holdExpired?: boolean;
+}
+
+export interface CreateOrderInput {
+  checkoutId: string | null;
+  listingId: string;
+  buyerId: string;
+  buyerEmail: string;
+  sellerId: string;
+  stripePaymentIntentId: string;
+  amountCents: number;
+  nessiFeeCents: number;
+  shippingCostCents: number;
+  quantity: number;
+  /** Null on a pickup order: nothing ships, so no address is stored with it. */
+  shippingAddress: ShippingAddressSnapshot | null;
+  fulfillmentMethod: FulfillmentMethod;
+}
+
+export interface OrderFulfillmentStore {
+  getCheckout(id: string): Promise<FulfillmentCheckout | null>;
+  getOrderListingIds(paymentIntentId: string): Promise<string[]>;
+  getListingState(listingId: string): Promise<FulfillmentListingState | null>;
+  /**
+   * Insert the order and settle the listing atomically. `null` when it already existed. Throws
+   * `ListingUnavailableError` when the database refuses the sale.
+   */
+  createOrder(input: CreateOrderInput): Promise<string | null>;
+  completeCheckout(
+    id: string,
+    result: { paymentIntentId: string; refundedLines: RefundedLine[] },
+  ): Promise<void>;
+  /** Close a checkout whose payment was refunded in full (status `refunded`). */
+  refundCheckout(
+    id: string,
+    result: { paymentIntentId: string; refundedLines: RefundedLine[] },
+  ): Promise<void>;
+}
+
+export interface PaidIntent {
+  id: string;
+  amount: number;
+  metadata: Record<string, string | undefined>;
+}
+
+export interface FulfillmentResult {
+  created: string[];
+  alreadyCreated: string[];
+  refunded: RefundedLine[];
+  /** The whole payment went back: a permanent failure (see the header). */
+  refundedInFull?: boolean;
+}
+
+/**
+ * A line can still be sold when the listing is on sale — `active`, or `reserved` by this buyer or
+ * by a hold that has lapsed — with the stock, and no one else holds it live. Holding it is not
+ * enough: the seller can sell, archive or delete a held listing, and then it is refunded.
+ * `create_checkout_order()` applies the same rule under a row lock, so a change between this read
+ * and the insert is refused there (`ListingUnavailableError`).
+ */
+export function canStillSell(
+  state: FulfillmentListingState | null,
+  buyerId: string,
+  quantity: number,
+): boolean {
+  if (!state || state.deletedAt) return false;
+  if (state.status !== 'active' && state.status !== 'reserved') return false;
+  if (state.quantity < quantity) return false;
+  const otherLiveHold =
+    state.reservedBy !== null && state.reservedBy !== buyerId && !state.holdExpired;
+  return !otherLiveHold;
+}
+
+async function refundInFull(
+  paymentIntent: PaidIntent,
+  gateway: PaymentGateway | null,
+  reason: string,
+): Promise<void> {
+  if (!gateway) {
+    throw new Error(`Cannot refund ${paymentIntent.id}: payments are not configured`);
+  }
+  console.error(`payment_intent ${paymentIntent.id}: refunding in full — ${reason}`);
+  await gateway.refund({
+    paymentIntentId: paymentIntent.id,
+    amountCents: paymentIntent.amount,
+    idempotencyKey: `refund:${paymentIntent.id}:full`,
+    metadata: {
+      checkout_id: paymentIntent.metadata.checkout_id ?? '',
+      reason: 'fulfillment_failed',
+    },
+  });
+}
+
+export async function fulfillCheckoutPayment({
+  paymentIntent,
+  store,
+  gateway,
+}: {
+  paymentIntent: PaidIntent;
+  store: OrderFulfillmentStore;
+  gateway: PaymentGateway | null;
+}): Promise<FulfillmentResult> {
+  const checkoutId = paymentIntent.metadata.checkout_id;
+  if (!checkoutId) {
+    throw new Error(`payment_intent ${paymentIntent.id} has no checkout_id`);
+  }
+
+  const checkout = await store.getCheckout(checkoutId);
+  if (!checkout) {
+    // Permanent: there is nothing to make orders from (the buyer's account, and with it the
+    // checkout, may have been deleted). The money goes back.
+    await refundInFull(paymentIntent, gateway, `checkout ${checkoutId} not found`);
+    return { created: [], alreadyCreated: [], refunded: [], refundedInFull: true };
+  }
+
+  if (checkout.status === 'refunded') {
+    return { created: [], alreadyCreated: [], refunded: [], refundedInFull: true };
+  }
+
+  if (paymentIntent.amount !== checkout.totalCents) {
+    // Permanent: never invent orders for money that does not match the server's own total.
+    await refundInFull(
+      paymentIntent,
+      gateway,
+      `amount ${paymentIntent.amount} does not match checkout total ${checkout.totalCents}`,
+    );
+    await store.refundCheckout(checkout.id, {
+      paymentIntentId: paymentIntent.id,
+      refundedLines: checkout.lines.map((line) => ({
+        listingId: line.listingId,
+        title: line.title,
+        amountCents: line.totalCents,
+      })),
+    });
+    return { created: [], alreadyCreated: [], refunded: [], refundedInFull: true };
+  }
+
+  const existing = new Set(await store.getOrderListingIds(paymentIntent.id));
+  const result: FulfillmentResult = { created: [], alreadyCreated: [], refunded: [] };
+
+  for (const line of checkout.lines) {
+    if (existing.has(line.listingId)) {
+      result.alreadyCreated.push(line.listingId);
+      continue;
+    }
+
+    const state = await store.getListingState(line.listingId);
+    let orderId: string | null = null;
+    let sellable = canStillSell(state, checkout.buyerId, line.quantity);
+
+    if (sellable) {
+      try {
+        orderId = await store.createOrder({
+          checkoutId: checkout.id,
+          listingId: line.listingId,
+          buyerId: checkout.buyerId,
+          buyerEmail: checkout.buyerEmail,
+          sellerId: line.sellerId,
+          stripePaymentIntentId: paymentIntent.id,
+          amountCents: line.totalCents,
+          nessiFeeCents: line.feeCents,
+          shippingCostCents: line.shippingCents,
+          quantity: line.quantity,
+          // Lines stored before pickup existed carry no method: they were all shipped.
+          fulfillmentMethod: line.fulfillmentMethod ?? 'shipping',
+          shippingAddress: line.fulfillmentMethod === 'pickup' ? null : checkout.shippingAddress,
+        });
+      } catch (error) {
+        if (!(error instanceof ListingUnavailableError)) throw error;
+        sellable = false;
+      }
+    }
+
+    if (!sellable) {
+      if (!gateway) {
+        throw new Error(`Cannot refund ${line.listingId}: payments are not configured`);
+      }
+      await gateway.refund({
+        paymentIntentId: paymentIntent.id,
+        amountCents: line.totalCents,
+        idempotencyKey: `refund:${paymentIntent.id}:${line.listingId}`,
+        metadata: { checkout_id: checkout.id, listing_id: line.listingId, reason: 'unavailable' },
+      });
+      result.refunded.push({
+        listingId: line.listingId,
+        title: line.title,
+        amountCents: line.totalCents,
+      });
+      continue;
+    }
+
+    if (orderId) result.created.push(line.listingId);
+    else result.alreadyCreated.push(line.listingId);
+  }
+
+  await store.completeCheckout(checkout.id, {
+    paymentIntentId: paymentIntent.id,
+    refundedLines: result.refunded,
+  });
+
+  return result;
+}

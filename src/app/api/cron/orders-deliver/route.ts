@@ -3,8 +3,9 @@ import { createAdminClient } from '@/libs/supabase/admin';
 import { getOrdersForAutoDeliverServer } from '@/features/orders/services/order-server';
 import { sendEmail } from '@/features/email/services/send-email';
 import { orderDelivered } from '@/features/email/templates/order-delivered';
+import { VERIFICATION_WINDOW_DAYS, deliveredUpdate } from '@/features/orders/utils/lifecycle';
 
-// Auto-deliver orders shipped more than 30 days ago and notify buyers of the verification window
+// Assume delivery of orders shipped (or awaiting pickup) for 30 days and notify buyers
 export async function GET(request: Request) {
   const authHeader = request.headers.get('Authorization');
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -17,23 +18,21 @@ export async function GET(request: Request) {
 
   for (const order of orders) {
     try {
-      const now = new Date();
-      const verificationDeadline = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
-
-      await admin
+      // Only a row still in the status it was read in (`shipped`, or `paid` for an untouched pickup
+      // order): a buyer who said "it arrived" in the meantime keeps their window.
+      const { data: advanced } = await admin
         .from('orders')
-        .update({
-          status: 'delivered',
-          delivered_at: now.toISOString(),
-          verification_deadline: verificationDeadline.toISOString(),
-        })
-        .eq('id', order.id);
+        .update(deliveredUpdate())
+        .eq('id', order.id)
+        .eq('status', order.status)
+        .select('id');
+      if (!advanced?.length) continue;
 
       try {
         const { subject, html } = orderDelivered({
           buyerFirstName: order.buyer?.first_name ?? 'there',
           listingTitle: order.listing?.title ?? 'your item',
-          verificationDays: 3,
+          verificationDays: VERIFICATION_WINDOW_DAYS,
           orderId: order.id,
         });
         await sendEmail({ to: order.buyer_email, subject, html });

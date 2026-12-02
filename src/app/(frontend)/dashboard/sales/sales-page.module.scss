@@ -59,6 +59,23 @@
   }
 }
 
+// The quieter of two actions on one row ("Arrange pickup" beside "Mark as picked up").
+.shipBtnSecondary {
+  background-color: transparent;
+  color: var(--color-primary-500);
+  box-shadow: inset 0 0 0 1px var(--color-primary-500);
+
+  &:hover {
+    background-color: var(--color-primary-100);
+  }
+}
+
+.actionError {
+  margin-top: var(--spacing-300);
+  color: var(--color-error-500);
+  font-size: var(--font-size-500);
+}
+
 .tabActive {
   background-color: var(--color-primary-500);
   border-color: var(--color-primary-500);
@@ -195,6 +212,10 @@
 }
 
 .shipBtn {
+  // Also drawn on a link ("Arrange pickup"), so it carries its own box and no underline.
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   padding: var(--spacing-100) var(--spacing-300);
   min-height: 36px;
   background-color: var(--color-primary-500);

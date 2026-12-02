@@ -1,11 +1,14 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import Image from 'next/image';
 
 import Pill from '@/components/indicators/pill';
 import { formatPriceExact } from '@/features/shared/utils/format';
+import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import ShipModal from '@/features/orders/components/ship-modal';
+import { useMarkPickedUp } from '@/features/orders/hooks/use-mark-picked-up';
 import { useSellerOrders } from '@/features/orders/hooks/use-seller-orders';
 import { STATUS_PILL_MAP, STATUS_LABELS } from '@/features/orders/types/order';
 import type { OrderStatus } from '@/features/orders/types/order';
@@ -23,6 +26,12 @@ const TABS: { key: SalesTab; label: string; statuses: string[] }[] = [
 export default function SalesPage() {
   const [activeTab, setActiveTab] = useState<SalesTab>('action_required');
   const [shipOrderId, setShipOrderId] = useState<string | null>(null);
+  const [pickupOrderId, setPickupOrderId] = useState<string | null>(null);
+  const [pickupError, setPickupError] = useState<string | null>(null);
+  const markPickedUp = useMarkPickedUp({
+    onSuccess: () => setPickupError(null),
+    onError: (error) => setPickupError(error.message),
+  });
 
   // Fetch all seller orders once — filter client-side per tab for instant switching and accurate count badges.
   // Trade-off: loads all orders upfront. Acceptable for typical seller volumes (<500 orders).
@@ -100,7 +109,28 @@ export default function SalesPage() {
                 <Pill color={STATUS_PILL_MAP[order.status as OrderStatus] ?? 'default'}>
                   {STATUS_LABELS[order.status as OrderStatus] ?? order.status}
                 </Pill>
-                {order.status === 'paid' && (
+                {/* A pickup order never ships: the seller hands it over, arranged by message. */}
+                {order.status === 'paid' && order.fulfillment_method === 'pickup' && (
+                  <>
+                    <Link
+                      href="/dashboard/messages"
+                      className={`${styles.shipBtn} ${styles.shipBtnSecondary}`}
+                      aria-label={`Arrange pickup for ${order.listing?.title ?? 'this order'} by message`}
+                    >
+                      Arrange pickup
+                    </Link>
+                    <button
+                      type="button"
+                      className={styles.shipBtn}
+                      onClick={() => setPickupOrderId(order.id)}
+                      aria-busy={markPickedUp.isPending && markPickedUp.variables === order.id}
+                      aria-label={`Mark ${order.listing?.title ?? 'this order'} as picked up`}
+                    >
+                      Mark as picked up
+                    </button>
+                  </>
+                )}
+                {order.status === 'paid' && order.fulfillment_method !== 'pickup' && (
                   <button
                     type="button"
                     className={styles.shipBtn}
@@ -114,6 +144,24 @@ export default function SalesPage() {
           ))}
         </div>
       )}
+
+      {pickupError && (
+        <p className={styles.actionError} role="alert">
+          {pickupError}
+        </p>
+      )}
+
+      <ConfirmationDialog
+        isOpen={pickupOrderId !== null}
+        onClose={() => setPickupOrderId(null)}
+        onConfirm={() => {
+          if (pickupOrderId) markPickedUp.mutate(pickupOrderId);
+          setPickupOrderId(null);
+        }}
+        title="Mark as picked up?"
+        message="Confirm the buyer has collected it. They get 3 days to check it over, then your payment is released."
+        confirmLabel="Mark as picked up"
+      />
 
       {shipOrderId && (
         <ShipModal isOpen onClose={() => setShipOrderId(null)} orderId={shipOrderId} />

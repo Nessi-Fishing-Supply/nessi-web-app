@@ -2,11 +2,16 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { HiOutlineX } from 'react-icons/hi';
 import OrderTimeline from '@/features/orders/components/order-timeline';
 import OrderStatusBadge from '@/features/orders/components/order-status-badge';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
+import LeaveReview from '@/features/reviews/components/leave-review';
 import { useAcceptOrder } from '@/features/orders/hooks/use-accept-order';
+import { useConfirmDelivery } from '@/features/orders/hooks/use-confirm-delivery';
+import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
+import { canBuyerAccept, canBuyerConfirmDelivery } from '@/features/orders/utils/lifecycle';
 import { useToast } from '@/components/indicators/toast/context';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { getTimelineSteps } from '@/features/orders/utils/get-timeline-steps';
@@ -20,6 +25,7 @@ interface OrderDetailPanelProps {
 }
 
 export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelProps) {
+  const router = useRouter();
   const { showToast } = useToast();
   const [showAcceptDialog, setShowAcceptDialog] = useState(false);
 
@@ -41,10 +47,43 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
     },
   });
 
+  const confirmDelivery = useConfirmDelivery({
+    onSuccess: () => {
+      showToast({
+        type: 'success',
+        message: 'Marked as arrived',
+        description: 'You have 3 days to check it over before the seller is paid.',
+      });
+    },
+    onError: () => {
+      showToast({
+        type: 'error',
+        message: 'Couldn’t update the order',
+        description: 'Please try again.',
+      });
+    },
+  });
+
+  // A pickup order never ships: the buyer arranges the handover with the seller by message and
+  // confirms receipt with the same "it arrived" action as a shipped order.
+  const isPickup = order.fulfillment_method === 'pickup';
+  const messageSeller = useCreateThread({
+    onSuccess: (thread) => router.push(`/dashboard/messages/${thread.id}`),
+    onError: () =>
+      showToast({
+        type: 'error',
+        message: 'Couldn’t open the conversation',
+        description: 'Please try again.',
+      }),
+  });
+
   const status = order.status as OrderStatus;
   const { steps, currentStep } = getTimelineSteps(order);
-  const canAccept = status === 'delivered' || status === 'verification';
-  const totalCents = order.amount_cents + order.shipping_cost_cents;
+  const canAccept = canBuyerAccept(status, order.fulfillment_method);
+  const canMarkArrived = canBuyerConfirmDelivery(status, order.fulfillment_method);
+  // `amount_cents` is what the buyer was charged, shipping included.
+  const itemCents = order.amount_cents - order.shipping_cost_cents;
+  const totalCents = order.amount_cents;
   const trackingUrl =
     order.carrier && order.tracking_number
       ? getTrackingUrl(order.carrier, order.tracking_number)
@@ -108,13 +147,20 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
         <dl className={styles.priceList}>
           <div className={styles.priceRow}>
             <dt>Item price</dt>
-            <dd>{formatPriceExact(order.amount_cents)}</dd>
+            <dd>{formatPriceExact(itemCents)}</dd>
           </div>
-          {order.shipping_cost_cents > 0 && (
+          {isPickup ? (
             <div className={styles.priceRow}>
-              <dt>Shipping</dt>
-              <dd>{formatPriceExact(order.shipping_cost_cents)}</dd>
+              <dt>Local pickup</dt>
+              <dd>{formatPriceExact(0)}</dd>
             </div>
+          ) : (
+            order.shipping_cost_cents > 0 && (
+              <div className={styles.priceRow}>
+                <dt>Shipping</dt>
+                <dd>{formatPriceExact(order.shipping_cost_cents)}</dd>
+              </div>
+            )
           )}
           <div className={`${styles.priceRow} ${styles.priceTotal}`}>
             <dt>Total</dt>
@@ -129,8 +175,37 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
         <OrderTimeline steps={steps} currentStep={currentStep} />
       </div>
 
+      {/* Local pickup replaces tracking and the shipping address */}
+      {isPickup && (
+        <div className={styles.section}>
+          <h3 className={styles.sectionTitle}>Local pickup</h3>
+          <p className={styles.pickupNote}>
+            Nothing ships. Arrange a time and place with {sellerName} by message, then tell us once
+            you have it. Your payment stays held until you do.
+          </p>
+          {order.buyer_id && (
+            <button
+              type="button"
+              className={styles.arrivedBtn}
+              onClick={() =>
+                messageSeller.mutate({
+                  type: 'inquiry',
+                  participantIds: [order.buyer_id!, order.seller_id],
+                  roles: ['buyer', 'seller'],
+                  listingId: order.listing_id,
+                })
+              }
+              aria-busy={messageSeller.isPending}
+              disabled={messageSeller.isPending}
+            >
+              {messageSeller.isPending ? 'Opening chat…' : 'Message the seller'}
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Tracking info */}
-      {order.tracking_number && (
+      {!isPickup && order.tracking_number && (
         <div className={styles.section}>
           <h3 className={styles.sectionTitle}>Tracking</h3>
           <p className={styles.trackingInfo}>
@@ -152,7 +227,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       )}
 
       {/* Shipping address */}
-      {shippingAddress && (
+      {!isPickup && shippingAddress && (
         <div className={styles.section}>
           <h3 className={styles.sectionTitle}>Shipping address</h3>
           <address className={styles.shippingAddress}>
@@ -167,7 +242,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       )}
 
       {/* Verification deadline notice */}
-      {status === 'verification' && order.verification_deadline && (
+      {(status === 'delivered' || status === 'verification') && order.verification_deadline && (
         <p className={styles.verificationNotice}>
           You have until{' '}
           {new Date(order.verification_deadline).toLocaleDateString('en-US', {
@@ -175,7 +250,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             day: 'numeric',
             year: 'numeric',
           })}{' '}
-          to verify your order.
+          to check it over. If you do nothing, the seller is paid then.
         </p>
       )}
 
@@ -191,6 +266,21 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
           >
             {acceptOrder.isPending ? 'Processing...' : 'Item arrived as described'}
           </button>
+          {canMarkArrived && (
+            <button
+              type="button"
+              className={styles.arrivedBtn}
+              onClick={() => confirmDelivery.mutate(order.id)}
+              aria-busy={confirmDelivery.isPending}
+              disabled={confirmDelivery.isPending}
+            >
+              {confirmDelivery.isPending
+                ? 'Updating…'
+                : isPickup
+                  ? 'I’ve collected it — I’m still checking it'
+                  : 'It arrived — I’m still checking it'}
+            </button>
+          )}
           <p className={styles.disputeNote}>
             Having an issue?{' '}
             <a href="mailto:support@nessifishingsupply.com" className={styles.disputeLink}>
@@ -199,6 +289,13 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
           </p>
         </div>
       )}
+
+      {/* Review entry point — renders only for the buyer of a released order (src/features/reviews) */}
+      <LeaveReview
+        orderId={order.id}
+        status={status}
+        itemTitle={order.listing?.title ?? 'your order'}
+      />
 
       <ConfirmationDialog
         isOpen={showAcceptDialog}

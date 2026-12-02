@@ -1,6 +1,13 @@
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import type { OrderWithListing } from '@/features/orders/types/order';
+import {
+  AUTO_DELIVER_AFTER_DAYS,
+  RELEASABLE_STATUSES,
+  isAutoDeliverable,
+  isReleasable,
+} from '@/features/orders/utils/lifecycle';
+import { RELEASE_CLAIM_STALE_MS } from '@/features/orders/services/release-escrow';
 
 const ORDER_WITH_LISTING_SELECT = `
   *,
@@ -89,9 +96,32 @@ export async function getOrdersForAutoReleaseServer(
   const { data, error } = await adminClient
     .from('orders')
     .select(ORDER_WITH_LISTING_SELECT)
-    .eq('status', 'verification')
+    // `delivered` is the 3-day check window (src/features/orders/utils/lifecycle.ts). This used to
+    // ask for `verification` only, a status nothing writes, so no order was ever auto-released.
+    .in('status', RELEASABLE_STATUSES)
+    .eq('escrow_status', 'held')
     .lt('verification_deadline', new Date().toISOString())
-    .is('buyer_accepted_at', null);
+    .is('buyer_accepted_at', null)
+    // A release already in flight is not due again; a stale one comes back below.
+    .is('release_claimed_at', null);
+
+  if (error || !data) return [];
+  return (data as unknown as OrderWithListing[]).filter((order) => isReleasable(order));
+}
+
+/**
+ * Held orders whose escrow-release claim is older than `RELEASE_CLAIM_STALE_MS`: the process died
+ * between the Stripe Transfer and the update. The cron resumes them with the same idempotency key.
+ */
+export async function getOrdersWithStaleReleaseClaimServer(
+  adminClient: ReturnType<typeof createAdminClient>,
+): Promise<OrderWithListing[]> {
+  const staleBefore = new Date(Date.now() - RELEASE_CLAIM_STALE_MS).toISOString();
+  const { data, error } = await adminClient
+    .from('orders')
+    .select(ORDER_WITH_LISTING_SELECT)
+    .eq('escrow_status', 'held')
+    .lt('release_claimed_at', staleBefore);
 
   if (error || !data) return [];
   return data as unknown as OrderWithListing[];
@@ -100,15 +130,18 @@ export async function getOrdersForAutoReleaseServer(
 export async function getOrdersForAutoDeliverServer(
   adminClient: ReturnType<typeof createAdminClient>,
 ): Promise<OrderWithListing[]> {
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - AUTO_DELIVER_AFTER_DAYS);
+  const before = cutoff.toISOString();
 
+  // Shipped 30+ days ago, or a pickup order nobody advanced in 30 days (`isAutoDeliverable`).
   const { data, error } = await adminClient
     .from('orders')
     .select(ORDER_WITH_LISTING_SELECT)
-    .eq('status', 'shipped')
-    .lt('shipped_at', thirtyDaysAgo.toISOString());
+    .or(
+      `and(status.eq.shipped,shipped_at.lt.${before}),and(status.eq.paid,fulfillment_method.eq.pickup,created_at.lt.${before})`,
+    );
 
   if (error || !data) return [];
-  return data as unknown as OrderWithListing[];
+  return (data as unknown as OrderWithListing[]).filter((order) => isAutoDeliverable(order));
 }

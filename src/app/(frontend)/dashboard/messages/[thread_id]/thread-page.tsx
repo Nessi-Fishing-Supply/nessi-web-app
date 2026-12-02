@@ -149,8 +149,14 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   useEffect(() => {
     hasScrolledToBottomRef.current = false;
     previousScrollHeightRef.current = 0;
-    setShowNewMessagePill(false);
   }, [threadId]);
+
+  // The pill belongs to one thread; drop it during render when the thread changes.
+  const [pillThreadId, setPillThreadId] = useState(threadId);
+  if (pillThreadId !== threadId) {
+    setPillThreadId(threadId);
+    setShowNewMessagePill(false);
+  }
 
   function isNearBottom() {
     const el = messageAreaRef.current;
@@ -166,6 +172,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         top: messageAreaRef.current.scrollHeight,
         behavior: 'smooth',
       });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reacts to a new message after measuring scroll position in the DOM
       setShowNewMessagePill(false);
     } else {
       setShowNewMessagePill(true);

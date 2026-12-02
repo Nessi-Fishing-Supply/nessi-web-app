@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { HiOutlinePhotograph } from 'react-icons/hi';
 
 import { formatPriceExact } from '@/features/shared/utils/format';
 import OrderStatusBadge from '@/features/orders/components/order-status-badge';
@@ -52,7 +53,9 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
             style={{ objectFit: 'cover' }}
           />
         ) : (
-          <div className={styles.placeholder} aria-hidden="true" />
+          <div className={styles.placeholder} aria-hidden="true">
+            <HiOutlinePhotograph />
+          </div>
         )}
       </div>
       <div className={styles.details}>

@@ -6,35 +6,39 @@ Escrow-based order management for buyers and sellers. Orders are created by the 
 
 An order is created atomically when Stripe confirms payment on a listing checkout session. The order record holds the full financial snapshot (amount, Nessi fee, shipping cost), buyer/seller identities, and shipping details. The lifecycle moves through status and escrow states in tandem: the `status` column tracks the fulfillment stage visible to users; `escrow_status` tracks the financial state visible to the platform.
 
-Sellers mark orders as shipped (providing tracking). The system auto-advances `delivered` after 30 days if the buyer hasn't confirmed. Buyers have a 3-day verification window after delivery to accept or dispute. If the window expires without action, a cron job auto-releases funds. If the buyer explicitly accepts, funds release immediately.
+Sellers mark orders as shipped (providing tracking). The buyer marks it arrived (or the system assumes so 30 days after shipping), which sets `delivered` and opens a 3-day check window. Accepting ("arrived as described") releases funds immediately and is allowed from `shipped` onward. If the window expires without action, a cron job auto-releases funds. The rules live in `utils/lifecycle.ts`.
 
 ## Database Schema
 
 ### `orders` table
 
-| Column                     | Type        | Constraints                                               |
-| -------------------------- | ----------- | --------------------------------------------------------- |
-| `id`                       | UUID        | PK, `gen_random_uuid()`                                   |
-| `listing_id`               | UUID        | NOT NULL, FK `listings(id)`                               |
-| `buyer_id`                 | UUID        | NULL, FK `members(id)` — NULL on account deletion         |
-| `seller_id`                | UUID        | NOT NULL, FK `members(id)`                                |
-| `buyer_email`              | TEXT        | NOT NULL — snapshot at purchase time                      |
-| `amount_cents`             | INTEGER     | NOT NULL — total charged to buyer                         |
-| `nessi_fee_cents`          | INTEGER     | NOT NULL — platform fee retained by Nessi                 |
-| `shipping_cost_cents`      | INTEGER     | NOT NULL, DEFAULT `0`                                     |
-| `shipping_address`         | JSONB       | NOT NULL — address snapshot at purchase time              |
-| `stripe_payment_intent_id` | TEXT        | NOT NULL, UNIQUE — used for escrow and Stripe Transfer    |
-| `status`                   | TEXT        | NOT NULL, DEFAULT `'paid'` — see `OrderStatus`            |
-| `escrow_status`            | TEXT        | NOT NULL, DEFAULT `'held'` — see `EscrowStatus`           |
-| `carrier`                  | TEXT        | NULL — set when seller marks shipped                      |
-| `tracking_number`          | TEXT        | NULL — set when seller marks shipped                      |
-| `shipped_at`               | TIMESTAMPTZ | NULL — timestamp when seller marks shipped                |
-| `delivered_at`             | TIMESTAMPTZ | NULL — timestamp when delivered (manual or auto-advanced) |
-| `buyer_accepted_at`        | TIMESTAMPTZ | NULL — timestamp when buyer explicitly accepts            |
-| `verification_deadline`    | TIMESTAMPTZ | NULL — 3 days after `delivered_at`, set by ship route     |
-| `released_at`              | TIMESTAMPTZ | NULL — timestamp when Stripe Transfer completes           |
-| `created_at`               | TIMESTAMPTZ | NOT NULL, DEFAULT `now()`                                 |
-| `updated_at`               | TIMESTAMPTZ | NOT NULL, DEFAULT `now()`                                 |
+| Column                     | Type        | Constraints                                                    |
+| -------------------------- | ----------- | -------------------------------------------------------------- |
+| `id`                       | UUID        | PK, `gen_random_uuid()`                                        |
+| `listing_id`               | UUID        | NOT NULL, FK `listings(id)`                                    |
+| `buyer_id`                 | UUID        | NULL, FK `members(id)` — NULL on account deletion              |
+| `seller_id`                | UUID        | NOT NULL, FK `members(id)`                                     |
+| `buyer_email`              | TEXT        | NOT NULL — snapshot at purchase time                           |
+| `amount_cents`             | INTEGER     | NOT NULL — total charged to buyer                              |
+| `nessi_fee_cents`          | INTEGER     | NOT NULL — platform fee retained by Nessi                      |
+| `shipping_cost_cents`      | INTEGER     | NOT NULL, DEFAULT `0`                                          |
+| `shipping_address`         | JSONB       | Address snapshot at purchase time; NULL on a pickup order      |
+| `fulfillment_method`       | TEXT        | `shipping` (default) or `pickup` — see Local pickup below      |
+| `stripe_payment_intent_id` | TEXT        | NOT NULL — UNIQUE with `listing_id` (one payment, many orders) |
+| `checkout_id`              | UUID        | NULL, FK `checkouts(id)` ON DELETE SET NULL                    |
+| `quantity`                 | INTEGER     | NOT NULL, DEFAULT `1`, CHECK `>= 1` — units in this order      |
+| `status`                   | TEXT        | NOT NULL, DEFAULT `'paid'` — see `OrderStatus`                 |
+| `escrow_status`            | TEXT        | NOT NULL, DEFAULT `'held'` — see `EscrowStatus`                |
+| `carrier`                  | TEXT        | NULL — set when seller marks shipped                           |
+| `tracking_number`          | TEXT        | NULL — set when seller marks shipped                           |
+| `shipped_at`               | TIMESTAMPTZ | NULL — timestamp when seller marks shipped                     |
+| `delivered_at`             | TIMESTAMPTZ | NULL — timestamp when delivered (manual or auto-advanced)      |
+| `buyer_accepted_at`        | TIMESTAMPTZ | NULL — timestamp when buyer explicitly accepts                 |
+| `verification_deadline`    | TIMESTAMPTZ | NULL — 3 days after `delivered_at`, set by `deliveredUpdate()` |
+| `released_at`              | TIMESTAMPTZ | NULL — timestamp when Stripe Transfer completes                |
+| `release_claimed_at`       | TIMESTAMPTZ | NULL — escrow-release claim while a Transfer is in flight      |
+| `created_at`               | TIMESTAMPTZ | NOT NULL, DEFAULT `now()`                                      |
+| `updated_at`               | TIMESTAMPTZ | NOT NULL, DEFAULT `now()`                                      |
 
 **Foreign keys:**
 
@@ -47,6 +51,11 @@ Sellers mark orders as shipped (providing tracking). The system auto-advances `d
 - SELECT: authenticated users may read orders where `buyer_id = auth.uid()` OR `seller_id = auth.uid()`
 - INSERT: service role only (orders are created exclusively by the webhook handler, never by the client)
 - UPDATE: restricted to API routes running the server client; clients never update order rows directly
+- The ordered listing: a buyer or seller can always SELECT the `listings` row (and its
+  `listing_photos`) that their own order points to, whatever its status — archived or
+  soft-deleted included (`20261201000700_order_parties_read_ordered_listing.sql`). Without it the
+  `listing:listings(title, cover_photo_url)` embed came back null and an archived purchase showed
+  as a bare "Item".
 
 ## Types
 
@@ -132,24 +141,59 @@ buyer:members!orders_buyer_id_fkey(first_name, last_name, avatar_url),
 seller:members!orders_seller_id_fkey(first_name, last_name, avatar_url, stripe_account_id)
 ```
 
-| Function                                                                       | Description                                                                                              |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `getOrdersByBuyerServer(): Promise<OrderWithListing[]>`                        | Returns all orders for the authenticated buyer, newest first                                             |
-| `getOrdersBySellerServer(status?: string): Promise<OrderWithListing[]>`        | Returns orders for the authenticated seller, optionally filtered by status                               |
-| `getOrderByIdServer(orderId: string): Promise<OrderWithListing \| null>`       | Returns a single order; returns null if the caller is neither buyer nor seller                           |
-| `updateOrderStatusServer(orderId, updates): Promise<OrderWithListing \| null>` | Generic update used by ship and accept route handlers                                                    |
-| `getOrdersForAutoReleaseServer(adminClient): Promise<OrderWithListing[]>`      | Returns `verification` orders past their `verification_deadline` with no buyer acceptance — used by cron |
-| `getOrdersForAutoDeliverServer(adminClient): Promise<OrderWithListing[]>`      | Returns `shipped` orders where `shipped_at` is older than 30 days — used by cron                         |
+| Function                                                                       | Description                                                                                                       |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `getOrdersByBuyerServer(): Promise<OrderWithListing[]>`                        | Returns all orders for the authenticated buyer, newest first                                                      |
+| `getOrdersBySellerServer(status?: string): Promise<OrderWithListing[]>`        | Returns orders for the authenticated seller, optionally filtered by status                                        |
+| `getOrderByIdServer(orderId: string): Promise<OrderWithListing \| null>`       | Returns a single order; returns null if the caller is neither buyer nor seller                                    |
+| `updateOrderStatusServer(orderId, updates): Promise<OrderWithListing \| null>` | Generic update used by ship and accept route handlers                                                             |
+| `getOrdersForAutoReleaseServer(adminClient): Promise<OrderWithListing[]>`      | Returns held `delivered`/`verification` orders past `verification_deadline`, not accepted (`isReleasable`) — cron |
+| `getOrdersForAutoDeliverServer(adminClient): Promise<OrderWithListing[]>`      | Returns orders `isAutoDeliverable` (shipped 30+ days, or pickup still `paid` 30+ days) — used by cron             |
+| `getOrdersWithStaleReleaseClaimServer(adminClient)`                            | Held orders whose release claim is older than an hour — resumed by the auto-release cron                          |
 
 `getOrderByIdServer` enforces access control in the application layer: it fetches the order without a user filter, then checks `buyer_id === user.id || seller_id === user.id` and returns null on mismatch.
 
-### Stripe Transfer utility — `services/stripe-transfer.ts`
+### Order creation — `services/create-orders-from-payment.ts`
 
-Shared utility for executing Stripe Transfers from a PaymentIntent charge. Used by both the accept route and the auto-release cron.
+`fulfillCheckoutPayment({ paymentIntent, store, gateway })` — the webhook's only path to orders (and
+checkout start's, for a paid checkout whose webhook failed). It loads the checkout named by
+`metadata.checkout_id`. **Permanent failures** — the checkout is gone, or `pi.amount` differs from
+its total — refund the whole payment (key `refund:<pi>:full`) and close the checkout `refunded`;
+**transient** ones throw, so the webhook answers 500 and Stripe retries. Then for each line: skip it
+if an order for (payment intent, listing) exists; refund it (key `refund:<pi>:<listing>`) unless
+`canStillSell` — the listing is `active` or `reserved`, not deleted, has the stock, and nobody
+else holds it live (the buyer's own hold counts even if it lapsed; anyone's lapsed hold is none;
+a listing the seller sold, archived or deleted while held is refunded); otherwise call
+`store.createOrder`, which throws `ListingUnavailableError` when `create_checkout_order()` refuses
+the sale under its row lock (the line is then refunded the same way). Finally marks the
+checkout `completed` with any `refunded_lines`. `OrderFulfillmentStore` is injected; the Supabase
+implementation is `services/order-fulfillment-store.ts`, whose `createOrder` calls the
+`create_checkout_order()` SQL function: insert the order (`ON CONFLICT (stripe_payment_intent_id,
+listing_id) DO NOTHING`), settle the listing (last units → `sold`, otherwise `quantity -= n` and
+back to `active`), delete the buyer's hold and cart row — one transaction, nothing on a replay.
 
-```ts
-executeStripeTransfer({ stripePaymentIntentId, amountCents, nessiFeeCents, sellerStripeAccountId }): Promise<Stripe.Transfer>
-```
+### Escrow release — `services/release-escrow.ts` (+ `release-escrow-store.ts`)
+
+One payment funds several sellers' orders, so a second Transfer for an order is paid out of other
+sellers' escrow. Every release — the buyer's accept and the auto-release cron — goes through
+`releaseOrderEscrow`:
+
+1. **Claim** — conditional UPDATE setting `release_claimed_at` where `escrow_status = 'held'`, no
+   claim exists and the status is one the caller may release from (`buyerAcceptStatuses(method)` /
+   `RELEASABLE_STATUSES`). Only the caller that got the row back continues; a loser gets
+   `not_claimable` (accept answers 409). `escrow_status` stays `held` during the transfer.
+2. **Transfer** — `executeStripeTransfer` with Stripe idempotency key `order-release:<order id>`
+   and `metadata.order_id`.
+3. **Complete** — the release update, conditional on still holding the claim; clears it.
+   A failed transfer clears the claim (order back to plain `held`, accept answers 502) so release
+   can be retried; the same key makes a retry return the same Transfer.
+4. **Crash recovery** — a claim older than an hour (`RELEASE_CLAIM_STALE_MS`) is picked up by the
+   cron (`getOrdersWithStaleReleaseClaimServer`), re-claimed compare-and-set, and retried with the
+   same key. Stripe keeps idempotency keys at least 24 hours; the daily cron reaches a stale claim
+   within that window except when a claim is orphaned just after a run (worst case ~25h) — a
+   known gap; a more frequent cron (Vercel Pro) closes it.
+
+`executeStripeTransfer({ orderId, stripePaymentIntentId, transferAmountCents, sellerStripeAccountId, idempotencyKey })` — never call it outside `releaseOrderEscrow`.
 
 ### Client service — `services/order.ts`
 
@@ -162,6 +206,8 @@ Thin wrappers around the `@/libs/fetch` helpers. Used exclusively from client co
 | `getSellerOrders(status?: string): Promise<OrderWithListing[]>`         | `GET /api/orders/seller[?status=…]` |
 | `shipOrder(id, { trackingNumber, carrier }): Promise<OrderWithListing>` | `POST /api/orders/[id]/ship`        |
 | `acceptOrder(id: string): Promise<OrderWithListing>`                    | `POST /api/orders/[id]/accept`      |
+| `confirmDelivery(id: string): Promise<OrderWithListing>`                | `POST /api/orders/[id]/deliver`     |
+| `markPickedUp(id: string): Promise<OrderWithListing>`                   | `POST /api/orders/[id]/picked-up`   |
 
 ## Hooks
 
@@ -179,10 +225,12 @@ All hooks live in `src/features/orders/hooks/`. Import from the individual hook 
 
 Both mutation hooks accept an options object `{ onSuccess?, onError? }` and invalidate the `['orders']` query tree on success.
 
-| Hook               | Mutation function                              | Description                                   |
-| ------------------ | ---------------------------------------------- | --------------------------------------------- |
-| `useShipOrder()`   | `{ orderId, trackingNumber, carrier } => void` | Mark an order as shipped                      |
-| `useAcceptOrder()` | `(orderId: string) => void`                    | Buyer accepts delivery, triggers fund release |
+| Hook                   | Mutation function                              | Description                                   |
+| ---------------------- | ---------------------------------------------- | --------------------------------------------- |
+| `useShipOrder()`       | `{ orderId, trackingNumber, carrier } => void` | Mark an order as shipped                      |
+| `useAcceptOrder()`     | `(orderId: string) => void`                    | Buyer accepts delivery, triggers fund release |
+| `useConfirmDelivery()` | `(orderId: string) => void`                    | Buyer marks it arrived; opens the 3-day check |
+| `useMarkPickedUp()`    | `(orderId: string) => void`                    | Seller: buyer collected a pickup order        |
 
 ## Components
 
@@ -270,45 +318,50 @@ interface OrderCardSkeletonProps {
 
 These routes are to be built in Phase 2. The service layer and hooks are wired to these endpoints already.
 
-| Method | Path                      | Auth            | Description                                                              |
-| ------ | ------------------------- | --------------- | ------------------------------------------------------------------------ |
-| GET    | `/api/orders`             | buyer           | Returns authenticated buyer's full order history as `OrderWithListing[]` |
-| GET    | `/api/orders/[id]`        | buyer or seller | Returns a single order; 403 if caller is neither buyer nor seller        |
-| GET    | `/api/orders/seller`      | seller          | Returns authenticated seller's orders; accepts `?status=` query param    |
-| POST   | `/api/orders/[id]/ship`   | seller only     | Marks order shipped; body: `{ trackingNumber: string; carrier: string }` |
-| POST   | `/api/orders/[id]/accept` | buyer only      | Buyer accepts delivery; triggers Stripe Transfer to release escrow       |
+| Method | Path                         | Auth            | Description                                                                                    |
+| ------ | ---------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
+| GET    | `/api/orders`                | buyer           | Returns authenticated buyer's full order history as `OrderWithListing[]`                       |
+| GET    | `/api/orders/[id]`           | buyer or seller | Returns a single order; 403 if caller is neither buyer nor seller                              |
+| GET    | `/api/orders/seller`         | seller          | Returns authenticated seller's orders; accepts `?status=` query param                          |
+| POST   | `/api/orders/[id]/ship`      | seller only     | Marks order shipped; body: `{ trackingNumber: string; carrier: string }`                       |
+| POST   | `/api/orders/[id]/accept`    | buyer only      | Buyer accepts (from `shipped`, `delivered` or `verification`); Stripe Transfer releases escrow |
+| POST   | `/api/orders/[id]/deliver`   | buyer only      | `shipped` → `delivered`, `verification_deadline` = now + 3 days                                |
+| POST   | `/api/orders/[id]/picked-up` | seller only     | Paid pickup order → `delivered` (conditional on `paid`), 3-day window, buyer emailed           |
 
 Route handlers must use `getOrderByIdServer` to load the order and verify caller ownership before mutating. The `stripe_payment_intent_id` field must never be returned to the client — omit it from API responses.
 
 ## Order Lifecycle
 
-```
-[paid] ──── seller ships ────► [shipped] ──── 30 days (cron) ────► [delivered]
-                                                                          │
-                                                              ┌───────────┴───────────┐
-                                                   buyer accepts          3-day window expires (cron)
-                                                              │                       │
-                                                         [verification]          [verification]
-                                                              │                       │
-                                                    fund release (Stripe)   fund release (Stripe)
-                                                              │                       │
-                                                         [released] ◄────────────────┘
+Rules: `utils/lifecycle.ts` (`deliveredUpdate`, `canBuyerConfirmDelivery`, `buyerAcceptStatuses`, `canBuyerAccept`, `acceptUpdate`, `canSellerMarkPickedUp`, `isAutoDeliverable`, `isReleasable`; `VERIFICATION_WINDOW_DAYS = 3`, `AUTO_DELIVER_AFTER_DAYS = 30`).
 
-Dispute branch (from verification):
-[verification] ──── buyer disputes ────► [disputed] ──── manual review ────► [refunded] or [released]
 ```
+[paid] ── seller ships ──► [shipped] ── buyer: "it arrived" ──────────► [delivered]  (3-day window)
+                               │      └─ 30 days, no word (cron) ──────►     │
+                               │                                             ├─ buyer accepts ─────┐
+                               └──────────── buyer accepts ──────────────────┼─────────────────────┤
+                                                                             └─ window ends (cron) ┤
+                                                                                                   ▼
+                                                                         fund release (Stripe) [released]
+Dispute: charge.dispute.created → [disputed] → manual review → [refunded] or [released]
+```
+
+`delivered` **is** the check window. `verification` remains in the status union and is still releasable, but nothing writes it. (Until 2026-12-02 the auto-release cron looked only for `verification`, so nothing was ever auto-released, and accepting required `delivered`, which only the 30-day cron set.)
 
 Status transitions are one-way and enforced in API route handlers — no client can move an order backwards or skip steps.
 
 ## Escrow Flow
 
-1. **Capture** — Stripe `payment_intent.succeeded` fires; webhook handler creates the `orders` row with `status='paid'`, `escrow_status='held'`, and stores `stripe_payment_intent_id`.
-2. **Hold** — Funds sit in the Nessi Stripe account. The order is visible to buyer and seller but no money moves.
-3. **Ship** — Seller calls `POST /api/orders/[id]/ship`. `status` advances to `'shipped'`, `shipped_at` and `tracking_number` are set. A "shipped" email is sent to the buyer.
-4. **Deliver** — Either the buyer manually confirms delivery (future UI), or the cron job auto-advances `shipped` → `delivered` after 30 days. `delivered_at` and `verification_deadline` (= delivered_at + 3 days) are set. A "delivered" email is sent to the buyer.
-5. **Verify** — Buyer has 3 days to call `POST /api/orders/[id]/accept`. On accept: `buyer_accepted_at` is set, `status` → `'verification'` (brief), then immediately → `'released'`, Stripe Transfer fires for `amount_cents - nessi_fee_cents`, `escrow_status` → `'released'`, `released_at` is set.
-6. **Auto-release** — Cron job queries orders in `verification` status with `verification_deadline < now()` and `buyer_accepted_at IS NULL`. For each, it fires the Stripe Transfer and updates status to `released`.
-7. **Dispute** — Buyer disputes via support (future). Status moves to `'disputed'`, `escrow_status` → `'disputed'`. Resolved manually.
+1. **Capture** — Stripe `payment_intent.succeeded` fires; the webhook creates one `orders` row per listing in the checkout (several sellers can share one payment) with `status='paid'`, `escrow_status='held'`, each with its own amount, fee, shipping and the shared `stripe_payment_intent_id`.
+2. **Hold** — Funds sit in the Nessi Stripe account. No money moves.
+3. **Ship** — Seller calls `POST /api/orders/[id]/ship`. `status` → `'shipped'`; `shipped_at`, carrier and tracking set; "shipped" email to the buyer.
+4. **Deliver** — The buyer calls `POST /api/orders/[id]/deliver` ("It arrived — I'm still checking it"), or the auto-deliver cron assumes delivery 30 days after shipping (and emails the buyer). Either way `deliveredUpdate()` sets `delivered`, `delivered_at` and `verification_deadline` = +3 days. The cron only touches rows still `shipped`.
+5. **Accept** — `POST /api/orders/[id]/accept` from `shipped`, `delivered` or `verification`: `releaseOrderEscrow` (claim → Transfer of `amount_cents - nessi_fee_cents` with key `order-release:<id>` → `acceptUpdate()`: `released`, `escrow_status = 'released'`, `buyer_accepted_at`, `released_at`, and `delivered_at` if it was never set).
+6. **Auto-release** — Daily cron releases held, unclaimed `delivered`/`verification` orders whose `verification_deadline` has passed and that the buyer has not accepted, through the same claim; it also resumes stale claims. Disputed orders are never touched.
+7. **Dispute** — `charge.dispute.created` freezes (`disputed`/`disputed`) only orders still held and not mid-release. A dispute on an order already released is logged, not written — see Dispute Webhook.
+
+**Seller without a connected Stripe account** (`members.stripe_account_id` null): accept answers 500 "Seller Stripe account not configured" and leaves the order as it was; auto-release logs and skips it, retrying daily. Funds stay held on the platform until the seller connects.
+
+`amount_cents` is the total charged for the order, shipping included — show the item price as `amount_cents - shipping_cost_cents`, never add shipping on top.
 
 The `stripe_payment_intent_id` is the key used for Stripe Transfers — it links the held funds to the payout. This field is never returned in client API responses.
 
@@ -364,8 +417,8 @@ Client service in `src/features/orders/services/payout.ts` — thin wrappers aro
 The `charge.dispute.created` Stripe webhook handler (`src/features/webhooks/handlers/stripe/charge-dispute-created.ts`) handles disputes:
 
 1. Extracts `payment_intent` from the dispute object
-2. Finds the order by `stripe_payment_intent_id`
-3. Updates `status = 'disputed'`, `escrow_status = 'disputed'`
+2. Finds **every** order paid by that `stripe_payment_intent_id` (a dispute is on the whole charge)
+3. Updates each order whose escrow is still `held` and unclaimed to `status = 'disputed'`, `escrow_status = 'disputed'` (conditional update). Orders already released, refunded, disputed or mid-release keep their state; the dispute is logged with order, dispute and payment ids. **Product decision pending:** what to do when a dispute lands on money already paid to a seller (reverse the Transfer? debit the seller's balance? support queue?) — today it is only a log line.
 4. Sends notification emails to both buyer and seller (fire-and-forget)
 5. Buyer email uses `order.buyer_email`; seller email fetched via `admin.auth.admin.getUserById`
 
@@ -373,10 +426,10 @@ The `charge.dispute.created` Stripe webhook handler (`src/features/webhooks/hand
 
 Two cron jobs run on a scheduled basis (registered in `vercel.json`):
 
-| Job          | Schedule | Endpoint                       | What it does                                                                              |
-| ------------ | -------- | ------------------------------ | ----------------------------------------------------------------------------------------- |
-| Auto-deliver | Daily    | `GET /api/cron/orders-deliver` | Advances `shipped` orders older than 30 days to `delivered`, sets `verification_deadline` |
-| Auto-release | Daily    | `GET /api/cron/orders-release` | Releases escrow for `verification` orders past their `verification_deadline`              |
+| Job          | Schedule | Endpoint                       | What it does                                                                                                           |
+| ------------ | -------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Auto-deliver | Daily    | `GET /api/cron/orders-deliver` | `isAutoDeliverable`: `shipped` 30+ days, or a pickup order still `paid` 30+ days → `delivered` (conditional on status) |
+| Auto-release | Daily    | `GET /api/cron/orders-release` | Releases held, unclaimed `delivered`/`verification` orders past `verification_deadline`; resumes stale claims          |
 
 Both cron endpoints are protected by `CRON_SECRET` header validation (same pattern as `/api/cron/watchlist/price-drop`). Both use the admin client via `getOrdersForAutoDeliverServer` / `getOrdersForAutoReleaseServer`.
 
@@ -393,3 +446,17 @@ Both cron endpoints are protected by `CRON_SECRET` header validation (same patte
 **Seller cannot delete account with active orders** — The account deletion gate in `DELETE /api/auth/delete-account` should block deletion if the seller has orders in `paid`, `shipped`, `delivered`, or `verification` status. (To be enforced when account deletion is wired up for sellers.)
 
 **Buyer `null` on deletion** — `buyer_id` is nullable (`ON DELETE SET NULL`). Order history is preserved for the seller even after the buyer deletes their account. `buyer_email` is a snapshot at purchase time and is always present.
+
+## Local pickup (audit M4)
+
+A `fulfillment_method = 'pickup'` order never ships and has no address. The buyer's order panel
+replaces tracking and the address with "arrange pickup with the seller by message" (a Message
+the seller button) and shows no Shipped step in the timeline ("Picked up" instead of Delivered).
+`canBuyerConfirmDelivery(status, method)` / `canBuyerAccept(status, method)` allow a pickup order
+from `paid`, so the buyer confirms receipt with the same "it arrived" / accept actions. The
+seller's sales page shows "Arrange pickup" (to messages) and **"Mark as picked up"** (confirm
+dialog → `POST /api/orders/[id]/picked-up`, `canSellerMarkPickedUp`) instead of Ship. Marking it
+applies `deliveredUpdate()`: the buyer gets the 3-day window and the "delivered" email, then
+auto-release pays the seller. If neither party acts, the auto-deliver cron treats a pickup order
+still `paid` 30 days after payment as collected (`isAutoDeliverable`), so it is never held
+forever.
