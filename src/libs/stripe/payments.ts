@@ -1,5 +1,8 @@
 import type Stripe from 'stripe';
 import { getStripe, isStripeConfigured } from '@/libs/stripe/client';
+import { isTestPaymentsEnabled } from '@/libs/stripe/test-mode';
+import { createTestPaymentGateway } from '@/libs/stripe/test-payments';
+import { createTestPaymentLedger } from '@/libs/stripe/test-payments-store';
 
 /**
  * The only door between Nessi's checkout and Stripe's payments API.
@@ -102,8 +105,14 @@ export function createStripePaymentGateway(stripe: Stripe): PaymentGateway {
   };
 }
 
-/** The real gateway, or `null` when `STRIPE_SECRET_KEY` is not set in this environment. */
+/**
+ * The gateway for this environment:
+ * - the local test provider while `NESSI_TEST_PAYMENTS=1` is honored (`test-mode.ts` refuses it on
+ *   Vercel production and beside a live key) — nothing is sent to Stripe;
+ * - otherwise the real Stripe gateway, or `null` when `STRIPE_SECRET_KEY` is not set.
+ */
 export function getPaymentGateway(): PaymentGateway | null {
+  if (isTestPaymentsEnabled()) return createTestPaymentGateway(createTestPaymentLedger());
   if (!isStripeConfigured()) return null;
   return createStripePaymentGateway(getStripe());
 }

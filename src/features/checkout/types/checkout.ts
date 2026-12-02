@@ -165,6 +165,22 @@ export interface PaymentStartResponse {
   clientSecret: string | null;
   amountCents: number;
   expiresAt: string;
+  /**
+   * `card`: the Stripe Payment Element. `test`: the server runs with `NESSI_TEST_PAYMENTS=1`, so the
+   * pay step offers a labeled test payment instead (`POST /api/checkout/[id]/test-payment`). The
+   * browser learns the mode only from here — it is never a public env variable.
+   */
+  mode: 'card' | 'test';
+}
+
+/** The outcomes a test payment can be told to have. */
+export type { TestPaymentOutcome } from '@/libs/stripe/test-payments';
+
+export interface TestPaymentResponse {
+  /** `paid`: orders are made (go to the confirmation). `declined`: try again.
+   * `requires_action`: the "bank" wants confirmation — send `complete_authentication`. */
+  state: 'paid' | 'declined' | 'requires_action';
+  message?: string;
 }
 
 export type CheckoutErrorCode =
@@ -178,6 +194,7 @@ export type CheckoutErrorCode =
   | 'checkout_expired'
   | 'checkout_closed'
   | 'payments_not_configured'
+  | 'test_payments_off'
   | 'payment_failed'
   | 'server_error';
 

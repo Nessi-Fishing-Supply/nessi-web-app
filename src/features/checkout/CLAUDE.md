@@ -96,17 +96,54 @@ Stripe is reached only through `PaymentGateway` (`src/libs/stripe/payments.ts`).
 step with a structured `503 payments_not_configured`, and the page shows a warning banner instead
 of the card form. The browser needs `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` as well.
 
+## Local test payments (`NESSI_TEST_PAYMENTS=1`)
+
+So the whole journey (list → buy → ship → arrive → release → review) can be walked and tested on
+a machine with no Stripe account. Start the production build with the switch on the command line:
+
+```
+NESSI_TEST_PAYMENTS=1 pnpm start -p 3001
+```
+
+- **The switch** is `isTestPaymentsEnabled()` (`src/libs/stripe/test-mode.ts`), server-side only.
+  It is **refused**, with one loud `console.error`, when `VERCEL_ENV=production` or
+  `STRIPE_SECRET_KEY` starts with `sk_live_`. It does not look at `NODE_ENV` (`next start` sets
+  `production` locally). Never mirror it into a `NEXT_PUBLIC_` variable, and never save it in a
+  tracked env file; `.env.local.example` documents it commented out.
+- **The provider** is `createTestPaymentGateway` (`src/libs/stripe/test-payments.ts`), which
+  `getPaymentGateway()` returns while the switch is honored. It implements the same seam, keeping
+  PaymentIntents, refunds and transfers in `public.test_payments` (service role only; migration
+  `20261203000000`). Ids are `test_pi_…`, `test_re_…`, `test_tr_…`, so an order paid this way
+  carries `stripe_payment_intent_id = 'test_pi_…'`.
+- **The page.** `POST /api/checkout/[id]/payment` answers `mode: 'test'` (otherwise `'card'`); the
+  browser learns the mode only from there. The pay step then shows "Test payment. No card is
+  charged." with three outcomes — succeeds, declined, bank asks to confirm — and the pay button
+  sends `POST /api/checkout/[id]/test-payment { outcome }`. `authenticate` answers
+  `requires_action`; the button becomes "Confirm payment" and sends `complete_authentication`.
+- **Success** runs `confirmTestPayment` → `deps.fulfillPayment`, the webhook's own
+  `fulfillCheckoutPayment` (orders, stock, cart cleanup, refunds for lines that can no longer be
+  sold — recorded, not sent), then the page goes to `/checkout/complete` as after a card payment.
+- **Release.** `stripeSellerTransfer` records a `test_tr_` row instead of calling Stripe, and a
+  seller with no connected Stripe account no longer blocks release (the transfer names
+  `test_acct_not_connected`). Applies to the buyer's accept, pickup, and the auto-release cron.
+- **Off means absent.** With the switch off the test-payment route answers 404 before reading
+  anything, the gateway is Stripe (or `null`), and `mode` is `card`.
+- **Seeded states** for every order stage, offers and price drops: `supabase/seeds/journey-states.sql`.
+- **Proof:** `src/features/checkout/__tests__/journey.db.test.ts` walks the whole journey through
+  the real route handlers against the local database (skips without one).
+
 ## API
 
 Every error is `{ error, code, problems? }` (`CheckoutErrorBody`), never a stack.
 
-| Method | Route                        | Does                                                                                                             |
-| ------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| GET    | `/api/checkout`              | The open checkout (a reload resumes it); a lapsed one returns `expired` once                                     |
-| POST   | `/api/checkout`              | `{ addressId }` → validate, reserve, price, store. 409 `items_unavailable` with problems                         |
-| DELETE | `/api/checkout/[id]`         | Abandon: cancel the PaymentIntent, release holds                                                                 |
-| POST   | `/api/checkout/[id]/payment` | Re-check lines, create/reuse the PaymentIntent, extend holds → `{ state, clientSecret, amountCents, expiresAt }` |
-| GET    | `/api/checkout/[id]/status`  | Checkout status, PaymentIntent status, created orders, refunded lines                                            |
+| Method | Route                             | Does                                                                                                             |
+| ------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/checkout`                   | The open checkout (a reload resumes it); a lapsed one returns `expired` once                                     |
+| POST   | `/api/checkout`                   | `{ addressId }` → validate, reserve, price, store. 409 `items_unavailable` with problems                         |
+| DELETE | `/api/checkout/[id]`              | Abandon: cancel the PaymentIntent, release holds                                                                 |
+| POST   | `/api/checkout/[id]/payment`      | Re-check lines, create/reuse the PaymentIntent, extend holds → `{ state, clientSecret, amountCents, expiresAt }` |
+| GET    | `/api/checkout/[id]/status`       | Checkout status, PaymentIntent status, created orders, refunded lines                                            |
+| POST   | `/api/checkout/[id]/test-payment` | `NESSI_TEST_PAYMENTS=1` only (404 otherwise): `{ outcome }` → `{ state: paid \| declined \| requires_action }`   |
 
 ## Payment and return
 

@@ -25,6 +25,7 @@ import {
   useCurrentCheckout,
   useStartCheckout,
   useStartPayment,
+  useTestPayment,
 } from '@/features/checkout/hooks/use-checkout';
 import { CheckoutRequestError } from '@/features/checkout/services/checkout';
 import { isRemovable } from '@/features/checkout/utils/problem-copy';
@@ -33,6 +34,8 @@ import AddressStep from '@/features/checkout/components/address-step';
 import ReviewStep from '@/features/checkout/components/review-step';
 import PayStep, {
   PayButton,
+  TestPayButton,
+  type TestPaymentChoice,
   getStripePromise,
   isStripeConfiguredInBrowser,
   stripeAppearance,
@@ -50,6 +53,8 @@ type PayState =
   | { for: string; state: 'loading' }
   | { for: string; state: 'ready'; clientSecret: string }
   | { for: string; state: 'not_configured' }
+  /** The server runs with test payments: a labeled test payment replaces the card form. */
+  | { for: string; state: 'test' }
   | { for: string; state: 'error'; message: string };
 
 interface Action {
@@ -79,6 +84,7 @@ export default function CheckoutFlow() {
   const abandon = useAbandonCheckout();
   const payment = useStartPayment();
   const removeFromCart = useRemoveFromCart();
+  const testPayment = useTestPayment();
 
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [problems, setProblems] = useState<CheckoutProblem[]>([]);
@@ -89,6 +95,8 @@ export default function CheckoutFlow() {
   const [payError, setPayError] = useState<string | null>(null);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isRemoving, setIsRemoving] = useState(false);
+  const [testOutcome, setTestOutcome] = useState<TestPaymentChoice>('succeed');
+  const [awaitingAuthentication, setAwaitingAuthentication] = useState(false);
 
   // Lines another shopper holds stay in the cart and are left out of this checkout (the server
   // leaves them out too), so nothing here counts them.
@@ -154,9 +162,11 @@ export default function CheckoutFlow() {
           return;
         }
         setPay(
-          isStripeConfiguredInBrowser && result.clientSecret
-            ? { for: checkout.id, state: 'ready', clientSecret: result.clientSecret }
-            : { for: checkout.id, state: 'not_configured' },
+          result.mode === 'test'
+            ? { for: checkout.id, state: 'test' }
+            : isStripeConfiguredInBrowser && result.clientSecret
+              ? { for: checkout.id, state: 'ready', clientSecret: result.clientSecret }
+              : { for: checkout.id, state: 'not_configured' },
         );
         if (result.expiresAt !== checkout.expiresAt) {
           queryClient.setQueryData(['checkout', user?.id], {
@@ -189,6 +199,43 @@ export default function CheckoutFlow() {
     setPay(null);
     queryClient.invalidateQueries({ queryKey: ['checkout', user?.id] });
   }, [queryClient, submitting, user?.id]);
+
+  /** Test payments only: send the chosen outcome, or finish the "bank" confirmation. */
+  function payWithTest(checkoutId: string) {
+    if (submitting) return;
+    setSubmitting(true);
+    setPayError(null);
+    testPayment.mutate(
+      {
+        id: checkoutId,
+        outcome: awaitingAuthentication ? 'complete_authentication' : testOutcome,
+      },
+      {
+        onSuccess: (result) => {
+          if (result.state === 'paid') {
+            router.push(`/checkout/complete?checkout=${checkoutId}`);
+            return;
+          }
+          setSubmitting(false);
+          if (result.state === 'requires_action') {
+            setAwaitingAuthentication(true);
+          } else {
+            setAwaitingAuthentication(false);
+            setPayError(result.message ?? 'The test payment was declined.');
+          }
+        },
+        onError: (error) => {
+          setSubmitting(false);
+          setAwaitingAuthentication(false);
+          if (error instanceof CheckoutRequestError && error.code === 'checkout_expired') {
+            setHoldEnded(true);
+          } else {
+            setPayError(error.message);
+          }
+        },
+      },
+    );
+  }
 
   function startWithAddress() {
     if (needsAddress && !selectedAddressId) return;
@@ -375,6 +422,12 @@ export default function CheckoutFlow() {
         state={payState}
         error={payError ?? (pay?.state === 'error' ? pay.message : null)}
         holdEnded={lapsed}
+        test={{
+          outcome: testOutcome,
+          onOutcome: setTestOutcome,
+          awaitingAuthentication,
+          disabled: submitting,
+        }}
       />
     );
   }
@@ -385,6 +438,18 @@ export default function CheckoutFlow() {
   const renderAction = (where: 'summary' | 'bar') => {
     const fullWidth = where === 'summary';
     if (step === 'pay' && checkout) {
+      if (pay?.for === checkout.id && pay.state === 'test') {
+        return (
+          <TestPayButton
+            amountCents={checkout.totals.totalCents}
+            awaitingAuthentication={awaitingAuthentication}
+            submitting={submitting}
+            disabled={lapsed}
+            onPay={() => payWithTest(checkout.id)}
+            fullWidth={fullWidth}
+          />
+        );
+      }
       if (isPayReady) {
         return (
           <PayButton

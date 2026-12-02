@@ -8,6 +8,8 @@ import Button from '@/components/controls/button';
 import InlineBanner from '@/components/indicators/inline-banner';
 import BuyerProtection from '@/components/indicators/buyer-protection';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
+import RadioButton from '@/components/controls/radio-button';
+import type { TestPaymentOutcome } from '@/features/checkout/types/checkout';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import styles from './pay-step.module.scss';
 
@@ -125,19 +127,104 @@ export function PayButton({
   );
 }
 
+/** The outcome the shopper picks for a local test payment (authentication is a second step). */
+export type TestPaymentChoice = Exclude<TestPaymentOutcome, 'complete_authentication'>;
+
+const TEST_OUTCOME_OPTIONS: { value: TestPaymentChoice; label: string }[] = [
+  { value: 'succeed', label: 'Payment succeeds' },
+  { value: 'decline', label: 'Card is declined' },
+  { value: 'authenticate', label: 'Bank asks to confirm, then it succeeds' },
+];
+
+interface TestPaymentProps {
+  outcome: TestPaymentChoice;
+  onOutcome: (outcome: TestPaymentChoice) => void;
+  /** The "bank" asked for confirmation: the pay action now completes it. */
+  awaitingAuthentication: boolean;
+  disabled?: boolean;
+}
+
 interface PayStepProps {
-  state: 'loading' | 'ready' | 'not_configured' | 'error';
+  state: 'loading' | 'ready' | 'not_configured' | 'error' | 'test';
   error: string | null;
   holdEnded: boolean;
+  /** Required when `state` is `test`. */
+  test?: TestPaymentProps;
+}
+
+/**
+ * Local test payments (the server runs with `NESSI_TEST_PAYMENTS=1` and said so). No card form:
+ * the shopper picks how the payment should go, and the pay action sends that choice.
+ */
+function TestPayment({ outcome, onOutcome, awaitingAuthentication, disabled }: TestPaymentProps) {
+  return (
+    <div className={styles.card}>
+      <InlineBanner
+        variant="info"
+        title="Test payment. No card is charged."
+        description="This copy of Nessi runs with test payments. Orders, holds and payouts behave as with a real card, but no money moves and everything is marked as test data."
+      />
+      {awaitingAuthentication ? (
+        <InlineBanner
+          variant="warning"
+          title="Your bank wants to confirm this payment"
+          description="Test step: confirm below to finish paying, as you would in your bank’s app."
+        />
+      ) : (
+        <RadioButton
+          name="test-payment-outcome"
+          label="How should this test payment go?"
+          options={TEST_OUTCOME_OPTIONS}
+          value={outcome}
+          onChange={(value) => onOutcome(value as TestPaymentChoice)}
+          disabled={disabled}
+        />
+      )}
+    </div>
+  );
+}
+
+interface TestPayButtonProps {
+  amountCents: number;
+  awaitingAuthentication: boolean;
+  submitting: boolean;
+  disabled?: boolean;
+  onPay: () => void;
+  fullWidth?: boolean;
+}
+
+/** The pay action for a test payment, in the same two places as `PayButton`. */
+export function TestPayButton({
+  amountCents,
+  awaitingAuthentication,
+  submitting,
+  disabled = false,
+  onPay,
+  fullWidth = false,
+}: TestPayButtonProps) {
+  return (
+    <Button
+      variant="primary"
+      size="lg"
+      fullWidth={fullWidth}
+      onClick={onPay}
+      loading={submitting}
+      disabled={disabled}
+      icon={<HiOutlineLockClosed aria-hidden="true" />}
+      iconPosition="left"
+    >
+      {awaitingAuthentication ? 'Confirm payment' : `Pay ${formatPriceExact(amountCents)} (test)`}
+    </Button>
+  );
 }
 
 /** Step 3 — the card form, or a clear statement of why it is not here. */
-export default function PayStep({ state, error, holdEnded }: PayStepProps) {
+export default function PayStep({ state, error, holdEnded, test }: PayStepProps) {
   const [elementReady, setElementReady] = useState(false);
 
   return (
     <div className={styles.pay}>
-      <h2 className={styles.title}>Pay by card</h2>
+      <h2 className={styles.title}>{state === 'test' ? 'Test payment' : 'Pay by card'}</h2>
 
       {state === 'not_configured' && (
         <InlineBanner
@@ -150,6 +237,8 @@ export default function PayStep({ state, error, holdEnded }: PayStepProps) {
       {error && (
         <InlineBanner variant="error" title="Payment didn’t go through" description={error} />
       )}
+
+      {state === 'test' && test && <TestPayment {...test} disabled={test.disabled || holdEnded} />}
 
       {state === 'loading' && (
         <SkeletonGroup label="Loading the card form" className={styles.card}>
@@ -172,10 +261,12 @@ export default function PayStep({ state, error, holdEnded }: PayStepProps) {
         </div>
       )}
 
-      <p className={styles.secure}>
-        <HiOutlineLockClosed aria-hidden="true" />
-        Card details go straight to Stripe. Nessi never sees or stores your card number.
-      </p>
+      {state !== 'test' && (
+        <p className={styles.secure}>
+          <HiOutlineLockClosed aria-hidden="true" />
+          Card details go straight to Stripe. Nessi never sees or stores your card number.
+        </p>
+      )}
 
       <BuyerProtection variant="compact" />
     </div>

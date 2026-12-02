@@ -6,6 +6,8 @@ import type {
   CheckoutStatusResponse,
   CheckoutSummary,
   PaymentStartResponse,
+  TestPaymentOutcome,
+  TestPaymentResponse,
 } from '@/features/checkout/types/checkout';
 
 /**
@@ -62,3 +64,7 @@ export const startPayment = (id: string) =>
 
 export const getCheckoutStatus = (id: string) =>
   request<CheckoutStatusResponse>(`/api/checkout/${id}/status`, 'GET');
+
+/** Only answers when the server runs with test payments on; `startPayment` says when (`mode`). */
+export const payWithTestPayment = (id: string, outcome: TestPaymentOutcome) =>
+  request<TestPaymentResponse>(`/api/checkout/${id}/test-payment`, 'POST', { outcome });

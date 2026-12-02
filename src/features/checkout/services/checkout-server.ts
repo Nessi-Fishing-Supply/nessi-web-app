@@ -1,4 +1,5 @@
 import type { PaymentGateway, PaymentIntentSnapshot } from '@/libs/stripe/payments';
+import { isTestPaymentGateway, type TestPaymentOutcome } from '@/libs/stripe/test-payments';
 import type { ReservationResult } from '@/features/reservations/types/reservation';
 import { CheckoutError } from '@/features/checkout/services/errors';
 import {
@@ -18,6 +19,7 @@ import type {
   CheckoutSummary,
   PaymentStartResponse,
   RefundedLine,
+  TestPaymentResponse,
   ShippingAddressSnapshot,
 } from '@/features/checkout/types/checkout';
 
@@ -398,6 +400,7 @@ export async function startPayment(
 ): Promise<PaymentStartResponse> {
   const record = await requireCheckout(deps, buyerId, id);
   const { gateway } = deps;
+  const mode: PaymentStartResponse['mode'] = isTestPaymentGateway(gateway) ? 'test' : 'card';
 
   if (record.status === 'completed') {
     return {
@@ -405,6 +408,7 @@ export async function startPayment(
       clientSecret: null,
       amountCents: record.totalCents,
       expiresAt: record.expiresAt,
+      mode,
     };
   }
   if (record.status !== 'open') {
@@ -451,6 +455,7 @@ export async function startPayment(
         clientSecret: null,
         amountCents: record.totalCents,
         expiresAt: record.expiresAt,
+        mode,
       };
     }
     if (existing.status !== 'canceled' && existing.amountCents === record.totalCents) {
@@ -459,6 +464,7 @@ export async function startPayment(
         clientSecret: existing.clientSecret,
         amountCents: record.totalCents,
         expiresAt: record.expiresAt,
+        mode,
       };
     }
   }
@@ -490,7 +496,71 @@ export async function startPayment(
     clientSecret: intent.clientSecret,
     amountCents: record.totalCents,
     expiresAt,
+    mode,
   };
+}
+
+// ---------- Test payment (NESSI_TEST_PAYMENTS=1 only) ----------
+
+/**
+ * Pay a checkout with the local test provider. Only reachable when `deps.gateway` is the test
+ * gateway, which `getPaymentGateway()` returns only while the switch is honored.
+ *
+ * A success runs `deps.fulfillPayment` — the same idempotent work the `payment_intent.succeeded`
+ * webhook does (orders, stock, cart cleanup, refunds for lines that can no longer be sold) — so
+ * the confirmation page and the orders behave exactly as after a real card payment.
+ */
+export async function confirmTestPayment(
+  deps: CheckoutDeps,
+  buyerId: string,
+  id: string,
+  outcome: TestPaymentOutcome,
+): Promise<TestPaymentResponse> {
+  const { gateway } = deps;
+  if (!isTestPaymentGateway(gateway)) {
+    throw new CheckoutError('test_payments_off', 404, 'Test payments are not available here.');
+  }
+  const record = await requireCheckout(deps, buyerId, id);
+  if (record.status === 'completed') return { state: 'paid' };
+  if (record.status !== 'open') {
+    throw new CheckoutError(
+      record.status === 'expired' ? 'checkout_expired' : 'checkout_closed',
+      410,
+      'This checkout has ended. Start again from your cart.',
+    );
+  }
+  if (!record.paymentIntentId) {
+    throw new CheckoutError('invalid_request', 409, 'Open the payment step first.');
+  }
+
+  await settleIfLapsed(deps, record);
+  if ((record.status as CheckoutStatus) === 'expired') {
+    throw new CheckoutError(
+      'checkout_expired',
+      410,
+      'Your hold on these items ended, so they went back on sale. Start again to check out.',
+    );
+  }
+
+  let intent;
+  try {
+    intent = await gateway.confirm(record.paymentIntentId, outcome);
+  } catch {
+    throw new CheckoutError(
+      'payment_failed',
+      409,
+      'That test payment step does not apply right now. Start the payment again.',
+    );
+  }
+
+  if (intent.status === 'requires_action') return { state: 'requires_action' };
+  if (intent.status !== 'succeeded') {
+    return { state: 'declined', message: intent.declineMessage ?? 'The test payment failed.' };
+  }
+
+  if (!deps.fulfillPayment) throw new Error('Checkout deps have no fulfillPayment');
+  await deps.fulfillPayment(record, intent);
+  return { state: 'paid' };
 }
 
 // ---------- Status (confirmation page) ----------

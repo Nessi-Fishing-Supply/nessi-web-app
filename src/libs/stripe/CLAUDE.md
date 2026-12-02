@@ -18,12 +18,21 @@ No abstraction is provided over the Stripe SDK. Callers use the returned `Stripe
 
 `PaymentGateway` (`createPaymentIntent`, `retrievePaymentIntent`, `cancelPaymentIntent`, `refund`) is how checkout and the order webhook reach Stripe, so tests pass a fake. `getPaymentGateway()` returns the real one or `null` when keys are absent (the "payments are not configured" state). PaymentIntents are card-only, charged to the platform and held; sellers are paid later by Transfer.
 
+### Test payments — `test-mode.ts`, `test-payments.ts`, `test-payments-store.ts`
+
+`NESSI_TEST_PAYMENTS=1` (server only) makes `getPaymentGateway()` return a local provider that
+keeps PaymentIntents, refunds and transfers in `public.test_payments` with `test_` ids, and makes
+seller transfers (`stripeSellerTransfer`) record instead of send. `isTestPaymentsEnabled()` refuses
+it on `VERCEL_ENV=production` or beside an `sk_live_` key, logging once. Full behavior:
+`src/features/checkout/CLAUDE.md`.
+
 ## Environment Variables
 
 | Variable                             | Scope       | Description                                                                                                                             |
 | ------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `STRIPE_SECRET_KEY`                  | Server only | Stripe secret key (`sk_test_*` in dev, `sk_live_*` in prod)                                                                             |
 | `STRIPE_WEBHOOK_SECRET`              | Server only | Stripe webhook signing secret (`whsec_*`) — used in webhook handler (`src/app/api/webhooks/stripe/route.ts`) to verify event signatures |
+| `NESSI_TEST_PAYMENTS`                | Server only | `1` = local test payments, no Stripe calls (refused on Vercel production / live key). Never `NEXT_PUBLIC_`                              |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Browser     | `pk_test_*` / `pk_live_*` — loads the Payment Element at `/checkout` (`src/features/checkout/components/pay-step/`)                     |
 
 `STRIPE_SECRET_KEY` is required at runtime. `STRIPE_WEBHOOK_SECRET` is required in the webhook handler (`src/app/api/webhooks/stripe/route.ts`).

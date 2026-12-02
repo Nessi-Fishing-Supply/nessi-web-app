@@ -6,10 +6,14 @@ import {
   abandonCheckout,
   getCheckoutStatus,
   getCurrentCheckout,
+  payWithTestPayment,
   startCheckout,
   startPayment,
 } from '@/features/checkout/services/checkout';
-import type { CheckoutStatusResponse } from '@/features/checkout/types/checkout';
+import type {
+  CheckoutStatusResponse,
+  TestPaymentOutcome,
+} from '@/features/checkout/types/checkout';
 
 const checkoutKey = (userId?: string) => ['checkout', userId] as const;
 
@@ -55,6 +59,14 @@ export function useAbandonCheckout() {
 
 export function useStartPayment() {
   return useMutation({ mutationFn: (id: string) => startPayment(id) });
+}
+
+/** Local test payments only (the server reports `mode: 'test'` from the payment step). */
+export function useTestPayment() {
+  return useMutation({
+    mutationFn: ({ id, outcome }: { id: string; outcome: TestPaymentOutcome }) =>
+      payWithTestPayment(id, outcome),
+  });
 }
 
 const isSettled = (s?: CheckoutStatusResponse) =>

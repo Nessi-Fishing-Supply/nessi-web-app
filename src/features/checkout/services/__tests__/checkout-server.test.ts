@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   abandonCheckout,
+  confirmTestPayment,
   getCurrentCheckout,
   startCheckout,
   startPayment,
@@ -11,6 +12,7 @@ import {
 } from '../checkout-server';
 import { CheckoutError } from '../errors';
 import type { PaymentGateway, PaymentIntentSnapshot } from '@/libs/stripe/payments';
+import { createInMemoryTestLedger, createTestPaymentGateway } from '@/libs/stripe/test-payments';
 import type { CheckoutCandidate, CheckoutListingRow } from '../../types/checkout';
 
 const BUYER = 'buyer-1';
@@ -501,5 +503,102 @@ describe('getCurrentCheckout and abandonCheckout', () => {
     expect(checkouts[0].status).toBe('canceled');
     expect(released).toContainEqual(['a']);
     expect(gateway.cancelPaymentIntent).toHaveBeenCalledWith('pi_1');
+  });
+});
+
+describe('test payments (NESSI_TEST_PAYMENTS)', () => {
+  function testSetup() {
+    const ledger = createInMemoryTestLedger();
+    const gateway = createTestPaymentGateway(ledger);
+    const ctx = setup([candidate('a'), candidate('b')], gateway);
+    const fulfilled: string[] = [];
+    ctx.deps.fulfillPayment = vi.fn(async (record, intent) => {
+      fulfilled.push(intent.id);
+      record.status = 'completed';
+    });
+    return { ...ctx, ledger, gateway, fulfilled };
+  }
+
+  it('tells the browser the pay step is a test payment, never the card form', async () => {
+    const ctx = testSetup();
+    await start(ctx.deps);
+    const result = await startPayment(ctx.deps, BUYER, 'co-1');
+    expect(result.mode).toBe('test');
+    expect(ctx.checkouts[0].paymentIntentId?.startsWith('test_pi_')).toBe(true);
+  });
+
+  it('reports card mode with a real gateway', async () => {
+    const ctx = setup([candidate('a')]);
+    await start(ctx.deps);
+    expect((await startPayment(ctx.deps, BUYER, 'co-1')).mode).toBe('card');
+  });
+
+  it('succeed: runs the webhook fulfillment for the checkout and reports paid', async () => {
+    const ctx = testSetup();
+    await start(ctx.deps);
+    await startPayment(ctx.deps, BUYER, 'co-1');
+
+    const result = await confirmTestPayment(ctx.deps, BUYER, 'co-1', 'succeed');
+
+    expect(result.state).toBe('paid');
+    expect(ctx.fulfilled).toEqual([ctx.checkouts[0].paymentIntentId]);
+    expect(ctx.checkouts[0].status).toBe('completed');
+  });
+
+  it('decline: nothing is fulfilled and the shopper can try again', async () => {
+    const ctx = testSetup();
+    await start(ctx.deps);
+    await startPayment(ctx.deps, BUYER, 'co-1');
+
+    const declined = await confirmTestPayment(ctx.deps, BUYER, 'co-1', 'decline');
+    expect(declined).toMatchObject({
+      state: 'declined',
+      message: expect.stringMatching(/declined/i),
+    });
+    expect(ctx.fulfilled).toEqual([]);
+    expect(ctx.checkouts[0].status).toBe('open');
+
+    expect((await confirmTestPayment(ctx.deps, BUYER, 'co-1', 'succeed')).state).toBe('paid');
+  });
+
+  it('authenticate: asks for authentication, then completes and fulfills', async () => {
+    const ctx = testSetup();
+    await start(ctx.deps);
+    await startPayment(ctx.deps, BUYER, 'co-1');
+
+    expect((await confirmTestPayment(ctx.deps, BUYER, 'co-1', 'authenticate')).state).toBe(
+      'requires_action',
+    );
+    expect(ctx.fulfilled).toEqual([]);
+    expect(
+      (await confirmTestPayment(ctx.deps, BUYER, 'co-1', 'complete_authentication')).state,
+    ).toBe('paid');
+    expect(ctx.fulfilled).toHaveLength(1);
+  });
+
+  it('is refused with the real Stripe gateway', async () => {
+    const ctx = setup([candidate('a')]);
+    await start(ctx.deps);
+    await startPayment(ctx.deps, BUYER, 'co-1');
+    const error = await confirmTestPayment(ctx.deps, BUYER, 'co-1', 'succeed').catch((e) => e);
+    expect(error).toBeInstanceOf(CheckoutError);
+    expect(error.status).toBe(404);
+  });
+
+  it('is refused before the payment step has started', async () => {
+    const ctx = testSetup();
+    await start(ctx.deps);
+    const error = await confirmTestPayment(ctx.deps, BUYER, 'co-1', 'succeed').catch((e) => e);
+    expect(error).toBeInstanceOf(CheckoutError);
+    expect(ctx.fulfilled).toEqual([]);
+  });
+
+  it("cannot pay another buyer's checkout", async () => {
+    const ctx = testSetup();
+    await start(ctx.deps);
+    await startPayment(ctx.deps, BUYER, 'co-1');
+    const error = await confirmTestPayment(ctx.deps, 'intruder', 'co-1', 'succeed').catch((e) => e);
+    expect(error.status).toBe(404);
+    expect(ctx.fulfilled).toEqual([]);
   });
 });
