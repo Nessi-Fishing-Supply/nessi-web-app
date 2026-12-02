@@ -63,7 +63,8 @@ export interface CreateOrderInput {
   listingId: string;
   buyerId: string;
   buyerEmail: string;
-  sellerId: string;
+  /** The member who listed it; null when a shop listing outlived their account. */
+  sellerId: string | null;
   stripePaymentIntentId: string;
   amountCents: number;
   nessiFeeCents: number;
@@ -72,6 +73,8 @@ export interface CreateOrderInput {
   /** Null on a pickup order: nothing ships, so no address is stored with it. */
   shippingAddress: ShippingAddressSnapshot | null;
   fulfillmentMethod: FulfillmentMethod;
+  /** The accepted offer that priced one unit; consumed with the order, refused if already used. */
+  offerId?: string | null;
 }
 
 export interface OrderFulfillmentStore {
@@ -83,6 +86,8 @@ export interface OrderFulfillmentStore {
    * `ListingUnavailableError` when the database refuses the sale.
    */
   createOrder(input: CreateOrderInput): Promise<string | null>;
+  /** Who to tell about a sale: the shop's Orders staff for a shop listing, else the member. */
+  getSellerRecipients?(sellerId: string | null, shopId: string | null): Promise<string[]>;
   completeCheckout(
     id: string,
     result: { paymentIntentId: string; refundedLines: RefundedLine[] },
@@ -221,6 +226,7 @@ export async function fulfillCheckoutPayment({
           // Lines stored before pickup existed carry no method: they were all shipped.
           fulfillmentMethod: line.fulfillmentMethod ?? 'shipping',
           shippingAddress: line.fulfillmentMethod === 'pickup' ? null : checkout.shippingAddress,
+          offerId: line.offerId ?? null,
         });
       } catch (error) {
         if (!(error instanceof ListingUnavailableError)) throw error;
@@ -248,14 +254,21 @@ export async function fulfillCheckoutPayment({
 
     if (orderId) {
       result.created.push(line.listingId);
-      dispatchNotification({
-        userId: line.sellerId,
-        type: 'item_sold',
-        title: 'You made a sale',
-        body: `${line.title} sold for ${formatPriceExact(line.subtotalCents)}. Ship it or arrange the pickup.`,
-        data: { order_id: orderId, listing_id: line.listingId },
-        link: notificationLinks.sellerOrder(orderId),
-      });
+      const recipients = store.getSellerRecipients
+        ? await store.getSellerRecipients(line.sellerId, line.shopId ?? null)
+        : line.sellerId
+          ? [line.sellerId]
+          : [];
+      for (const userId of recipients) {
+        dispatchNotification({
+          userId,
+          type: 'item_sold',
+          title: line.shopId ? `${line.seller.name} made a sale` : 'You made a sale',
+          body: `${line.title} sold for ${formatPriceExact(line.subtotalCents)}. Ship it or arrange the pickup.`,
+          data: { order_id: orderId, listing_id: line.listingId },
+          link: notificationLinks.sellerOrder(orderId),
+        });
+      }
     } else result.alreadyCreated.push(line.listingId);
   }
 

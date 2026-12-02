@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { canManageListing } from '@/libs/shop-permissions';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
@@ -60,7 +61,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       .from('listings')
       .select('*')
       .eq('id', id)
-      .eq('seller_id', user.id)
       .is('deleted_at', null)
       .single();
 
@@ -71,7 +71,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
-    if (source.seller_id !== user.id) {
+    if (!(await canManageListing(user.id, source))) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },

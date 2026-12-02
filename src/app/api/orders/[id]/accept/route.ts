@@ -3,6 +3,7 @@ import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { getOrderByIdServer } from '@/features/orders/services/order-server';
 import { releaseOrderEscrow } from '@/features/orders/services/release-escrow';
+import { orderSellerRecipients } from '@/features/orders/services/order-recipients-server';
 import { notifyOrderReleased } from '@/features/notifications/utils/order-notifications';
 import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
 import {
@@ -58,7 +59,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     // Claim, transfer once (idempotency key per order), then mark released — see release-escrow.ts.
     const release = await releaseOrderEscrow({
-      order: { ...order, seller_stripe_account_id: order.seller?.stripe_account_id ?? null },
+      order: { ...order, seller_stripe_account_id: null },
       fromStatuses: buyerAcceptStatuses(order.fulfillment_method),
       update: acceptUpdate(order),
       store: createEscrowReleaseStore(),
@@ -101,10 +102,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
+    const sellerIds = await orderSellerRecipients(order);
     notifyOrderReleased({
       orderId: id,
       buyerId: order.buyer_id,
-      sellerId: order.seller_id,
+      sellerIds,
       listingTitle: order.listing?.title ?? 'your item',
     });
 
@@ -116,12 +118,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           listingTitle: order.listing?.title ?? 'your item',
           amountCents: transferAmount,
         });
-        await sendMemberEmail({
-          memberId: order.seller_id,
-          category: 'order_updates',
-          subject,
-          html,
-        });
+        for (const memberId of sellerIds) {
+          await sendMemberEmail({ memberId, category: 'order_updates', subject, html });
+        }
       } catch (emailError) {
         console.error('Failed to send order released email:', emailError);
       }

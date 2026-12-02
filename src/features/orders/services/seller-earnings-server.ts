@@ -27,19 +27,26 @@ import type {
  * - `test`: local test payments are on; released money is a recorded `test_tr_` transfer.
  * - `not_connected`: anything else. Released money waits with Nessi until payouts exist.
  */
-export async function getSellerEarningsServer(): Promise<SellerEarningsResponse | null> {
+export async function getSellerEarningsServer(
+  scope: { type: 'member' } | { type: 'shop'; shopId: string } = { type: 'member' },
+): Promise<SellerEarningsResponse | null> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const [{ data: member }, orders] = await Promise.all([
-    supabase.from('members').select('is_stripe_connected').eq('id', user.id).maybeSingle(),
-    getOrdersBySellerServer(),
+  // A shop's sales are the shop's money, paid to the shop's account: in shop context (the route
+  // has checked the Orders permission) they count here; a member's personal earnings never
+  // include them (getOrdersBySellerServer's member scope excludes every shop order).
+  const [{ data: payee }, orders] = await Promise.all([
+    scope.type === 'shop'
+      ? supabase.from('shops').select('is_stripe_connected').eq('id', scope.shopId).maybeSingle()
+      : supabase.from('members').select('is_stripe_connected').eq('id', user.id).maybeSingle(),
+    getOrdersBySellerServer(undefined, scope),
   ]);
 
-  const connected = !!member?.is_stripe_connected;
+  const connected = !!payee?.is_stripe_connected;
   const testMode = isTestPaymentsEnabled();
   const mode: PayoutMode = testMode
     ? 'test'

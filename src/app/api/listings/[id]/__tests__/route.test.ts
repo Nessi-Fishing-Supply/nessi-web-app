@@ -488,11 +488,11 @@ describe('DELETE /api/listings/[id]', () => {
         };
       }
 
-      // Soft-delete update, conditional on the listing not being held
+      // Soft-delete update, conditional on a status a seller may delete from (never a hold)
       return {
         update: vi.fn().mockReturnValue({
           eq: vi.fn().mockReturnValue({
-            neq: vi.fn().mockReturnValue({
+            in: vi.fn().mockReturnValue({
               select: vi.fn().mockResolvedValue({ data: [{ id: 'test-listing-id' }], error: null }),
             }),
           }),
@@ -534,9 +534,9 @@ describe('DELETE /api/listings/[id] during a checkout hold', () => {
           update(values);
           return {
             eq: () => ({
-              neq: (_column: string, value: unknown) => ({
+              in: (_column: string, values: unknown[]) => ({
                 select: async () =>
-                  row.status === value
+                  !values.includes(row.status)
                     ? { data: [], error: null }
                     : (Object.assign(row, values), { data: [{ id: row.id }], error: null }),
               }),

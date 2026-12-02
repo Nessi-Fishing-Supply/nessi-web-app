@@ -120,6 +120,7 @@ function CartView({
     buyable.map((item) => ({
       sellerKey: sellerKeyFor(item),
       priceCents: item.listing.price_cents,
+      offerPriceCents: item.offer_price_cents ?? null,
       quantity: item.quantity,
       shippingPaidBy: item.listing.shipping_paid_by,
       shippingPriceCents: item.listing.shipping_price_cents,

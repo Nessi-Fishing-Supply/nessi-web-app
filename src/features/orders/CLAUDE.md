@@ -49,9 +49,11 @@ Sellers mark orders as shipped (providing tracking). The buyer marks it arrived 
 
 **RLS Policies:**
 
-- SELECT: authenticated users may read orders where `buyer_id = auth.uid()` OR `seller_id = auth.uid()`
-- INSERT: service role only (orders are created exclusively by the webhook handler, never by the client)
-- UPDATE: restricted to API routes running the server client; clients never update order rows directly
+- SELECT: the buyer (`buyer_id = auth.uid()`); for a member's sale (`shop_id IS NULL`) the seller
+  (`seller_id = auth.uid()`); for a shop's sale only current staff whose role grants Orders
+  (`orders_shop_staff_select`). Listing a shop item grants nothing.
+- INSERT / UPDATE / DELETE: none for members — the grants are revoked (`20261203000800` §5). Every
+  write is the service role in an API route, cron or webhook.
 - The ordered listing: a buyer or seller can always SELECT the `listings` row (and its
   `listing_photos`) that their own order points to, whatever its status — archived or
   soft-deleted included (`20261201000700_order_parties_read_ordered_listing.sql`). Without it the
@@ -142,15 +144,15 @@ buyer:members!orders_buyer_id_fkey(first_name, last_name, avatar_url),
 seller:members!orders_seller_id_fkey(first_name, last_name, avatar_url, stripe_account_id)
 ```
 
-| Function                                                                       | Description                                                                                                       |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `getOrdersByBuyerServer(): Promise<OrderWithListing[]>`                        | Returns all orders for the authenticated buyer, newest first                                                      |
-| `getOrdersBySellerServer(status?: string): Promise<OrderWithListing[]>`        | Returns orders for the authenticated seller, optionally filtered by status                                        |
-| `getOrderByIdServer(orderId: string): Promise<OrderWithListing \| null>`       | Returns a single order; returns null if the caller is neither buyer nor seller                                    |
-| `updateOrderStatusServer(orderId, updates): Promise<OrderWithListing \| null>` | Generic update used by ship and accept route handlers                                                             |
-| `getOrdersForAutoReleaseServer(adminClient): Promise<OrderWithListing[]>`      | Returns held `delivered`/`verification` orders past `verification_deadline`, not accepted (`isReleasable`) — cron |
-| `getOrdersForAutoDeliverServer(adminClient): Promise<OrderWithListing[]>`      | Returns orders `isAutoDeliverable` (shipped 30+ days, or pickup still `paid` 30+ days) — used by cron             |
-| `getOrdersWithStaleReleaseClaimServer(adminClient)`                            | Held orders whose release claim is older than an hour — resumed by the auto-release cron                          |
+| Function                                                                  | Description                                                                                                       |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `getOrdersByBuyerServer(): Promise<OrderWithListing[]>`                   | Returns all orders for the authenticated buyer, newest first                                                      |
+| `getOrdersBySellerServer(status?: string): Promise<OrderWithListing[]>`   | Returns orders for the authenticated seller, optionally filtered by status                                        |
+| `getOrderByIdServer(orderId: string): Promise<OrderWithListing \| null>`  | Returns a single order; returns null if the caller is neither buyer nor seller                                    |
+| `transitionOrderServer(orderId, fromStatuses, updates)`                   | Compare-and-set update (status in `fromStatuses`, escrow `held`, unclaimed) used by ship and deliver; null → 409  |
+| `getOrdersForAutoReleaseServer(adminClient): Promise<OrderWithListing[]>` | Returns held `delivered`/`verification` orders past `verification_deadline`, not accepted (`isReleasable`) — cron |
+| `getOrdersForAutoDeliverServer(adminClient): Promise<OrderWithListing[]>` | Returns orders `isAutoDeliverable` (shipped 30+ days, or pickup still `paid` 30+ days) — used by cron             |
+| `getOrdersWithStaleReleaseClaimServer(adminClient)`                       | Held orders whose release claim is older than an hour — resumed by the auto-release cron                          |
 
 `getOrderByIdServer` enforces access control in the application layer: it fetches the order without a user filter, then checks `buyer_id === user.id || seller_id === user.id` and returns null on mismatch.
 
@@ -350,7 +352,7 @@ Dispute: charge.dispute.created, or the buyer's "Report a problem" (shipped → 
 
 `delivered` **is** the check window. `verification` remains in the status union and is still releasable, but nothing writes it. (Until 2026-12-02 the auto-release cron looked only for `verification`, so nothing was ever auto-released, and accepting required `delivered`, which only the 30-day cron set.)
 
-Status transitions are one-way and enforced in API route handlers — no client can move an order backwards or skip steps.
+Status transitions are one-way and enforced in API route handlers — no client can move an order backwards or skip steps. Ship, deliver and picked-up are compare-and-set (`transitionOrderServer`: status still the one checked, escrow `held`, no release claim), so a report or dispute landing between the check and the write keeps the order frozen (409). A pickup order is never shipped (400).
 
 ## Escrow Flow
 
@@ -362,7 +364,30 @@ Status transitions are one-way and enforced in API route handlers — no client 
 6. **Auto-release** — Daily cron releases held, unclaimed `delivered`/`verification` orders whose `verification_deadline` has passed and that the buyer has not accepted, through the same claim; it also resumes stale claims. Disputed orders are never touched.
 7. **Dispute** — `charge.dispute.created` freezes (`disputed`/`disputed`) only orders still held and not mid-release. A dispute on an order already released is logged, not written — see Dispute Webhook.
 
-**Seller without a connected Stripe account** (`members.stripe_account_id` null): accept answers 500 "Seller Stripe account not configured" and leaves the order as it was; auto-release logs and skips it, retrying daily. Funds stay held on the platform until the seller connects.
+### Shop sales (`20261203000800` §6)
+
+The shop is the seller of record for a shop listing. `orders.shop_id` (from the listing at sale
+time) names it; `orders.seller_id` records the member who listed it and grants them nothing.
+
+- **Payout:** `toReleasable` (`release-escrow-store.ts`) takes the destination from the claimed
+  row — `shops.stripe_account_id` for a shop's sale, `members.stripe_account_id` otherwise.
+  `releaseOrderEscrow` never uses a caller's read of the account.
+- **Access:** `canActAsOrderSeller` (`src/libs/shop-permissions.ts`): a shop's order only by
+  current staff with Orders; RLS agrees. A Contributor who leaves loses the order and its address.
+- **Sales and earnings:** shop context (Orders permission) lists and totals the shop's orders;
+  member context excludes every shop order (`getOrdersBySellerServer`, `getSellerEarningsServer`,
+  `GET /api/stripe/earnings` reads `X-Nessi-Context`).
+- **Who is told:** `orderSellerRecipients(order)` (`services/order-recipients-server.ts`) — the
+  shop's Orders staff (Owner always), else the member. Used for `item_sold`, problem reports,
+  delivered, released (`notifyOrderReleased({ sellerIds })`) and the card-dispute emails.
+- **Account deletion:** a lister's deletion leaves shop listings on sale with the shop
+  (`handle_member_deletion()` takes down only their own and their owned shops' listings; their
+  shop-listing photos are kept). A shop sale never blocks the lister's deletion.
+- **Sales count:** `count_released_sale()` credits `orders.shop_id`.
+
+**Seller without a connected Stripe account** (`members.stripe_account_id` null, or
+`shops.stripe_account_id` for a shop's sale): the release claims, finds no destination and
+unclaims, so accept answers 500 "Seller Stripe account not configured" and leaves the order as it was; auto-release logs and skips it, retrying daily. Funds stay held on the platform until the seller connects.
 
 **Under local test payments** (`NESSI_TEST_PAYMENTS=1`, see `src/features/checkout/CLAUDE.md`) the transfer is recorded as a `test_tr_` row in `public.test_payments` instead of sent, and a seller without a connected account does not block release (destination `test_acct_not_connected`).
 
@@ -376,8 +401,10 @@ The buyer's "Report a problem" on the order panel (`report-problem-modal/`) is t
 the 3-day promise on `/buying`, `/help` and the buyer-protection block.
 
 - **When:** `canBuyerReportProblem(order)` — escrow `held`, status in `problemReportStatuses(method)`
-  (= `buyerAcceptStatuses`: from `shipped`, or `paid` for pickup), and `verification_deadline`
-  unset or still ahead. Never after release.
+  (once the buyer could have the item: `shipped`/`delivered`/`verification` for shipping, only
+  `delivered`/`verification` for pickup — never while a pickup is still being arranged), and the
+  check window open (`shipped` has none yet). Never after release. The buyer can still confirm a
+  pickup they collected from `paid` (`canBuyerConfirmDelivery`), which opens the window.
 - **What:** a reason from `PROBLEM_REASONS` (not as described, damaged, wrong item, never arrived,
   something else) and a 10–2000 character description. **No photos**: the only image upload is
   scoped to message threads (`threads/{thread_id}/{msg_id}`), so the form asks the buyer to keep
@@ -385,11 +412,13 @@ the 3-day promise on `/buying`, `/help` and the buyer-protection block.
 - **How:** `POST /api/orders/[id]/report-problem` calls `open_order_dispute()` as the buyer
   (`20261203000100`). In one transaction it runs the escrow claim's mirror image — UPDATE to
   `disputed`/`disputed` WHERE caller is the buyer, `escrow_status = 'held'`,
-  `release_claimed_at IS NULL`, status in the passed list, window open — and inserts the
+  `release_claimed_at IS NULL`, and the reason's own rule derived from the row (stage, wait, window;
+  the caller passes only id, reason and description, `20261203000800`) — and inserts the
   `order_disputes` row. A release that claimed first wins (the report answers 409); a release
   after it finds nothing `held` to claim.
 - **`order_disputes`:** `order_id`, `opened_by` (SET NULL), `reason`, `description`, `status`
-  (`open` / `resolved`), `resolution`, `resolved_at`. RLS: buyer and seller of the order can read;
+  (`open` / `resolved`), `resolution`, `resolved_at`. RLS: the buyer, the seller of a member's
+  sale, or the Orders staff of a shop's sale can read;
   no INSERT/UPDATE/DELETE policy, so a row exists only alongside a frozen order. One open dispute
   per order (partial unique index). Embedded as `disputes` in `ORDER_WITH_LISTING_SELECT`.
 - **Who hears:** the seller gets an `order_problem_reported` notification (link `/dashboard/sales?orderId=<id>`)
@@ -409,9 +438,9 @@ shipment; auto-deliver counts from shipment). `not_shipped` is a reason in `PROB
 open once `canBuyerReportNotShipped`: still `paid`, escrow held, and
 `NOT_SHIPPED_REPORT_AFTER_DAYS` (5 for a shipped order, 7 for pickup) after payment
 (`notShippedReportOpensAt`). The form offers `availableProblemReasons(order)` only; the route
-checks the reason against it and passes `reportFromStatuses(reason, method)` (`['paid']` for
-`not_shipped`). `open_order_dispute()` enforces the same wait itself
-(`20261203000300_order_not_shipped_report.sql`). The order page states the date from day one
+checks the reason against it. `open_order_dispute(order, reason, description)` enforces every rule
+itself from the order row (`20261203000800_review_security_fixes.sql` §1): a buyer calling the RPC
+directly cannot pick the statuses it freezes. The order page states the date from day one
 ("If it hasn't shipped by Dec 13, you can report it here.").
 
 ## The buyer's view (`utils/buyer-order-status.ts`)

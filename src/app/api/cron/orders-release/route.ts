@@ -12,6 +12,7 @@ import {
 import { RELEASABLE_STATUSES } from '@/features/orders/utils/lifecycle';
 import type { OrderWithListing } from '@/features/orders/types/order';
 import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
+import { orderSellerRecipients } from '@/features/orders/services/order-recipients-server';
 import { notifyOrderReleased } from '@/features/notifications/utils/order-notifications';
 import { orderReleased } from '@/features/email/templates/order-released';
 
@@ -57,7 +58,7 @@ export async function GET(request: Request) {
   for (const { order, resume } of orders) {
     try {
       const result = await releaseOrderEscrow({
-        order: { ...order, seller_stripe_account_id: order.seller?.stripe_account_id ?? null },
+        order: { ...order, seller_stripe_account_id: null },
         // A resumed release was claimed from whatever status the buyer accepted in.
         fromStatuses: resume ? [order.status] : RELEASABLE_STATUSES,
         update: autoReleaseUpdate(order),
@@ -68,7 +69,7 @@ export async function GET(request: Request) {
 
       if (result.outcome === 'no_seller_account') {
         console.error(
-          `Auto-release: seller ${order.seller_id} has no Stripe account, order ${order.id}`,
+          `Auto-release: ${order.shop_id ? `shop ${order.shop_id}` : `seller ${order.seller_id}`} has no Stripe account, order ${order.id}`,
         );
         continue;
       }
@@ -78,10 +79,11 @@ export async function GET(request: Request) {
       }
       if (result.outcome !== 'released') continue;
 
+      const sellerIds = await orderSellerRecipients(order);
       notifyOrderReleased({
         orderId: order.id,
         buyerId: order.buyer_id,
-        sellerId: order.seller_id,
+        sellerIds,
         listingTitle: order.listing?.title ?? 'your item',
       });
 
@@ -91,12 +93,9 @@ export async function GET(request: Request) {
           listingTitle: order.listing?.title ?? 'your item',
           amountCents: result.amountCents,
         });
-        await sendMemberEmail({
-          memberId: order.seller_id,
-          category: 'order_updates',
-          subject,
-          html,
-        });
+        for (const memberId of sellerIds) {
+          await sendMemberEmail({ memberId, category: 'order_updates', subject, html });
+        }
       } catch (emailError) {
         console.error(`Auto-release: failed to send email for order ${order.id}:`, emailError);
       }

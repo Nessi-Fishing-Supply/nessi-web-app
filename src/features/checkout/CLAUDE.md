@@ -116,7 +116,7 @@ NESSI_TEST_PAYMENTS=1 pnpm start -p 3001
 
 - **The switch** is `isTestPaymentsEnabled()` (`src/libs/stripe/test-mode.ts`), server-side only.
   It is **refused**, with one loud `console.error`, when `VERCEL_ENV=production` or
-  `STRIPE_SECRET_KEY` starts with `sk_live_`. It does not look at `NODE_ENV` (`next start` sets
+  `STRIPE_SECRET_KEY` is set and is not a test key (`sk_test_` / `rk_test_`; so `sk_live_`, `rk_live_` and anything unrecognized refuse it). It does not look at `NODE_ENV` (`next start` sets
   `production` locally). Never mirror it into a `NEXT_PUBLIC_` variable, and never save it in a
   tracked env file; `.env.local.example` documents it commented out.
 - **The provider** is `createTestPaymentGateway` (`src/libs/stripe/test-payments.ts`), which

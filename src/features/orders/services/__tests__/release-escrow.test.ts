@@ -180,12 +180,16 @@ describe('releaseOrderEscrow', () => {
     expect(transfer.calls).toBe(0);
   });
 
-  it('does not claim when the seller has no connected Stripe account', async () => {
+  it('waits, holding nothing, when the seller of record has no connected Stripe account', async () => {
+    // The account is read from the claimed row (a shop's sale pays the shop), so the claim is
+    // taken, found to have no destination and released again: the order is back to plain held.
     const row = order({ seller_stripe_account_id: null });
     const store = fakeStore(row);
-    const result = await accept(row, store, fakeTransfers());
+    const transfer = fakeTransfers();
+    const result = await accept(row, store, transfer);
     expect(result.outcome).toBe('no_seller_account');
-    expect(store.claim).not.toHaveBeenCalled();
+    expect(transfer).not.toHaveBeenCalled();
+    expect(store.unclaim).toHaveBeenCalled();
   });
 
   it('under test payments, a seller with no connected account does not block release', async () => {

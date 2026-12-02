@@ -15,7 +15,8 @@ export const metadata: Metadata = {
  *  - processors: Supabase (database, sign-in, file storage), Stripe (`@stripe/stripe-js` at
  *    checkout, Transfers for payouts), Resend (`src/features/email`), Vercel hosting plus
  *    Analytics and Speed Insights (`root-document.tsx`). There are no others in package.json;
- *  - public by design: all three storage buckets are public, message-images included;
+ *  - public by design: listing-images and profile-assets; message-images is private and served
+ *    through short-lived signed URLs (message-images-server.ts);
  *  - screening keeps the pre-redaction text (`messages.original_content`, `moderation_flags`);
  *  - browser storage: Supabase session cookies; localStorage for the guest cart, recently viewed,
  *    recent searches and a dismissed prompt; sessionStorage for a dismissed banner;
@@ -209,8 +210,8 @@ const SECTIONS: Section[] = [
         </ul>
         <p>
           Your email address, saved addresses and orders are not public. Photos you send in a
-          message are stored at web addresses that are not listed anywhere, but anyone who has one
-          of those addresses can open the photo.
+          message are private: only the people in that conversation can open them, through links
+          that stop working after a short time.
         </p>
       </>
     ),

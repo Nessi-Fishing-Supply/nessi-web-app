@@ -12,17 +12,28 @@ import type {
 /** The database behind `releaseOrderEscrow`: every write is a conditional UPDATE (compare-and-set). */
 
 const CLAIM_SELECT =
-  'id, status, stripe_payment_intent_id, amount_cents, nessi_fee_cents, delivered_at, release_claimed_at, seller:members!orders_seller_id_fkey(stripe_account_id)';
+  'id, status, stripe_payment_intent_id, amount_cents, nessi_fee_cents, delivered_at, release_claimed_at, shop_id, seller:members!orders_seller_id_fkey(stripe_account_id), shop:shops!orders_shop_id_fkey(stripe_account_id)';
+
+type Account = { stripe_account_id: string | null };
 
 type ClaimRow = Omit<ReleasableOrder, 'seller_stripe_account_id'> & {
-  seller: { stripe_account_id: string | null } | { stripe_account_id: string | null }[] | null;
+  shop_id: string | null;
+  seller: Account | Account[] | null;
+  shop: Account | Account[] | null;
 };
 
-function toReleasable(row: ClaimRow | null): ReleasableOrder | null {
+const one = (value: Account | Account[] | null) => (Array.isArray(value) ? value[0] : value);
+
+/**
+ * The payout destination comes from the seller of record: the shop's connected account for a
+ * shop's sale (never the account of whoever listed it), the member's for their own sale. A shop
+ * that has not connected payouts waits exactly as an unconnected member does.
+ */
+export function toReleasable(row: ClaimRow | null): ReleasableOrder | null {
   if (!row) return null;
-  const seller = Array.isArray(row.seller) ? row.seller[0] : row.seller;
-  const { seller: _seller, ...order } = row;
-  return { ...order, seller_stripe_account_id: seller?.stripe_account_id ?? null };
+  const { seller, shop, shop_id, ...order } = row;
+  const account = shop_id ? one(shop)?.stripe_account_id : one(seller)?.stripe_account_id;
+  return { ...order, seller_stripe_account_id: account ?? null };
 }
 
 export function createEscrowReleaseStore(

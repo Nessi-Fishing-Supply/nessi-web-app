@@ -35,6 +35,13 @@ const nextConfig = {
         pathname: '/storage/v1/object/public/**',
       },
       {
+        // Message photos: the message-images bucket is private and the API hands out short-lived
+        // signed URLs (src/features/messaging/services/message-images-server.ts).
+        protocol: 'https',
+        hostname: '*.supabase.co',
+        pathname: '/storage/v1/object/sign/**',
+      },
+      {
         protocol: 'https',
         hostname: 'api.dicebear.com',
         pathname: '/7.x/**',
@@ -58,9 +65,21 @@ const nextConfig = {
       },
       {
         protocol: 'http',
+        hostname: '127.0.0.1',
+        port: '54421',
+        pathname: '/storage/v1/object/sign/**',
+      },
+      {
+        protocol: 'http',
         hostname: 'localhost',
         port: '54421',
         pathname: '/storage/v1/object/public/**',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '54421',
+        pathname: '/storage/v1/object/sign/**',
       },
     ],
   },

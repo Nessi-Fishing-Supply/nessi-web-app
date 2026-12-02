@@ -1,5 +1,6 @@
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
+import { signMessageImages } from '@/features/messaging/services/message-images-server';
 import type { Json } from '@/types/database';
 import type {
   CreateThreadResult,
@@ -512,7 +513,8 @@ export async function getMessagesServer(
     } as MessageWithSender;
   });
 
-  return { messages: messagesWithSender, nextCursor };
+  // Photos are private: each reader gets short-lived signed URLs for the messages RLS let them read.
+  return { messages: await signMessageImages(messagesWithSender), nextCursor };
 }
 
 export async function createMessageServer(params: {
@@ -580,15 +582,18 @@ export async function createMessageServer(params: {
     throw new Error(`Failed to get message sender: ${senderError.message}`);
   }
 
-  return {
-    ...message,
-    sender: {
-      id: sender.id,
-      first_name: sender.first_name,
-      last_name: sender.last_name,
-      avatar_url: sender.avatar_url,
-    },
-  } as MessageWithSender;
+  const [withUrls] = await signMessageImages([
+    {
+      ...message,
+      sender: {
+        id: sender.id,
+        first_name: sender.first_name,
+        last_name: sender.last_name,
+        avatar_url: sender.avatar_url,
+      },
+    } as MessageWithSender,
+  ]);
+  return withUrls;
 }
 
 export async function markThreadReadServer(

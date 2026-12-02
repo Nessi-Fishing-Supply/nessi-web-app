@@ -23,7 +23,8 @@ export function createAccountDeletionRepo(admin: Admin): AccountDeletionRepo {
       const { data, error } = await admin
         .from('orders')
         .select('id, buyer_id, seller_id, status, listing:listings(title)')
-        .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
+        // A shop's sale is the shop's: the member who listed it is not a party to it.
+        .or(`buyer_id.eq.${userId},and(seller_id.eq.${userId},shop_id.is.null)`)
         .in('status', [...IN_FLIGHT_ORDER_STATUSES])
         .order('created_at', { ascending: false });
       if (error) throw new Error(error.message);
@@ -48,13 +49,19 @@ export function createAccountDeletionRepo(admin: Admin): AccountDeletionRepo {
       return data ?? [];
     },
 
-    async orderedListingIds(userId) {
-      const { data, error } = await admin
-        .from('orders')
-        .select('listing_id')
-        .eq('seller_id', userId);
+    async keptListingIds(userId, listingIds) {
+      const [{ data, error }, { data: shopListings, error: shopError }] = await Promise.all([
+        admin.from('orders').select('listing_id').eq('seller_id', userId),
+        listingIds.length > 0
+          ? admin.from('listings').select('id').in('id', listingIds).not('shop_id', 'is', null)
+          : Promise.resolve({ data: [] as { id: string }[], error: null }),
+      ]);
       if (error) throw new Error(error.message);
-      return new Set((data ?? []).map((row) => row.listing_id));
+      if (shopError) throw new Error(shopError.message);
+      return new Set([
+        ...(data ?? []).map((row) => row.listing_id),
+        ...(shopListings ?? []).map((row) => row.id),
+      ]);
     },
 
     async shopListingPhotos(shopIds) {

@@ -17,6 +17,11 @@ export type CartHold = 'own' | 'other' | null;
 
 export type CartItemWithListing = CartItem & {
   hold?: CartHold;
+  /**
+   * One unit's price under the buyer's accepted, unexpired, unused offer for this listing, when
+   * it is below the asking price; checkout charges the same. Null or absent: no offer applies.
+   */
+  offer_price_cents?: number | null;
   listing: Pick<
     Listing,
     | 'title'

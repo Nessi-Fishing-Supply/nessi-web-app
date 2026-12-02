@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { getOrderByIdServer } from '@/features/orders/services/order-server';
+import { orderSellerRecipients } from '@/features/orders/services/order-recipients-server';
 import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
@@ -11,7 +12,6 @@ import {
   PROBLEM_REASONS,
   availableProblemReasons,
   isProblemReason,
-  reportFromStatuses,
 } from '@/features/orders/utils/lifecycle';
 
 /** Where the team reads reports until there is an admin queue. Printed on `/help` too. */
@@ -56,11 +56,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (!order) return json({ error: 'Order not found' }, 404);
     if (order.buyer_id !== user.id) return json({ error: 'Forbidden' }, 403);
 
-    // Item reasons from shipment to the end of the check window; "seller hasn't shipped" once the
-    // wait after payment is over (lifecycle.ts). The function re-checks both under its row lock.
+    // Item reasons once the buyer could have the item (shipment, or a collected pickup) until the
+    // check window ends; "seller hasn't shipped" once the wait after payment is over
+    // (lifecycle.ts). The function applies the same rules itself under its row lock.
     const allowed = availableProblemReasons(order);
     if (!allowed.some((option) => option.value === reason)) {
-      if (reason === 'not_shipped' && order.status === 'paid') {
+      if (order.status === 'paid' && order.escrow_status === 'held') {
+        if (order.fulfillment_method === 'pickup' && reason !== 'not_shipped') {
+          return json(
+            {
+              error:
+                'Once you have collected it, you can report a problem with the item here. Until then, message the seller.',
+            },
+            400,
+          );
+        }
         return json(
           {
             error:
@@ -80,13 +90,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
 
     // Freeze and record in one transaction, conditional on the escrow still being held and no
-    // release having claimed it (supabase/migrations/20261203000100). Runs as the buyer: the
-    // function itself refuses anyone else.
+    // release having claimed it. Runs as the buyer; the function derives which statuses, waits
+    // and windows apply from the order row itself (supabase/migrations/20261203000800).
     const { data: disputeId, error: rpcError } = await supabase.rpc('open_order_dispute', {
       p_order_id: id,
       p_reason: reason,
       p_description: description,
-      p_from_statuses: reportFromStatuses(reason, order.fulfillment_method),
     });
     if (rpcError) {
       console.error(`Report problem: open_order_dispute failed for ${id}:`, rpcError.message);
@@ -105,14 +114,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       PROBLEM_REASONS.find((r) => r.value === reason)?.label ??
       reason;
 
-    dispatchNotification({
-      userId: order.seller_id,
-      type: 'order_problem_reported',
-      title: 'A buyer reported a problem',
-      body: `${reasonLabel}: ${listingTitle}. Your payment is on hold while we review it.`,
-      data: { order_id: id, dispute_id: disputeId },
-      link: notificationLinks.sellerOrder(id),
-    });
+    const sellerIds = await orderSellerRecipients(order);
+    for (const userId of sellerIds) {
+      dispatchNotification({
+        userId,
+        type: 'order_problem_reported',
+        title: 'A buyer reported a problem',
+        body: `${reasonLabel}: ${listingTitle}. Your payment is on hold while we review it.`,
+        data: { order_id: id, dispute_id: disputeId },
+        link: notificationLinks.sellerOrder(id),
+      });
+    }
     if (order.buyer_id) {
       dispatchNotification({
         userId: order.buyer_id,
@@ -152,11 +164,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           orderId: id,
           role: 'seller',
         });
-        await sendMemberEmail({
-          memberId: order.seller_id,
-          category: 'order_updates',
-          ...sellerMail,
-        });
+        for (const memberId of sellerIds) {
+          await sendMemberEmail({ memberId, category: 'order_updates', ...sellerMail });
+        }
 
         await sendEmail({
           to: SUPPORT_EMAIL,

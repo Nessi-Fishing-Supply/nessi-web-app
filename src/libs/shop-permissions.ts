@@ -145,15 +145,29 @@ export async function hasShopPermission(
 }
 
 /**
- * Whether this member may act as the seller of an order: they listed it, or it is a shop's order
- * and their role in that shop grants Orders at `level` (a Manager fulfilling the shop's sales).
+ * Whether this member may act as the seller of an order. A shop's order belongs to the shop:
+ * only current staff whose role grants Orders at `level` act on it — having listed the item
+ * grants nothing, so a Contributor who leaves loses the order and its ship-to address. A member's
+ * own sale is theirs.
  */
 export async function canActAsOrderSeller(
   userId: string,
   order: { seller_id: string | null; shop_id: string | null },
   level: ShopPermissionLevel = 'full',
 ): Promise<boolean> {
-  if (order.seller_id === userId) return true;
-  if (!order.shop_id) return false;
-  return hasShopPermission(userId, order.shop_id, 'orders', level);
+  if (order.shop_id) return hasShopPermission(userId, order.shop_id, 'orders', level);
+  return order.seller_id === userId;
+}
+
+/**
+ * Whether this member may manage (edit, publish, archive, delete, re-photo) a listing. A shop
+ * listing is managed by current staff whose role grants Listings, whoever listed it; a member's
+ * own listing by that member. Mirrors `can_manage_listing()` in the database.
+ */
+export async function canManageListing(
+  userId: string,
+  listing: { seller_id: string | null; shop_id: string | null },
+): Promise<boolean> {
+  if (listing.shop_id) return hasShopPermission(userId, listing.shop_id, 'listings', 'full');
+  return listing.seller_id === userId;
 }

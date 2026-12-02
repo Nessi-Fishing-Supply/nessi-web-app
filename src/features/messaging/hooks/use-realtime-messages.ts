@@ -25,6 +25,14 @@ export function useRealtimeMessages(threadId: string | null, currentUserId: stri
         // Skip messages sent by the current user — already handled by optimistic update
         if (newRow.sender_id === currentUserId) return;
 
+        // A photo arrives as storage paths in a private bucket; only the API can sign them.
+        // Refetch instead of showing a bubble with no image.
+        if (newRow.type === 'image') {
+          queryClient.invalidateQueries({ queryKey: messagesKey });
+          queryClient.invalidateQueries({ queryKey: ['messages', 'threads'] });
+          return;
+        }
+
         // Prepend the new message to the first page of the infinite query cache
         queryClient.setQueryData(messagesKey, (old: any) => {
           if (!old) return old;

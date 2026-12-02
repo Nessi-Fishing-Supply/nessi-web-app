@@ -44,6 +44,8 @@ const fakeOffer: Offer = {
   seller_id: 'seller-456',
   offered_by: 'buyer-789',
   amount_cents: 8000,
+  consumed_at: null,
+  consumed_order_id: null,
   status: 'pending',
   parent_offer_id: null,
   expires_at: new Date(Date.now() + 86400000).toISOString(),

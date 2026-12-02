@@ -57,12 +57,16 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       );
     }
 
-    // Conditional on `paid`: a buyer who accepted or confirmed a moment ago keeps their state.
+    // Compare-and-set on `paid` with the escrow held and unclaimed: a buyer who accepted,
+    // confirmed or reported a moment ago keeps their state.
     const { data: updated } = await createAdminClient()
       .from('orders')
       .update(deliveredUpdate())
       .eq('id', id)
       .eq('status', 'paid')
+      .eq('fulfillment_method', 'pickup')
+      .eq('escrow_status', 'held')
+      .is('release_claimed_at', null)
       .select(ORDER_SELECT)
       .maybeSingle();
 

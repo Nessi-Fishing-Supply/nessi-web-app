@@ -2,10 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { canActAsOrderSeller } from '@/libs/shop-permissions';
-import {
-  getOrderByIdServer,
-  updateOrderStatusServer,
-} from '@/features/orders/services/order-server';
+import { getOrderByIdServer, transitionOrderServer } from '@/features/orders/services/order-server';
 import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
@@ -44,6 +41,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
+    if (order.fulfillment_method === 'pickup') {
+      return NextResponse.json(
+        { error: 'A local-pickup order is not shipped. Mark it picked up once the buyer has it.' },
+        { status: 400, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+
     if (order.status !== 'paid') {
       return NextResponse.json(
         { error: 'Order cannot be shipped in current status' },
@@ -76,7 +80,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
-    const updated = await updateOrderStatusServer(id, {
+    // Compare-and-set: still paid, escrow still held. A report or dispute that froze the order
+    // after the check above keeps it frozen.
+    const updated = await transitionOrderServer(id, ['paid'], {
       status: 'shipped',
       tracking_number: trackingNumber.trim(),
       carrier: carrier.trim(),
@@ -85,8 +91,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (!updated) {
       return NextResponse.json(
-        { error: 'Failed to update order' },
-        { status: 500, headers: AUTH_CACHE_HEADERS },
+        { error: 'This order changed. Refresh it to see where it is.' },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
       );
     }
 

@@ -16,6 +16,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   });
   if (result instanceof NextResponse) return result;
 
+  // Only the Owner gives the shop away. A custom role with full Members could otherwise send
+  // the shop (and its payouts) to anyone already on the team.
+  const role = result.member.shop_roles;
+  if (!(role.is_system && role.slug === 'owner')) {
+    return NextResponse.json(
+      { error: 'Only the shop owner can transfer ownership.', code: 'SHOP_PERMISSION_DENIED' },
+      { status: 403, headers: AUTH_CACHE_HEADERS },
+    );
+  }
+
   let newOwnerId: string;
   try {
     const body = await request.json();

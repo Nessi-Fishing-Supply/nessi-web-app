@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextResponse } from 'next/server';
-import { requireShopPermission, getShopMemberWithRole } from '../shop-permissions';
+import {
+  requireShopPermission,
+  getShopMemberWithRole,
+  canActAsOrderSeller,
+} from '../shop-permissions';
 
 // ---------------------------------------------------------------------------
 // Mock setup
@@ -324,5 +328,32 @@ describe('getShopMemberWithRole', () => {
     const result = await getShopMemberWithRole('user-123', 'shop-456');
 
     expect(result).toBeNull();
+  });
+});
+
+describe('canActAsOrderSeller', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('a member acts on their own sale', async () => {
+    expect(await canActAsOrderSeller('user-123', { seller_id: 'user-123', shop_id: null })).toBe(
+      true,
+    );
+  });
+
+  it("having listed a shop's item grants nothing once the member is no longer staff", async () => {
+    mockSingle.mockResolvedValue({ data: null, error: { message: 'no rows' } });
+    expect(
+      await canActAsOrderSeller('user-123', { seller_id: 'user-123', shop_id: mockShopId }),
+    ).toBe(false);
+  });
+
+  it("a shop's order is acted on by staff whose role grants Orders", async () => {
+    mockSingle.mockResolvedValue({
+      data: { id: 'm1', shop_id: mockShopId, member_id: 'other', shop_roles: mockOwnerRole },
+      error: null,
+    });
+    expect(await canActAsOrderSeller('other', { seller_id: 'user-123', shop_id: mockShopId })).toBe(
+      true,
+    );
   });
 });

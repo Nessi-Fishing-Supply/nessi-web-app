@@ -5,6 +5,7 @@ import {
   type FulfillmentCheckout,
   type OrderFulfillmentStore,
 } from '@/features/orders/services/create-orders-from-payment';
+import { orderSellerRecipients } from '@/features/orders/services/order-recipients-server';
 import type { CheckoutLine, ShippingAddressSnapshot } from '@/features/checkout/types/checkout';
 
 /** The database behind `fulfillCheckoutPayment`. Service role: the webhook has no user session. */
@@ -77,7 +78,7 @@ export function createOrderFulfillmentStore(
         p_listing_id: input.listingId,
         p_buyer_id: input.buyerId,
         p_buyer_email: input.buyerEmail,
-        p_seller_id: input.sellerId,
+        p_seller_id: input.sellerId as string,
         p_stripe_payment_intent_id: input.stripePaymentIntentId,
         p_amount_cents: input.amountCents,
         p_nessi_fee_cents: input.nessiFeeCents,
@@ -85,15 +86,24 @@ export function createOrderFulfillmentStore(
         p_quantity: input.quantity,
         p_shipping_address: input.shippingAddress as unknown as Json | null,
         p_fulfillment_method: input.fulfillmentMethod,
+        p_offer_id: input.offerId ?? undefined,
       });
       if (error) {
-        // create_checkout_order() refuses a listing that cannot be sold any more.
-        if (error.message.includes('listing_unavailable')) {
+        // create_checkout_order() refuses a listing that cannot be sold any more, and an offer
+        // price whose offer was used by another order or ran out (the line is refunded).
+        if (
+          error.message.includes('listing_unavailable') ||
+          error.message.includes('offer_unavailable')
+        ) {
           throw new ListingUnavailableError(input.listingId);
         }
         throw new Error(`Failed to create order for ${input.listingId}: ${error.message}`);
       }
       return (data as string | null) ?? null;
+    },
+
+    getSellerRecipients(sellerId, shopId) {
+      return orderSellerRecipients({ seller_id: sellerId, shop_id: shopId });
     },
 
     async completeCheckout(id, { paymentIntentId, refundedLines }) {

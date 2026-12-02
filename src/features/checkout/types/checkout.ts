@@ -51,8 +51,10 @@ export interface CheckoutCandidate {
   seller: CheckoutSeller | null;
   /** The buyer's per-line choice from the cart (`cart_items.fulfillment_method`); null = default. */
   fulfillmentChoice?: string | null;
-  /** An accepted, unexpired offer's amount for one unit (read from `offers` on the server). */
+  /** An accepted, unexpired, unconsumed offer's amount for one unit (read from `offers`). */
   agreedPriceCents?: number | null;
+  /** That offer's id: the order that pays for the line consumes it. */
+  agreedOfferId?: string | null;
 }
 
 export type CheckoutProblemReason =
@@ -77,7 +79,9 @@ export interface CheckoutProblem {
 export interface CheckoutLine {
   cartItemId: string;
   listingId: string;
-  sellerId: string;
+  /** The member who listed it (recorded on the order); null once they deleted their account. */
+  sellerId: string | null;
+  /** The seller of record when a shop sold it. */
   shopId: string | null;
   seller: CheckoutSeller;
   title: string;
@@ -97,6 +101,8 @@ export interface CheckoutLine {
   pickupLocation?: string | null;
   /** Set when an accepted offer priced one unit of this line below the asking price. */
   agreedPriceCents?: number | null;
+  /** The offer that set `agreedPriceCents`; `create_checkout_order()` consumes it. */
+  offerId?: string | null;
 }
 
 export interface CheckoutTotals {

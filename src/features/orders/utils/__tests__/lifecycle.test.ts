@@ -20,7 +20,6 @@ import {
   notShippedReportOpensAt,
   canBuyerReportNotShipped,
   availableProblemReasons,
-  reportFromStatuses,
 } from '../lifecycle';
 
 const NOW = new Date('2026-12-02T12:00:00Z');
@@ -214,10 +213,21 @@ describe('reporting a problem', () => {
     expect(canBuyerReportProblem(order({ status: 'paid' }), NOW)).toBe(false);
   });
 
-  it('is open for a pickup order from payment, since nothing ships', () => {
+  it('is closed on a pickup order still awaiting pickup, and open once it was collected', () => {
+    const open = new Date(NOW.getTime() + days(1)).toISOString();
     expect(
       canBuyerReportProblem(order({ status: 'paid', fulfillment_method: 'pickup' }), NOW),
+    ).toBe(false);
+    expect(
+      canBuyerReportProblem(
+        order({ status: 'delivered', fulfillment_method: 'pickup', verification_deadline: open }),
+        NOW,
+      ),
     ).toBe(true);
+  });
+
+  it('still lets the buyer confirm a pickup they collected while it is paid', () => {
+    expect(canBuyerConfirmDelivery('paid', 'pickup')).toBe(true);
   });
 
   it('stays open through the 3-day check window and closes when it ends', () => {
@@ -247,9 +257,9 @@ describe('reporting a problem', () => {
     ).toBe(false);
   });
 
-  it('claims from the same statuses the buyer can accept from', () => {
-    expect(problemReportStatuses('shipping')).toEqual(buyerAcceptStatuses('shipping'));
-    expect(problemReportStatuses('pickup')).toEqual(buyerAcceptStatuses('pickup'));
+  it('freezes item reports only once the buyer could have the item', () => {
+    expect(problemReportStatuses('shipping')).toEqual(['shipped', 'delivered', 'verification']);
+    expect(problemReportStatuses('pickup')).toEqual(['delivered', 'verification']);
   });
 
   it('freezes the order and its escrow together', () => {
@@ -347,8 +357,11 @@ describe("the seller never ships (the buyer's way out of a stalled order)", () =
     expect(late.map((r) => r.value)).not.toContain('never_arrived');
   });
 
-  it('freezes a not-shipped report only from paid, other reasons from the usual statuses', () => {
-    expect(reportFromStatuses('not_shipped', 'shipping')).toEqual(['paid']);
-    expect(reportFromStatuses('damaged', 'shipping')).toEqual(problemReportStatuses('shipping'));
+  it('offers a pickup order awaiting pickup no item reason, even after the 7 days', () => {
+    const late = availableProblemReasons(
+      order({ fulfillment_method: 'pickup', created_at: paidAt(8) }),
+      NOW,
+    );
+    expect(late.map((r) => r.value)).toEqual(['not_shipped']);
   });
 });

@@ -68,16 +68,22 @@ The safety filter (`utils/safety-filter.ts`) intercepts outgoing message content
 ### RLS Policies and who writes
 
 Reads go through one definition, `public.can_access_thread(thread_id)` (migration
-`20261203000200_messaging_offers_repair.sql`): the reader is a participant, or belongs to the shop
-of the thread's shop participant (the shared shop inbox). Threads, **every participant row** of
+`20261203000200_messaging_offers_repair.sql`, tightened in `20261203000800` §3): the reader is the
+member on a `member` participant row, or holds the **Messaging** permission (view) in the shop of a
+`shop` participant row (the shared shop inbox). Being the member named on a shop participant row
+grants nothing by itself; a Contributor (no Messaging) reads no shop conversation. Realtime
+`postgres_changes` applies the same SELECT policies. New-message notifications for a shop go only
+to its staff with Messaging. Threads, **every participant row** of
 those threads, messages and message photos are readable through it — and nothing of a thread the
 reader is not in. Before it, participants were readable only row by row by their own member, so the
 other side of every conversation came back as "Unknown" and new-message notifications found no one
 to notify (audit SB-B2).
 
 **Writes run with the service role** (`createAdminClient`) inside `messaging-server.ts` /
-`offers-server.ts`, after the function or route has authorized the caller: there are no member
-INSERT policies on threads or participants, and none on offers. A route never lets the body decide
+`offers-server.ts`, after the function or route has authorized the caller. Members have no write
+grant at all on messages, threads, participants or offers (`20261203000800` §4). `POST
+/messages` accepts only `text` (anything else is 400); photos go through `/upload`; `system`,
+`nudge`, `offer_node`, `listing_node` and `custom_request_node` are written only by server code. A route never lets the body decide
 who is in a thread or as whom — `POST /api/messaging/threads` derives participants, roles and shop
 context from the listing or shop (audit SB-B1: every member-started thread used to 500).
 
@@ -87,7 +93,13 @@ context from the listing or shop (audit SB-B1: every member-started thread used 
 | ---------------- | ---------------------------------------------- | ------------------------- |
 | `message-images` | `threads/{thread_id}/{message_id}/{uuid}.webp` | Image attachments in chat |
 
-RLS policies enforce per-thread-participant access. Only thread participants can upload and read images within their thread paths.
+The bucket is **private** (`20261203000800` §7). A message stores each photo's storage `path`
+(`StoredImageAttachment`); readers get short-lived signed URLs (`MESSAGE_IMAGE_URL_TTL_SECONDS`,
+30 minutes) from `services/message-images-server.ts` (`signMessageImages`), applied by
+`getMessagesServer` and `createMessageServer` to messages the reader may already read. Rows from
+before stored a public `url`; the migration rewrote them to `path`, and `messageImagePath` still
+reads an old URL. A Realtime image row carries only paths, so `useRealtimeMessages` refetches
+instead of rendering it. `next.config.mjs` allows `/storage/v1/object/sign/**`.
 
 ## Participant Context Model
 

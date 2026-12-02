@@ -162,3 +162,33 @@ describe('calculateCartTotals', () => {
     });
   });
 });
+
+describe('calculateCartTotals with an accepted offer', () => {
+  it('prices one unit at the offer and the rest at the asking price, as checkout does', () => {
+    const totals = calculateCartTotals([
+      {
+        sellerKey: 'member:a',
+        priceCents: 10000,
+        offerPriceCents: 8000,
+        quantity: 3,
+        shippingPaidBy: 'seller',
+        shippingPriceCents: null,
+      },
+    ]);
+    expect(totals.itemsCents).toBe(8000 + 2 * 10000);
+  });
+
+  it('ignores an offer that is not below the asking price', () => {
+    const totals = calculateCartTotals([
+      {
+        sellerKey: 'member:a',
+        priceCents: 10000,
+        offerPriceCents: 12000,
+        quantity: 1,
+        shippingPaidBy: 'seller',
+        shippingPriceCents: null,
+      },
+    ]);
+    expect(totals.itemsCents).toBe(10000);
+  });
+});

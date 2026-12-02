@@ -50,7 +50,9 @@ export async function notifyNewMessage(params: {
           getShopMembersWithPermission(p.context_id, 'messaging', 'view'),
         ]);
         shopName = shop?.shop_name ?? undefined;
-        people = [p.member_id, ...staff.map((s) => s.member_id)];
+        // Only staff whose role grants Messaging; the member named on the shop's participant row
+        // is told only while they still have it.
+        people = staff.map((s) => s.member_id);
       }
 
       const firstUnread = p.unread_count === 1;

@@ -172,25 +172,6 @@ export async function getMyShopRole(shopId: string): Promise<ShopMember | null> 
   return data as unknown as ShopMember;
 }
 
-export async function addShopMember(
-  shopId: string,
-  memberId: string,
-  roleId: string,
-): Promise<ShopMember> {
-  const response = await fetch(`/api/shops/${shopId}/members`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ memberId, roleId }),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error || 'Failed to add shop member');
-  }
-
-  return response.json();
-}
-
 export async function removeShopMember(shopId: string, memberId: string): Promise<void> {
   // Through the wrapper so the shop context header is sent (audit SS-B8).
   await del(`/api/shops/${shopId}/members/${memberId}`);

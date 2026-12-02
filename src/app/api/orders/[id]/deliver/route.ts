@@ -1,11 +1,9 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
-import {
-  getOrderByIdServer,
-  updateOrderStatusServer,
-} from '@/features/orders/services/order-server';
+import { getOrderByIdServer, transitionOrderServer } from '@/features/orders/services/order-server';
 import { canBuyerConfirmDelivery, deliveredUpdate } from '@/features/orders/utils/lifecycle';
+import { orderSellerRecipients } from '@/features/orders/services/order-recipients-server';
 import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
 
@@ -45,22 +43,25 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       );
     }
 
-    const updated = await updateOrderStatusServer(id, deliveredUpdate());
+    // Compare-and-set from the status the check above read, with the escrow still held.
+    const updated = await transitionOrderServer(id, [order.status], deliveredUpdate());
     if (!updated) {
       return NextResponse.json(
-        { error: 'Failed to update order' },
-        { status: 500, headers: AUTH_CACHE_HEADERS },
+        { error: 'This order changed. Refresh it to see where it is.' },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
       );
     }
 
-    dispatchNotification({
-      userId: order.seller_id,
-      type: 'order_delivered',
-      title: 'The buyer confirmed it arrived',
-      body: `${order.listing?.title ?? 'Your item'}: payment releases when they accept, or after the 3-day check.`,
-      data: { order_id: id },
-      link: notificationLinks.sellerOrder(id),
-    });
+    for (const userId of await orderSellerRecipients(order)) {
+      dispatchNotification({
+        userId,
+        type: 'order_delivered',
+        title: 'The buyer confirmed it arrived',
+        body: `${order.listing?.title ?? 'Your item'}: payment releases when they accept, or after the 3-day check.`,
+        data: { order_id: id },
+        link: notificationLinks.sellerOrder(id),
+      });
+    }
 
     const { stripe_payment_intent_id: _omitted, ...safeOrder } = updated;
     return NextResponse.json(safeOrder, { headers: AUTH_CACHE_HEADERS });

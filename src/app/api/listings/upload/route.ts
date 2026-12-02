@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { canManageListing } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
 
@@ -46,11 +47,11 @@ export async function POST(req: Request) {
 
     const { data: listing } = await supabase
       .from('listings')
-      .select('seller_id')
+      .select('seller_id, shop_id')
       .eq('id', listingId)
       .single();
 
-    if (!listing || listing.seller_id !== user.id) {
+    if (!listing || !(await canManageListing(user.id, listing))) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },

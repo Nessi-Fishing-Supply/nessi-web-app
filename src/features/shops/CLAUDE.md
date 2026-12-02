@@ -38,7 +38,6 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 | `updateShopSlug(shopId, slug)`                | Calls `POST /api/shops/slug` to atomically update the shop's slug via the slugs table, returns `void`                                                                    |
 | `getMyShopRole(shopId)`                       | Fetch the current authenticated user's shop membership with joined `shop_roles` data, returns `ShopMember \| null`                                                       |
 | `getShopMembers(shopId)`                      | Fetch all members of a shop with joined `shop_roles` data (name, slug, permissions), returns `ShopMember[]`                                                              |
-| `addShopMember(shopId, memberId, roleId)`     | Add a member to a shop with a role UUID, returns created `ShopMember`                                                                                                    |
 | `removeShopMember(shopId, memberId)`          | Remove a member from a shop                                                                                                                                              |
 | `transferOwnership(shopId, newOwnerId)`       | Initiate ownership transfer request (creates pending record, sends email). Legacy wrapper — prefer `initiateOwnershipTransfer()` from `shop-ownership-transfer.ts`       |
 | `checkShopSlugAvailable(slug)`                | Slug uniqueness check against shared slugs table, returns `boolean`                                                                                                      |
@@ -81,7 +80,6 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 | `useUpdateShop()`                    | mutation, invalidates `['shops']`                                              | Update shop fields                                                                                                                                                                                                                                                                                                                              |
 | `useDeleteShop()`                    | mutation, invalidates `['shops']`                                              | Delete a shop via API route with storage cleanup                                                                                                                                                                                                                                                                                                |
 | `useUpdateShopSlug()`                | mutation, invalidates `['shops']`                                              | Update a shop's slug via `POST /api/shops/slug`                                                                                                                                                                                                                                                                                                 |
-| `useAddShopMember()`                 | mutation, invalidates `['shops', shopId, 'members']`                           | Add a member to a shop                                                                                                                                                                                                                                                                                                                          |
 | `useUpdateMemberRole()`              | mutation, invalidates `['shops', shopId, 'members']`                           | Update a member's role with optimistic cache update and rollback on error                                                                                                                                                                                                                                                                       |
 | `useRemoveShopMember()`              | mutation, invalidates `['shops', shopId, 'members']`                           | Remove a member from a shop                                                                                                                                                                                                                                                                                                                     |
 | `useTransferOwnership()`             | mutation, invalidates `['shops']`                                              | Legacy — initiates ownership transfer request (prefer `useInitiateOwnershipTransfer()`)                                                                                                                                                                                                                                                         |
@@ -416,3 +414,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 - Always pass `{ expectedShopId: shopId }` when the route has a shop ID in the URL params — this prevents a caller from having context for Shop A but operating on Shop B
 - The helper is stateless — no caching across requests
 - Owner bypass uses the role's `is_system` + `slug` fields, NOT `shops.owner_id`
+
+## Protected columns and owner-only actions (2026-12-03, `20261203000800` §5)
+
+- Direct updates to `shops` through the Data API (staff with full Shop settings) change only the
+  storefront (name, description, tagline, identity tags, colors, avatar, banner). The
+  `guard_shops_protected_columns` trigger keeps `owner_id`, `slug`, `is_verified`, `is_featured`,
+  `subscription_*`, `stripe_*`, counters, `status`, `deleted_at` and `created_at` for any direct
+  member write; the API routes (service role) are unaffected. Members cannot insert or delete
+  shops directly.
+- Deleting a shop (`DELETE /api/shops/[id]`) and starting an ownership transfer
+  (`POST /api/shops/[id]/ownership`) are the Owner's alone, whatever a custom role grants.
+- `shop_members` has no member INSERT/UPDATE: people join by invite only.
+  `POST /api/shops/[id]/members` answers 410 (`addShopMember` / `useAddShopMember` were removed;
+  nothing used them). Leaving a shop, or the owner removing someone, still works.
+- Shop listings are managed by current staff with Listings (`can_manage_listing()` in SQL,
+  `canManageListing` in `src/libs/shop-permissions.ts`), whoever listed them.

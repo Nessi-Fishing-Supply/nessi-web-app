@@ -16,6 +16,7 @@ import {
 } from '@/features/listings/utils/fulfillment';
 import type { CartItemWithListing } from '@/features/cart/types/cart';
 import { heldByOtherMessage } from '@/features/cart/utils/hold-state';
+import { lineItemsCents } from '@/features/cart/utils/cart-totals';
 
 import styles from './cart-item-card.module.scss';
 
@@ -49,9 +50,14 @@ export default function CartItemCard({
   const thumbnailUrl = listing.cover_photo_url ?? listing.listing_photos[0]?.image_url ?? null;
   const href = `/listing/${item.listing_id}`;
 
-  const hasPriceChanged = item.price_at_add !== listing.price_cents;
+  const offerPrice = item.offer_price_cents ?? null;
+  const hasPriceChanged = offerPrice == null && item.price_at_add !== listing.price_cents;
   const hasMany = listing.quantity > 1;
-  const lineTotal = listing.price_cents * item.quantity;
+  const lineTotal = lineItemsCents({
+    priceCents: listing.price_cents,
+    offerPriceCents: offerPrice,
+    quantity: item.quantity,
+  });
 
   return (
     <article className={styles.card}>
@@ -74,7 +80,12 @@ export default function CartItemCard({
           <ConditionBadge condition={listing.condition} size="sm" />
 
           <div className={styles.pricing}>
-            {hasPriceChanged ? (
+            {offerPrice != null ? (
+              <>
+                <s className={styles.oldPrice}>{formatPrice(listing.price_cents)}</s>
+                <span className={styles.currentPrice}>{formatPrice(offerPrice)}</span>
+              </>
+            ) : hasPriceChanged ? (
               <>
                 <s className={styles.oldPrice}>{formatPrice(item.price_at_add)}</s>
                 <span className={styles.currentPrice}>{formatPrice(listing.price_cents)}</span>
@@ -84,6 +95,15 @@ export default function CartItemCard({
             )}
           </div>
         </div>
+
+        {offerPrice != null && (
+          <div className={styles.heldNotice}>
+            <Pill color="success">Offer price</Pill>
+            {item.quantity > 1 && (
+              <span className={styles.heldText}>For one; the rest at the listed price.</span>
+            )}
+          </div>
+        )}
 
         {hasPriceChanged && (
           <div className={styles.priceChangedNotice}>
@@ -149,7 +169,9 @@ export default function CartItemCard({
 
         {item.quantity > 1 && (
           <p className={styles.lineTotal}>
-            {item.quantity} × {formatPrice(listing.price_cents)} ={' '}
+            {offerPrice != null
+              ? `${formatPrice(offerPrice)} + ${item.quantity - 1} × ${formatPrice(listing.price_cents)} = `
+              : `${item.quantity} × ${formatPrice(listing.price_cents)} = `}
             <strong>{formatPrice(lineTotal)}</strong>
           </p>
         )}

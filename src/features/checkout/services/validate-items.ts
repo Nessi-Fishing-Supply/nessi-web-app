@@ -41,7 +41,7 @@ export function validateCheckoutCandidates(
     const { listing } = candidate;
     const requested = Math.max(1, Math.floor(candidate.quantity) || 1);
 
-    if (!listing || listing.deleted_at || !listing.seller_id) {
+    if (!listing || listing.deleted_at || (!listing.seller_id && !listing.shop_id)) {
       problems.push(problem(candidate, 'unavailable'));
       continue;
     }

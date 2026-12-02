@@ -19,6 +19,15 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   });
   if (result instanceof NextResponse) return result;
 
+  // Deleting the shop is the Owner's alone, whatever a custom role grants for settings.
+  const role = result.member.shop_roles;
+  if (!(role.is_system && role.slug === 'owner')) {
+    return NextResponse.json(
+      { error: 'Only the shop owner can delete the shop.', code: 'SHOP_PERMISSION_DENIED' },
+      { status: 403, headers: AUTH_CACHE_HEADERS },
+    );
+  }
+
   const admin = createAdminClient();
 
   const { data: shop } = await admin

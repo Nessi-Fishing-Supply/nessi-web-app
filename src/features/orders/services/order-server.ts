@@ -93,8 +93,16 @@ export async function getOrderByIdServer(orderId: string): Promise<OrderWithList
   return order;
 }
 
-export async function updateOrderStatusServer(
+/**
+ * Move an order forward, compare-and-set: the write applies only while the order is still in one
+ * of `fromStatuses`, its escrow is still `held` and no release has claimed it. A route checks the
+ * status it read, then writes; a dispute, a release or another tab landing in between leaves the
+ * row as it is and this returns null (the route answers 409), instead of overwriting a frozen
+ * order to `shipped` while its escrow stays `disputed`.
+ */
+export async function transitionOrderServer(
   orderId: string,
+  fromStatuses: readonly string[],
   updates: Record<string, unknown>,
 ): Promise<OrderWithListing | null> {
   const admin = createAdminClient();
@@ -103,8 +111,11 @@ export async function updateOrderStatusServer(
     .from('orders')
     .update(updates)
     .eq('id', orderId)
+    .in('status', [...fromStatuses])
+    .eq('escrow_status', 'held')
+    .is('release_claimed_at', null)
     .select(ORDER_WITH_LISTING_SELECT)
-    .single();
+    .maybeSingle();
 
   if (error || !data) return null;
   return data as unknown as OrderWithListing;

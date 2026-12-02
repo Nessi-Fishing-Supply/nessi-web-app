@@ -59,7 +59,8 @@ describe('describeBuyerOrder: local pickup', () => {
     expect(view.nextStep).toContain('in Lyons, CO');
     expect(view.primary).toBe('message_seller');
     expect(view.secondary).toEqual(['confirm_collected']);
-    expect(view.report).toBe('problem');
+    // Nothing about the item can be reported before the handover.
+    expect(view.report).toBeNull();
     expect(view.reportNote).toMatch(/Dec 15/);
   });
 

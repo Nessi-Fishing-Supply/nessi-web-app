@@ -79,10 +79,11 @@ export function describeBuyerOrder(order: BuyerOrderInput, now: Date = new Date(
           nextStep: `Agree a time and place${where} by message, then tell us once you have it. Your payment stays held until then.`,
           primary: 'message_seller',
           secondary: ['confirm_collected'],
-          report: canReport ? 'problem' : null,
+          // Nothing about the item can be reported before the handover: there is no item yet.
+          report: notShippedOpen ? 'not_shipped' : null,
           reportNote: notShippedOpen
             ? `Still not arranged after ${NOT_SHIPPED_REPORT_AFTER_DAYS.pickup} days? Report it and we’ll look into it.`
-            : `Something wrong? You can report it here. If you can’t arrange the pickup by ${notShippedDate}, you can report that too.`,
+            : `If you can’t arrange the pickup by ${notShippedDate}, you can report it here.`,
         };
       }
       return {

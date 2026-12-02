@@ -10,7 +10,6 @@ import {
   updateShop,
   deleteShop,
   updateShopSlug,
-  addShopMember,
   removeShopMember,
   transferOwnership,
   updateMemberRole,
@@ -108,24 +107,6 @@ export function useUpdateShopSlug() {
       updateShopSlug(shopId, slug),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['shops'] });
-    },
-  });
-}
-
-export function useAddShopMember() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      shopId,
-      memberId,
-      roleId,
-    }: {
-      shopId: string;
-      memberId: string;
-      roleId: string;
-    }) => addShopMember(shopId, memberId, roleId),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['shops', variables.shopId, 'members'] });
     },
   });
 }

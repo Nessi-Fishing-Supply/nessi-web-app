@@ -56,8 +56,12 @@ export interface AccountDeletionRepo {
   inFlightOrders(userId: string): Promise<InFlightOrderRow[]>;
   /** Every shop the member owns, soft-deleted ones included — they are hard-deleted with them. */
   ownedShops(userId: string): Promise<Array<{ id: string; hero_banner_url: string | null }>>;
-  /** Listings sold by the member or their shops that an order points at. */
-  orderedListingIds(userId: string): Promise<Set<string>>;
+  /**
+   * Of `listingIds` (the folders in the member's photo storage), those whose photos outlive the
+   * member: listings an order points at (the buyer's record shows them), and shop listings, which
+   * stay with the shop whoever uploaded their photos.
+   */
+  keptListingIds(userId: string, listingIds: string[]): Promise<Set<string>>;
   shopListingPhotos(
     shopIds: string[],
   ): Promise<Array<{ listing_id: string; image_url: string; thumbnail_url: string | null }>>;
@@ -107,7 +111,8 @@ export function storagePathFromPublicUrl(bucket: string, url: unknown): string |
 /**
  * `message-images` paths (`threads/{thread_id}/{msg_id}/{uuid}.webp`) from message metadata.
  * The `{msg_id}` folder is minted by the upload route, not the message's id, so the only record
- * of which photos a member sent is the `images[].url` the message carries.
+ * of which photos a member sent is the `images[]` the message carries: `path` since the bucket
+ * went private (2026-12-03), a public `url` on older rows.
  */
 export function messageImagePaths(metadata: unknown[]): string[] {
   const paths: string[] = [];
@@ -116,10 +121,11 @@ export function messageImagePaths(metadata: unknown[]): string[] {
     const images = (entry as { images?: unknown }).images;
     if (!Array.isArray(images)) continue;
     for (const image of images) {
-      const path = storagePathFromPublicUrl(
-        'message-images',
-        (image as { url?: unknown } | null)?.url,
-      );
+      const stored = (image as { path?: unknown } | null)?.path;
+      const path =
+        typeof stored === 'string' && stored
+          ? stored
+          : storagePathFromPublicUrl('message-images', (image as { url?: unknown } | null)?.url);
       if (path) paths.push(path);
     }
   }
@@ -165,11 +171,14 @@ async function collectStorage(repo: AccountDeletionRepo, userId: string): Promis
     'message-images': [],
   };
 
-  // Photos of a listing someone bought stay: the buyer's order record shows them.
-  const ordered = await repo.orderedListingIds(userId);
-
+  // Photos of a listing someone bought stay (the buyer's order record shows them), and so do a
+  // shop listing's: the listing stays on sale with the shop.
   // Member listing photos: {user_id}/{listing_id}/{uuid}.webp and …/thumbs/{uuid}.webp
   const listingFolders = await repo.listFolder('listing-images', userId);
+  const ordered = await repo.keptListingIds(
+    userId,
+    listingFolders.filter((entry) => entry.isFolder).map((entry) => entry.name),
+  );
   for (const entry of listingFolders) {
     if (entry.isFolder) {
       if (ordered.has(entry.name)) continue;

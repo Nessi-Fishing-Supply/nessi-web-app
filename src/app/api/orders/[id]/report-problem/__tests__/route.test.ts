@@ -45,7 +45,7 @@ function deliveredOrder(overrides: Row = {}): Row {
 
 /**
  * `open_order_dispute()` in memory: the same conditional UPDATE the migration runs (caller is the
- * buyer, escrow held, no release claim, a reportable status, window open), then the insert.
+ * buyer, escrow held, no release claim, the reason's stage reached, window open), then the insert.
  */
 function fakeOpenOrderDispute(rows: Row[], disputes: Row[], caller: () => string) {
   return async (fn: string, args: Record<string, unknown>) => {
@@ -58,13 +58,17 @@ function fakeOpenOrderDispute(rows: Row[], disputes: Row[], caller: () => string
       row.buyer_id === caller() &&
       row.escrow_status === 'held' &&
       row.release_claimed_at === null &&
-      (args.p_from_statuses as string[]).includes(row.status as string) &&
-      (deadline === null || new Date(deadline).getTime() > Date.now()) &&
-      // The migration's own wait for "seller hasn't shipped" (20261203000300).
-      (args.p_reason !== 'not_shipped' ||
-        (row.status === 'paid' &&
+      !('p_from_statuses' in args) &&
+      // The migration's own rules (20261203000800), derived from the row.
+      (args.p_reason === 'not_shipped'
+        ? row.status === 'paid' &&
           new Date(row.created_at as string).getTime() <=
-            Date.now() - (row.fulfillment_method === 'pickup' ? 7 : 5) * DAY));
+            Date.now() - (row.fulfillment_method === 'pickup' ? 7 : 5) * DAY
+        : !(row.fulfillment_method === 'pickup' && args.p_reason === 'never_arrived') &&
+          ((row.fulfillment_method !== 'pickup' && row.status === 'shipped') ||
+            (['delivered', 'verification'].includes(row.status as string) &&
+              deadline !== null &&
+              new Date(deadline).getTime() > Date.now())));
     if (!claimable) return { data: null, error: null };
     Object.assign(row, { status: 'disputed', escrow_status: 'disputed' });
     const id = `dispute-${disputes.length + 1}`;
@@ -238,6 +242,14 @@ describe('POST /api/orders/[id]/report-problem', () => {
     it('still refuses item reasons on an unshipped order', async () => {
       rows[0] = paidOrder(9);
       expect((await report(VALID)).status).toBe(400);
+    });
+
+    it('refuses item reasons on a pickup order still awaiting pickup', async () => {
+      rows[0] = paidOrder(9, { fulfillment_method: 'pickup' });
+      const res = await report(VALID);
+      expect(res.status).toBe(400);
+      expect((await res.json()).error).toMatch(/collected/);
+      expect(disputes).toHaveLength(0);
     });
   });
 });

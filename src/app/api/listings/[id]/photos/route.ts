@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { canManageListing } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
 import { planPhotoSync } from '@/features/listings/utils/photo-sync';
@@ -26,12 +27,12 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 
     const { data: listing } = await supabase
       .from('listings')
-      .select('id, seller_id')
+      .select('id, seller_id, shop_id')
       .eq('id', id)
       .is('deleted_at', null)
       .maybeSingle();
     if (!listing) return json({ error: 'Listing not found' }, 404);
-    if (listing.seller_id !== user.id) return json({ error: 'Forbidden' }, 403);
+    if (!(await canManageListing(user.id, listing))) return json({ error: 'Forbidden' }, 403);
 
     const { data: existing, error: photosError } = await supabase
       .from('listing_photos')

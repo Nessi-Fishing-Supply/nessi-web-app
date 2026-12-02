@@ -951,6 +951,8 @@ export type Database = {
       offers: {
         Row: {
           amount_cents: number
+          consumed_at: string | null
+          consumed_order_id: string | null
           buyer_id: string
           created_at: string
           expires_at: string
@@ -966,6 +968,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_cents: number
+          consumed_at?: string | null
+          consumed_order_id?: string | null
           buyer_id: string
           created_at?: string
           expires_at: string
@@ -973,13 +977,15 @@ export type Database = {
           listing_id: string
           offered_by: string
           parent_offer_id?: string | null
-          seller_id: string
+          seller_id?: string
           status?: Database["public"]["Enums"]["offer_status"]
           thread_id: string
           updated_at?: string
         }
         Update: {
           amount_cents?: number
+          consumed_at?: string | null
+          consumed_order_id?: string | null
           buyer_id?: string
           created_at?: string
           expires_at?: string
@@ -1879,6 +1885,7 @@ export type Database = {
           p_fulfillment_method?: string
           p_listing_id: string
           p_nessi_fee_cents: number
+          p_offer_id?: string
           p_quantity: number
           p_seller_id: string
           p_shipping_address: Json | null
@@ -1890,7 +1897,6 @@ export type Database = {
       open_order_dispute: {
         Args: {
           p_description: string
-          p_from_statuses: string[]
           p_order_id: string
           p_reason: string
         }

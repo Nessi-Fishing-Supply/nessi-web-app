@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createMessageServer } from '@/features/messaging/services/messaging-server';
 import { scanImage } from '@/features/messaging/utils/image-moderation';
-import type { ImageAttachment } from '@/features/messaging/types/message';
+import type { StoredImageAttachment } from '@/features/messaging/types/message';
 import { IMAGE_MESSAGE_PREVIEW } from '@/features/messaging/utils/constants';
 import { requireShopPermission } from '@/libs/shop-permissions';
 import { parseMessageContext } from '@/features/messaging/utils/parse-context';
@@ -128,7 +128,7 @@ export async function POST(
 
     const sharp = (await import('sharp')).default;
     const messageId = crypto.randomUUID();
-    const uploadedImages: ImageAttachment[] = [];
+    const uploadedImages: StoredImageAttachment[] = [];
     const uploadedPaths: string[] = [];
 
     for (const file of files) {
@@ -176,12 +176,9 @@ export async function POST(
 
       uploadedPaths.push(path);
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from('message-images').getPublicUrl(path);
-
+      // The bucket is private: the message stores the path, and readers get signed URLs.
       uploadedImages.push({
-        url: publicUrl,
+        path,
         width: metadata.width ?? 0,
         height: metadata.height ?? 0,
       });

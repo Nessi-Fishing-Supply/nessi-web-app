@@ -43,6 +43,18 @@ describe('isTestPaymentsEnabled', () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
+  it('is ignored beside a restricted live key, or any key that is not a test key', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    for (const key of ['rk_live_abc', 'pk_live_abc', 'sk_abc', 'whatever', ' sk_live_abc']) {
+      resetTestPaymentsWarningForTests();
+      expect(isTestPaymentsEnabled({ ...on, STRIPE_SECRET_KEY: key })).toBe(false);
+    }
+  });
+
+  it('is on beside a restricted test key', () => {
+    expect(isTestPaymentsEnabled({ ...on, STRIPE_SECRET_KEY: 'rk_test_abc' })).toBe(true);
+  });
+
   it('says nothing when the switch is off', () => {
     const warn = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(

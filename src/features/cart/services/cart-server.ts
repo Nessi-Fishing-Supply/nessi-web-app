@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { getAgreedOffers } from '@/features/checkout/services/agreed-offers-server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import type {
   CartItem,
@@ -216,7 +217,24 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
 
   const items = (data ?? []) as Omit<CartItemWithListing, 'seller'>[];
 
-  return attachHolds(await attachSellers(supabase, items), userId);
+  // An accepted offer prices one unit of its line, exactly as checkout will (agreed-offers-server).
+  // The cart still renders if this lookup fails; checkout re-reads the offer and is the authority.
+  const agreed = await getAgreedOffers(
+    supabase as never,
+    userId,
+    items.map((item) => item.listing_id),
+  ).catch(() => new Map<string, never>());
+  const withOffers = items.map((item) => {
+    const offer = agreed.get(item.listing_id);
+    const price = item.listing?.price_cents;
+    return {
+      ...item,
+      offer_price_cents:
+        offer && price != null && offer.amountCents < price ? offer.amountCents : null,
+    };
+  });
+
+  return attachHolds(await attachSellers(supabase, withOffers), userId);
 }
 
 export async function getCartCountServer(userId: string): Promise<number> {

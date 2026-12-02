@@ -4,17 +4,13 @@ vi.mock('@/libs/supabase/server', () => ({ createClient: vi.fn() }));
 vi.mock('@/libs/supabase/admin', () => ({ createAdminClient: vi.fn() }));
 vi.mock('@/features/orders/services/order-server', () => ({
   getOrderByIdServer: vi.fn(),
-  updateOrderStatusServer: vi.fn(),
 }));
 vi.mock('@/features/orders/services/stripe-transfer', () => ({ executeStripeTransfer: vi.fn() }));
 vi.mock('@/features/email/services/send-email', () => ({ sendEmail: vi.fn() }));
 
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
-import {
-  getOrderByIdServer,
-  updateOrderStatusServer,
-} from '@/features/orders/services/order-server';
+import { getOrderByIdServer } from '@/features/orders/services/order-server';
 import { executeStripeTransfer } from '@/features/orders/services/stripe-transfer';
 import { createFakeOrdersAdmin } from '@/features/orders/test-utils/fake-orders-admin';
 import { POST } from '../route';
@@ -56,10 +52,6 @@ describe('POST /api/orders/[id]/accept', () => {
     vi.mocked(createAdminClient).mockReturnValue(createFakeOrdersAdmin(rows) as never);
     // Every request reads the order before anything changes it.
     vi.mocked(getOrderByIdServer).mockImplementation(async () => ({ ...rows[0] }) as never);
-    vi.mocked(updateOrderStatusServer).mockImplementation(async (_id, update) => {
-      Object.assign(rows[0], update);
-      return { ...rows[0] } as never;
-    });
     vi.mocked(executeStripeTransfer).mockImplementation(async () => {
       await new Promise((resolve) => setTimeout(resolve, 5));
       return { id: 'tr_1' } as never;

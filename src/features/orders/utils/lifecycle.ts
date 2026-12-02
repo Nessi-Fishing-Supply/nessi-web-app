@@ -142,12 +142,16 @@ export const PROBLEM_DESCRIPTION_MIN = 10;
 export const PROBLEM_DESCRIPTION_MAX = 2000;
 
 /**
- * The statuses a report may freeze — the same as the buyer's accept, so whatever the buyer could
- * release they can instead hold. Passed to `open_order_dispute()`, whose conditional UPDATE is the
- * escrow claim's mirror image.
+ * The statuses an item report ("not as described", "damaged", …) may freeze: once the buyer could
+ * have the item. A shipped order from shipment; a pickup order only after the handover (the buyer
+ * confirmed collecting it, or the seller marked it picked up), never while it is still awaiting
+ * pickup. `open_order_dispute()` applies the same rule itself (migration 20261203000800); the
+ * caller passes nothing but the reason.
  */
 export function problemReportStatuses(method: string = 'shipping'): string[] {
-  return buyerAcceptStatuses(method);
+  return method === 'pickup'
+    ? ['delivered', 'verification']
+    : ['shipped', 'delivered', 'verification'];
 }
 
 export function canBuyerReportProblem(
@@ -163,8 +167,9 @@ export function canBuyerReportProblem(
   if (!problemReportStatuses(order.fulfillment_method ?? 'shipping').includes(order.status)) {
     return false;
   }
+  if (order.status === 'shipped') return true;
   return (
-    order.verification_deadline === null ||
+    order.verification_deadline !== null &&
     new Date(order.verification_deadline).getTime() > now.getTime()
   );
 }
@@ -246,9 +251,4 @@ export function availableProblemReasons(
     options.push({ value: reason.value, label: reason.label });
   }
   return options;
-}
-
-/** The statuses a report with this reason may freeze, passed to `open_order_dispute()`. */
-export function reportFromStatuses(reason: ProblemReason, method: string = 'shipping'): string[] {
-  return reason === 'not_shipped' ? ['paid'] : problemReportStatuses(method);
 }

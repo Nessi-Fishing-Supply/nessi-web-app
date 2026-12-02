@@ -13,8 +13,17 @@ export type MessageWithSender = Message & {
   sender: { id: string; first_name: string; last_name: string; avatar_url: string | null };
 };
 
+/** A photo as the client receives it: `url` is a short-lived signed URL made by the server. */
 export type ImageAttachment = {
   url: string;
+  width: number;
+  height: number;
+  alt?: string;
+};
+
+/** A photo as stored in `messages.metadata.images`: its path in the private bucket. */
+export type StoredImageAttachment = {
+  path: string;
   width: number;
   height: number;
   alt?: string;

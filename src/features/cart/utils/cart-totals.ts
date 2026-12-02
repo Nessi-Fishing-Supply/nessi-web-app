@@ -5,7 +5,8 @@
  * listing fields, so this only has to agree with it, not replace it.
  *
  * Rules:
- * - Items cost `priceCents * quantity`.
+ * - Items cost `priceCents * quantity`, except that an accepted offer (`offerPriceCents`, below the
+ *   asking price) prices one unit of its line, as checkout's `buildCheckoutLine` does.
  * - Shipping comes from the listing itself and is charged once per cart line, not once per unit:
  *   a seller ships three of the same lure in one parcel.
  * - `shippingPaidBy === 'seller'` is free, whatever rate is stored.
@@ -20,6 +21,8 @@ export interface CartTotalsLine {
   /** Identifies the seller (or shop) the line ships from; lines sharing it are grouped. */
   sellerKey: string;
   priceCents: number;
+  /** One unit's price under the buyer's accepted offer, when one applies. */
+  offerPriceCents?: number | null;
   quantity: number;
   shippingPaidBy: string | null;
   shippingPriceCents: number | null;
@@ -52,6 +55,19 @@ export interface CartTotals {
   shippingState: ShippingState;
   hasUnknownShipping: boolean;
   totalCents: number;
+}
+
+/** What a line's items cost: one unit at the offer price when an offer applies, the rest listed. */
+export function lineItemsCents(
+  line: Pick<CartTotalsLine, 'priceCents' | 'offerPriceCents' | 'quantity'>,
+) {
+  const offer =
+    line.offerPriceCents != null && line.offerPriceCents < line.priceCents
+      ? line.offerPriceCents
+      : null;
+  return offer != null
+    ? offer + line.priceCents * (line.quantity - 1)
+    : line.priceCents * line.quantity;
 }
 
 type LineShipping =
@@ -91,7 +107,7 @@ export function calculateCartTotals(lines: CartTotalsLine[]): CartTotals {
       unknown: 0,
       pickup: 0,
     };
-    acc.itemsCents += line.priceCents * line.quantity;
+    acc.itemsCents += lineItemsCents(line);
     const shipping = lineShipping(line);
     if (shipping.kind === 'free') acc.free += 1;
     else if (shipping.kind === 'rate') {

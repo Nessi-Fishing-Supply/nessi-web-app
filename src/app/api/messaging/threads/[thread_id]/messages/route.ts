@@ -88,7 +88,18 @@ export async function POST(
     }
 
     const body = await request.json();
-    const { content, type } = body;
+    const { content } = body;
+
+    // Members send text here and photos through /upload. Every other type (system, nudge,
+    // offer_node, listing_node, custom_request_node) is written only by server code; one taken
+    // from the request would render as platform text.
+    const type = body.type ?? 'text';
+    if (type !== 'text') {
+      return NextResponse.json(
+        { error: 'Only text messages can be sent here. Send photos with the photo button.' },
+        { status: 400, headers: AUTH_CACHE_HEADERS },
+      );
+    }
 
     if (!content || typeof content !== 'string' || content.trim().length === 0) {
       return NextResponse.json(
@@ -186,7 +197,7 @@ export async function POST(
       threadId: thread_id,
       senderId: user.id,
       content: messageContent,
-      type: type ?? 'text',
+      type: 'text',
       metadata,
       isFiltered,
     });
@@ -209,14 +220,12 @@ export async function POST(
     }
 
     // The other side hears about it: in-app always, email for the first unread message.
-    if ((type ?? 'text') === 'text') {
-      void notifyNewMessage({
-        threadId: thread_id,
-        senderId: user.id,
-        senderShopId: context.type === 'shop' ? context.shopId : null,
-        preview: messageContent,
-      });
-    }
+    void notifyNewMessage({
+      threadId: thread_id,
+      senderId: user.id,
+      senderShopId: context.type === 'shop' ? context.shopId : null,
+      preview: messageContent,
+    });
 
     return NextResponse.json(message, { status: 201, headers: AUTH_CACHE_HEADERS });
   } catch (error) {

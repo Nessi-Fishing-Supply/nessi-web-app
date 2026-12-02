@@ -2,6 +2,7 @@ import { createAdminClient } from '@/libs/supabase/admin';
 import { getPaymentGateway } from '@/libs/stripe/payments';
 import type { Json } from '@/types/database';
 import { getCartServer } from '@/features/cart/services/cart-server';
+import { getAgreedOffers } from '@/features/checkout/services/agreed-offers-server';
 import { fulfillCheckoutPayment } from '@/features/orders/services/create-orders-from-payment';
 import { createOrderFulfillmentStore } from '@/features/orders/services/order-fulfillment-store';
 import {
@@ -136,20 +137,9 @@ export function createCheckoutRepository(
       if (error) throw new Error(`Failed to read listings: ${error.message}`);
       const byId = new Map((listings ?? []).map((l) => [l.id, l as CheckoutListingRow]));
 
-      // An offer the seller and buyer agreed on, still inside its checkout window, sets the price.
-      const { data: offers } = await admin
-        .from('offers')
-        .select('listing_id, amount_cents')
-        .eq('buyer_id', buyerId)
-        .eq('status', 'accepted')
-        .gt('expires_at', new Date().toISOString())
-        .in('listing_id', ids);
-      const agreedByListing = new Map<string, number>();
-      for (const o of offers ?? []) {
-        const prior = agreedByListing.get(o.listing_id);
-        if (prior == null || o.amount_cents < prior)
-          agreedByListing.set(o.listing_id, o.amount_cents);
-      }
+      // An offer the seller and buyer agreed on, inside its checkout window and not yet used by
+      // an order, prices one unit. A consumed or expired offer is not honored.
+      const agreedByListing = await getAgreedOffers(admin, buyerId, ids);
 
       return cart.map<CheckoutCandidate>((item) => {
         const listing = byId.get(item.listing_id) ?? null;
@@ -162,7 +152,8 @@ export function createCheckoutRepository(
           listing,
           seller: sellerSnapshot(item.seller, listing),
           fulfillmentChoice: item.fulfillment_method ?? null,
-          agreedPriceCents: agreedByListing.get(item.listing_id) ?? null,
+          agreedPriceCents: agreedByListing.get(item.listing_id)?.amountCents ?? null,
+          agreedOfferId: agreedByListing.get(item.listing_id)?.offerId ?? null,
         };
       });
     },

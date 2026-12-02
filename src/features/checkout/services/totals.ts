@@ -41,7 +41,7 @@ export function computeLineShippingCents(
   }
 }
 
-/** Price one validated candidate. The caller guarantees `listing` and `seller_id` are present. */
+/** Price one validated candidate. The caller guarantees `listing` is present. */
 export function buildCheckoutLine(candidate: CheckoutCandidate): CheckoutLine {
   const listing = candidate.listing!;
   const quantity = Math.max(1, Math.floor(candidate.quantity) || 1);
@@ -59,7 +59,7 @@ export function buildCheckoutLine(candidate: CheckoutCandidate): CheckoutLine {
   return {
     cartItemId: candidate.cartItemId,
     listingId: listing.id,
-    sellerId: listing.seller_id!,
+    sellerId: listing.seller_id ?? null,
     shopId: listing.shop_id,
     seller: candidate.seller ?? {
       key: listing.shop_id ? `shop:${listing.shop_id}` : `member:${listing.seller_id}`,
@@ -84,7 +84,9 @@ export function buildCheckoutLine(candidate: CheckoutCandidate): CheckoutLine {
             location_state: listing.location_state ?? null,
           })
         : null,
-    ...(agreed != null ? { agreedPriceCents: agreed } : {}),
+    ...(agreed != null
+      ? { agreedPriceCents: agreed, offerId: candidate.agreedOfferId ?? null }
+      : {}),
   };
 }
 

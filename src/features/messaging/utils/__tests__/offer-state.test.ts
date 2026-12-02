@@ -16,6 +16,8 @@ function offer(overrides: Partial<Offer> = {}): Offer {
     seller_id: SELLER,
     offered_by: BUYER,
     amount_cents: 8000,
+    consumed_at: null,
+    consumed_order_id: null,
     status: 'pending',
     expires_at: later(20),
     parent_offer_id: null,

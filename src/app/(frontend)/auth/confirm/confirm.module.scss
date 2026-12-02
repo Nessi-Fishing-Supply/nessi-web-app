@@ -1,0 +1,57 @@
+@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
+
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  padding: var(--spacing-700) var(--spacing-page-sm);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-800) var(--spacing-page-md);
+  }
+}
+
+.panel {
+  width: 100%;
+  max-width: 420px;
+
+  h1 {
+    @include page-title;
+
+    margin-bottom: var(--spacing-300);
+  }
+
+  p {
+    margin-bottom: var(--spacing-500);
+    font-size: var(--font-size-700);
+    line-height: var(--line-height-400);
+    color: var(--color-neutral-700);
+  }
+}
+
+.account {
+  overflow-wrap: anywhere;
+  color: var(--color-neutral-900);
+}
+
+.notice {
+  padding: var(--spacing-400);
+  border-radius: var(--radius-300);
+  background: var(--surface-raised);
+}
+
+.form {
+  margin-bottom: var(--spacing-500);
+}
+
+.footnote {
+  font-size: var(--font-size-500);
+}
+
+.homeLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

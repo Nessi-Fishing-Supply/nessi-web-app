@@ -17,7 +17,7 @@ function makeRepo(overrides: Partial<AccountDeletionRepo> = {}, tree: Tree = {})
     activeShops: vi.fn(async () => []),
     inFlightOrders: vi.fn(async () => []),
     ownedShops: vi.fn(async () => []),
-    orderedListingIds: vi.fn(async () => new Set<string>()),
+    keptListingIds: vi.fn(async () => new Set<string>()),
     shopListingPhotos: vi.fn(async () => []),
     sentMessageMetadata: vi.fn(async () => []),
     listFolder: vi.fn(async (bucket: string, prefix: string) =>
@@ -144,7 +144,7 @@ describe('deleteAccount — storage cleanup after the delete', () => {
 
   it('keeps the photos of a listing someone bought, so their order still shows it', async () => {
     const { repo, calls } = makeRepo(
-      { orderedListingIds: vi.fn(async () => new Set(['sold'])) },
+      { keptListingIds: vi.fn(async () => new Set(['sold'])) },
       {
         'listing-images': {
           [USER]: ['sold/', 'unsold/'],
@@ -163,7 +163,7 @@ describe('deleteAccount — storage cleanup after the delete', () => {
       ownedShops: vi.fn(async () => [
         { id: 'shop1', hero_banner_url: `${PUBLIC}/profile-assets/shops/shop1/hero-banner.webp` },
       ]),
-      orderedListingIds: vi.fn(async () => new Set(['sold'])),
+      keptListingIds: vi.fn(async () => new Set(['sold'])),
       shopListingPhotos: vi.fn(async () => [
         {
           listing_id: 'l9',
@@ -204,5 +204,29 @@ describe('messageImagePaths', () => {
         null,
       ]),
     ).toEqual(['threads/t/m/a.webp']);
+  });
+
+  it('reads the stored path of a photo sent since the bucket went private', () => {
+    expect(messageImagePaths([{ images: [{ path: 'threads/t/m/b.webp', width: 1 }] }])).toEqual([
+      'threads/t/m/b.webp',
+    ]);
+  });
+});
+
+describe('no order can still be waiting to pay out when an account is deleted', () => {
+  it('blocks deletion in every status a release can still start from', async () => {
+    const { IN_FLIGHT_ORDER_STATUSES } = await import('../account-deletion');
+    const { RELEASABLE_STATUSES, buyerAcceptStatuses } =
+      await import('@/features/orders/utils/lifecycle');
+    const releasableFrom = new Set([
+      'paid',
+      ...RELEASABLE_STATUSES,
+      ...buyerAcceptStatuses('shipping'),
+      ...buyerAcceptStatuses('pickup'),
+      'disputed',
+    ]);
+    for (const status of releasableFrom) {
+      expect(IN_FLIGHT_ORDER_STATUSES as readonly string[]).toContain(status);
+    }
   });
 });

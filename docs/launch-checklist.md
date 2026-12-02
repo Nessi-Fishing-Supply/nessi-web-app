@@ -115,8 +115,9 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
   6. **Minimum age and identity.** Sign-up checks neither. The registration checkbox ("I accept the
      terms and conditions") links to nothing and the acceptance is not stored with a date or
      version, so there is no record of which terms anyone agreed to.
-  7. **Shop payouts.** A shop sale pays the member who created the listing, not the shop or its
-     owner. Owner responsibility for shop members' conduct is marked "confirm".
+  7. **Shop payouts.** A shop sale pays the shop's connected account (since 2026-12-03), not the
+     member who created the listing; the Terms text still says otherwise. Owner responsibility for
+     shop members' conduct is marked "confirm".
   8. **Prohibited items.** The list (firearms, live bait/animals, protected-wildlife fly-tying
      materials, licenses, counterfeits, hazmat) is a suggestion; nothing enforces it beyond text
      screening and member reports.
@@ -278,23 +279,26 @@ Found while implementing and reviewing the audit's recommendations. None of thes
 
 ## Opened by the shops fix pass (2026-12-03)
 
-- [ ] **Shop sales still pay the member who listed the item.** Since migration
-      `20261203000600_shop_ownership_and_permissions.sql` an order for a shop listing records the
-      shop (`orders.shop_id`, set from the listing on insert and backfilled), Sales reports it under
-      the shop, Managers can ship it, and staff with Pricing answer its offers. The money does not
-      follow: `createEscrowReleaseStore` (`src/features/orders/services/release-escrow-store.ts`)
-      selects `seller:members!orders_seller_id_fkey(stripe_account_id)`, so the transfer goes to the
-      lister's Stripe account, which for a Contributor's listing is not the owner's. Left on purpose:
-      `shops.stripe_account_id` / `is_stripe_connected` exist but nothing can set them (there is no
-      Stripe Connect onboarding route for members or shops, see above), so pointing release at the
-      shop today would strand every shop payout. To do once onboarding exists: (1) shop onboarding
-      writes `shops.stripe_account_id`; (2) `CLAIM_SELECT` also selects
-      `shop:shops!orders_shop_id_fkey(stripe_account_id)` and `toReleasable` prefers it when
-      `shop_id` is set; (3) `releaseOrderEscrow` reports `no_seller_account` against the shop; (4)
-      the Terms' "Shop payouts" clause (Legal pages, item 7) is rewritten to match.
-- [ ] **Shop order notifications reach only the lister.** `item_sold`, problem reports and
-      release notifications go to `orders.seller_id`. A shop's Owner and Managers (Orders) should
-      all hear about a shop sale.
+- [ ] **Shop payouts need shop Stripe onboarding.** Since migration
+      `20261203000800_review_security_fixes.sql` §6 the shop is the seller of record for a shop
+      listing: release pays `shops.stripe_account_id` (`toReleasable` in
+      `src/features/orders/services/release-escrow-store.ts`), never the lister's account; shop
+      earnings and Sales include these orders and a member's never do; only current staff with
+      the Orders permission (or the buyer) can open the order; `item_sold`, problem-report,
+      delivered, released and card-dispute messages go to the shop's Orders staff
+      (`orderSellerRecipients`); a lister who leaves or deletes their account leaves the listing
+      with the shop (`orders.seller_id` / `listings.seller_id` still record who listed it, null
+      once they are deleted). What is left: nothing can set `shops.stripe_account_id` yet (no
+      Stripe Connect onboarding for members or shops, see above), so with real payments a shop
+      sale's release waits, exactly as for an unconnected member, until onboarding exists. Under
+      `NESSI_TEST_PAYMENTS=1` it records a `test_tr_` transfer as before. Also rewrite the Terms'
+      "Shop payouts" clause (Legal pages, item 7), which still says the lister is paid.
+- [ ] **Hosted email templates need the account email in the link.** `/api/auth/callback` no
+      longer signs anyone in on GET: it opens `/auth/confirm`, which names the account and asks to
+      continue, and the POST checks the verified account matches. The links in
+      `supabase/templates/*.html` now carry `&email={{ .Email }}`; paste the same templates into
+      the hosted project's Auth email settings, or links from hosted emails will show "This link
+      doesn't work" (the code in the email still works).
 - [ ] **Order detail actions for shop staff** — ship and picked-up accept staff with Orders: full
       (`canActAsOrderSeller` in `src/libs/shop-permissions.ts`); any other seller-side order
       action added later must use the same helper rather than `seller_id === user.id`.

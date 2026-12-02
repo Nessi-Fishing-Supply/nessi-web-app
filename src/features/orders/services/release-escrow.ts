@@ -39,7 +39,10 @@ export interface ReleasableOrder {
   amount_cents: number;
   nessi_fee_cents: number;
   delivered_at: string | null;
-  /** From the seller's member row. Null: not connected to Stripe yet. */
+  /**
+   * The payout account of the seller of record, as the store reads it at claim time: the shop's
+   * for a shop's sale, the member's otherwise. Null: not connected yet. Callers may omit it.
+   */
   seller_stripe_account_id: string | null;
   release_claimed_at?: string | null;
 }
@@ -95,7 +98,6 @@ export async function releaseOrderEscrow({
   retryStaleClaim?: boolean;
 }): Promise<ReleaseResult> {
   const testPayments = isTestPaymentsEnabled();
-  if (!order.seller_stripe_account_id && !testPayments) return { outcome: 'no_seller_account' };
 
   const at = now().toISOString();
   let claimed = await store.claim(order.id, fromStatuses, at);
@@ -105,12 +107,11 @@ export async function releaseOrderEscrow({
   }
   if (!claimed) return { outcome: 'not_claimable' };
 
-  // Money comes from the claimed row, never the caller's earlier read.
+  // Money and destination come from the claimed row, never the caller's earlier read: the store
+  // resolves the seller of record's account (a shop's sale pays the shop).
   const amountCents = claimed.amount_cents - claimed.nessi_fee_cents;
   const destination =
-    claimed.seller_stripe_account_id ??
-    order.seller_stripe_account_id ??
-    (testPayments ? TEST_UNCONNECTED_DESTINATION : null);
+    claimed.seller_stripe_account_id ?? (testPayments ? TEST_UNCONNECTED_DESTINATION : null);
   if (!destination) {
     await store.unclaim(claimed.id, at);
     return { outcome: 'no_seller_account' };

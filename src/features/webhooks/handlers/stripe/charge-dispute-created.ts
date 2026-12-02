@@ -1,4 +1,5 @@
 import type Stripe from 'stripe';
+import { orderSellerRecipients } from '@/features/orders/services/order-recipients-server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { sendEmail } from '@/features/email/services/send-email';
 import { orderDisputed } from '@/features/email/templates/order-disputed';
@@ -22,7 +23,7 @@ export async function handleChargeDisputeCreated(event: Stripe.Event): Promise<v
   const { data: orders, error: orderError } = await admin
     .from('orders')
     .select(
-      'id, status, escrow_status, release_claimed_at, buyer_id, seller_id, buyer_email, listing:listings(title)',
+      'id, status, escrow_status, release_claimed_at, buyer_id, seller_id, shop_id, buyer_email, listing:listings(title)',
     )
     .eq('stripe_payment_intent_id', paymentIntentId);
 
@@ -56,7 +57,8 @@ async function disputeOrder(
   order: {
     id: string;
     buyer_id: string | null;
-    seller_id: string;
+    seller_id: string | null;
+    shop_id: string | null;
     buyer_email: string;
     listing: { title: string } | { title: string }[] | null;
   },
@@ -88,24 +90,21 @@ async function disputeOrder(
   const listing = Array.isArray(order.listing) ? order.listing[0] : order.listing;
   const listingTitle = listing?.title ?? 'your item';
 
-  // Fetch seller's first name for the email
-  const { data: seller } = await admin
-    .from('members')
-    .select('id, first_name')
-    .eq('id', order.seller_id)
-    .single();
-
-  // Fetch seller email via auth admin
-  const { data: sellerAuthUser } = await admin.auth.admin.getUserById(order.seller_id);
-
-  if (sellerAuthUser?.user?.email) {
-    const template = orderDisputed({
-      recipientFirstName: seller?.first_name ?? 'there',
-      listingTitle,
-      orderId: order.id,
-      role: 'seller',
-    });
-    sendEmail({ to: sellerAuthUser.user.email, ...template }).catch(() => {});
+  // The seller side: the member, or a shop's Orders staff (the shop is the seller of record).
+  for (const sellerId of await orderSellerRecipients(order)) {
+    const [{ data: seller }, { data: sellerAuthUser }] = await Promise.all([
+      admin.from('members').select('id, first_name').eq('id', sellerId).single(),
+      admin.auth.admin.getUserById(sellerId),
+    ]);
+    if (sellerAuthUser?.user?.email) {
+      const template = orderDisputed({
+        recipientFirstName: seller?.first_name ?? 'there',
+        listingTitle,
+        orderId: order.id,
+        role: 'seller',
+      });
+      sendEmail({ to: sellerAuthUser.user.email, ...template }).catch(() => {});
+    }
   }
 
   if (order.buyer_email) {

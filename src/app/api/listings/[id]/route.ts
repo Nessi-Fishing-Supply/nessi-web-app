@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { canManageListing } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { scanText, logModerationFlag } from '@/libs/moderation';
 import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
@@ -57,7 +58,7 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
         data: { user },
       } = await supabase.auth.getUser();
 
-      if (!user || listing.seller_id !== user.id) {
+      if (!user || !(await canManageListing(user.id, listing))) {
         return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
       }
     }
@@ -88,7 +89,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 
     const { data: existing, error: fetchError } = await supabase
       .from('listings')
-      .select('seller_id, category')
+      .select('seller_id, shop_id, category')
       .eq('id', id)
       .is('deleted_at', null)
       .single();
@@ -100,7 +101,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       );
     }
 
-    if (existing.seller_id !== user.id) {
+    if (!(await canManageListing(user.id, existing))) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
@@ -251,7 +252,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
 
     const { data: existing, error: fetchError } = await supabase
       .from('listings')
-      .select('seller_id, status')
+      .select('seller_id, shop_id, status')
       .eq('id', id)
       .is('deleted_at', null)
       .single();
@@ -263,7 +264,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
       );
     }
 
-    if (existing.seller_id !== user.id) {
+    if (!(await canManageListing(user.id, existing))) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
@@ -284,7 +285,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
       .from('listings')
       .update({ deleted_at: new Date().toISOString(), status: 'deleted' })
       .eq('id', id)
-      .neq('status', 'reserved')
+      .in('status', ['draft', 'active', 'archived', 'sold'])
       .select('id');
 
     if (error) {

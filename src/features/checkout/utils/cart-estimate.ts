@@ -21,6 +21,7 @@ export function cartEstimate(items: CartItemWithListing[]): CartEstimate {
     items.map((item) => ({
       sellerKey: sellerKeyFor(item),
       priceCents: item.listing.price_cents,
+      offerPriceCents: item.offer_price_cents ?? null,
       quantity: item.quantity ?? 1,
       shippingPaidBy: item.listing.shipping_paid_by,
       shippingPriceCents: item.listing.shipping_price_cents,

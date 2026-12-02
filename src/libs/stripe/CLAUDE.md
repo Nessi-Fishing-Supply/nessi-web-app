@@ -23,7 +23,7 @@ No abstraction is provided over the Stripe SDK. Callers use the returned `Stripe
 `NESSI_TEST_PAYMENTS=1` (server only) makes `getPaymentGateway()` return a local provider that
 keeps PaymentIntents, refunds and transfers in `public.test_payments` with `test_` ids, and makes
 seller transfers (`stripeSellerTransfer`) record instead of send. `isTestPaymentsEnabled()` refuses
-it on `VERCEL_ENV=production` or beside an `sk_live_` key, logging once. Full behavior:
+it on `VERCEL_ENV=production` or beside any Stripe key that is not a test key (`sk_live_`, `rk_live_`, anything but `sk_test_`/`rk_test_`), logging once. Full behavior:
 `src/features/checkout/CLAUDE.md`.
 
 ## Environment Variables
