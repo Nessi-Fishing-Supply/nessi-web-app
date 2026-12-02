@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { HiChevronDown } from 'react-icons/hi';
 
@@ -36,11 +36,29 @@ export default function ExpandableSection({
 }: ExpandableSectionProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const contentId = useId();
+  const contentRef = useRef<HTMLDivElement>(null);
+  // Whether the copy is actually taller than the clamp. Measured, not guessed from length: a
+  // two-line description must not offer a "Read more" that reveals nothing.
+  const [overflows, setOverflows] = useState(false);
+
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el || isExpanded) return;
+    const measure = () => setOverflows(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isExpanded, maxCollapsedLines, children]);
+
+  const showToggle = isExpanded || overflows;
 
   return (
     <div className={styles.wrapper}>
       <div
         id={contentId}
+        ref={contentRef}
         className={`${styles.content}${isExpanded ? ` ${styles.contentExpanded}` : ''}`}
         style={
           !isExpanded
@@ -50,19 +68,21 @@ export default function ExpandableSection({
       >
         {children}
       </div>
-      <button
-        type="button"
-        className={styles.toggle}
-        aria-expanded={isExpanded}
-        aria-controls={contentId}
-        onClick={() => setIsExpanded((prev) => !prev)}
-      >
-        {isExpanded ? lessLabel : moreLabel}
-        <HiChevronDown
-          className={`${styles.chevron}${isExpanded ? ` ${styles.chevronOpen}` : ''}`}
-          aria-hidden="true"
-        />
-      </button>
+      {showToggle && (
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-expanded={isExpanded}
+          aria-controls={contentId}
+          onClick={() => setIsExpanded((prev) => !prev)}
+        >
+          {isExpanded ? lessLabel : moreLabel}
+          <HiChevronDown
+            className={`${styles.chevron}${isExpanded ? ` ${styles.chevronOpen}` : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+      )}
     </div>
   );
 }

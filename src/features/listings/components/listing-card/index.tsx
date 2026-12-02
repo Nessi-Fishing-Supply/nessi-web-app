@@ -14,16 +14,19 @@ interface ListingCardProps {
   /** LCP candidate only. Sets `priority` on the first photo. */
   priority?: boolean;
   /**
-   * `comfortable` (default) is the md+ card. `compact` is the 3-up phone card: tighter type and a
-   * condition dot instead of a chip, because the chip is wider than the well at that width.
+   * Retained so existing call sites keep compiling; it no longer changes the card. The card is
+   * one component whose phone and desktop looks come from breakpoints in its own stylesheet, so
+   * a grid cannot put the wrong density in the wrong column count.
    */
   density?: 'comfortable' | 'compact';
+  /** The price before a drop, in cents. Renders the struck-through old price beside the new one. */
+  previousPriceCents?: number;
 }
 
 /**
  * The marketplace product card, on the busiest surface in the app.
  *
- * Three structural rules are load-bearing:
+ * Four structural rules are load-bearing:
  *
  * 1. The root is an `<article>`, not an `<a>`. The title carries the only card-wide link and
  *    stretches it over the card with `::after`, which is what lets the seller name be a real link
@@ -31,16 +34,20 @@ interface ListingCardProps {
  * 2. Nothing hijacks that link. An `onClick` calling `preventDefault()` cost Cmd-click, ctrl-click
  *    and middle-click their meaning, on the one surface where opening several listings in tabs is
  *    the whole behavior.
- * 3. Photos are a CSS scroll-snap strip, not a carousel library. It swipes natively on touch, ships
+ * 3. Photos share one frame (a single aspect ratio, a neutral fill behind the photo while it loads, a
+ *    hairline inner border), so a grid reads as a catalog and not as a pile of snapshots.
+ * 4. Photos are a CSS scroll-snap strip, not a carousel library. It swipes natively on touch, ships
  *    no JavaScript, and cannot reproduce the min-content blowout the old Swiper caused.
  */
 export default function ListingCard({
   listing,
   priority = false,
   density = 'comfortable',
+  previousPriceCents,
 }: ListingCardProps) {
   const photos = listing.listing_photos ?? [];
   const seller = listing.seller;
+  const isDrop = previousPriceCents !== undefined && previousPriceCents > listing.price_cents;
   const sellerHref = seller
     ? `/${seller.kind === 'shop' ? 'shop' : 'member'}/${seller.slug}`
     : null;
@@ -48,17 +55,14 @@ export default function ListingCard({
   return (
     <article className={styles.card} data-density={density}>
       <div className={styles.carousel}>
-        {/* Compact shows the tier's SHORT form ("Parts"), not a colored dot. A dot fits, but it
-            means nothing to anyone looking at it — the label only survived in the accessible name,
-            which is exactly backwards. The short label fits the well and says what it is. */}
         <span className={styles.conditionBadge}>
-          <ConditionBadge
-            condition={listing.condition}
-            size="sm"
-            abbreviated={density === 'compact'}
-          />
+          <ConditionBadge condition={listing.condition} size="sm" />
         </span>
-        <WatchButton listingId={listing.id} className={styles.watchButton} />
+        <WatchButton
+          listingId={listing.id}
+          listingTitle={listing.title}
+          className={styles.watchButton}
+        />
         <div className={styles.photos} data-photos>
           {photos.map((photo, index) =>
             photo.thumbnail_url || photo.image_url ? (
@@ -77,8 +81,8 @@ export default function ListingCard({
                   src={photo.thumbnail_url || photo.image_url}
                   alt=""
                   fill
-                  sizes="(max-width: 375px) 45vw, (max-width: 768px) 30vw, 300px"
-                  style={{ objectFit: 'cover' }}
+                  sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 300px"
+                  className={styles.photo}
                   priority={priority && index === 0}
                 />
               </a>
@@ -92,7 +96,12 @@ export default function ListingCard({
         {/* No className: PriceDisplay owns its own type and color for the `card` context, and
             the `styles.price` this used to pass resolved to undefined — the stylesheet never had
             the rule, so it was decorating nothing. */}
-        <PriceDisplay price={listing.price_cents} context="card" />
+        <PriceDisplay
+          price={listing.price_cents}
+          context="card"
+          variant={isDrop ? 'price-drop' : 'standard'}
+          originalPrice={isDrop ? previousPriceCents : undefined}
+        />
         <h3 className={styles.title}>
           <Link href={`/listing/${listing.id}`} className={styles.titleLink}>
             {listing.title}
@@ -102,6 +111,9 @@ export default function ListingCard({
           <Link href={sellerHref} className={styles.sellerLink}>
             <SellerLine seller={seller} className={styles.seller} />
           </Link>
+        ) : null}
+        {listing.shipping_paid_by === 'seller' ? (
+          <p className={styles.shipping}>Free shipping</p>
         ) : null}
       </div>
     </article>

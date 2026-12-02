@@ -14,14 +14,79 @@
   }
 }
 
-// Two-column layout at lg
+// Breadcrumbs: Home / category / title
+.breadcrumbs {
+  padding-top: var(--spacing-300);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--min-touch-target);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-neutral-900);
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary-500);
+      outline-offset: var(--focus-ring-offset);
+      border-radius: var(--radius-100);
+    }
+  }
+
+  @include breakpoint(lg) {
+    padding-top: var(--spacing-400);
+  }
+}
+
+.crumbList {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    flex: 0 0 auto;
+  }
+
+  li:not(:last-child)::after {
+    content: '/';
+    margin-inline: var(--spacing-200);
+    color: var(--color-neutral-500);
+  }
+}
+
+// The current page is the one crumb that shortens, so a 145-character title never wraps the trail.
+.crumbCurrent {
+  flex: 1 1 0 !important;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-neutral-900);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One column on a phone in reading order: gallery, buy column, then the description and specs.
+   At lg a grid: everything but the buy column stacks in the left 58%, and the buy column spans
+   every row on the right. The row is therefore as tall as the whole left column, which is what
+   gives the sticky buy column room to stay in view while the description and specs scroll past
+   it — when the row held only the gallery, the column left with it after one screen. It still
+   cannot outrun the row, so it never overlaps the strips or the footer below. */
 .layout {
   display: flex;
   flex-direction: column;
 
   @include breakpoint(lg) {
-    flex-direction: row;
-    gap: var(--spacing-800);
+    display: grid;
+    grid-template-columns: minmax(0, 58%) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--spacing-800);
     padding-block: var(--spacing-600);
   }
 }
@@ -29,8 +94,16 @@
 // Gallery column — left side on desktop
 .galleryColumn {
   @include breakpoint(lg) {
-    flex: 0 0 58%;
-    max-width: 58%;
+    grid-column: 1;
+  }
+}
+
+// Anything else in the left column below the gallery (the sold listing's Similar Items strip).
+.leftColumnBlock {
+  min-width: 0;
+
+  @include breakpoint(lg) {
+    grid-column: 1;
   }
 }
 
@@ -52,10 +125,11 @@
   padding-block: var(--spacing-500);
 
   @include breakpoint(lg) {
-    flex: 1;
+    grid-column: 2;
+    grid-row: 1 / span 3;
     position: sticky;
     top: calc(var(--shell-top-inset) + var(--spacing-600));
-    align-self: flex-start;
+    align-self: start;
     padding: 0;
   }
 }
@@ -93,6 +167,15 @@
   color: var(--color-neutral-900);
 }
 
+// A long title steps down a size so it reads as a title rather than a wall of display serif.
+.titleLong {
+  font-size: var(--font-size-1000);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1100);
+  }
+}
+
 // Price
 .priceRow {
   margin-bottom: var(--spacing-300);
@@ -105,14 +188,33 @@
   color: var(--color-neutral-900);
 }
 
+// "Sold · Dec 3, 2026" sits where the live price was, and is set as quietly as the notice below it.
+.soldLine {
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-100);
+  color: var(--color-neutral-700);
+}
+
 // Shipping
 .shippingRow {
   display: flex;
   align-items: center;
   gap: var(--spacing-100);
-  margin-bottom: var(--spacing-600);
+  margin-bottom: var(--spacing-300);
+}
+
+// Listed date and watcher count, closing the price block with its own rule.
+.metaLine {
+  margin: 0 0 var(--spacing-600);
   padding-bottom: var(--spacing-600);
   border-bottom: 1px solid var(--color-neutral-200);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.protection {
+  margin-bottom: var(--spacing-600);
 }
 
 .shippingIcon {
@@ -176,7 +278,13 @@
   margin-bottom: var(--spacing-600);
 }
 
+/* A text button, so its tap target is invisible padding: 44px tall on touch screens (it was 31),
+   back to its compact height at lg, where a pointer aims and the buy column stays tight. */
 .messageLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
   text-align: center;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
@@ -196,6 +304,10 @@
     color: var(--color-neutral-400);
     cursor: not-allowed;
   }
+
+  @include breakpoint(lg) {
+    min-height: 0;
+  }
 }
 
 // Seller section
@@ -209,8 +321,10 @@
    in, so the below-fold copy sat 32px from the edge on a phone where everything else sat at 16. */
 
 .belowFold {
+  min-width: 0;
+
   @include breakpoint(lg) {
-    max-width: 58%;
+    grid-column: 1;
   }
 }
 

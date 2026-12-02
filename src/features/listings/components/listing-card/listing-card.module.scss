@@ -4,12 +4,17 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-400);
+  gap: var(--spacing-200);
   width: 100%;
-  padding: var(--spacing-300);
+  padding: var(--spacing-200);
   border-radius: var(--radius-600);
   box-shadow: 0 0 0 0 transparent;
   transition: var(--transition-basic);
+
+  @include breakpoint(md) {
+    gap: var(--spacing-400);
+    padding: var(--spacing-300);
+  }
 
   // :hover, not React state. The card previously held a useState per instance purely to toggle
   // this, which is one state update per card per pointer traverse on a 32-card grid.
@@ -24,14 +29,25 @@
   position: relative;
   width: 100%;
 
-  /* Square, not a fixed 224px. The DS grid is `repeat(3, 1fr)` at every width below md, so a
-     fixed height cannot survive it: at 375px a column is ~109px, and after the card's own 12px
-     padding the well was ~85px wide by 224px tall — a rod rendered as a vertical sliver. The live
-     DS uses `aspect-ratio: 1` for exactly this reason, so the photo's proportions follow the
-     column instead of fighting it (live-ds-structural-diff-2026-09-04.md, S1.4(c)). */
+  /* One frame for every photo: square, a neutral token fill behind anything that does not fill
+     it, and a hairline inner border (the ::after below). Square rather than a fixed height
+     because the grid is two-up on a phone and its column width is not ours to know — a fixed
+     height turned a rod into a vertical sliver at three-up. The fill and the hairline are what
+     make a grid of mixed photography read as one catalog. */
   aspect-ratio: 1;
   border-radius: var(--radius-300);
+  background-color: var(--surface-sunken);
   overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-neutral-900) 10%, transparent);
+    pointer-events: none;
+  }
 
   /* Bottom-left, matching the DS, which pins condition to the photo's base and reserves the top
      corners for the watch affordance alone. Ours sat top-left, in the same row as the 44px watch
@@ -51,16 +67,50 @@
     z-index: 3;
   }
 
+  /* 32px on a phone, where a 44px disc covered a third of a two-up photo; 44px from md up. The
+     tap target stays 44px either way: the ::after grows the hit area past the visible disc by
+     6px on every side. */
   .watchButton {
     position: absolute;
     top: var(--spacing-200);
     right: var(--spacing-200);
     z-index: 3;
+    width: var(--spacing-700);
+    height: var(--spacing-700);
+
+    svg {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc((var(--min-touch-target) - var(--spacing-700)) / -2);
+    }
+
+    @include breakpoint(md) {
+      width: var(--min-touch-target);
+      height: var(--min-touch-target);
+
+      svg {
+        width: var(--spacing-500);
+        height: var(--spacing-500);
+      }
+
+      &::after {
+        content: none;
+      }
+    }
   }
 }
 
 // Above the title's stretched ::after, or the overlay swallows the touch-drag and the strip cannot
 // be swiped at all. This is the whole reason the layering is explicit.
+
+.photo {
+  object-fit: cover;
+}
 
 .photos {
   position: relative;
@@ -90,13 +140,30 @@
   gap: var(--spacing-200);
 
   .title {
-    font-size: var(--font-size-500);
+    font-size: var(--font-size-400);
     font-weight: var(--font-weight-700);
     margin: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @include breakpoint(md) {
+      font-size: var(--font-size-500);
+    }
+  }
+
+  // Quiet by design: it sits in the room under the seller line, so it must never push a card taller
+  // than its neighbors by wrapping.
+
+  .shipping {
+    margin: 0;
+    font-size: var(--font-size-300);
+    font-weight: var(--font-weight-600);
+    color: var(--color-primary-600);
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -162,18 +229,5 @@
 
   .seller {
     min-width: 0;
-  }
-}
-
-/* The 3-up phone card. One component, one attribute — not a fork. The condition chip shows the
-   tier's short form at this density (see index.tsx), which is what keeps it inside the photo well
-   without reducing it to an unlabelled dot. */
-
-.card[data-density='compact'] {
-  gap: var(--spacing-200);
-  padding: var(--spacing-200);
-
-  .title {
-    font-size: var(--font-size-400);
   }
 }

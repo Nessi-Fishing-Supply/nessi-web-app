@@ -5,6 +5,11 @@ type ListingCondition = Database['public']['Enums']['listing_condition'];
 export type ConditionTier = {
   value: ListingCondition;
   label: string;
+  /**
+   * The form every card and badge shows. One vocabulary, not two: it used to be "NWT" on grid
+   * cards and "NEW WITH TAGS" on shop cards, with "PARTS" for poor. `label` stays the long form
+   * for filters, forms and accessible names.
+   */
   shortLabel: string;
   description: string;
 };
@@ -22,13 +27,13 @@ export const CONDITION_TIERS: ConditionTier[] = [
   {
     value: 'new_with_tags',
     label: 'New with Tags',
-    shortLabel: 'NWT',
+    shortLabel: 'New with Tags',
     description: 'Brand new, never used. Original tags, packaging, and warranty intact.',
   },
   {
     value: 'new_without_tags',
     label: 'New without Tags',
-    shortLabel: 'NWoT',
+    shortLabel: 'New, No Tags',
     description: 'Brand new and unused, but original tags or packaging have been removed.',
   },
   {
@@ -54,7 +59,7 @@ export const CONDITION_TIERS: ConditionTier[] = [
   {
     value: 'poor',
     label: 'Poor / For Parts',
-    shortLabel: 'Parts',
+    shortLabel: 'For Parts',
     description:
       'Heavy wear, damage, or missing parts. Best suited for parts, repair, or a project.',
   },

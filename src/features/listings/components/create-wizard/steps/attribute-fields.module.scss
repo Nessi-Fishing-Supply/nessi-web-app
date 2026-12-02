@@ -1,0 +1,45 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-400);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-100);
+}
+
+.heading {
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  margin: 0;
+}
+
+// neutral-700 clears 4.5:1 on the --surface-overlay wizard body (neutral-500 does not).
+.intro {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: 1.5;
+  color: var(--color-neutral-700);
+}
+
+// One column on a phone; two from md, where a label and its control still fit side by side.
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-300) var(--spacing-400);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-error-500);
+}

@@ -37,6 +37,7 @@ export default function MoreFromSellerStrip({
       listings={listings}
       ariaLabel={`More listings from ${sellerName}`}
       isLoading={isLoading}
+      contained
     />
   );
 }

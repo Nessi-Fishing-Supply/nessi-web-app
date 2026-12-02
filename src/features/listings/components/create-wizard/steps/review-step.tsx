@@ -5,6 +5,8 @@ import { useWizardStore } from '@/features/listings/components/create-wizard/wiz
 import { getCategoryLabel } from '@/features/listings/constants/category';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
+import { formatListingAttributes } from '@/features/listings/utils/listing-attributes';
+import { pickupLocationLabel } from '@/features/listings/utils/fulfillment';
 import type { ListingCategory, ListingCondition } from '@/features/listings/types/listing';
 import {
   calculateFee,
@@ -31,6 +33,19 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
   const shippingPreference = store.use.shippingPreference();
   const shippingPaidBy = store.use.shippingPaidBy();
   const weightOz = store.use.weightOz();
+  const shippingPriceCents: number = store.use.shippingPriceCents() ?? 0;
+  const localPickup: boolean = store.use.localPickup() ?? false;
+  const locationCity: string = store.use.locationCity() ?? '';
+  const locationState: string = store.use.locationState() ?? '';
+  const attributes = store.use.attributes();
+
+  const pickupOnly = shippingPreference === 'local_pickup';
+  const offersPickup = pickupOnly || localPickup;
+  const pickupPlace = pickupLocationLabel({
+    location_city: locationCity,
+    location_state: locationState,
+  });
+  const attributeRows = formatListingAttributes(category, attributes);
 
   const coverPhoto = photos[0] ?? null;
   const coverUrl = coverPhoto?.previewUrl ?? null;
@@ -99,6 +114,13 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
             </div>
           )}
 
+          {attributeRows.map((row) => (
+            <div key={row.key} className={styles.detailRow}>
+              <dt className={styles.detailLabel}>{row.label}</dt>
+              <dd className={styles.detailValue}>{row.value}</dd>
+            </div>
+          ))}
+
           {description && (
             <div className={styles.detailRow}>
               <dt className={styles.detailLabel}>Description</dt>
@@ -112,9 +134,20 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
           <div className={styles.detailRow}>
             <dt className={styles.detailLabel}>Shipping</dt>
             <dd className={styles.detailValue}>
-              {shippingPreference === 'local_pickup' ? 'Local pickup only' : "I'll ship"}
+              {pickupOnly
+                ? 'Local pickup only'
+                : offersPickup
+                  ? "I'll ship, or local pickup"
+                  : "I'll ship"}
             </dd>
           </div>
+
+          {offersPickup && (
+            <div className={styles.detailRow}>
+              <dt className={styles.detailLabel}>Pickup area</dt>
+              <dd className={styles.detailValue}>{pickupPlace ?? 'Not set'}</dd>
+            </div>
+          )}
 
           {shippingPreference === 'ship' && (
             <>
@@ -131,6 +164,13 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
                   <dd className={styles.detailValue}>
                     {shippingPaidBy === 'buyer' ? 'Buyer' : 'Seller'}
                   </dd>
+                </div>
+              )}
+
+              {shippingPaidBy === 'buyer' && shippingPriceCents > 0 && (
+                <div className={styles.detailRow}>
+                  <dt className={styles.detailLabel}>Shipping price</dt>
+                  <dd className={styles.detailValue}>{formatPriceExact(shippingPriceCents)}</dd>
                 </div>
               )}
             </>

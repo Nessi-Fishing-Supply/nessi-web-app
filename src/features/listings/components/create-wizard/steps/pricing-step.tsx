@@ -10,6 +10,7 @@ import {
   formatPriceExact,
 } from '@/features/shared/utils/format';
 
+import PickupLocationFields from './pickup-location-fields';
 import styles from './pricing-step.module.scss';
 
 const MIN_CENTS = 100;
@@ -34,10 +35,12 @@ function calcEtsyFee(cents: number): number {
   return Math.round(cents * 0.065) + 20;
 }
 
-export default function PricingStep() {
+export default function PricingStep({ errors = {} }: { errors?: Record<string, string> }) {
   const store = useWizardStore();
   const priceCents = store.use.priceCents();
   const shippingPreference = store.use.shippingPreference();
+  const category = store.use.category();
+  const isWatercraft = category === 'watercraft';
   const setField = store.use.setField();
 
   const [displayValue, setDisplayValue] = useState(() => dollarsToDisplay(priceCents));
@@ -167,6 +170,12 @@ export default function PricingStep() {
 
       <section className={styles.section}>
         <h2 className={styles.heading}>Shipping preference</h2>
+        {isWatercraft && (
+          <p className={styles.pickupHint}>
+            Boats are big to ship and worth the drive. Most watercraft sell with local pickup:
+            choose it here, or offer it beside shipping on the next step.
+          </p>
+        )}
 
         <div className={styles.shippingToggle} role="group" aria-label="Shipping preference">
           <button
@@ -187,12 +196,17 @@ export default function PricingStep() {
             aria-pressed={shippingPreference === 'local_pickup'}
             onClick={() => handleShippingChange('local_pickup')}
           >
-            <span className={styles.shippingOptionTitle}>Local pickup only</span>
+            <span className={styles.shippingOptionTitle}>
+              Local pickup only
+              {isWatercraft && <span className={styles.recommended}>Recommended</span>}
+            </span>
             <span className={styles.shippingOptionDescription}>
-              Meet locally — no shipping required
+              The buyer collects it from you — no shipping price needed
             </span>
           </button>
         </div>
+
+        {shippingPreference === 'local_pickup' && <PickupLocationFields errors={errors} />}
       </section>
     </div>
   );

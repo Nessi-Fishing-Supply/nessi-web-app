@@ -13,6 +13,8 @@ export default function CategoryConditionStep() {
   const setField = store.use.setField();
 
   function handleCategoryChange(value: string) {
+    // Attribute keys belong to a category: a rod's "power" means nothing on a reel.
+    if (value !== category) setField('attributes', {});
     setField('category', value);
   }
 

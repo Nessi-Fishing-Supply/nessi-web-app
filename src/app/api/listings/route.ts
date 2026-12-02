@@ -6,6 +6,7 @@ import {
 } from '@/features/listings/services/listing-seller';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { scanText, logModerationFlag } from '@/libs/moderation';
+import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
 import { NextResponse } from 'next/server';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,6 +31,8 @@ const ALLOWED_CREATE_FIELDS = [
   'length_inches',
   'width_inches',
   'height_inches',
+  'attributes',
+  'local_pickup',
 ] as const;
 
 // Returns a paginated list of active listings, with optional filters and sorting.
@@ -173,12 +176,22 @@ export async function POST(req: Request) {
     }
 
     // Whitelist: only allow fields that sellers can set
-    const filteredBody: Record<string, unknown> = {};
+    const whitelisted: Record<string, unknown> = {};
     for (const key of ALLOWED_CREATE_FIELDS) {
       if (key in body) {
-        filteredBody[key] = body[key];
+        whitelisted[key] = body[key];
       }
     }
+
+    // Gear attributes are checked against the category's schema (config/attributes.ts).
+    const checked = checkListingWriteFields(whitelisted, null);
+    if (!checked.ok) {
+      return NextResponse.json(
+        { error: checked.error },
+        { status: 400, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    const filteredBody = checked.fields;
 
     // Text moderation: scan title and description
     const textFields = ['title', 'description'] as const;

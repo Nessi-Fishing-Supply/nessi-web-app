@@ -10,6 +10,12 @@ interface ListingScrollStripProps {
   listings: ListingWithPhotos[];
   ariaLabel: string;
   isLoading?: boolean;
+  /**
+   * For a strip placed inside a page that already has a `Container`. Drops the strip's own gutters
+   * and column cap (they stacked on the Container's, inset 16px further than everything else), and
+   * at lg lays the cards out as one row of whole cards instead of a scroller that clips the last.
+   */
+  contained?: boolean;
 }
 
 export default function ListingScrollStrip({
@@ -17,13 +23,19 @@ export default function ListingScrollStrip({
   listings,
   ariaLabel,
   isLoading = false,
+  contained = false,
 }: ListingScrollStripProps) {
   if (!isLoading && listings.length === 0) {
     return null;
   }
 
   return (
-    <section className={styles.section} role="region" aria-label={ariaLabel} aria-busy={isLoading}>
+    <section
+      className={`${styles.section}${contained ? ` ${styles.contained}` : ''}`}
+      role="region"
+      aria-label={ariaLabel}
+      aria-busy={isLoading}
+    >
       <h2 className={styles.heading}>{title}</h2>
       {isLoading ? (
         <span className="sr-only" role="status">

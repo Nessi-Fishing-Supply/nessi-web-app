@@ -102,3 +102,19 @@ export async function getWatchedListingsServer(userId: string): Promise<WatchedL
 
   return results;
 }
+
+/** Just the ids — what a listing card needs to draw its heart. One row per watch, no joins. */
+export async function getWatchedListingIdsServer(userId: string): Promise<string[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('watchers')
+    .select('listing_id')
+    .eq('user_id', userId);
+
+  if (error) {
+    throw new Error(`Failed to get watched listing ids: ${error.message}`);
+  }
+
+  return (data ?? []).map((row) => row.listing_id);
+}

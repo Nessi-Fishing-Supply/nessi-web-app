@@ -11,6 +11,7 @@ import { WizardStoreProvider } from '@/features/listings/components/create-wizar
 import { useUpdateListing } from '@/features/listings/hooks/use-listings';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
+import { validateListingAttributes } from '@/features/listings/validations/attributes';
 
 import CategoryConditionStep from '../create-wizard/steps/category-condition-step';
 import DetailsStep from '../create-wizard/steps/details-step';
@@ -106,7 +107,45 @@ export default function EditWizard({ listing }: EditWizardProps) {
     }
   }
 
+  /** The checks the API would refuse, caught here so the seller lands on the step to fix. */
+  function findBlockingProblem(): { step: number; message: string } | null {
+    const state = useEditWizardStore.getState();
+    // Only what this edit touched: a title fix must not be held up by an older listing's gaps.
+    const touched = (...fields: string[]) => fields.some((f) => state.changedFields.has(f));
+    if (state.category && touched('attributes', 'category')) {
+      const attributes = validateListingAttributes(state.category, state.attributes);
+      if (!attributes.ok) return { step: 3, message: attributes.error };
+    }
+    const pickupOnly = state.shippingPreference === 'local_pickup';
+    if (
+      touched('shippingPreference', 'localPickup', 'locationCity', 'locationState') &&
+      (pickupOnly || state.localPickup) &&
+      (!state.locationCity.trim() || !state.locationState)
+    ) {
+      return {
+        step: pickupOnly ? 4 : 5,
+        message: 'Add the city and state buyers pick up in.',
+      };
+    }
+    if (
+      touched('shippingPreference', 'shippingPaidBy', 'shippingPriceCents') &&
+      !pickupOnly &&
+      state.shippingPaidBy === 'buyer' &&
+      !(state.shippingPriceCents > 0)
+    ) {
+      return { step: 5, message: 'Add what the buyer pays for shipping.' };
+    }
+    return null;
+  }
+
   async function handleSave() {
+    const problem = findBlockingProblem();
+    if (problem) {
+      setStep(problem.step);
+      showToast({ type: 'error', message: 'Check this step', description: problem.message });
+      return;
+    }
+
     const changedData = useEditWizardStore.getState().getChangedData();
 
     if (Object.keys(changedData).length === 0) {

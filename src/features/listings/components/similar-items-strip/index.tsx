@@ -34,6 +34,7 @@ export default function SimilarItemsStrip({
       listings={listings}
       ariaLabel="Similar items"
       isLoading={isLoading}
+      contained
     />
   );
 }

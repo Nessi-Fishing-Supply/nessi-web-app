@@ -2,6 +2,7 @@ import { create } from 'zustand';
 
 import createSelectors from '@/libs/create-selectors';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import type { ListingAttributes } from '@/features/listings/config/attributes';
 
 interface EditWizardState {
   step: number;
@@ -14,6 +15,11 @@ interface EditWizardState {
   shippingPreference: 'ship' | 'local_pickup';
   shippingPaidBy: 'buyer' | 'seller' | null;
   weightOz: number;
+  shippingPriceCents: number;
+  localPickup: boolean;
+  locationCity: string;
+  locationState: string;
+  attributes: ListingAttributes;
   draftId: string | null;
   changedFields: Set<string>;
   setStep: (step: number) => void;
@@ -45,6 +51,11 @@ const defaults = {
   shippingPreference: 'ship' as const,
   shippingPaidBy: 'buyer' as const,
   weightOz: 0,
+  shippingPriceCents: 0,
+  localPickup: false,
+  locationCity: '',
+  locationState: '',
+  attributes: {} as ListingAttributes,
   draftId: null as string | null,
   changedFields: new Set<string>(),
 };
@@ -69,23 +80,45 @@ const useEditWizardStoreBase = create<EditWizardState>()((set, get) => ({
       shippingPreference: listing.shipping_paid_by ? 'ship' : 'local_pickup',
       shippingPaidBy: listing.shipping_paid_by as 'buyer' | 'seller' | null,
       weightOz: listing.weight_oz ?? 0,
+      shippingPriceCents: listing.shipping_price_cents ?? 0,
+      // Pickup-only is `shippingPreference: 'local_pickup'`; this is pickup offered beside shipping.
+      localPickup: listing.local_pickup === true && listing.shipping_paid_by != null,
+      locationCity: listing.location_city ?? '',
+      locationState: listing.location_state ?? '',
+      attributes: (listing.attributes ?? {}) as ListingAttributes,
       draftId: null,
       changedFields: new Set<string>(),
     }),
   getChangedData: () => {
     const state = get();
     const data: Record<string, unknown> = {};
+    const pickupOnly = state.shippingPreference === 'local_pickup';
     for (const field of state.changedFields) {
       if (field === 'priceCents') data.price_cents = state.priceCents;
       else if (field === 'shippingPaidBy') data.shipping_paid_by = state.shippingPaidBy;
-      else if (field === 'shippingPreference') {
-        if (state.shippingPreference === 'local_pickup') {
+      else if (field === 'shippingPreference' || field === 'localPickup') {
+        data.local_pickup = pickupOnly || state.localPickup;
+        if (pickupOnly) {
           data.shipping_paid_by = null;
+          data.shipping_price_cents = null;
           data.weight_oz = null;
+        } else if (field === 'shippingPreference') {
+          data.shipping_paid_by = state.shippingPaidBy ?? 'buyer';
         }
       } else if (field === 'weightOz') data.weight_oz = state.weightOz;
+      else if (field === 'shippingPriceCents') data.shipping_price_cents = state.shippingPriceCents;
+      else if (field === 'locationCity') data.location_city = state.locationCity.trim() || null;
+      else if (field === 'locationState') data.location_state = state.locationState || null;
       else data[field] = (state as unknown as Record<string, unknown>)[field];
     }
+    // Shipping fields written after a switch to pickup-only must not resurrect shipping.
+    if (pickupOnly && state.changedFields.has('shippingPreference')) {
+      data.shipping_paid_by = null;
+      data.shipping_price_cents = null;
+      data.weight_oz = null;
+    }
+    // A seller-paid listing has no buyer rate.
+    if (data.shipping_paid_by === 'seller') data.shipping_price_cents = null;
     return data;
   },
   reset: () => set({ ...defaults, changedFields: new Set<string>() }),

@@ -68,6 +68,11 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
   const shippingPreference = useCreateWizardStore.use.shippingPreference();
   const shippingPaidBy = useCreateWizardStore.use.shippingPaidBy();
   const weightOz = useCreateWizardStore.use.weightOz();
+  const shippingPriceCents = useCreateWizardStore.use.shippingPriceCents();
+  const localPickup = useCreateWizardStore.use.localPickup();
+  const locationCity = useCreateWizardStore.use.locationCity();
+  const locationState = useCreateWizardStore.use.locationState();
+  const attributes = useCreateWizardStore.use.attributes();
 
   const [photos, setPhotos] = useState<WizardPhoto[]>([]);
   const [validating, setValidating] = useState(false);
@@ -120,6 +125,14 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
         : null,
     );
     setField('weightOz', initialDraft.weight_oz ?? 0);
+    setField('shippingPriceCents', initialDraft.shipping_price_cents ?? 0);
+    setField(
+      'localPickup',
+      initialDraft.local_pickup === true && initialDraft.shipping_paid_by != null,
+    );
+    setField('locationCity', initialDraft.location_city ?? '');
+    setField('locationState', initialDraft.location_state ?? '');
+    setField('attributes', (initialDraft.attributes ?? {}) as Record<string, string | number>);
 
     // For resumed drafts, photos are already uploaded — set photo count from server data
     const draftPhotos = initialDraft.listing_photos ?? [];
@@ -224,6 +237,28 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
       shippingPreference,
       shippingPaidBy,
       weightOz,
+      shippingPriceCents,
+      localPickup,
+      locationCity,
+      locationState,
+      attributes,
+    };
+  }
+
+  /** The fulfillment and attribute columns, shared by publish and draft save. */
+  function fulfillmentPayload() {
+    const ships = shippingPreference === 'ship';
+    const paidBy = ships ? (shippingPaidBy ?? 'buyer') : null;
+    const offersPickup = !ships || localPickup;
+    return {
+      shipping_paid_by: paidBy,
+      shipping_price_cents:
+        paidBy === 'buyer' && shippingPriceCents > 0 ? shippingPriceCents : null,
+      weight_oz: ships && weightOz > 0 ? weightOz : null,
+      local_pickup: offersPickup,
+      location_city: locationCity.trim() || null,
+      location_state: locationState || null,
+      attributes: category ? attributes : undefined,
     };
   }
 
@@ -313,8 +348,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
         category,
         condition,
         price_cents: priceCents,
-        shipping_paid_by: shippingPreference === 'ship' ? (shippingPaidBy ?? 'buyer') : null,
-        weight_oz: shippingPreference === 'ship' ? weightOz : null,
+        ...fulfillmentPayload(),
         status: 'draft',
       });
 
@@ -368,8 +402,7 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
           category: category ?? undefined,
           condition: condition ?? undefined,
           price_cents: priceCents || undefined,
-          shipping_paid_by: shippingPaidBy ?? undefined,
-          weight_oz: weightOz || undefined,
+          ...fulfillmentPayload(),
         });
         listingId = draftId;
       } else {
@@ -380,8 +413,9 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
           category: category ?? 'other',
           condition: condition ?? 'good',
           price_cents: priceCents || 0,
-          shipping_paid_by: shippingPaidBy ?? undefined,
-          weight_oz: weightOz || undefined,
+          ...fulfillmentPayload(),
+          // A new draft without a category is filed under 'other', which has no attributes.
+          attributes: category ? attributes : undefined,
           status: 'draft',
         });
         listingId = listing.id;
@@ -431,9 +465,9 @@ export default function CreateWizard({ initialDraft }: CreateWizardProps) {
       case 2:
         return <CategoryConditionStep />;
       case 3:
-        return <DetailsStep />;
+        return <DetailsStep errors={stepErrors} />;
       case 4:
-        return <PricingStep />;
+        return <PricingStep errors={stepErrors} />;
       case 5:
         return <ShippingStep errors={stepErrors} />;
       case 6:

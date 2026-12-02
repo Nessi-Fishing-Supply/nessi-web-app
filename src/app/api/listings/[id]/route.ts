@@ -1,6 +1,7 @@
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { scanText, logModerationFlag } from '@/libs/moderation';
+import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
 import { NextResponse } from 'next/server';
 
 function parseStoragePath(publicUrl: string): string | null {
@@ -71,7 +72,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 
     const { data: existing, error: fetchError } = await supabase
       .from('listings')
-      .select('seller_id')
+      .select('seller_id, category')
       .eq('id', id)
       .is('deleted_at', null)
       .single();
@@ -112,18 +113,33 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       'length_inches',
       'width_inches',
       'height_inches',
+      'attributes',
+      'local_pickup',
     ] as const;
 
-    const filteredBody = Object.fromEntries(
+    const whitelisted = Object.fromEntries(
       Object.entries(body).filter(([key]) => (ALLOWED_FIELDS as readonly string[]).includes(key)),
     );
 
-    if (Object.keys(filteredBody).length === 0) {
+    if (Object.keys(whitelisted).length === 0) {
       return NextResponse.json(
         { error: 'No valid fields to update' },
         { status: 400, headers: AUTH_CACHE_HEADERS },
       );
     }
+
+    // Gear attributes are checked against the category's schema; a category change clears them.
+    const checked = checkListingWriteFields(
+      whitelisted,
+      (existing as { category?: string | null }).category ?? null,
+    );
+    if (!checked.ok) {
+      return NextResponse.json(
+        { error: checked.error },
+        { status: 400, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    const filteredBody = checked.fields;
 
     // Text moderation: scan title and description if present
     const textFields = ['title', 'description'] as const;

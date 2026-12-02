@@ -1,12 +1,18 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 
+import { Checkbox } from '@/components/controls';
 import CollapsibleCard from '@/components/layout/collapsible-card';
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
 
+import PickupLocationFields from './pickup-location-fields';
 import styles from './shipping-step.module.scss';
+
+function centsToDisplay(cents: number): string {
+  return cents > 0 ? (cents / 100).toFixed(2) : '';
+}
 
 interface ShippingFormValues {
   weightLbs: number;
@@ -18,7 +24,11 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
   const store = useWizardStore();
   const weightOz = store.use.weightOz();
   const shippingPaidBy = store.use.shippingPaidBy();
+  const shippingPriceCents: number = store.use.shippingPriceCents() ?? 0;
+  const localPickup: boolean = store.use.localPickup() ?? false;
+  const category = store.use.category();
   const setField = store.use.setField();
+  const [priceDisplay, setPriceDisplay] = useState(() => centsToDisplay(shippingPriceCents));
 
   const storedLbs = Math.floor(weightOz / 16);
   const storedOz = weightOz % 16;
@@ -141,6 +151,69 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
           </fieldset>
         </section>
 
+        {currentShippingPaidBy === 'buyer' && (
+          <section className={styles.section}>
+            <label className={styles.heading} htmlFor="shipping-price">
+              Shipping price
+              <span aria-hidden="true">*</span>
+              <span className="sr-only"> (required)</span>
+            </label>
+            <p className={styles.hint} id="shipping-price-hint">
+              One flat rate per order, charged at checkout. Check the carrier&apos;s price for your
+              box and weight first.
+            </p>
+            <div className={styles.inputWithSuffix}>
+              <span className={styles.suffix} aria-hidden="true">
+                $
+              </span>
+              <input
+                id="shipping-price"
+                type="text"
+                inputMode="decimal"
+                className={styles.numberInput}
+                value={priceDisplay}
+                placeholder="0.00"
+                autoComplete="off"
+                aria-required="true"
+                aria-invalid={errors.shippingPriceCents ? 'true' : 'false'}
+                aria-describedby={
+                  errors.shippingPriceCents ? 'shipping-price-error' : 'shipping-price-hint'
+                }
+                onChange={(e) => {
+                  setPriceDisplay(e.target.value);
+                  const parsed = parseFloat(e.target.value);
+                  setField(
+                    'shippingPriceCents',
+                    Number.isNaN(parsed) ? 0 : Math.round(parsed * 100),
+                  );
+                }}
+                onBlur={() => setPriceDisplay(centsToDisplay(shippingPriceCents))}
+              />
+            </div>
+            {errors.shippingPriceCents && (
+              <p id="shipping-price-error" className={styles.error} role="alert">
+                {errors.shippingPriceCents}
+              </p>
+            )}
+          </section>
+        )}
+
+        <section className={styles.section}>
+          <h2 className={styles.heading}>Local pickup</h2>
+          <Checkbox
+            name="offer-local-pickup"
+            label="Also offer local pickup"
+            helperText={
+              category === 'watercraft'
+                ? 'Recommended for watercraft. Buyers nearby skip the freight and pay nothing for shipping.'
+                : 'Buyers nearby can collect it instead and pay nothing for shipping.'
+            }
+            checked={localPickup}
+            onChange={(checked) => setField('localPickup', checked)}
+          />
+          {localPickup && <PickupLocationFields errors={errors} />}
+        </section>
+
         <CollapsibleCard title="What box should I use?">
           <div className={styles.boxGuide}>
             <p>
@@ -159,10 +232,6 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
             </ul>
           </div>
         </CollapsibleCard>
-
-        <p className={styles.estimateNote} role="status" aria-live="polite">
-          Estimated shipping shown at checkout
-        </p>
       </div>
     </FormProvider>
   );

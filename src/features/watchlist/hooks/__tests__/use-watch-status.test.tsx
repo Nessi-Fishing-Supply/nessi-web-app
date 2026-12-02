@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { useWatchStatus } from '../use-watch-status';
+import { useWatchToggle } from '../use-watch-toggle';
 
 // Mutable auth state so each test can pick the guest or signed-in path
 const authState = vi.hoisted(() => ({ user: null as { id: string } | null }));
@@ -15,12 +16,14 @@ vi.mock('@/features/auth/context', () => ({
   }),
 }));
 
-// Mock the service so we can observe whether the hook hits /api/watchlist/{id}
-const getWatchStatus = vi.hoisted(() => vi.fn());
-
-vi.mock('@/features/watchlist/services/watchlist', () => ({
-  getWatchStatus,
+const service = vi.hoisted(() => ({
+  getWatchedListingIds: vi.fn(),
+  getWatchStatus: vi.fn(),
+  watchListing: vi.fn(),
+  unwatchListing: vi.fn(),
 }));
+
+vi.mock('@/features/watchlist/services/watchlist', () => service);
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -33,34 +36,40 @@ function createWrapper() {
 
 beforeEach(() => {
   authState.user = null;
-  getWatchStatus.mockReset();
+  Object.values(service).forEach((fn) => fn.mockReset());
 });
 
 describe('useWatchStatus', () => {
-  it('does not request watch status when the visitor is logged out', () => {
-    authState.user = null;
-
+  it('does not request anything when the visitor is logged out', () => {
     const { result } = renderHook(() => useWatchStatus('listing-1'), {
       wrapper: createWrapper(),
     });
 
-    expect(getWatchStatus).not.toHaveBeenCalled();
+    expect(service.getWatchedListingIds).not.toHaveBeenCalled();
+    expect(service.getWatchStatus).not.toHaveBeenCalled();
     expect(result.current.fetchStatus).toBe('idle');
     // The WatchButton disables itself while isLoading — a guest must never be stuck disabled
     expect(result.current.isLoading).toBe(false);
   });
 
-  it('requests watch status for the listing when the user is signed in', async () => {
+  it('derives every card from one request for the member’s watched ids', async () => {
     authState.user = { id: 'user-1' };
-    getWatchStatus.mockResolvedValue({ is_watching: true });
+    service.getWatchedListingIds.mockResolvedValue(['listing-1', 'listing-3']);
 
-    const { result } = renderHook(() => useWatchStatus('listing-1'), {
-      wrapper: createWrapper(),
-    });
+    const { result } = renderHook(
+      () => ({
+        one: useWatchStatus('listing-1'),
+        two: useWatchStatus('listing-2'),
+        three: useWatchStatus('listing-3'),
+      }),
+      { wrapper: createWrapper() },
+    );
 
-    await waitFor(() => expect(result.current.data).toEqual({ is_watching: true }));
-    expect(getWatchStatus).toHaveBeenCalledTimes(1);
-    expect(getWatchStatus).toHaveBeenCalledWith('listing-1');
+    await waitFor(() => expect(result.current.one.data).toEqual({ is_watching: true }));
+    expect(result.current.two.data).toEqual({ is_watching: false });
+    expect(result.current.three.data).toEqual({ is_watching: true });
+    expect(service.getWatchedListingIds).toHaveBeenCalledTimes(1);
+    expect(service.getWatchStatus).not.toHaveBeenCalled();
   });
 
   it('does not request watch status when there is no listing id', () => {
@@ -70,7 +79,62 @@ describe('useWatchStatus', () => {
       wrapper: createWrapper(),
     });
 
-    expect(getWatchStatus).not.toHaveBeenCalled();
+    expect(service.getWatchedListingIds).not.toHaveBeenCalled();
     expect(result.current.fetchStatus).toBe('idle');
+  });
+});
+
+describe('useWatchToggle', () => {
+  it('flips the card at once, before the server answers, and keeps the others', async () => {
+    authState.user = { id: 'user-1' };
+    service.getWatchedListingIds.mockResolvedValue(['listing-1']);
+    let resolveWatch: (value: { success: boolean }) => void = () => {};
+    service.watchListing.mockReturnValue(
+      new Promise((resolve) => {
+        resolveWatch = resolve;
+      }),
+    );
+
+    const { result } = renderHook(
+      () => ({
+        one: useWatchStatus('listing-1'),
+        two: useWatchStatus('listing-2'),
+        toggle: useWatchToggle({ listingId: 'listing-2' }),
+      }),
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(result.current.two.data).toEqual({ is_watching: false }));
+
+    act(() => result.current.toggle.mutate(false));
+
+    await waitFor(() => expect(result.current.two.data).toEqual({ is_watching: true }));
+    expect(result.current.one.data).toEqual({ is_watching: true });
+    expect(service.watchListing).toHaveBeenCalledWith('listing-2');
+
+    service.getWatchedListingIds.mockResolvedValue(['listing-1', 'listing-2']);
+    await act(async () => resolveWatch({ success: true }));
+    await waitFor(() => expect(result.current.toggle.isSuccess).toBe(true));
+    expect(result.current.two.data).toEqual({ is_watching: true });
+  });
+
+  it('rolls the card back when the server refuses', async () => {
+    authState.user = { id: 'user-1' };
+    service.getWatchedListingIds.mockResolvedValue(['listing-1']);
+    service.unwatchListing.mockRejectedValue(new Error('boom'));
+    const onError = vi.fn();
+
+    const { result } = renderHook(
+      () => ({
+        one: useWatchStatus('listing-1'),
+        toggle: useWatchToggle({ listingId: 'listing-1', onError }),
+      }),
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(result.current.one.data).toEqual({ is_watching: true }));
+
+    act(() => result.current.toggle.mutate(true));
+
+    await waitFor(() => expect(onError).toHaveBeenCalled());
+    await waitFor(() => expect(result.current.one.data).toEqual({ is_watching: true }));
   });
 });

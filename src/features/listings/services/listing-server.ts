@@ -37,7 +37,9 @@ export async function getListingWithSellerServer(id: string): Promise<ListingDet
   if (listing.shop_id) {
     const { data: shop } = await supabase
       .from('shops')
-      .select('shop_name, avatar_url, slug, created_at, is_verified')
+      .select(
+        'shop_name, avatar_url, slug, created_at, is_verified, average_rating, review_count, total_transactions',
+      )
       .eq('id', listing.shop_id)
       .is('deleted_at', null)
       .single();
@@ -50,7 +52,9 @@ export async function getListingWithSellerServer(id: string): Promise<ListingDet
   if (!seller) {
     const { data: member } = await supabase
       .from('members')
-      .select('first_name, last_name, avatar_url, slug, created_at, is_seller')
+      .select(
+        'first_name, last_name, avatar_url, slug, created_at, is_seller, average_rating, review_count, total_transactions, home_state',
+      )
       .eq('id', listing.seller_id)
       .single();
 

@@ -23,6 +23,54 @@
   }
 }
 
+.contained {
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: 0;
+
+  /* A ListingCard pads its own photo (its hover/focus surface), so a track flush with the page
+     gutter put every photo 8px inside the heading above it. The track bleeds to the screen edges
+     instead, and is padded back by the gutter less the card's own padding: the first photo lines
+     up under the heading and the strip still scrolls edge to edge. */
+  .track {
+    margin-inline: calc(-1 * var(--spacing-page-sm));
+    padding-inline: calc(var(--spacing-page-sm) - var(--spacing-200));
+    scroll-padding-inline: calc(var(--spacing-page-sm) - var(--spacing-200));
+  }
+
+  @include breakpoint(md) {
+    .track {
+      margin-inline: calc(-1 * var(--spacing-page-md));
+      padding-inline: calc(var(--spacing-page-md) - var(--spacing-300));
+      scroll-padding-inline: calc(var(--spacing-page-md) - var(--spacing-300));
+    }
+  }
+
+  @include breakpoint(lg) {
+    // The row is five whole cards; `.item:nth-child(n + 6)` below is display: none, so nothing
+    // hidden stays in the tab order.
+    // Whole cards, no scroller: only the card's own padding is pulled back into the gutter.
+    .track {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      overflow: visible;
+      margin-inline: calc(-1 * var(--spacing-300));
+      padding-inline: 0;
+    }
+
+    .item,
+    .skeletonItem {
+      width: auto;
+      min-width: 0;
+    }
+
+    .item:nth-child(n + 6),
+    .skeletonItem:nth-child(n + 6) {
+      display: none;
+    }
+  }
+}
+
 .heading {
   @include section-title;
 }

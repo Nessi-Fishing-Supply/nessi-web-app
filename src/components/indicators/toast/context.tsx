@@ -17,6 +17,7 @@ interface ToastData {
   subtitle?: string;
   type: ToastType;
   duration?: number;
+  action?: { label: string; href: string };
 }
 
 interface QueuedToast extends ToastData {
@@ -70,6 +71,7 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
               description={toast.description}
               subtitle={toast.subtitle}
               duration={toast.duration}
+              action={toast.action}
               onDismiss={handleDismiss}
             />
           ))}

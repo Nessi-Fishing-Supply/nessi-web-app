@@ -223,12 +223,10 @@
   margin: 0;
 }
 
-// Estimate note
-.estimateNote {
-  font-size: var(--font-size-500);
-
-  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
-  text-align: center;
+// neutral-700 clears 4.5:1 on the --surface-overlay wizard body.
+.hint {
   margin: 0;
+  font-size: var(--font-size-500);
+  line-height: 1.5;
+  color: var(--color-neutral-700);
 }

@@ -2,7 +2,7 @@
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import ExpandableSection from '../index';
 
@@ -15,8 +15,20 @@ const scss = readFileSync(
 // assertion would otherwise match the explanation instead of the CSS.
 const declarations = scss.replace(/^[ \t]*\/\/.*$/gm, '');
 
+// happy-dom does no layout, so overflow is stubbed: the copy measures 200px inside a 100px clamp.
+// Individual tests restore a flat measurement to cover copy that fits.
+function stubMeasure(scrollHeight: number, clientHeight: number) {
+  vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(scrollHeight);
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(clientHeight);
+}
+
 beforeEach(() => {
   cleanup();
+  stubMeasure(200, 100);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('ExpandableSection', () => {
@@ -31,6 +43,13 @@ describe('ExpandableSection', () => {
       'aria-expanded',
       'false',
     );
+  });
+
+  it('offers no toggle when the copy fits inside the clamp', () => {
+    vi.restoreAllMocks();
+    stubMeasure(60, 60);
+    render(<ExpandableSection>Two short lines.</ExpandableSection>);
+    expect(screen.queryByRole('button', { name: /read more/i })).not.toBeInTheDocument();
   });
 
   it('swaps the label and aria-expanded on toggle', () => {

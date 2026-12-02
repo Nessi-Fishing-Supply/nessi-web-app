@@ -26,25 +26,19 @@
     gap: var(--spacing-600);
   }
 
-  // The DS browse grid: 3 columns at the 375px design target, 4 from 768px, and an
-  // 8px gutter at every width (extraction.md — "Browse grid gap (3-col mobile), 8px
-  // between cards"). Tracks are uncapped, so the grid fills the content column at
-  // every desktop width instead of stopping short and hanging left.
-
-  // BELOW 375px the grid drops to 2 columns, which the DS does not specify because it never
-  // goes there: `n-pgrid` is 3-up at the demo's ~300px mock width, i.e. a ~95px card. A real
-  // 320px viewport is NARROWER than that mock once page padding is taken out — it yields a
-  // 69px photo well, and a 44px watch target plus a 22px condition chip plus their 8px insets
-  // needs 82px, so the two overlaid controls collided. Two columns restores a ~116px well and
-  // keeps the card closer to the size the DS actually drew.
+  // The marketplace listing schedule, and the one place it lives: TWO cards per row below md,
+  // three at md, four from lg. Every listings grid in the app renders through this preset, so a
+  // phone never shows more than two. Three-up on a 390px phone gave ~98px photos with a heart
+  // covering a third of each and titles cut to a few letters (audit B7). Tracks are uncapped, so
+  // the grid fills the content column at every desktop width.
   &[data-preset='listings'] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    @include breakpoint(sm) {
+    @include breakpoint(md) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    @include breakpoint(md) {
+    @include breakpoint(lg) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }

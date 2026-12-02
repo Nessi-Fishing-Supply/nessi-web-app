@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import styles from './toast.module.scss';
 import { HiCheckCircle, HiExclamationCircle, HiInformationCircle, HiX } from 'react-icons/hi';
 
@@ -12,6 +13,8 @@ interface ToastProps {
   subtitle?: string;
   type: ToastType;
   duration?: number;
+  /** An optional link under the text, for the one obvious next step ("View cart"). */
+  action?: { label: string; href: string };
   /**
    * Identity of this toast within a stack. The auto-dismiss timer is keyed on it, so a
    * different toast never inherits an already-running timer from the one before it, and
@@ -41,6 +44,7 @@ const Toast: React.FC<ToastProps> = ({
   message,
   description,
   subtitle,
+  action,
   type,
   duration = 8000,
   toastId,
@@ -77,6 +81,11 @@ const Toast: React.FC<ToastProps> = ({
         <p className={styles.message}>{message}</p>
         <p className={styles.description}>{description}</p>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+        {action && (
+          <Link href={action.href} className={styles.action} onClick={() => onDismiss?.(toastId)}>
+            {action.label}
+          </Link>
+        )}
       </div>
       {onDismiss && (
         <button

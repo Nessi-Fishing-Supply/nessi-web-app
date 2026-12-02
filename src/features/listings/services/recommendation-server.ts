@@ -61,10 +61,13 @@ async function getSellerListings(params: SellerParams): Promise<ListingWithPhoto
     .order('position', { referencedTable: 'listing_photos', ascending: true })
     .limit(12);
 
+  // The same seller identity as the listing being viewed. `seller_id` is the member who created a
+  // listing even when it is a shop's, so a member's strip must leave out their shop listings —
+  // otherwise "More from Hank" filled with Ozark Bait & Barrel's gear.
   if (shopId) {
     query = query.eq('shop_id', shopId);
   } else {
-    query = query.eq('seller_id', sellerId);
+    query = query.eq('seller_id', sellerId).is('shop_id', null);
   }
 
   if (excludeListingId) {
@@ -115,7 +118,7 @@ async function getAlsoLikedListings(params: AlsoLikedParams): Promise<ListingWit
     return [];
   }
 
-  const { data, error } = await supabase
+  let query = supabase
     .from('listings')
     .select(LISTING_CARD_SELECT)
     .in('category', categories)
@@ -125,6 +128,13 @@ async function getAlsoLikedListings(params: AlsoLikedParams): Promise<ListingWit
     .order('created_at', { ascending: false })
     .order('position', { referencedTable: 'listing_photos', ascending: true })
     .limit(12);
+
+  // A member is never recommended their own gear.
+  if (userId) {
+    query = query.neq('seller_id', userId);
+  }
+
+  const { data, error } = await query;
 
   if (error) {
     throw new Error(`Failed to fetch also liked listings: ${error.message}`);

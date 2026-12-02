@@ -10,7 +10,7 @@ export type GridGap = 'xs' | 'sm' | 'md' | 'lg';
 
 /**
  * A named column schedule from the design system, used instead of `columns`.
- * `listings` is the DS browse grid: 3 up at 375px, 4 from 768px.
+ * `listings` is the marketplace grid: 2 up below md, 3 at md, 4 from lg.
  */
 export type GridPreset = 'listings';
 

@@ -93,21 +93,22 @@ Uses `@/libs/supabase/server` (cookie-based auth, user JWT). Called by API route
 
 Thin `fetch` wrappers using `@/libs/fetch` (`get`, `post`, `del`). Called by Tanstack Query hooks.
 
-| Function             | HTTP                                   | Returns                |
-| -------------------- | -------------------------------------- | ---------------------- |
-| `watchListing`       | `POST /api/watchlist`                  | `{ success: boolean }` |
-| `unwatchListing`     | `DELETE /api/watchlist?listing_id=...` | `{ success: boolean }` |
-| `getWatchStatus`     | `GET /api/watchlist/{listingId}`       | `WatchStatus`          |
-| `getWatchedListings` | `GET /api/watchlist`                   | `WatchedListing[]`     |
+| Function               | HTTP                                   | Returns                                       |
+| ---------------------- | -------------------------------------- | --------------------------------------------- |
+| `watchListing`         | `POST /api/watchlist`                  | `{ success: boolean }`                        |
+| `unwatchListing`       | `DELETE /api/watchlist?listing_id=...` | `{ success: boolean }`                        |
+| `getWatchStatus`       | `GET /api/watchlist/{listingId}`       | `WatchStatus`                                 |
+| `getWatchedListings`   | `GET /api/watchlist`                   | `WatchedListing[]`                            |
+| `getWatchedListingIds` | `GET /api/watchlist/ids`               | `string[]` (unwrapped from `{ listing_ids }`) |
 
 ## Hooks
 
 ### `useWatchStatus(listingId)`
 
 **File:** `src/features/watchlist/hooks/use-watch-status.ts`
-**Query key:** `['watchlist', 'status', listingId]`
+**Query key:** `['watchlist', 'ids', userId]` (`watchedIdsKey`) — shared by every card
 
-Returns `{ data: WatchStatus, isLoading }`. Guard: disabled when `listingId` is falsy **or the visitor is not signed in** (`useAuth().user` is null). The status endpoint requires a session, so guests would otherwise trigger a 401 per listing card, retried 3x by Tanstack Query.
+Returns `{ data: WatchStatus, isLoading }`, derived with `select` from ONE request for the member's watched listing ids (`GET /api/watchlist/ids`), so a page of cards makes one request rather than one `GET /api/watchlist/<id>` per card (dozens per page, until 2026-12). Guard: disabled when `listingId` is falsy **or the visitor is not signed in** (`useAuth().user` is null) — the route requires a session.
 
 ```ts
 const { data, isLoading } = useWatchStatus(listingId);
@@ -118,10 +119,10 @@ const { data, isLoading } = useWatchStatus(listingId);
 
 **File:** `src/features/watchlist/hooks/use-watch-toggle.ts`
 
-Mutation that watches or unwatches based on the boolean argument passed to `mutate`. Implements full optimistic UI: cancels in-flight queries, snapshots cache, updates immediately, reverts on error.
+Mutation that watches or unwatches based on the boolean argument passed to `mutate`. Implements full optimistic UI on the shared ids list: cancels in-flight queries, snapshots the list, adds or removes this id immediately (every card showing the listing flips), restores the snapshot on error.
 
 - **409** (already watching) and **404** (not watching) are treated as success — routes to `onSuccess` with no rollback
-- On settle: invalidates `['watchlist', 'status', listingId]` and the root `['watchlist']` key
+- On settle: invalidates the root `['watchlist']` key (the ids list and the Saved page)
 
 ```ts
 const { mutate, isPending } = useWatchToggle({
@@ -201,17 +202,19 @@ import WatchButton from '@/features/watchlist/components/watch-button';
 
 ## API Routes
 
-| Method | Route                           | Auth Required | Status Codes        | Description                                                      |
-| ------ | ------------------------------- | ------------- | ------------------- | ---------------------------------------------------------------- |
-| GET    | `/api/watchlist`                | Yes           | 200/401/500         | List all listings the authenticated user is watching             |
-| POST   | `/api/watchlist`                | Yes           | 201/400/401/409/500 | Watch a listing (409 on duplicate — server returns existing row) |
-| DELETE | `/api/watchlist?listing_id=...` | Yes           | 200/400/401/404/500 | Unwatch a listing (params via query string, 404 if not watching) |
-| GET    | `/api/watchlist/[listing_id]`   | Yes           | 200/401/500         | Check if the authenticated user is watching a specific listing   |
+| Method | Route                           | Auth Required | Status Codes        | Description                                                       |
+| ------ | ------------------------------- | ------------- | ------------------- | ----------------------------------------------------------------- |
+| GET    | `/api/watchlist`                | Yes           | 200/401/500         | List all listings the authenticated user is watching              |
+| POST   | `/api/watchlist`                | Yes           | 201/400/401/409/500 | Watch a listing (409 on duplicate — server returns existing row)  |
+| DELETE | `/api/watchlist?listing_id=...` | Yes           | 200/400/401/404/500 | Unwatch a listing (params via query string, 404 if not watching)  |
+| GET    | `/api/watchlist/[listing_id]`   | Yes           | 200/401/500         | Check if the authenticated user is watching a specific listing    |
+| GET    | `/api/watchlist/ids`            | Yes           | 200/401/500         | `{ listing_ids }` — every id the member watches (cards read this) |
 
 **Route files:**
 
 - `src/app/api/watchlist/route.ts` — GET (list), POST (watch), DELETE (unwatch)
-- `src/app/api/watchlist/[listing_id]/route.ts` — GET (status check)
+- `src/app/api/watchlist/[listing_id]/route.ts` — GET (status check; used once, after sign-in from a guest's Save)
+- `src/app/api/watchlist/ids/route.ts` — GET (ids only; the static segment wins over `[listing_id]`)
 
 **Note:** Watch status is a dynamic segment (`[listing_id]`), not a `/status` sub-route. The client service calls `GET /api/watchlist/{listingId}` directly.
 
@@ -293,7 +296,7 @@ src/features/watchlist/
 │   ├── watchlist-server.ts               # Server-side Supabase queries
 │   └── watchlist.ts                      # Client-side fetch wrappers
 ├── hooks/
-│   ├── use-watch-status.ts               # Query: is the user watching? key: ['watchlist', 'status', listingId]
+│   ├── use-watch-status.ts               # Query: is the user watching? derived from key ['watchlist', 'ids', userId]
 │   ├── use-watch-toggle.ts               # Mutation: watch/unwatch with optimistic updates
 │   └── use-watchlist.ts                  # Query: list of watched listings — key: ['watchlist']
 └── components/

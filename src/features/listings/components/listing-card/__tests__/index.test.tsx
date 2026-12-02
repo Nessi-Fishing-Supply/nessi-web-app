@@ -167,21 +167,31 @@ describe('ListingCard', () => {
     );
   });
 
-  it('shows the short condition label at compact density, and still announces the full one', () => {
-    const { container } = render(
-      <ListingCard listing={makeListing({ condition: 'poor' })} density="compact" />,
-    );
-
-    expect(container.querySelector('article')).toHaveAttribute('data-density', 'compact');
-    // Visible: "Parts", which fits the 3-up photo well. A colored dot fits too, but it means
-    // nothing to the person looking at it.
-    expect(screen.getByText('Parts')).toBeInTheDocument();
-    // Announced: the full tier, because "Parts" is not something a screen reader can unpack.
-    expect(screen.getByRole('button', { name: 'Poor / For Parts' })).toBeInTheDocument();
+  // One vocabulary on every card. The audit saw "NWT" on grid cards and "NEW WITH TAGS" on shop
+  // cards, and "PARTS" for poor: the same tier read three ways depending on the grid.
+  it.each([
+    ['new_with_tags', 'New with Tags'],
+    ['poor', 'For Parts'],
+  ] as const)('shows %s as "%s" at either density', (condition, label) => {
+    const { unmount } = render(<ListingCard listing={makeListing({ condition })} />);
+    expect(screen.getByText(label)).toBeInTheDocument();
+    unmount();
+    render(<ListingCard listing={makeListing({ condition })} density="compact" />);
+    expect(screen.getByText(label)).toBeInTheDocument();
   });
 
-  it('shows the full condition label at comfortable density', () => {
-    render(<ListingCard listing={makeListing({ condition: 'poor' })} />);
-    expect(screen.getByText('Poor / For Parts')).toBeInTheDocument();
+  it('shows "Free shipping" only when the seller pays for it', () => {
+    const { unmount } = render(
+      <ListingCard listing={makeListing({ shipping_paid_by: 'seller' })} />,
+    );
+    expect(screen.getByText('Free shipping')).toBeInTheDocument();
+    unmount();
+    render(<ListingCard listing={makeListing({ shipping_paid_by: 'buyer' })} />);
+    expect(screen.queryByText('Free shipping')).not.toBeInTheDocument();
+  });
+
+  it('shows the previous price when the listing has dropped', () => {
+    render(<ListingCard listing={makeListing()} previousPriceCents={30000} />);
+    expect(screen.getByText('$300')).toBeInTheDocument();
   });
 });

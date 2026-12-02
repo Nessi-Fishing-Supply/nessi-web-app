@@ -1,0 +1,37 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+// Reset fieldset browser defaults while keeping the semantic grouping.
+.fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  min-width: 0;
+}
+
+.legend {
+  padding: 0;
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+// neutral-700 clears 4.5:1 on the --surface-overlay wizard body.
+.note {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: 1.5;
+  color: var(--color-neutral-700);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-300);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

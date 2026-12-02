@@ -1,5 +1,66 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 
+/* A square on phone and tablet, a fixed-height well at lg. The height comes from `padding-bottom`,
+   so everything that fills the well must be absolutely positioned: a child in normal flow has a
+   content height of 0 inside it. The single-photo slide used to be in flow, which is why every
+   one-photo listing rendered a blank 0px photo on phone and tablet. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+
+  @include breakpoint(lg) {
+    flex-direction: row;
+    gap: var(--spacing-300);
+  }
+}
+
+.rail {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: flex;
+    flex: 0 0 64px;
+    flex-direction: column;
+    gap: var(--spacing-200);
+    max-height: 520px;
+    overflow-y: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
+.thumb {
+  position: relative;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--surface-sunken);
+  border: 2px solid transparent;
+  border-radius: var(--radius-200);
+  transition: border-color var(--duration-200) var(--easing-out);
+
+  &:hover {
+    border-color: var(--color-neutral-400);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.thumbActive,
+.thumbActive:hover {
+  border-color: var(--color-primary-500);
+}
+
 .gallery {
   position: relative;
   width: 100%;
@@ -10,6 +71,8 @@
   background-color: var(--surface-sunken);
 
   @include breakpoint(lg) {
+    flex: 1;
+    min-width: 0;
     padding-bottom: 0;
     height: 520px;
     border-radius: var(--radius-300);
@@ -27,47 +90,134 @@
     height: 100%;
   }
   /* stylelint-enable selector-pseudo-class-no-unknown */
+}
 
-  .photoCount {
-    position: absolute;
-    bottom: var(--spacing-300);
-    right: var(--spacing-300);
-    z-index: 20;
-    background-color: color-mix(in srgb, var(--color-neutral-900) 78%, transparent);
-    color: var(--color-white);
-    font-size: var(--font-size-200);
-    font-weight: var(--font-weight-600);
-    letter-spacing: var(--letter-spacing-300);
-    padding: var(--spacing-100) var(--spacing-200);
-    border-radius: var(--radius-100);
-    pointer-events: none;
+.slide {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.emptyState {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-200);
+  background-color: var(--surface-sunken);
+}
+
+.emptyIcon {
+  font-size: var(--font-size-1300);
+  color: var(--color-neutral-700);
+}
+
+.emptyText {
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.soldMark {
+  position: absolute;
+  top: var(--spacing-300);
+  left: var(--spacing-300);
+  z-index: 20;
+  padding: var(--spacing-100) var(--spacing-300);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-300);
+  text-transform: uppercase;
+  color: var(--color-white);
+  background-color: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
+  border-radius: var(--radius-100);
+  pointer-events: none;
+}
+
+.photoCount {
+  position: absolute;
+  bottom: var(--spacing-300);
+  right: var(--spacing-300);
+  z-index: 20;
+  background-color: color-mix(in srgb, var(--color-neutral-900) 78%, transparent);
+  color: var(--color-white);
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-300);
+  padding: var(--spacing-100) var(--spacing-200);
+  border-radius: var(--radius-100);
+  pointer-events: none;
+}
+
+// A thin progress bar in place of dots on a phone; the thumbnail rail does the job at lg.
+.progress {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 20;
+  height: var(--spacing-50);
+  background-color: color-mix(in srgb, var(--color-neutral-900) 30%, transparent);
+  pointer-events: none;
+
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  background-color: var(--color-white);
+  transition: width var(--duration-200) var(--easing-out);
+}
+
+// Prev/next are our own buttons, drawn from tokens. Swiper's stock arrows are its theme blue.
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-700);
+  height: var(--spacing-700);
+  padding: 0;
+  font-size: var(--font-size-900);
+  color: var(--color-neutral-900);
+  cursor: pointer;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-800);
+  box-shadow: var(--shadow-500);
+  transform: translateY(-50%);
+  transition: background-color var(--duration-200) var(--easing-out);
+
+  &:hover {
+    background-color: var(--color-white);
   }
 
-  .slide {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
   }
 
-  .emptyState {
-    position: absolute;
-    inset: 0;
+  @include breakpoint(lg) {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--spacing-200);
-    background-color: var(--surface-sunken);
   }
+}
 
-  .emptyIcon {
-    font-size: var(--font-size-1300);
-    color: var(--color-neutral-700);
-  }
+.arrowPrev {
+  left: var(--spacing-200);
+}
 
-  .emptyText {
-    font-size: var(--font-size-500);
-    color: var(--color-neutral-700);
+.arrowNext {
+  right: var(--spacing-200);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill,
+  .thumb,
+  .arrow {
+    transition: none;
   }
 }

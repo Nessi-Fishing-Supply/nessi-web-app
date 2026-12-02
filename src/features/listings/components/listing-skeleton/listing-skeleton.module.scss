@@ -1,10 +1,17 @@
+@use '@/styles/mixins/breakpoints' as *;
+
 .card {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-400);
+  gap: var(--spacing-200);
   width: 100%;
-  padding: var(--spacing-300);
+  padding: var(--spacing-200);
   border-radius: var(--radius-600);
+
+  @include breakpoint(md) {
+    gap: var(--spacing-400);
+    padding: var(--spacing-300);
+  }
 }
 
 /* The wrapper carries the geometry so the bone inside can simply fill it. This mirrors

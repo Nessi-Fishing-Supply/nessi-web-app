@@ -50,38 +50,40 @@ Listings are the core marketplace entities in Nessi — individual items posted 
 
 ### listings table
 
-| Column               | Type                          | Notes                                             |
-| -------------------- | ----------------------------- | ------------------------------------------------- |
-| id                   | uuid                          | Primary key                                       |
-| seller_id            | uuid                          | FK → auth.users.id (ON DELETE CASCADE)            |
-| member_id            | uuid \| null                  | FK → members.id (null if sold via shop context)   |
-| shop_id              | uuid \| null                  | FK → shops.id (null if sold via member context)   |
-| title                | text                          | Required                                          |
-| description          | text \| null                  |                                                   |
-| price_cents          | integer                       | Price in cents (e.g., 1999 = $19.99)              |
-| category             | listing_category enum         | Required                                          |
-| condition            | listing_condition enum        | Required                                          |
-| status               | listing_status enum           | draft \| active \| sold \| archived               |
-| brand                | text \| null                  |                                                   |
-| model                | text \| null                  |                                                   |
-| quantity             | integer                       | Default 1                                         |
-| weight_oz            | integer \| null               |                                                   |
-| shipping_paid_by     | shipping_paid_by enum \| null |                                                   |
-| shipping_price_cents | integer \| null               |                                                   |
-| cover_photo_url      | text \| null                  | Denormalized from listing_photos for fast queries |
-| location_city        | text \| null                  |                                                   |
-| location_state       | text \| null                  |                                                   |
-| is_visible           | boolean                       | Default true                                      |
-| view_count           | integer                       | Incremented on detail page view                   |
-| favorite_count       | integer                       | Denormalized from favorites table                 |
-| inquiry_count        | integer                       | Denormalized from inquiries table                 |
-| search_vector        | tsvector                      | Full-text search, maintained by trigger           |
-| published_at         | timestamptz \| null           | Set when status → active                          |
-| created_at           | timestamptz                   |                                                   |
-| updated_at           | timestamptz                   |                                                   |
-| sold_at              | timestamptz \| null           | Set when status → sold                            |
-| watcher_count        | integer                       | Watcher count (displayed in quick-edit price)     |
-| deleted_at           | timestamptz \| null           | Soft delete                                       |
+| Column               | Type                          | Notes                                                           |
+| -------------------- | ----------------------------- | --------------------------------------------------------------- |
+| id                   | uuid                          | Primary key                                                     |
+| seller_id            | uuid                          | FK → auth.users.id (ON DELETE CASCADE)                          |
+| member_id            | uuid \| null                  | FK → members.id (null if sold via shop context)                 |
+| shop_id              | uuid \| null                  | FK → shops.id (null if sold via member context)                 |
+| title                | text                          | Required                                                        |
+| description          | text \| null                  |                                                                 |
+| price_cents          | integer                       | Price in cents (e.g., 1999 = $19.99)                            |
+| category             | listing_category enum         | Required                                                        |
+| condition            | listing_condition enum        | Required                                                        |
+| status               | listing_status enum           | draft \| active \| sold \| archived                             |
+| brand                | text \| null                  |                                                                 |
+| model                | text \| null                  |                                                                 |
+| quantity             | integer                       | Default 1                                                       |
+| weight_oz            | integer \| null               |                                                                 |
+| shipping_paid_by     | shipping_paid_by enum \| null |                                                                 |
+| shipping_price_cents | integer \| null               |                                                                 |
+| cover_photo_url      | text \| null                  | Denormalized from listing_photos for fast queries               |
+| location_city        | text \| null                  |                                                                 |
+| location_state       | text \| null                  |                                                                 |
+| attributes           | jsonb                         | Default `{}`. Per-category gear specs — see Attributes          |
+| local_pickup         | boolean                       | Default false. Seller hands it over in person — see Fulfillment |
+| is_visible           | boolean                       | Default true                                                    |
+| view_count           | integer                       | Incremented on detail page view                                 |
+| favorite_count       | integer                       | Denormalized from favorites table                               |
+| inquiry_count        | integer                       | Denormalized from inquiries table                               |
+| search_vector        | tsvector                      | Full-text search, maintained by trigger                         |
+| published_at         | timestamptz \| null           | Set when status → active                                        |
+| created_at           | timestamptz                   |                                                                 |
+| updated_at           | timestamptz                   |                                                                 |
+| sold_at              | timestamptz \| null           | Set when status → sold                                          |
+| watcher_count        | integer                       | Watcher count (displayed in quick-edit price)                   |
+| deleted_at           | timestamptz \| null           | Soft delete                                                     |
 
 ### listing_photos table
 
@@ -93,6 +95,58 @@ Listings are the core marketplace entities in Nessi — individual items posted 
 | thumbnail_url | text \| null | Resized thumbnail WebP URL (generated on upload)   |
 | position      | integer      | Display order (0-based); used for photo reordering |
 | created_at    | timestamptz  |                                                    |
+
+## Attributes (audit M3)
+
+`config/attributes.ts` (`LISTING_ATTRIBUTES`, `getCategoryAttributes`) is the one definition of each
+category's gear specs: rods (type, length, power, action, pieces), reels (type, size, retrieve, gear
+ratio, max drag), and so on; `other` has none. A field is a `select` (stored verbatim), a `number`
+with an optional unit and min/max (`integer` for counts), or short `text` (trimmed, `maxLength`).
+Every attribute is optional. Keys are storage names — renaming one orphans existing values.
+
+- **Server:** `validations/listing-write.ts` (`checkListingWriteFields`) runs in `POST /api/listings`
+  and `PUT /api/listings/[id]` after the whitelist: `attributes` are validated against the category
+  being written, else the stored one (`validations/attributes.ts`: unknown keys rejected, values
+  type-checked, empty values dropped, 400 on failure); a category change with no `attributes` in the
+  same write clears them; `local_pickup` must be a boolean.
+- **Wizards:** `create-wizard/steps/attribute-fields.tsx` renders the category's fields in the
+  Details step, outside that step's react-hook-form provider (standalone controls writing to the
+  wizard store). `detailsSchema` runs the same validator. `CategoryConditionStep` clears
+  `attributes` when the category changes. The edit wizard checks attributes before saving.
+- **Listing page:** `utils/listing-attributes.ts` (`formatListingAttributes`) → spec rows after
+  Condition/Brand/Model/Category, with labels and units; empty or invalid values are omitted.
+- **Search:** `search_vector` indexes attribute _string_ values at weight C
+  (`jsonb_to_tsvector(..., '["string"]')`, migration `20261201000500`). Numbers are not indexed.
+- **Drafts:** `listing_drafts` (a generic JSON blob) is unused by the app; drafts are `listings`
+  rows with `status = 'draft'`, so they carry both new columns.
+
+## Fulfillment: shipping and local pickup (audit M4)
+
+Two columns express every offer; there is no third "fulfillment" column:
+
+| `shipping_paid_by` | `local_pickup` | Meaning                                 |
+| ------------------ | -------------- | --------------------------------------- |
+| set                | false          | Ships only                              |
+| set                | true           | Ships, or the buyer collects it         |
+| NULL               | true           | Pickup only (no shipping price needed)  |
+| NULL               | false          | Neither — legacy rows; cannot be bought |
+
+Pickup happens at `location_city, location_state`. **Never store or show a street address**; the
+exact spot is arranged by message after the sale. The migration backfilled `local_pickup = true`
+on every row with `shipping_paid_by IS NULL`, because that is what the wizard's "Local pickup
+only" always meant.
+
+`utils/fulfillment.ts` is shared by the listing page, cart and checkout: `getFulfillmentOptions`,
+`resolveFulfillment(listing, choice)` (buyer's per-line choice if offered → else shipping if it
+ships → else pickup → else null), `pickupLocationLabel`, `describeListingFulfillment` (the line
+under the price: "Shipping $18 · or local pickup in Duluth, MN", "Local pickup in Eureka Springs,
+AR", "Shipping quoted by the seller" for buyer-paid with no rate).
+
+Sell wizard: the Pricing step's "Local pickup only" (`shippingPreference: 'local_pickup'`) skips
+the Shipping step and asks for the pickup city and state there; the Shipping step asks for the
+buyer-paid **shipping price** (required — checkout refuses buyer-paid listings without one) and
+offers "Also offer local pickup" (`localPickup`) with the same city/state fields
+(`pickup-location-fields.tsx`). Watercraft get a nudge toward pickup in both places.
 
 ## API Routes
 
@@ -154,7 +208,7 @@ All listing API routes live in `src/app/api/listings/`:
 
 `DELETE /api/listings/drafts` — Authenticated + ownership. Hard-deletes a draft (only `status: 'draft'`).
 
-`POST /api/listings/[id]/duplicate` — Authenticated + ownership. Creates a new draft by copying fields from any non-deleted listing (active, sold, archived, or draft). Copies: title, description, category, condition, price_cents, shipping_paid_by, shipping_price_cents, weight_oz, brand, model, quantity, location_city, location_state. Does NOT copy: photos, cover_photo_url, published_at, sold_at, counts, search_vector. Uses `X-Nessi-Context` header for member/shop identity on the new draft. Returns 201 with the new `ListingWithPhotos` (empty photos array).
+`POST /api/listings/[id]/duplicate` — Authenticated + ownership. Creates a new draft by copying fields from any non-deleted listing (active, sold, archived, or draft). Copies: title, description, category, condition, price_cents, shipping_paid_by, shipping_price_cents, weight_oz, brand, model, quantity, location_city, location_state, attributes, local_pickup. Does NOT copy: photos, cover_photo_url, published_at, sold_at, counts, search_vector. Uses `X-Nessi-Context` header for member/shop identity on the new draft. Returns 201 with the new `ListingWithPhotos` (empty photos array).
 
 `GET /api/listings/followed-sellers` — Authenticated. Returns up to 20 recent active listings from members and shops the user follows. Queries the `follows` table to find followed member/shop IDs, then fetches matching active listings ordered by `published_at` descending. Returns `{ listings: ListingWithPhotos[] }` with `AUTH_CACHE_HEADERS`. Returns 401 for unauthenticated requests, `{ listings: [] }` for users with no follows.
 
@@ -245,9 +299,9 @@ The listing creation wizard at `/dashboard/listings/new` is a 5-step flow plus r
 
 1. **Photos** — PhotoManager integration; creates a draft on first upload; min 2 photos
 2. **Category & Condition** — CategorySelector tile grid + ConditionSelector radio list
-3. **Details** — Title (10-80 chars), description (20-2000 chars); live char counters
-4. **Pricing** — Dollar-to-cents input with fee calculator (200ms debounce); shipping preference toggle
-5. **Shipping** — Weight (lbs+oz), dimensions (LxWxH), payer choice; skipped when "Local pickup only"
+3. **Details** — Title (10-80 chars), description (20-2000 chars); live char counters; the category's optional gear attributes
+4. **Pricing** — Dollar-to-cents input with fee calculator (200ms debounce); shipping preference toggle; pickup city/state when "Local pickup only"
+5. **Shipping** — Weight (lbs+oz), payer choice, shipping price when the buyer pays, "Also offer local pickup"; skipped when "Local pickup only"
 6. **Review** — Listing preview card + details summary; "Publish" (→ active, redirect to `/listing/[id]`) or "Save Draft" (→ `/dashboard/listings`)
 
 ### Wizard Architecture

@@ -243,3 +243,24 @@
   color: var(--color-neutral-700);
   line-height: 1.4;
 }
+
+// Watercraft nudge toward local pickup (audit M4). neutral-700 clears 4.5:1 on the wizard body.
+.pickupHint {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: 1.5;
+  color: var(--color-neutral-700);
+}
+
+.recommended {
+  display: inline-block;
+  margin-left: var(--spacing-200);
+  padding: 0 var(--spacing-200);
+  border-radius: var(--radius-circle);
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-700);
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-600);
+  line-height: 1.6;
+  vertical-align: middle;
+}

@@ -9,6 +9,7 @@ import Textarea from '@/components/controls/text-area';
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
 import { detailsSchema } from '@/features/listings/validations/listing';
 
+import AttributeFields from './attribute-fields';
 import styles from './details-step.module.scss';
 
 interface DetailsFormValues {
@@ -16,7 +17,7 @@ interface DetailsFormValues {
   description: string;
 }
 
-export default function DetailsStep() {
+export default function DetailsStep({ errors = {} }: { errors?: Record<string, string> }) {
   const store = useWizardStore();
   const title = store.use.title();
   const description = store.use.description();
@@ -49,8 +50,8 @@ export default function DetailsStep() {
   }, [watch, setField]);
 
   return (
-    <FormProvider {...methods}>
-      <div className={styles.step}>
+    <div className={styles.step}>
+      <FormProvider {...methods}>
         <section className={styles.section}>
           <h2 className={styles.heading}>Describe your item</h2>
 
@@ -78,7 +79,10 @@ export default function DetailsStep() {
             </p>
           </div>
         </section>
-      </div>
-    </FormProvider>
+      </FormProvider>
+
+      {/* Outside the form provider: the attribute controls write to the wizard store directly. */}
+      <AttributeFields error={errors.attributes} />
+    </div>
   );
 }

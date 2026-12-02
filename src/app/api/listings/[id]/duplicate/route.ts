@@ -98,6 +98,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         quantity: source.quantity,
         location_city: source.location_city,
         location_state: source.location_state,
+        attributes: source.attributes,
+        local_pickup: source.local_pickup,
       })
       .select('*, listing_photos(*)')
       .single();

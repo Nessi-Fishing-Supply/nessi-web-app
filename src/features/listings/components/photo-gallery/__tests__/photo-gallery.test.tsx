@@ -12,7 +12,7 @@ vi.mock('swiper/react', () => ({
     <div {...props}>{children}</div>
   ),
 }));
-vi.mock('swiper/modules', () => ({ Navigation: {}, Pagination: {} }));
+vi.mock('swiper/modules', () => ({ Navigation: {} }));
 vi.mock('swiper/css', () => ({}));
 vi.mock('swiper/css/navigation', () => ({}));
 vi.mock('swiper/css/pagination', () => ({}));
@@ -70,6 +70,6 @@ describe('PhotoGallery', () => {
 
     expect(screen.getByLabelText('Photo 1 of 3')).toBeInTheDocument();
     expect(screen.getByLabelText('Photo 3 of 3')).toBeInTheDocument();
-    expect(screen.getByText('1/3')).toBeInTheDocument();
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
   });
 });

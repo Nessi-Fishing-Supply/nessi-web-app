@@ -75,6 +75,11 @@ export type SellerProfile = {
   slug: string;
   created_at: string;
   is_seller: boolean;
+  /** Trust stats. Optional because only the listing detail query selects them. */
+  average_rating?: number | null;
+  review_count?: number;
+  total_transactions?: number;
+  home_state?: string | null;
 };
 
 export type ShopProfile = {
@@ -83,6 +88,10 @@ export type ShopProfile = {
   slug: string;
   created_at: string;
   is_verified: boolean;
+  /** Trust stats. Optional because only the listing detail query selects them. */
+  average_rating?: number | null;
+  review_count?: number;
+  total_transactions?: number;
 };
 
 export type SellerIdentity =

@@ -305,6 +305,66 @@ describe('PUT /api/listings/[id]', () => {
     expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({ title: 'New Title' }));
   });
 
+  function mockOwnedListing(stored: Record<string, unknown>) {
+    const mockUpdate = vi.fn().mockReturnValue({
+      eq: vi.fn().mockResolvedValue({ error: null }),
+    });
+    const mockFrom = vi.fn().mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        eq: vi.fn().mockReturnValue({
+          is: vi.fn().mockReturnValue({
+            single: vi.fn().mockResolvedValue({ data: stored, error: null }),
+            order: vi.fn().mockReturnValue({
+              single: vi.fn().mockResolvedValue({ data: activeListing, error: null }),
+            }),
+          }),
+        }),
+      }),
+      update: mockUpdate,
+    });
+    vi.mocked(createClient).mockResolvedValue({
+      from: mockFrom,
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } } }) },
+      storage: { from: vi.fn() },
+    } as any);
+    return mockUpdate;
+  }
+
+  it('rejects an attribute the listing category does not define, without writing', async () => {
+    const mockUpdate = mockOwnedListing({ seller_id: 'user-123', category: 'rods' });
+
+    const response = await PUT(
+      makePutRequest({ attributes: { gear_ratio: '7.1:1' } }),
+      makeContext(),
+    );
+
+    expect(response.status).toBe(400);
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it('stores validated attributes and local pickup', async () => {
+    const mockUpdate = mockOwnedListing({ seller_id: 'user-123', category: 'rods' });
+
+    const response = await PUT(
+      makePutRequest({ attributes: { power: 'Medium', pieces: 2 }, local_pickup: true }),
+      makeContext(),
+    );
+
+    expect(response.status).toBe(200);
+    expect(mockUpdate).toHaveBeenCalledWith({
+      attributes: { power: 'Medium', pieces: 2 },
+      local_pickup: true,
+    });
+  });
+
+  it('clears attributes when the category changes', async () => {
+    const mockUpdate = mockOwnedListing({ seller_id: 'user-123', category: 'rods' });
+
+    await PUT(makePutRequest({ category: 'reels' }), makeContext());
+
+    expect(mockUpdate).toHaveBeenCalledWith({ category: 'reels', attributes: {} });
+  });
+
   it('returns 400 when no valid fields provided', async () => {
     const mockGetUser = vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } } });
 

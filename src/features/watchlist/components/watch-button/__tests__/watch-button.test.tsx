@@ -1,7 +1,11 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import WatchButton from '../index';
+
+const watchService = vi.hoisted(() => ({ getWatchStatus: vi.fn() }));
+vi.mock('@/features/watchlist/services/watchlist', () => watchService);
 
 const authState = vi.hoisted(() => ({ isAuthenticated: true }));
 const statusState = vi.hoisted(() => ({ is_watching: false, isLoading: false }));
@@ -42,6 +46,8 @@ beforeEach(() => {
   statusState.isLoading = false;
   toggleState.isPending = false;
   mutate.mockReset();
+  watchService.getWatchStatus.mockReset();
+  useAuthModalStore.getState().reset();
   showToast.mockReset();
   push.mockReset();
 });
@@ -86,15 +92,44 @@ describe('WatchButton', () => {
     );
   });
 
-  it('sends a signed-out visitor to the login gate instead of mutating', () => {
+  it('opens the save gate for a signed-out visitor instead of mutating or navigating', () => {
     authState.isAuthenticated = false;
     render(<WatchButton listingId="listing-1" />);
 
     fireEvent.click(screen.getByRole('button'));
 
-    expect(push).toHaveBeenCalledWith('/listing/abc?login=true');
+    const gate = useAuthModalStore.getState();
+    expect(gate.modal).toBe('login');
+    expect(gate.reason).toBe('save-listing');
+    expect(push).not.toHaveBeenCalled();
     expect(mutate).not.toHaveBeenCalled();
     expect(showToast).not.toHaveBeenCalled();
+  });
+
+  it('names the listing in the gate when it has a title', () => {
+    authState.isAuthenticated = false;
+    render(<WatchButton listingId="listing-1" listingTitle="Shimano Stella" />);
+
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(useAuthModalStore.getState().subject).toBe('Shimano Stella');
+  });
+
+  it('after sign-in the continuation saves the listing unless it is already saved', async () => {
+    authState.isAuthenticated = false;
+    watchService.getWatchStatus.mockResolvedValueOnce({ is_watching: false });
+    render(<WatchButton listingId="listing-1" />);
+    fireEvent.click(screen.getByRole('button'));
+    const continuation = useAuthModalStore.getState().continueWith;
+    expect(continuation?.kind).toBe('run');
+    if (continuation?.kind === 'run') continuation.run('user-1');
+    await waitFor(() => expect(mutate).toHaveBeenCalledWith(false));
+
+    mutate.mockClear();
+    watchService.getWatchStatus.mockResolvedValueOnce({ is_watching: true });
+    if (continuation?.kind === 'run') continuation.run('user-1');
+    await waitFor(() => expect(watchService.getWatchStatus).toHaveBeenCalledTimes(2));
+    expect(mutate).not.toHaveBeenCalled();
   });
 
   it('marks itself busy and disabled while the toggle is in flight', () => {
