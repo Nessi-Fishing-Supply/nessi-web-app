@@ -12,117 +12,6 @@
   }
 }
 
-.controls {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  margin-bottom: var(--spacing-400);
-  flex-wrap: nowrap;
-  overflow-x: auto;
-
-  @include breakpoint(md) {
-    flex-wrap: wrap;
-    overflow-x: visible;
-  }
-}
-
-.filterToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  padding: var(--spacing-200) var(--spacing-300);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-700);
-  background-color: var(--surface-overlay);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  cursor: pointer;
-  min-height: 44px;
-  white-space: nowrap;
-  flex-shrink: 0;
-
-  > svg {
-    width: var(--spacing-400);
-    height: var(--spacing-400);
-  }
-
-  &:hover {
-    background-color: var(--surface-raised);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.filterToggleActive {
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  border-color: var(--color-primary-500);
-
-  &:hover {
-    opacity: 0.9;
-  }
-}
-
-.filterToggleLabel {
-  display: none;
-
-  @include breakpoint(md) {
-    display: inline;
-  }
-}
-
-.filterBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  border-radius: 10px;
-  background-color: var(--color-accent-500);
-  color: var(--color-white);
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-700);
-}
-
-.sortWrapper {
-  margin-left: auto;
-  flex-shrink: 0;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-400);
-  transition: grid-template-columns var(--duration-300) ease;
-
-  @include breakpoint(lg) {
-    &.sidebarOpen {
-      grid-template-columns: 260px 1fr;
-    }
-  }
-}
-
-.results {
-  min-width: 0;
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
-  margin-bottom: var(--spacing-500);
-
-  @include breakpoint(md) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
 /* This module declared `.title` TWICE. The second one, written later for a different job, silently
    won — so /search's page heading was styled by a rule nobody wrote for it, and the rule that was
    written for it was dead. One rule now, on the shared mixin. */
@@ -142,6 +31,12 @@
   display: flex;
   align-items: center;
   margin-bottom: var(--spacing-500);
+
+  /* At lg the TopBar's field is always in view and shows this page's query (through the shell
+     store), so a second box here would only duplicate it. */
+  @include breakpoint(lg) {
+    display: none;
+  }
 }
 
 .fieldIcon {
@@ -203,13 +98,25 @@
   }
 }
 
-/* ── The empty-query state ───────────────────────────────────────
-   The same surface as the results, not a different page. */
+/* Recent searches drop down from the empty, focused field. */
 
-.landing {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-800);
+.recents {
+  position: absolute;
+  top: calc(100% + var(--spacing-200));
+  right: 0;
+  left: 0;
+  z-index: var(--z-300);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-500);
+  background: var(--surface-overlay);
+  box-shadow: var(--shadow-300);
+}
+
+/* ── Shop by category ────────────────────────────────────────────
+   The ways in, above the gear while nothing narrows it. */
+
+.categories {
+  margin-bottom: var(--spacing-700);
 }
 
 .railTitle {

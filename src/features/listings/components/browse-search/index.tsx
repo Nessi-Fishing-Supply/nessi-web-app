@@ -1,31 +1,24 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
-import { HiOutlineFilter, HiOutlineSearch, HiOutlineSearchCircle, HiX } from 'react-icons/hi';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { HiOutlineSearch, HiOutlineSearchCircle, HiX } from 'react-icons/hi';
 import Container from '@/components/layout/container';
 import EmptyState from '@/components/layout/empty-state';
-import CategoryTiles from '@/features/editorial/components/category-tiles';
-import FilterChips from '@/features/listings/components/filter-chips';
-import FilterPanel from '@/features/listings/components/filter-panel';
 import RecentSearches from '@/features/listings/components/recent-searches';
-import ResultsGrid from '@/features/listings/components/results-grid';
-import SortSelect from '@/features/listings/components/sort-select';
+import FilteredResults from '@/features/listings/components/results-grid/filtered-results';
 import { useRecentSearches } from '@/features/listings/hooks/use-recent-searches';
 import { useSearchFilters } from '@/features/listings/hooks/use-search-filters';
-import {
-  useSearchListingsInfinite,
-  useTrackSearchSuggestion,
-} from '@/features/listings/hooks/use-search';
-import { LG_MEDIA_QUERY, useMediaQuery } from '@/features/shared/hooks/use-media-query';
+import { useTrackSearchSuggestion } from '@/features/listings/hooks/use-search';
+import useShellStore from '@/features/shell/stores/shell-store';
 import styles from './browse-search.module.scss';
 
 /**
- * What a screen reader hears when the results settle. Singular matters: the live region fires on
- * every settled query, so "1 results" would be read aloud on any search that matches once.
+ * The line above the grid. Singular matters, and it is a live region: "1 results" would be read
+ * aloud on any search that matches once.
  */
-function announceResults(count: number, query: string): string {
-  const noun = count === 1 ? 'result' : 'results';
-  return query ? `${count} ${noun} for ${query}` : `${count} ${noun}`;
+export function describeSearchCount(total: number, query: string): string {
+  if (query) return `${total.toLocaleString()} ${total === 1 ? 'result' : 'results'}`;
+  return `${total.toLocaleString()} ${total === 1 ? 'listing' : 'listings'}`;
 }
 
 /** Long enough that a normal typing rhythm makes one request, short enough to feel live. */
@@ -49,16 +42,23 @@ const MIN_QUERY = 2;
  *
  * The overlay is untouched and still right for the TopBar on every OTHER route, where the page has
  * no field of its own.
+ *
+ * With nothing typed and no filter set it lists every active listing, newest first, under the
+ * category tiles: the same grid, count, sort, filters and Load more a search gets.
  */
-export default function BrowseSearch() {
-  const { filters, setFilter, removeFilter, clearAllFilters, hasActiveFilters, activeFilterCount } =
-    useSearchFilters();
+interface BrowseSearchProps {
+  /**
+   * The "Shop by category" tiles. A server component (it reads which categories have stock), so
+   * the page renders it and hands it in: a client component cannot render an async one itself.
+   */
+  categoryTiles?: ReactNode;
+}
+
+export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
+  const { filters, setFilter, removeFilter } = useSearchFilters();
   const { recentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches } =
     useRecentSearches();
   const trackSuggestion = useTrackSearchSuggestion();
-  // Was `window.innerWidth >= 1000` read inside the click handler: a raw 1000 where the system's
-  // lg is 1024, and imperative, so it never answered again after a resize.
-  const isDesktop = useMediaQuery(LG_MEDIA_QUERY);
   const inputId = useId();
 
   /**
@@ -68,13 +68,39 @@ export default function BrowseSearch() {
    * round trip and the address bar never collects a history entry per keystroke.
    */
   const [draft, setDraft] = useState(filters.q ?? '');
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [fieldFocused, setFieldFocused] = useState(false);
   const hasTracked = useRef(false);
 
   // Back/forward and a tile click both change the URL from outside this field; follow them.
-  useEffect(() => {
+  const [prevQ, setPrevQ] = useState(filters.q);
+  if (prevQ !== filters.q) {
+    setPrevQ(filters.q);
     setDraft(filters.q ?? '');
+  }
+
+  /**
+   * History. A search is a place Back should return to, so the first change typed over a committed
+   * query pushes an entry; the rest of that typing replaces it (no entry per keystroke), and
+   * Enter commits it, so the next search pushes again. A query that arrives from outside this
+   * field — Back/Forward, the TopBar, a tile — is committed too.
+   */
+  const livePushed = useRef(false);
+  const lastWritten = useRef<string | undefined>(filters.q);
+
+  const writeQuery = (next: string) => {
+    if (next === (filters.q ?? '')) return;
+    const history = livePushed.current ? 'replace' : 'push';
+    livePushed.current = true;
+    lastWritten.current = next || undefined;
+    if (next.length === 0) removeFilter('q', undefined, history);
+    else setFilter('q', next, history);
+  };
+
+  useEffect(() => {
+    if (filters.q !== lastWritten.current) {
+      livePushed.current = false;
+      lastWritten.current = filters.q;
+    }
   }, [filters.q]);
 
   useEffect(() => {
@@ -82,23 +108,29 @@ export default function BrowseSearch() {
     if (next === (filters.q ?? '')) return;
 
     const timer = setTimeout(() => {
-      if (next.length === 0) removeFilter('q');
-      else if (next.length >= MIN_QUERY) setFilter('q', next);
+      if (next.length === 0 || next.length >= MIN_QUERY) writeQuery(next);
     }, DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft]);
 
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const next = draft.trim();
+    if (next.length === 0 || next.length >= MIN_QUERY) writeQuery(next);
+    livePushed.current = false;
+  };
+
   const query = filters.q ?? '';
-  const sort = filters.sort || (query ? 'relevance' : 'newest');
-  const showResults = query.length >= MIN_QUERY || hasActiveFilters;
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useSearchListingsInfinite({ ...filters, sort });
-
-  const listings = showResults ? (data?.pages.flatMap((page) => page.listings) ?? []) : [];
-  const total = data?.pages[0]?.total;
+  // The TopBar field shows the query this page is showing. The shell does not read the URL (only
+  // AuthQueryListener may), so the page that owns `?q=` hands it over through the shell store.
+  const setSearchQuery = useShellStore.use.setSearchQuery();
+  useEffect(() => {
+    setSearchQuery(query);
+  }, [query, setSearchQuery]);
+  useEffect(() => () => setSearchQuery(''), [setSearchQuery]);
 
   useEffect(() => {
     hasTracked.current = false;
@@ -113,14 +145,17 @@ export default function BrowseSearch() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
+  // Recent searches are a way to start a search, so they drop down from the empty field while it
+  // has focus rather than standing between the page title and the gear.
+  const showRecents = fieldFocused && draft.length === 0 && recentSearches.length > 0;
+
   return (
-    /* A Container, not a hand-rolled gutter. This surface ran the full viewport width with a 20px
-       inset of its own, so at 1440 the results sat in 1400px while the footer directly beneath
-       them sat in 1200 — the break-out the owner spotted first on Home. */
+    /* A Container, not a hand-rolled gutter: the results share the measure of every other page. */
     <Container className={styles.root}>
       <h1 className={styles.title}>{query ? `Results for “${query}”` : 'Browse gear'}</h1>
 
-      <div className={styles.field}>
+      {/* Hidden at lg, where the TopBar's always-visible field is the search and shows this query. */}
+      <form className={styles.field} onSubmit={handleSubmit}>
         <HiOutlineSearch className={styles.fieldIcon} aria-hidden="true" />
         <label className="sr-only" htmlFor={inputId}>
           Search gear, brands and sellers
@@ -131,6 +166,8 @@ export default function BrowseSearch() {
           className={styles.input}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
+          onFocus={() => setFieldFocused(true)}
+          onBlur={() => setFieldFocused(false)}
           placeholder="Search gear, brands, sellers…"
           autoComplete="off"
           enterKeyHint="search"
@@ -145,110 +182,55 @@ export default function BrowseSearch() {
             <HiX aria-hidden="true" />
           </button>
         ) : null}
-      </div>
-
-      {/* Results changing under a live filter is silent otherwise. Announced on the settled query,
-          not on every keystroke, so a screen reader is not read a running commentary. */}
-      <p className="sr-only" role="status">
-        {showResults && !isLoading ? announceResults(total ?? listings.length, query) : ''}
-      </p>
-
-      {showResults ? (
-        <>
-          <div className={styles.controls}>
-            <button
-              type="button"
-              className={`${styles.filterToggle}${filtersOpen || mobileFiltersOpen ? ` ${styles.filterToggleActive}` : ''}`}
-              onClick={() => (isDesktop ? setFiltersOpen((v) => !v) : setMobileFiltersOpen(true))}
-              aria-expanded={filtersOpen}
-              aria-controls="filter-sidebar"
-              aria-label={filtersOpen ? 'Hide filters' : 'Show filters'}
-            >
-              <HiOutlineFilter aria-hidden="true" />
-              <span className={styles.filterToggleLabel}>
-                {filtersOpen ? 'Hide filters' : 'Filters'}
-              </span>
-              {activeFilterCount > 0 ? (
-                <span className={styles.filterBadge}>{activeFilterCount}</span>
-              ) : null}
-            </button>
-
-            {hasActiveFilters ? (
-              <FilterChips
-                filters={filters}
-                onRemoveFilter={removeFilter}
-                onClearAll={clearAllFilters}
-              />
-            ) : null}
-
-            <div className={styles.sortWrapper}>
-              <SortSelect
-                value={sort}
-                onChange={(value) => setFilter('sort', value)}
-                showRelevance={!!query}
-              />
-            </div>
-          </div>
-
-          <div className={`${styles.layout}${filtersOpen ? ` ${styles.sidebarOpen}` : ''}`}>
-            <FilterPanel
-              filters={filters}
-              onFilterChange={(key, value) =>
-                setFilter(key, value as string | string[] | number | boolean | undefined)
-              }
-              onClearAll={clearAllFilters}
-              activeFilterCount={activeFilterCount}
-              resultCount={total}
-              isOpen={filtersOpen}
-              isMobileOpen={mobileFiltersOpen}
-              onMobileClose={() => setMobileFiltersOpen(false)}
-            />
-            <div className={styles.results}>
-              <ResultsGrid
-                listings={listings}
-                isLoading={isLoading}
-                hasMore={!!hasNextPage}
-                isLoadingMore={isFetchingNextPage}
-                onLoadMore={fetchNextPage}
-                total={total}
-                empty={
-                  hasActiveFilters ? (
-                    <EmptyState
-                      icon={<HiOutlineFilter />}
-                      message="Nothing matches those filters"
-                      description="Loosen a filter or two and the gear will come back."
-                      ctaLabel="Clear all filters"
-                      onCtaClick={clearAllFilters}
-                    />
-                  ) : (
-                    <EmptyState
-                      icon={<HiOutlineSearchCircle />}
-                      message={`Nothing turned up for “${query}”`}
-                      description='Try a broader term — "reel" finds more than a model number.'
-                    />
-                  )
-                }
-              />
-            </div>
-          </div>
-        </>
-      ) : (
-        /* The empty-query state. Not a different page — the same surface, showing the ways in. */
-        <div className={styles.landing}>
-          {recentSearches.length > 0 ? (
+        {showRecents ? (
+          <div className={styles.recents}>
             <RecentSearches
               searches={recentSearches}
               onSelect={(term) => setDraft(term)}
               onRemove={removeRecentSearch}
               onClearAll={clearRecentSearches}
             />
-          ) : null}
-          <div>
-            <h2 className={styles.railTitle}>Shop by category</h2>
-            <CategoryTiles />
           </div>
-        </div>
-      )}
+        ) : null}
+      </form>
+
+      {/* The ways in stay above the gear while nothing narrows it; once a search or a filter is
+          doing the narrowing they would only push the results down. */}
+      {categoryTiles && !query ? (
+        <section className={styles.categories} aria-labelledby={`${inputId}-categories`}>
+          <h2 id={`${inputId}-categories`} className={styles.railTitle}>
+            Shop by category
+          </h2>
+          {categoryTiles}
+        </section>
+      ) : null}
+
+      {/* Every active listing, newest first, when nothing is typed: Browse is the page that lists
+          everything for sale (audit B4). A query or a filter narrows the same grid in place. */}
+      <section aria-label={query ? `Results for ${query}` : 'All gear'}>
+        <FilteredResults
+          describeCount={describeSearchCount}
+          empty={(failed) =>
+            failed ? (
+              /* Never offers a query back: the old copy suggested "reel" even when "reel" was
+                 the search that had just come up empty. */
+              <EmptyState
+                icon={<HiOutlineSearchCircle />}
+                message={`Nothing turned up for “${failed}”`}
+                description="Check the spelling, try fewer words, or clear the search to see everything listed."
+                ctaLabel="Clear search"
+                onCtaClick={() => setDraft('')}
+              />
+            ) : (
+              <EmptyState
+                icon={<HiOutlineSearchCircle />}
+                message="No gear listed right now"
+                description="New gear lands most days, so check back soon."
+              />
+            )
+          }
+        />
+      </section>
     </Container>
   );
 }

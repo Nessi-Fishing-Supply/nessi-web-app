@@ -1,0 +1,101 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-300);
+}
+
+/* ── Toolbar ─────────────────────────────────────────────────────
+   Filters on the left, sort on the right, at every width. On a phone the trigger used to be an
+   unlabeled funnel; it now says what it is and how many filters are on (audit P7). */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+}
+
+.filterToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-800);
+  background-color: var(--surface-overlay);
+  color: var(--color-neutral-900);
+  font-family: inherit;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-200) var(--easing-out),
+    border-color var(--duration-200) var(--easing-out);
+
+  > svg {
+    width: var(--spacing-500);
+    height: var(--spacing-500);
+    flex-shrink: 0;
+  }
+
+  &:hover {
+    background-color: var(--surface-raised);
+  }
+
+  &:focus-visible {
+    outline: var(--spacing-50) solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &[data-active='true'] {
+    border-color: var(--color-primary-500);
+    background-color: var(--color-primary-100);
+    color: var(--color-primary-500);
+  }
+}
+
+.filterBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--spacing-500);
+  height: var(--spacing-500);
+  padding: 0 var(--spacing-100);
+  border-radius: var(--radius-800);
+  background-color: var(--color-primary-500);
+  color: var(--color-white);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-700);
+  line-height: 1;
+}
+
+.count {
+  margin: 0;
+  min-height: var(--spacing-500);
+  font-size: var(--font-size-600);
+  color: var(--color-neutral-700);
+}
+
+/* ── Panel + grid ────────────────────────────────────────────────
+   One column on a phone (the panel is a sheet there). From lg the panel is a rail beside the
+   grid when it is open. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-500);
+
+  @include breakpoint(lg) {
+    &[data-sidebar='open'] {
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+  }
+}
+
+.results {
+  min-width: 0;
+}

@@ -14,7 +14,15 @@ vi.mock('@/features/listings/components/browse-search', () => ({
   default: () => <div data-testid="browse-search" />,
 }));
 
-import SearchPage from '../page';
+vi.mock('@/features/editorial/components/category-tiles', () => ({
+  default: () => <nav aria-label="Categories" />,
+}));
+
+vi.mock('@/features/editorial/services/editorial', () => ({
+  getCategoriesWithStock: async () => ['rods', 'reels', 'line', 'watercraft'],
+}));
+
+import SearchPage, { generateMetadata } from '../page';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -50,5 +58,17 @@ describe('SearchPage', () => {
     // A single character can never match: both autocomplete and full-text search need two.
     await expect(SearchPage(props({ q: 'a' }))).rejects.toThrow('NEXT_REDIRECT:/search');
     expect(redirect).toHaveBeenCalledWith('/search');
+  });
+
+  it('keeps query and filter views out of the index, and the bare Browse page in it', async () => {
+    expect((await generateMetadata(props({}))).robots).toBeUndefined();
+    expect((await generateMetadata(props({ q: 'reel' }))).robots).toEqual({
+      index: false,
+      follow: true,
+    });
+    expect((await generateMetadata(props({ condition: 'good' }))).robots).toEqual({
+      index: false,
+      follow: true,
+    });
   });
 });

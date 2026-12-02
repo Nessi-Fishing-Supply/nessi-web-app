@@ -9,8 +9,6 @@ import ConditionFilter from '../condition-filter';
 import PriceRangeFilter from '../price-range-filter';
 import StateFilter from '../state-filter';
 import BooleanFilter from '../boolean-filter';
-import SpeciesFilter from '../species-filter';
-import ListingTypeFilter from '../listing-type-filter';
 import styles from './filter-panel.module.scss';
 
 interface FilterPanelProps {
@@ -22,6 +20,14 @@ interface FilterPanelProps {
   isOpen: boolean;
   isMobileOpen: boolean;
   onMobileClose: () => void;
+  /** A category page is already one category: the Category group would only lead off it. */
+  hideCategory?: boolean;
+}
+
+/** The mobile sheet's apply button. "Show 1 results" is what it used to say. */
+function showResultsLabel(count: number | undefined): string {
+  if (count === undefined) return 'Show results';
+  return `Show ${count.toLocaleString()} ${count === 1 ? 'result' : 'results'}`;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -36,6 +42,7 @@ export default function FilterPanel({
   isOpen,
   isMobileOpen,
   onMobileClose,
+  hideCategory = false,
 }: FilterPanelProps) {
   const mobileRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -101,13 +108,15 @@ export default function FilterPanel({
         </button>
       )}
 
-      <details className={styles.group} open>
-        <summary className={styles.groupTitle}>Category</summary>
-        <CategoryFilter
-          selected={(filters.category ?? []) as ListingCategory[]}
-          onChange={(val) => onFilterChange('category', val)}
-        />
-      </details>
+      {hideCategory ? null : (
+        <details className={styles.group} open>
+          <summary className={styles.groupTitle}>Category</summary>
+          <CategoryFilter
+            selected={(filters.category ?? []) as ListingCategory[]}
+            onChange={(val) => onFilterChange('category', val)}
+          />
+        </details>
+      )}
 
       <details className={styles.group} open>
         <summary className={styles.groupTitle}>Condition</summary>
@@ -143,21 +152,9 @@ export default function FilterPanel({
         />
       </div>
 
-      <details className={styles.group}>
-        <summary className={styles.groupTitle}>Species</summary>
-        <SpeciesFilter
-          selected={filters.species ?? []}
-          onChange={(val) => onFilterChange('species', val)}
-        />
-      </details>
-
-      <details className={styles.group}>
-        <summary className={styles.groupTitle}>Listing Type</summary>
-        <ListingTypeFilter
-          selected={filters.listing_type ?? []}
-          onChange={(val) => onFilterChange('listing_type', val)}
-        />
-      </details>
+      {/* Species and Listing Type are not offered: the search route accepts both params and
+          ignores them, because no column backs either yet (docs/launch-checklist.md). Their
+          components stay in place for the day one does. */}
     </>
   );
 
@@ -191,7 +188,7 @@ export default function FilterPanel({
             <div className={styles.mobileBody}>{filterContent}</div>
             <div className={styles.mobileFooter}>
               <button className={styles.showResultsButton} onClick={onMobileClose} type="button">
-                Show {resultCount !== undefined ? `${resultCount} ` : ''}results
+                {showResultsLabel(resultCount)}
               </button>
             </div>
           </div>,

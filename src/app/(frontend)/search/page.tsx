@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { redirect } from 'next/navigation';
 import type { Metadata } from 'next';
+import CategoryTiles from '@/features/editorial/components/category-tiles';
+import { getCategoriesWithStock } from '@/features/editorial/services/editorial';
 import BrowseSearch from '@/features/listings/components/browse-search';
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -43,7 +45,9 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
   return {
     title,
     description: q ? `Find ${q} fishing gear on Nessi` : 'Search for fishing gear on Nessi',
-    ...(hasFilters && { robots: { index: false, follow: true } }),
+    // Only the bare Browse page is worth indexing. A query or filter view is one of endless
+    // near-duplicates of it, so those are followed but kept out of the index.
+    ...((q || hasFilters) && { robots: { index: false, follow: true } }),
   };
 }
 
@@ -63,11 +67,19 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
    * It used to branch here — `BrowseLanding` with no query, `SearchResults` with one — so the same
    * URL rendered two entirely different pages and searching read as a navigation. The server part
    * still earns its place: `generateMetadata`, the `robots` directive on filtered views, and the
-   * single-character redirect above all belong here rather than in the client.
+   * single-character redirect above all belong here rather than in the client. So do the category
+   * tiles: they read which categories have stock, which is server work, and pass in as a slot.
    */
+  // Every category with active stock, not the default six photographed ones (audit F6).
+  const stocked = await getCategoriesWithStock();
+
   return (
     <Suspense>
-      <BrowseSearch />
+      <BrowseSearch
+        categoryTiles={
+          stocked.length > 0 ? <CategoryTiles categories={stocked} compact /> : undefined
+        }
+      />
     </Suspense>
   );
 }

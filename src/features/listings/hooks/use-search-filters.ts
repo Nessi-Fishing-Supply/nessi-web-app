@@ -6,6 +6,19 @@ import type { ListingCategory, ListingCondition } from '../types/listing';
 
 const ARRAY_PARAMS = new Set(['category', 'condition', 'species', 'listing_type']);
 
+/** Params that are not filters: the query, the sort and paging. */
+const NON_FILTER_PARAMS = new Set(['q', 'page', 'limit', 'sort']);
+
+/**
+ * Params the search route accepts and ignores (no column backs them yet). The panel does not offer
+ * them, so a stale link carrying one must not light up the filter count or a chip.
+ */
+const INERT_PARAMS = new Set(['species', 'listing_type']);
+
+function isCountedFilter(key: string, exclude: ReadonlySet<string>): boolean {
+  return !NON_FILTER_PARAMS.has(key) && !INERT_PARAMS.has(key) && !exclude.has(key);
+}
+
 function parseFilters(params: URLSearchParams): SearchFilters {
   const filters: SearchFilters = {};
 
@@ -48,11 +61,11 @@ function parseFilters(params: URLSearchParams): SearchFilters {
   return filters;
 }
 
-function countActiveFilters(params: URLSearchParams): number {
+function countActiveFilters(params: URLSearchParams, exclude: ReadonlySet<string>): number {
   let count = 0;
 
   for (const [key, value] of params.entries()) {
-    if (key === 'q' || key === 'page' || key === 'limit' || key === 'sort') continue;
+    if (!isCountedFilter(key, exclude)) continue;
     if (ARRAY_PARAMS.has(key)) {
       count += value.split(',').filter(Boolean).length;
     } else {
@@ -63,14 +76,43 @@ function countActiveFilters(params: URLSearchParams): number {
   return count;
 }
 
-export function useSearchFilters() {
+export type HistoryMode = 'push' | 'replace';
+
+interface UseSearchFiltersOptions {
+  /**
+   * URL params this page does not treat as filters. A category page passes `['category']`: the
+   * page is the category, so a `?category=` param is neither applied, counted nor shown as a chip.
+   */
+  exclude?: string[];
+}
+
+export function useSearchFilters({ exclude = [] }: UseSearchFiltersOptions = {}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const excluded = new Set(exclude);
 
   const filters = parseFilters(searchParams);
+  for (const key of excluded) delete filters[key as keyof SearchFilters];
+  // Inert params never reach the chips or the request; see INERT_PARAMS.
+  delete filters.species;
+  delete filters.listing_type;
 
-  const setFilter = (key: string, value: string | string[] | number | boolean | undefined) => {
+  /**
+   * Refinements replace the history entry by default; a search the shopper submits pushes one, so
+   * Back returns to the previous search instead of skipping it.
+   */
+  const navigate = (next: URLSearchParams, history: HistoryMode) => {
+    const href = `${pathname}?${next.toString()}`;
+    if (history === 'push') router.push(href, { scroll: false });
+    else router.replace(href, { scroll: false });
+  };
+
+  const setFilter = (
+    key: string,
+    value: string | string[] | number | boolean | undefined,
+    history: HistoryMode = 'replace',
+  ) => {
     const next = new URLSearchParams(searchParams.toString());
 
     if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) {
@@ -88,10 +130,10 @@ export function useSearchFilters() {
     }
 
     next.delete('page');
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    navigate(next, history);
   };
 
-  const removeFilter = (key: string, value?: string) => {
+  const removeFilter = (key: string, value?: string, history: HistoryMode = 'replace') => {
     const next = new URLSearchParams(searchParams.toString());
 
     if (value !== undefined && ARRAY_PARAMS.has(key)) {
@@ -112,24 +154,26 @@ export function useSearchFilters() {
     }
 
     next.delete('page');
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
+    navigate(next, history);
   };
 
   const clearAllFilters = () => {
     const next = new URLSearchParams();
     const q = searchParams.get('q');
     if (q) next.set('q', q);
+    const sort = searchParams.get('sort');
+    if (sort) next.set('sort', sort);
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
 
   const hasActiveFilters = (() => {
     for (const key of searchParams.keys()) {
-      if (key !== 'q' && key !== 'page' && key !== 'limit' && key !== 'sort') return true;
+      if (isCountedFilter(key, excluded)) return true;
     }
     return false;
   })();
 
-  const activeFilterCount = countActiveFilters(searchParams);
+  const activeFilterCount = countActiveFilters(searchParams, excluded);
 
   return {
     filters,

@@ -1,9 +1,19 @@
 import { createClient } from '@/libs/supabase/server';
 import { LISTING_CARD_SELECT, attachSellers } from '@/features/listings/services/listing-seller';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import { buildPrefixTsQuery, sanitizeIlikeTerm } from '@/features/listings/services/search-query';
 import { NextResponse } from 'next/server';
 
-// Full-text search for listings with filters for category, condition, price, and location.
+// The subset of the PostgREST filter builder the facet filters use, shared by table and RPC queries
+type FilterableQuery = {
+  is: (...args: any[]) => any;
+  eq: (...args: any[]) => any;
+  in: (...args: any[]) => any;
+  gte: (...args: any[]) => any;
+  lte: (...args: any[]) => any;
+};
+
+// Search listings by keyword, best match first, with category, condition, price and location filters
 export async function GET(req: Request) {
   try {
     const supabase = await createClient();
@@ -20,9 +30,8 @@ export async function GET(req: Request) {
     const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
     const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit') ?? '24', 10)));
 
-    // species and listing_type are accepted but no-op (columns don't exist yet)
-    // searchParams.get('species')
-    // searchParams.get('listing_type')
+    // species and listing_type are accepted but ignored: the columns don't exist yet, so the
+    // filter panel does not offer them (see docs/launch-checklist.md)
 
     if (q !== null && q.length < 2) {
       return NextResponse.json(
@@ -33,7 +42,7 @@ export async function GET(req: Request) {
 
     const offset = (page - 1) * limit;
 
-    const applyFilters = (base: ReturnType<typeof supabase.from>) => {
+    const applyFilters = <T extends FilterableQuery>(base: T): T => {
       let query = base.is('deleted_at', null).eq('status', 'active');
 
       if (category) {
@@ -62,10 +71,10 @@ export async function GET(req: Request) {
         query = query.eq('shipping_paid_by', 'seller');
       }
 
-      return query;
+      return query as T;
     };
 
-    const applySorting = (base: ReturnType<typeof supabase.from>, usedFts: boolean) => {
+    const applySorting = <T extends { order: (...args: any[]) => any }>(base: T): T => {
       if (sort === 'price_asc') {
         return base.order('price_cents', { ascending: true });
       } else if (sort === 'price_desc') {
@@ -74,89 +83,103 @@ export async function GET(req: Request) {
         return base.order('watcher_count', { ascending: false });
       } else if (sort === 'newest') {
         return base.order('published_at', { ascending: false });
-      } else if (sort === 'relevance' && usedFts) {
-        // FTS returns results ordered by rank by default; fall back to published_at
-        return base.order('published_at', { ascending: false });
       } else {
         return base.order('published_at', { ascending: false });
       }
     };
 
     // --- Primary FTS attempt ---
-    let usedFts = false;
     let listings: ListingWithPhotos[] | null = null;
     let total = 0;
 
     if (q) {
-      usedFts = true;
+      const tsQuery = buildPrefixTsQuery(q);
+      let ftsCount = 0;
 
-      // Count
-      const countQuery = applyFilters(
-        supabase.from('listings').select('*', { count: 'exact', head: true }),
-      ).textSearch('search_vector', q, { type: 'websearch' });
+      if (tsQuery) {
+        // Step 1: matching ids in rank order (or the chosen sort), filtered and paged.
+        // `search_listings` orders by relevance; any explicit sort replaces that order.
+        let idQuery: any = applyFilters(
+          supabase.rpc('search_listings', { search_query: tsQuery }, { count: 'exact' }) as any,
+        ).select('id, price_cents, watcher_count, published_at');
+        if (sort !== 'relevance') idQuery = applySorting(idQuery);
+        const {
+          data: idRows,
+          count,
+          error: idError,
+        } = await idQuery.range(offset, offset + limit - 1);
 
-      const { count: ftsCount, error: countError } = await countQuery;
+        if (idError) {
+          console.error('Search error:', idError);
+          return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+        }
 
-      if (countError) {
-        console.error('Search count error:', countError);
-        return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+        ftsCount = count ?? 0;
+        const ids = ((idRows ?? []) as { id: string }[]).map((row) => row.id);
+
+        if (ids.length > 0) {
+          // Step 2: card data for this page, put back in step 1's order.
+          const { data, error } = await supabase
+            .from('listings')
+            .select(LISTING_CARD_SELECT)
+            .in('id', ids)
+            .order('position', { referencedTable: 'listing_photos', ascending: true });
+
+          if (error) {
+            console.error('Search fetch error:', error);
+            return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+          }
+
+          const byId = new Map(attachSellers(data).map((listing) => [listing.id, listing]));
+          listings = ids.flatMap((id) => byId.get(id) ?? []);
+        } else {
+          listings = [];
+        }
+        total = ftsCount;
       }
 
-      if ((ftsCount ?? 0) > 0) {
-        // FTS has results — fetch them
-        let dataQuery = applyFilters(supabase.from('listings').select(LISTING_CARD_SELECT))
-          .textSearch('search_vector', q, { type: 'websearch' })
-          .range(offset, offset + limit - 1);
+      if (ftsCount === 0) {
+        // FTS returned 0 — fall back to a substring match on title and brand (typos, fragments)
+        const term = sanitizeIlikeTerm(q);
+        const fallbackFilter = `title.ilike.%${term}%,brand.ilike.%${term}%`;
 
-        dataQuery = applySorting(dataQuery, true);
-        dataQuery = dataQuery.order('position', {
-          referencedTable: 'listing_photos',
-          ascending: true,
-        });
+        if (!term) {
+          listings = [];
+          total = 0;
+        } else {
+          const fallbackCountQuery = applyFilters(
+            supabase.from('listings').select('*', { count: 'exact', head: true }),
+          ).or(fallbackFilter);
 
-        const { data, error } = await dataQuery;
+          const { count: fallbackCount, error: fallbackCountError } = await fallbackCountQuery;
 
-        if (error) {
-          console.error('Search fetch error:', error);
-          return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+          if (fallbackCountError) {
+            console.error('Fallback count error:', fallbackCountError);
+            return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+          }
+
+          let fallbackDataQuery = applyFilters(
+            supabase.from('listings').select(LISTING_CARD_SELECT),
+          )
+            .or(fallbackFilter)
+            .range(offset, offset + limit - 1);
+
+          fallbackDataQuery = applySorting(fallbackDataQuery);
+          fallbackDataQuery = fallbackDataQuery.order('position', {
+            referencedTable: 'listing_photos',
+            ascending: true,
+          });
+
+          const { data: fallbackData, error: fallbackError } = await fallbackDataQuery;
+
+          if (fallbackError) {
+            console.error('Fallback fetch error:', fallbackError);
+            return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+          }
+
+          listings = attachSellers(fallbackData);
+          total = fallbackCount ?? 0;
         }
-
-        listings = attachSellers(data);
-        total = ftsCount ?? 0;
-      } else {
-        // FTS returned 0 — fall back to ilike trigram-style search
-        usedFts = false;
-
-        const fallbackCountQuery = applyFilters(
-          supabase.from('listings').select('*', { count: 'exact', head: true }),
-        ).or(`title.ilike.%${q}%,brand.ilike.%${q}%`);
-
-        const { count: fallbackCount, error: fallbackCountError } = await fallbackCountQuery;
-
-        if (fallbackCountError) {
-          console.error('Fallback count error:', fallbackCountError);
-          return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
-        }
-
-        let fallbackDataQuery = applyFilters(supabase.from('listings').select(LISTING_CARD_SELECT))
-          .or(`title.ilike.%${q}%,brand.ilike.%${q}%`)
-          .range(offset, offset + limit - 1);
-
-        fallbackDataQuery = applySorting(fallbackDataQuery, false);
-        fallbackDataQuery = fallbackDataQuery.order('position', {
-          referencedTable: 'listing_photos',
-          ascending: true,
-        });
-
-        const { data: fallbackData, error: fallbackError } = await fallbackDataQuery;
-
-        if (fallbackError) {
-          console.error('Fallback fetch error:', fallbackError);
-          return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
-        }
-
-        listings = attachSellers(fallbackData);
-        total = fallbackCount ?? 0;
       }
     } else {
       // No search query — plain filtered browse
@@ -176,7 +199,7 @@ export async function GET(req: Request) {
         offset + limit - 1,
       );
 
-      dataQuery = applySorting(dataQuery, usedFts);
+      dataQuery = applySorting(dataQuery);
       dataQuery = dataQuery.order('position', {
         referencedTable: 'listing_photos',
         ascending: true,

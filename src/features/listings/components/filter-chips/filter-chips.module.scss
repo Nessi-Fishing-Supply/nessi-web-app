@@ -30,7 +30,8 @@
   color: var(--color-primary-500);
   font-weight: var(--font-weight-600);
   white-space: nowrap;
-  padding: 0;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-200);
 
   &:hover {
     text-decoration: underline;

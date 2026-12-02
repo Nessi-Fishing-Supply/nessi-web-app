@@ -7,22 +7,3 @@
     padding-block: var(--spacing-800);
   }
 }
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
-  margin-bottom: var(--spacing-600);
-}
-
-.count {
-  margin: 0;
-
-  /* Reserves its own line height so the row does not jump when the count arrives after the
-     query settles. */
-  min-height: var(--spacing-500);
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
-}
