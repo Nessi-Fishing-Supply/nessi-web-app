@@ -40,14 +40,41 @@
   }
 }
 
+.recipient {
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
 .actions {
   display: flex;
   flex-flow: row wrap;
-  gap: var(--spacing-200);
+  gap: var(--spacing-100);
   align-items: center;
+  margin-inline-start: calc(-1 * var(--spacing-300));
+}
 
-  > button {
-    min-height: 44px;
+/* Destructive, but quiet until asked: error ink, no fill. It sits last so a stray tap on the
+   row's first action never lands on it. */
+.deleteLink {
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 0 var(--spacing-300);
+  font-family: inherit;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-error-700);
+  background: none;
+  border: none;
+  border-radius: var(--radius-200);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-error-700);
+    outline-offset: 2px;
   }
 }
 
@@ -57,6 +84,7 @@
   align-items: center;
   gap: var(--spacing-300);
   width: 100%;
+  margin-inline-start: var(--spacing-300);
 }
 
 .confirmText {
@@ -69,8 +97,4 @@
   display: flex;
   flex-flow: row wrap;
   gap: var(--spacing-200);
-
-  > button {
-    min-height: 44px;
-  }
 }

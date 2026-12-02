@@ -39,6 +39,12 @@ export async function POST(req: Request) {
       }
     }
 
+    // Selling is turned off only through /api/members/toggle-seller, which checks for sales in
+    // progress and archives listings. This route may only turn it on (seller onboarding).
+    if (filteredBody.is_seller !== undefined && filteredBody.is_seller !== true) {
+      delete filteredBody.is_seller;
+    }
+
     if (Object.keys(filteredBody).length === 0) {
       return NextResponse.json(
         { error: 'No valid fields to update' },

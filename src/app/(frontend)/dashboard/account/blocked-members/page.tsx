@@ -55,7 +55,12 @@ export default function BlockedMembersPage() {
       {isEmpty ? (
         <div className={styles.empty}>
           <HiOutlineShieldCheck className={styles.emptyIcon} aria-hidden="true" />
-          <p className={styles.emptyText}>You have not blocked anyone</p>
+          <p className={styles.emptyText}>You haven&apos;t blocked anyone</p>
+          <p className={styles.emptyHint}>
+            To block someone, open your conversation with them in Messages, tap their name at the
+            top, then choose Block. They can no longer message you, see your profile or listings, or
+            buy from you. Unblock them here any time.
+          </p>
         </div>
       ) : (
         <div className={styles.list}>

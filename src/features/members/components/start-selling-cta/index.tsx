@@ -1,6 +1,6 @@
 'use client';
 
-import { HiOutlineCurrencyDollar } from 'react-icons/hi';
+import { HiOutlineTag } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import styles from './start-selling-cta.module.scss';
 
@@ -8,19 +8,24 @@ interface StartSellingCtaProps {
   onStartSelling: () => void;
 }
 
+/**
+ * The hub's one invitation to sell, for a member who never has. Calm on purpose: it sits below
+ * their buying, says the fee and the hold in the `/sell` voice, and asks once.
+ */
 export default function StartSellingCta({ onStartSelling }: StartSellingCtaProps) {
   return (
     <div className={styles.card}>
-      <HiOutlineCurrencyDollar className={styles.icon} aria-hidden="true" />
-      <h2 className={styles.heading}>Start selling your gear</h2>
-      <p className={styles.description}>
-        Turn your unused fishing gear into cash. List items for free and reach thousands of anglers.
-      </p>
-      <div className={styles.action}>
-        <Button onClick={onStartSelling} variant="primary">
-          Start selling
-        </Button>
+      <HiOutlineTag className={styles.icon} aria-hidden="true" />
+      <div className={styles.body}>
+        <h2 className={styles.heading}>Got gear you don’t fish anymore?</h2>
+        <p className={styles.description}>
+          Six percent when it sells, nothing before. Nessi holds the buyer’s payment until the gear
+          lands.
+        </p>
       </div>
+      <Button onClick={onStartSelling} variant="secondary" size="sm">
+        Start selling
+      </Button>
     </div>
   );
 }

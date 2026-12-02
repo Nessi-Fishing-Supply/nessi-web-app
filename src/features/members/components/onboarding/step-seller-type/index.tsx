@@ -27,7 +27,7 @@ const SELLER_TYPE_OPTIONS: {
     value: 'shop',
     icon: <HiOfficeBuilding aria-hidden="true" />,
     title: 'Create a shop',
-    description: 'Premium features, custom branding, and unlimited listings.',
+    description: 'A free shop page with its own name and banner, and a team of up to five.',
     note: 'Set up after onboarding from your dashboard',
   },
 ];

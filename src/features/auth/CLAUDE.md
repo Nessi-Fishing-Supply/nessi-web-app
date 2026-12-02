@@ -21,23 +21,20 @@ Authentication feature using Supabase Auth with cookie-based sessions via `@supa
 3. `AuthProvider` listens to `onAuthStateChange` for client-side state
 4. Auth forms call services which use the Supabase browser client
 5. Registration goes through `/api/auth/register` (uses admin client to bypass RLS)
-6. After registration, the modal transitions inline to the OTP input step — user enters the 8-digit code, `verifyOtp()` establishes the session, and the user is auto-logged in and stays on the current page. No `emailRedirectTo`, no callback redirect.
+6. After registration the route answers `{ needsVerification }`. `true` (email confirmations on — hosted, and local since 2026-12-03): the dialog's title becomes "Check your email" and the form shows the code step; `verifyOtp()` establishes the session and the member stays on the current page. `false` (a project that confirms automatically): the form signs straight in with the password. Every auth email (`supabase/templates/*.html`) carries the code **and** a fallback link to `{{ .RedirectTo }}?token_hash=…&type=…`; the app always passes `authCallbackUrl()` (`NEXT_PUBLIC_APP_URL` + `/api/auth/callback`) as that redirect, so links never point at a hardcoded port.
 7. After successful login, `LoginForm` calls `onSuccess`; `AuthModals.handleLoginSuccess` closes the dialog and takes the store's continuation exactly once (`{ kind: 'href' }` → `router.push(href)`, `{ kind: 'sell' }` → shell-store `pendingSell`, consumed by `SellEntryController`; `{ kind: 'run', run(userId) }` → called once, after `getSession()` resolves, with the new session's user id so the action never reads the guest closure; Save, Follow, Message and Make-offer use it and each re-checks server state first so a returning member's existing save/follow is not repeated); with no continuation the user stays on the current page. Onboarding is handled by a persistent banner — not a redirect gate.
 
 ## API Routes
 
-- **`/api/auth/register`** (POST) -- Server-side registration. Validates via `validateRegisterInput()`, creates user with admin client (bypasses RLS), returns `409 DUPLICATE_EMAIL` for existing accounts, sets `Cache-Control: private, no-store`. No `emailRedirectTo` is set — verification is OTP-based.
+- **`/api/auth/register`** (POST) -- Server-side registration. Validates via `validateRegisterInput()`, creates user with admin client (bypasses RLS) with `emailRedirectTo: authCallbackUrl()`, returns `409 DUPLICATE_EMAIL` for existing accounts (an error with confirmations off; a user with no `identities` with them on), records `members.terms_accepted_at` / `terms_version` (`TERMS_VERSION`), and answers `201 { needsVerification }`. `Cache-Control: private, no-store`.
 - **`/api/auth/check-email`** (POST) -- Checks if an email address is already registered. Requires authenticated session (server client). Uses admin client's `auth.admin.listUsers()` with pagination to find matches. Returns `{ available: true }` (200) or `{ available: false, error: 'DUPLICATE_EMAIL' }` (409). Sets `Cache-Control: private, no-store`. Used by the email change flow to pre-check before initiating the change.
-- **`/api/auth/callback`** (GET) -- Simplified for backwards compatibility. Recovery tokens redirect to `/auth/reset-password`. Signup verification is no longer handled here (OTP replaces it). Sanitizes redirect paths to prevent open redirects. Its `?verified=true` / `?auth_error=true` redirect params are consumed (toast, and the login dialog for guests) and stripped by `AuthQueryListener`.
-- **`/api/auth/delete-account`** (DELETE) -- Permanently deletes the authenticated member's account. Requires an authenticated session (server client). Before deletion: checks for active shops owned by the member and releases the member's slug from the `slugs` table. After cleanup, calls `deleteUser()` via admin client.
-
-  **Shop ownership guard:** If the member owns one or more shops, the route returns `409` before deleting:
-
-  ```json
-  { "error": "OWNS_SHOPS", "shops": [{ "id": "uuid", "shop_name": "My Shop" }] }
-  ```
-
-  The account page (`src/app/(frontend)/dashboard/account/page.tsx`) handles this 409 by showing an inline warning inside the deletion confirmation modal. Each shop name is rendered as a link to `/dashboard/shop/settings` so the member can delete their shops before retrying account deletion.
+- **`/api/auth/callback`** (GET) -- Where the fallback link in every auth email lands. Verifies `token_hash` (or exchanges a PKCE `code`); recovery redirects to `/auth/reset-password?step=password`, which opens at the new-password step for a signed-in member; signup and email change go to `/?verified=true`. Sanitizes redirect paths to prevent open redirects. Its `?verified=true` / `?auth_error=true` redirect params are consumed (toast, and the login dialog for guests) and stripped by `AuthQueryListener`.
+- **`/api/auth/delete-account`** (DELETE) -- All-or-nothing deletion, `services/account-deletion.ts` (`deleteAccount(repo, userId)`, repo in `account-deletion-repo.ts`):
+  1. **Check every blocker first, touch nothing.** Active shops, and orders in flight on either side (`IN_FLIGHT_ORDER_STATUSES`: paid, shipped, delivered, verification, disputed). Any → `409 { error: 'ACCOUNT_IN_USE' | 'OWNS_SHOPS', shops: [{id, shop_name}], orders: [{id, role, title, state, href}] }`. The account page's dialog lists each one as a link (buyer → `/dashboard/orders?orderId=`, seller → `/dashboard/sales`).
+  2. **Collect storage paths** (read-only): avatar, `{userId}/…` listing photos walked recursively (`thumbs/` included), owned shops' avatar/banner/listing photos, and `message-images` paths read from the `images[].url` in the metadata of messages the member sent. Photos of a listing someone bought are kept: the buyer's order shows them.
+  3. **`auth.admin.deleteUser()`** — the whole database side happens in that one statement: `handle_member_deletion()` soft-deletes the member's and their shops' listings (sold ones keep `sold`) and releases slugs; `orders.buyer_id` / `orders.seller_id` / `reviews.reviewer_id` / `order_disputes.opened_by` become null ("Former member"); everything else cascades. If it fails, nothing changed.
+  4. **Storage cleanup**, best-effort per bucket.
+     Proof against the local stack: `pnpm tsx --env-file=.env.local scripts/prove-account-deletion.ts`.
 
 ## Auth Pages
 
@@ -71,7 +68,7 @@ All auth service functions except `logout` and `getUserProfile` apply an 8-secon
 - **Invalid OTP code** -- `otp-input` shows an inline error message. User can retry or request a new code.
 - **Expired OTP code** -- `otp-input` shows an expired message and prompts the user to resend. 60-second resend cooldown prevents abuse.
 - **OTP rate limiting** -- Supabase rate limit errors are surfaced as a friendly "Too many attempts. Please wait before trying again." message.
-- **Owns shops** -- `/api/auth/delete-account` returns `409 OWNS_SHOPS` with a `shops` array when the member has active shops. The account page renders an inline warning in the deletion modal listing each shop as a link to its settings page.
+- **Account in use** -- `/api/auth/delete-account` returns `409` with `shops` and `orders` arrays; the account page's dialog ("Finish these first") links each one.
 - **Generic errors** -- Rendered as-is in form error areas with `role="alert"` and `aria-live="assertive"`.
 
 ## Key Patterns
@@ -81,7 +78,7 @@ All auth service functions except `logout` and `getUserProfile` apply an 8-secon
 - Client-side: Components use browser client from `src/libs/supabase/client.ts`
 - Admin operations: Registration uses admin client from `src/libs/supabase/admin.ts`
 - Route protection: `proxy.ts` guards routes in both directions -- unauthenticated users are redirected from `/dashboard/*` and `/shop/transfer/*` to `/?login=true&returnTo=<path>`, authenticated users redirected from guarded auth pages to `/`; `/auth/reset-password` is excluded from this guard (needed during recovery)
-- No `emailRedirectTo` usage -- OTP verification is fully in-app; no redirect URLs are passed to Supabase for registration
+- Code first, link as fallback -- every auth email carries both; redirects always come from `authCallbackUrl()` (`src/features/auth/constants.ts`), never `window.location` or a hardcoded port. Local mail: Mailpit at http://127.0.0.1:54424; `scripts/prove-auth-email.ts` runs sign-up and both reset paths end to end
 - Onboarding is banner-based, not redirect-based -- `LoginForm` does not call `checkOnboardingComplete()` or redirect to `/onboarding`
 - Validation split: Yup schemas for client-side forms, pure functions for server-side API routes (no shared dependency)
 - Logout: `useLogout(redirectTo)` from `src/features/shell/hooks/use-logout.ts` is the single implementation (sets `signingOut`, resets the context store, calls `logout()`, then hard-redirects via `window.location.href`); account deletion uses `useLogout('/?account_deleted=true')` and `AuthQueryListener` shows the "Your account has been deleted" toast
@@ -89,7 +86,7 @@ All auth service functions except `logout` and `getUserProfile` apply an 8-secon
 ## Components
 
 - **login-form** -- Email/password login. Props: `onSuccess`, `onError`, `onClose`. On success, calls `onSuccess` to close the modal. No `banner` or `onResendVerification` props. Unverified email error shows an inline resend button. "Reset your password" link points to `/auth/reset-password`.
-- **registration-form** -- Two-step component: form → OTP. After registration API succeeds, transitions inline to the OTP verification step. `onSuccess` fires after OTP verification (not after form submit). Props: `onSuccess`, `onError`, `onSwitchToLogin`, `inviteToken?`, `onInviteAccepted?`. Shows friendly duplicate email error with Sign in link. When `inviteToken` is provided, threads it to `OtpInput` for auto-accept after verification.
+- **registration-form** -- `noValidate` form (the app's inline errors, never the browser bubble), `PasswordChecklist` under the password (four rules from `utils/password-rules.ts`, ticked as met), and a terms checkbox linking `/terms` and `/privacy` (new tab). `onStepChange('form' | 'code')` lets `AuthModals` title the sheet. Two-step component: form → OTP. After registration API succeeds, transitions inline to the OTP verification step. `onSuccess` fires after OTP verification (not after form submit). Props: `onSuccess`, `onError`, `onSwitchToLogin`, `inviteToken?`, `onInviteAccepted?`. Shows friendly duplicate email error with Sign in link. When `inviteToken` is provided, threads it to `OtpInput` for auto-accept after verification.
 - **otp-input** -- Shared OTP code input component. Digit count comes from `OTP_LENGTH` in `src/features/auth/constants.ts` (currently 8) and must match the Supabase project's Authentication → Email → "Email OTP Length" setting. Used by `registration-form` (step 2), `change-email-form` (step 2), and `/auth/reset-password` (step 2). Props: `email`, `type`, `onSuccess`, `onResend`, `inviteToken?`, `onInviteAccepted?`. Features: auto-advance on digit entry, paste support, auto-submit on last digit, 60-second resend cooldown, `autocomplete="one-time-code"` for mobile auto-fill, accessible with `aria-label` per input. When `inviteToken` is present and OTP verification succeeds, calls `acceptShopInvite(inviteToken)` before `onSuccess` — failure is silently caught and never blocks account creation.
 - **change-email-form** -- Two-step component: email input → OTP. Step 1 validates with `changeEmailSchema`, checks same-as-current client-side, calls `checkEmailAvailable` for duplicate detection, then `changeEmail`. Step 2 uses shared `OtpInput` with `type="email_change"`. Props: `currentEmail`, `onSuccess`. Used by `PersonalInfo` component in account settings via a modal.
 

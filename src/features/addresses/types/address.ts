@@ -12,7 +12,11 @@ export type AddressInsert = Omit<
 export type AddressUpdate = Partial<AddressInsert>;
 
 export type AddressFormData = {
-  label: string;
+  /** Who the parcel is for. Defaults to the account holder in the form. */
+  recipient_name: string;
+  phone?: string | null;
+  /** Optional name for the address ("Cabin"). */
+  label?: string | null;
   line1: string;
   line2?: string;
   city: string;

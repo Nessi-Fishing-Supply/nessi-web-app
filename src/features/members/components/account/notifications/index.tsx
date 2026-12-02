@@ -81,39 +81,36 @@ type ToggleItem =
       description: string;
     };
 
+/**
+ * One switch per category the email senders check (`src/features/notifications/utils/
+ * email-preferences.ts`). Each description says exactly which emails it stops — nothing more.
+ */
 const EMAIL_TOGGLES: ToggleItem[] = [
   {
     section: 'email',
-    key: 'marketing',
-    label: 'Marketing emails',
-    description: 'Receive promotional emails and deals',
+    key: 'community_messages',
+    label: 'Messages and offers',
+    description: 'When someone messages you, or makes, counters or answers an offer.',
   },
   {
     section: 'email',
     key: 'order_updates',
-    label: 'Order updates',
-    description: 'Notifications about your orders',
+    label: 'Orders',
+    description:
+      'When an order is shipped, arrives or is paid out, and when a problem is reported.',
   },
   {
     section: 'email',
     key: 'listing_activity',
-    label: 'Listing activity',
-    description: 'Activity on your listings (likes, questions)',
+    label: 'Price drops',
+    description: 'When something you saved drops in price.',
   },
   {
     section: 'email',
-    key: 'community_messages',
-    label: 'Community messages',
-    description: 'Direct messages from other users',
-  },
-];
-
-const BROWSER_TOGGLES: ToggleItem[] = [
-  {
-    section: 'browser',
-    key: 'push_notifications',
-    label: 'Browser notifications',
-    description: 'Show desktop notifications for new messages',
+    key: 'marketing',
+    label: 'News from Nessi',
+    description:
+      'Nessi sends no marketing email today. If that changes, this decides whether you get it.',
   },
 ];
 
@@ -172,6 +169,7 @@ export default function Notifications({ member, userId }: NotificationsProps) {
             checked={checked}
             onChange={(val) => handleToggle(toggle, val)}
             disabled={updateMember.isPending}
+            ariaLabel={`${toggle.label} emails`}
           />
         </li>
       );
@@ -179,12 +177,8 @@ export default function Notifications({ member, userId }: NotificationsProps) {
 
   return (
     <CollapsibleCard title="Notifications">
-      <ul className={styles.list}>
-        <li className={styles.sectionHeading}>Email</li>
-        {renderToggles(EMAIL_TOGGLES)}
-        <li className={styles.sectionHeading}>Browser</li>
-        {renderToggles(BROWSER_TOGGLES)}
-      </ul>
+      <p className={styles.intro}>Choose which emails we send you.</p>
+      <ul className={styles.list}>{renderToggles(EMAIL_TOGGLES)}</ul>
     </CollapsibleCard>
   );
 }

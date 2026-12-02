@@ -1,23 +1,28 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { registerSchema } from '@/features/auth/validations/auth';
 import { RegisterData } from '@/features/auth/types/auth';
 import { useFormState } from '@/features/shared/hooks/use-form-state';
 import { Input, Button, Checkbox } from '@/components/controls';
-import { register as registerUser, resendVerification } from '@/features/auth/services/auth';
+import { register as registerUser, login, resendVerification } from '@/features/auth/services/auth';
 import Grid from '@/components/layout/grid';
 import { AuthFormProps, RegisterFormData, AuthFormResponse } from '@/features/auth/types/forms';
 import OtpInput from '@/features/auth/components/otp-input';
-import { OTP_LENGTH } from '@/features/auth/constants';
+import PasswordChecklist from '@/features/auth/components/password-checklist';
 import styles from './registration-form.module.scss';
+
+export type RegisterStep = 'form' | 'code';
 
 interface RegisterFormProps extends AuthFormProps<RegisterFormData, AuthFormResponse> {
   onSwitchToLogin?: () => void;
   inviteToken?: string;
   onInviteAccepted?: (data: { shopName: string }) => void;
+  /** Tells the dialog which step shows, so its title can say "Check your email" on the code. */
+  onStepChange?: (step: RegisterStep) => void;
 }
 
 const RegisterForm: React.FC<RegisterFormProps> = ({
@@ -26,8 +31,9 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
   onSwitchToLogin,
   inviteToken,
   onInviteAccepted,
+  onStepChange,
 }) => {
-  const [step, setStep] = useState<'form' | 'otp'>('form');
+  const [step, setStep] = useState<RegisterStep>('form');
   const [registeredEmail, setRegisteredEmail] = useState('');
   const { isLoading, error, setLoading, setError } = useFormState();
 
@@ -36,21 +42,36 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
     mode: 'onBlur',
   });
 
+  // A fresh form is always on the first step; tell the dialog, which outlives this component.
+  useEffect(() => {
+    onStepChange?.('form');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const goTo = (next: RegisterStep) => {
+    setStep(next);
+    onStepChange?.(next);
+  };
+
   const handleSubmit = async (data: RegisterFormData) => {
     setLoading(true);
     try {
-      await registerUser(data);
+      const result = await registerUser(data);
       setRegisteredEmail(data.email);
-      setStep('otp');
+
+      if (result?.needsVerification === false) {
+        // The project confirms accounts automatically: there is no code to wait for.
+        await login({ email: data.email, password: data.password });
+        onSuccess?.({ message: 'Account created', email: data.email });
+        return;
+      }
+
+      goTo('code');
     } catch (error: unknown) {
       if (error instanceof Error) {
-        if (error.message === 'DUPLICATE_EMAIL') {
-          setError('DUPLICATE_EMAIL');
-        } else {
-          setError(error.message);
-        }
+        setError(error.message === 'DUPLICATE_EMAIL' ? 'DUPLICATE_EMAIL' : error.message);
       } else {
-        setError('Registration failed. Please try again.');
+        setError('Something went wrong creating your account. Try again.');
       }
       if (onError) onError(error);
     } finally {
@@ -66,25 +87,24 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
     await resendVerification({ email: registeredEmail });
   };
 
-  if (step === 'otp') {
+  if (step === 'code') {
     return (
-      <div>
-        <p>Check your email for the {OTP_LENGTH}-digit code we sent.</p>
-        <OtpInput
-          email={registeredEmail}
-          type="signup"
-          onSuccess={handleOtpSuccess}
-          onResend={handleResend}
-          inviteToken={inviteToken}
-          onInviteAccepted={onInviteAccepted}
-        />
-      </div>
+      <OtpInput
+        email={registeredEmail}
+        type="signup"
+        onSuccess={handleOtpSuccess}
+        onResend={handleResend}
+        inviteToken={inviteToken}
+        onInviteAccepted={onInviteAccepted}
+      />
     );
   }
 
   return (
     <FormProvider {...methods}>
-      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm">
+      {/* noValidate: the browser's "Please fill out this field" bubble would pre-empt the
+          inline messages below, which say what to do in the app's voice. */}
+      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error === 'DUPLICATE_EMAIL' ? (
           <div role="alert" className="errorMessage">
             An account with that email already exists.{' '}
@@ -104,14 +124,14 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
         <Grid columns={2}>
           <Input
             name="firstName"
-            label="First Name"
+            label="First name"
             type="text"
             isRequired
             autoComplete="given-name"
           />
           <Input
             name="lastName"
-            label="Last Name"
+            label="Last name"
             type="text"
             isRequired
             autoComplete="family-name"
@@ -122,13 +142,28 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
           name="password"
           label="Password"
           type="password"
-          showPasswordStrength
           isRequired
           autoComplete="new-password"
         />
-        <Checkbox name="terms" label="I accept the terms and conditions" isRequired />
+        <PasswordChecklist name="password" id="register-password-rules" />
+        <Checkbox
+          name="terms"
+          isRequired
+          label={
+            <>
+              I agree to the{' '}
+              <Link href="/terms" target="_blank" rel="noopener" className={styles.termsLink}>
+                terms of service
+              </Link>{' '}
+              and have read the{' '}
+              <Link href="/privacy" target="_blank" rel="noopener" className={styles.termsLink}>
+                privacy notice
+              </Link>
+            </>
+          }
+        />
         <Button type="submit" fullWidth loading={isLoading}>
-          Sign up
+          Create account
         </Button>
       </form>
     </FormProvider>

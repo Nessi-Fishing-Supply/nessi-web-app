@@ -42,6 +42,7 @@ export default function StepFishingIdentity() {
         <div className={styles.section}>
           <p className={styles.sectionLabel}>What do you fish for?</p>
           <PillSelector
+            layout="wrap"
             options={SPECIES_OPTIONS}
             selected={primarySpecies}
             onChange={setPrimarySpecies}
@@ -52,6 +53,7 @@ export default function StepFishingIdentity() {
         <div className={styles.section}>
           <p className={styles.sectionLabel}>How do you fish?</p>
           <PillSelector
+            layout="wrap"
             options={TECHNIQUE_OPTIONS}
             selected={primaryTechnique}
             onChange={setPrimaryTechnique}

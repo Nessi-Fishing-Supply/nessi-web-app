@@ -8,6 +8,7 @@ import { useToast } from '@/components/indicators/toast/context';
 import { useAuth } from '@/features/auth/context';
 import { useUpdateMember, useCompleteOnboarding } from '@/features/members/hooks/use-member';
 import useOnboardingStore from '@/features/members/stores/onboarding-store';
+import { onboardingNextStep } from '@/features/members/utils/onboarding-next-step';
 
 import styles from './step-bio.module.scss';
 
@@ -23,7 +24,6 @@ export default function StepBio() {
   const fishingData = useOnboardingStore.use.fishingData();
   const sellerTypeData = useOnboardingStore.use.sellerTypeData();
   const bioData = useOnboardingStore.use.bioData();
-  const avatarUrl = useOnboardingStore.use.avatarUrl();
   const setBioData = useOnboardingStore.use.setBioData();
   const prevStep = useOnboardingStore.use.prevStep();
   const reset = useOnboardingStore.use.reset();
@@ -54,7 +54,6 @@ export default function StepBio() {
       await updateMember.mutateAsync({
         userId: user.id,
         data: {
-          avatar_url: avatarUrl,
           primary_species: fishingData.primarySpecies,
           primary_technique: fishingData.primaryTechnique,
           home_state: fishingData.homeState || null,
@@ -65,18 +64,15 @@ export default function StepBio() {
 
       await completeOnboarding.mutateAsync(user.id);
 
-      showToast({
-        message: 'Welcome to Nessi!',
-        description: 'Your profile is all set.',
-        type: 'success',
-      });
+      const next = onboardingNextStep(intentData.intent, sellerTypeData.sellerType);
+      showToast({ message: 'Welcome to Nessi', description: next.description, type: 'success' });
 
       reset();
-      router.push('/');
+      router.push(next.href);
     } catch {
       showToast({
-        message: 'Something went wrong.',
-        description: 'Please try again.',
+        message: 'Your profile did not save',
+        description: 'Try again in a moment.',
         type: 'error',
       });
     }

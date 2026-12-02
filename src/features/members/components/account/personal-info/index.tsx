@@ -136,6 +136,7 @@ export default function PersonalInfo({ member, userId }: PersonalInfoProps) {
                 onSave={handleFirstNameSave}
                 placeholder="Add first name"
                 ariaLabel="first name"
+                validate={(v) => (v ? null : 'Enter your first name')}
               />
             </div>
           </div>
@@ -148,6 +149,7 @@ export default function PersonalInfo({ member, userId }: PersonalInfoProps) {
                 onSave={handleLastNameSave}
                 placeholder="Add last name"
                 ariaLabel="last name"
+                validate={(v) => (v ? null : 'Enter your last name')}
               />
             </div>
           </div>

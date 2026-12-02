@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reset your password</title>
+  </head>
+  <!-- Nessi auth email. Kept in step with src/features/email/templates/layout.ts by hand: Supabase
+       renders these itself (Go templates), so they cannot import the app's layout. The CODE is the
+       primary path: the app's dialog asks for it. The link is a fallback for someone reading the
+       email on the device they signed up on; it lands on the app's /api/auth/callback, which is
+       {{ .RedirectTo }} — the app passes NEXT_PUBLIC_APP_URL + /api/auth/callback. -->
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f5;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    "
+  >
+    <table
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      style="background-color: #f4f4f5; padding: 40px 16px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            style="
+              max-width: 560px;
+              background-color: #ffffff;
+              border-radius: 8px;
+              overflow: hidden;
+            "
+          >
+            <tr>
+              <td style="background-color: #0f172a; padding: 24px 32px">
+                <span style="color: #ffffff; font-size: 22px; font-weight: 700">Nessi</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 32px">
+                <h1 style="margin: 0 0 12px; font-size: 20px; color: #0f172a">
+                  Reset your password
+                </h1>
+                <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #374151">
+                  Enter this code on the Nessi page where you asked to reset your password.
+                </p>
+                <p style="margin: 0 0 8px; font-size: 13px; color: #6b7280">Your code</p>
+                <p
+                  style="
+                    margin: 0 0 24px;
+                    font-size: 32px;
+                    font-weight: 700;
+                    letter-spacing: 6px;
+                    color: #0f172a;
+                    font-family: 'SF Mono', Menlo, Consolas, monospace;
+                  "
+                >
+                  {{ .Token }}
+                </p>
+                <p style="margin: 0 0 24px; font-size: 14px; line-height: 1.6; color: #374151">
+                  Or
+                  <a
+                    href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery"
+                    style="color: #0f766e"
+                    >choose a new password with this link</a
+                  >. The code and the link work once and expire in an hour.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="padding: 20px 32px; border-top: 1px solid #e5e7eb; background-color: #f9fafb"
+              >
+                <p style="margin: 0; color: #9ca3af; font-size: 12px; line-height: 1.5">
+                  You're receiving this because a password reset was requested for your Nessi
+                  account. If it wasn't you, ignore this email; your password has not changed.
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

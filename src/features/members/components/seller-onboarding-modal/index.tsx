@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { HiUser, HiOfficeBuilding } from 'react-icons/hi';
 
+import Link from 'next/link';
 import Modal from '@/components/layout/modal';
 import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
@@ -29,13 +30,13 @@ const SELLER_OPTIONS: {
     value: 'free',
     icon: <HiUser aria-hidden="true" />,
     title: 'Sell on your profile',
-    description: 'List items for free with basic features. Great for casual sellers.',
+    description: 'List under your own name. Nothing to set up.',
   },
   {
     value: 'shop',
     icon: <HiOfficeBuilding aria-hidden="true" />,
     title: 'Create a shop',
-    description: 'Premium features, custom branding, and unlimited listings.',
+    description: 'A free shop page with its own name and banner, and a team of up to five.',
   },
 ];
 
@@ -106,8 +107,8 @@ export default function SellerOnboardingModal({
       {
         onSuccess: () => {
           showToast({
-            message: 'Welcome, seller!',
-            description: "You're all set to start listing your gear.",
+            message: 'Selling is on',
+            description: 'List your first piece of gear whenever you’re ready.',
             type: 'success',
           });
           onComplete('free');
@@ -131,26 +132,22 @@ export default function SellerOnboardingModal({
             Start selling on Nessi
           </h2>
 
-          <div className={styles.body}>
-            <p className={styles.bodyText}>
-              Nessi is a community marketplace for fishing gear. When you become a seller, you can
-              list your used or new tackle, rods, reels, and more — reaching buyers across the
-              country.
-            </p>
-            <p className={styles.bodyText}>
-              All transactions are processed securely through our payment system. Funds are held
-              until the buyer confirms receipt, protecting both parties.
-            </p>
-            <p className={styles.bodyText}>
-              As a seller, you are responsible for accurate item descriptions, fair pricing, and
-              shipping within the agreed timeframe. Misrepresenting items may result in account
-              suspension.
-            </p>
-            <p className={styles.bodyText}>
-              Ready to get started? Choose how you want to sell — list on your profile for free or
-              set up a full shop with premium features.
-            </p>
-          </div>
+          {/* Three lines in the /sell voice: what it costs, where the money is, what you owe the
+              buyer. The second is the one nothing else said: payouts are not open yet. */}
+          <ul className={styles.points}>
+            <li className={styles.bodyText}>
+              <strong>Six percent when it sells</strong> (99&cent; under $15). Nothing to list,
+              nothing monthly.
+            </li>
+            <li className={styles.bodyText}>
+              <strong>Nessi holds the buyer’s payment</strong> until the gear arrives as described.
+              Payouts to your bank are coming soon; until then, your completed sales wait for you
+              here.
+            </li>
+            <li className={styles.bodyText}>
+              <strong>You describe it honestly</strong> and ship it promptly, or arrange the pickup.
+            </li>
+          </ul>
 
           <div className={styles.termsRow}>
             <input
@@ -162,7 +159,11 @@ export default function SellerOnboardingModal({
               className={styles.checkbox}
             />
             <label htmlFor="seller-terms-checkbox" className={styles.termsLabel}>
-              I agree to Nessi&apos;s seller terms and marketplace policies
+              I agree to the{' '}
+              <Link href="/terms#selling" target="_blank" className={styles.termsLink}>
+                seller terms
+                <span className="sr-only"> (opens in a new tab)</span>
+              </Link>
             </label>
           </div>
 

@@ -152,8 +152,14 @@ enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
 # in emails.
 site_url = "http://127.0.0.1:3000"
-# A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://127.0.0.1:3000"]
+# URLs auth emails may link back to. The app passes NEXT_PUBLIC_APP_URL + /api/auth/callback as
+# the redirect (see authCallbackUrl in src/features/auth/constants.ts), so any local port must be
+# allowed: `*` matches a port, `**` any path. A redirect not on this list falls back to site_url.
+additional_redirect_urls = [
+  "https://127.0.0.1:3000",
+  "http://localhost:*/**",
+  "http://127.0.0.1:*/**",
+]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to the local API URL (http://127.0.0.1:<port>/auth/v1).
@@ -205,8 +211,11 @@ enable_signup = true
 # If enabled, a user will be required to confirm any email change on both the old, and new email
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
-# If enabled, users need to confirm their email address before signing in.
-enable_confirmations = false
+# If enabled, users need to confirm their email address before signing in. On, to match the hosted
+# project: sign-up sends a code (supabase/templates/confirmation.html) to the mail catcher
+# (Mailpit, http://127.0.0.1:54424). The app also copes with it off: the register route reports
+# needsVerification: false and the form signs the new member straight in.
+enable_confirmations = true
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = false
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
@@ -226,7 +235,21 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
+# Auth emails. Each carries the {{ .Token }} code the app's dialogs ask for, plus a fallback link
+# to {{ .RedirectTo }} (the app's /api/auth/callback). The hosted project must be given the same
+# templates by hand (Dashboard → Authentication → Email Templates): see docs/launch-checklist.md.
+[auth.email.template.confirmation]
+subject = "Your Nessi code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Nessi password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.email_change]
+subject = "Confirm your new email for Nessi"
+content_path = "./supabase/templates/email_change.html"
+
 # [auth.email.template.invite]
 # subject = "You have been invited"
 # content_path = "./supabase/templates/invite.html"

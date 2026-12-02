@@ -1,9 +1,13 @@
 'use client';
 
+import { useState } from 'react';
+import Link from 'next/link';
 import { useToast } from '@/components/indicators/toast/context';
 import CollapsibleCard from '@/components/layout/collapsible-card';
+import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import Toggle from '@/components/controls/toggle';
 import { useSellerPreconditions, useToggleSeller } from '@/features/members/hooks/use-seller';
+import { describeSellerDisable } from '@/features/members/utils/seller-disable';
 import type { Member } from '@/features/members/types/member';
 
 import styles from './seller-settings.module.scss';
@@ -12,59 +16,61 @@ interface SellerSettingsProps {
   member: Member;
 }
 
+/**
+ * Turning profile selling on or off. Off is checked first (`describeSellerDisable`): a sale in
+ * progress blocks it with the reason and a link to Sales; active listings are archived, so the
+ * seller is told so and asked to confirm. Nothing changes in one tap without saying what.
+ */
 export default function SellerSettings({ member }: SellerSettingsProps) {
   const { showToast } = useToast();
-  const { data: preconditions } = useSellerPreconditions(member.is_seller ?? false);
-  const toggleSeller = useToggleSeller();
-
   const isSeller = member.is_seller ?? false;
-  const canToggleOff = preconditions?.canDisable ?? true;
-  const isToggleDisabled = toggleSeller.isPending || (isSeller && !canToggleOff);
+  const { data: preconditions, isLoading: checking } = useSellerPreconditions(isSeller);
+  const toggleSeller = useToggleSeller();
+  const [confirmOff, setConfirmOff] = useState(false);
 
-  const handleToggle = async (value: boolean) => {
+  const check = describeSellerDisable({
+    activeListingsCount: preconditions?.activeListingsCount ?? 0,
+    activeOrdersCount: preconditions?.activeOrdersCount ?? 0,
+  });
+  const blocked = isSeller && !!preconditions && !check.canDisable;
+  // Until the check is back, turning off is not offered: it could be blocked.
+  const isToggleDisabled = toggleSeller.isPending || blocked || (isSeller && checking);
+
+  const save = async (value: boolean) => {
     try {
       await toggleSeller.mutateAsync(value);
-
       showToast({
-        message: 'Saved',
-        description: value ? 'Seller mode enabled' : 'Seller mode disabled',
+        message: value ? 'Selling is on' : 'Selling is off',
+        description: value
+          ? 'You can list your gear now.'
+          : 'You can turn it back on anytime from here.',
         type: 'success',
         duration: 2000,
       });
-    } catch {
+    } catch (error) {
       showToast({
-        message: 'Something went wrong',
-        description: 'Could not save your preferences. Please try again.',
+        message: 'That didn’t save',
+        description: error instanceof Error ? error.message : 'Please try again.',
         type: 'error',
       });
     }
   };
 
-  const getToggleAriaLabel = () => {
-    if (isSeller && !canToggleOff) {
-      const parts = [];
-      if (preconditions?.activeListingsCount) {
-        parts.push(
-          `${preconditions.activeListingsCount} active listing${preconditions.activeListingsCount === 1 ? '' : 's'} must be closed first`,
-        );
-      }
-      if (preconditions?.activeOrdersCount) {
-        parts.push(
-          `${preconditions.activeOrdersCount} active order${preconditions.activeOrdersCount === 1 ? '' : 's'} must be completed first`,
-        );
-      }
-      return `Enable selling - disabled: ${parts.join(', ')}`;
+  const handleToggle = (value: boolean) => {
+    if (!value && check.needsConfirmation) {
+      setConfirmOff(true);
+      return;
     }
-    return undefined;
+    void save(value);
   };
 
   return (
     <CollapsibleCard title="Seller settings">
       <div className={styles.item}>
         <div className={styles.label}>
-          <span className={styles.labelText}>Enable selling on your profile</span>
+          <span className={styles.labelText}>Sell on your profile</span>
           <span className={styles.description}>
-            Allow buyers to discover your listings and shop
+            List gear under your own name. Shops have their own settings.
           </span>
         </div>
         <Toggle
@@ -72,35 +78,41 @@ export default function SellerSettings({ member }: SellerSettingsProps) {
           checked={isSeller}
           onChange={handleToggle}
           disabled={isToggleDisabled}
-          ariaLabel={getToggleAriaLabel()}
+          ariaLabel={
+            blocked
+              ? `Sell on your profile. Can’t turn off: ${check.blockedReason}`
+              : 'Sell on your profile'
+          }
         />
       </div>
 
-      {isSeller && canToggleOff && (
-        <p className={styles.warning}>
-          Turning off seller mode will hide your listings from public view. You can turn it back on
-          anytime.
-        </p>
-      )}
-
-      {isSeller && !canToggleOff && (
+      {blocked && (
         <div className={styles.preconditionMessage} role="status" aria-live="polite">
-          {preconditions?.activeListingsCount ? (
-            <p>
-              You have {preconditions.activeListingsCount} active{' '}
-              {preconditions.activeListingsCount === 1 ? 'listing' : 'listings'} that must be closed
-              before disabling seller mode.
-            </p>
-          ) : null}
-          {preconditions?.activeOrdersCount ? (
-            <p>
-              You have {preconditions.activeOrdersCount} active{' '}
-              {preconditions.activeOrdersCount === 1 ? 'order' : 'orders'} that must be completed
-              first.
-            </p>
-          ) : null}
+          <p>{check.blockedReason}</p>
+          <p>
+            <Link href="/dashboard/sales" className={styles.link}>
+              Go to Sales
+            </Link>
+          </p>
         </div>
       )}
+
+      {isSeller && !blocked && preconditions && (
+        <p className={styles.warning}>{check.consequences.join(' ')}</p>
+      )}
+
+      <ConfirmationDialog
+        isOpen={confirmOff}
+        onClose={() => setConfirmOff(false)}
+        onConfirm={() => {
+          setConfirmOff(false);
+          void save(false);
+        }}
+        title="Turn off selling?"
+        message={check.consequences.join(' ')}
+        confirmLabel="Turn off selling"
+        variant="destructive"
+      />
     </CollapsibleCard>
   );
 }

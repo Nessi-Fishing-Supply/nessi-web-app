@@ -54,6 +54,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const validated = (await addressSchema.validate(body, {
       abortEarly: false,
+      stripUnknown: true,
     })) as AddressFormData;
 
     const address = await createAddressServer(user.id, validated);

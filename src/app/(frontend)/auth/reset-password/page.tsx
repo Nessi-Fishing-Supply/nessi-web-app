@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
@@ -11,6 +11,8 @@ import { resetPasswordSchema } from '@/features/auth/validations/auth';
 import { useFormState } from '@/features/shared/hooks/use-form-state';
 import { useToast } from '@/components/indicators/toast/context';
 import OtpInput from '@/features/auth/components/otp-input';
+import PasswordChecklist from '@/features/auth/components/password-checklist';
+import { useAuth } from '@/features/auth/context';
 import styles from './reset-password.module.scss';
 
 type Step = 'email' | 'otp' | 'password';
@@ -48,8 +50,8 @@ function EmailStep({ onSuccess }: { onSuccess: (email: string) => void }) {
   return (
     <FormProvider {...methods}>
       <h1>Reset your password</h1>
-      <p>Enter your email address and we&apos;ll send you a code to reset your password.</p>
-      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm">
+      <p>Enter the email you signed up with and we&apos;ll send you a code.</p>
+      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error && (
           <div className="errorMessage" role="alert">
             {error}
@@ -91,7 +93,7 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
     <FormProvider {...methods}>
       <h1>Set a new password</h1>
       <p>Choose a strong password for your account.</p>
-      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm">
+      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error && (
           <div className="errorMessage" role="alert">
             {error}
@@ -99,15 +101,15 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
         )}
         <Input
           name="password"
-          label="New Password"
+          label="New password"
           type="password"
           isRequired
-          showPasswordStrength
           autoComplete="new-password"
         />
+        <PasswordChecklist name="password" id="reset-password-rules" />
         <Input
           name="confirmPassword"
-          label="Confirm Password"
+          label="Confirm password"
           type="password"
           isRequired
           autoComplete="new-password"
@@ -120,11 +122,23 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
   );
 }
 
+const noSubscribe = () => () => {};
+const linkStepSnapshot = () =>
+  new URLSearchParams(window.location.search).get('step') === 'password';
+const linkStepServerSnapshot = () => false;
+
 export default function ResetPassword() {
-  const [step, setStep] = useState<Step>('email');
+  const [chosenStep, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const { showToast } = useToast();
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
+
+  // The link in the reset email lands on /api/auth/callback, which verifies it, signs the member
+  // in and sends them here with ?step=password: they skip straight to choosing a new password.
+  const arrivedByLink = useSyncExternalStore(noSubscribe, linkStepSnapshot, linkStepServerSnapshot);
+  const step: Step =
+    chosenStep === 'email' && arrivedByLink && isAuthenticated ? 'password' : chosenStep;
 
   return (
     <div className={styles.container}>
@@ -142,6 +156,7 @@ export default function ResetPassword() {
             <h1>Check your email</h1>
             <OtpInput
               email={email}
+              mentionLink
               type="recovery"
               onSuccess={() => setStep('password')}
               onResend={async () => {
@@ -155,8 +170,8 @@ export default function ResetPassword() {
             onSuccess={() => {
               showToast({
                 type: 'success',
-                message: 'Password updated!',
-                description: 'You are now logged in.',
+                message: 'Password updated',
+                description: 'You are signed in with your new password.',
               });
               router.push('/');
             }}

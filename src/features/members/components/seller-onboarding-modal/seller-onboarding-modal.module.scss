@@ -35,6 +35,30 @@
   margin: 0;
 }
 
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  margin: 0;
+  padding-left: var(--spacing-500);
+
+  strong {
+    font-weight: var(--font-weight-600);
+    color: var(--color-neutral-900);
+  }
+}
+
+.termsLink {
+  color: var(--color-primary-500);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
 .termsRow {
   display: flex;
   align-items: flex-start;

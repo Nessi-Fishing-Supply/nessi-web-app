@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/client';
+import { authCallbackUrl } from '@/features/auth/constants';
 
 export const AUTH_TIMEOUT_MS = 8000;
 
@@ -33,7 +34,7 @@ export const register = async (data: {
 
     const json = await res.json();
     if (!res.ok) throw new Error(json.error || 'Registration failed');
-    return json;
+    return json as { needsVerification: boolean };
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
       throw new Error('Something went wrong. Check your connection and try again.');
@@ -77,12 +78,16 @@ export const getUserProfile = async () => {
 export const sendResetCode = async (data: { email: string }) => {
   const supabase = createClient();
   const { error } = await withTimeout(
-    supabase.auth.resetPasswordForEmail(data.email),
+    // The email carries the code and a link; the link lands on the callback, which opens
+    // /auth/reset-password at the new-password step.
+    supabase.auth.resetPasswordForEmail(data.email, {
+      redirectTo: authCallbackUrl(),
+    }),
     AUTH_TIMEOUT_MS,
   );
 
   if (error) throw new Error(error.message);
-  return { message: 'Reset code sent! Check your email.' };
+  return { message: 'Reset code sent. Check your email.' };
 };
 
 export const resetPassword = async (data: { newPassword: string; confirmNewPassword: string }) => {
@@ -127,18 +132,19 @@ export const resendVerification = async (data: { email: string }) => {
     supabase.auth.resend({
       type: 'signup',
       email: data.email,
+      options: { emailRedirectTo: authCallbackUrl() },
     }),
     AUTH_TIMEOUT_MS,
   );
 
   if (error) throw new Error(error.message);
-  return { message: 'Verification email sent!' };
+  return { message: 'Verification email sent.' };
 };
 
 export const changeEmail = async (data: { newEmail: string }) => {
   const supabase = createClient();
   const { error } = await withTimeout(
-    supabase.auth.updateUser({ email: data.newEmail }),
+    supabase.auth.updateUser({ email: data.newEmail }, { emailRedirectTo: authCallbackUrl() }),
     AUTH_TIMEOUT_MS,
   );
 
@@ -178,7 +184,7 @@ export const checkEmailAvailable = async (data: { email: string }) => {
 export const resendEmailChangeCode = async (data: { newEmail: string }) => {
   const supabase = createClient();
   const { error } = await withTimeout(
-    supabase.auth.updateUser({ email: data.newEmail }),
+    supabase.auth.updateUser({ email: data.newEmail }, { emailRedirectTo: authCallbackUrl() }),
     AUTH_TIMEOUT_MS,
   );
 

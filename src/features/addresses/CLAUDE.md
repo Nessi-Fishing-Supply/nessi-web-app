@@ -7,7 +7,7 @@ Saved shipping addresses for authenticated buyers — store and reuse up to 5 ad
 ## Architecture
 
 - **types/address.ts** — Database-derived types: `Address` (Row), `AddressInsert`, `AddressUpdate`, `AddressFormData`, `MAX_ADDRESSES = 5`
-- **validations/address.ts** — Yup schema validating: `label` (max 50 chars), `line1` / `line2` (max 100 chars), `city` (max 50 chars), `state` (2-char US code from `US_STATES`), `zip` (5-digit or 5+4 format), `is_default` (boolean)
+- **validations/address.ts** — Yup schema validating: `recipient_name` (required, max 100), `phone` (optional, blank → null), `label` (optional, blank → null, max 50 chars), `line1` / `line2` (max 100 chars), `city` (max 50 chars), `state` (2-char US code from `US_STATES`), `zip` (5-digit or 5+4 format), `is_default` (boolean)
 - **services/address-server.ts** — Server-side Supabase queries: `getAddressesServer`, `getAddressServer`, `createAddressServer` (enforces 5-cap before insert), `updateAddressServer`, `deleteAddressServer` (auto-promotes next address to default when deleted was default), `getDefaultAddressServer`
 - **services/address.ts** — Client-side fetch wrappers calling API routes: `getAddresses`, `createAddress`, `updateAddress`, `deleteAddress`, `setDefaultAddress`
 - **hooks/use-addresses.ts** — Tanstack Query hooks for address data fetching and mutations with optimistic updates. See Hooks table below.
@@ -16,19 +16,21 @@ Saved shipping addresses for authenticated buyers — store and reuse up to 5 ad
 
 ### addresses table
 
-| Column     | Type         | Notes                               |
-| ---------- | ------------ | ----------------------------------- |
-| id         | uuid         | Primary key                         |
-| user_id    | uuid         | FK → members.id (ON DELETE CASCADE) |
-| label      | text         | Display name (e.g. "Home", "Work")  |
-| line1      | text         | Street address line 1               |
-| line2      | text \| null | Street address line 2 (optional)    |
-| city       | text         | City name                           |
-| state      | text         | 2-char US state code                |
-| zip        | text         | 5-digit or 5+4 ZIP code             |
-| is_default | boolean      | Default NOW() false                 |
-| created_at | timestamptz  | Default NOW()                       |
-| updated_at | timestamptz  | Auto-updated by trigger             |
+| Column         | Type         | Notes                                                                                                                                     |
+| -------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| id             | uuid         | Primary key                                                                                                                               |
+| user_id        | uuid         | FK → members.id (ON DELETE CASCADE)                                                                                                       |
+| label          | text \| null | Optional name ("Cabin"); a card without one is titled by its street (`utils/format-address.ts`)                                           |
+| recipient_name | text \| null | Who the parcel is for. The form defaults it to the account holder. Null on rows saved before 2026-12-03: those ship to the account holder |
+| phone          | text \| null | Optional, for the carrier (7–15 digits)                                                                                                   |
+| line1          | text         | Street address line 1                                                                                                                     |
+| line2          | text \| null | Street address line 2 (optional)                                                                                                          |
+| city           | text         | City name                                                                                                                                 |
+| state          | text         | 2-char US state code                                                                                                                      |
+| zip            | text         | 5-digit or 5+4 ZIP code                                                                                                                   |
+| is_default     | boolean      | Default NOW() false                                                                                                                       |
+| created_at     | timestamptz  | Default NOW()                                                                                                                             |
+| updated_at     | timestamptz  | Auto-updated by trigger                                                                                                                   |
 
 **Constraints:** UNIQUE(user_id, label) — one label per user.
 
@@ -71,7 +73,15 @@ Saved shipping addresses for authenticated buyers — store and reuse up to 5 ad
 - **Server client** — Uses `@/libs/supabase/server` (not admin client), matching the listings and cart service patterns.
 - **Client services** — Thin `@/libs/fetch` wrappers calling `/api/addresses/*` routes. No direct Supabase usage on the client.
 
+## The form (`AddressFormModal`)
+
+A `BottomSheet` (sheet on phone, dialog from md): Full name, Street address, Apartment (optional),
+City on its own row, State and ZIP sharing a row in equal halves, Phone (optional), Name this address
+(optional), default checkbox; Cancel is `light outline`, the one primary is Add/Save. The card's
+actions are quiet (`ghost` Edit / Make default, red text Delete that asks first) so the section's
+only accent is "Add address". Both API routes validate with `stripUnknown`.
+
 ## Related Features
 
 - `src/features/members/` — `user_id` FK ties addresses to the authenticated member
-- `src/features/checkout/` — the address step lists these as radio cards (default preselected) and adds new ones through `AddressFormModal`, whose optional `onSaved(address)` lets checkout select the address just created. The chosen address is snapshotted onto the checkout and every order.
+- `src/features/checkout/` — the address step lists these as radio cards (default preselected) and adds new ones through `AddressFormModal`, whose optional `onSaved(address)` lets checkout select the address just created. The chosen address is snapshotted onto the checkout and every order: `name` is the address's `recipient_name` (falling back to the account holder) and `phone` rides along; checkout review, confirmation and the order panel (buyer and seller) show both.

@@ -43,6 +43,14 @@
   color: var(--color-neutral-700);
 }
 
+.emptyHint {
+  max-width: var(--width-prose);
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-500);
+  color: var(--color-neutral-700);
+}
+
 .skeletonList {
   display: flex;
   flex-direction: column;

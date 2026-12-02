@@ -13,6 +13,11 @@ interface OtpInputProps {
   onResend: () => Promise<void>;
   inviteToken?: string;
   onInviteAccepted?: (data: { shopName: string }) => void;
+  /**
+   * Adds that the same email carries a link. True where the link completes the same step
+   * (password reset): someone reading the email on their phone can tap instead of typing.
+   */
+  mentionLink?: boolean;
 }
 
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -24,6 +29,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
   onResend,
   inviteToken,
   onInviteAccepted,
+  mentionLink = false,
 }) => {
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [error, setError] = useState<string | null>(null);
@@ -146,12 +152,11 @@ const OtpInput: React.FC<OtpInputProps> = ({
 
   return (
     <div className={styles.container}>
-      <p className={styles.emailText}>
-        Enter the code sent to <span className={styles.emailAddress}>{email}</span>
-      </p>
-
-      <p id="otp-instructions" className={styles.instructions}>
-        Enter each digit of the {OTP_LENGTH}-digit verification code below.
+      {/* One sentence says what happened and where: the dialog title already says "Check your
+          email", and the boxes say the rest. It also describes the digit group. */}
+      <p id="otp-instructions" className={styles.emailText}>
+        We sent an {OTP_LENGTH}-digit code to <span className={styles.emailAddress}>{email}</span>.
+        {mentionLink && ' You can also open the link in that email.'}
       </p>
 
       {isVerifying ? (

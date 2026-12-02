@@ -18,12 +18,6 @@
   color: var(--color-neutral-900);
 }
 
-.instructions {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  text-align: center;
-}
-
 // Mobile-first: OTP_LENGTH boxes must fit a 320-375px viewport, so boxes flex to
 // the available width at the base breakpoint and take fixed sizes from tablet up.
 .digitGroup {

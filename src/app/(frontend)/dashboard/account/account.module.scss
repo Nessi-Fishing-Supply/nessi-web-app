@@ -1,445 +1,329 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Account Page — clean white with warm accents
+   Account settings — on the dashboard's own page surface, with the same gutter, title and
+   measure as every other dashboard page. It used to paint itself white under an orange rule.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .page {
-  width: 100%;
-  min-height: 100vh;
-  background: var(--color-surface-100);
+  @include dashboard-page;
 }
 
-/* ── Clean hero with orange accent line ── */
-.hero {
-  position: relative;
-  width: 100%;
-
-  /* Inline padding on the page ramp, not a hand-picked step. It was 16 / 32 / 48px against every
-     other dashboard page's 16 / 24 / 40, so this page's heading sat 8px right of every other
-     one's — a nudge you feel navigating and cannot name. */
-  padding: var(--spacing-700) var(--spacing-page-sm);
-  background: var(--color-surface-100);
-  border-bottom: 3px solid var(--color-accent-500);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-800) var(--spacing-page-md);
-  }
-
-  @include breakpoint(lg) {
-    padding: var(--spacing-800) var(--spacing-page-lg);
-  }
-}
-
-.heroContent {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-600);
-}
-
-.heroText {
+.header {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-100);
 }
 
-.heroTitle {
+.title {
   @include page-title;
 }
 
-.heroSubtitle {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+.subtitle {
   margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
 }
 
 .viewProfile {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: var(--spacing-50);
+  min-height: 44px;
   color: var(--color-primary-600);
   font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
   text-decoration: none;
-  margin-top: var(--spacing-200);
 
   &:hover {
     text-decoration: underline;
   }
-}
 
-.heroIcon {
-  display: inline-flex;
-  align-items: center;
-  color: var(--color-surface-300);
-  font-size: var(--font-size-1300);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1400);
-  }
-
-  // A 10s loop period for a decorative fish, not a UI transition — no --duration-* token
-  // reaches it. `swim` is excused by name in .stylelintrc.json's ignoreAnimations.
-  animation: swim 10s linear infinite;
-}
-
-@keyframes swim {
-  0% {
-    transform: translateX(-140px) translateY(0) rotate(0deg);
-    opacity: 0;
-  }
-
-  2% {
-    transform: translateX(-130px) translateY(0) rotate(-6deg);
-    opacity: 1;
-  }
-
-  /* Rotate up first, then Y follows */
-  4% {
-    transform: translateX(-118px) translateY(-3px) rotate(-8deg);
-  }
-
-  6.25% {
-    transform: translateX(-105px) translateY(-8px) rotate(-4deg);
-  }
-
-  /* Rotate down before Y peaks down */
-  9% {
-    transform: translateX(-88px) translateY(-2px) rotate(8deg);
-  }
-
-  12.5% {
-    transform: translateX(-70px) translateY(8px) rotate(4deg);
-  }
-
-  /* Rotate up before Y rises */
-  15.5% {
-    transform: translateX(-53px) translateY(2px) rotate(-8deg);
-  }
-
-  18.75% {
-    transform: translateX(-35px) translateY(-8px) rotate(-4deg);
-  }
-
-  22% {
-    transform: translateX(-18px) translateY(-2px) rotate(8deg);
-  }
-
-  25% {
-    transform: translateX(0) translateY(8px) rotate(4deg);
-  }
-
-  28% {
-    transform: translateX(18px) translateY(2px) rotate(-8deg);
-  }
-
-  31.25% {
-    transform: translateX(35px) translateY(-8px) rotate(-4deg);
-  }
-
-  34% {
-    transform: translateX(53px) translateY(-2px) rotate(8deg);
-  }
-
-  37.5% {
-    transform: translateX(70px) translateY(8px) rotate(4deg);
-  }
-
-  40.5% {
-    transform: translateX(88px) translateY(2px) rotate(-8deg);
-  }
-
-  43.75% {
-    transform: translateX(105px) translateY(-8px) rotate(-4deg);
-  }
-
-  47% {
-    transform: translateX(123px) translateY(-2px) rotate(8deg);
-  }
-
-  50% {
-    transform: translateX(140px) translateY(8px) rotate(4deg);
-  }
-
-  53% {
-    transform: translateX(158px) translateY(2px) rotate(-8deg);
-  }
-
-  56.25% {
-    transform: translateX(175px) translateY(-8px) rotate(-4deg);
-  }
-
-  59% {
-    transform: translateX(193px) translateY(-2px) rotate(8deg);
-  }
-
-  62.5% {
-    transform: translateX(210px) translateY(8px) rotate(4deg);
-  }
-
-  65.5% {
-    transform: translateX(228px) translateY(2px) rotate(-6deg);
-  }
-
-  68.75% {
-    transform: translateX(245px) translateY(-4px) rotate(-3deg);
-    opacity: 1;
-  }
-
-  72% {
-    transform: translateX(270px) translateY(0) rotate(0deg);
-    opacity: 0;
-  }
-
-  /* Invisible pause before reset */
-  85% {
-    transform: translateX(-140px) translateY(0) rotate(0deg);
-    opacity: 0;
-  }
-
-  100% {
-    transform: translateX(-140px) translateY(0) rotate(0deg);
-    opacity: 0;
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: var(--radius-100);
   }
 }
 
-/* ── Two-column layout ── */
+/* ── Two columns from lg: the person on the left, their settings on the right ── */
 .layout {
-  width: 100%;
-  padding: var(--spacing-600) var(--spacing-page-sm);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-page-md);
-  }
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-500);
 
   @include breakpoint(lg) {
     display: grid;
-    grid-template-columns: 380px 1fr;
+    grid-template-columns: var(--width-menu) minmax(0, 1fr);
     gap: var(--spacing-600);
-    padding: var(--spacing-700) var(--spacing-page-lg);
-  }
-
-  @include breakpoint(xl) {
-    grid-template-columns: 420px 1fr;
-    gap: var(--spacing-700);
+    align-items: start;
   }
 }
 
-/* ── Left sidebar ── */
 .sidebar {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-400);
-  margin-bottom: var(--spacing-600);
 
   @include breakpoint(lg) {
     position: sticky;
     top: calc(var(--shell-top-inset) + var(--spacing-600));
-    margin-bottom: 0;
-    align-self: start;
   }
 }
 
 .profileCard {
-  background: var(--color-surface-100);
-  border-radius: var(--radius-600);
-  border: 1px solid var(--color-neutral-200);
   overflow: hidden;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 5%);
-}
-
-.completenessCard {
-  /* Glass treatment applied via member-completeness.module.scss */
+  background: var(--surface-raised);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-500);
 }
 
 .sidebarLink {
   display: flex;
   align-items: center;
-  gap: var(--spacing-200);
+  gap: var(--spacing-300);
+  min-height: 44px;
   padding: var(--spacing-300) var(--spacing-400);
   font-size: var(--font-size-600);
-  font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
   text-decoration: none;
-  border-radius: var(--radius-300);
+  background: var(--surface-raised);
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-500);
   transition: var(--transition-basic);
-  min-height: 44px;
+
+  > span {
+    flex: 1;
+  }
+
+  svg {
+    flex-shrink: 0;
+    font-size: var(--font-size-800);
+    color: var(--color-neutral-700);
+  }
 
   &:hover {
-    background-color: var(--surface-raised);
-    color: var(--color-neutral-900);
+    background: var(--surface-overlay);
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
   }
-
-  svg {
-    font-size: var(--font-size-800);
-    flex-shrink: 0;
-  }
 }
 
-/* ── Sidebar footer: logout + delete ── */
-.sidebarFooter {
+.sidebarLinkChevron {
+  font-size: var(--font-size-700);
+}
+
+.main {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-200);
-}
+  gap: var(--spacing-400);
+  min-width: 0;
+  max-width: var(--width-column);
 
-.footerActions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-
-  button:first-child {
-    width: 50%;
+  @include breakpoint(md) {
+    gap: var(--spacing-500);
   }
 }
 
-.deleteLink {
-  background: none;
-  border: none;
-  padding: var(--spacing-200) var(--spacing-300);
-  font-size: var(--font-size-700);
+/* ── Foot: session and deletion, quiet and apart ── */
+.foot {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--spacing-400);
+  border-top: 1px solid var(--color-surface-500);
+}
+
+.footRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  padding: var(--spacing-500) 0;
+
+  & + & {
+    border-top: 1px solid var(--color-surface-500);
+  }
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-600);
+  }
+
+  > button {
+    align-self: flex-start;
+    flex-shrink: 0;
+
+    @include breakpoint(md) {
+      align-self: center;
+    }
+  }
+}
+
+.footLabel {
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+.footValue,
+.footHint {
+  margin: var(--spacing-50) 0 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+  overflow-wrap: anywhere;
+}
+
+.deleteButton {
+  min-height: 44px;
+  padding: 0 var(--spacing-300);
+  margin-inline-start: calc(-1 * var(--spacing-300));
+  font-family: inherit;
+  font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   color: var(--color-error-700);
+  background: none;
+  border: none;
+  border-radius: var(--radius-200);
   cursor: pointer;
-  transition: var(--transition-basic);
-  min-height: 44px;
+
+  @include breakpoint(md) {
+    margin-inline-start: 0;
+  }
 
   &:hover {
-    color: var(--color-error-700);
     text-decoration: underline;
   }
 
   &:focus-visible {
     outline: 2px solid var(--color-error-700);
     outline-offset: 2px;
-    border-radius: var(--radius-100);
   }
 }
 
-/* ── Expandable danger panel ── */
-.dangerPanel {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--duration-300) var(--easing-out);
+/* ── Loading ── */
+.skeletonSidebar {
+  display: block;
+  height: calc(var(--spacing-1200) * 4);
 }
 
-.dangerPanelOpen {
-  grid-template-rows: 1fr;
-}
-
-.dangerPanelInner {
-  overflow: hidden;
-}
-
-.dangerPanelOpen .dangerPanelInner {
-  padding: var(--spacing-400);
-  background: var(--color-error-100);
-  border: 1px solid var(--color-error-200);
-  border-radius: var(--radius-300);
-}
-
-.dangerText {
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-500);
-  margin: 0 0 var(--spacing-400);
-  line-height: 1.6;
-}
-
-/* ── Right main content ── */
-
-/* The reading measure for a column of form rows. 720px is --width-column; it was written as a
-   raw number here, which is how the dashboard came to have four different widths, two of which
-   were not tokens at all. */
-
-.main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-600);
-  min-width: 0;
-  max-width: var(--width-column);
-}
-
-.sections {
+.skeletonMain {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-400);
-
-  @include breakpoint(md) {
-    gap: var(--spacing-600);
-  }
 }
 
-.sectionItem {
-  /* No entrance animation — clean and immediate */
+.skeletonSection {
+  display: block;
+  height: calc(var(--spacing-1200) * 2);
 }
 
-/* ── Delete Modal ── */
-.deleteModal {
-  > h2 {
-    font-size: var(--font-size-900);
-
-    /* Was a raw 800; the weight ramp stops at 700. */
-    font-weight: var(--font-weight-700);
-    color: var(--color-destructive-500);
-    margin-bottom: var(--spacing-300);
-  }
-
-  > p {
-    color: var(--color-neutral-700);
-    font-size: var(--font-size-500);
-    margin-bottom: var(--spacing-600);
-    line-height: 1.6;
-  }
-}
-
-.deleteActions {
+/* ── Delete dialog ── */
+.dialog {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-200);
-
-  @include breakpoint(sm) {
-    flex-direction: row;
-    gap: var(--spacing-300);
-    justify-content: flex-end;
-  }
+  gap: var(--spacing-400);
 }
 
-.shopWarning {
-  > p {
-    color: var(--color-neutral-700);
-    font-size: var(--font-size-500);
-    margin-bottom: var(--spacing-300);
-  }
+.dialogTitle {
+  @include section-title;
 }
 
-.shopWarningHeading {
-  color: var(--color-warning-700);
-  font-size: var(--font-size-900);
-  margin-bottom: var(--spacing-300);
-}
-
-.shopList {
-  list-style: none;
-  padding: 0;
-  margin-bottom: var(--spacing-600);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-}
-
-.shopLink {
-  color: var(--color-primary-600);
+.dialogText {
+  margin: 0;
   font-size: var(--font-size-500);
+  line-height: var(--line-height-500);
+  color: var(--color-neutral-700);
+}
+
+.blockerGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+}
+
+.blockerHeading {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--color-neutral-700);
+}
+
+.blockerHint {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.blockerList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-surface-500);
+  border-radius: var(--radius-400);
+  overflow: hidden;
+
+  > li + li {
+    border-top: 1px solid var(--color-surface-500);
+  }
+}
+
+.blockerLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--spacing-300);
+  align-items: center;
+  min-height: 44px;
+  padding: var(--spacing-300) var(--spacing-400);
+  color: var(--color-neutral-900);
   text-decoration: none;
+  background: var(--surface-raised);
+
+  svg {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    color: var(--color-neutral-700);
+  }
 
   &:hover {
-    text-decoration: underline;
+    background: var(--surface-overlay);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: -2px;
+  }
+}
+
+.blockerTitle {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  overflow-wrap: anywhere;
+}
+
+.blockerState {
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.dialogActions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--spacing-300);
+  padding-top: var(--spacing-200);
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    justify-content: flex-end;
   }
 }

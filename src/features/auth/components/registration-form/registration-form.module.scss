@@ -18,3 +18,21 @@
     color: var(--color-primary-700);
   }
 }
+
+/* The terms and privacy links sit inside the checkbox's label: ink, underlined, so they read as
+   links without pulling the eye off the button below. */
+.termsLink {
+  color: var(--color-primary-600);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: var(--color-primary-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: var(--radius-100);
+  }
+}

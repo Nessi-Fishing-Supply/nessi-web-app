@@ -68,6 +68,7 @@ export default function FishingIdentity({ member, userId }: FishingIdentityProps
           <div className={styles.section}>
             <p className={styles.sectionLabel}>What do you fish for?</p>
             <PillSelector
+              layout="wrap"
               options={SPECIES_OPTIONS}
               selected={member.primary_species ?? []}
               onChange={handleSpeciesChange}
@@ -78,6 +79,7 @@ export default function FishingIdentity({ member, userId }: FishingIdentityProps
           <div className={styles.section}>
             <p className={styles.sectionLabel}>How do you fish?</p>
             <PillSelector
+              layout="wrap"
               options={TECHNIQUE_OPTIONS}
               selected={member.primary_technique ?? []}
               onChange={handleTechniqueChange}

@@ -248,11 +248,15 @@ describe('sendResetCode', () => {
     vi.restoreAllMocks();
   });
 
-  it('calls resetPasswordForEmail without redirectTo', async () => {
+  it("points the email's link at this app's callback, from NEXT_PUBLIC_APP_URL", async () => {
+    vi.stubEnv('NEXT_PUBLIC_APP_URL', 'http://localhost:3001');
     const resetMock = vi.fn().mockResolvedValue({ error: null });
     mockAuth({ resetPasswordForEmail: resetMock });
     await sendResetCode({ email: 'a@b.com' });
-    expect(resetMock).toHaveBeenCalledWith('a@b.com');
+    expect(resetMock).toHaveBeenCalledWith('a@b.com', {
+      redirectTo: 'http://localhost:3001/api/auth/callback',
+    });
+    vi.unstubAllEnvs();
   });
 
   it('throws when resetPasswordForEmail returns an error', async () => {
@@ -279,7 +283,10 @@ describe('changeEmail', () => {
     mockAuth({ updateUser: updateUserMock });
 
     const result = await changeEmail({ newEmail: 'new@example.com' });
-    expect(updateUserMock).toHaveBeenCalledWith({ email: 'new@example.com' });
+    expect(updateUserMock).toHaveBeenCalledWith(
+      { email: 'new@example.com' },
+      { emailRedirectTo: expect.stringMatching(/\/api\/auth\/callback$/) },
+    );
     expect(result).toEqual({ message: 'Verification code sent to your new email.' });
   });
 
@@ -342,7 +349,10 @@ describe('resendEmailChangeCode', () => {
     mockAuth({ updateUser: updateUserMock });
 
     const result = await resendEmailChangeCode({ newEmail: 'new@example.com' });
-    expect(updateUserMock).toHaveBeenCalledWith({ email: 'new@example.com' });
+    expect(updateUserMock).toHaveBeenCalledWith(
+      { email: 'new@example.com' },
+      { emailRedirectTo: expect.stringMatching(/\/api\/auth\/callback$/) },
+    );
     expect(result).toEqual({ message: 'Verification code sent to your new email.' });
   });
 });
