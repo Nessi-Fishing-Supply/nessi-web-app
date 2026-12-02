@@ -55,8 +55,28 @@ const TABLE: Array<[string, Expected]> = [
   ['/member/alex', brand()],
   ['/shop/reel-deals', brand()],
   ['/shop/transfer/tok', minimal],
-  ['/listing/abc', brand()],
-  ['/cart', brand()],
+  ['/checkout', minimal],
+  ['/checkout/complete', minimal],
+  [
+    '/listing/abc',
+    {
+      ...brand(),
+      bottomBar: false,
+      backHref: '/search',
+      backLabel: 'Back to browse',
+    },
+  ],
+  [
+    '/cart',
+    {
+      ...brand(),
+      bottomBar: false,
+      backHref: '/search',
+      backLabel: 'Continue shopping',
+    },
+  ],
+  ['/buying', brand()],
+  ['/help', brand()],
   ['/unknown-route', brand()],
   ['/dashboard', detail('Account', null, '/', 'Back to home')],
   ['/dashboard/', detail('Account', null, '/', 'Back to home')],
@@ -111,7 +131,36 @@ describe('getShellConfig', () => {
       bottomBar: true,
       topBar: 'brand',
       topBarDesktop: 'brand',
+      sellBand: true,
     });
+  });
+});
+
+describe('sellBand', () => {
+  it.each([
+    '/cart',
+    '/checkout',
+    '/checkout/success',
+    '/terms',
+    '/privacy',
+    '/help',
+    '/buying',
+    '/sell',
+  ])('is off on %s', (pathname) => {
+    expect(getShellConfig(pathname).sellBand).toBe(false);
+  });
+
+  it.each([
+    '/',
+    '/search',
+    '/category/rods',
+    '/listing/abc',
+    '/shop/reel-deals',
+    '/member/alex',
+    '/about',
+    '/this-url-does-not-exist',
+  ])('stays on at %s', (pathname) => {
+    expect(getShellConfig(pathname).sellBand).toBe(true);
   });
 });
 

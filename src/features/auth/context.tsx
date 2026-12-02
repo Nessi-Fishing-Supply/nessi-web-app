@@ -18,10 +18,15 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const supabase = createClient();
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUser(user);
-      setIsLoading(false);
-    });
+    // A failed lookup (network error, rejected request) must resolve to signed out. Left unhandled
+    // it would leave isLoading true for good and the top bar's account control a placeholder.
+    supabase.auth
+      .getUser()
+      .then(({ data }) => setUser(data?.user ?? null))
+      .catch(() => {
+        // user stays as onAuthStateChange last set it (null until then)
+      })
+      .finally(() => setIsLoading(false));
 
     const {
       data: { subscription },

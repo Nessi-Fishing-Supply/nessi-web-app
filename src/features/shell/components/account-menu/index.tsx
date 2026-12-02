@@ -197,6 +197,7 @@ function AccountMenuPanel() {
   if (can('members')) links.push({ href: '/dashboard/shop/roles', label: 'Roles & permissions' });
   if (!hasShops) links.push({ href: '/dashboard/shop/create', label: 'Create a shop' });
   links.push({ href: '/dashboard/account', label: 'Account settings' });
+  links.push({ href: '/help', label: 'Help' });
 
   const activeHref = getActiveHref(
     pathname,

@@ -119,3 +119,43 @@ describe('useAuthModalStore', () => {
     expect(useAuthModalStore.getState().modal).toBe('login');
   });
 });
+
+describe('useAuthModalStore — gate reason', () => {
+  it('records reason and subject on openLogin and clears them on close', () => {
+    useAuthModalStore.getState().openLogin({ reason: 'message-seller', subject: 'Osprey Tackle' });
+    let s = useAuthModalStore.getState();
+    expect(s.reason).toBe('message-seller');
+    expect(s.subject).toBe('Osprey Tackle');
+    s.close();
+    s = useAuthModalStore.getState();
+    expect(s.reason).toBeNull();
+    expect(s.subject).toBeNull();
+  });
+
+  it('defaults to no reason', () => {
+    useAuthModalStore.getState().openLogin();
+    expect(useAuthModalStore.getState().reason).toBeNull();
+  });
+
+  it('keeps the reason across the login/register switch and replaces it on the next gate', () => {
+    useAuthModalStore.getState().openLogin({ reason: 'follow', subject: 'A' });
+    useAuthModalStore.getState().switchToRegister();
+    expect(useAuthModalStore.getState().reason).toBe('follow');
+    useAuthModalStore.getState().openLogin({ reason: 'checkout' });
+    expect(useAuthModalStore.getState().reason).toBe('checkout');
+    expect(useAuthModalStore.getState().subject).toBeNull();
+  });
+
+  it('openRegister records a reason too', () => {
+    useAuthModalStore.getState().openRegister(undefined, { reason: 'save-listing' });
+    expect(useAuthModalStore.getState().reason).toBe('save-listing');
+  });
+
+  it('takeContinuation returns a run continuation exactly once', () => {
+    const run = () => {};
+    useAuthModalStore.getState().openLogin({ continueWith: { kind: 'run', run } });
+    const first = useAuthModalStore.getState().takeContinuation();
+    expect(first).toEqual({ kind: 'run', run });
+    expect(useAuthModalStore.getState().takeContinuation()).toBeNull();
+  });
+});

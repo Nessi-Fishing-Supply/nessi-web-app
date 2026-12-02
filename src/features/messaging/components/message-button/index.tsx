@@ -38,9 +38,21 @@ export default function MessageButton({
 
   const handleClick = useCallback(() => {
     if (!isAuthenticated || !user) {
-      // The login modal is the gate (never a toast). The user stays on this page and can tap
-      // Message again once signed in, so no continuation is recorded.
-      useAuthModalStore.getState().openLogin();
+      // The sign-in dialog is the gate (never a toast). After sign-in the thread opens, using the
+      // new session's id because this closure still holds the guest.
+      useAuthModalStore.getState().openLogin({
+        reason: 'message-seller',
+        subject: participantName,
+        continueWith: {
+          kind: 'run',
+          run: (userId) =>
+            mutate({
+              type: 'direct',
+              participantIds: [userId, participantId],
+              roles: ['initiator', 'recipient'],
+            }),
+        },
+      });
       return;
     }
 
@@ -49,7 +61,7 @@ export default function MessageButton({
       participantIds: [user.id, participantId],
       roles: ['initiator', 'recipient'],
     });
-  }, [isAuthenticated, user, participantId, mutate]);
+  }, [isAuthenticated, user, participantId, participantName, mutate]);
 
   const buttonClassName = [styles.button, styles.sm].filter(Boolean).join(' ');
 

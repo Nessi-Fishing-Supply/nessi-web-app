@@ -45,6 +45,36 @@ beforeEach(() => {
   followService.getFollowerCount.mockResolvedValue({ count: 12 });
 });
 
+describe('FollowButton — guest', () => {
+  it('is a live button for a guest, never fetches status, and opens the follow gate with the name', () => {
+    render(<FollowButton targetType="shop" targetId="shop-1" targetName="Reel Deals" />, {
+      wrapper: createWrapper(),
+    });
+    const button = screen.getByRole('button', { name: 'Follow Reel Deals' });
+    expect(button).not.toBeDisabled();
+    expect(followService.getFollowStatus).not.toHaveBeenCalled();
+
+    fireEvent.click(button);
+
+    const s = useAuthModalStore.getState();
+    expect(s.modal).toBe('login');
+    expect(s.reason).toBe('follow');
+    expect(s.subject).toBe('Reel Deals');
+  });
+
+  it('after sign-in the continuation follows the target', async () => {
+    followService.followTarget.mockResolvedValue({ success: true });
+    render(<FollowButton targetType="member" targetId="m-1" targetName="Dana" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Follow Dana' }));
+    const continuation = useAuthModalStore.getState().continueWith;
+    expect(continuation?.kind).toBe('run');
+    if (continuation?.kind === 'run') continuation.run('user-9');
+    await waitFor(() => expect(followService.followTarget).toHaveBeenCalledWith('member', 'm-1'));
+  });
+});
+
 describe('FollowButton', () => {
   it('opens the login modal for a guest and shows no toast', async () => {
     render(<FollowButton targetType="shop" targetId="shop-1" targetName="Reel Deals" />, {
@@ -76,5 +106,29 @@ describe('FollowButton', () => {
       expect.objectContaining({ message: 'Following', type: 'success' }),
     );
     expect(useAuthModalStore.getState().modal).toBeNull();
+  });
+});
+
+describe('FollowButton — count display', () => {
+  it('shows the bare count by default', async () => {
+    render(<FollowButton targetType="shop" targetId="s-1" targetName="Reel Deals" />, {
+      wrapper: createWrapper(),
+    });
+    expect(await screen.findByText('12')).toBeInTheDocument();
+  });
+
+  it('renders no count when showCount is false', async () => {
+    render(
+      <FollowButton
+        targetType="shop"
+        targetId="s-1"
+        targetName="Reel Deals"
+        initialFollowerCount={12}
+        showCount={false}
+      />,
+      { wrapper: createWrapper() },
+    );
+    await waitFor(() => expect(followService.getFollowerCount).toHaveBeenCalled());
+    expect(screen.queryByText('12')).not.toBeInTheDocument();
   });
 });

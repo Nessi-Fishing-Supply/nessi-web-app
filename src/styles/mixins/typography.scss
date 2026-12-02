@@ -51,3 +51,30 @@
     font-size: var(--font-size-1100);
   }
 }
+
+////////////////////////
+/// Micro-label
+////////////////////////
+///
+/// The small treatment for a FACT rather than a sentence: a date, a count, a condition, a window
+/// ("3 days", "Within 24 hours", "Step 01"). Monospace, uppercase and tracked out, so a fact reads
+/// as a datum beside the DM Sans prose and the serif headline around it, not as a quieter version
+/// of either.
+///
+/// Built from existing tokens only: the platform mono stack the token layer already names, the
+/// smallest readable size (`--font-size-300`, 11px), and the same tracking the footer's column
+/// titles use. Color is deliberately not set. A label inherits the ink of the ground it sits on,
+/// so the same mixin works on a parchment page and inside a forest band; set `color` at the call
+/// site when a label needs to be quieter than its surroundings.
+///
+/// Not for headings, buttons or running text. All caps at this size is a label; a sentence in it
+/// is a shout.
+
+@mixin micro-label {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  letter-spacing: var(--letter-spacing-500);
+  text-transform: uppercase;
+}

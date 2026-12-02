@@ -17,6 +17,14 @@ beforeEach(() => {
 });
 
 describe('useShellStore', () => {
+  it('carries the search page query for the TopBar field, and reset clears it', () => {
+    expect(useShellStore.getState().searchQuery).toBe('');
+    useShellStore.getState().setSearchQuery('lamson');
+    expect(useShellStore.getState().searchQuery).toBe('lamson');
+    useShellStore.getState().reset();
+    expect(useShellStore.getState().searchQuery).toBe('');
+  });
+
   it('starts with every overlay closed', () => {
     const s = useShellStore.getState();
     expect(s.searchOverlayOpen).toBe(false);

@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useAuth } from '@/features/auth/context';
 import { useToast } from '@/components/indicators/toast/context';
+import { getFollowStatus } from '@/features/follows/services/follow';
 import { useFollowStatus } from '@/features/follows/hooks/use-follow-status';
 import { useFollowerCount } from '@/features/follows/hooks/use-follower-count';
 import { useFollowToggle } from '@/features/follows/hooks/use-follow-toggle';
@@ -17,6 +18,7 @@ export default function FollowButton({
   targetName,
   initialFollowerCount,
   size = 'md',
+  showCount = true,
   className,
 }: FollowButtonProps) {
   const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
@@ -43,8 +45,35 @@ export default function FollowButton({
 
   const handleClick = useCallback(() => {
     if (!isAuthenticated) {
-      // The login modal is the gate (never a toast); the user stays on this page.
-      useAuthModalStore.getState().openLogin();
+      // The sign-in dialog is the gate (never a toast); the user stays on this page and, once
+      // signed in, the follow they asked for goes through. The status is read fresh because the
+      // guest never fetched it, and a returning member may already follow this target.
+      useAuthModalStore.getState().openLogin({
+        reason: 'follow',
+        subject: targetName,
+        continueWith: {
+          kind: 'run',
+          run: () => {
+            getFollowStatus(targetType, targetId)
+              .then((status) => {
+                if (status.is_following) return;
+                mutate(false);
+                showToast({
+                  message: 'Following',
+                  description: `You are now following ${targetName}.`,
+                  type: 'success',
+                });
+              })
+              .catch(() => {
+                showToast({
+                  message: 'Something went wrong',
+                  description: 'Please try again.',
+                  type: 'error',
+                });
+              });
+          },
+        },
+      });
       return;
     }
     const wasFollowing = isFollowing;
@@ -62,8 +91,9 @@ export default function FollowButton({
         type: 'success',
       });
     }
-  }, [isAuthenticated, isFollowing, mutate, showToast, targetName]);
+  }, [isAuthenticated, isFollowing, mutate, showToast, targetName, targetType, targetId]);
 
+  // A guest's status query is disabled, so it is never "loading"; the button stays live.
   const isDisabled = isPending || isAuthLoading || isStatusLoading;
 
   let buttonText = 'Follow';
@@ -101,7 +131,7 @@ export default function FollowButton({
       >
         {buttonText}
       </button>
-      {followerCount !== undefined && (
+      {showCount && followerCount !== undefined && (
         <span className={styles.count}>{followerCount.toLocaleString()}</span>
       )}
     </div>

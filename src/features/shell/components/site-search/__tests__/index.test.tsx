@@ -1,8 +1,9 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RECENT_SEARCHES_STORAGE_KEY } from '@/features/listings/hooks/use-recent-searches';
+import useShellStore from '@/features/shell/stores/shell-store';
 import SiteSearch from '../index';
 
 const nav = vi.hoisted(() => ({
@@ -48,19 +49,47 @@ function getInput() {
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  useShellStore.getState().reset();
   localStorage.clear();
   getAutocompleteSuggestions.mockResolvedValue([]);
 });
 
+/** The row is always mounted (CSS shows it at lg), so "collapsed" is the toggle's disclosure state. */
+function expectCollapsed() {
+  expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-expanded', 'false');
+}
+
 describe('SiteSearch', () => {
+  it('shows the query the search page publishes and follows it on navigation', () => {
+    useShellStore.getState().setSearchQuery('lamson');
+    renderSearch();
+    expect(getInput()).toHaveValue('lamson');
+
+    act(() => useShellStore.getState().setSearchQuery('reel'));
+    expect(getInput()).toHaveValue('reel');
+
+    act(() => useShellStore.getState().setSearchQuery(''));
+    expect(getInput()).toHaveValue('');
+  });
+
   it('renders a search landmark with a collapsed icon toggle and no field', () => {
     renderSearch();
     expect(screen.getByRole('search', { name: 'Site search' })).toBeInTheDocument();
     const toggle = getToggle();
     expect(toggle).toHaveAttribute('type', 'button');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).not.toHaveAttribute('aria-controls');
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expectCollapsed();
+  });
+
+  it('at lg the field works without ever expanding: focus opens suggestions, typing then Enter searches', () => {
+    // The persistent desktop field is the same input; nothing has clicked the (hidden) toggle.
+    renderSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.change(input, { target: { value: 'sage rod' } });
+    fireEvent.submit(input.closest('form') as HTMLFormElement);
+    expect(nav.push).toHaveBeenCalledWith('/search?q=sage%20rod');
   });
 
   it('exposes exactly one role="search" landmark, collapsed or expanded', () => {
@@ -74,9 +103,11 @@ describe('SiteSearch', () => {
     expect(screen.getAllByRole('search')).toHaveLength(1);
   });
 
-  it('resolves aria-controls to the row only while expanded', () => {
+  it('always points aria-controls at a row that exists (the row is permanent; CSS shows it at lg)', () => {
     renderSearch();
-    expect(getToggle()).not.toHaveAttribute('aria-controls');
+    expect(
+      document.getElementById(getToggle().getAttribute('aria-controls') as string),
+    ).not.toBeNull();
 
     expandSearch();
     const toggle = getToggle();
@@ -87,7 +118,6 @@ describe('SiteSearch', () => {
 
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle).not.toHaveAttribute('aria-controls');
   });
 
   it('expanding focuses the field in the same task (iOS keyboard trick) — mutation: dropping flushSync leaves focus on the toggle', () => {
@@ -122,7 +152,7 @@ describe('SiteSearch', () => {
       'braid line',
     ]);
     // Navigation collapses the whole row, not just the suggestions popup.
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expectCollapsed();
     expect(document.activeElement).toBe(getToggle());
   });
 
@@ -232,7 +262,7 @@ describe('SiteSearch', () => {
 
     const stageTwo = fireEvent.keyDown(input, { key: 'Escape' });
     expect(stageTwo).toBe(false); // preventDefault called unconditionally on stage 2 too
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument(); // row retracted
+    expectCollapsed(); // row retracted
     expect(document.activeElement).toBe(getToggle()); // focus restored to the toggle
   });
 
@@ -279,7 +309,7 @@ describe('SiteSearch', () => {
     document.body.appendChild(heading);
     try {
       fireEvent.mouseDown(heading);
-      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      expectCollapsed();
     } finally {
       document.body.removeChild(heading);
     }
@@ -295,7 +325,7 @@ describe('SiteSearch', () => {
     document.body.appendChild(outside);
     try {
       fireEvent.mouseDown(outside);
-      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      expectCollapsed();
       // Never forced back onto the toggle — that would steal focus from the click.
       expect(document.activeElement).not.toBe(getToggle());
     } finally {
@@ -351,7 +381,7 @@ describe('SiteSearch', () => {
     fireEvent.focus(getInput());
     fireEvent.click(screen.getByRole('button', { name: 'Rods' }));
     expect(nav.push).toHaveBeenCalledWith('/search?category=rods');
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expectCollapsed();
   });
 
   it('clicking a recent search navigates to it', () => {
@@ -397,7 +427,7 @@ describe('SiteSearch', () => {
           <SiteSearch />
         </QueryClientProvider>,
       );
-      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+      expectCollapsed();
       // Focus was already on the link the navigation actually went to — must stay there.
       expect(document.activeElement).toBe(otherLink);
     } finally {

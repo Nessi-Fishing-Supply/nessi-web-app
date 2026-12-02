@@ -34,20 +34,31 @@ export default function InlineEdit({
   const [saving, setSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // Set when an edit ends (Escape, Cancel, Save): the field unmounts, and focus would otherwise
+  // fall to <body>. It goes back to the button that opened the edit.
+  const returnFocus = useRef(false);
+
+  // While not editing, the draft follows the value. Adjusted during render (compare with the
+  // previous inputs) rather than in an effect, so there is no extra committed render.
+  const [prevInputs, setPrevInputs] = useState({ value, isEditing });
+  if (prevInputs.value !== value || prevInputs.isEditing !== isEditing) {
+    setPrevInputs({ value, isEditing });
+    if (!isEditing) setDraft(value);
+  }
 
   useEffect(() => {
     if (!isEditing) {
-      setDraft(value);
-    }
-  }, [value, isEditing]);
-
-  useEffect(() => {
-    if (isEditing) {
-      if (multiline) {
-        textareaRef.current?.focus();
-      } else {
-        inputRef.current?.focus();
+      if (returnFocus.current) {
+        returnFocus.current = false;
+        triggerRef.current?.focus();
       }
+      return;
+    }
+    if (multiline) {
+      textareaRef.current?.focus();
+    } else {
+      inputRef.current?.focus();
     }
   }, [isEditing, multiline]);
 
@@ -57,22 +68,28 @@ export default function InlineEdit({
     setIsEditing(true);
   };
 
+  const finishEditing = () => {
+    returnFocus.current = true;
+    setIsEditing(false);
+  };
+
   const handleCancel = () => {
     setDraft(value);
     onChange?.('');
-    setIsEditing(false);
+    finishEditing();
   };
 
   const handleSave = async () => {
     const trimmed = draft.trim();
     if (trimmed === value) {
-      setIsEditing(false);
+      // The compact field is never "editing"; leaving it must not pull focus anywhere.
+      if (isEditing) finishEditing();
       return;
     }
     setSaving(true);
     try {
       await onSave(trimmed);
-      setIsEditing(false);
+      if (isEditing) finishEditing();
     } finally {
       setSaving(false);
     }
@@ -135,6 +152,7 @@ export default function InlineEdit({
   if (!isEditing) {
     return (
       <button
+        ref={triggerRef}
         type="button"
         className={styles.displayValue}
         onClick={handleActivate}

@@ -17,8 +17,12 @@
 
 /* ── Closing call to action ── */
 
+/* `--footer-cta-display` is set to `none` by AppShell's footer slot on routes whose registry row
+   says `sellBand: false` (cart, checkout, legal, /sell, /help, /buying, empty search). A custom
+   property rather than a prop: this footer is a server component handed to a client shell as a
+   slot, so the shell cannot pass it anything. */
 .cta {
-  display: flex;
+  display: var(--footer-cta-display, flex);
   flex-direction: column;
   align-items: flex-start;
   gap: var(--spacing-500);

@@ -34,6 +34,17 @@ export interface ShellState {
   keyboardOpen: boolean;
   /** Set by useLogout so SessionEffects' sign-out watcher stays quiet for intentional sign-outs. */
   signingOut: boolean;
+  /**
+   * A page that is showing an empty result asks the footer to drop its "Sell your gear" band
+   * (see `useSuppressSellBand`). Per-route cases are declared in the route registry instead.
+   */
+  sellBandSuppressed: boolean;
+  /**
+   * The query `/search` is showing, published by the search page (which reads the URL) so the
+   * TopBar field can show and follow it without the shell itself calling `useSearchParams`.
+   * Empty everywhere else.
+   */
+  searchQuery: string;
   openSearch: () => void;
   closeSearch: () => void;
   openAccountMenu: () => void;
@@ -56,6 +67,8 @@ export interface ShellState {
   setPendingSell: (value: boolean) => void;
   setKeyboardOpen: (value: boolean) => void;
   setSigningOut: (value: boolean) => void;
+  setSellBandSuppressed: (value: boolean) => void;
+  setSearchQuery: (value: string) => void;
   /** All booleans false, gate null. Does not touch useAuthModalStore. */
   reset: () => void;
 }
@@ -69,6 +82,8 @@ const INITIAL = {
   pendingSell: false,
   keyboardOpen: false,
   signingOut: false,
+  sellBandSuppressed: false,
+  searchQuery: '',
 };
 
 const useShellStoreBase = create<ShellState>()((set) => ({
@@ -99,6 +114,8 @@ const useShellStoreBase = create<ShellState>()((set) => ({
   setPendingSell: (value) => set({ pendingSell: value }),
   setKeyboardOpen: (value) => set({ keyboardOpen: value }),
   setSigningOut: (value) => set({ signingOut: value }),
+  setSellBandSuppressed: (value) => set({ sellBandSuppressed: value }),
+  setSearchQuery: (value) => set({ searchQuery: value }),
   reset: () => set({ ...INITIAL }),
 }));
 

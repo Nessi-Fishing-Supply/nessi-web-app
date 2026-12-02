@@ -7,6 +7,7 @@ Authentication feature using Supabase Auth with cookie-based sessions via `@supa
 ## Architecture
 
 - **context.tsx** -- `AuthProvider` and `useAuth()` hook wrapping Supabase session state (client-side). Exposes `{ user, isAuthenticated, isLoading }`.
+- **context.tsx** -- `AuthProvider` / `useAuth()`. The initial `getUser()` lookup resolves to signed out when it errors or rejects, so `isLoading` never hangs.
 - **services/auth.ts** -- Client-side auth API functions with 8-second timeout protection: `login`, `register`, `logout`, `getUserProfile`, `forgotPassword`, `resetPassword`, `verifyOtp`, `resendOtp`, `changeEmail`, `verifyEmailChange`, `resendEmailChangeCode`, `checkEmailAvailable`. Also exports `withTimeout` helper and `AUTH_TIMEOUT_MS` constant.
 - **types/auth.ts** -- Auth data interfaces: `RegisterData`, `LoginData`, `ResetPasswordData`, `ChangeEmailData`, `AuthResponse`
 - **types/forms.ts** -- Form prop interfaces and form data types: `AuthFormProps<TData, TResponse>`, `LoginFormData`, `RegisterFormData`, `AuthFormResponse`
@@ -16,12 +17,12 @@ Authentication feature using Supabase Auth with cookie-based sessions via `@supa
 ## Session Flow
 
 1. `proxy.ts` refreshes Supabase sessions on every request via `getUser()` (server-side)
-2. `proxy.ts` redirects unauthenticated users away from `/dashboard/*` and `/shop/transfer/*` to `/?login=true&returnTo=<pathname + search>`; the shell's `AuthQueryListener` opens the login dialog and, after sign-in, `AuthModals` pushes the sanitized `returnTo`
+2. `proxy.ts` redirects unauthenticated users away from `/dashboard/*`, `/shop/transfer/*` and `/checkout/*` to `/?login=true&returnTo=<pathname + search>`; the shell's `AuthQueryListener` opens the login dialog and, after sign-in, `AuthModals` pushes the sanitized `returnTo`
 3. `AuthProvider` listens to `onAuthStateChange` for client-side state
 4. Auth forms call services which use the Supabase browser client
 5. Registration goes through `/api/auth/register` (uses admin client to bypass RLS)
 6. After registration, the modal transitions inline to the OTP input step — user enters the 8-digit code, `verifyOtp()` establishes the session, and the user is auto-logged in and stays on the current page. No `emailRedirectTo`, no callback redirect.
-7. After successful login, `LoginForm` calls `onSuccess`; `AuthModals.handleLoginSuccess` closes the dialog and takes the store's continuation exactly once (`{ kind: 'href' }` → `router.push(href)`, `{ kind: 'sell' }` → shell-store `pendingSell`, consumed by `SellEntryController`); with no continuation the user stays on the current page. Onboarding is handled by a persistent banner — not a redirect gate.
+7. After successful login, `LoginForm` calls `onSuccess`; `AuthModals.handleLoginSuccess` closes the dialog and takes the store's continuation exactly once (`{ kind: 'href' }` → `router.push(href)`, `{ kind: 'sell' }` → shell-store `pendingSell`, consumed by `SellEntryController`; `{ kind: 'run', run(userId) }` → called once, after `getSession()` resolves, with the new session's user id so the action never reads the guest closure; Save, Follow, Message and Make-offer use it and each re-checks server state first so a returning member's existing save/follow is not repeated); with no continuation the user stays on the current page. Onboarding is handled by a persistent banner — not a redirect gate.
 
 ## API Routes
 
@@ -41,7 +42,7 @@ Authentication feature using Supabase Auth with cookie-based sessions via `@supa
 ## Auth Pages
 
 - **`/auth/reset-password`** -- Multi-step page: email → OTP → new password. Step 1 submits the email to trigger a reset code. Step 2 uses the shared `otp-input` component for code entry. Step 3 collects and sets the new password. NOT protected by proxy.ts — authenticated users need access during recovery.
-- **No dedicated login/register pages** -- Login and registration are bottom-sheet dialogs, rendered once by `AuthModals` (`src/features/shell/components/auth-modals/`) and driven by `useAuthModalStore` (`openLogin({ returnFocusTo, continueWith })` / `openRegister(inviteToken, opts)` / `switchToLogin` / `switchToRegister` / `close` / `takeContinuation`). The URL contract `?login=true[&returnTo=]` and `?register=true[&invite=]` is consumed by `AuthQueryListener`. Never link to `/auth/login` or `/register` — neither route exists.
+- **No dedicated login/register pages** -- Login and registration are bottom-sheet dialogs, rendered once by `AuthModals` (`src/features/shell/components/auth-modals/`) and driven by `useAuthModalStore` (`openLogin({ returnFocusTo, continueWith, reason, subject })` / `openRegister(inviteToken, opts)` / `switchToLogin` / `switchToRegister` / `close` / `takeContinuation`). The URL contract `?login=true[&returnTo=]` and `?register=true[&invite=]` is consumed by `AuthQueryListener`. `reason` (`AuthGateReason`: `save-listing`, `make-offer`, `message-seller`, `follow`, `checkout`) and `subject` (a listing title or seller/shop name) pick the dialog headline and one-line benefit in `auth-modals/gate-copy.ts` ("Sign in to follow Osprey Tackle"); no reason gives a plain "Sign in". The vocabulary is fixed: **Sign in** and **Create an account**, never "Log in" or "Register" in UI copy. Never link to `/auth/login` or `/register` — neither route exists.
 
 ## Security
 

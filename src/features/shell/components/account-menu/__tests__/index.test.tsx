@@ -192,6 +192,7 @@ describe('AccountMenu', () => {
       '/dashboard/following',
       '/dashboard/shop/create',
       '/dashboard/account',
+      '/help',
     ]);
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
@@ -439,7 +440,7 @@ describe('AccountMenu', () => {
       // '/dashboard' is the intentional "hub" exception (see the code comment):
       // its own link label is 'Dashboard', not DASHBOARD_TITLES['/dashboard']
       // ('Account').
-      if (href === '/dashboard') continue;
+      if (href === '/dashboard' || href === '/help') continue; // '/help' is not a dashboard page
       const label = link.querySelector('span')?.textContent;
       expect(label, `${href} link label`).toBe(getDashboardTitle(href));
     }

@@ -57,9 +57,16 @@ export default function AppShell({ children, footer }: AppShellProps) {
   // Registry rows with `none` at both breakpoints (wizards) render no banner at all.
   const showTopBar = !(config.topBar === 'none' && config.topBarDesktop === 'none');
   const showFooter = footer != null && hasFooter(config);
+  const sellBandSuppressed = useShellStore.use.sellBandSuppressed();
+  const showSellBand = config.sellBand && !sellBandSuppressed;
   const detail =
     config.topBar === 'detail' && config.detailTitle && config.backHref && config.backLabel
       ? { title: config.detailTitle, backHref: config.backHref, backLabel: config.backLabel }
+      : undefined;
+  // A brand bar with a back target (the listing page) offers it below lg beside the logo.
+  const brandBack =
+    config.topBar === 'brand' && config.backHref && config.backLabel
+      ? { href: config.backHref, label: config.backLabel }
       : undefined;
   const keyboardOpen = useKeyboardOpen();
   const anyOverlayOpen = useShellStore(selectAnyShellOverlayOpen);
@@ -112,6 +119,7 @@ export default function AppShell({ children, footer }: AppShellProps) {
             </>
           }
           detail={detail}
+          brandBack={brandBack}
         />
       ) : null}
       <OnboardingBanner />
@@ -127,7 +135,11 @@ export default function AppShell({ children, footer }: AppShellProps) {
       >
         {children}
       </main>
-      {showFooter ? footer : null}
+      {showFooter ? (
+        <div className={styles.footerSlot} data-sell-band={showSellBand ? 'true' : 'false'}>
+          {footer}
+        </div>
+      ) : null}
       <BottomTabBar
         items={items}
         sell={<SellFab onClick={(event) => onSell(event.currentTarget)} busy={busy} />}

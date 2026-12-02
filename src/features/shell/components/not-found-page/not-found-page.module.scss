@@ -1,0 +1,180 @@
+@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
+
+.page {
+  padding-block: var(--spacing-1000);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-1100);
+  }
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-400);
+  text-align: center;
+}
+
+/* Decorative, half opacity, so it carries no contrast obligation — the DS's 404 glyph. */
+.icon {
+  display: inline-flex;
+  color: var(--color-primary-500);
+  font-size: var(--font-size-1600);
+  opacity: 0.5;
+
+  > svg {
+    display: block;
+    width: 1em;
+    height: 1em;
+  }
+}
+
+.eyebrow {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--color-accent-700);
+}
+
+.title {
+  @include page-title;
+
+  max-width: 16ch;
+}
+
+.message {
+  margin: 0;
+  max-width: 44ch;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-700);
+}
+
+/* ── Search ── */
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  width: 100%;
+  max-width: var(--width-search-dropdown);
+  margin-top: var(--spacing-300);
+  padding: var(--spacing-100) var(--spacing-100) var(--spacing-100) var(--spacing-400);
+  border: 1px solid var(--color-surface-800);
+  border-radius: var(--radius-800);
+  background: var(--surface-sunken);
+
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--color-primary-500);
+  }
+}
+
+.searchIcon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--color-surface-800);
+
+  > svg {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+  }
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--min-touch-target);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-neutral-900);
+
+  /* 16px: below it iOS zooms the page on focus. */
+  font-size: var(--font-size-750);
+  appearance: none;
+
+  &::placeholder {
+    color: var(--color-surface-900);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.searchSubmit {
+  flex-shrink: 0;
+  min-height: var(--min-touch-target);
+  padding-inline: var(--spacing-500);
+  border: none;
+  border-radius: var(--radius-800);
+  background: var(--color-primary-500);
+  color: var(--color-white);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  cursor: pointer;
+  transition: background var(--duration-100) var(--easing-out);
+
+  &:hover {
+    background: var(--color-primary-600);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* ── Ways back ── */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-300);
+  margin-top: var(--spacing-300);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  padding-inline: var(--spacing-600);
+  border-radius: var(--radius-800);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-500);
+  text-decoration: none;
+  transition:
+    background var(--duration-100) var(--easing-out),
+    color var(--duration-100) var(--easing-out);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.primary {
+  background: var(--color-accent-500);
+
+  /* Near-black on the brand orange; white is 3.03:1 there. */
+  color: var(--color-neutral-900);
+
+  &:hover {
+    background: var(--color-accent-300);
+  }
+}
+
+.secondary {
+  border: 1px solid var(--color-primary-500);
+  color: var(--color-primary-500);
+
+  &:hover {
+    background: var(--surface-sunken);
+  }
+}

@@ -34,7 +34,9 @@ const SHOP_LINKS: FooterLink[] = [
  * it is one link rendered twice.
  */
 const NESSI_LINKS: FooterLink[] = [
+  { href: '/buying', label: 'How buying works' },
   { href: '/sell', label: 'How selling works' },
+  { href: '/help', label: 'Help' },
   { href: '/about', label: 'About Nessi' },
   { href: '/terms', label: 'Terms of service' },
   { href: '/privacy', label: 'Privacy policy' },

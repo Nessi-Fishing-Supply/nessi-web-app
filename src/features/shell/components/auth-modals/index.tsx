@@ -7,9 +7,11 @@ import Button from '@/components/controls/button';
 import LoginForm from '@/features/auth/components/login-form';
 import RegisterForm from '@/features/auth/components/registration-form';
 import { useToast } from '@/components/indicators/toast/context';
+import { createClient } from '@/libs/supabase/client';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import type { Continuation } from '@/features/shell/types';
+import { getAuthGateCopy, getRegisterTitle } from './gate-copy';
 import styles from './auth-modals.module.scss';
 
 // BottomSheet's body deliberately leaves its bottom gutter to the content, and `auth-modals.module.
@@ -21,7 +23,7 @@ const SHEET_BODY_GUTTER = {
 } as const;
 
 /**
- * The Log In / Create Your Account sheet pair, driven by useAuthModalStore and mounted once by the
+ * The Sign in / Create an account sheet pair, driven by useAuthModalStore and mounted once by the
  * root layout. Runs the post-login continuation: `href` → router.push, `sell` → shell-store
  * pendingSell (consumed by SellEntryController, step 4).
  *
@@ -35,6 +37,8 @@ export default function AuthModals() {
   const modal = useAuthModalStore.use.modal();
   const inviteToken = useAuthModalStore.use.inviteToken();
   const returnFocusTo = useAuthModalStore.use.returnFocusTo();
+  const reason = useAuthModalStore.use.reason();
+  const subject = useAuthModalStore.use.subject();
   const close = useAuthModalStore.use.close();
   const switchToLogin = useAuthModalStore.use.switchToLogin();
   const switchToRegister = useAuthModalStore.use.switchToRegister();
@@ -71,6 +75,16 @@ export default function AuthModals() {
       // Cookies are already written by the @supabase/ssr browser client, so the
       // proxy admits /dashboard/* here.
       router.push(continuation.href);
+      return;
+    }
+    if (continuation.kind === 'run') {
+      // The page's closure predates the session, so hand the action the new user's id. The browser
+      // client holds the session locally right after sign-in or OTP verification.
+      void createClient()
+        .auth.getSession()
+        .then(({ data }) => {
+          if (data.session) continuation.run(data.session.user.id);
+        });
       return;
     }
     useShellStore.getState().setPendingSell(true);
@@ -125,21 +139,24 @@ export default function AuthModals() {
     runContinuation(continuation);
   };
 
+  const copy = getAuthGateCopy(reason, subject);
+
   return (
     <>
       {/* The sheets stay mounted while closed (inert + visibility:hidden), so each form is rendered
           only while its own sheet is open — a permanently mounted auth form would run its effects
           on every page of the app. The sheet header now carries the title the <h2> used to. */}
-      <BottomSheet title="Log In" isOpen={modal === 'login'} onClose={close}>
+      <BottomSheet title={copy.title} isOpen={modal === 'login'} onClose={close}>
         {modal === 'login' && (
           <div style={SHEET_BODY_GUTTER}>
+            {copy.description && <p className={styles.reason}>{copy.description}</p>}
             <LoginForm onSuccess={handleLoginSuccess} onClose={close} />
-            {/* The Register switch used to sit opposite the title in the modal's header row. The
+            {/* The create-account switch used to sit opposite the title in the modal's header row. The
                 sheet header belongs to BottomSheet, so it becomes what it always was on a phone —
                 the secondary action under the primary one. */}
             <div className={styles.modalHeader}>
               <Button variant="dark" outline fullWidth onClick={switchToRegister}>
-                Register
+                Create an account
               </Button>
             </div>
           </div>
@@ -147,12 +164,13 @@ export default function AuthModals() {
       </BottomSheet>
 
       <BottomSheet
-        title="Create Your Account"
+        title={getRegisterTitle()}
         isOpen={modal === 'register'}
         onClose={handleRegisterClose}
       >
         {modal === 'register' && (
           <div style={SHEET_BODY_GUTTER}>
+            {copy.description && <p className={styles.reason}>{copy.description}</p>}
             <RegisterForm
               onSuccess={handleRegisterSuccess}
               onSwitchToLogin={switchToLogin}

@@ -84,6 +84,13 @@ export interface ShellConfig {
   topBar: TopBarVariant;
   /** TopBar variant at lg and up. */
   topBarDesktop: TopBarDesktopVariant;
+  /**
+   * The footer's "Got gear that deserves another season? Sell your gear" band. It is a pitch to
+   * someone browsing, so it is off wherever the visitor is in the middle of something else — a
+   * cart, a checkout, a legal page, the pages that already are the pitch (`/sell`) or its
+   * buyer-side twin.
+   */
+  sellBand: boolean;
   detailTitle?: string;
   backHref?: string;
   backLabel?: string;
@@ -103,6 +110,7 @@ export const DEFAULT_SHELL_CONFIG: ShellConfig = {
   bottomBar: true,
   topBar: 'brand',
   topBarDesktop: 'brand',
+  sellBand: true,
 };
 
 export const DASHBOARD_TITLES: Record<string, string> = {
@@ -122,6 +130,8 @@ export const DASHBOARD_TITLES: Record<string, string> = {
   '/dashboard/shop/roles': 'Roles & permissions',
 };
 
+const NO_SELL_BAND: Partial<ShellConfig> = { sellBand: false };
+
 const MINIMAL_FLOW: Partial<ShellConfig> = {
   bottomBar: false,
   topBar: 'minimal',
@@ -138,7 +148,16 @@ export const SHELL_ROUTES: readonly ShellRoute[] = [
   { match: { exact: '/' }, specificity: 100, config: { activeTab: 'home' } },
   { match: { prefix: '/search' }, specificity: 20, config: { activeTab: 'browse' } },
   { match: { prefix: '/category/' }, specificity: 20, config: { activeTab: 'browse' } },
-  { match: { exact: '/sell' }, specificity: 100, config: {} },
+  {
+    match: { exact: '/sell' },
+    specificity: 100,
+    config: NO_SELL_BAND,
+    note: 'The page is the sell pitch; the footer band would repeat it directly under it.',
+  },
+  { match: { exact: '/buying' }, specificity: 100, config: NO_SELL_BAND },
+  { match: { exact: '/help' }, specificity: 100, config: NO_SELL_BAND },
+  { match: { exact: '/terms' }, specificity: 100, config: NO_SELL_BAND },
+  { match: { exact: '/privacy' }, specificity: 100, config: NO_SELL_BAND },
   { match: { prefix: '/member/' }, specificity: 20, config: {} },
   {
     match: { prefix: '/shop/transfer/' },
@@ -147,8 +166,29 @@ export const SHELL_ROUTES: readonly ShellRoute[] = [
     note: 'Linear ownership-transfer flow: logo link only, no pill. Exit = the flow itself.',
   },
   { match: { prefix: '/shop/' }, specificity: 20, config: {} },
-  { match: { prefix: '/listing/' }, specificity: 20, config: {} },
-  { match: { exact: '/cart' }, specificity: 100, config: {} },
+  {
+    match: { prefix: '/listing/' },
+    specificity: 20,
+    config: { bottomBar: false, backHref: '/search', backLabel: 'Back to browse' },
+    note: 'The listing page carries its own sticky buy bar; a tab bar under it stacked three layers of chrome on the fold. Below lg the top bar offers a Back to browse link beside the logo, and keeps the cart and account; Sell stays in the footer and the account hub.',
+  },
+  {
+    match: { exact: '/cart' },
+    specificity: 100,
+    config: {
+      ...NO_SELL_BAND,
+      bottomBar: false,
+      backHref: '/search',
+      backLabel: 'Continue shopping',
+    },
+    note: 'A focused task page: its sticky Total / Checkout bar sat directly on the tab bar on landing, the same pile-up the listing page had. Below lg the top bar offers Continue shopping beside the logo (which goes Home) and keeps the cart and account; the bar docks at the viewport bottom over the safe-area inset.',
+  },
+  {
+    match: { prefix: '/checkout' },
+    specificity: 20,
+    config: { ...MINIMAL_FLOW, ...NO_SELL_BAND },
+    note: 'Checkout and its confirmation: logo link only, no pill. The flow owns its bottom bar (total + the next action), and its exits are "Back to cart" and the confirmation links (DS deviation).',
+  },
   {
     match: { exact: '/dashboard' },
     specificity: 100,

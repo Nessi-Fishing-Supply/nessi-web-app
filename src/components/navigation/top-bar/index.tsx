@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
+import { HiChevronLeft } from 'react-icons/hi';
 import PageHeader from '@/components/layout/page-header';
 import styles from './top-bar.module.scss';
 
@@ -17,8 +19,8 @@ export interface TopBarProps {
   desktopVariant?: 'brand' | 'minimal' | 'none';
   /** `<Link href="/" aria-label="Nessi — Home">` — supplied by AppShell. */
   brand: React.ReactNode;
-  /** `<SiteSearch/>` — one icon-toggle component at every breakpoint. Rendered as
-   * the first child of `.actions`, ahead of `actions` itself (search, cart, account). */
+  /** `<SiteSearch/>` — an icon toggle below lg, a persistent field at lg and up. Sits ahead
+   * of `actions` (cart, account, Sell). */
   search?: React.ReactNode;
   /** `<PrimaryNav …/>` (lg+). */
   primaryNav?: React.ReactNode;
@@ -26,6 +28,12 @@ export interface TopBarProps {
   actions?: React.ReactNode;
   /** Required when variant === 'detail'. */
   detail?: TopBarDetail;
+  /**
+   * A way back for a brand bar, drawn as a 44px chevron link before the wordmark below lg. For the
+   * pages that drop the tab bar (the listing page) and so lose the Browse tab as a way out. A real
+   * link, never `router.back()`: the page might have been opened from a message or an email.
+   */
+  brandBack?: { href: string; label: string };
   className?: string;
 }
 
@@ -55,6 +63,7 @@ export default function TopBar({
   primaryNav,
   actions,
   detail,
+  brandBack,
   className,
 }: TopBarProps) {
   // Search / nav / actions exist only when some breakpoint shows the brand bar;
@@ -72,14 +81,19 @@ export default function TopBar({
   return (
     <header role="banner" className={headerClassName}>
       <div className={styles.brandRow}>
+        {brandBack && variant === 'brand' ? (
+          <Link href={brandBack.href} className={styles.brandBack} aria-label={brandBack.label}>
+            <HiChevronLeft aria-hidden="true" />
+          </Link>
+        ) : null}
         <div className={styles.brandSlot}>{brand}</div>
         {showBrandSlots && primaryNav ? (
           <div className={styles.primaryNav}>{primaryNav}</div>
         ) : null}
         {showBrandSlots && (search || actions) ? (
-          <div className={styles.actions}>
-            {search}
-            {actions}
+          <div className={styles.trailing}>
+            {search ? <div className={styles.search}>{search}</div> : null}
+            {actions ? <div className={styles.actions}>{actions}</div> : null}
           </div>
         ) : null}
       </div>

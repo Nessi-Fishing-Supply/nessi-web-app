@@ -18,3 +18,4 @@ export { default as FollowButton } from '@/features/follows/components/follow-bu
 
 export type { FollowingCardProps } from '@/features/follows/components/following-card';
 export { default as FollowingCard } from '@/features/follows/components/following-card';
+export { default as FollowerCountLabel } from '@/features/follows/components/follower-count-label';

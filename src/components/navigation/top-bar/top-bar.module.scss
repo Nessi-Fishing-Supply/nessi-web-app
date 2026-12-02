@@ -91,10 +91,41 @@
   display: none;
 }
 
-/* Houses SiteSearch then the caller's actions — search, cart, account. No
-   flex: 1 here (unlike the old .search slot it replaces): this must stay
-   content-sized so it never fights PrimaryNav for the row's middle space at lg. */
-.actions {
+/* A way back, below lg only — the listing page has no tab bar to leave by. */
+.brandBack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+
+  /* Pulls the chevron's visual weight to the gutter edge, so it lines up with the page's content
+     column rather than floating a half-step in. */
+  margin-left: calc(var(--spacing-200) * -1);
+  border-radius: var(--radius-circle);
+  color: var(--color-white);
+  font-size: var(--size-icon-md);
+
+  &:hover {
+    background: color-mix(in srgb, var(--color-white) 13%, transparent);
+  }
+
+  &:focus-visible {
+    /* The global ring is --color-primary-500, which IS this bar's ground. */
+    outline: 2px solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+/* Search then the caller's actions, as one right-aligned cluster below lg. At lg it dissolves
+   (`display: contents`) so its two children become flex items of the row itself: the search field
+   takes the room between the nav and the actions, which a nested box could not do. */
+.trailing {
   display: flex;
   align-items: center;
   gap: var(--spacing-200);
@@ -105,7 +136,23 @@
   position: static;
 }
 
-.mobileMinimal .actions {
+.search {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  flex-shrink: 0;
+
+  /* Same guard as .brandRow above — do not add `position` here. */
+  position: static;
+}
+
+.mobileMinimal .trailing {
   display: none;
 }
 
@@ -153,22 +200,28 @@
     display: flex;
   }
 
-  .mobileMinimal .actions {
-    display: flex;
+  .trailing,
+  .mobileMinimal .trailing {
+    display: contents;
   }
 
-  /* Option B — three zones. Both flanks flex equally, so .primaryNav lands on the bar's
-     true centre whatever the wordmark or the action cluster happen to measure; the cluster
-     does change width when a member signs in, and centring by a fixed offset would drift.
-     Below lg none of this applies: there is no primaryNav and .actions keeps margin-left:auto. */
-  .brandSlot,
-  .actions {
-    flex: 1 1 0;
-    min-width: 0;
+  /* wordmark | nav | search field | actions. The wordmark and the actions are content-sized and
+     the field takes the room between them, up to the width the suggestions dropdown is designed
+     to (--width-search-dropdown); any surplus sits left of the actions, which stay pinned to the
+     bar's right edge. The cluster changes width when a member signs in, which is why the field
+     flexes rather than being given a fixed size. */
+  .brandSlot {
+    flex: 0 0 auto;
+  }
+
+  .search {
+    flex: 1 1 auto;
+    max-width: var(--width-search-dropdown);
+    margin-left: var(--spacing-300);
   }
 
   .actions {
-    justify-content: flex-end;
+    margin-left: auto;
   }
 
   .primaryNav {
@@ -190,6 +243,7 @@
   }
 
   .desktopMinimal .primaryNav,
+  .desktopMinimal .search,
   .desktopMinimal .actions {
     display: none;
   }

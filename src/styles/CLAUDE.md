@@ -219,10 +219,15 @@ Defined in `globals.scss`; the app shell toggles them through body classes (`has
 
 Rules: in-flow content that must clear the pill uses `padding-bottom: var(--shell-bottom-inset)`; fixed/sticky bottom elements use `bottom: var(--shell-bottom-inset); padding-bottom: calc(<own padding> + var(--shell-bottom-safe))`; anything offset from the top uses `--shell-top-inset`. Before merging, run `grep -rlE 'position: (sticky|fixed)' src --include='*.scss' | xargs grep -lnE '^\s*bottom: 0'` and make sure every hit pads with `--shell-bottom-safe`. Measured shells read `#shell-bottom-probe.offsetHeight` through `useAvailableHeight`.
 
+### Micro-label
+
+`@include micro-label` (`mixins/typography.scss`) is the treatment for a fact rather than a sentence: a date, a count, a condition, a time window ("Step 01", "3 days", "Within 24 hours"). Monospace (`--font-family-mono`), 11px, uppercase, tracked at `--letter-spacing-500`. It sets no color, so it inherits the ink of whatever ground it sits on; set `color` at the call site to quiet it. Not for headings, buttons or running text. First used on `/buying`.
+
 ## File Organization
 
 - `globals.scss` — Imports all variables, mixins, and utilities; owns `.sr-only` and the shell inset rules. Imported once in the root layout. (The skip link is not global — `AppShell` owns it as a module class.)
 - `mixins/breakpoints.scss` — The `breakpoint()` mixin. This is the only way to write media queries.
+- `mixins/typography.scss` — `page-title` (the page `<h1>`), `section-title` (a block's `<h2>`) and `micro-label`. Consume them; never restate their declarations.
 - `variables/` — Design tokens as CSS custom properties on `:root`.
 - `utilities/` — Global styles for forms, tables, typography, and third-party overrides (Swiper).
 

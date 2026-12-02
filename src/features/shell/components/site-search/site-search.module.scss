@@ -1,12 +1,18 @@
 @use '@/styles/mixins/breakpoints' as *;
 
-/* Icon-then-row disclosure on the green bar, both mobile and desktop. The <form>
-   itself carries no visual chrome and no layout weight beyond the 44px toggle —
-   the expanded row is an overlay (see .row below), so this element's own in-flow
-   footprint never changes between collapsed and expanded. */
+/* Below lg: icon-then-row disclosure on the green bar. The <form> itself carries no visual
+   chrome and no layout weight beyond the 44px toggle — the expanded row is an overlay (see .row
+   below), so this element's own in-flow footprint never changes between collapsed and expanded.
+   At lg and up the toggle is gone and the row is a permanent field in the bar (see the lg
+   overrides on .toggle, .row, .inner and .field). */
 .form {
   display: flex;
   align-items: center;
+
+  @include breakpoint(lg) {
+    width: 100%;
+    min-width: 0;
+  }
 
   /* Deliberately NOT position: relative. .row (below) is position: absolute with
      top: 100%, and it must resolve that against .header — the sticky TopBar,
@@ -54,6 +60,11 @@
     outline: 2px solid var(--surface-page);
     outline-offset: var(--focus-ring-offset);
   }
+
+  /* lg: the field is always there, so there is nothing to toggle. */
+  @include breakpoint(lg) {
+    display: none;
+  }
 }
 
 /* ── Expanded row: an overlay, never a push ──
@@ -63,6 +74,8 @@
    row pushed instead, the bar's effective height would change while it's open
    and every one of those offsets would be wrong for as long as it stayed open. */
 .row {
+  /* Hidden until the phone toggle expands it (data-expanded); always shown at lg. */
+  display: none;
   position: absolute;
   top: 100%;
   left: 0;
@@ -72,14 +85,27 @@
   box-shadow: var(--shadow-200); /* ours — the DS's row sits in-flow and needs none */
   animation: search-row-in var(--duration-200) var(--easing-out);
 
+  &[data-expanded='true'] {
+    display: block;
+  }
+
   /* Horizontal padding tracks .brandRow's own padding step at each breakpoint, so
      the field's edges line up with the wordmark / actions above it. */
   @include breakpoint(md) {
     padding-inline: var(--spacing-600);
   }
 
+  /* lg: no longer an overlay. The row stops being a drop-down sheet and becomes the bar's own
+     field — in flow, no ground of its own, no shadow, no entrance animation. */
   @include breakpoint(lg) {
-    padding-inline: var(--spacing-700);
+    display: block;
+    position: static;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: none;
   }
 }
 
@@ -99,6 +125,11 @@
     max-width: var(--width-search-dropdown);
     margin-inline: auto;
   }
+
+  @include breakpoint(lg) {
+    max-width: none;
+    margin-inline: 0;
+  }
 }
 
 .field {
@@ -117,6 +148,14 @@
     /* box-shadow is dropped in forced-colors mode; this becomes a real, visible
        outline there while staying invisible (transparent) everywhere else. */
     outline: 2px solid transparent;
+
+    /* lg: the field sits on the forest bar, where --color-primary-500 is the bar's own ground and
+       the ring would vanish. The page parchment, drawn outside the border, reads at 9.96:1. */
+    @include breakpoint(lg) {
+      box-shadow: none;
+      outline: 2px solid var(--surface-page);
+      outline-offset: var(--focus-ring-offset);
+    }
   }
 }
 

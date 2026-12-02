@@ -81,9 +81,10 @@
   gap: var(--spacing-200);
 }
 
-// Mirrors SiteSearch's collapsed 44x44 toggle. Decorative — see the comment at its call site.
+// Mirrors SiteSearch: a 44x44 icon toggle below lg, a field from lg. Decorative — see the comment
+// at its call site.
 
-.searchToggle {
+.searchStandIn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -94,6 +95,31 @@
   svg {
     width: var(--spacing-500);
     height: var(--spacing-500);
+  }
+
+  @include breakpoint(lg) {
+    justify-content: flex-start;
+    gap: var(--spacing-200);
+    width: auto;
+    min-width: calc(var(--spacing-1200) * 2);
+    padding: 0 var(--spacing-300);
+    border-radius: var(--radius-800);
+    background: var(--color-surface-100);
+    color: var(--color-neutral-600);
+
+    svg {
+      width: var(--spacing-400);
+      height: var(--spacing-400);
+    }
+  }
+}
+
+.searchStandInText {
+  display: none;
+  font-size: var(--font-size-600);
+
+  @include breakpoint(lg) {
+    display: inline;
   }
 }
 

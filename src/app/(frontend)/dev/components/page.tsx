@@ -2005,7 +2005,7 @@ export default function ComponentShowcase() {
         <Card label="Grid">
           <Specimen
             label='preset="listings" — the DS browse grid'
-            note="Three up at 375px, four from 768px, an 8px gutter at every width, uncapped tracks. This is what browse, search, category and watchlist render. ListingGrid is this preset."
+            note="Two up on a phone, three from 768px, four from 1024px, an 8px gutter at every width, uncapped tracks. This is what browse, search, category and watchlist render. ListingGrid is this preset."
           >
             <Grid preset="listings">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (

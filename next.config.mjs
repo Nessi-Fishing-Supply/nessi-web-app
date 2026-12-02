@@ -10,6 +10,8 @@ const nextConfig = {
 
   experimental: {
     proxyClientMaxBodySize: '25mb',
+    // Branded 404 (with a real 404 status) for URLs that match no route: app/global-not-found.tsx.
+    globalNotFound: true,
   },
 
   sassOptions: {

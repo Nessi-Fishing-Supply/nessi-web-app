@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import createSelectors from '@/libs/create-selectors';
-import type { Continuation } from '@/features/shell/types';
+import type { AuthGateReason, Continuation } from '@/features/shell/types';
 
-export type { Continuation };
+export type { AuthGateReason, Continuation };
 
 export type AuthModalKind = 'login' | 'register';
 
@@ -11,6 +11,10 @@ export interface AuthModalOpenOptions {
   returnFocusTo?: HTMLElement | null;
   /** Where the user was going; consumed exactly once by AuthModals on success. */
   continueWith?: Continuation | null;
+  /** Why the shopper is being asked to sign in; picks the dialog headline. */
+  reason?: AuthGateReason | null;
+  /** Listing title or seller/shop name woven into the headline ("Sign in to message Osprey"). */
+  subject?: string | null;
 }
 
 export interface AuthModalState {
@@ -18,6 +22,8 @@ export interface AuthModalState {
   inviteToken: string | null;
   returnFocusTo: HTMLElement | null;
   continueWith: Continuation | null;
+  reason: AuthGateReason | null;
+  subject: string | null;
   /** Opens Log In. The latest gate wins: returnFocusTo/continueWith are replaced, not merged. */
   openLogin: (opts?: AuthModalOpenOptions) => void;
   openRegister: (inviteToken?: string | null, opts?: AuthModalOpenOptions) => void;
@@ -37,6 +43,8 @@ const CLOSED = {
   inviteToken: null,
   returnFocusTo: null,
   continueWith: null,
+  reason: null,
+  subject: null,
 } as const;
 
 const useAuthModalStoreBase = create<AuthModalState>()((set, get) => ({
@@ -47,6 +55,8 @@ const useAuthModalStoreBase = create<AuthModalState>()((set, get) => ({
       inviteToken: null,
       returnFocusTo: opts?.returnFocusTo ?? null,
       continueWith: opts?.continueWith ?? null,
+      reason: opts?.reason ?? null,
+      subject: opts?.subject ?? null,
     }),
   openRegister: (inviteToken, opts) =>
     set({
@@ -54,6 +64,8 @@ const useAuthModalStoreBase = create<AuthModalState>()((set, get) => ({
       inviteToken: inviteToken ?? null,
       returnFocusTo: opts?.returnFocusTo ?? null,
       continueWith: opts?.continueWith ?? null,
+      reason: opts?.reason ?? null,
+      subject: opts?.subject ?? null,
     }),
   // Both switches PRESERVE inviteToken. Nothing reads it while modal === 'login', so carrying it is
   // inert — and clearing it here silently dropped the invite on a register -> login -> register round

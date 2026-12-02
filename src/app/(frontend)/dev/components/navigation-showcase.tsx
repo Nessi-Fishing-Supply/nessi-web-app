@@ -52,8 +52,9 @@ function onSell(event: MouseEvent<HTMLButtonElement>) {
 // instance would duplicate both. Same reason AccountTrigger is shown as swatches below: the live
 // one is in this page's own TopBar.
 const searchStandIn = (
-  <span className={styles.searchToggle} aria-hidden="true">
+  <span className={styles.searchStandIn} aria-hidden="true">
     <HiSearch />
+    <span className={styles.searchStandInText}>Search gear, brands, sellers…</span>
   </span>
 );
 
@@ -70,8 +71,8 @@ export default function NavigationShowcase() {
       {/* ── TopBar variants ─────────────────────────────────────────── */}
       <div className={styles.block}>
         <p className={styles.label}>
-          TopBar · brand (below lg: logo · search icon · cart · avatar; lg+: adds the Primary row
-          and the Sell pill)
+          TopBar · brand (below lg: logo · search icon · cart · avatar; lg+: the search field is
+          always visible, and the Primary row and the Sell pill join the bar)
         </p>
         <div className={styles.shellFrame}>
           <TopBar
@@ -147,11 +148,13 @@ export default function NavigationShowcase() {
 
       {/* ── SearchPill ──────────────────────────────────────────────── */}
       <div className={styles.block}>
-        <p className={styles.label}>SearchPill · the Browse landing affordance</p>
+        <p className={styles.label}>SearchPill · opens the search overlay</p>
         <SearchPill />
         <p className={styles.note}>
-          Not TopBar chrome — the bar uses <code>SiteSearch</code>, a 44×44 icon toggle. This pill
-          is the in-page entry point on <code>/search</code>; it opens the same overlay.
+          Not TopBar chrome and no longer on <code>/search</code>, which has a real field of its own
+          (<code>BrowseSearch</code>). The bar uses <code>SiteSearch</code>: a 44×44 icon toggle
+          below lg, a persistent field from lg. The pill remains the way to open the overlay from a
+          page without a field.
           <code>tone=&quot;light&quot;</code> exists for a green ground.
         </p>
       </div>

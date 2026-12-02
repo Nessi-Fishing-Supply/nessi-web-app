@@ -40,7 +40,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError, onClose }) =>
       onSuccess?.call(null, data);
     } catch (error) {
       const err = error as Error;
-      setError(err.message || 'Login failed. Please try again.');
+      setError(err.message || 'Sign in failed. Please try again.');
       onError?.call(null, err);
     } finally {
       setLoading(false);
@@ -104,7 +104,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError, onClose }) =>
           autoComplete="current-password"
         />
         <Button type="submit" fullWidth marginBottom loading={isLoading}>
-          Submit
+          Sign in
         </Button>
         <button type="button" onClick={handleResetPassword} className={styles.forgotLink}>
           Reset your password

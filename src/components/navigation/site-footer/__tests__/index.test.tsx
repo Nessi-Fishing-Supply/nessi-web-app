@@ -46,6 +46,16 @@ describe('SiteFooter', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  it('links Help and How buying works from every page it appears on', () => {
+    render(<SiteFooter />);
+    const nessi = within(screen.getByRole('navigation', { name: 'Nessi' }));
+    expect(nessi.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
+    expect(nessi.getByRole('link', { name: 'How buying works' })).toHaveAttribute(
+      'href',
+      '/buying',
+    );
+  });
+
   it('offers a way into every category it names', () => {
     render(<SiteFooter />);
     const shop = within(screen.getByRole('navigation', { name: 'Shop' }));

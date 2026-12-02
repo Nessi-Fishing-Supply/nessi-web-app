@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import AuthModals from '../index';
@@ -20,6 +20,15 @@ vi.mock('next/navigation', () => ({
 const showToast = vi.hoisted(() => vi.fn());
 vi.mock('@/components/indicators/toast/context', () => ({
   useToast: () => ({ showToast }),
+}));
+
+const session = vi.hoisted(() => ({ user: { id: 'user-42' } as { id: string } | null }));
+vi.mock('@/libs/supabase/client', () => ({
+  createClient: () => ({
+    auth: {
+      getSession: async () => ({ data: { session: session.user ? { user: session.user } : null } }),
+    },
+  }),
 }));
 
 // The forms are covered by their own suites; stubs expose their callbacks as buttons
@@ -82,24 +91,60 @@ describe('AuthModals — rendering', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('renders the Log In dialog from the store', () => {
+  it('renders the plain Sign in dialog from the store when there is no reason', () => {
     render(<AuthModals />);
     act(() => useAuthModalStore.getState().openLogin());
-    expect(screen.getByRole('dialog', { name: /log in/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^register$/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^create an account$/i })).toBeInTheDocument();
   });
 
-  it('renders the Create Your Account dialog with the invite token', () => {
+  it('titles the dialog by the gate reason and subject', () => {
+    render(<AuthModals />);
+    act(() =>
+      useAuthModalStore
+        .getState()
+        .openLogin({ reason: 'message-seller', subject: 'Osprey Tackle' }),
+    );
+    expect(
+      screen.getByRole('dialog', { name: 'Sign in to message Osprey Tackle' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/ask about condition or shipping/i)).toBeInTheDocument();
+  });
+
+  it('runs a run-continuation once with the new user id after sign-in, then clears it', async () => {
+    const run = vi.fn();
+    render(<AuthModals />);
+    act(() =>
+      useAuthModalStore
+        .getState()
+        .openLogin({ reason: 'save-listing', continueWith: { kind: 'run', run } }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'login-success' }));
+    await waitFor(() => expect(run).toHaveBeenCalledWith('user-42'));
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(useAuthModalStore.getState().modal).toBeNull();
+    expect(useAuthModalStore.getState().continueWith).toBeNull();
+  });
+
+  it('does not run the continuation when the dialog is dismissed', () => {
+    const run = vi.fn();
+    render(<AuthModals />);
+    act(() => useAuthModalStore.getState().openLogin({ continueWith: { kind: 'run', run } }));
+    act(() => useAuthModalStore.getState().close());
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('renders the Create an account dialog with the invite token', () => {
     render(<AuthModals />);
     act(() => useAuthModalStore.getState().openRegister('tok'));
-    expect(screen.getByRole('dialog', { name: /create your account/i })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Create an account' })).toBeInTheDocument();
     expect(screen.getByTestId('register-form')).toHaveAttribute('data-invite', 'tok');
   });
 
   it('the header Register button switches to the register modal and keeps the continuation', () => {
     render(<AuthModals />);
     act(() => useAuthModalStore.getState().openLogin({ continueWith: { kind: 'sell' } }));
-    fireEvent.click(screen.getByRole('button', { name: /^register$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^create an account$/i }));
     expect(useAuthModalStore.getState().modal).toBe('register');
     expect(useAuthModalStore.getState().continueWith).toEqual({ kind: 'sell' });
   });

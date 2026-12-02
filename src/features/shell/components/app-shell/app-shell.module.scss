@@ -101,3 +101,14 @@
     align-items: center;
   }
 }
+
+// Wraps the footer slot without becoming a box. It exists to carry one inherited custom property:
+// the footer is a server component passed in as a slot, so the shell cannot hand it a prop, but it
+// can set a value the footer's stylesheet reads. See `.cta` in site-footer.module.scss.
+.footerSlot {
+  display: contents;
+
+  &[data-sell-band='false'] {
+    --footer-cta-display: none;
+  }
+}

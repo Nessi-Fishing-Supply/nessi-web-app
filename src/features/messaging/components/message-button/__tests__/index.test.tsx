@@ -50,10 +50,30 @@ describe('MessageButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Message Alex' }));
 
-    expect(useAuthModalStore.getState().modal).toBe('login');
+    const gate = useAuthModalStore.getState();
+    expect(gate.modal).toBe('login');
+    expect(gate.reason).toBe('message-seller');
+    expect(gate.subject).toBe('Alex');
     expect(showToast).not.toHaveBeenCalled();
     expect(createThread).not.toHaveBeenCalled();
     expect(nav.push).not.toHaveBeenCalled();
+  });
+
+  it('after sign-in the continuation opens the thread with the new user id', async () => {
+    createThread.mockResolvedValue({ id: 'thread-7' });
+    render(<MessageButton participantId="member-2" participantName="Alex" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Message Alex' }));
+    const continuation = useAuthModalStore.getState().continueWith;
+    expect(continuation?.kind).toBe('run');
+    if (continuation?.kind === 'run') continuation.run('member-9');
+    await waitFor(() => expect(createThread).toHaveBeenCalled());
+    expect(createThread.mock.calls[0][0]).toMatchObject({
+      type: 'direct',
+      participantIds: ['member-9', 'member-2'],
+    });
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/dashboard/messages/thread-7'));
   });
 
   it('creates a direct thread and navigates to it for a member', async () => {
