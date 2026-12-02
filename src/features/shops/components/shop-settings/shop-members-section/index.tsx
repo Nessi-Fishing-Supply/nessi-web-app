@@ -16,8 +16,13 @@ import {
   useShopMembers,
   useRemoveShopMember,
   useUpdateMemberRole,
-  useTransferOwnership,
 } from '@/features/shops/hooks/use-shops';
+import {
+  useOwnershipTransfer,
+  useInitiateOwnershipTransfer,
+  useCancelOwnershipTransfer,
+} from '@/features/shops/hooks/use-ownership-transfer';
+import InlineBanner from '@/components/indicators/inline-banner';
 import useContextStore from '@/features/context/stores/context-store';
 import { useShopRoles } from '@/features/shops/hooks/use-shop-roles';
 import { useShopInvites } from '@/features/shops/hooks/use-shop-invites';
@@ -50,6 +55,10 @@ function getMemberDisplayName(member: ShopMember): string {
   return 'Unknown Member';
 }
 
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+}
+
 function getMemberHandle(member: ShopMember): string | null {
   return member.members?.slug ?? null;
 }
@@ -76,9 +85,19 @@ interface MemberRowProps {
   roles: ShopRole[];
   onAction: (action: ModalAction) => void;
   isPending: boolean;
+  /** A transfer request is already out: a second one cannot be sent until it is answered. */
+  transferPending: boolean;
 }
 
-function MemberRow({ member, isOwner, isCurrentUser, roles, onAction, isPending }: MemberRowProps) {
+function MemberRow({
+  member,
+  isOwner,
+  isCurrentUser,
+  roles,
+  onAction,
+  isPending,
+  transferPending,
+}: MemberRowProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -188,18 +207,24 @@ function MemberRow({ member, isOwner, isCurrentUser, roles, onAction, isPending 
                 }}
               >
                 <HiSwitchHorizontal aria-hidden="true" />
-                Change Role
+                Change role
               </button>
               <button
                 className={styles.menuItem}
                 role="menuitem"
+                disabled={transferPending}
+                title={
+                  transferPending
+                    ? 'A transfer request is already waiting for an answer'
+                    : undefined
+                }
                 onClick={() => {
                   setMenuOpen(false);
                   onAction({ type: 'transfer', member });
                 }}
               >
                 <HiShieldCheck aria-hidden="true" />
-                Transfer Ownership
+                Transfer ownership
               </button>
               <div className={styles.menuDivider} role="separator" />
               <button
@@ -211,7 +236,7 @@ function MemberRow({ member, isOwner, isCurrentUser, roles, onAction, isPending 
                 }}
               >
                 <HiUserRemove aria-hidden="true" />
-                Remove from Shop
+                Remove from shop
               </button>
             </div>
           )}
@@ -229,7 +254,9 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
   const { data: roles = [] } = useShopRoles(shop.id);
   const removeShopMember = useRemoveShopMember();
   const updateMemberRole = useUpdateMemberRole();
-  const transferOwnership = useTransferOwnership();
+  const transferOwnership = useInitiateOwnershipTransfer();
+  const cancelTransfer = useCancelOwnershipTransfer();
+  const { data: pendingTransfer } = useOwnershipTransfer(shop.id);
 
   const {
     data: invites = [],
@@ -246,7 +273,11 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
   const isPending =
     removeShopMember.isPending || updateMemberRole.isPending || transferOwnership.isPending;
 
-  const pendingInviteCount = invites.filter((inv) => inv.status === 'pending').length;
+  // Every pending invite holds a place until it is accepted or revoked (the server counts them).
+  const openInvites = invites.filter((inv) => inv.status === 'pending');
+  const pendingInviteCount = openInvites.length;
+  // Accepted invites are members now; they leave the invitations list (SS-S28).
+  const listedInvites = invites.filter((inv) => inv.status !== 'accepted');
   const memberCount = members?.length ?? 0;
   const totalCount = memberCount + pendingInviteCount;
   const isAtCap = totalCount >= MAX_MEMBERS_PER_SHOP;
@@ -279,11 +310,14 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
             description: `${getMemberDisplayName(member)} has been removed from this shop.`,
           });
         },
-        onError: () => {
+        onError: (error) => {
           showToast({
             type: 'error',
             message: 'Failed to remove member',
-            description: 'Something went wrong. Please try again.',
+            description:
+              error instanceof Error && error.message
+                ? error.message
+                : 'Something went wrong. Please try again.',
           });
         },
       },
@@ -331,27 +365,58 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
   const handleTransferConfirm = async () => {
     if (modalAction?.type !== 'transfer') return;
     const { member } = modalAction;
+    const name = getMemberDisplayName(member);
 
     try {
-      await transferOwnership.mutateAsync({
+      const result = await transferOwnership.mutateAsync({
         shopId: shop.id,
         newOwnerId: member.member_id,
       });
-      useContextStore.getState().switchToMember();
+      // Nothing has changed yet: the request waits for the other person (audit SS-S9).
       showToast({
         type: 'success',
-        message: 'Ownership transferred',
-        description: `${getMemberDisplayName(member)} is now the shop owner. You've been downgraded to Manager.`,
+        message: `We've asked ${name} to accept`,
+        description: `Nothing changes until they do. The request expires ${formatDate(result.expiresAt)}.`,
       });
       closeModal();
-    } catch {
+    } catch (error) {
       showToast({
         type: 'error',
-        message: 'Transfer failed',
-        description: 'Something went wrong. Please try again.',
+        message: "The request wasn't sent",
+        description:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Something went wrong. Please try again.',
       });
     }
   };
+
+  const handleCancelTransfer = () => {
+    cancelTransfer.mutate(
+      { shopId: shop.id },
+      {
+        onSuccess: () =>
+          showToast({
+            type: 'success',
+            message: 'Transfer request canceled',
+            description: 'Nothing has changed. You are still the owner.',
+          }),
+        onError: () =>
+          showToast({
+            type: 'error',
+            message: "Couldn't cancel the request",
+            description: 'Please try again.',
+          }),
+      },
+    );
+  };
+
+  const transfereeName = pendingTransfer
+    ? (() => {
+        const m = members?.find((x) => x.member_id === pendingTransfer.to_member_id);
+        return m ? getMemberDisplayName(m) : 'the new owner';
+      })()
+    : '';
 
   const handleConfirmLeave = async () => {
     if (modalAction?.type !== 'leave') return;
@@ -395,14 +460,22 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         <div className={styles.sectionHeader}>
           <div>
             <h2 id="shop-members-heading" className={styles.heading}>
-              {!isLoading && !isError
-                ? `Members (${totalCount}/${MAX_MEMBERS_PER_SHOP})`
-                : 'Members'}
+              Members
             </h2>
             <p className={styles.description}>
-              People who have access to this shop. Only the owner can manage roles and remove
-              members.
+              {!isLoading && !isError
+                ? `${memberCount} ${memberCount === 1 ? 'member' : 'members'}${
+                    pendingInviteCount > 0
+                      ? ` and ${pendingInviteCount} open ${pendingInviteCount === 1 ? 'invite' : 'invites'}`
+                      : ''
+                  }. A shop has room for ${MAX_MEMBERS_PER_SHOP}, invites included.`
+                : 'People who have access to this shop.'}
             </p>
+            {isOwner && isAtCap && (
+              <p className={styles.description}>
+                The shop is full. Revoke an open invite or remove a member to invite someone new.
+              </p>
+            )}
           </div>
           {isOwner && (
             <span
@@ -413,7 +486,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
               }
             >
               <Button
-                variant="secondary"
+                variant="primary"
                 onClick={() => setIsInviteModalOpen(true)}
                 disabled={isAtCap}
                 icon={<HiUserAdd aria-hidden="true" />}
@@ -425,6 +498,20 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
             </span>
           )}
         </div>
+
+        {isOwner && pendingTransfer && (
+          <InlineBanner
+            variant="info"
+            announce="none"
+            className={styles.transferBanner}
+            title={`Waiting for ${transfereeName} to accept ownership`}
+            description={`Nothing changes until they accept. If they do, they become the owner and you become a Manager. The request expires ${formatDate(pendingTransfer.expires_at)}.`}
+            action={{
+              label: cancelTransfer.isPending ? 'Canceling…' : 'Cancel request',
+              onClick: handleCancelTransfer,
+            }}
+          />
+        )}
 
         {isLoading && (
           <p className={styles.stateMessage} role="status" aria-live="polite">
@@ -453,6 +540,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                 roles={roles}
                 onAction={handleAction}
                 isPending={isPending}
+                transferPending={!!pendingTransfer}
               />
             ))}
           </ul>
@@ -487,7 +575,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                 </p>
               )}
               <div className={styles.confirmActions}>
-                <Button variant="secondary" onClick={closeModal}>
+                <Button variant="ghost" onClick={closeModal}>
                   Cancel
                 </Button>
                 <Button
@@ -516,7 +604,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                 They will lose all access immediately. This action cannot be undone.
               </p>
               <div className={styles.confirmActions}>
-                <Button variant="secondary" onClick={closeModal}>
+                <Button variant="ghost" onClick={closeModal}>
                   Cancel
                 </Button>
                 <Button variant="danger" onClick={handleConfirmRemove}>
@@ -537,15 +625,16 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
             <div className={styles.confirmModal}>
               <h3 className={styles.confirmTitle}>Transfer shop ownership</h3>
               <p className={styles.confirmMessage}>
-                You are about to transfer ownership of <strong>{shop.shop_name}</strong> to{' '}
-                <strong>{getMemberDisplayName(modalAction.member)}</strong>. This will:
+                We&apos;ll ask <strong>{getMemberDisplayName(modalAction.member)}</strong> to accept
+                ownership of <strong>{shop.shop_name}</strong>.
               </p>
               <ul className={styles.confirmList}>
-                <li>Immediately grant them full owner privileges</li>
+                <li>Nothing changes until they accept. They have 7 days.</li>
                 <li>
-                  Downgrade your role to Manager — you keep shop access but lose owner controls
+                  When they accept, they become the owner and you become a Manager: you keep access
+                  to the shop but lose owner controls.
                 </li>
-                <li>Switch your context back to your member profile</li>
+                <li>You can cancel the request until then.</li>
               </ul>
               <p className={styles.confirmMessage} id="transfer-confirm-hint">
                 To confirm, type <strong className={styles.confirmPhrase}>{transferPhrase}</strong>{' '}
@@ -565,11 +654,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                 autoComplete="off"
               />
               <div className={styles.confirmActions}>
-                <Button
-                  variant="secondary"
-                  onClick={closeModal}
-                  disabled={transferOwnership.isPending}
-                >
+                <Button variant="ghost" onClick={closeModal} disabled={transferOwnership.isPending}>
                   Cancel
                 </Button>
                 <Button
@@ -578,7 +663,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                   disabled={!isTransferPhraseMatch}
                   loading={transferOwnership.isPending}
                 >
-                  Transfer ownership
+                  Send request
                 </Button>
               </div>
             </div>
@@ -591,12 +676,12 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
           onClose={() => setIsInviteModalOpen(false)}
           shopId={shop.id}
           roles={roles}
-          onSuccess={() => {
+          onSuccess={(email) => {
             setIsInviteModalOpen(false);
             showToast({
               type: 'success',
-              message: 'Invitation sent',
-              description: 'The invitation email has been sent successfully.',
+              message: 'Invitation emailed',
+              description: `We emailed an invite to ${email}.`,
             });
           }}
         />
@@ -638,11 +723,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                 autoComplete="off"
               />
               <div className={styles.confirmActions}>
-                <Button
-                  variant="secondary"
-                  onClick={closeModal}
-                  disabled={removeShopMember.isPending}
-                >
+                <Button variant="ghost" onClick={closeModal} disabled={removeShopMember.isPending}>
                   Cancel
                 </Button>
                 <Button
@@ -661,7 +742,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
 
       {isOwner && (
         <PendingInvitesList
-          invites={invites}
+          invites={listedInvites}
           roles={roles}
           shopId={shop.id}
           isOwner={isOwner}

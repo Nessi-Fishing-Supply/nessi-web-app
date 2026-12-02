@@ -89,12 +89,21 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   const { error: deleteError } = await admin
     .from('shops')
-    .update({ deleted_at: new Date().toISOString() })
+    .update({ deleted_at: new Date().toISOString(), status: 'deleted' as const })
     .eq('id', shopId);
 
+  if (!deleteError) {
+    await admin
+      .from('shop_ownership_transfers')
+      .update({ status: 'cancelled' })
+      .eq('shop_id', shopId)
+      .eq('status', 'pending');
+  }
+
   if (deleteError) {
+    console.error('[api/shops] soft delete failed', deleteError.message);
     return NextResponse.json(
-      { error: deleteError.message },
+      { error: "We couldn't delete the shop. Please try again." },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

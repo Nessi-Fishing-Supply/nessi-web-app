@@ -70,7 +70,7 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
       description: data.description || null,
       ownerId,
     });
-    useContextStore.getState().switchToShop(shop.id);
+    useContextStore.getState().switchToShop(shop.id, shop.shop_name);
     showToast({
       type: 'success',
       message: 'Shop created!',

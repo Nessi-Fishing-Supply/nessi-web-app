@@ -59,6 +59,17 @@
   margin: 0;
 }
 
+.terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-100);
+  margin: var(--spacing-200) 0 0;
+  padding-left: var(--spacing-400);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+  text-align: left;
+}
+
 .expiry {
   font-size: var(--font-size-500);
   color: var(--color-neutral-700);

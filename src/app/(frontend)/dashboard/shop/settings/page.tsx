@@ -5,7 +5,6 @@ import useContextStore from '@/features/context/stores/context-store';
 import { useShop } from '@/features/shops/hooks/use-shops';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import ShopDetailsSection from '@/features/shops/components/shop-settings/shop-details-section';
-import ShopSubscriptionSection from '@/features/shops/components/shop-settings/shop-subscription-section';
 import ShopDeletionSection from '@/features/shops/components/shop-settings/shop-deletion-section';
 import Button from '@/components/controls/button';
 import Link from 'next/link';
@@ -25,7 +24,10 @@ export default function ShopSettings() {
   if (authLoading || shopLoading || permissionsLoading) {
     return (
       <div className={styles.page}>
-        <p>Loading...</p>
+        <h1 className={styles.title}>Shop settings</h1>
+        <p role="status" aria-live="polite">
+          Loading…
+        </p>
       </div>
     );
   }
@@ -33,8 +35,9 @@ export default function ShopSettings() {
   if (isError) {
     return (
       <div className={styles.page}>
-        <p>Failed to load your shop. Please refresh the page and try again.</p>
-        <Button variant="secondary" onClick={() => refetch()}>
+        <h1 className={styles.title}>Shop settings</h1>
+        <p>We couldn&apos;t load your shop.</p>
+        <Button variant="primary" onClick={() => refetch()}>
           Retry
         </Button>
       </div>
@@ -42,7 +45,6 @@ export default function ShopSettings() {
   }
 
   const hasFullSettings = permissions.shop_settings === 'full';
-  const hasFullMembers = permissions.members === 'full';
 
   return (
     <div className={styles.page}>
@@ -54,11 +56,16 @@ export default function ShopSettings() {
       )}
 
       <div className={styles.sections}>
+        {shop && !hasFullSettings && (
+          <p className={styles.readOnlyNote}>
+            You can see these settings. Only the owner can change them.
+          </p>
+        )}
         {shop && <ShopDetailsSection shop={shop} readOnly={!hasFullSettings} />}
-        <ShopSubscriptionSection />
       </div>
 
-      {shop && hasFullMembers && <ShopDeletionSection shop={shop} />}
+      {/* Deletion needs full Shop settings, the same level DELETE /api/shops/[id] checks. */}
+      {shop && hasFullSettings && <ShopDeletionSection shop={shop} />}
     </div>
   );
 }

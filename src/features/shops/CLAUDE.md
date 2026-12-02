@@ -99,24 +99,23 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 
 ## Components
 
-| Component                  | Location                                               | Purpose                                                                                                                                                                                                      |
-| -------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ShopCreationForm`         | `components/shop-creation-form/`                       | Multi-field form with slug auto-generation, availability check, and context switching on submit                                                                                                              |
-| `ShopDetailsSection`       | `components/shop-settings/shop-details-section/`       | Inline-edit section for shop name, slug, description, and avatar (uses InlineEdit + AvatarUpload)                                                                                                            |
-| `ShopSubscriptionSection`  | `components/shop-settings/shop-subscription-section/`  | Stripe subscription placeholder (Coming Soon)                                                                                                                                                                |
-| `OwnershipTransferSection` | `components/shop-settings/ownership-transfer-section/` | Two-state UI: initiation form (member select + two-step confirm → `useInitiateOwnershipTransfer`) or pending status card (Pill badge, transferee name, expiry, cancel button → `useCancelOwnershipTransfer`) |
-| `TransferAccept`           | `components/transfer-accept/`                          | Client component for `/shop/transfer/[token]` acceptance page — accept/decline buttons for pending transfers, expired state message                                                                          |
-| `ShopDeletionSection`      | `components/shop-settings/shop-deletion-section/`      | Danger zone with type-to-confirm deletion modal                                                                                                                                                              |
-| `HeroBannerUpload`         | `components/hero-banner-upload/`                       | Hero banner image picker with crop UI (uses ImageCropper + Modal); uploads via POST /api/shops/hero-banner                                                                                                   |
-| `ShopRouteGuard`           | `components/shop-route-guard/`                         | Client-side route guard — redirects to /dashboard with toast when user lacks permission for a shop route                                                                                                     |
-| `PermissionMatrix`         | `components/permission-matrix/`                        | Reusable matrix showing 6 features × 3 levels with visual indicators; accepts `disabled` prop (true for system roles, false for future custom role editing)                                                  |
-| `RoleCard`                 | `components/role-card/`                                | Card displaying a single role: name, system badge, description, and embedded PermissionMatrix                                                                                                                |
-| `CustomRoleUpsellModal`    | `components/custom-role-upsell-modal/`                 | Placeholder modal for "Add Custom Role" — premium plan upsell gate                                                                                                                                           |
-| `RoleSelect`               | `components/role-select/`                              | Standalone native `<select>` for assigning roles — filters out Owner, supports loading/disabled states, 44px tap target                                                                                      |
-| `RolesPermissionsPage`     | `components/roles-permissions-page/`                   | Full page component for /dashboard/shop/roles — renders role cards, Owner-only add button                                                                                                                    |
-| `InviteAccept`             | `components/invite-accept/`                            | Client component, auth-gated accept UI for public invite page — uses `useAuth()` for post-login reactivity, maps API error codes to user-facing messages                                                     |
-| `InviteMemberModal`        | `components/invite-member-modal/`                      | Modal with email input + RoleSelect for creating shop invites — Owner-only, validates via `validateInviteInput`, handles 409 inline errors                                                                   |
-| `PendingInvitesList`       | `components/pending-invites-list/`                     | Renders pending/expired/revoked invites with status badges (Pill), relative timestamps, Resend/Revoke actions with confirmation modal — Owner-only                                                           |
+| Component              | Location                                          | Purpose                                                                                                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ShopCreationForm`     | `components/shop-creation-form/`                  | Multi-field form with slug auto-generation, availability check, and context switching on submit                                                                                                                                              |
+| `ShopDetailsSection`   | `components/shop-settings/shop-details-section/`  | Inline-edit section for shop name, slug, description, and avatar (uses InlineEdit + AvatarUpload)                                                                                                                                            |
+| `TransferAccept`       | `components/transfer-accept/`                     | Client component for `/shop/transfer/[token]` acceptance page — accept/decline buttons for pending transfers, expired state message                                                                                                          |
+| `ShopDeletionSection`  | `components/shop-settings/shop-deletion-section/` | Danger zone with type-to-confirm deletion modal                                                                                                                                                                                              |
+| `HeroBannerUpload`     | `components/hero-banner-upload/`                  | Hero banner image picker with crop UI (uses ImageCropper + Modal); uploads via POST /api/shops/hero-banner                                                                                                                                   |
+| `ShopRouteGuard`       | `components/shop-route-guard/`                    | Guard for /dashboard/shop/settings and /roles. Never redirects: loading until mounted and permissions resolve (a hard load used to bounce the owner, SS-S4), then the page, or an explained state (switch to a shop / not part of your role) |
+| `EditShopButton`       | `components/edit-shop-button/`                    | "Edit shop" on the owner's public shop page: switches to the shop, then opens Shop settings                                                                                                                                                  |
+| `ListingAsIdentity`    | `components/listing-as-identity/`                 | "Listing as <shop>" line with a Switch button, shown by the create wizard on step 1 and Review in shop context                                                                                                                               |
+| `PermissionMatrix`     | `components/permission-matrix/`                   | Reusable matrix showing 6 features × 3 levels with visual indicators; accepts `disabled` prop (true for system roles, false for future custom role editing)                                                                                  |
+| `RoleCard`             | `components/role-card/`                           | Card displaying a single role: name, system badge, description, and embedded PermissionMatrix                                                                                                                                                |
+| `RoleSelect`           | `components/role-select/`                         | Standalone native `<select>` for assigning roles — filters out Owner, supports loading/disabled states, 44px tap target                                                                                                                      |
+| `RolesPermissionsPage` | `components/roles-permissions-page/`              | Full page component for /dashboard/shop/roles — Members and invites first (owner), then a tab per role with its permission matrix                                                                                                            |
+| `InviteAccept`         | `components/invite-accept/`                       | Client component, auth-gated accept UI for public invite page — uses `useAuth()` for post-login reactivity, maps API error codes to user-facing messages                                                                                     |
+| `InviteMemberModal`    | `components/invite-member-modal/`                 | Modal with email input + RoleSelect for creating shop invites — Owner-only, validates via `validateInviteInput`, handles 409 inline errors                                                                                                   |
+| `PendingInvitesList`   | `components/pending-invites-list/`                | Renders pending/expired/revoked invites with status badges (Pill), relative timestamps, Resend/Revoke actions with confirmation modal — Owner-only                                                                                           |
 
 ## Pages
 
@@ -325,6 +324,40 @@ When an unauthenticated user lands on `/invite/[token]`, the `InviteAccept` comp
 - **Failure is never blocking** — all accept calls are wrapped in try/catch
 - **`acceptShopInvite`** is reused from `services/shop-invites.ts` (same function used by the manual accept button)
 - **Switching shops from the account page** — the "You own shops" links in the delete-account modal call `useContextSwitch().switchToShop(shop.id, shop.shop_name)` before navigating to `/dashboard/shop/settings`, so `ShopRouteGuard` no longer bounces them
+
+## Invariants and permission enforcement (2026-12-03, migration `20261203000600`)
+
+- **A live shop's owner always has an Owner membership row.** `AFTER INSERT` on `shops` adds it;
+  a deferred constraint trigger refuses any commit that leaves `shops.owner_id` without one (so the
+  owner cannot be removed; transfer first). Permission checks read `shop_members`, never `owner_id`.
+- **Ownership transfer** (`accept_ownership_transfer`) demotes every current Owner row to Manager
+  before promoting (or adding) the recipient, so the one-owner index never trips. It raises
+  `transfer_not_pending` / `transfer_expired` / `transfer_shop_gone`, which the accept route maps to
+  words. Statuses: pending, accepted, cancelled, `declined` (`POST /api/shops/ownership-transfer/[token]/decline`),
+  `expired` (marked on accept or when a new request is made). `GET /api/shops/[id]/ownership-transfer`
+  answers `200 null` when none is pending.
+- **403 codes.** `requireShopPermission` answers `{ error, code }` with `SHOP_CONTEXT_REQUIRED`,
+  `SHOP_CONTEXT_MISMATCH`, `SHOP_ACCESS_REVOKED` (no membership) or `SHOP_PERMISSION_DENIED`. The
+  client revokes the shop context only on `SHOP_ACCESS_REVOKED` (SS-B6: a Contributor was thrown
+  out by the unread-count 403).
+- **The matrix in SQL.** `shop_member_has_permission(shop, feature, level)` backs the shops
+  UPDATE policy (Shop settings: full), `orders_shop_staff_select` (Orders: view) and
+  `offers_select_shop_staff` (Pricing: view). `hasShopPermission` / `canActAsOrderSeller` in
+  `src/libs/shop-permissions.ts` are the server-side equivalents for objects that name their shop.
+- **Shop sales.** `orders.shop_id` (from the listing). Sales in shop context lists the shop's
+  orders; staff with Orders: full can ship; staff with Pricing: full answer offers to the shop.
+  Payout still goes to the lister: see `docs/launch-checklist.md`.
+- **Shop assets go through `@/libs/fetch`.** `uploadShopAvatar`, `uploadShopHeroBanner` and
+  `removeShopMember` (services/shop.ts) send `X-Nessi-Context`; raw `fetch` to a
+  `requireShopPermission` route is always a 403 (SS-B8).
+- **Invites report the truth.** Create/resend answer `{ ...invite, emailSent, inviteUrl }` (and
+  `notified` for an existing member, who also gets a `shop_invite` notification). When the email
+  did not go, the modal hands the owner the link; pending rows have "Copy link".
+- **Nothing is sold.** No Premium plan, custom-role upsell or subscription section is shown; a shop
+  is free.
+- Tests: `__tests__/shops.db.test.ts` (uploads, removal, transfers, invariant) and
+  `__tests__/permission-matrix.db.test.ts` (every route × Owner/Manager/Contributor of Ozark, Sales
+  scoping, shop offers). Seeded: hank Owner, earl Manager, sam Contributor of Ozark Bait & Barrel.
 
 ## Shop Roles
 

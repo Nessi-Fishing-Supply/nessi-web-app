@@ -1,5 +1,5 @@
 import { del, get, post } from '@/libs/fetch';
-import type { ShopInvite, ShopInviteWithInviter } from '@/features/shops/types/invite';
+import type { InviteDelivery, ShopInviteWithInviter } from '@/features/shops/types/invite';
 
 export async function acceptShopInvite(
   token: string,
@@ -21,11 +21,11 @@ export async function getShopInvites(shopId: string): Promise<ShopInviteWithInvi
 export async function createShopInvite(
   shopId: string,
   data: { email: string; roleId: string },
-): Promise<ShopInvite> {
+): Promise<InviteDelivery> {
   return post(`/api/shops/${shopId}/invites`, data);
 }
 
-export async function resendShopInvite(shopId: string, inviteId: string): Promise<ShopInvite> {
+export async function resendShopInvite(shopId: string, inviteId: string): Promise<InviteDelivery> {
   return post(`/api/shops/${shopId}/invites/${inviteId}/resend`);
 }
 

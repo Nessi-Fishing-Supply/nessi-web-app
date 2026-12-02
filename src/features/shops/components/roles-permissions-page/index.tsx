@@ -1,14 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { HiOutlinePlus } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import useContextStore from '@/features/context/stores/context-store';
 import { useShop } from '@/features/shops/hooks/use-shops';
 import { useShopRoles } from '@/features/shops/hooks/use-shop-roles';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import RoleCard from '@/features/shops/components/role-card';
-import CustomRoleUpsellModal from '@/features/shops/components/custom-role-upsell-modal';
 import ShopMembersSection from '@/features/shops/components/shop-settings/shop-members-section';
 import Button from '@/components/controls/button';
 import type { ShopRole } from '@/features/shops/types/permissions';
@@ -28,7 +26,6 @@ function sortRoles(roles: ShopRole[]): ShopRole[] {
 }
 
 export default function RolesPermissionsPage() {
-  const [isUpsellOpen, setIsUpsellOpen] = useState(false);
   const [activeRoleId, setActiveRoleId] = useState<string | null>(null);
   const { isLoading: authLoading } = useAuth();
   const activeContext = useContextStore.use.activeContext();
@@ -38,12 +35,15 @@ export default function RolesPermissionsPage() {
 
   const { data: shop, isLoading: shopLoading } = useShop(shopId, isShopContext);
   const { data: roles, isLoading: rolesLoading, isError, refetch } = useShopRoles(shopId);
-  const { role, permissions, isLoading: permissionsLoading } = useShopPermissions(shopId);
+  const { permissions, isLoading: permissionsLoading } = useShopPermissions(shopId);
 
   if (authLoading || shopLoading || rolesLoading || permissionsLoading) {
     return (
       <div className={styles.page}>
-        <p>Loading...</p>
+        <h1 className={styles.title}>Roles &amp; permissions</h1>
+        <p role="status" aria-live="polite">
+          Loading…
+        </p>
       </div>
     );
   }
@@ -51,15 +51,15 @@ export default function RolesPermissionsPage() {
   if (isError) {
     return (
       <div className={styles.page}>
-        <p>Failed to load roles. Please refresh the page and try again.</p>
-        <Button variant="secondary" onClick={() => refetch()}>
+        <h1 className={styles.title}>Roles &amp; permissions</h1>
+        <p>We couldn&apos;t load the roles.</p>
+        <Button variant="primary" onClick={() => refetch()}>
           Retry
         </Button>
       </div>
     );
   }
 
-  const isOwner = role === 'owner';
   const hasFullMembers = permissions.members === 'full';
   const sortedRoles = sortRoles(roles ?? []);
   const selectedRoleId = activeRoleId ?? sortedRoles[0]?.id ?? null;
@@ -69,18 +69,23 @@ export default function RolesPermissionsPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <h1 className={styles.title}>Roles &amp; permissions</h1>
-        {isOwner && (
-          <div className={styles.addButton}>
-            <Button variant="secondary" onClick={() => setIsUpsellOpen(true)}>
-              <HiOutlinePlus aria-hidden="true" />
-              Add Custom Role
-            </Button>
-          </div>
-        )}
+        <p className={styles.lede}>
+          Who works on {shop?.shop_name ?? 'this shop'}, and what each role lets them do.
+        </p>
       </div>
 
+      {/* People first: inviting and managing the team is what an owner comes here to do (SS-S28). */}
+      {shop && hasFullMembers && (
+        <div className={styles.membersSection}>
+          <ShopMembersSection shop={shop} />
+        </div>
+      )}
+
       {sortedRoles.length > 0 && (
-        <div className={styles.roles}>
+        <section className={styles.roles} aria-labelledby="shop-roles-heading">
+          <h2 id="shop-roles-heading" className={styles.sectionTitle}>
+            What each role can do
+          </h2>
           <div className={styles.tabList} role="tablist" aria-label="Shop roles">
             {sortedRoles.map((r) => (
               <button
@@ -107,16 +112,8 @@ export default function RolesPermissionsPage() {
               <RoleCard role={selectedRole} />
             </div>
           )}
-        </div>
+        </section>
       )}
-
-      {shop && hasFullMembers && (
-        <div className={styles.membersSection}>
-          <ShopMembersSection shop={shop} />
-        </div>
-      )}
-
-      <CustomRoleUpsellModal isOpen={isUpsellOpen} onClose={() => setIsUpsellOpen(false)} />
     </div>
   );
 }

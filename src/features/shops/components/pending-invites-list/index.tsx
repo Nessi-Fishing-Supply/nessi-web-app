@@ -7,6 +7,7 @@ import Button from '@/components/controls/button';
 import Pill from '@/components/indicators/pill';
 import { useResendInvite, useRevokeInvite } from '@/features/shops/hooks/use-shop-invites';
 import { getRelativeTime } from '@/features/shops/utils/get-relative-time';
+import { copyText, inviteLink } from '@/features/shops/utils/copy-text';
 import type { ShopInviteWithInviter } from '@/features/shops/types/invite';
 import type { ShopRole } from '@/features/shops/types/permissions';
 import styles from './pending-invites-list.module.scss';
@@ -59,12 +60,21 @@ export default function PendingInvitesList({
     resendInvite.mutate(
       { shopId, inviteId: invite.id },
       {
-        onSuccess: () => {
-          showToast({
-            type: 'success',
-            message: 'Invitation resent',
-            description: `A new invite has been sent to ${invite.email}.`,
-          });
+        onSuccess: (result) => {
+          // Say what happened to the email, not what we hoped (audit SS-S10).
+          showToast(
+            result.emailSent
+              ? {
+                  type: 'success',
+                  message: 'Invitation resent',
+                  description: `A new invite has been emailed to ${invite.email}.`,
+                }
+              : {
+                  type: 'error',
+                  message: "We couldn't email the invitation",
+                  description: `The invite is renewed. Use "Copy link" and send it to ${invite.email} yourself.`,
+                },
+          );
         },
         onError: () => {
           showToast({
@@ -74,6 +84,23 @@ export default function PendingInvitesList({
           });
         },
       },
+    );
+  };
+
+  const handleCopy = async (invite: ShopInviteWithInviter) => {
+    const copied = await copyText(inviteLink(invite.token));
+    showToast(
+      copied
+        ? {
+            type: 'success',
+            message: 'Invite link copied',
+            description: `Send it to ${invite.email}. It works until the invite expires.`,
+          }
+        : {
+            type: 'error',
+            message: "Couldn't copy the link",
+            description: inviteLink(invite.token),
+          },
     );
   };
 
@@ -152,12 +179,21 @@ export default function PendingInvitesList({
                   </div>
                 </div>
 
-                {isOwner && (
+                {isOwner && isActionable && (
                   <div className={styles.inviteActions}>
                     <Button
-                      variant="secondary"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleCopy(invite)}
+                      ariaLabel={`Copy invite link for ${invite.email}`}
+                    >
+                      Copy link
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleResend(invite)}
-                      disabled={!isActionable || resendInvite.isPending}
+                      disabled={resendInvite.isPending}
                       loading={
                         resendInvite.isPending && resendInvite.variables?.inviteId === invite.id
                       }
@@ -167,12 +203,10 @@ export default function PendingInvitesList({
                     </Button>
                     <Button
                       variant="danger"
+                      outline
+                      size="sm"
                       onClick={() => setRevokeTarget(invite)}
-                      disabled={
-                        invite.status === 'revoked' ||
-                        invite.status === 'accepted' ||
-                        revokeInvite.isPending
-                      }
+                      disabled={revokeInvite.isPending}
                       ariaLabel={`Revoke invitation to ${invite.email}`}
                     >
                       Revoke
@@ -199,7 +233,7 @@ export default function PendingInvitesList({
               using this invite link.
             </p>
             <div className={styles.confirmActions}>
-              <Button variant="secondary" onClick={() => setRevokeTarget(null)}>
+              <Button variant="ghost" onClick={() => setRevokeTarget(null)}>
                 Cancel
               </Button>
               <Button variant="danger" onClick={handleRevoke} loading={revokeInvite.isPending}>

@@ -8,6 +8,7 @@ import { useCreateInvite } from '@/features/shops/hooks/use-shop-invites';
 import { validateInviteInput } from '@/features/shops/validations/invite';
 import { DEFAULT_ROLE_ID } from '@/features/shops/constants/roles';
 import type { ShopRole } from '@/features/shops/types/permissions';
+import { copyText } from '@/features/shops/utils/copy-text';
 import styles from './invite-member-modal.module.scss';
 
 interface InviteMemberModalProps {
@@ -15,7 +16,8 @@ interface InviteMemberModalProps {
   onClose: () => void;
   shopId: string;
   roles: ShopRole[];
-  onSuccess: () => void;
+  /** The invite went out by email; the parent closes the modal and confirms. */
+  onSuccess: (email: string) => void;
 }
 
 export default function InviteMemberModal({
@@ -29,6 +31,11 @@ export default function InviteMemberModal({
   const [roleId, setRoleId] = useState<string>(DEFAULT_ROLE_ID);
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
+  // Set when the invite was created but its email did not go: the link is handed to the owner.
+  const [unsent, setUnsent] = useState<{ email: string; url: string; notified: boolean } | null>(
+    null,
+  );
+  const [copied, setCopied] = useState(false);
 
   const createInvite = useCreateInvite();
 
@@ -37,6 +44,8 @@ export default function InviteMemberModal({
     setRoleId(DEFAULT_ROLE_ID);
     setFieldError(null);
     setApiError(null);
+    setUnsent(null);
+    setCopied(false);
   };
 
   const handleClose = () => {
@@ -58,9 +67,13 @@ export default function InviteMemberModal({
     createInvite.mutate(
       { shopId, email, roleId },
       {
-        onSuccess: () => {
-          resetForm();
-          onSuccess();
+        onSuccess: (result) => {
+          if (result.emailSent) {
+            resetForm();
+            onSuccess(email);
+            return;
+          }
+          setUnsent({ email, url: result.inviteUrl, notified: !!result.notified });
         },
         onError: (error) => {
           const message =
@@ -73,6 +86,47 @@ export default function InviteMemberModal({
 
   const hasError = !!fieldError || !!apiError;
   const errorMessage = fieldError ?? apiError;
+
+  if (unsent) {
+    return (
+      <Modal isOpen={isOpen} onClose={handleClose} ariaLabel="Share the invite link">
+        <div className={styles.content}>
+          <h2 className={styles.title}>Invite created, email not sent</h2>
+          <p className={styles.description}>
+            We couldn&apos;t email <strong>{unsent.email}</strong>.{' '}
+            {unsent.notified
+              ? 'They have a Nessi account, so they will also see the invite in their notifications. '
+              : ''}
+            Send them this link yourself. It works for 7 days.
+          </p>
+          <div className={styles.field}>
+            <label htmlFor="invite-link" className={styles.label}>
+              Invite link
+            </label>
+            <input
+              id="invite-link"
+              className={styles.input}
+              type="text"
+              readOnly
+              value={unsent.url}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+          </div>
+          <p className="sr-only" role="status" aria-live="polite">
+            {copied ? 'Link copied' : ''}
+          </p>
+          <div className={styles.actions}>
+            <Button variant="ghost" onClick={handleClose}>
+              Done
+            </Button>
+            <Button variant="primary" onClick={async () => setCopied(await copyText(unsent.url))}>
+              {copied ? 'Copied' : 'Copy link'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    );
+  }
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} ariaLabel="Invite a member to this shop">
@@ -132,7 +186,7 @@ export default function InviteMemberModal({
         )}
 
         <div className={styles.actions}>
-          <Button variant="secondary" onClick={handleClose} disabled={createInvite.isPending}>
+          <Button variant="ghost" onClick={handleClose} disabled={createInvite.isPending}>
             Cancel
           </Button>
           <Button

@@ -1,21 +1,16 @@
 import { del, get, post } from '@/libs/fetch';
-import { FetchError } from '@/libs/fetch-error';
 import type { OwnershipTransfer, OwnershipTransferWithDetails } from '@/features/shops/types/shop';
 
 export async function initiateOwnershipTransfer(
   shopId: string,
   newOwnerId: string,
-): Promise<{ success: true }> {
+): Promise<{ success: true; expiresAt: string; emailSent: boolean }> {
   return post(`/api/shops/${shopId}/ownership`, { newOwnerId });
 }
 
+/** The shop's pending transfer request, or null (the API answers 200 null; SS-P12). */
 export async function getOwnershipTransfer(shopId: string): Promise<OwnershipTransfer | null> {
-  try {
-    return await get<OwnershipTransfer>(`/api/shops/${shopId}/ownership-transfer`);
-  } catch (error) {
-    if (error instanceof FetchError && error.status === 404) return null;
-    throw error;
-  }
+  return get<OwnershipTransfer | null>(`/api/shops/${shopId}/ownership-transfer`);
 }
 
 export async function cancelOwnershipTransfer(shopId: string): Promise<{ success: true }> {
@@ -32,6 +27,15 @@ export async function getOwnershipTransferByToken(
       code: data.code,
       status: res.status,
     });
+  }
+  return res.json();
+}
+
+export async function declineOwnershipTransfer(token: string): Promise<{ success: true }> {
+  const res = await fetch(`/api/shops/ownership-transfer/${token}/decline`, { method: 'POST' });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "We couldn't decline this request. Please try again.");
   }
   return res.json();
 }

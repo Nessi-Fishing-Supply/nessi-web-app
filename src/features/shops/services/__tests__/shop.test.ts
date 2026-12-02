@@ -302,3 +302,35 @@ describe('checkShopSlugAvailable', () => {
     );
   });
 });
+
+// Audit SS-B8: these three went out through raw fetch with no X-Nessi-Context, so the API refused
+// them even for the owner. They must go through the context-aware wrapper.
+describe('shop asset and member calls use the context-aware fetch wrapper', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('removeShopMember deletes through del()', async () => {
+    const { removeShopMember } = await import('../shop');
+    vi.mocked(del).mockResolvedValue({ success: true });
+    await removeShopMember('shop-1', 'member-2');
+    expect(del).toHaveBeenCalledWith('/api/shops/shop-1/members/member-2');
+  });
+
+  it('uploadShopAvatar posts the form through post() and busts the cached image', async () => {
+    const { uploadShopAvatar } = await import('../shop');
+    const { post } = await import('@/libs/fetch');
+    vi.mocked(post).mockResolvedValue({ url: 'https://x/shops/shop-1/avatar.webp' });
+    const url = await uploadShopAvatar('shop-1', new Blob(['x']));
+    const [path, form] = vi.mocked(post).mock.calls[0];
+    expect(path).toBe('/api/shops/avatar');
+    expect((form as FormData).get('shopId')).toBe('shop-1');
+    expect(url).toMatch(/^https:\/\/x\/shops\/shop-1\/avatar\.webp\?v=\d+$/);
+  });
+
+  it('uploadShopHeroBanner posts the form through post()', async () => {
+    const { uploadShopHeroBanner } = await import('../shop');
+    const { post } = await import('@/libs/fetch');
+    vi.mocked(post).mockResolvedValue({ url: 'https://x/shops/shop-1/hero-banner.webp' });
+    await uploadShopHeroBanner('shop-1', new Blob(['x']));
+    expect(vi.mocked(post).mock.calls[0][0]).toBe('/api/shops/hero-banner');
+  });
+});

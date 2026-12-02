@@ -3,7 +3,7 @@ import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
 import { requireShopPermission } from '@/libs/shop-permissions';
 
-// Returns the pending ownership transfer request for a shop, if one exists.
+// Returns the pending ownership transfer request for a shop, or null when there is none.
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id: shopId } = await params;
 
@@ -23,20 +23,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     .maybeSingle();
 
   if (error) {
+    console.error('[api/shops/ownership-transfer] lookup failed', error.message);
     return NextResponse.json(
-      { error: error.message },
+      { error: "We couldn't check for a pending transfer." },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
 
-  if (!transfer) {
-    return NextResponse.json(
-      { error: 'No pending ownership transfer found' },
-      { status: 404, headers: AUTH_CACHE_HEADERS },
-    );
-  }
-
-  return NextResponse.json(transfer, { headers: AUTH_CACHE_HEADERS });
+  // "No pending transfer" is an answer, not a missing resource (audit SS-P12: every Settings and
+  // Roles load logged a 404).
+  return NextResponse.json(transfer ?? null, { headers: AUTH_CACHE_HEADERS });
 }
 
 // Cancels a pending shop ownership transfer before it is accepted.
@@ -71,8 +67,9 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     .eq('id', transfer.id);
 
   if (updateError) {
+    console.error('[api/shops/ownership-transfer] cancel failed', updateError.message);
     return NextResponse.json(
-      { error: updateError.message },
+      { error: "We couldn't cancel the transfer. Please try again." },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

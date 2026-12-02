@@ -5,13 +5,14 @@ import Image from 'next/image';
 import { HiPhotograph } from 'react-icons/hi';
 import ImageCropper from '@/components/controls/image-cropper';
 import Modal from '@/components/layout/modal';
+import { uploadShopHeroBanner } from '@/features/shops/services/shop';
 import styles from './hero-banner-upload.module.scss';
 
 interface HeroBannerUploadProps {
   shopId: string;
   heroBannerUrl: string | null;
   onUpload: (url: string) => void;
-  onError?: () => void;
+  onError?: (error: unknown) => void;
   disabled?: boolean;
 }
 
@@ -47,23 +48,10 @@ export default function HeroBannerUpload({
   const handleCrop = async (croppedBlob: Blob) => {
     setIsUploading(true);
     try {
-      const formData = new FormData();
-      formData.append('file', croppedBlob, 'hero-banner.webp');
-      formData.append('shopId', shopId);
-
-      const response = await fetch('/api/shops/hero-banner', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('Upload failed');
-      }
-
-      const data = await response.json();
-      onUpload(data.url);
-    } catch {
-      onError?.();
+      // Through the context-aware wrapper: the route needs the shop context header (SS-B8).
+      onUpload(await uploadShopHeroBanner(shopId, croppedBlob));
+    } catch (error) {
+      onError?.(error);
     } finally {
       setIsUploading(false);
       handleCancelCrop();

@@ -1,0 +1,15 @@
+@use '@/styles/mixins/layout' as *;
+@use '@/styles/mixins/typography' as *;
+
+.page {
+  @include dashboard-form-page;
+}
+
+.title {
+  @include page-title;
+}
+
+.loading {
+  color: var(--color-neutral-600);
+  font-size: var(--font-size-500);
+}

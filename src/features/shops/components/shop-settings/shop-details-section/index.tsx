@@ -12,6 +12,7 @@ import {
   useUpdateShopSlug,
   useShopSlugCheck,
 } from '@/features/shops/hooks/use-shops';
+import { uploadShopAvatar } from '@/features/shops/services/shop';
 import type { Shop } from '@/features/shops/types/shop';
 import { useToast } from '@/components/indicators/toast/context';
 import styles from './shop-details-section.module.scss';
@@ -112,6 +113,17 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
     });
   };
 
+  const showUploadError = (what: 'photo' | 'banner', error: unknown) =>
+    showToast({
+      message: `Your shop ${what} wasn't saved`,
+      description:
+        error instanceof Error && error.message
+          ? error.message
+          : 'The upload failed. Please try again.',
+      type: 'error',
+      duration: 5000,
+    });
+
   const handleAvatarUpload = async (url: string) => {
     await updateShop.mutateAsync({ id: shop.id, data: { avatar_url: url } });
     showToast({
@@ -142,8 +154,8 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
               name={shop.shop_name ?? ''}
               avatarUrl={shop.avatar_url ?? null}
               onUpload={handleAvatarUpload}
-              uploadUrl="/api/shops/avatar"
-              extraFormData={{ shopId: shop.id }}
+              upload={(image) => uploadShopAvatar(shop.id, image)}
+              onError={(error) => showUploadError('photo', error)}
               disabled={readOnly || updateShop.isPending}
             />
           </div>
@@ -154,14 +166,7 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
               shopId={shop.id}
               heroBannerUrl={shop.hero_banner_url ?? null}
               onUpload={handleHeroBannerUpload}
-              onError={() =>
-                showToast({
-                  message: 'Upload failed',
-                  description: 'Failed to upload banner. Please try again.',
-                  type: 'error',
-                  duration: 4000,
-                })
-              }
+              onError={(error) => showUploadError('banner', error)}
               disabled={readOnly || updateShop.isPending}
             />
           </div>
@@ -245,7 +250,7 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
           <p>Changing your handle will break any existing links to your shop. Are you sure?</p>
           <div className={styles.modalActions}>
             <Button
-              variant="secondary"
+              variant="ghost"
               onClick={handleSlugModalCancel}
               disabled={updateShopSlug.isPending}
             >

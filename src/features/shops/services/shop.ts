@@ -192,14 +192,31 @@ export async function addShopMember(
 }
 
 export async function removeShopMember(shopId: string, memberId: string): Promise<void> {
-  const response = await fetch(`/api/shops/${shopId}/members/${memberId}`, {
-    method: 'DELETE',
-  });
+  // Through the wrapper so the shop context header is sent (audit SS-B8).
+  await del(`/api/shops/${shopId}/members/${memberId}`);
+}
 
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error || 'Failed to remove shop member');
-  }
+/** Same object path on every upload, so the URL carries a version or the old image stays cached. */
+function versioned(url: string): string {
+  return `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
+}
+
+async function uploadShopImage(path: string, shopId: string, image: Blob, fileName: string) {
+  const form = new FormData();
+  form.append('file', image, fileName);
+  form.append('shopId', shopId);
+  const { url } = await post<{ url: string }>(path, form);
+  return versioned(url);
+}
+
+/** Upload a cropped shop avatar; resolves to the new public URL. */
+export function uploadShopAvatar(shopId: string, image: Blob): Promise<string> {
+  return uploadShopImage('/api/shops/avatar', shopId, image, 'avatar.webp');
+}
+
+/** Upload a cropped shop hero banner; resolves to the new public URL. */
+export function uploadShopHeroBanner(shopId: string, image: Blob): Promise<string> {
+  return uploadShopImage('/api/shops/hero-banner', shopId, image, 'hero-banner.webp');
 }
 
 export async function transferOwnership(shopId: string, newOwnerId: string): Promise<void> {

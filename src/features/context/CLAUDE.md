@@ -55,13 +55,13 @@ useContextStore.use.activeContext();
 
 ## Context Revocation
 
-When a user is acting as a shop and their access to that shop is revoked (e.g., removed from the shop), subsequent API requests return 403. The revocation flow handles this gracefully without leaving the user in a broken state.
+When a user is acting as a shop and their access to that shop is revoked (e.g., removed from the shop), subsequent API requests return 403 with `code: 'SHOP_ACCESS_REVOKED'`. Only that code revokes (`isShopAccessRevoked` in `src/libs/fetch-error.ts`); a 403 with `SHOP_PERMISSION_DENIED` (a role lacking one permission) or any other 403 leaves the context alone (audit SS-B6).
 
 ### Event Flow
 
 ```
 API response 403
-  → fetch.ts (or query onError) detects FetchError with status 403
+  → fetch.ts (or query onError) detects FetchError 403 with code SHOP_ACCESS_REVOKED
   → handleContextRevocation() called
       → deduplication check: exits if a revocation was already handled within the last 2 seconds
       → switchToMember() — switches the Zustand store back to member context
@@ -69,7 +69,7 @@ API response 403
       → queryClient.invalidateQueries() — marks cache as stale so fresh data is fetched for member context
       → window.dispatchEvent(new CustomEvent('nessi:context-revoked', { detail: { shopName } }))
   → ContextRevocationListener (mounted once in Providers) receives the event
-      → displays a toast: "Access to [shopName] was revoked"
+      → displays a toast: "You no longer have access to [shopName]." (revocationMessage, no double period)
       → navigates to /dashboard (member root)
 ```
 

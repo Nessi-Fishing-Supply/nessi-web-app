@@ -53,8 +53,8 @@ export default function ShopDeletionSection({ shop }: ShopDeletionSectionProps) 
           Permanently delete this shop, all its listings, and associated data. This action cannot be
           undone.
         </p>
-        <Button variant="primary" onClick={() => setModalOpen(true)} ariaLabel="Delete shop">
-          Delete Shop
+        <Button variant="danger" onClick={() => setModalOpen(true)}>
+          Delete shop
         </Button>
       </section>
 
@@ -82,15 +82,14 @@ export default function ShopDeletionSection({ shop }: ShopDeletionSectionProps) 
             disabled={isDeleting}
           />
           <div className={styles.modalActions}>
-            <Button variant="secondary" onClick={() => setModalOpen(false)} disabled={isDeleting}>
+            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={isDeleting}>
               Cancel
             </Button>
             <Button
-              variant="primary"
+              variant="danger"
               onClick={handleDelete}
               loading={isDeleting}
               disabled={confirmName !== shop.shop_name}
-              ariaLabel="Confirm delete shop"
             >
               Yes, delete this shop
             </Button>

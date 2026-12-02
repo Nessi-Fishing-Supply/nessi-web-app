@@ -4,6 +4,8 @@ import { NextResponse } from 'next/server';
 import { requireShopPermission } from '@/libs/shop-permissions';
 import { sendEmail } from '@/features/email/services/send-email';
 import { ownershipTransferRequest } from '@/features/email/templates/ownership-transfer';
+import { createNotificationServer } from '@/features/notifications/services/notifications-server';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 
 // Initiates a shop ownership transfer by sending a confirmation email to the new owner.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -56,6 +58,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     );
   }
 
+  // A request past its date is over: mark it so it stops holding the one-pending-per-shop slot.
+  await admin
+    .from('shop_ownership_transfers')
+    .update({ status: 'expired' })
+    .eq('shop_id', shopId)
+    .eq('status', 'pending')
+    .lte('expires_at', new Date().toISOString());
+
   // Check for existing pending transfer
   const { data: existingTransfer } = await admin
     .from('shop_ownership_transfers')
@@ -76,22 +86,28 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const token = crypto.randomUUID();
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
-  const { error: insertError } = await admin.from('shop_ownership_transfers').insert({
-    shop_id: shopId,
-    from_member_id: result.user.id,
-    to_member_id: newOwnerId,
-    token,
-    expires_at: expiresAt,
-  });
+  const { data: created, error: insertError } = await admin
+    .from('shop_ownership_transfers')
+    .insert({
+      shop_id: shopId,
+      from_member_id: result.user.id,
+      to_member_id: newOwnerId,
+      token,
+      expires_at: expiresAt,
+    })
+    .select('id')
+    .single();
 
-  if (insertError) {
+  if (insertError || !created) {
+    console.error('[api/shops/ownership] insert failed', insertError.message);
     return NextResponse.json(
-      { error: `Failed to create transfer request: ${insertError.message}` },
+      { error: "We couldn't create the transfer request. Please try again." },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
 
   // Look up transferee email, owner name, and shop name for the email
+  let emailSent = false;
   try {
     const [userResult, ownerResult, shopResult] = await Promise.all([
       admin.auth.admin.getUserById(newOwnerId),
@@ -107,11 +123,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
     if (transfereeEmail) {
       const { subject, html } = ownershipTransferRequest({ shopName, ownerName, token });
-      await sendEmail({ to: transfereeEmail, subject, html });
+      const sent = await sendEmail({ to: transfereeEmail, subject, html });
+      emailSent = !(sent as { error?: unknown } | undefined)?.error;
     }
+
+    // The recipient also hears about it in the app, where it does not depend on email.
+    await createNotificationServer(newOwnerId, 'shop_ownership_transfer', {
+      title: `${ownerName} wants to make you the owner of ${shopName}`,
+      body: 'Nothing changes until you accept.',
+      link: notificationLinks.shopTransfer(token),
+    }).catch((e) => console.error('Failed to notify ownership transfer recipient:', e));
   } catch (emailError) {
     console.error('Failed to send ownership transfer email:', emailError);
   }
 
-  return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
+  return NextResponse.json(
+    { success: true, expiresAt, emailSent },
+    { headers: AUTH_CACHE_HEADERS },
+  );
 }

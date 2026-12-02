@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAcceptOwnershipTransfer } from '@/features/shops/hooks/use-ownership-transfer';
+import {
+  useAcceptOwnershipTransfer,
+  useDeclineOwnershipTransfer,
+} from '@/features/shops/hooks/use-ownership-transfer';
+import useContextStore from '@/features/context/stores/context-store';
 import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
 import type { TransferAcceptData } from '@/features/shops/types/shop';
@@ -16,22 +20,42 @@ export default function TransferAccept({ transfer }: Props) {
   const router = useRouter();
   const { showToast } = useToast();
   const acceptMutation = useAcceptOwnershipTransfer();
+  const declineMutation = useDeclineOwnershipTransfer();
+  const busy = acceptMutation.isPending || declineMutation.isPending;
   const [apiError, setApiError] = useState<string | null>(null);
 
   const handleAccept = () => {
     setApiError(null);
     acceptMutation.mutate(transfer.token, {
       onSuccess: (data) => {
+        // Land them in the shop they now own.
+        useContextStore.getState().switchToShop(data.shopId, data.shopName);
         showToast({
           type: 'success',
-          message: `You are now the owner of ${data.shopName}!`,
-          description: 'Head to your dashboard to manage the shop.',
+          message: `You now own ${data.shopName}`,
+          description: `${transfer.fromMemberName} is a Manager now.`,
         });
         router.push('/dashboard');
       },
       onError: (err: Error) => {
-        setApiError(err.message || 'Failed to accept ownership transfer. Please try again.');
+        // The API answers in words; never show anything else (audit SS-B7).
+        setApiError(err.message || "We couldn't complete the transfer. Nothing has changed.");
       },
+    });
+  };
+
+  const handleDecline = () => {
+    setApiError(null);
+    declineMutation.mutate(transfer.token, {
+      onSuccess: () => {
+        showToast({
+          type: 'success',
+          message: 'Request declined',
+          description: `Nothing has changed. ${transfer.fromMemberName} still owns ${transfer.shopName}.`,
+        });
+        router.push('/dashboard');
+      },
+      onError: (err: Error) => setApiError(err.message),
     });
   };
 
@@ -66,9 +90,16 @@ export default function TransferAccept({ transfer }: Props) {
         <div className={styles.details}>
           <h1 className={styles.shopName}>{transfer.shopName}</h1>
           <p className={styles.inviteMeta}>
-            <strong>{transfer.fromMemberName}</strong> has invited you to become the owner of this
-            shop
+            <strong>{transfer.fromMemberName}</strong> has asked you to become the owner of this
+            shop.
           </p>
+          <ul className={styles.terms}>
+            <li>You get full control: settings, members, listings, orders and messages.</li>
+            <li>
+              {transfer.fromMemberName} stays on the team as a Manager. You can change that later.
+            </li>
+            <li>Nothing changes if you decline.</li>
+          </ul>
           <p className={styles.expiry}>Expires on {expiryDate}</p>
         </div>
 
@@ -79,10 +110,21 @@ export default function TransferAccept({ transfer }: Props) {
         )}
 
         <div className={styles.actions}>
-          <Button onClick={handleAccept} loading={acceptMutation.isPending} fullWidth>
+          <Button
+            onClick={handleAccept}
+            loading={acceptMutation.isPending}
+            disabled={busy}
+            fullWidth
+          >
             Accept ownership
           </Button>
-          <Button onClick={() => router.push('/dashboard')} variant="dark" outline fullWidth>
+          <Button
+            onClick={handleDecline}
+            loading={declineMutation.isPending}
+            disabled={busy}
+            variant="ghost"
+            fullWidth
+          >
             Decline
           </Button>
         </div>

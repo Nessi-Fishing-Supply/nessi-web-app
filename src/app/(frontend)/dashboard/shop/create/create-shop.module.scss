@@ -15,3 +15,33 @@
   color: var(--color-neutral-700);
   margin-bottom: var(--spacing-600);
 }
+
+.explainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  margin-bottom: var(--spacing-600);
+  padding: var(--spacing-400);
+  background: var(--surface-raised);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-300);
+}
+
+.explainerTitle {
+  @include section-title;
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  padding-left: var(--spacing-400);
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+  line-height: var(--line-height-300);
+
+  strong {
+    color: var(--color-neutral-900);
+    font-weight: var(--font-weight-600);
+  }
+}

@@ -10,8 +10,8 @@ export default function CreateShopCta() {
       <HiOutlineOfficeBuilding className={styles.ctaIcon} aria-hidden="true" />
       <h2 className={styles.ctaTitle}>Open your own shop</h2>
       <p className={styles.ctaDescription}>
-        Unlock custom branding, unlimited listings, and team management with a dedicated shop on
-        Nessi.
+        A free shop page with its own name and banner, and room for a team of up to five to list and
+        sell together.
       </p>
       <span className={styles.ctaLink}>
         <AppLink href="/dashboard/shop/create" variant="secondary">

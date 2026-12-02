@@ -31,6 +31,20 @@ export async function DELETE(
 
   const admin = createAdminClient();
 
+  // The owner's membership is what makes them the owner; the database refuses to drop it, so say
+  // why in words instead of passing its error through (transfer ownership first).
+  const { data: shop } = await admin
+    .from('shops')
+    .select('owner_id')
+    .eq('id', shopId)
+    .maybeSingle();
+  if (shop?.owner_id === memberId) {
+    return NextResponse.json(
+      { error: 'The shop owner cannot be removed. Transfer ownership first.' },
+      { status: 400, headers: AUTH_CACHE_HEADERS },
+    );
+  }
+
   const { error } = await admin
     .from('shop_members')
     .delete()
@@ -38,11 +52,20 @@ export async function DELETE(
     .eq('member_id', memberId);
 
   if (error) {
+    console.error('[api/shops/members] remove failed', error.message);
     return NextResponse.json(
-      { error: error.message },
+      { error: "We couldn't remove this member. Please try again." },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
+
+  // A pending ownership transfer to someone who has left can no longer be honored.
+  await admin
+    .from('shop_ownership_transfers')
+    .update({ status: 'cancelled' })
+    .eq('shop_id', shopId)
+    .eq('to_member_id', memberId)
+    .eq('status', 'pending');
 
   return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
 }

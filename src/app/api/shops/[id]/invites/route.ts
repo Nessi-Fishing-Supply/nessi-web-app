@@ -6,6 +6,10 @@ import { validateInviteInput } from '@/features/shops/validations/invite';
 import { MAX_MEMBERS_PER_SHOP } from '@/features/shops/constants/limits';
 import { sendEmail } from '@/features/email/services/send-email';
 import { inviteToShop } from '@/features/email/templates/invite-to-shop';
+import { deliverEmail } from '@/features/shops/utils/deliver-email';
+import { inviteUrl } from '@/features/shops/utils/invite-url';
+import { createNotificationServer } from '@/features/notifications/services/notifications-server';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 
 // Sends a shop invite email to a new member with a specified role.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -173,27 +177,43 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       admin.from('shops').select('shop_name').eq('id', shopId).single(),
     ]);
 
-    // Send invite email (failure should not block the response)
+    // Send the invite email, and say truthfully whether it went (audit SS-S10). A failed email
+    // never blocks the invite: the owner gets the link to pass on themselves.
+    const inviterName =
+      `${inviter.first_name ?? ''} ${inviter.last_name ?? ''}`.trim() || 'A shop member';
+    let emailSent = false;
     if (role && shop) {
-      const inviterName =
-        `${inviter.first_name ?? ''} ${inviter.last_name ?? ''}`.trim() || 'A shop member';
       const template = inviteToShop({
         shopName: shop.shop_name,
         inviterName,
         roleName: role.name,
         token,
       });
-      try {
-        await sendEmail({ to: normalizedEmail, ...template });
-      } catch (emailError) {
-        console.error('[api/shops/invites] Failed to send invite email', {
-          error: String(emailError),
-          inviteId: invite.id,
-        });
-      }
+      emailSent = await deliverEmail(
+        () => sendEmail({ to: normalizedEmail, ...template }),
+        'api/shops/invites',
+      );
     }
 
-    return NextResponse.json(invite, { status: 201, headers: AUTH_CACHE_HEADERS });
+    // Someone who already has an account also hears about it in the app.
+    let notified = false;
+    if (matchingUserId && shop) {
+      notified = await createNotificationServer(matchingUserId, 'shop_invite', {
+        title: `${inviterName} invited you to join ${shop.shop_name}`,
+        body: role ? `As ${role.name}.` : null,
+        link: notificationLinks.shopInvite(token),
+      })
+        .then(() => true)
+        .catch((e) => {
+          console.error('[api/shops/invites] in-app notification failed', String(e));
+          return false;
+        });
+    }
+
+    return NextResponse.json(
+      { ...invite, emailSent, notified, inviteUrl: inviteUrl(request, token) },
+      { status: 201, headers: AUTH_CACHE_HEADERS },
+    );
   } catch (error) {
     return NextResponse.json(
       { error: (error as Error).message },

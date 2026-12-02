@@ -4,6 +4,8 @@ import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { SYSTEM_ROLE_IDS } from '@/features/shops/constants/roles';
 
+const TRANSFER_FAILED = "We couldn't complete the transfer. Nothing has changed; please try again.";
+
 // Accepts a shop ownership transfer, making the recipient the new owner.
 export async function POST(_request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -29,20 +31,26 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
     .maybeSingle();
 
   if (transferError) {
+    console.error('[api/shops/ownership-transfer] lookup failed', transferError.message);
     return NextResponse.json(
-      { error: transferError.message },
+      { error: TRANSFER_FAILED },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
 
   if (!transfer || transfer.status !== 'pending') {
     return NextResponse.json(
-      { error: 'Transfer not found' },
+      { error: 'This request was already answered or cancelled.' },
       { status: 404, headers: AUTH_CACHE_HEADERS },
     );
   }
 
   if (new Date(transfer.expires_at) < new Date()) {
+    await admin
+      .from('shop_ownership_transfers')
+      .update({ status: 'expired' })
+      .eq('id', transfer.id)
+      .eq('status', 'pending');
     return NextResponse.json(
       { error: 'This transfer request has expired', code: 'TRANSFER_EXPIRED' },
       { status: 410, headers: AUTH_CACHE_HEADERS },
@@ -67,8 +75,30 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
   });
 
   if (rpcError) {
+    // The function raises a fixed prefix for each outcome a person can act on; anything else is
+    // logged and answered in words, never with database text (audit SS-B7).
+    const message = rpcError.message ?? '';
+    if (message.startsWith('transfer_expired')) {
+      return NextResponse.json(
+        { error: 'This transfer request has expired', code: 'TRANSFER_EXPIRED' },
+        { status: 410, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    if (message.startsWith('transfer_shop_gone')) {
+      return NextResponse.json(
+        { error: 'This shop no longer exists.', code: 'SHOP_GONE' },
+        { status: 410, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    if (message.startsWith('transfer_not_pending')) {
+      return NextResponse.json(
+        { error: 'This request was already answered or cancelled.' },
+        { status: 404, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    console.error('[api/shops/ownership-transfer] accept failed', message);
     return NextResponse.json(
-      { error: `Failed to transfer ownership: ${rpcError.message}` },
+      { error: TRANSFER_FAILED },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -98,12 +98,16 @@ export async function POST(request: Request) {
     );
   }
 
-  // Step 3: Insert the shop_member row with Owner system role
-  const { error: memberError } = await admin.from('shop_members').insert({
-    shop_id: shop.id,
-    member_id: ownerId,
-    role_id: SYSTEM_ROLE_IDS.OWNER,
-  });
+  // Step 3: The owner's Owner membership. The database already adds it when the shop row is
+  // inserted (trigger on_shop_created_add_owner); the upsert keeps this step idempotent.
+  const { error: memberError } = await admin.from('shop_members').upsert(
+    {
+      shop_id: shop.id,
+      member_id: ownerId,
+      role_id: SYSTEM_ROLE_IDS.OWNER,
+    },
+    { onConflict: 'shop_id,member_id' },
+  );
 
   if (memberError) {
     // Rollback: release slug and delete shop row
