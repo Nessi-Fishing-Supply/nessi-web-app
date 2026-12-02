@@ -12,14 +12,19 @@ Thin wrapper around the Stripe Node.js SDK. Lives in `src/libs/stripe/` — shar
 
 Lazy-initialized Stripe instance. The client is created on first call and reused for all subsequent calls (module-level singleton). Safe to call at request time — does not run at Next.js build time.
 
-No abstraction is provided over the Stripe SDK. Callers use the returned `Stripe` instance directly via the official SDK API.
+No abstraction is provided over the Stripe SDK. Callers use the returned `Stripe` instance directly via the official SDK API. Throws when `STRIPE_SECRET_KEY` is unset — check `isStripeConfigured()` first where a missing key is an expected state.
+
+### `payments.ts` — the payments seam
+
+`PaymentGateway` (`createPaymentIntent`, `retrievePaymentIntent`, `cancelPaymentIntent`, `refund`) is how checkout and the order webhook reach Stripe, so tests pass a fake. `getPaymentGateway()` returns the real one or `null` when keys are absent (the "payments are not configured" state). PaymentIntents are card-only, charged to the platform and held; sellers are paid later by Transfer.
 
 ## Environment Variables
 
-| Variable                | Scope       | Description                                                                                                                             |
-| ----------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `STRIPE_SECRET_KEY`     | Server only | Stripe secret key (`sk_test_*` in dev, `sk_live_*` in prod)                                                                             |
-| `STRIPE_WEBHOOK_SECRET` | Server only | Stripe webhook signing secret (`whsec_*`) — used in webhook handler (`src/app/api/webhooks/stripe/route.ts`) to verify event signatures |
+| Variable                             | Scope       | Description                                                                                                                             |
+| ------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `STRIPE_SECRET_KEY`                  | Server only | Stripe secret key (`sk_test_*` in dev, `sk_live_*` in prod)                                                                             |
+| `STRIPE_WEBHOOK_SECRET`              | Server only | Stripe webhook signing secret (`whsec_*`) — used in webhook handler (`src/app/api/webhooks/stripe/route.ts`) to verify event signatures |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Browser     | `pk_test_*` / `pk_live_*` — loads the Payment Element at `/checkout` (`src/features/checkout/components/pay-step/`)                     |
 
 `STRIPE_SECRET_KEY` is required at runtime. `STRIPE_WEBHOOK_SECRET` is required in the webhook handler (`src/app/api/webhooks/stripe/route.ts`).
 

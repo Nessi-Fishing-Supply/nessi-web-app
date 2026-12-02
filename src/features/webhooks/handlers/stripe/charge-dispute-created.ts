@@ -17,24 +17,71 @@ export async function handleChargeDisputeCreated(event: Stripe.Event): Promise<v
 
   const admin = createAdminClient();
 
-  const { data: order, error: orderError } = await admin
+  // A dispute is on the whole charge, and one checkout payment can cover several orders (one
+  // per listing, possibly from several sellers). Every order whose money is still held is frozen.
+  const { data: orders, error: orderError } = await admin
     .from('orders')
-    .select('id, buyer_id, seller_id, buyer_email, listing:listings(title)')
-    .eq('stripe_payment_intent_id', paymentIntentId)
-    .single();
+    .select(
+      'id, status, escrow_status, release_claimed_at, buyer_id, seller_id, buyer_email, listing:listings(title)',
+    )
+    .eq('stripe_payment_intent_id', paymentIntentId);
 
-  if (orderError || !order) {
+  if (orderError || !orders || orders.length === 0) {
     console.warn('charge.dispute.created: no matching order for PI', paymentIntentId);
     return;
   }
 
-  const { error: updateError } = await admin
+  for (const order of orders) {
+    if (order.escrow_status === 'held' && !order.release_claimed_at) {
+      await disputeOrder(admin, order, dispute.id);
+    } else {
+      // Already paid out (or being paid out right now), refunded, or disputed. Its escrow state
+      // is a fact about money that moved and is not rewritten; the dispute is recorded for the
+      // team, who may need to reverse the seller's Transfer by hand. There is no disputes table
+      // or admin queue yet — this log line is the record.
+      console.error('charge.dispute.created: dispute on an order already released or settled', {
+        orderId: order.id,
+        disputeId: dispute.id,
+        paymentIntentId,
+        status: order.status,
+        escrowStatus: order.escrow_status,
+        releaseInFlight: Boolean(order.release_claimed_at),
+      });
+    }
+  }
+}
+
+async function disputeOrder(
+  admin: ReturnType<typeof createAdminClient>,
+  order: {
+    id: string;
+    buyer_id: string | null;
+    seller_id: string;
+    buyer_email: string;
+    listing: { title: string } | { title: string }[] | null;
+  },
+  disputeId: string,
+): Promise<void> {
+  // Conditional: a release that claimed the order since the read above wins, and is logged.
+  const { data: frozen, error: updateError } = await admin
     .from('orders')
     .update({ status: 'disputed', escrow_status: 'disputed' })
-    .eq('id', order.id);
+    .eq('id', order.id)
+    .eq('escrow_status', 'held')
+    .is('release_claimed_at', null)
+    .select('id');
 
   if (updateError) {
-    console.error('charge.dispute.created: failed to update order', order.id, updateError);
+    // Thrown so the webhook answers non-2xx and Stripe delivers the dispute again.
+    throw new Error(
+      `charge.dispute.created: failed to update order ${order.id}: ${updateError.message}`,
+    );
+  }
+  if (!frozen?.length) {
+    console.error('charge.dispute.created: dispute on an order already released or settled', {
+      orderId: order.id,
+      disputeId,
+    });
     return;
   }
 

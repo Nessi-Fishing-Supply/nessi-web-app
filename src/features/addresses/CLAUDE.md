@@ -74,4 +74,4 @@ Saved shipping addresses for authenticated buyers — store and reuse up to 5 ad
 ## Related Features
 
 - `src/features/members/` — `user_id` FK ties addresses to the authenticated member
-- `src/features/cart/` — Future checkout integration will consume the default address for shipping
+- `src/features/checkout/` — the address step lists these as radio cards (default preselected) and adds new ones through `AddressFormModal`, whose optional `onSaved(address)` lets checkout select the address just created. The chosen address is snapshotted onto the checkout and every order.

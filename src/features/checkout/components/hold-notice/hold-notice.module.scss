@@ -1,0 +1,41 @@
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-300);
+  padding: var(--spacing-300) var(--spacing-400);
+  border: 1px solid var(--color-primary-200);
+  border-radius: var(--radius-300);
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-700);
+}
+
+/* The last two minutes shift to the warning family: same layout, more insistent. */
+.urgent {
+  border-color: var(--color-warning-200);
+  background-color: var(--color-warning-100);
+  color: var(--color-warning-700);
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: var(--spacing-50);
+  font-size: var(--font-size-800);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-50);
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+
+  strong {
+    font-size: var(--font-size-600);
+    font-weight: var(--font-weight-600);
+  }
+}
+
+.timer {
+  font-variant-numeric: tabular-nums;
+}

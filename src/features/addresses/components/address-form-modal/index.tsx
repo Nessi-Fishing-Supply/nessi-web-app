@@ -21,9 +21,16 @@ interface AddressFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   address?: Address | null;
+  /** Called with the saved address before the modal closes — checkout selects a new one. */
+  onSaved?: (address: Address) => void;
 }
 
-export default function AddressFormModal({ isOpen, onClose, address }: AddressFormModalProps) {
+export default function AddressFormModal({
+  isOpen,
+  onClose,
+  address,
+  onSaved,
+}: AddressFormModalProps) {
   const isEditMode = !!address;
   const { showToast } = useToast();
   const createAddress = useCreateAddress();
@@ -102,7 +109,8 @@ export default function AddressFormModal({ isOpen, onClose, address }: AddressFo
       );
     } else {
       createAddress.mutate(data, {
-        onSuccess: () => {
+        onSuccess: (created) => {
+          onSaved?.(created);
           showToast({
             message: 'Address added',
             description: 'Your new address has been saved.',

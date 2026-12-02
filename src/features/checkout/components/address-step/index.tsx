@@ -1,0 +1,117 @@
+'use client';
+
+import { HiOutlineLocationMarker, HiPlus } from 'react-icons/hi';
+import Button from '@/components/controls/button';
+import Pill from '@/components/indicators/pill';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
+import { MAX_ADDRESSES, type Address } from '@/features/addresses/types/address';
+import styles from './address-step.module.scss';
+
+interface AddressStepProps {
+  addresses: Address[] | undefined;
+  isLoading: boolean;
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onAdd: () => void;
+  /** The member's name, which every parcel is addressed to. */
+  recipientName: string;
+}
+
+/**
+ * Step 1 — where it ships. Saved addresses are radio cards (one native radio group, so arrow keys
+ * move the selection); adding one opens the addresses feature's own form and selects the result.
+ */
+export default function AddressStep({
+  addresses,
+  isLoading,
+  selectedId,
+  onSelect,
+  onAdd,
+  recipientName,
+}: AddressStepProps) {
+  if (isLoading) {
+    return (
+      <SkeletonGroup label="Loading your addresses" className={styles.list}>
+        <Skeleton height={96} radius="lg" />
+        <Skeleton height={96} radius="lg" />
+      </SkeletonGroup>
+    );
+  }
+
+  if (!addresses || addresses.length === 0) {
+    return (
+      <div className={styles.empty}>
+        <HiOutlineLocationMarker className={styles.emptyIcon} aria-hidden="true" />
+        <h2 className={styles.emptyTitle}>Where should it go?</h2>
+        <p className={styles.emptyText}>
+          Add a shipping address. It’s saved to your account, so next time it’s one tap.
+        </p>
+        <Button
+          variant="primary"
+          onClick={onAdd}
+          icon={<HiPlus aria-hidden="true" />}
+          iconPosition="left"
+        >
+          Add an address
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <fieldset className={styles.fieldset}>
+      <legend className={styles.legend}>
+        Ship to{recipientName ? ` ${recipientName}` : ''} at
+      </legend>
+
+      <div className={styles.list}>
+        {addresses.map((address) => {
+          const checked = address.id === selectedId;
+          return (
+            <label
+              key={address.id}
+              className={`${styles.option} ${checked ? styles.selected : ''}`}
+            >
+              <input
+                type="radio"
+                name="checkout-address"
+                value={address.id}
+                checked={checked}
+                onChange={() => onSelect(address.id)}
+                className={styles.radio}
+              />
+              <span className={styles.optionBody}>
+                <span className={styles.optionHead}>
+                  <span className={styles.label}>{address.label}</span>
+                  {address.is_default && <Pill color="primary">Default</Pill>}
+                </span>
+                <span className={styles.lines}>
+                  {address.line1}
+                  {address.line2 ? `, ${address.line2}` : ''}
+                  <br />
+                  {address.city}, {address.state} {address.zip}
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+
+      {addresses.length < MAX_ADDRESSES ? (
+        <Button
+          variant="ghost"
+          onClick={onAdd}
+          icon={<HiPlus aria-hidden="true" />}
+          iconPosition="left"
+        >
+          Add a new address
+        </Button>
+      ) : (
+        <p className={styles.capNote}>
+          You have {MAX_ADDRESSES} saved addresses, the most an account can keep. Remove one in
+          account settings to add another.
+        </p>
+      )}
+    </fieldset>
+  );
+}

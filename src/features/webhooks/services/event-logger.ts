@@ -59,3 +59,38 @@ export async function isEventAlreadyProcessed(eventId: string): Promise<boolean>
 
   return (data?.length ?? 0) > 0;
 }
+
+/** A `received` row older than this is a delivery that crashed mid-handler; it may be retaken. */
+const STALE_RECEIVED_MS = 10 * 60 * 1000;
+
+/**
+ * Take ownership of an event before handling it. Inserts the row as `received`; when the event is
+ * already recorded, takes it back only if it `failed` (Stripe is retrying it) or has sat in
+ * `received` long enough that its handler must have died. Returns false when another delivery
+ * owns it (processed, or in progress right now).
+ */
+export async function claimWebhookEvent(
+  eventId: string,
+  eventType: string,
+  source: string,
+  payload: object,
+): Promise<boolean> {
+  try {
+    await insertWebhookEvent(eventId, eventType, source, payload);
+    return true;
+  } catch {
+    // Already recorded — fall through to retaking it.
+  }
+
+  const admin = createAdminClient();
+  const staleBefore = new Date(Date.now() - STALE_RECEIVED_MS).toISOString();
+  const { data, error } = await admin
+    .from('webhook_events')
+    .update({ status: 'received', error_message: null, created_at: new Date().toISOString() })
+    .eq('event_id', eventId)
+    .or(`status.eq.failed,and(status.eq.received,created_at.lt.${staleBefore})`)
+    .select('id');
+
+  if (error) throw new Error(`Failed to claim webhook event: ${error.message}`);
+  return (data?.length ?? 0) > 0;
+}

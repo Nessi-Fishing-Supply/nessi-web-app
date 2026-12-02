@@ -1,0 +1,523 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+import { Elements } from '@stripe/react-stripe-js';
+import { HiOutlineArrowLeft, HiOutlineLocationMarker, HiOutlineShoppingCart } from 'react-icons/hi';
+import Button from '@/components/controls/button';
+import Container from '@/components/layout/container';
+import Stepper from '@/components/layout/stepper';
+import InlineBanner from '@/components/indicators/inline-banner';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
+import { useAuth } from '@/features/auth/context';
+import useContextStore from '@/features/context/stores/context-store';
+import { useShellIdentity } from '@/features/shell/hooks/use-shell-identity';
+import { useAddresses } from '@/features/addresses/hooks/use-addresses';
+import AddressFormModal from '@/features/addresses/components/address-form-modal';
+import { useCart, useRemoveFromCart } from '@/features/cart/hooks/use-cart';
+import { formatPriceExact } from '@/features/shared/utils/format';
+import { resolveFulfillment } from '@/features/listings/utils/fulfillment';
+import { heldLinesNotice, splitHeldLines } from '@/features/cart/utils/hold-state';
+import {
+  useAbandonCheckout,
+  useCurrentCheckout,
+  useStartCheckout,
+  useStartPayment,
+} from '@/features/checkout/hooks/use-checkout';
+import { CheckoutRequestError } from '@/features/checkout/services/checkout';
+import { isRemovable } from '@/features/checkout/utils/problem-copy';
+import type { CheckoutProblem, CheckoutSummary } from '@/features/checkout/types/checkout';
+import AddressStep from '@/features/checkout/components/address-step';
+import ReviewStep from '@/features/checkout/components/review-step';
+import PayStep, {
+  PayButton,
+  getStripePromise,
+  isStripeConfiguredInBrowser,
+  stripeAppearance,
+} from '@/features/checkout/components/pay-step';
+import OrderSummary from '@/features/checkout/components/order-summary';
+import HoldNotice from '@/features/checkout/components/hold-notice';
+import ProblemBanner from '@/features/checkout/components/problem-banner';
+import styles from './checkout-flow.module.scss';
+
+type Step = 'address' | 'review' | 'pay';
+const STEP_NUMBER: Record<Step, number> = { address: 1, review: 2, pay: 3 };
+const STEP_BY_NUMBER: Step[] = ['address', 'review', 'pay'];
+
+type PayState =
+  | { for: string; state: 'loading' }
+  | { for: string; state: 'ready'; clientSecret: string }
+  | { for: string; state: 'not_configured' }
+  | { for: string; state: 'error'; message: string };
+
+interface Action {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+}
+
+/**
+ * `/checkout`: address → review → pay, one page whose step lives in `?step=` so the browser's back
+ * button and a reload both land where the shopper was. The checkout itself — lines, totals, holds,
+ * the PaymentIntent — lives on the server, so a reload resumes it from `GET /api/checkout`.
+ */
+export default function CheckoutFlow() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const queryClient = useQueryClient();
+  const { user, isLoading: authLoading } = useAuth();
+  const activeContext = useContextStore.use.activeContext();
+  const { memberName } = useShellIdentity();
+
+  const current = useCurrentCheckout();
+  const addresses = useAddresses();
+  const cart = useCart();
+  const start = useStartCheckout();
+  const abandon = useAbandonCheckout();
+  const payment = useStartPayment();
+  const removeFromCart = useRemoveFromCart();
+
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [problems, setProblems] = useState<CheckoutProblem[]>([]);
+  const [startError, setStartError] = useState<string | null>(null);
+  const [holdEnded, setHoldEnded] = useState(false);
+  const [pay, setPay] = useState<PayState | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+
+  // Lines another shopper holds stay in the cart and are left out of this checkout (the server
+  // leaves them out too), so nothing here counts them.
+  const { buyable: buyableCart, held: heldCart } = useMemo(
+    () => splitHeldLines(cart.data ?? []),
+    [cart.data],
+  );
+  const heldNotice = heldLinesNotice(heldCart.length);
+
+  const record = current.data ?? null;
+  const checkout: CheckoutSummary | null = record?.status === 'open' && !holdEnded ? record : null;
+  const lapsed = holdEnded || record?.status === 'expired';
+
+  // Only a shipped line needs an address. A cart of nothing but local-pickup lines skips the
+  // address step: checkout starts without one and opens on Review.
+  const needsAddress = checkout
+    ? checkout.shippingAddress !== null
+    : buyableCart.some(
+        (item) => resolveFulfillment(item.listing, item.fulfillment_method) !== 'pickup',
+      );
+
+  const urlStep = searchParams.get('step');
+  const step: Step = checkout
+    ? urlStep === 'pay' || (urlStep === 'address' && needsAddress)
+      ? urlStep
+      : 'review'
+    : 'address';
+
+  const goTo = useCallback(
+    (next: Step) => {
+      router.replace(next === 'address' ? '/checkout?step=address' : `/checkout?step=${next}`, {
+        scroll: false,
+      });
+      window.scrollTo({ top: 0 });
+    },
+    [router],
+  );
+
+  // Shops sell; members buy. Same rule as the cart.
+  useEffect(() => {
+    if (activeContext.type === 'shop') router.replace('/');
+  }, [activeContext.type, router]);
+
+  // Preselect: the address this checkout was started with, else the default, else the first.
+  useEffect(() => {
+    if (selectedAddressId || !addresses.data?.length) return;
+    const fromCheckout = addresses.data.find((a) => a.id === record?.addressId);
+    const preferred = fromCheckout ?? addresses.data.find((a) => a.is_default) ?? addresses.data[0];
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- preselects once the async address list arrives; the user can then change the selection, so it cannot be derived
+    setSelectedAddressId(preferred.id);
+  }, [addresses.data, record?.addressId, selectedAddressId]);
+
+  // Entering the pay step prepares the PaymentIntent once per checkout.
+  useEffect(() => {
+    if (step !== 'pay' || !checkout || pay?.for === checkout.id) return;
+    // Always ask the server, even without a browser key: it re-checks every held listing first.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- marks the PaymentIntent request in flight as the effect starts it, which guards against a second start
+    setPay({ for: checkout.id, state: 'loading' });
+    payment.mutate(checkout.id, {
+      onSuccess: (result) => {
+        if (result.state === 'paid') {
+          router.push(`/checkout/complete?checkout=${checkout.id}`);
+          return;
+        }
+        setPay(
+          isStripeConfiguredInBrowser && result.clientSecret
+            ? { for: checkout.id, state: 'ready', clientSecret: result.clientSecret }
+            : { for: checkout.id, state: 'not_configured' },
+        );
+        if (result.expiresAt !== checkout.expiresAt) {
+          queryClient.setQueryData(['checkout', user?.id], {
+            ...checkout,
+            expiresAt: result.expiresAt,
+          });
+        }
+      },
+      onError: (error) => {
+        if (error instanceof CheckoutRequestError && error.code === 'payments_not_configured') {
+          setPay({ for: checkout.id, state: 'not_configured' });
+        } else if (error instanceof CheckoutRequestError && error.code === 'checkout_expired') {
+          setHoldEnded(true);
+        } else if (error instanceof CheckoutRequestError && error.code === 'items_unavailable') {
+          // The server closed the checkout; name what changed and start over from the address.
+          setProblems(error.problems);
+          queryClient.setQueryData(['checkout', user?.id], null);
+          queryClient.invalidateQueries({ queryKey: ['cart', user?.id] });
+          goTo('address');
+        } else {
+          setPay({ for: checkout.id, state: 'error', message: error.message });
+        }
+      },
+    });
+  }, [step, checkout, pay?.for, payment, router, queryClient, user?.id, goTo]);
+
+  const handleHoldExpired = useCallback(() => {
+    if (submitting) return;
+    setHoldEnded(true);
+    setPay(null);
+    queryClient.invalidateQueries({ queryKey: ['checkout', user?.id] });
+  }, [queryClient, submitting, user?.id]);
+
+  function startWithAddress() {
+    if (needsAddress && !selectedAddressId) return;
+    const addressId = needsAddress ? selectedAddressId : null;
+    // Same address as the live checkout: nothing to redo.
+    if (checkout && checkout.addressId === addressId) {
+      goTo('review');
+      return;
+    }
+    setStartError(null);
+    start.mutate(addressId, {
+      onSuccess: () => {
+        setProblems([]);
+        setHoldEnded(false);
+        setPay(null);
+        setPayError(null);
+        goTo('review');
+      },
+      onError: (error) => {
+        if (error instanceof CheckoutRequestError && error.problems.length > 0) {
+          setProblems(error.problems);
+        } else {
+          setStartError(error.message);
+        }
+        window.scrollTo({ top: 0 });
+      },
+    });
+  }
+
+  async function removeProblemsAndContinue() {
+    setIsRemoving(true);
+    try {
+      await Promise.all(
+        problems
+          .filter(isRemovable)
+          .map((p) => removeFromCart.mutateAsync(p.cartItemId).catch(() => undefined)),
+      );
+      setProblems([]);
+      await queryClient.invalidateQueries({ queryKey: ['cart', user?.id] });
+      startWithAddress();
+    } finally {
+      setIsRemoving(false);
+    }
+  }
+
+  function backToCart() {
+    if (checkout) {
+      abandon.mutate(checkout.id, { onSettled: () => router.push('/cart') });
+    } else {
+      router.push('/cart');
+    }
+  }
+
+  // Pickup-only: there is no address to choose, so start (and hold the items) straight away, once.
+  const autoStarted = useRef(false);
+  const cartReady = !cart.isLoading && buyableCart.length > 0;
+  useEffect(() => {
+    if (autoStarted.current || checkout || needsAddress || !cartReady) return;
+    if (current.isLoading || start.isPending || problems.length > 0 || startError) return;
+    autoStarted.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- starts the pickup-only checkout mutation, which clears error state first
+    startWithAddress();
+    // startWithAddress reads the same state listed here; it is not memoized.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkout, needsAddress, cartReady, current.isLoading, start.isPending, problems, startError]);
+
+  const cartTotals = useMemo(() => {
+    return buyableCart.reduce(
+      (acc, item) => {
+        const qty = (item as { quantity?: number }).quantity ?? 1;
+        return {
+          itemCount: acc.itemCount + qty,
+          subtotalCents: acc.subtotalCents + item.listing.price_cents * qty,
+        };
+      },
+      { itemCount: 0, subtotalCents: 0 },
+    );
+  }, [buyableCart]);
+
+  if (activeContext.type === 'shop') return null;
+
+  const loading = authLoading || current.isLoading || cart.isLoading;
+  if (loading) {
+    return (
+      <Container className={styles.page}>
+        <SkeletonGroup label="Loading checkout">
+          <span className={styles.skeletonTitle}>
+            <Skeleton height="100%" />
+          </span>
+          <div className={styles.layout}>
+            <div className={styles.main}>
+              <Skeleton height={120} radius="lg" />
+              <Skeleton height={120} radius="lg" />
+            </div>
+            <div className={styles.aside}>
+              <Skeleton height={240} radius="lg" />
+            </div>
+          </div>
+        </SkeletonGroup>
+      </Container>
+    );
+  }
+
+  if (!checkout && cartTotals.itemCount === 0) {
+    return (
+      <Container className={styles.page}>
+        <h1 className={styles.pageTitle}>Checkout</h1>
+        <div className={styles.empty}>
+          <HiOutlineShoppingCart className={styles.emptyIcon} aria-hidden="true" />
+          <h2 className={styles.emptyTitle}>Nothing to check out</h2>
+          <p className={styles.emptyText}>
+            {heldCart.length > 0
+              ? 'Everything in your cart is held by another shopper right now. It may come back — it stays in your cart.'
+              : 'Your cart is empty. Find something worth casting for, then come back.'}
+          </p>
+          <Link href={heldCart.length > 0 ? '/cart' : '/search'} className={styles.emptyLink}>
+            {heldCart.length > 0 ? 'Back to cart' : 'Browse gear'}
+          </Link>
+        </div>
+      </Container>
+    );
+  }
+
+  // ---------- Per-step content ----------
+
+  const summaryNumbers = checkout
+    ? {
+        itemCount: checkout.totals.itemCount,
+        subtotalCents: checkout.totals.subtotalCents,
+        shippingCents: checkout.totals.shippingCents,
+      }
+    : { ...cartTotals, shippingCents: null };
+
+  const totalLabel =
+    summaryNumbers.shippingCents === null
+      ? formatPriceExact(summaryNumbers.subtotalCents)
+      : formatPriceExact(summaryNumbers.subtotalCents + summaryNumbers.shippingCents);
+
+  let main: ReactNode;
+  let action: Action | null = null;
+
+  if (step === 'address' && !needsAddress) {
+    main = (
+      <section className={styles.pickupStart} aria-live="polite">
+        <HiOutlineLocationMarker className={styles.pickupStartIcon} aria-hidden="true" />
+        <div>
+          <h2 className={styles.pickupStartTitle}>Local pickup, no address needed</h2>
+          <p className={styles.pickupStartText}>
+            Everything here is collected from the seller, so we skip straight to your order.
+          </p>
+        </div>
+      </section>
+    );
+    action = {
+      label: 'Review order',
+      onClick: startWithAddress,
+      loading: start.isPending,
+    };
+  } else if (step === 'address') {
+    main = (
+      <AddressStep
+        addresses={addresses.data}
+        isLoading={addresses.isLoading}
+        selectedId={selectedAddressId}
+        onSelect={setSelectedAddressId}
+        onAdd={() => setIsAddOpen(true)}
+        recipientName={memberName ?? ''}
+      />
+    );
+    action = {
+      label: 'Review order',
+      onClick: startWithAddress,
+      disabled: !selectedAddressId,
+      loading: start.isPending,
+    };
+  } else if (step === 'review' && checkout) {
+    main = <ReviewStep checkout={checkout} onChangeAddress={() => goTo('address')} />;
+    action = { label: 'Continue to payment', onClick: () => goTo('pay') };
+  } else if (checkout) {
+    const payState =
+      pay?.for === checkout.id ? (pay.state === 'error' ? 'error' : pay.state) : 'loading';
+    main = (
+      <PayStep
+        state={payState}
+        error={payError ?? (pay?.state === 'error' ? pay.message : null)}
+        holdEnded={lapsed}
+      />
+    );
+  }
+
+  const isPayReady =
+    step === 'pay' && checkout && pay?.for === checkout.id && pay.state === 'ready';
+
+  const renderAction = (where: 'summary' | 'bar') => {
+    const fullWidth = where === 'summary';
+    if (step === 'pay' && checkout) {
+      if (isPayReady) {
+        return (
+          <PayButton
+            checkoutId={checkout.id}
+            amountCents={checkout.totals.totalCents}
+            submitting={submitting}
+            onSubmitting={setSubmitting}
+            onError={setPayError}
+            onPaid={() => router.push(`/checkout/complete?checkout=${checkout.id}`)}
+            fullWidth={fullWidth}
+          />
+        );
+      }
+      return (
+        <Button variant="primary" size="lg" fullWidth={fullWidth} disabled>
+          Pay {formatPriceExact(checkout.totals.totalCents)}
+        </Button>
+      );
+    }
+    if (!action) return null;
+    return (
+      <Button
+        variant="primary"
+        size="lg"
+        fullWidth={fullWidth}
+        onClick={action.onClick}
+        disabled={action.disabled}
+        loading={action.loading}
+      >
+        {action.label}
+      </Button>
+    );
+  };
+
+  const reachable = checkout ? 3 : 1;
+
+  const frame = (
+    <Container className={styles.page}>
+      <div className={styles.header}>
+        <h1 className={styles.pageTitle}>Checkout</h1>
+        <button
+          type="button"
+          className={styles.backLink}
+          onClick={backToCart}
+          disabled={abandon.isPending}
+        >
+          <HiOutlineArrowLeft aria-hidden="true" />
+          Back to cart
+        </button>
+      </div>
+
+      <Stepper
+        ariaLabel="Checkout steps"
+        className={styles.stepper}
+        steps={[
+          { label: 'Address', skipped: !needsAddress },
+          { label: 'Review' },
+          { label: 'Pay' },
+        ]}
+        current={STEP_NUMBER[step]}
+        onStepClick={(n) => {
+          if (n === 1 && !needsAddress) return;
+          if (n <= reachable) goTo(STEP_BY_NUMBER[n - 1]);
+        }}
+      />
+
+      <div className={styles.banners}>
+        {lapsed && (
+          <InlineBanner
+            variant="warning"
+            title="Your hold ended"
+            description="The items went back on sale. Confirm your address to hold them again — nothing was charged."
+          />
+        )}
+        {checkout && <HoldNotice expiresAt={checkout.expiresAt} onExpired={handleHoldExpired} />}
+        {heldNotice && (
+          <InlineBanner variant="info" title="Not in this order" description={heldNotice} />
+        )}
+        {problems.length > 0 && (
+          <ProblemBanner
+            problems={problems}
+            onRemoveAndContinue={removeProblemsAndContinue}
+            isRemoving={isRemoving}
+          />
+        )}
+        {startError && (
+          <InlineBanner variant="error" title="Couldn’t start checkout" description={startError} />
+        )}
+      </div>
+
+      <div className={styles.layout}>
+        <div className={styles.main}>{main}</div>
+        <aside className={styles.aside} aria-label="Order summary">
+          <OrderSummary
+            itemCount={summaryNumbers.itemCount}
+            subtotalCents={summaryNumbers.subtotalCents}
+            shippingCents={summaryNumbers.shippingCents}
+            pickupOnly={!needsAddress}
+            action={renderAction('summary')}
+            note="Nessi’s fee comes out of the seller’s side. You pay what you see here."
+          />
+        </aside>
+      </div>
+
+      <div className={styles.bar}>
+        <div className={styles.barTotal}>
+          <span className={styles.barLabel}>
+            {summaryNumbers.shippingCents === null ? 'Subtotal' : 'Total'}
+          </span>
+          <span className={styles.barValue}>{totalLabel}</span>
+        </div>
+        <div className={styles.barAction}>{renderAction('bar')}</div>
+      </div>
+
+      <AddressFormModal
+        isOpen={isAddOpen}
+        onClose={() => setIsAddOpen(false)}
+        onSaved={(address) => setSelectedAddressId(address.id)}
+      />
+    </Container>
+  );
+
+  if (isPayReady && pay?.state === 'ready') {
+    return (
+      <Elements
+        key={pay.clientSecret}
+        stripe={getStripePromise()}
+        options={{ clientSecret: pay.clientSecret, appearance: stripeAppearance() }}
+      >
+        {frame}
+      </Elements>
+    );
+  }
+
+  return frame;
+}

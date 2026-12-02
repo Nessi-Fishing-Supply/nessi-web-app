@@ -20,20 +20,16 @@ export {
 
 // Client Services
 export {
-  reserveListings,
   getActiveReservations,
   releaseAllReservations,
   releaseReservation,
-  extendReservation,
   checkReservation,
 } from './services/reservation';
 
 // Hooks
 export {
   useActiveReservations,
-  useReserveListings,
   useReleaseReservation,
   useReleaseAllReservations,
-  useExtendReservation,
   useCheckReservation,
 } from './hooks/use-reservations';

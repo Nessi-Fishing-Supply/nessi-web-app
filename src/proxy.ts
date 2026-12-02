@@ -54,7 +54,8 @@ export async function proxy(request: NextRequest) {
   if (
     !user &&
     (request.nextUrl.pathname.startsWith('/dashboard') ||
-      request.nextUrl.pathname.startsWith('/shop/transfer'))
+      request.nextUrl.pathname.startsWith('/shop/transfer') ||
+      request.nextUrl.pathname.startsWith('/checkout'))
   ) {
     // Guests land on the home page with the login modal open and continue to the
     // requested page after signing in (AuthQueryListener consumes both params).

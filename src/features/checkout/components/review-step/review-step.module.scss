@@ -1,0 +1,266 @@
+@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
+
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-500);
+}
+
+.blockTitle {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--color-neutral-700);
+}
+
+// Shipping to
+.shipTo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  padding: var(--spacing-400);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-500);
+  background-color: var(--surface-raised);
+}
+
+.shipToHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.changeButton {
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
+  padding: 0 var(--spacing-200);
+  margin: calc(-1 * var(--spacing-300)) calc(-1 * var(--spacing-200));
+  border: 0;
+  border-radius: var(--radius-200);
+  background: none;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-primary-600);
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-primary-700);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}
+
+.address {
+  display: flex;
+  flex-direction: column;
+  font-style: normal;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--color-neutral-800);
+}
+
+.addressName {
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+// Seller groups
+.groupsHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-100);
+  margin-bottom: calc(-1 * var(--spacing-200));
+}
+
+.groupsNote {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-400);
+}
+
+.group {
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-500);
+  background-color: var(--surface-raised);
+  overflow: hidden;
+}
+
+.sellerHead {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  padding: var(--spacing-300) var(--spacing-400);
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-circle);
+  overflow: hidden;
+  background-color: var(--color-neutral-200);
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-700);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.sellerLabel {
+  font-size: var(--font-size-500);
+  color: var(--color-neutral-700);
+}
+
+.sellerFrom {
+  color: var(--color-neutral-700);
+}
+
+.sellerName {
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: var(--radius-100);
+  }
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: var(--spacing-300);
+  align-items: start;
+  padding: var(--spacing-300) var(--spacing-400);
+
+  & + & {
+    border-top: 1px solid var(--color-neutral-100);
+  }
+}
+
+.thumb {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-300);
+  overflow: hidden;
+  background-color: var(--surface-sunken);
+}
+
+.lineBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-50);
+  min-width: 0;
+}
+
+.lineTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: var(--radius-100);
+  }
+}
+
+.lineMeta {
+  font-size: var(--font-size-400);
+  color: var(--color-neutral-700);
+}
+
+.priceChanged {
+  font-size: var(--font-size-400);
+  color: var(--color-warning-700);
+}
+
+.linePrice {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.delivery {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  padding: var(--spacing-300) var(--spacing-400);
+  border-top: 1px solid var(--color-neutral-200);
+  background-color: var(--surface-sunken);
+  font-size: var(--font-size-500);
+}
+
+.deliveryIcon {
+  flex-shrink: 0;
+  font-size: var(--font-size-700);
+  color: var(--color-neutral-700);
+}
+
+.deliveryLabel {
+  flex: 1;
+  color: var(--color-neutral-800);
+}
+
+.deliveryValue {
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+  font-variant-numeric: tabular-nums;
+}
+
+.freeValue {
+  font-weight: var(--font-weight-600);
+  color: var(--color-success-700);
+}
+
+// Pickup arrangement note. neutral-700 is the body-copy step that clears 4.5:1 on this surface.
+.pickupNote {
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: 1.5;
+  color: var(--color-neutral-700);
+}

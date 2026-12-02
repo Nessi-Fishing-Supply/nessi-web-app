@@ -39,9 +39,19 @@ Reservations provide checkout-time inventory locking for 1-of-1 listings. When a
 - `reservations.listing_id` → `listings.id` ON DELETE CASCADE (one-to-one)
 - `reservations.reserved_by` → `members.id` ON DELETE CASCADE
 
+**Carts survive a hold.** Since `20261201000300_checkout.sql`, `handle_listing_status_change()` empties carts only when a listing leaves sale for good (sold, archived, deleted, draft) — not on `active → reserved`, which used to delete the checking-out buyer's own cart rows.
+
 **Listing status transitions:**
 
 When a reservation is created, the associated listing status is updated from `active` → `reserved` (requires admin client to bypass RLS). When a reservation expires or is released, status reverts to `active`.
+
+**A lapsed hold is no hold (migration `20261201000600`).** Expiry never depends on a job running:
+
+- `try_reserve_listing(listing, buyer, minutes)` reserves atomically under a row lock: it deletes a lapsed hold (anyone's) and the buyer's own earlier hold, treats `reserved` with no live hold as on sale, and returns `failure` = `sold` / `not_active` / `already_reserved` otherwise. `reserveListingsServer` calls it per listing.
+- `create_checkout_order()` sells to the paying buyer when their own hold lapsed, as long as nobody else holds it live and it is still on sale; the webhook's `canStillSell` applies the same rule.
+- The cart treats a lapsed hold as available (`src/features/cart/utils/hold-state.ts`).
+- **Sweeps:** `release_expired_reservations()` deletes lapsed rows and also repairs any listing left `reserved` with no hold row. It runs from pg_cron every minute (scheduled by the migration where the extension exists), from `GET /api/cron/reservations-release` (vercel.json, daily — the Hobby plan's limit), and at the start of every checkout. Browse/search/home still filter `status = 'active'`, so for those surfaces a lapsed hold is visible again once a sweep has run (within a minute with pg_cron).
+- **No direct writes.** Members have no INSERT/UPDATE/DELETE on `reservations` (policies `reservations_insert_own` / `reservations_delete_own` dropped). Holds are created only by starting a checkout.
 
 ### `release_expired_reservations()` RPC
 
@@ -63,7 +73,7 @@ release_expired_reservations: {
 
 **Invocation strategy (two-layer):**
 
-1. **pg_cron** (primary) — Scheduled to run every minute via `pg_cron`. Cleans up expired reservations directly in the database without an HTTP round trip.
+1. **pg_cron** (primary) — Scheduled every minute by migration `20261201000600` (job `release-expired-reservations`) where the extension is available. Backed by `/api/cron/reservations-release` and the checkout-start sweep.
 2. **Application-layer fallback** — `cleanup-before-read` pattern: reservation service calls `release_expired_reservations()` before any read operation (e.g., `getReservationStatus`). Ensures correctness even if pg_cron is delayed or disabled.
 
 ## Key Patterns
@@ -80,15 +90,17 @@ release_expired_reservations: {
 
 Uses admin client (`@/libs/supabase/admin`) for listing status mutations. Uses server client (`@/libs/supabase/server`) for read operations. Called by API route handlers only.
 
-| Function                           | Signature                                              | Description                                                                                              |
-| ---------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `cleanupExpiredReservationsServer` | `() => Promise<void>`                                  | Calls `release_expired_reservations()` RPC; best-effort, logs errors without throwing                    |
-| `reserveListingsServer`            | `(userId, listingIds) => Promise<ReservationResult>`   | Reserves each listing atomically; updates listing status to `reserved`; returns reserved + failed arrays |
-| `releaseReservationServer`         | `(userId, listingId) => Promise<void>`                 | Deletes a single reservation; reverts listing status to `active`                                         |
-| `releaseAllReservationsServer`     | `(userId) => Promise<void>`                            | Releases all of a user's active reservations (e.g., on cart clear or checkout abandonment)               |
-| `getActiveReservationsServer`      | `(userId) => Promise<ReservationWithListing[]>`        | Cleanup-before-read; returns user's reservations joined with listing data                                |
-| `extendReservationServer`          | `(userId, listingId, minutes) => Promise<Reservation>` | Extends `reserved_until` by N minutes (max 10, once per reservation); errors if already extended         |
-| `isListingReservedServer`          | `(listingId) => Promise<ReservationCheck>`             | Cleanup-before-read; returns reservation status with optional reservedBy/reservedUntil                   |
+| Function                               | Signature                                              | Description                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `cleanupExpiredReservationsServer`     | `() => Promise<void>`                                  | Calls `release_expired_reservations()` RPC; best-effort, logs errors without throwing                           |
+| `reserveListingsServer`                | `(userId, listingIds) => Promise<ReservationResult>`   | Reserves each listing through `try_reserve_listing()` (atomic, lapsed holds ignored); returns reserved + failed |
+| `releaseReservationServer`             | `(userId, listingId) => Promise<void>`                 | Deletes a single reservation; reverts listing status to `active`                                                |
+| `releaseAllReservationsServer`         | `(userId) => Promise<void>`                            | Releases all of a user's active reservations (e.g., on cart clear or checkout abandonment)                      |
+| `getActiveReservationsServer`          | `(userId) => Promise<ReservationWithListing[]>`        | Cleanup-before-read; returns user's reservations joined with listing data                                       |
+| `extendReservationServer`              | `(userId, listingId, minutes) => Promise<Reservation>` | Extends `reserved_until` by N minutes (max 10, once per reservation); errors if already extended                |
+| `isListingReservedServer`              | `(listingId) => Promise<ReservationCheck>`             | Cleanup-before-read; returns reservation status with optional reservedBy/reservedUntil                          |
+| `releaseReservationsForListingsServer` | `(userId, listingIds) => Promise<void>`                | Checkout: release the buyer's holds on these listings; a hold already gone is not an error                      |
+| `extendReservationsForListingsServer`  | `(userId, listingIds) => Promise<string \| null>`      | Checkout: give each hold its one extension; returns the earliest remaining expiry                               |
 
 ### Client (`src/features/reservations/services/reservation.ts`)
 
@@ -96,11 +108,9 @@ Thin fetch wrappers using `@/libs/fetch` (`get`, `post`, `del`, `patch`). Called
 
 | Function                 | HTTP                                      | Returns                    |
 | ------------------------ | ----------------------------------------- | -------------------------- |
-| `reserveListings`        | `POST /api/reservations`                  | `ReservationResult`        |
 | `getActiveReservations`  | `GET /api/reservations`                   | `ReservationWithListing[]` |
 | `releaseAllReservations` | `DELETE /api/reservations`                | `{ success: boolean }`     |
 | `releaseReservation`     | `DELETE /api/reservations/{listingId}`    | `{ success: boolean }`     |
-| `extendReservation`      | `PATCH /api/reservations/{listingId}`     | `Reservation`              |
 | `checkReservation`       | `GET /api/reservations/check/{listingId}` | `ReservationCheck`         |
 
 ## Hooks
@@ -108,10 +118,8 @@ Thin fetch wrappers using `@/libs/fetch` (`get`, `post`, `del`, `patch`). Called
 | Hook                             | Query Key                               | Purpose                                                     | Optimistic                                       |
 | -------------------------------- | --------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------ |
 | `useActiveReservations()`        | `['reservations', userId]`              | Fetch user's active reservations with listing data          | —                                                |
-| `useReserveListings()`           | mutation, invalidates reservations+cart | Reserve one or more listings at checkout initiation         | No                                               |
 | `useReleaseReservation()`        | mutation, invalidates reservations+cart | Release a specific reservation                              | Yes — filters item from cache, rollback on error |
 | `useReleaseAllReservations()`    | mutation, invalidates reservations+cart | Release all user reservations                               | Yes — sets empty array, rollback on error        |
-| `useExtendReservation()`         | mutation, invalidates reservations      | Extend TTL by N minutes (max once per reservation)          | No                                               |
 | `useCheckReservation(listingId)` | `['reservation-check', listingId]`      | Check if a listing is currently reserved (no auth required) | —                                                |
 
 **Query key convention:** User-scoped queries use `['reservations', userId]`. Public checks use `['reservation-check', listingId]`. `staleTime` is 10s for reservations and 15s for checks (shorter than the 60s global default due to time-sensitivity).
@@ -120,19 +128,19 @@ Thin fetch wrappers using `@/libs/fetch` (`get`, `post`, `del`, `patch`). Called
 
 ## API Routes
 
-| Method | Route                                 | Auth Required | Status Codes            | Description                                                                    |
-| ------ | ------------------------------------- | ------------- | ----------------------- | ------------------------------------------------------------------------------ |
-| POST   | `/api/reservations`                   | Yes           | 200/400/401/500         | Reserve one or more listings; returns `ReservationResult` with partial success |
-| GET    | `/api/reservations`                   | Yes           | 200/401/500             | Get user's active reservations with listing data                               |
-| DELETE | `/api/reservations`                   | Yes           | 200/401/500             | Release all of user's active reservations                                      |
-| DELETE | `/api/reservations/[listingId]`       | Yes           | 200/401/404/500         | Release a specific reservation and revert listing to active                    |
-| PATCH  | `/api/reservations/[listingId]`       | Yes           | 200/400/401/404/409/500 | Extend reservation TTL by N minutes (max 10, max once)                         |
-| GET    | `/api/reservations/check/[listingId]` | No            | 200/500                 | Check if a listing is currently reserved (`{ reserved: boolean }`)             |
+| Method | Route                           | Auth Required | Status Codes    | Description                                                 |
+| ------ | ------------------------------- | ------------- | --------------- | ----------------------------------------------------------- |
+| GET    | `/api/reservations`             | Yes           | 200/401/500     | Get user's active reservations with listing data            |
+| DELETE | `/api/reservations`             | Yes           | 200/401/500     | Release all of user's active reservations                   |
+| DELETE | `/api/reservations/[listingId]` | Yes           | 200/401/404/500 | Release a specific reservation and revert listing to active |
+
+`POST /api/reservations` and `PATCH /api/reservations/[listingId]` were removed on 2026-12-02: nothing in the app called them, and they let any signed-in member take any listing off sale with no checkout. Holds come from `POST /api/checkout` (and its payment step's one extension) only.
+| GET | `/api/reservations/check/[listingId]` | No | 200/500 | Check if a listing is currently reserved (`{ reserved: boolean }`) |
 
 **Route files:**
 
-- `src/app/api/reservations/route.ts` — POST (create), GET (list), DELETE (release all)
-- `src/app/api/reservations/[listingId]/route.ts` — DELETE (release one), PATCH (extend)
+- `src/app/api/reservations/route.ts` — GET (list), DELETE (release all)
+- `src/app/api/reservations/[listingId]/route.ts` — DELETE (release one)
 - `src/app/api/reservations/check/[listingId]/route.ts` — GET (public status check)
 
 ## Related Features
