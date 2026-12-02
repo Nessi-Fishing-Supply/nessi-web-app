@@ -7,6 +7,7 @@ export type NotificationType =
   | 'item_sold'
   | 'order_shipped'
   | 'order_delivered'
+  | 'order_problem_reported'
   | 'review_received'
   | 'price_drop'
   | 'listing_watched';

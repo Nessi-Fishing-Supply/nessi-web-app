@@ -270,9 +270,17 @@
   color: var(--color-neutral-700);
 }
 
+// A text button: it opens the report form rather than going anywhere.
 .disputeLink {
+  min-height: var(--min-touch-target);
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: var(--font-weight-600);
   color: var(--color-primary-500);
   text-decoration: underline;
+  cursor: pointer;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

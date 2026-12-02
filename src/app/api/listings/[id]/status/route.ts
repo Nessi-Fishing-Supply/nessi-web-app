@@ -2,11 +2,20 @@ import { createClient } from '@/libs/supabase/server';
 import type { ListingStatus } from '@/features/listings/types/listing';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
+import {
+  cleanupExpiredReservationsServer,
+  getLiveCheckoutHoldServer,
+} from '@/features/reservations/services/reservation-server';
+import {
+  CHECKOUT_HOLD_CODE,
+  CHECKOUT_HOLD_MESSAGE,
+} from '@/features/reservations/utils/checkout-hold';
 
 // Note: Active listings can be deleted via DELETE /api/listings/[id] (soft delete),
 // not through status transitions. This map only covers status-to-status changes.
-// Note: 'reserved' exists in the DB enum but is intentionally excluded here — it has
-// no valid transitions and is unreachable via the API.
+// Note: 'reserved' is a buyer's checkout hold, never a seller's choice, so nothing transitions
+// to it. A listing that is `reserved` is refused while the hold is live (the buyer may be paying)
+// and treated as `active` once it has lapsed. See `checkoutHoldResponse` below.
 const VALID_TRANSITIONS: Partial<Record<ListingStatus, ListingStatus[]>> = {
   draft: ['active', 'deleted'],
   active: ['archived', 'sold'],
@@ -14,6 +23,13 @@ const VALID_TRANSITIONS: Partial<Record<ListingStatus, ListingStatus[]>> = {
   sold: [],
   deleted: [],
 };
+
+function checkoutHoldResponse() {
+  return NextResponse.json(
+    { error: CHECKOUT_HOLD_MESSAGE, code: CHECKOUT_HOLD_CODE },
+    { status: 409, headers: AUTH_CACHE_HEADERS },
+  );
+}
 
 // Changes a listing's status — such as publishing, archiving, or marking it sold.
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
@@ -55,7 +71,15 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
 
     const { status, sold_price_cents } = await req.json();
 
-    const currentStatus = listing.status as ListingStatus;
+    // A buyer's live checkout hold blocks every seller change: they may be paying right now.
+    if (await getLiveCheckoutHoldServer(id)) return checkoutHoldResponse();
+
+    let currentStatus = listing.status as ListingStatus;
+    if (currentStatus === 'reserved') {
+      // The hold lapsed but no sweep has run: the sweep reverts the listing to `active`.
+      await cleanupExpiredReservationsServer();
+      currentStatus = 'active';
+    }
     const allowed = VALID_TRANSITIONS[currentStatus] ?? [];
 
     if (!allowed.includes(status as ListingStatus)) {
@@ -84,13 +108,24 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       updatePayload.deleted_at = new Date().toISOString();
     }
 
+    // Compare-and-set on the status just checked. `try_reserve_listing()` moves a listing to
+    // `reserved` under a row lock, so a hold taken since the check above makes this match nothing.
     const { data: updated, error: updateError } = await supabase
       .from('listings')
       .update(updatePayload)
       .eq('id', id)
+      .eq('status', currentStatus)
       .select('*, listing_photos(*)')
       .order('position', { referencedTable: 'listing_photos', ascending: true })
-      .single();
+      .maybeSingle();
+
+    if (!updateError && !updated) {
+      if (await getLiveCheckoutHoldServer(id)) return checkoutHoldResponse();
+      return NextResponse.json(
+        { error: 'This listing changed. Refresh and try again.' },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
+      );
+    }
 
     if (updateError) {
       console.error('Listing status update error:', updateError);

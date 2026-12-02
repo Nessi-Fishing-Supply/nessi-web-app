@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * The contact address is the one the order screen already gives a buyer who has a problem
- * (`order-detail-panel`), so the two cannot disagree. There is no support inbox in `.env.local.example`
- * or the email feature; if it changes, change it in both places.
+ * The contact address is the one the report-a-problem route emails each report to and names in
+ * its refusals (`api/orders/[id]/report-problem`), so the two cannot disagree. There is no support
+ * inbox in `.env.local.example` or the email feature; if it changes, change it in both places.
  */
 const SUPPORT_EMAIL = 'support@nessifishingsupply.com';
 
@@ -45,16 +45,18 @@ export default function HelpPage() {
 
       <h2>What if it is not as described?</h2>
       <p>
-        Do not confirm the order. Write to us within the three days with your order and some photos,
-        and a person will look at it. We decide each case by hand, so we cannot promise a particular
-        outcome in advance, and we cannot reopen an order once it has been confirmed.
+        Do not confirm the order. Open it from your orders and tap “Report a problem” within the
+        three days. The payment is held from that moment, and a person looks at it and emails you.
+        We decide each case by hand, so we cannot promise a particular outcome in advance, and we
+        cannot reopen an order once it has been confirmed.
       </p>
 
       <h2>What if it never arrives?</h2>
       <p>
         The seller adds a carrier and tracking number when they ship, and you can follow it from
-        your order. If the tracking stalls, message the seller first; if that gets nowhere, write to
-        us and include the order.
+        your order. If the tracking stalls, message the seller first; if that gets nowhere, report
+        it from the order (“Report a problem”, then “Never arrived”) and we will hold the payment
+        while we look into it.
       </p>
 
       <h2>What does it cost?</h2>

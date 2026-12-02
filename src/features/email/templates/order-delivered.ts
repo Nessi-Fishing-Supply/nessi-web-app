@@ -17,7 +17,7 @@ export function orderDelivered({
 }: OrderDeliveredParams): EmailTemplate {
   const safeName = escapeHtml(buyerFirstName);
   const safeTitle = escapeHtml(listingTitle);
-  const orderUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders/${orderId}`;
+  const orderUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders?orderId=${orderId}`;
 
   const body = `
     <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Your order has been delivered</h2>

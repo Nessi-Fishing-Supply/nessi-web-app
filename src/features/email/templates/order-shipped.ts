@@ -21,7 +21,7 @@ export function orderShipped({
   const safeTitle = escapeHtml(listingTitle);
   const safeTracking = escapeHtml(trackingNumber);
   const safeCarrier = escapeHtml(carrier);
-  const orderUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders/${orderId}`;
+  const orderUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders?orderId=${orderId}`;
 
   const body = `
     <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Your order has shipped!</h2>

@@ -17,8 +17,19 @@ export type OrderStatus =
 export type EscrowStatus = 'held' | 'released' | 'disputed' | 'refunded';
 export type Carrier = 'USPS' | 'UPS' | 'FedEx' | 'DHL' | 'Other';
 
+/** A buyer's "Report a problem" on an order (`order_disputes`), readable by buyer and seller. */
+export type OrderDispute = {
+  id: string;
+  reason: string;
+  description: string;
+  status: 'open' | 'resolved';
+  created_at: string;
+};
+
 // Enriched order type with joined data (for list/detail views)
 export type OrderWithListing = Order & {
+  /** Problem reports, newest last. Absent on rows loaded without the embed. */
+  disputes?: OrderDispute[];
   listing: {
     title: string;
     cover_photo_url: string | null;
@@ -120,6 +131,6 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   delivered: 'Delivered',
   verification: 'Verification',
   released: 'Released',
-  disputed: 'Disputed',
+  disputed: 'Under review',
   refunded: 'Refunded',
 };

@@ -192,7 +192,7 @@ All listing API routes live in `src/app/api/listings/`:
 
 `POST /api/listings/[id]/view` — Public. Increments `view_count` by 1.
 
-`PATCH /api/listings/[id]/status` — Authenticated + ownership. Status transitions: `draft→active` (sets `published_at`), `active→archived`, `active→sold`, `archived→active`, `draft→deleted`.
+`PATCH /api/listings/[id]/status` — Authenticated + ownership. Status transitions: `draft→active` (sets `published_at`), `active→archived`, `active→sold`, `archived→active`, `draft→deleted`. A buyer's live checkout hold refuses it (and `DELETE`) with 409 `code: 'checkout_hold'`; a lapsed hold (`reserved` with no live row) is swept and treated as `active`. See `src/features/reservations/CLAUDE.md`.
 
 `GET /api/listings/search` — Public. Full-text search with filters + trigram fallback for typo tolerance. Params: `q`, `category`, `condition`, `price_min`, `price_max`, `location_state`, `free_shipping`, `species`, `listing_type`, `sort`, `page`, `limit`. Falls back to ilike on title/brand when FTS returns 0 results. Returns `{ listings, total, page, limit }`.
 

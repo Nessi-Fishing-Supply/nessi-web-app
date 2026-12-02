@@ -120,9 +120,10 @@ export default function BuyingPage() {
           </h2>
           <div className={styles.prose}>
             <p>
-              Do not tap “Item arrived as described”. Instead, write to{' '}
-              <Link href="/help">support</Link> before your three days are up, with your order and a
-              few photographs of what you received.
+              Do not tap “Item arrived as described”. Instead, open the order and tap “Report a
+              problem” before your three days are up: say what went wrong and describe it. That
+              holds the payment straight away, so the seller is not paid while we look. Keep
+              photographs of what you received; we will ask for them by email.
             </p>
             <p>
               A person at Nessi looks at each of these by hand and decides how to settle it. We do

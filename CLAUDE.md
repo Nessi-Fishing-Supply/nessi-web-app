@@ -111,6 +111,10 @@ Two Supabase Storage buckets (both public):
 | `profile-assets` | `shops/{shop_id}/hero-banner.webp`          | `src/app/api/shops/hero-banner/route.ts`                    | Shop hero banner (max 1200x400 WebP)           |
 | `message-images` | `threads/{thread_id}/{msg_id}/{uuid}.webp`  | `src/app/api/messaging/threads/[thread_id]/upload/route.ts` | Message image attachments (max 1200x1200 WebP) |
 
+The three buckets and their storage policies are created by migration
+`20261203000000_storage_buckets_and_test_payments.sql` (idempotent; they were hand-made on the hosted
+project and missing from every rebuilt stack until then).
+
 RLS policies enforce per-user access. Member assets use user JWT (RLS checks `members/{uid}/*`). Shop assets use admin client in API routes (ownership verified in handler).
 
 **Limits differ per route — check the route before assuming:**

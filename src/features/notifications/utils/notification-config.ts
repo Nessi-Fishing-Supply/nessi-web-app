@@ -10,6 +10,7 @@ import {
   HiTrendingDown,
   HiEye,
   HiBell,
+  HiExclamationCircle,
 } from 'react-icons/hi';
 import type { NotificationType } from '@/features/notifications/types/notification';
 
@@ -28,6 +29,11 @@ const notificationConfig: Record<NotificationType, NotificationConfig> = {
   item_sold: { Icon: HiShoppingBag, label: 'Sale', colorClass: 'sale' },
   order_shipped: { Icon: HiTruck, label: 'Order shipped', colorClass: 'orderShipped' },
   order_delivered: { Icon: HiCheckCircle, label: 'Order delivered', colorClass: 'orderDelivered' },
+  order_problem_reported: {
+    Icon: HiExclamationCircle,
+    label: 'Problem reported',
+    colorClass: 'orderProblem',
+  },
   review_received: { Icon: HiStar, label: 'Review', colorClass: 'review' },
   price_drop: { Icon: HiTrendingDown, label: 'Price drop', colorClass: 'priceDrop' },
   listing_watched: { Icon: HiEye, label: 'Listing watched', colorClass: 'listingWatched' },

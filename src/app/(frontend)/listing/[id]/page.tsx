@@ -5,6 +5,7 @@ import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import { createClient } from '@/libs/supabase/server';
 import { isBlockedByServer } from '@/features/blocks';
 import ListingDetail from './listing-detail';
+import { loadListingPage } from './load-listing-page';
 import type { Metadata } from 'next';
 
 export async function generateMetadata({
@@ -53,22 +54,10 @@ export async function generateMetadata({
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const listing = await getListingWithSellerServer(id);
-
-  if (!listing || (listing.status !== 'active' && listing.status !== 'sold')) {
-    notFound();
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const currentUserId = user?.id ?? null;
-
-  const blocked = await isBlockedByServer(currentUserId, listing.seller_id);
-  if (blocked) {
-    notFound();
-  }
+  // The layout has already 404'd a missing listing; this is the same cached lookup.
+  const loaded = await loadListingPage(id);
+  if (!loaded) notFound();
+  const { listing, currentUserId } = loaded;
 
   const { seller, ...listingData } = listing;
 

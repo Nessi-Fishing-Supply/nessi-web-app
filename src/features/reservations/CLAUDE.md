@@ -51,6 +51,12 @@ When a reservation is created, the associated listing status is updated from `ac
 - `create_checkout_order()` sells to the paying buyer when their own hold lapsed, as long as nobody else holds it live and it is still on sale; the webhook's `canStillSell` applies the same rule.
 - The cart treats a lapsed hold as available (`src/features/cart/utils/hold-state.ts`).
 - **Sweeps:** `release_expired_reservations()` deletes lapsed rows and also repairs any listing left `reserved` with no hold row. It runs from pg_cron every minute (scheduled by the migration where the extension exists), from `GET /api/cron/reservations-release` (vercel.json, daily — the Hobby plan's limit), and at the start of every checkout. Browse/search/home still filter `status = 'active'`, so for those surfaces a lapsed hold is visible again once a sweep has run (within a minute with pg_cron).
+- **A live hold blocks the seller.** `PATCH /api/listings/[id]/status` (mark sold, deactivate) and
+  `DELETE /api/listings/[id]` answer 409 `{ error: CHECKOUT_HOLD_MESSAGE, code: 'checkout_hold' }`
+  while `getLiveCheckoutHoldServer(listingId)` finds an unexpired hold (`utils/checkout-hold.ts`).
+  A lapsed hold does not block: the route sweeps and goes on. The write itself is
+  compare-and-set against `reserved`, so a hold taken between the check and the write also
+  refuses. The dashboard shows the message (`listingActionErrorDescription`).
 - **No direct writes.** Members have no INSERT/UPDATE/DELETE on `reservations` (policies `reservations_insert_own` / `reservations_delete_own` dropped). Holds are created only by starting a checkout.
 
 ### `release_expired_reservations()` RPC

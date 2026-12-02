@@ -140,6 +140,90 @@ describe('BrowseSearch', () => {
       expect(nav.replace).not.toHaveBeenCalled();
     });
 
+    /**
+     * A router that behaves like Next's App Router: `push` and `replace` start a transition, and
+     * the history entry is written only when the transition commits, from the state it commits.
+     * A second navigation issued before the first commits supersedes it (app-router.js writes one
+     * `pushState` or `replaceState` per commit, using the latest navigation's push flag).
+     */
+    function nextLikeRouter(start: string) {
+      const history = [`/search${start ? `?${start}` : ''}`];
+      let pending: { href: string; mode: 'push' | 'replace' } | null = null;
+      nav.push.mockImplementation((href: string) => {
+        pending = { href, mode: 'push' };
+      });
+      nav.replace.mockImplementation((href: string) => {
+        pending = { href, mode: 'replace' };
+      });
+      return {
+        history,
+        /** Commit whatever navigation is pending, as React finishing the transition would. */
+        commit(rerender: () => void) {
+          if (!pending) return;
+          const { href, mode } = pending;
+          pending = null;
+          if (mode === 'push') history.push(href);
+          else history[history.length - 1] = href;
+          nav.params = new URLSearchParams(href.split('?')[1] ?? '');
+          act(() => rerender());
+        },
+      };
+    }
+
+    it('keeps every submitted search in history when the second is submitted before the first lands', () => {
+      const router = nextLikeRouter('');
+      const { rerender } = renderAt('');
+      const again = () => rerender(<BrowseSearch />);
+      const input = screen.getByLabelText('Search gear, brands and sellers');
+
+      fireEvent.change(input, { target: { value: 'penn' } });
+      fireEvent.submit(input.closest('form')!);
+      // "reel" is typed and submitted while "penn" is still in flight.
+      fireEvent.change(input, { target: { value: 'reel' } });
+      fireEvent.submit(input.closest('form')!);
+
+      router.commit(again);
+      router.commit(again);
+
+      expect(router.history).toEqual(['/search', '/search?q=penn', '/search?q=reel']);
+    });
+
+    it('still collapses typing without a submit into one history entry', () => {
+      vi.useFakeTimers();
+      const router = nextLikeRouter('q=penn');
+      const { rerender } = renderAt('q=penn');
+      const again = () => rerender(<BrowseSearch />);
+      const input = screen.getByLabelText('Search gear, brands and sellers');
+
+      for (const value of ['re', 'ree', 'reel']) {
+        fireEvent.change(input, { target: { value } });
+        act(() => {
+          vi.advanceTimersByTime(300);
+        });
+        router.commit(again);
+      }
+
+      expect(router.history).toEqual(['/search?q=penn', '/search?q=reel']);
+    });
+
+    it('does not push a search twice when its debounce fires after Enter', () => {
+      vi.useFakeTimers();
+      const router = nextLikeRouter('');
+      const { rerender } = renderAt('');
+      const again = () => rerender(<BrowseSearch />);
+      const input = screen.getByLabelText('Search gear, brands and sellers');
+
+      fireEvent.change(input, { target: { value: 'penn' } });
+      fireEvent.submit(input.closest('form')!);
+      router.commit(again);
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      router.commit(again);
+
+      expect(router.history).toEqual(['/search', '/search?q=penn']);
+    });
+
     it('pushes a submitted search at once', () => {
       renderAt('q=penn');
       const input = screen.getByLabelText('Search gear, brands and sellers');

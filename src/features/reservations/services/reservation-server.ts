@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { isHoldLive } from '@/features/reservations/utils/checkout-hold';
 import { createAdminClient } from '@/libs/supabase/admin';
 import type {
   Reservation,
@@ -15,6 +16,25 @@ export async function cleanupExpiredReservationsServer(): Promise<void> {
   if (error) {
     console.error('[cleanupExpiredReservationsServer] cleanup failed:', error.message);
   }
+}
+
+/**
+ * The live checkout hold on a listing, if any: unexpired, whoever holds it. Read with the admin
+ * client because a seller cannot see a buyer's reservation row. Used to refuse the seller's own
+ * mark-sold, deactivate and delete while a buyer may be paying (`utils/checkout-hold.ts`).
+ */
+export async function getLiveCheckoutHoldServer(
+  listingId: string,
+): Promise<{ reservedUntil: string } | null> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('reservations')
+    .select('reserved_until')
+    .eq('listing_id', listingId)
+    .gt('reserved_until', new Date().toISOString())
+    .maybeSingle();
+  if (error) throw new Error(`Failed to read the hold on ${listingId}: ${error.message}`);
+  return data && isHoldLive(data.reserved_until) ? { reservedUntil: data.reserved_until } : null;
 }
 
 // ---------- Reserve ----------

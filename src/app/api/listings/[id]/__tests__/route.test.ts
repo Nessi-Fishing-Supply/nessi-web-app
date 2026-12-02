@@ -5,8 +5,13 @@ import { GET, PUT, DELETE } from '../route';
 vi.mock('@/libs/supabase/server', () => ({
   createClient: vi.fn(),
 }));
+vi.mock('@/features/reservations/services/reservation-server', () => ({
+  getLiveCheckoutHoldServer: vi.fn(),
+  cleanupExpiredReservationsServer: vi.fn(),
+}));
 
 import { createClient } from '@/libs/supabase/server';
+import { getLiveCheckoutHoldServer } from '@/features/reservations/services/reservation-server';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -483,10 +488,14 @@ describe('DELETE /api/listings/[id]', () => {
         };
       }
 
-      // Soft-delete update
+      // Soft-delete update, conditional on the listing not being held
       return {
         update: vi.fn().mockReturnValue({
-          eq: vi.fn().mockResolvedValue({ error: null }),
+          eq: vi.fn().mockReturnValue({
+            neq: vi.fn().mockReturnValue({
+              select: vi.fn().mockResolvedValue({ data: [{ id: 'test-listing-id' }], error: null }),
+            }),
+          }),
         }),
       };
     });
@@ -505,5 +514,80 @@ describe('DELETE /api/listings/[id]', () => {
 
     expect(response.status).toBe(200);
     expect(body).toEqual({ success: true });
+  });
+});
+
+describe('DELETE /api/listings/[id] during a checkout hold', () => {
+  const HOLD_MESSAGE = 'A buyer is checking out with this right now. Try again in a few minutes.';
+
+  function seller(row: Record<string, unknown>, remove = vi.fn()) {
+    const update = vi.fn();
+    const from = vi.fn().mockImplementation((table: string) => {
+      if (table === 'listing_photos') {
+        return {
+          select: () => ({ eq: async () => ({ data: [{ image_url: 'x' }], error: null }) }),
+        };
+      }
+      return {
+        select: () => ({ eq: () => ({ is: () => ({ single: async () => ({ data: row }) }) }) }),
+        update: (values: Record<string, unknown>) => {
+          update(values);
+          return {
+            eq: () => ({
+              neq: (_column: string, value: unknown) => ({
+                select: async () =>
+                  row.status === value
+                    ? { data: [], error: null }
+                    : (Object.assign(row, values), { data: [{ id: row.id }], error: null }),
+              }),
+            }),
+          };
+        },
+      };
+    });
+    vi.mocked(createClient).mockResolvedValue({
+      from,
+      auth: { getUser: vi.fn().mockResolvedValue({ data: { user: { id: 'user-123' } } }) },
+      storage: { from: () => ({ remove }) },
+    } as any);
+    return { update, remove };
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('refuses while a buyer holds the listing, and keeps its photos', async () => {
+    const row = { id: 'test-listing-id', seller_id: 'user-123', status: 'reserved' };
+    const { update, remove } = seller(row);
+    vi.mocked(getLiveCheckoutHoldServer).mockResolvedValue({
+      reservedUntil: new Date(Date.now() + 60_000).toISOString(),
+    });
+
+    const response = await DELETE(new Request('http://localhost'), makeContext());
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: HOLD_MESSAGE, code: 'checkout_hold' });
+    expect(update).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+    expect(row.status).toBe('reserved');
+  });
+
+  it('refuses when a hold lands between the check and the write', async () => {
+    const row = { id: 'test-listing-id', seller_id: 'user-123', status: 'active' };
+    const { remove } = seller(row);
+    vi.mocked(getLiveCheckoutHoldServer)
+      .mockResolvedValueOnce(null)
+      .mockImplementation(async () => ({
+        reservedUntil: new Date(Date.now() + 60_000).toISOString(),
+      }));
+    // The buyer's try_reserve_listing() commits after the read.
+    row.status = 'reserved';
+
+    const response = await DELETE(new Request('http://localhost'), makeContext());
+
+    expect(response.status).toBe(409);
+    expect((await response.json()).code).toBe('checkout_hold');
+    expect(remove).not.toHaveBeenCalled();
   });
 });

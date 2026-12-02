@@ -3,6 +3,14 @@ import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { scanText, logModerationFlag } from '@/libs/moderation';
 import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
 import { NextResponse } from 'next/server';
+import {
+  cleanupExpiredReservationsServer,
+  getLiveCheckoutHoldServer,
+} from '@/features/reservations/services/reservation-server';
+import {
+  CHECKOUT_HOLD_CODE,
+  CHECKOUT_HOLD_MESSAGE,
+} from '@/features/reservations/utils/checkout-hold';
 
 function parseStoragePath(publicUrl: string): string | null {
   try {
@@ -14,6 +22,14 @@ function parseStoragePath(publicUrl: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** A buyer's live checkout hold refuses the seller's delete (`utils/checkout-hold.ts`). */
+function checkoutHoldResponse() {
+  return NextResponse.json(
+    { error: CHECKOUT_HOLD_MESSAGE, code: CHECKOUT_HOLD_CODE },
+    { status: 409, headers: AUTH_CACHE_HEADERS },
+  );
 }
 
 // Returns the full details of a single listing, including photos.
@@ -235,7 +251,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
 
     const { data: existing, error: fetchError } = await supabase
       .from('listings')
-      .select('seller_id')
+      .select('seller_id, status')
       .eq('id', id)
       .is('deleted_at', null)
       .single();
@@ -251,6 +267,38 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+
+    // A buyer's live checkout hold blocks the delete: they may be paying right now.
+    if (await getLiveCheckoutHoldServer(id)) return checkoutHoldResponse();
+    if (existing.status === 'reserved') {
+      // The hold lapsed but no sweep has run: the sweep reverts the listing to `active`.
+      await cleanupExpiredReservationsServer();
+    }
+
+    // Soft-delete first, conditional on no hold: `try_reserve_listing()` sets `reserved` under a
+    // row lock, so a hold taken since the check above makes this match nothing. Photos go only
+    // once the listing is really gone.
+    const { data: deleted, error } = await supabase
+      .from('listings')
+      .update({ deleted_at: new Date().toISOString(), status: 'deleted' })
+      .eq('id', id)
+      .neq('status', 'reserved')
+      .select('id');
+
+    if (error) {
+      console.error('Listing delete error:', error);
+      return NextResponse.json(
+        { error: 'Failed to delete listing' },
+        { status: 500, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    if (!deleted?.length) {
+      if (await getLiveCheckoutHoldServer(id)) return checkoutHoldResponse();
+      return NextResponse.json(
+        { error: 'This listing changed. Refresh and try again.' },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
       );
     }
 
@@ -279,19 +327,6 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
       }
     } catch (storageError) {
       console.error('Listing storage cleanup error (non-blocking):', storageError);
-    }
-
-    const { error } = await supabase
-      .from('listings')
-      .update({ deleted_at: new Date().toISOString(), status: 'deleted' })
-      .eq('id', id);
-
-    if (error) {
-      console.error('Listing delete error:', error);
-      return NextResponse.json(
-        { error: 'Failed to delete listing' },
-        { status: 500, headers: AUTH_CACHE_HEADERS },
-      );
     }
 
     return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });

@@ -149,13 +149,21 @@ Found while implementing and reviewing the audit's recommendations. None of thes
       release that fails just after a run waits about 25 hours, past Stripe's 24-hour idempotency
       window. Holds are also swept every minute by pg_cron (installed by migration
       `20261201000600`); confirm pg_cron is enabled on the hosted project.
-- [ ] **No in-app way to dispute an order.** The order panel offers an email link, so "tell us
-      within 3 days" depends on someone reading `support@nessifishingsupply.com`. Confirm that
-      mailbox exists; `/help` and the order screen both print it.
+- [x] **No in-app way to dispute an order.** Done: "Report a problem" on the buyer's order
+      (shipped to the end of the 3-day window) freezes the order through `open_order_dispute()`,
+      stores an `order_disputes` row, notifies the seller and emails the report to support.
+- [ ] **Problem reports are resolved by hand.** No admin UI: the team refunds or releases in
+      Stripe and updates the order and `order_disputes` row in SQL (steps in
+      `src/features/orders/CLAUDE.md`, "Problem reports"). Each report is emailed to
+      `support@nessifishingsupply.com`; confirm that mailbox exists and someone reads it daily,
+      since the seller's payment waits on it.
+- [ ] **Problem reports take no photos.** The only image upload is scoped to message threads;
+      the form asks the buyer to keep photos and the team asks by email.
 - [ ] **A card dispute on an already-released order is only logged.** Decide what happens to the
       seller's payout (`charge-dispute-created.ts`).
-- [ ] **Sellers can mark sold, delete or deactivate a listing during a buyer's checkout.** The buyer
-      is refunded for that line, but the seller action is not blocked or warned.
+- [x] **Sellers can mark sold, delete or deactivate a listing during a buyer's checkout.** Done:
+      all three answer 409 "A buyer is checking out with this right now…" while a hold is live
+      (compare-and-set, so a hold taken mid-request also refuses); a lapsed hold does not block.
 
 ### Product decisions left open
 
@@ -166,17 +174,27 @@ Found while implementing and reviewing the audit's recommendations. None of thes
 - [ ] **Search no longer supports quoted phrases or `-word`.** Every word is a prefix match and all
       must match. Search result pages with a query are now `noindex`.
 - [ ] **The buyer-protection copy says "we review it"**, not "refund", because nothing in the code
-      refunds a not-as-described order automatically.
+      refunds a not-as-described order automatically. (Now backed by "Report a problem", which
+      holds the payment; the refund itself is still manual.)
 - [ ] **Reviews cannot be edited or deleted**, by their author or by moderation (`is_hidden` exists
       with no UI).
 
 ### Smaller
 
-- [ ] **`total_transactions` ("210 sales") is not derived from orders**; seeded values are fiction
-      and nothing increments it on release.
+- [x] **`total_transactions` ("210 sales") is not derived from orders.** Done: a trigger counts
+      each order once on release, for the shop or the member; recomputed from rows (seeded shops
+      now show 10, 7, 5 and 4 sales). Refunds after release do not decrement it.
 - [ ] **Listing `attributes` can be written directly through the Supabase API**, bypassing the
       per-category validation in `src/features/listings/config/attributes.ts`. Rendered escaped.
-- [ ] **Bad listing, shop and category URLs return HTTP 200** with the branded not-found page.
+- [x] **Bad listing, shop and category URLs return HTTP 200** with the branded not-found page.
+      Fixed: no root `(frontend)/loading.tsx`; the four dynamic routes 404 from their segment
+      layouts, above their own `loading.tsx`. Verify with curl after a rebuild.
+- [ ] **Browse search history across quick searches** — fixed in code and unit-tested against a
+      router that supersedes like Next's; not yet tried on a phone.
+- [ ] **Order emails linked to `/dashboard/orders/<id>`, a route that does not exist.** Fixed in
+      `order-shipped`, `order-delivered` and `order-disputed` (`?orderId=`; sellers to Sales). The
+      `item_sold` / `order_*` notification types in `src/features/notifications/CLAUDE.md` still
+      name that route as their target.
 - [ ] **The "Price drops" row on Home has never been seen rendering**; the seed has no price-drop
       rows. Selection logic is unit-tested only.
 - [ ] **"Mark as picked up" has never been seen in the app**; no seeded order is a pickup order.

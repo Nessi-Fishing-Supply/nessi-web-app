@@ -7,7 +7,7 @@ import EmptyState from '@/components/layout/empty-state';
 import RecentSearches from '@/features/listings/components/recent-searches';
 import FilteredResults from '@/features/listings/components/results-grid/filtered-results';
 import { useRecentSearches } from '@/features/listings/hooks/use-recent-searches';
-import { useSearchFilters } from '@/features/listings/hooks/use-search-filters';
+import { useSearchFilters, type HistoryMode } from '@/features/listings/hooks/use-search-filters';
 import { useTrackSearchSuggestion } from '@/features/listings/hooks/use-search';
 import useShellStore from '@/features/shell/stores/shell-store';
 import styles from './browse-search.module.scss';
@@ -23,6 +23,12 @@ export function describeSearchCount(total: number, query: string): string {
 
 /** Long enough that a normal typing rhythm makes one request, short enough to feel live. */
 const DEBOUNCE_MS = 250;
+
+/**
+ * How long a search navigation may stay in flight before the next one is sent anyway. Far longer
+ * than a search takes to land; it only exists so a navigation that fails cannot block the field.
+ */
+const NAVIGATION_TIMEOUT_MS = 5000;
 
 /** Below this the query cannot match: autocomplete and full-text search both need two characters. */
 const MIN_QUERY = 2;
@@ -83,25 +89,68 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
    * query pushes an entry; the rest of that typing replaces it (no entry per keystroke), and
    * Enter commits it, so the next search pushes again. A query that arrives from outside this
    * field — Back/Forward, the TopBar, a tile — is committed too.
+   *
+   * One navigation at a time. Next writes the history entry when a navigation's transition
+   * commits, from the state that commits, so a second `router.push` issued before the first lands
+   * supersedes it and only one entry is written: "penn" Enter, "reel" Enter in quick succession
+   * left Back skipping "penn". A write made while ours is still in flight waits in `queued` and is
+   * sent once the URL shows the first one (a queued push stays a push if typing then replaces it).
+   *
+   * `lastWritten` is where the URL is or is about to be. Writes compare against it, not against
+   * `filters.q`, because the debounce timer runs a closure from an earlier render whose
+   * `filters.q` can be stale, which used to push a search Enter had already pushed.
    */
   const livePushed = useRef(false);
   const lastWritten = useRef<string | undefined>(filters.q);
+  const inFlight = useRef(false);
+  const queued = useRef<{ q: string; history: HistoryMode } | null>(null);
+  const stuckTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const writeQuery = (next: string) => {
-    if (next === (filters.q ?? '')) return;
-    const history = livePushed.current ? 'replace' : 'push';
-    livePushed.current = true;
-    lastWritten.current = next || undefined;
+  const send = (next: string, history: HistoryMode) => {
+    inFlight.current = true;
+    // A navigation that never lands (a failed request) must not hold every later search hostage.
+    clearTimeout(stuckTimer.current);
+    stuckTimer.current = setTimeout(flushQueue, NAVIGATION_TIMEOUT_MS);
     if (next.length === 0) removeFilter('q', undefined, history);
     else setFilter('q', next, history);
   };
 
+  function flushQueue() {
+    inFlight.current = false;
+    clearTimeout(stuckTimer.current);
+    const waiting = queued.current;
+    queued.current = null;
+    // Skip a queued search the URL already shows (it was typed back to what landed).
+    if (waiting && waiting.q !== (filters.q ?? '')) send(waiting.q, waiting.history);
+  }
+
+  const writeQuery = (next: string) => {
+    if (next === (lastWritten.current ?? '')) return;
+    const history: HistoryMode = livePushed.current ? 'replace' : 'push';
+    livePushed.current = true;
+    lastWritten.current = next || undefined;
+    if (inFlight.current) {
+      const merged = queued.current?.history === 'push' ? 'push' : history;
+      queued.current = { q: next, history: merged };
+      return;
+    }
+    send(next, history);
+  };
+
   useEffect(() => {
+    if (inFlight.current) {
+      // A navigation landed: send whatever was submitted meanwhile.
+      flushQueue();
+      if (inFlight.current) return;
+    }
     if (filters.q !== lastWritten.current) {
       livePushed.current = false;
       lastWritten.current = filters.q;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters.q]);
+
+  useEffect(() => () => clearTimeout(stuckTimer.current), []);
 
   useEffect(() => {
     const next = draft.trim();

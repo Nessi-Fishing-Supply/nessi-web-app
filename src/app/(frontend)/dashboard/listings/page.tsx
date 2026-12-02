@@ -15,6 +15,7 @@ import {
 import ListingRow from '@/features/listings/components/listing-row';
 import ListingActionsMenu from '@/features/listings/components/listing-actions-menu';
 import MarkSoldModal from '@/features/listings/components/mark-sold-modal';
+import { listingActionErrorDescription } from '@/features/listings/utils/listing-action-error';
 import DeleteListingModal from '@/features/listings/components/delete-listing-modal';
 import QuickEditPrice from '@/features/listings/components/quick-edit-price';
 import {
@@ -102,11 +103,11 @@ export default function ListingsDashboard() {
             message: 'Listing deactivated',
             description: 'Hidden from public search.',
           }),
-        onError: () =>
+        onError: (error) =>
           showToast({
             type: 'error',
             message: 'Failed to deactivate',
-            description: 'Please try again.',
+            description: listingActionErrorDescription(error),
           }),
       },
     );
@@ -123,11 +124,11 @@ export default function ListingsDashboard() {
             message: 'Listing activated',
             description: 'Now visible to buyers.',
           }),
-        onError: () =>
+        onError: (error) =>
           showToast({
             type: 'error',
             message: 'Failed to activate',
-            description: 'Please try again.',
+            description: listingActionErrorDescription(error),
           }),
       },
     );
@@ -146,11 +147,11 @@ export default function ListingsDashboard() {
             description: 'Congrats on the sale!',
           });
         },
-        onError: () =>
+        onError: (error) =>
           showToast({
             type: 'error',
             message: 'Failed to mark as sold',
-            description: 'Please try again.',
+            description: listingActionErrorDescription(error),
           }),
       },
     );
@@ -167,8 +168,13 @@ export default function ListingsDashboard() {
           description: 'The listing has been removed.',
         });
       },
-      onError: () =>
-        showToast({ type: 'error', message: 'Failed to delete', description: 'Please try again.' }),
+      // A 409 carries the server's reason, e.g. a buyer checking out with it right now.
+      onError: (error) =>
+        showToast({
+          type: 'error',
+          message: 'Failed to delete',
+          description: listingActionErrorDescription(error),
+        }),
     });
   }
 

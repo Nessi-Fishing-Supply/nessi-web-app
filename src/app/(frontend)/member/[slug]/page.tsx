@@ -21,6 +21,7 @@ import { getShopsOwnedByMemberServer } from '@/features/shops/services/shop-serv
 import ReviewsSection from '@/features/reviews/components/reviews-section';
 import { getReviewsForSubjectServer } from '@/features/reviews/services/review-server';
 import Pill from '@/components/indicators/pill';
+import { loadMemberPage } from './load-member-page';
 import styles from './member-profile.module.scss';
 
 export async function generateMetadata({
@@ -63,22 +64,10 @@ export async function generateMetadata({
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const member = await getMemberBySlugServer(slug);
-
-  if (!member) {
-    notFound();
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const currentUserId = user?.id ?? null;
-
-  const blocked = await isBlockedByServer(currentUserId, member.id);
-  if (blocked) {
-    notFound();
-  }
+  // The layout has already 404'd a missing member; this is the same cached lookup.
+  const loaded = await loadMemberPage(slug);
+  if (!loaded) notFound();
+  const { member, currentUserId } = loaded;
 
   const isOwnProfile = currentUserId === member.id;
   const memberName = formatMemberName(member.first_name, member.last_name);

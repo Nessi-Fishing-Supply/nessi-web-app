@@ -11,7 +11,13 @@ import LeaveReview from '@/features/reviews/components/leave-review';
 import { useAcceptOrder } from '@/features/orders/hooks/use-accept-order';
 import { useConfirmDelivery } from '@/features/orders/hooks/use-confirm-delivery';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
-import { canBuyerAccept, canBuyerConfirmDelivery } from '@/features/orders/utils/lifecycle';
+import OrderReviewNotice from '@/features/orders/components/order-review-notice';
+import ReportProblemModal from '@/features/orders/components/report-problem-modal';
+import {
+  canBuyerAccept,
+  canBuyerConfirmDelivery,
+  canBuyerReportProblem,
+} from '@/features/orders/utils/lifecycle';
 import { useToast } from '@/components/indicators/toast/context';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { getTimelineSteps } from '@/features/orders/utils/get-timeline-steps';
@@ -28,6 +34,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
   const router = useRouter();
   const { showToast } = useToast();
   const [showAcceptDialog, setShowAcceptDialog] = useState(false);
+  const [showReportModal, setShowReportModal] = useState(false);
 
   const acceptOrder = useAcceptOrder({
     onSuccess: () => {
@@ -81,6 +88,9 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
   const { steps, currentStep } = getTimelineSteps(order);
   const canAccept = canBuyerAccept(status, order.fulfillment_method);
   const canMarkArrived = canBuyerConfirmDelivery(status, order.fulfillment_method);
+  // From shipment to the end of the 3-day check, never once the money has moved.
+  const canReport = canBuyerReportProblem(order);
+  const openDispute = order.disputes?.find((d) => d.status === 'open') ?? null;
   // `amount_cents` is what the buyer was charged, shipping included.
   const itemCents = order.amount_cents - order.shipping_cost_cents;
   const totalCents = order.amount_cents;
@@ -281,14 +291,37 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
                   : 'It arrived — I’m still checking it'}
             </button>
           )}
-          <p className={styles.disputeNote}>
-            Having an issue?{' '}
-            <a href="mailto:support@nessifishingsupply.com" className={styles.disputeLink}>
-              Contact support
-            </a>
-          </p>
+          {canReport && (
+            <p className={styles.disputeNote}>
+              Not as described, damaged or missing?{' '}
+              <button
+                type="button"
+                className={styles.disputeLink}
+                onClick={() => setShowReportModal(true)}
+              >
+                Report a problem
+              </button>
+            </p>
+          )}
         </div>
       )}
+
+      {/* A reported (or card-disputed) order: frozen until the team resolves it by hand. */}
+      {status === 'disputed' && <OrderReviewNotice role="buyer" dispute={openDispute} />}
+
+      <ReportProblemModal
+        isOpen={showReportModal}
+        onClose={() => setShowReportModal(false)}
+        orderId={order.id}
+        onReported={() => {
+          setShowReportModal(false);
+          showToast({
+            type: 'success',
+            message: 'Report sent',
+            description: 'Your payment is on hold. We review it and email you.',
+          });
+        }}
+      />
 
       {/* Review entry point — renders only for the buyer of a released order (src/features/reviews) */}
       <LeaveReview

@@ -1,0 +1,112 @@
+'use client';
+
+import { useId, useState, type FormEvent } from 'react';
+import Modal from '@/components/layout/modal';
+import Button from '@/components/controls/button';
+import RadioButton from '@/components/controls/radio-button';
+import Textarea from '@/components/controls/text-area';
+import { useReportProblem } from '@/features/orders/hooks/use-report-problem';
+import {
+  PROBLEM_DESCRIPTION_MAX,
+  PROBLEM_DESCRIPTION_MIN,
+  PROBLEM_REASONS,
+} from '@/features/orders/utils/lifecycle';
+import styles from './report-problem-modal.module.scss';
+
+interface ReportProblemModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  orderId: string;
+  onReported: () => void;
+}
+
+/**
+ * The buyer's "Report a problem": a reason from a fixed list and a description. Sending it holds
+ * the seller's payment and puts the order under review. No photos: the only image upload in the
+ * app is scoped to message threads, so the copy asks the buyer to keep them for the team.
+ */
+export default function ReportProblemModal({
+  isOpen,
+  onClose,
+  orderId,
+  onReported,
+}: ReportProblemModalProps) {
+  const fieldId = useId();
+  const [reason, setReason] = useState('');
+  const [description, setDescription] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+
+  const report = useReportProblem({
+    onSuccess: () => {
+      setReason('');
+      setDescription('');
+      setSubmitted(false);
+      onReported();
+    },
+  });
+
+  const trimmed = description.trim();
+  const reasonError = submitted && !reason ? 'Choose what went wrong.' : undefined;
+  const descriptionError =
+    submitted && trimmed.length < PROBLEM_DESCRIPTION_MIN
+      ? `Tell us a little more (at least ${PROBLEM_DESCRIPTION_MIN} characters).`
+      : undefined;
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitted(true);
+    if (!reason || trimmed.length < PROBLEM_DESCRIPTION_MIN || report.isPending) return;
+    report.mutate({ orderId, reason, description: trimmed });
+  }
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="Report a problem">
+      <form className={styles.form} onSubmit={handleSubmit} noValidate>
+        <p className={styles.intro}>
+          Your payment stays on hold while we look into it, so the seller is not paid until it is
+          sorted. We review every report and email you with next steps.
+        </p>
+
+        <RadioButton
+          name="reason"
+          id={`${fieldId}-reason`}
+          label="What went wrong?"
+          options={PROBLEM_REASONS.map(({ value, label }) => ({ value, label }))}
+          value={reason}
+          onChange={setReason}
+          error={reasonError}
+          isRequired
+        />
+
+        <Textarea
+          name="description"
+          id={`${fieldId}-description`}
+          label="Describe the problem"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          placeholder="What you expected, what arrived, and anything the seller has said."
+          helperText="Keep any photos of the item and packaging. We will ask for them by email."
+          error={descriptionError}
+          rows={5}
+          maxLength={PROBLEM_DESCRIPTION_MAX}
+          isRequired
+        />
+
+        {report.error && (
+          <p className={styles.error} role="alert">
+            {report.error.message}
+          </p>
+        )}
+
+        <div className={styles.actions}>
+          <Button type="submit" variant="danger" fullWidth loading={report.isPending}>
+            Send report
+          </Button>
+          <Button type="button" variant="ghost" fullWidth onClick={onClose}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

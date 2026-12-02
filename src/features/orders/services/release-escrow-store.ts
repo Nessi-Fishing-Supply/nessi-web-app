@@ -1,4 +1,7 @@
 import { createAdminClient } from '@/libs/supabase/admin';
+import { isTestPaymentsEnabled } from '@/libs/stripe/test-mode';
+import { recordTestTransfer } from '@/libs/stripe/test-payments';
+import { createTestPaymentLedger } from '@/libs/stripe/test-payments-store';
 import { executeStripeTransfer } from '@/features/orders/services/stripe-transfer';
 import type {
   EscrowReleaseStore,
@@ -78,12 +81,18 @@ export function createEscrowReleaseStore(
   };
 }
 
-/** The real transfer: Stripe, through `executeStripeTransfer`, with the order's idempotency key. */
-export const stripeSellerTransfer: SellerTransfer = async (input) =>
-  executeStripeTransfer({
+/**
+ * The real transfer: Stripe, through `executeStripeTransfer`, with the order's idempotency key.
+ * Under test payments (`NESSI_TEST_PAYMENTS=1`) it is recorded in `test_payments` as a `test_tr_`
+ * row instead, and Stripe is never called.
+ */
+export const stripeSellerTransfer: SellerTransfer = async (input) => {
+  if (isTestPaymentsEnabled()) return recordTestTransfer(createTestPaymentLedger(), input);
+  return executeStripeTransfer({
     orderId: input.orderId,
     stripePaymentIntentId: input.paymentIntentId,
     transferAmountCents: input.amountCents,
     sellerStripeAccountId: input.destination,
     idempotencyKey: input.idempotencyKey,
   });
+};

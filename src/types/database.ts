@@ -1015,6 +1015,57 @@ export type Database = {
           },
         ]
       }
+      order_disputes: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          opened_by: string | null
+          order_id: string
+          reason: string
+          resolution: string | null
+          resolved_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          opened_by?: string | null
+          order_id: string
+          reason: string
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          opened_by?: string | null
+          order_id?: string
+          reason?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_disputes_opened_by_fkey"
+            columns: ["opened_by"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_disputes_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           amount_cents: number
@@ -1033,6 +1084,7 @@ export type Database = {
           quantity: number
           released_at: string | null
           release_claimed_at: string | null
+          sale_counted_at: string | null
           seller_id: string
           shipped_at: string | null
           shipping_address: Json | null
@@ -1061,6 +1113,7 @@ export type Database = {
           quantity?: number
           released_at?: string | null
           release_claimed_at?: string | null
+          sale_counted_at?: string | null
           seller_id: string
           shipped_at?: string | null
           shipping_address?: Json | null
@@ -1088,6 +1141,7 @@ export type Database = {
           quantity?: number
           released_at?: string | null
           release_claimed_at?: string | null
+          sale_counted_at?: string | null
           seller_id?: string
           shipped_at?: string | null
           shipping_address?: Json | null
@@ -1660,6 +1714,43 @@ export type Database = {
         }
         Relationships: []
       }
+      test_payments: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          id: string
+          idempotency_key: string
+          kind: string
+          metadata: Json
+          payment_intent_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          id: string
+          idempotency_key: string
+          kind: string
+          metadata?: Json
+          payment_intent_id?: string | null
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          id?: string
+          idempotency_key?: string
+          kind?: string
+          metadata?: Json
+          payment_intent_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       watchers: {
         Row: {
           id: string
@@ -1770,6 +1861,15 @@ export type Database = {
           p_stripe_payment_intent_id: string
         }
         Returns: string
+      }
+      open_order_dispute: {
+        Args: {
+          p_description: string
+          p_from_statuses: string[]
+          p_order_id: string
+          p_reason: string
+        }
+        Returns: string | null
       }
       refresh_review_aggregates: {
         Args: { p_subject_id: string; p_subject_type: string }

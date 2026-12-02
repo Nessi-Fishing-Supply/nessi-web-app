@@ -22,7 +22,15 @@
  *    retried with the same key.
  */
 
+import { isTestPaymentsEnabled } from '@/libs/stripe/test-mode';
+
 export const RELEASE_CLAIM_STALE_MS = 60 * 60 * 1000;
+
+/**
+ * Under test payments (`NESSI_TEST_PAYMENTS=1`) the transfer is only recorded, so a seller who
+ * never connected Stripe must not block the journey: the recorded transfer names this instead.
+ */
+export const TEST_UNCONNECTED_DESTINATION = 'test_acct_not_connected';
 
 export interface ReleasableOrder {
   id: string;
@@ -86,7 +94,8 @@ export async function releaseOrderEscrow({
   /** The cron only: also take over a claim abandoned by a crash. */
   retryStaleClaim?: boolean;
 }): Promise<ReleaseResult> {
-  if (!order.seller_stripe_account_id) return { outcome: 'no_seller_account' };
+  const testPayments = isTestPaymentsEnabled();
+  if (!order.seller_stripe_account_id && !testPayments) return { outcome: 'no_seller_account' };
 
   const at = now().toISOString();
   let claimed = await store.claim(order.id, fromStatuses, at);
@@ -98,7 +107,14 @@ export async function releaseOrderEscrow({
 
   // Money comes from the claimed row, never the caller's earlier read.
   const amountCents = claimed.amount_cents - claimed.nessi_fee_cents;
-  const destination = claimed.seller_stripe_account_id ?? order.seller_stripe_account_id;
+  const destination =
+    claimed.seller_stripe_account_id ??
+    order.seller_stripe_account_id ??
+    (testPayments ? TEST_UNCONNECTED_DESTINATION : null);
+  if (!destination) {
+    await store.unclaim(claimed.id, at);
+    return { outcome: 'no_seller_account' };
+  }
 
   let transferId: string;
   try {

@@ -24,6 +24,7 @@ import {
 } from '@/features/shops/utils/shop-listing-query';
 import ReviewsSection from '@/features/reviews/components/reviews-section';
 import { getReviewsForSubjectServer } from '@/features/reviews/services/review-server';
+import { loadShopPage } from './load-shop-page';
 import styles from './shop-page.module.scss';
 
 export async function generateMetadata({
@@ -73,22 +74,10 @@ export default async function Page({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
-  const shop = await getShopBySlugServer(slug);
-
-  if (!shop) {
-    notFound();
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const currentUserId = user?.id ?? null;
-
-  const blocked = await isBlockedByServer(currentUserId, shop.owner_id);
-  if (blocked) {
-    notFound();
-  }
+  // The layout has already 404'd a missing shop; this is the same cached lookup.
+  const loaded = await loadShopPage(slug);
+  if (!loaded) notFound();
+  const { shop, currentUserId } = loaded;
 
   const isOwnShop = currentUserId === shop.owner_id;
 

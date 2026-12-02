@@ -1,0 +1,30 @@
+@use '@/styles/mixins/breakpoints' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-400);
+
+  @include breakpoint(md) {
+    min-width: 400px;
+  }
+}
+
+.intro {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-300);
+  color: var(--color-neutral-700);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--color-error-700);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+}

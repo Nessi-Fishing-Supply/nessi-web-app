@@ -37,6 +37,7 @@ Sellers mark orders as shipped (providing tracking). The buyer marks it arrived 
 | `verification_deadline`    | TIMESTAMPTZ | NULL — 3 days after `delivered_at`, set by `deliveredUpdate()` |
 | `released_at`              | TIMESTAMPTZ | NULL — timestamp when Stripe Transfer completes                |
 | `release_claimed_at`       | TIMESTAMPTZ | NULL — escrow-release claim while a Transfer is in flight      |
+| `sale_counted_at`          | TIMESTAMPTZ | NULL — set by trigger when the release is counted as a sale    |
 | `created_at`               | TIMESTAMPTZ | NOT NULL, DEFAULT `now()`                                      |
 | `updated_at`               | TIMESTAMPTZ | NOT NULL, DEFAULT `now()`                                      |
 
@@ -318,15 +319,16 @@ interface OrderCardSkeletonProps {
 
 These routes are to be built in Phase 2. The service layer and hooks are wired to these endpoints already.
 
-| Method | Path                         | Auth            | Description                                                                                    |
-| ------ | ---------------------------- | --------------- | ---------------------------------------------------------------------------------------------- |
-| GET    | `/api/orders`                | buyer           | Returns authenticated buyer's full order history as `OrderWithListing[]`                       |
-| GET    | `/api/orders/[id]`           | buyer or seller | Returns a single order; 403 if caller is neither buyer nor seller                              |
-| GET    | `/api/orders/seller`         | seller          | Returns authenticated seller's orders; accepts `?status=` query param                          |
-| POST   | `/api/orders/[id]/ship`      | seller only     | Marks order shipped; body: `{ trackingNumber: string; carrier: string }`                       |
-| POST   | `/api/orders/[id]/accept`    | buyer only      | Buyer accepts (from `shipped`, `delivered` or `verification`); Stripe Transfer releases escrow |
-| POST   | `/api/orders/[id]/deliver`   | buyer only      | `shipped` → `delivered`, `verification_deadline` = now + 3 days                                |
-| POST   | `/api/orders/[id]/picked-up` | seller only     | Paid pickup order → `delivered` (conditional on `paid`), 3-day window, buyer emailed           |
+| Method | Path                              | Auth            | Description                                                                                     |
+| ------ | --------------------------------- | --------------- | ----------------------------------------------------------------------------------------------- |
+| GET    | `/api/orders`                     | buyer           | Returns authenticated buyer's full order history as `OrderWithListing[]`                        |
+| GET    | `/api/orders/[id]`                | buyer or seller | Returns a single order; 403 if caller is neither buyer nor seller                               |
+| GET    | `/api/orders/seller`              | seller          | Returns authenticated seller's orders; accepts `?status=` query param                           |
+| POST   | `/api/orders/[id]/ship`           | seller only     | Marks order shipped; body: `{ trackingNumber: string; carrier: string }`                        |
+| POST   | `/api/orders/[id]/accept`         | buyer only      | Buyer accepts (from `shipped`, `delivered` or `verification`); Stripe Transfer releases escrow  |
+| POST   | `/api/orders/[id]/deliver`        | buyer only      | `shipped` → `delivered`, `verification_deadline` = now + 3 days                                 |
+| POST   | `/api/orders/[id]/picked-up`      | seller only     | Paid pickup order → `delivered` (conditional on `paid`), 3-day window, buyer emailed            |
+| POST   | `/api/orders/[id]/report-problem` | buyer only      | Report a problem: `open_order_dispute()` freezes the order and records it — see Problem reports |
 
 Route handlers must use `getOrderByIdServer` to load the order and verify caller ownership before mutating. The `stripe_payment_intent_id` field must never be returned to the client — omit it from API responses.
 
@@ -342,7 +344,8 @@ Rules: `utils/lifecycle.ts` (`deliveredUpdate`, `canBuyerConfirmDelivery`, `buye
                                                                              └─ window ends (cron) ┤
                                                                                                    ▼
                                                                          fund release (Stripe) [released]
-Dispute: charge.dispute.created → [disputed] → manual review → [refunded] or [released]
+Dispute: charge.dispute.created, or the buyer's "Report a problem" (shipped → end of the 3-day window)
+         → [disputed] → manual review → [refunded] or [released]
 ```
 
 `delivered` **is** the check window. `verification` remains in the status union and is still releasable, but nothing writes it. (Until 2026-12-02 the auto-release cron looked only for `verification`, so nothing was ever auto-released, and accepting required `delivered`, which only the 30-day cron set.)
@@ -361,9 +364,53 @@ Status transitions are one-way and enforced in API route handlers — no client 
 
 **Seller without a connected Stripe account** (`members.stripe_account_id` null): accept answers 500 "Seller Stripe account not configured" and leaves the order as it was; auto-release logs and skips it, retrying daily. Funds stay held on the platform until the seller connects.
 
+**Under local test payments** (`NESSI_TEST_PAYMENTS=1`, see `src/features/checkout/CLAUDE.md`) the transfer is recorded as a `test_tr_` row in `public.test_payments` instead of sent, and a seller without a connected account does not block release (destination `test_acct_not_connected`).
+
 `amount_cents` is the total charged for the order, shipping included — show the item price as `amount_cents - shipping_cost_cents`, never add shipping on top.
 
 The `stripe_payment_intent_id` is the key used for Stripe Transfers — it links the held funds to the payout. This field is never returned in client API responses.
+
+## Problem reports (buyer disputes)
+
+The buyer's "Report a problem" on the order panel (`report-problem-modal/`) is the in-app form of
+the 3-day promise on `/buying`, `/help` and the buyer-protection block.
+
+- **When:** `canBuyerReportProblem(order)` — escrow `held`, status in `problemReportStatuses(method)`
+  (= `buyerAcceptStatuses`: from `shipped`, or `paid` for pickup), and `verification_deadline`
+  unset or still ahead. Never after release.
+- **What:** a reason from `PROBLEM_REASONS` (not as described, damaged, wrong item, never arrived,
+  something else) and a 10–2000 character description. **No photos**: the only image upload is
+  scoped to message threads (`threads/{thread_id}/{msg_id}`), so the form asks the buyer to keep
+  them and the team asks by email.
+- **How:** `POST /api/orders/[id]/report-problem` calls `open_order_dispute()` as the buyer
+  (`20261203000100`). In one transaction it runs the escrow claim's mirror image — UPDATE to
+  `disputed`/`disputed` WHERE caller is the buyer, `escrow_status = 'held'`,
+  `release_claimed_at IS NULL`, status in the passed list, window open — and inserts the
+  `order_disputes` row. A release that claimed first wins (the report answers 409); a release
+  after it finds nothing `held` to claim.
+- **`order_disputes`:** `order_id`, `opened_by` (SET NULL), `reason`, `description`, `status`
+  (`open` / `resolved`), `resolution`, `resolved_at`. RLS: buyer and seller of the order can read;
+  no INSERT/UPDATE/DELETE policy, so a row exists only alongside a frozen order. One open dispute
+  per order (partial unique index). Embedded as `disputes` in `ORDER_WITH_LISTING_SELECT`.
+- **Who hears:** the seller gets an `order_problem_reported` notification (link `/dashboard/sales`)
+  and the `order-disputed` email; the buyer gets the same email; the report itself is emailed to
+  `support@nessifishingsupply.com` (`problem-reported.ts`).
+- **What both see:** `OrderReviewNotice` ("Under review", the reason and description, what
+  happens next) on the buyer's panel and under the row on Sales' "Under review" tab.
+- **Resolution is manual.** There is no admin UI. The team refunds in Stripe or releases by hand,
+  then sets the order (`refunded`, or `released` with `escrow_status = 'released'`) and the
+  dispute (`status = 'resolved'`, `resolution`, `resolved_at`) in SQL. The copy promises only
+  "We review it and email you."
+
+## Sales count (`total_transactions`)
+
+`members.total_transactions` and `shops.total_transactions` ("210 sales") are written only by the
+`on_order_released_count_sale` trigger (BEFORE INSERT OR UPDATE OF status on `orders`): on the
+transition to `released` it adds one to the shop when the listing has a `shop_id`, otherwise to the
+seller member, and stamps `orders.sale_counted_at`, so an order counts once even if it re-enters
+`released`. Every release path is covered without touching the release code. The member and shop
+guard triggers revert any other write to the column (`nessi.sales_count` lets the counter
+through). Refunds after release do not decrement it.
 
 ## Email Notifications
 

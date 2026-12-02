@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   RELEASE_CLAIM_STALE_MS,
+  TEST_UNCONNECTED_DESTINATION,
   releaseOrderEscrow,
   type EscrowReleaseStore,
   type ReleasableOrder,
@@ -185,6 +186,23 @@ describe('releaseOrderEscrow', () => {
     const result = await accept(row, store, fakeTransfers());
     expect(result.outcome).toBe('no_seller_account');
     expect(store.claim).not.toHaveBeenCalled();
+  });
+
+  it('under test payments, a seller with no connected account does not block release', async () => {
+    vi.stubEnv('NESSI_TEST_PAYMENTS', '1');
+    vi.stubEnv('VERCEL_ENV', '');
+    vi.stubEnv('STRIPE_SECRET_KEY', '');
+    try {
+      const row = order({ seller_stripe_account_id: null });
+      const transfer = fakeTransfers();
+      const result = await accept(row, fakeStore(row), transfer);
+      expect(result.outcome).toBe('released');
+      expect(transfer).toHaveBeenCalledWith(
+        expect.objectContaining({ destination: TEST_UNCONNECTED_DESTINATION }),
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('retries a stale claim (a crash after the transfer) with the same key, paying once', async () => {

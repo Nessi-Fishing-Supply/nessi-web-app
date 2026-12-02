@@ -11,6 +11,11 @@ import {
   canBuyerConfirmDelivery,
   deliveredUpdate,
   isReleasable,
+  PROBLEM_REASONS,
+  canBuyerReportProblem,
+  disputeUpdate,
+  isProblemReason,
+  problemReportStatuses,
 } from '../lifecycle';
 
 const NOW = new Date('2026-12-02T12:00:00Z');
@@ -187,5 +192,74 @@ describe('buyerAcceptStatuses (the escrow claim)', () => {
         expect(buyerAcceptStatuses(method).includes(status)).toBe(canBuyerAccept(status, method));
       }
     }
+  });
+});
+
+describe('reporting a problem', () => {
+  const order = (overrides: Record<string, unknown> = {}) => ({
+    status: 'shipped',
+    escrow_status: 'held',
+    fulfillment_method: 'shipping',
+    verification_deadline: null as string | null,
+    ...overrides,
+  });
+
+  it('is open from shipment while the money is held', () => {
+    expect(canBuyerReportProblem(order(), NOW)).toBe(true);
+    expect(canBuyerReportProblem(order({ status: 'paid' }), NOW)).toBe(false);
+  });
+
+  it('is open for a pickup order from payment, since nothing ships', () => {
+    expect(
+      canBuyerReportProblem(order({ status: 'paid', fulfillment_method: 'pickup' }), NOW),
+    ).toBe(true);
+  });
+
+  it('stays open through the 3-day check window and closes when it ends', () => {
+    const open = new Date(NOW.getTime() + days(1)).toISOString();
+    const closed = new Date(NOW.getTime() - 1).toISOString();
+    expect(
+      canBuyerReportProblem(order({ status: 'delivered', verification_deadline: open }), NOW),
+    ).toBe(true);
+    expect(
+      canBuyerReportProblem(order({ status: 'delivered', verification_deadline: closed }), NOW),
+    ).toBe(false);
+  });
+
+  it('is never open after release, refund or an earlier dispute', () => {
+    expect(
+      canBuyerReportProblem(order({ status: 'released', escrow_status: 'released' }), NOW),
+    ).toBe(false);
+    expect(
+      canBuyerReportProblem(order({ status: 'refunded', escrow_status: 'refunded' }), NOW),
+    ).toBe(false);
+    expect(
+      canBuyerReportProblem(order({ status: 'disputed', escrow_status: 'disputed' }), NOW),
+    ).toBe(false);
+    // Status not yet updated, but the money has moved.
+    expect(
+      canBuyerReportProblem(order({ status: 'delivered', escrow_status: 'released' }), NOW),
+    ).toBe(false);
+  });
+
+  it('claims from the same statuses the buyer can accept from', () => {
+    expect(problemReportStatuses('shipping')).toEqual(buyerAcceptStatuses('shipping'));
+    expect(problemReportStatuses('pickup')).toEqual(buyerAcceptStatuses('pickup'));
+  });
+
+  it('freezes the order and its escrow together', () => {
+    expect(disputeUpdate()).toEqual({ status: 'disputed', escrow_status: 'disputed' });
+  });
+
+  it('offers a fixed list of reasons, each with a label', () => {
+    expect(PROBLEM_REASONS.map((r) => r.value)).toEqual([
+      'not_as_described',
+      'damaged',
+      'wrong_item',
+      'never_arrived',
+      'other',
+    ]);
+    expect(isProblemReason('damaged')).toBe(true);
+    expect(isProblemReason('changed_my_mind')).toBe(false);
   });
 });

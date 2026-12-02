@@ -114,3 +114,61 @@ export function isReleasable(
     new Date(order.verification_deadline).getTime() < now.getTime()
   );
 }
+
+/**
+ * Reporting a problem ("Report a problem" on the buyer's order). It is the 3-day promise made
+ * real: from shipment (or, for pickup, payment) until the check window closes, never once the
+ * money has moved. A report freezes the order (`disputed` / `disputed`), which every release path
+ * refuses, and the team resolves it by hand — there is no admin UI, so no code refunds or
+ * releases a reported order.
+ */
+export const PROBLEM_REASONS = [
+  { value: 'not_as_described', label: 'Not as described' },
+  { value: 'damaged', label: 'Arrived damaged' },
+  { value: 'wrong_item', label: 'Wrong item' },
+  { value: 'never_arrived', label: 'Never arrived' },
+  { value: 'other', label: 'Something else' },
+] as const;
+
+export type ProblemReason = (typeof PROBLEM_REASONS)[number]['value'];
+
+export function isProblemReason(value: unknown): value is ProblemReason {
+  return PROBLEM_REASONS.some((reason) => reason.value === value);
+}
+
+/** The description the buyer must give: enough to act on, short enough to read. */
+export const PROBLEM_DESCRIPTION_MIN = 10;
+export const PROBLEM_DESCRIPTION_MAX = 2000;
+
+/**
+ * The statuses a report may freeze — the same as the buyer's accept, so whatever the buyer could
+ * release they can instead hold. Passed to `open_order_dispute()`, whose conditional UPDATE is the
+ * escrow claim's mirror image.
+ */
+export function problemReportStatuses(method: string = 'shipping'): string[] {
+  return buyerAcceptStatuses(method);
+}
+
+export function canBuyerReportProblem(
+  order: {
+    status: string;
+    escrow_status: string;
+    fulfillment_method: string | null;
+    verification_deadline: string | null;
+  },
+  now: Date = new Date(),
+): boolean {
+  if (order.escrow_status !== 'held') return false;
+  if (!problemReportStatuses(order.fulfillment_method ?? 'shipping').includes(order.status)) {
+    return false;
+  }
+  return (
+    order.verification_deadline === null ||
+    new Date(order.verification_deadline).getTime() > now.getTime()
+  );
+}
+
+/** The update a report applies: order and escrow frozen together, as a card dispute does. */
+export function disputeUpdate() {
+  return { status: 'disputed' as const, escrow_status: 'disputed' as const };
+}

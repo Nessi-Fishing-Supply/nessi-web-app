@@ -14,9 +14,10 @@ describe('OrderStatusBadge', () => {
     expect(screen.getByText('Paid')).toBeInTheDocument();
   });
 
-  it('renders "Disputed" for disputed status', () => {
+  it('renders "Under review" for disputed status', () => {
+    // A disputed order is frozen while a person reviews it; that is what both parties are told.
     render(<OrderStatusBadge status="disputed" />);
-    expect(screen.getByText('Disputed')).toBeInTheDocument();
+    expect(screen.getByText('Under review')).toBeInTheDocument();
   });
 
   it('falls back to the raw status when it is missing from the label map', () => {

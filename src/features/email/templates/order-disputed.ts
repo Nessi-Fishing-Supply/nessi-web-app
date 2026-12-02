@@ -17,12 +17,17 @@ export function orderDisputed({
 }: OrderDisputedParams): EmailTemplate {
   const safeName = escapeHtml(recipientFirstName);
   const safeTitle = escapeHtml(listingTitle);
-  const orderUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders/${orderId}`;
+  // There is no `/dashboard/orders/[id]`: the buyer's orders page opens one by `?orderId=`, and the
+  // seller's orders live on Sales.
+  const orderUrl =
+    role === 'buyer'
+      ? `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders?orderId=${orderId}`
+      : `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/sales`;
 
   const bodyMessage =
     role === 'buyer'
-      ? `A dispute has been filed on your order for <strong>${safeTitle}</strong>. Our team will review the details and reach out with next steps.`
-      : `A dispute has been filed by the buyer on your sale of <strong>${safeTitle}</strong>. Our team will review the details and reach out with next steps.`;
+      ? `A dispute has been filed on your order for <strong>${safeTitle}</strong>. Our team will review the details and email you with next steps. The payment stays on hold until then.`
+      : `A dispute has been filed by the buyer on your sale of <strong>${safeTitle}</strong>. Your payment is on hold while our team reviews it, and we will email you with next steps.`;
 
   const body = `
     <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">A dispute has been filed</h2>

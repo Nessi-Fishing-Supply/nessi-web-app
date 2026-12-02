@@ -13,7 +13,8 @@ const ORDER_WITH_LISTING_SELECT = `
   *,
   listing:listings(title, cover_photo_url),
   buyer:members!orders_buyer_id_fkey(first_name, last_name, avatar_url),
-  seller:members!orders_seller_id_fkey(first_name, last_name, avatar_url, stripe_account_id)
+  seller:members!orders_seller_id_fkey(first_name, last_name, avatar_url, stripe_account_id),
+  disputes:order_disputes(id, reason, description, status, created_at)
 `;
 
 export async function getOrdersByBuyerServer(): Promise<OrderWithListing[]> {
