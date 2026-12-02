@@ -11,6 +11,7 @@ type UseOfferActionsOptions = {
 export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActionsOptions) {
   const queryClient = useQueryClient();
   const offerKey = ['messages', 'offers', offerId];
+  const offersKey = ['messages', 'offers'];
   const threadsKey = ['messages', 'threads'];
 
   const accept = useMutation({
@@ -33,7 +34,8 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       onSuccess?.();
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: offerKey });
+      // Every offer cache (this offer, the thread's offer list) and the thread's messages.
+      queryClient.invalidateQueries({ queryKey: offersKey });
       queryClient.invalidateQueries({ queryKey: threadsKey });
     },
   });
@@ -58,7 +60,8 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       onSuccess?.();
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: offerKey });
+      // Every offer cache (this offer, the thread's offer list) and the thread's messages.
+      queryClient.invalidateQueries({ queryKey: offersKey });
       queryClient.invalidateQueries({ queryKey: threadsKey });
     },
   });
@@ -84,7 +87,8 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       onSuccess?.();
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: offerKey });
+      // Every offer cache (this offer, the thread's offer list) and the thread's messages.
+      queryClient.invalidateQueries({ queryKey: offersKey });
       queryClient.invalidateQueries({ queryKey: threadsKey });
     },
   });

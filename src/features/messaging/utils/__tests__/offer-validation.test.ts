@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   validateOfferAmount,
   calculateMinOffer,
+  calculateMaxOffer,
   calculateDefaultOffer,
   isOfferExpired,
   OFFER_MIN_PERCENTAGE,
@@ -43,11 +44,6 @@ describe('validateOfferAmount', () => {
     expect(result.valid).toBe(false);
     const resultAtCeil = validateOfferAmount(7000, 9999);
     expect(resultAtCeil.valid).toBe(true);
-  });
-
-  it('returns valid when offer equals listing price', () => {
-    const result = validateOfferAmount(10000, 10000);
-    expect(result).toEqual({ valid: true });
   });
 });
 
@@ -102,5 +98,28 @@ describe('isOfferExpired', () => {
     // Same timestamp — getTime() < Date.now() is false (equal, not less)
     expect(isOfferExpired('2026-03-30T12:00:00.000Z')).toBe(false);
     vi.useRealTimers();
+  });
+});
+
+describe('validateOfferAmount ceiling (audit SB-S5)', () => {
+  it('refuses an offer above the asking price, with a reason that points to the cart', () => {
+    const result = validateOfferAmount(12000, 9500);
+    expect(result.valid).toBe(false);
+    expect(result.error).toMatch(/asking price/i);
+    expect(result.error).toMatch(/cart/i);
+  });
+
+  it('refuses an offer at the asking price: that is just buying it', () => {
+    expect(validateOfferAmount(9500, 9500).valid).toBe(false);
+  });
+
+  it('accepts an offer a cent under the asking price', () => {
+    expect(validateOfferAmount(9499, 9500)).toEqual({ valid: true });
+  });
+});
+
+describe('calculateMaxOffer', () => {
+  it('is one cent under the asking price', () => {
+    expect(calculateMaxOffer(9500)).toBe(9499);
   });
 });

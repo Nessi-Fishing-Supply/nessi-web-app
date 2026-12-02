@@ -7,16 +7,27 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HiChevronLeft } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
+import useContextStore from '@/features/context/stores/context-store';
+import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import { useThreads } from '@/features/messaging/hooks/use-threads';
 import { useThread } from '@/features/messaging/hooks/use-thread';
 import { useMessages } from '@/features/messaging/hooks/use-messages';
 import { useMarkRead } from '@/features/messaging/hooks/use-mark-read';
 import { useRealtimeMessages } from '@/features/messaging/hooks/use-realtime-messages';
 import { useTypingIndicator } from '@/features/messaging/hooks/use-typing-indicator';
-import { useOffer } from '@/features/messaging/hooks/use-offer';
+import { useThreadOffers } from '@/features/messaging/hooks/use-thread-offers';
 import { useOfferActions } from '@/features/messaging/hooks/use-offer-actions';
+import { addToCart } from '@/features/cart/services/cart';
+import { useToast } from '@/components/indicators/toast/context';
+import {
+  effectiveOfferStatus,
+  offerRoleFor,
+  pickLiveOffer,
+} from '@/features/messaging/utils/offer-state';
+import { inboxTabs } from '@/features/messaging/utils/inbox-tabs';
+import { formatPriceExact } from '@/features/shared/utils/format';
+import type { OfferStatus } from '@/features/messaging/types/offer';
 import { isOnline } from '@/features/messaging/hooks/use-online-status';
-import type { ThreadType } from '@/features/messaging/types/thread';
 import Pagination from '@/components/controls/pagination';
 import Tabs from '@/components/controls/tabs';
 import type { TabItem } from '@/components/controls/tabs';
@@ -32,14 +43,14 @@ import TypingIndicator from '@/features/messaging/components/typing-indicator';
 import OfferSheet from '@/features/messaging/components/offer-sheet';
 import styles from './thread-page.module.scss';
 
-const TAB_TYPES: (ThreadType | undefined)[] = [
-  undefined,
-  'inquiry',
-  'offer',
-  'custom_request',
-  'direct',
-];
-const TAB_LABELS = ['All', 'Inquiries', 'Offers', 'Custom', 'Direct'];
+/** The header's word for where the live offer stands, from the reader's side. */
+const OFFER_STATUS_LABEL: Record<OfferStatus, string> = {
+  pending: 'Open',
+  accepted: 'Accepted',
+  declined: 'Declined',
+  countered: 'Countered',
+  expired: 'Expired',
+};
 
 interface ThreadPageProps {
   threadId: string;
@@ -55,12 +66,12 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   const [showNewMessagePill, setShowNewMessagePill] = useState(false);
 
   // Thread list data
-  const activeType = TAB_TYPES[activeTabIndex];
   const { data: allThreads, isLoading: isListLoading } = useThreads();
+  const tabs = inboxTabs(allThreads);
+  const activeType = (tabs[activeTabIndex] ?? tabs[0]).type;
   const threads = activeType ? allThreads?.filter((t) => t.type === activeType) : allThreads;
 
-  const tabItems: TabItem[] = TAB_LABELS.map((label, index) => {
-    const type = TAB_TYPES[index];
+  const tabItems: TabItem[] = tabs.map(({ label, type }) => {
     const relevantThreads = type ? allThreads?.filter((t) => t.type === type) : allThreads;
     const unreadCount = relevantThreads?.reduce((sum, t) => sum + t.my_unread_count, 0) ?? 0;
     return { label, count: unreadCount > 0 ? unreadCount : undefined };
@@ -87,37 +98,57 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   useRealtimeMessages(threadId, user?.id ?? null);
   const { startTyping, isOtherTyping } = useTypingIndicator(threadId, user?.id ?? null);
 
-  // Offer handling
-  const latestOfferMessage = data?.pages
-    .flatMap((page) => page.messages)
-    .find((m) => m.type === 'offer_node' && m.metadata);
-  const latestOfferId =
-    latestOfferMessage?.metadata &&
-    typeof latestOfferMessage.metadata === 'object' &&
-    !Array.isArray(latestOfferMessage.metadata) &&
-    'offer_id' in latestOfferMessage.metadata
-      ? (latestOfferMessage.metadata.offer_id as string)
-      : undefined;
-
-  const isOfferThread = thread?.type === 'offer';
-  const { data: offer } = useOffer(isOfferThread ? latestOfferId : undefined);
-  const offerActions = useOfferActions({ offerId: latestOfferId ?? '', onSuccess: () => {} });
+  // Offer handling. Every offer in the thread, from its rows: the live one (pending or accepted)
+  // is the one anyone can act on, and only the party it is addressed to can answer it.
+  const { showToast } = useToast();
+  const { data: threadOffers } = useThreadOffers(threadId);
+  const liveOffer = pickLiveOffer(threadOffers ?? []);
+  // Acting as a shop whose role grants Pricing, the viewer answers offers made to the shop's
+  // seller as the shop (the server checks the same permission). Their own purchases stay theirs.
+  const activeContext = useContextStore.use.activeContext();
+  const { permissions: shopPermissions } = useShopPermissions(
+    activeContext.type === 'shop' ? activeContext.shopId : '',
+  );
+  const offerActorId =
+    user && liveOffer && activeContext.type === 'shop' && shopPermissions.pricing === 'full'
+      ? liveOffer.buyer_id === user.id
+        ? user.id
+        : liveOffer.seller_id
+      : user?.id;
+  const liveOfferRole = liveOffer && offerActorId ? offerRoleFor(liveOffer, offerActorId) : 'none';
+  const offerActions = useOfferActions({
+    offerId: liveOffer?.id ?? '',
+    onError: (error) =>
+      showToast({ type: 'error', message: 'That did not go through', description: error.message }),
+  });
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
   const isOfferActionPending =
     offerActions.accept.isPending ||
     offerActions.decline.isPending ||
-    offerActions.counter.isPending;
+    offerActions.counter.isPending ||
+    isCheckingOut;
 
-  // Find the message ID of the latest pending offer node for inline action buttons
-  const latestPendingOfferMsgId = data?.pages
-    .flatMap((page) => page.messages)
-    .find(
-      (m) =>
-        m.type === 'offer_node' &&
-        m.metadata &&
-        typeof m.metadata === 'object' &&
-        !Array.isArray(m.metadata) &&
-        (m.metadata as Record<string, unknown>).status === 'pending',
-    )?.id;
+  // Accepted: the buyer checks out at the agreed price, which checkout reads from the offer.
+  const handleCheckoutOffer = async () => {
+    if (!liveOffer) return;
+    setIsCheckingOut(true);
+    try {
+      await addToCart(liveOffer.listing_id, 'offer');
+    } catch (error) {
+      // Already in the cart is fine; anything else is not.
+      const status = (error as { status?: number }).status;
+      if (status !== 409) {
+        setIsCheckingOut(false);
+        showToast({
+          type: 'error',
+          message: 'We could not start checkout',
+          description: error instanceof Error ? error.message : 'Please try again.',
+        });
+        return;
+      }
+    }
+    router.push('/checkout');
+  };
 
   const { ref: shellRef, height: shellHeight } = useAvailableHeight();
 
@@ -227,7 +258,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   };
 
   const handleCounterOffer = () => {
-    if (!offer || offer.status !== 'pending' || isThreadInactive) return;
+    if (liveOfferRole !== 'respond' || isThreadInactive) return;
     setOfferSheetMode('counter');
     setIsOfferSheetOpen(true);
   };
@@ -236,11 +267,22 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
     if (newOffer.thread_id) router.push(`/dashboard/messages/${newOffer.thread_id}`);
   };
 
-  const listingId = thread?.listing_id ?? offer?.listing?.id ?? '';
-  const listingTitle = offer?.listing?.title ?? thread?.listing?.title ?? '';
-  const listingPriceCents = offer?.listing?.price_cents ?? thread?.listing?.price_cents ?? 0;
+  const listingId = thread?.listing_id ?? liveOffer?.listing_id ?? '';
+  const listingTitle = thread?.listing?.title ?? '';
+  const listingPriceCents = thread?.listing?.price_cents ?? 0;
   const sellerId =
-    offer?.seller?.id ?? thread?.participants.find((p) => p.role === 'seller')?.member.id ?? '';
+    liveOffer?.seller_id ?? thread?.participants.find((p) => p.role === 'seller')?.member.id ?? '';
+  const liveOfferStatus = liveOffer ? effectiveOfferStatus(liveOffer) : null;
+  const liveOfferHint =
+    liveOfferRole === 'respond'
+      ? 'Waiting for you'
+      : liveOfferRole === 'waiting'
+        ? `Waiting for ${otherDisplayName}`
+        : liveOfferRole === 'checkout'
+          ? 'Ready to check out'
+          : liveOfferRole === 'awaiting_payment'
+            ? 'Waiting for checkout'
+            : null;
 
   const messages = data
     ? data.pages
@@ -348,8 +390,8 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
           )}
         </div>
 
-        {/* Thread context bar — listing reference + offer status */}
-        {thread && (thread.listing || offer) && (
+        {/* Thread context bar — what the conversation is about, and where the offer stands */}
+        {thread && (thread.listing || liveOffer) && (
           <div className={styles.contextBar}>
             {thread.listing && (
               <Link href={`/listing/${thread.listing.id}`} className={styles.contextBarListing}>
@@ -357,7 +399,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   <div className={styles.contextBarThumb}>
                     <Image
                       src={thread.listing.image_url}
-                      alt={thread.listing.title}
+                      alt=""
                       fill
                       sizes="32px"
                       style={{ objectFit: 'cover' }}
@@ -366,25 +408,20 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                 )}
                 <span className={styles.contextBarListingTitle}>{thread.listing.title}</span>
                 <span className={styles.contextBarListingPrice}>
-                  $
-                  {(thread.listing.price_cents / 100).toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                  })}
+                  {formatPriceExact(thread.listing.price_cents)}
                 </span>
               </Link>
             )}
-            {offer && (
+            {liveOffer && liveOfferStatus && (
               <div className={styles.contextBarOffer}>
                 <span className={styles.contextBarOfferAmount}>
-                  Offer: $
-                  {(offer.amount_cents / 100).toLocaleString('en-US', {
-                    minimumFractionDigits: 2,
-                  })}
+                  {liveOffer.parent_offer_id ? 'Counter-offer' : 'Offer'}:{' '}
+                  {formatPriceExact(liveOffer.amount_cents)}
                 </span>
                 <span
-                  className={`${styles.contextBarOfferStatus} ${styles[`offerStatus_${offer.status}`] ?? ''}`}
+                  className={`${styles.contextBarOfferStatus} ${styles[`offerStatus_${liveOfferStatus}`] ?? ''}`}
                 >
-                  {offer.status.charAt(0).toUpperCase() + offer.status.slice(1)}
+                  {liveOfferHint ?? OFFER_STATUS_LABEL[liveOfferStatus]}
                 </span>
               </div>
             )}
@@ -436,12 +473,13 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                 messages={messages}
                 currentUserId={user?.id ?? ''}
                 otherParticipantLastReadAt={otherParticipant?.last_read_at}
+                offers={threadOffers}
+                offerActorId={offerActorId}
                 onAcceptOffer={() => offerActions.accept.mutate()}
                 onDeclineOffer={() => setIsDeclineDialogOpen(true)}
                 onCounterOffer={handleCounterOffer}
+                onCheckoutOffer={handleCheckoutOffer}
                 isOfferActionPending={isOfferActionPending}
-                latestPendingOfferId={latestPendingOfferMsgId}
-                currentUserRole={currentUserRole}
               />
             )}
             {showNewMessagePill && (
@@ -495,8 +533,8 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
           offerActions.decline.mutate();
           setIsDeclineDialogOpen(false);
         }}
-        title="Decline Offer"
-        message="Are you sure you want to decline this offer? This action cannot be undone."
+        title="Decline this offer?"
+        message="They will be told you declined. They can still make a new offer."
         confirmLabel="Decline"
         variant="destructive"
       />
@@ -510,8 +548,8 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
           listingPriceCents={listingPriceCents}
           sellerId={sellerId}
           mode={offerSheetMode}
-          currentOfferAmountCents={offer?.amount_cents}
-          offerId={latestOfferId}
+          currentOfferAmountCents={liveOffer?.amount_cents}
+          offerId={liveOffer?.id}
           onOfferCreated={handleOfferCreated}
         />
       )}

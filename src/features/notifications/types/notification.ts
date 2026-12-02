@@ -1,16 +1,25 @@
+/**
+ * Every notification Nessi writes. Each one is dispatched from a real event (see the table in
+ * `src/features/notifications/CLAUDE.md`) and links through `notificationLinks`.
+ */
 export type NotificationType =
   | 'new_message'
   | 'offer_received'
+  | 'offer_countered'
   | 'offer_accepted'
   | 'offer_declined'
   | 'offer_expired'
   | 'item_sold'
   | 'order_shipped'
+  | 'order_picked_up'
   | 'order_delivered'
+  | 'order_released'
   | 'order_problem_reported'
+  | 'order_problem_received'
   | 'review_received'
   | 'price_drop'
-  | 'listing_watched';
+  | 'shop_invite'
+  | 'shop_ownership_transfer';
 
 export interface Notification {
   id: string;

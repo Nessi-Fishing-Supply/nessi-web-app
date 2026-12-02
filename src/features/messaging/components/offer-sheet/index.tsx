@@ -68,6 +68,18 @@ export default function OfferSheet({
   const amountCents = dollarsToCents(inputValue);
   const minCents = calculateMinOffer(listingPriceCents);
 
+  /** The reason an amount cannot be sent, in words a member can act on; null when it can. */
+  const amountError = useCallback(
+    (cents: number): string | null => {
+      if (validateOfferAmount(cents, listingPriceCents).valid) return null;
+      if (cents >= listingPriceCents) {
+        return `Offers have to be below the asking price of ${formatPriceExact(listingPriceCents)}. At that price, add it to your cart and buy it now.`;
+      }
+      return `Minimum offer is ${formatPriceExact(minCents)}`;
+    },
+    [listingPriceCents, minCents],
+  );
+
   const createOffer = useCreateOffer({
     onSuccess: (offer) => {
       showToast({
@@ -78,10 +90,10 @@ export default function OfferSheet({
       onClose();
       onOfferCreated?.({ thread_id: offer.thread_id });
     },
-    onError: () => {
+    onError: (err) => {
       showToast({
-        message: 'Failed to send offer',
-        description: 'Something went wrong. Please try again.',
+        message: 'Your offer was not sent',
+        description: err?.message || 'Something went wrong. Please try again.',
         type: 'error',
       });
     },
@@ -97,10 +109,10 @@ export default function OfferSheet({
       });
       onClose();
     },
-    onError: () => {
+    onError: (err) => {
       showToast({
-        message: 'Failed to send counter',
-        description: 'Something went wrong. Please try again.',
+        message: 'Your counter-offer was not sent',
+        description: err?.message || 'Something went wrong. Please try again.',
         type: 'error',
       });
     },
@@ -115,11 +127,9 @@ export default function OfferSheet({
       if (val !== '' && !/^\d*\.?\d{0,2}$/.test(val)) return;
       setInputValue(val);
 
-      const cents = dollarsToCents(val);
-      const result = validateOfferAmount(cents, listingPriceCents);
-      setError(result.valid ? null : `Minimum offer is ${formatPriceExact(minCents)}`);
+      setError(amountError(dollarsToCents(val)));
     },
-    [listingPriceCents, minCents],
+    [amountError],
   );
 
   const handleBlur = useCallback(() => {
@@ -129,9 +139,9 @@ export default function OfferSheet({
   }, [inputValue]);
 
   const handleSubmit = useCallback(() => {
-    const result = validateOfferAmount(amountCents, listingPriceCents);
-    if (!result.valid) {
-      setError(`Minimum offer is ${formatPriceExact(minCents)}`);
+    const problem = amountError(amountCents);
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -142,8 +152,7 @@ export default function OfferSheet({
     }
   }, [
     amountCents,
-    listingPriceCents,
-    minCents,
+    amountError,
     mode,
     createOffer,
     offerActions.counter,
@@ -159,7 +168,7 @@ export default function OfferSheet({
   return (
     // The sheet renders the heading and owns the accessible name, so the hand-rolled <h2> is gone.
     <BottomSheet
-      title={mode === 'create' ? 'Make an Offer' : 'Counter Offer'}
+      title={mode === 'create' ? 'Make an offer' : 'Counter-offer'}
       isOpen={isOpen}
       onClose={onClose}
     >
@@ -172,7 +181,7 @@ export default function OfferSheet({
 
       <div className={styles.inputGroup}>
         <label className={styles.inputLabel} htmlFor="offer-amount">
-          Your offer
+          {mode === 'create' ? 'Your offer' : 'Your counter-offer'}
         </label>
         <div className={styles.inputWrapper}>
           <span className={styles.currencySymbol} aria-hidden="true">
@@ -189,6 +198,7 @@ export default function OfferSheet({
             autoComplete="off"
             placeholder="0.00"
             disabled={isPending}
+            aria-required="true"
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={error ? errorId : undefined}
           />
@@ -226,7 +236,7 @@ export default function OfferSheet({
           loading={isPending}
           disabled={!isValid || isPending}
         >
-          {mode === 'create' ? 'Send Offer' : 'Send Counter'}
+          {mode === 'create' ? 'Send offer' : 'Send counter-offer'}
         </Button>
       </div>
     </BottomSheet>

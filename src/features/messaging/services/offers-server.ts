@@ -9,107 +9,205 @@ import {
   OFFER_EXPIRY_HOURS,
   OFFER_CHECKOUT_WINDOW_HOURS,
 } from '@/features/messaging/utils/offer-validation';
+import { offerAddressee } from '@/features/messaging/utils/offer-state';
+import { notifyOfferEvent } from '@/features/messaging/services/offer-notify-server';
+import { formatPriceExact } from '@/features/shared/utils/format';
+import { hasShopPermission } from '@/libs/shop-permissions';
 import type {
   Offer,
+  OfferStatus,
   OfferWithDetails,
   CreateOfferParams,
   CounterOfferParams,
 } from '@/features/messaging/types/offer';
 
+/**
+ * Offers. `buyer_id` / `seller_id` always name the listing's buyer and seller; `offered_by` says who
+ * made each offer, and it is addressed to the other party — so a counter from the seller is
+ * answered by the buyer (audit SB-B3). One offer per thread is live at a time (a unique index on
+ * pending offers). Reads run as the signed-in member; every write runs with the service role after
+ * the checks in this file, because the offers table has no member write policies.
+ *
+ * Errors whose message a member should read are `OfferError`s carrying an HTTP status.
+ */
+export class OfferError extends Error {
+  constructor(
+    message: string,
+    readonly status: 400 | 403 | 404 | 409,
+  ) {
+    super(message);
+    this.name = 'OfferError';
+  }
+}
+
+const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString();
+const offerPreview = (amountCents: number) => `Offer: ${formatPriceExact(amountCents)}`;
+
+/** Keep each offer bubble's status snapshot in step with its row. */
+async function syncOfferMessage(offerId: string, status: OfferStatus) {
+  const admin = createAdminClient();
+  const { data: messages } = await admin
+    .from('messages')
+    .select('id, metadata')
+    .eq('type', 'offer_node')
+    .eq('metadata->>offer_id', offerId);
+  for (const m of messages ?? []) {
+    const metadata = { ...((m.metadata as Record<string, unknown> | null) ?? {}), status };
+    await admin.from('messages').update({ metadata }).eq('id', m.id);
+  }
+}
+
+/** Move a pending offer to `status` only if it is still pending; null when someone got there first. */
+async function transitionPending(
+  offerId: string,
+  status: OfferStatus,
+  extra: Partial<Pick<Offer, 'expires_at'>> = {},
+): Promise<Offer | null> {
+  const { data } = await createAdminClient()
+    .from('offers')
+    .update({ status, ...extra })
+    .eq('id', offerId)
+    .eq('status', 'pending')
+    .select()
+    .maybeSingle();
+  if (data) await syncOfferMessage(offerId, status);
+  return data ?? null;
+}
+
+async function blockedEitherWay(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  a: string,
+  b: string,
+) {
+  const { data } = await supabase
+    .from('member_blocks')
+    .select('id')
+    .or(`and(blocker_id.eq.${a},blocked_id.eq.${b}),and(blocker_id.eq.${b},blocked_id.eq.${a})`)
+    .limit(1);
+  return (data ?? []).length > 0;
+}
+
+/** The buyer's existing offer thread for this listing, if they have one. */
+async function findOfferThread(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  buyerId: string,
+  listingId: string,
+): Promise<string | null> {
+  const { data } = await supabase
+    .from('message_thread_participants')
+    .select('thread_id, message_threads!inner(type, listing_id, status)')
+    .eq('member_id', buyerId)
+    .eq('role', 'buyer')
+    .eq('message_threads.type', 'offer')
+    .eq('message_threads.listing_id', listingId)
+    .eq('message_threads.status', 'active')
+    .limit(1);
+  return data?.[0]?.thread_id ?? null;
+}
+
 export async function createOfferServer(userId: string, params: CreateOfferParams): Promise<Offer> {
   const supabase = await createClient();
 
-  const { data: listing, error: listingError } = await supabase
+  const { data: listing } = await supabase
     .from('listings')
     .select('id, title, price_cents, status, seller_id, shop_id')
     .eq('id', params.listingId)
-    .single();
+    .maybeSingle();
 
-  if (listingError) {
-    throw new Error(`Failed to fetch listing: ${listingError.message}`);
-  }
-
-  if (listing.status !== 'active') {
-    throw new Error('Listing is not active');
-  }
-
+  if (!listing) throw new OfferError('That listing is not available', 404);
+  if (listing.status !== 'active') throw new OfferError('This listing is no longer for sale', 400);
   if (userId === listing.seller_id) {
-    throw new Error('Cannot make an offer on your own listing');
+    throw new OfferError('You cannot make an offer on your own listing', 400);
   }
-
   if (params.sellerId !== listing.seller_id) {
-    throw new Error('Seller does not match listing');
+    throw new OfferError('That seller does not match this listing', 400);
   }
 
-  const validation = validateOfferAmount(params.amountCents, listing.price_cents);
-  if (!validation.valid) {
-    throw new Error(validation.error);
+  const amountCents = Math.round(Number(params.amountCents));
+  const validation = validateOfferAmount(amountCents, listing.price_cents);
+  if (!validation.valid) throw new OfferError(validation.error!, 400);
+
+  if (await blockedEitherWay(supabase, userId, listing.seller_id)) {
+    throw new OfferError('You cannot make an offer to this seller', 403);
   }
 
-  const { error: expireError } = await supabase
+  // One conversation per buyer and listing: a new offer continues the existing one.
+  let threadId = await findOfferThread(supabase, userId, listing.id);
+  if (!threadId) {
+    const { thread } = await createThreadServer({
+      type: 'offer',
+      createdBy: userId,
+      participantIds: [userId, listing.seller_id],
+      roles: ['buyer', 'seller'],
+      listingId: listing.id,
+      shopId: listing.shop_id ?? undefined,
+      contextTypes: ['member', listing.shop_id ? 'shop' : 'member'],
+      contextIds: [userId, listing.shop_id ?? listing.seller_id],
+    });
+    threadId = thread.id;
+  }
+
+  const admin = createAdminClient();
+
+  // A new offer replaces whatever was still open in this thread.
+  const { data: superseded } = await admin
     .from('offers')
     .update({ status: 'expired' })
-    .eq('buyer_id', userId)
-    .eq('seller_id', params.sellerId)
-    .eq('listing_id', params.listingId)
-    .eq('status', 'pending');
+    .eq('thread_id', threadId)
+    .eq('status', 'pending')
+    .select('id');
+  for (const o of superseded ?? []) await syncOfferMessage(o.id, 'expired');
 
-  if (expireError) {
-    throw new Error(`Failed to expire existing offers: ${expireError.message}`);
-  }
-
-  const contextTypes: ('member' | 'shop')[] = ['member', 'member'];
-  const contextIds: string[] = [userId, params.sellerId];
-
-  if (listing.shop_id) {
-    contextTypes[1] = 'shop';
-    contextIds[1] = listing.shop_id;
-  }
-
-  const { thread } = await createThreadServer({
-    type: 'offer',
-    createdBy: userId,
-    participantIds: [userId, params.sellerId],
-    roles: ['buyer', 'seller'],
-    listingId: params.listingId,
-    contextTypes,
-    contextIds,
-  });
-
-  const expiresAt = new Date(Date.now() + OFFER_EXPIRY_HOURS * 60 * 60 * 1000).toISOString();
-
-  const { data: offer, error: offerError } = await supabase
+  const expiresAt = hoursFromNow(OFFER_EXPIRY_HOURS);
+  const { data: offer, error: offerError } = await admin
     .from('offers')
     .insert({
-      amount_cents: params.amountCents,
+      amount_cents: amountCents,
       buyer_id: userId,
-      seller_id: params.sellerId,
-      listing_id: params.listingId,
-      thread_id: thread.id,
+      seller_id: listing.seller_id,
+      offered_by: userId,
+      listing_id: listing.id,
+      thread_id: threadId,
       expires_at: expiresAt,
     })
     .select()
     .single();
 
   if (offerError) {
+    if (offerError.code === '23505') {
+      throw new OfferError('There is already an open offer here. Refresh to see it.', 409);
+    }
     throw new Error(`Failed to create offer: ${offerError.message}`);
   }
 
   await createMessageServer({
-    threadId: thread.id,
+    threadId,
     senderId: userId,
-    content: `Offer: ${(params.amountCents / 100).toFixed(2)}`,
+    content: offerPreview(amountCents),
     type: 'offer_node',
     metadata: {
       offer_id: offer.id,
-      amount_cents: params.amountCents,
+      amount_cents: amountCents,
       original_price_cents: listing.price_cents,
       status: 'pending',
       expires_at: expiresAt,
     },
   });
 
+  void notifyOfferEvent('received', offer, userId);
   return offer;
+}
+
+/** Every offer in a thread the member can read, oldest first. */
+export async function getOffersForThreadServer(threadId: string): Promise<Offer[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('offers')
+    .select('*')
+    .eq('thread_id', threadId)
+    .order('created_at', { ascending: true });
+  if (error) throw new Error(`Failed to fetch offers: ${error.message}`);
+  return data ?? [];
 }
 
 export async function getOfferByIdServer(
@@ -118,17 +216,9 @@ export async function getOfferByIdServer(
 ): Promise<OfferWithDetails | null> {
   const supabase = await createClient();
 
-  const { data: offer, error: offerError } = await supabase
-    .from('offers')
-    .select('*')
-    .eq('id', offerId)
-    .single();
+  const { data: offer } = await supabase.from('offers').select('*').eq('id', offerId).maybeSingle();
 
-  if (offerError) {
-    throw new Error(`Failed to fetch offer: ${offerError.message}`);
-  }
-
-  if (offer.buyer_id !== userId && offer.seller_id !== userId) {
+  if (!offer || (offer.buyer_id !== userId && offer.seller_id !== userId)) {
     return null;
   }
 
@@ -169,87 +259,84 @@ export async function getOfferByIdServer(
   };
 }
 
-export async function acceptOfferServer(userId: string, offerId: string): Promise<Offer> {
-  const supabase = await createClient();
+/** True when the offer's listing belongs to a shop whose Pricing permission this member holds. */
+async function canAnswerForShop(userId: string, offer: Pick<Offer, 'listing_id'>) {
+  const { data: listing } = await createAdminClient()
+    .from('listings')
+    .select('shop_id')
+    .eq('id', offer.listing_id)
+    .maybeSingle();
+  if (!listing?.shop_id) return false;
+  return hasShopPermission(userId, listing.shop_id, 'pricing', 'full');
+}
 
-  const { data: offer, error: offerError } = await supabase
+/** Load an offer and confirm it is pending, in date, and addressed to this member (or their shop). */
+async function loadRespondable(userId: string, offerId: string): Promise<Offer> {
+  // Read with the service role: shop staff answering for the shop are not on the offer row, so
+  // the offers RLS would hide it from them. Who may answer is decided right below.
+  const { data: offer } = await createAdminClient()
     .from('offers')
     .select('*')
     .eq('id', offerId)
-    .single();
+    .maybeSingle();
 
-  if (offerError) {
-    throw new Error(`Failed to fetch offer: ${offerError.message}`);
+  if (!offer) throw new OfferError('Offer not found', 404);
+  const addressee = offerAddressee(offer);
+  if (addressee !== userId) {
+    // An offer to a shop listing's seller is an offer to the shop: staff whose role grants
+    // Pricing may answer it as the shop.
+    const forShop = addressee === offer.seller_id && (await canAnswerForShop(userId, offer));
+    if (!forShop) {
+      if (offer.buyer_id !== userId && offer.seller_id !== userId) {
+        throw new OfferError('Offer not found', 404);
+      }
+      throw new OfferError('Only the person this offer was sent to can answer it', 403);
+    }
   }
-
-  if (userId !== offer.seller_id) {
-    throw new Error('Only the seller can accept an offer');
-  }
-
   if (offer.status !== 'pending') {
-    throw new Error('Offer is no longer pending');
+    throw new OfferError('This offer has already been answered', 409);
   }
-
-  const { data: updated, error: updateError } = await supabase
-    .from('offers')
-    .update({ status: 'accepted' })
-    .eq('id', offerId)
-    .select()
-    .single();
-
-  if (updateError) {
-    throw new Error(`Failed to accept offer: ${updateError.message}`);
+  if (new Date(offer.expires_at).getTime() <= Date.now()) {
+    await transitionPending(offer.id, 'expired');
+    throw new OfferError('This offer has expired', 409);
   }
+  return offer;
+}
+
+export async function acceptOfferServer(userId: string, offerId: string): Promise<Offer> {
+  const offer = await loadRespondable(userId, offerId);
+
+  // The buyer then has the checkout window to pay the agreed price.
+  const updated = await transitionPending(offer.id, 'accepted', {
+    expires_at: hoursFromNow(OFFER_CHECKOUT_WINDOW_HOURS),
+  });
+  if (!updated) throw new OfferError('This offer has already been answered', 409);
 
   await createMessageServer({
     threadId: offer.thread_id,
     senderId: userId,
-    content: `Offer of $${(offer.amount_cents / 100).toFixed(2)} accepted`,
+    content: `Offer of ${formatPriceExact(offer.amount_cents)} accepted. The buyer has ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price.`,
     type: 'system',
   });
 
+  void notifyOfferEvent('accepted', updated, userId);
   return updated;
 }
 
 export async function declineOfferServer(userId: string, offerId: string): Promise<Offer> {
-  const supabase = await createClient();
+  const offer = await loadRespondable(userId, offerId);
 
-  const { data: offer, error: offerError } = await supabase
-    .from('offers')
-    .select('*')
-    .eq('id', offerId)
-    .single();
-
-  if (offerError) {
-    throw new Error(`Failed to fetch offer: ${offerError.message}`);
-  }
-
-  if (userId !== offer.seller_id) {
-    throw new Error('Only the seller can decline an offer');
-  }
-
-  if (offer.status !== 'pending') {
-    throw new Error('Offer is no longer pending');
-  }
-
-  const { data: updated, error: updateError } = await supabase
-    .from('offers')
-    .update({ status: 'declined' })
-    .eq('id', offerId)
-    .select()
-    .single();
-
-  if (updateError) {
-    throw new Error(`Failed to decline offer: ${updateError.message}`);
-  }
+  const updated = await transitionPending(offer.id, 'declined');
+  if (!updated) throw new OfferError('This offer has already been answered', 409);
 
   await createMessageServer({
     threadId: offer.thread_id,
     senderId: userId,
-    content: 'Offer declined',
+    content: `Offer of ${formatPriceExact(offer.amount_cents)} declined`,
     type: 'system',
   });
 
+  void notifyOfferEvent('declined', updated, userId);
   return updated;
 }
 
@@ -258,58 +345,36 @@ export async function counterOfferServer(
   offerId: string,
   params: CounterOfferParams,
 ): Promise<Offer> {
+  const offer = await loadRespondable(userId, offerId);
   const supabase = await createClient();
 
-  const { data: offer, error: offerError } = await supabase
-    .from('offers')
-    .select('*')
-    .eq('id', offerId)
-    .single();
-
-  if (offerError) {
-    throw new Error(`Failed to fetch offer: ${offerError.message}`);
-  }
-
-  if (userId !== offer.seller_id) {
-    throw new Error('Only the seller can counter an offer');
-  }
-
-  if (offer.status !== 'pending') {
-    throw new Error('Offer is no longer pending');
-  }
-
-  const { data: listing, error: listingError } = await supabase
+  const { data: listing } = await supabase
     .from('listings')
-    .select('price_cents')
+    .select('price_cents, status')
     .eq('id', offer.listing_id)
-    .single();
-
-  if (listingError) {
-    throw new Error(`Failed to fetch listing: ${listingError.message}`);
+    .maybeSingle();
+  if (!listing || listing.status !== 'active') {
+    throw new OfferError('This listing is no longer for sale', 400);
   }
 
-  const validation = validateOfferAmount(params.amountCents, listing.price_cents);
-  if (!validation.valid) {
-    throw new Error(validation.error);
+  const amountCents = Math.round(Number(params.amountCents));
+  const validation = validateOfferAmount(amountCents, listing.price_cents);
+  if (!validation.valid) throw new OfferError(validation.error!, 400);
+  if (amountCents === offer.amount_cents) {
+    throw new OfferError('A counter-offer needs a different amount. To agree, accept it.', 400);
   }
 
-  const { error: updateError } = await supabase
-    .from('offers')
-    .update({ status: 'countered' })
-    .eq('id', offerId);
+  const countered = await transitionPending(offer.id, 'countered');
+  if (!countered) throw new OfferError('This offer has already been answered', 409);
 
-  if (updateError) {
-    throw new Error(`Failed to update original offer: ${updateError.message}`);
-  }
-
-  const expiresAt = new Date(Date.now() + OFFER_EXPIRY_HOURS * 60 * 60 * 1000).toISOString();
-
-  const { data: counterOffer, error: counterError } = await supabase
+  const expiresAt = hoursFromNow(OFFER_EXPIRY_HOURS);
+  const { data: counterOffer, error: counterError } = await createAdminClient()
     .from('offers')
     .insert({
-      amount_cents: params.amountCents,
-      buyer_id: offer.seller_id,
-      seller_id: offer.buyer_id,
+      amount_cents: amountCents,
+      buyer_id: offer.buyer_id,
+      seller_id: offer.seller_id,
+      offered_by: userId,
       listing_id: offer.listing_id,
       thread_id: offer.thread_id,
       parent_offer_id: offer.id,
@@ -325,17 +390,19 @@ export async function counterOfferServer(
   await createMessageServer({
     threadId: offer.thread_id,
     senderId: userId,
-    content: `Offer: ${(params.amountCents / 100).toFixed(2)}`,
+    content: offerPreview(amountCents),
     type: 'offer_node',
     metadata: {
       offer_id: counterOffer.id,
-      amount_cents: params.amountCents,
+      amount_cents: amountCents,
       original_price_cents: listing.price_cents,
       status: 'pending',
       expires_at: expiresAt,
+      parent_offer_id: offer.id,
     },
   });
 
+  void notifyOfferEvent('countered', counterOffer, userId);
   return counterOffer;
 }
 
@@ -359,17 +426,22 @@ export async function getOffersForListingServer(
   return data ?? [];
 }
 
+/**
+ * Cron: pending offers past their 24 hours, and accepted offers whose checkout window closed,
+ * become expired. Each gets a line in its thread and a notification.
+ */
 export async function expirePendingOffersServer(): Promise<{
   expired_pending: number;
   expired_checkout: number;
 }> {
   const supabase = createAdminClient();
+  const now = new Date().toISOString();
 
   const { data: pendingExpired, error: pendingError } = await supabase
     .from('offers')
     .update({ status: 'expired' })
     .eq('status', 'pending')
-    .lt('expires_at', new Date().toISOString())
+    .lt('expires_at', now)
     .select()
     .limit(100);
 
@@ -377,15 +449,11 @@ export async function expirePendingOffersServer(): Promise<{
     throw new Error(`Failed to expire pending offers: ${pendingError.message}`);
   }
 
-  const checkoutCutoff = new Date(
-    Date.now() - OFFER_CHECKOUT_WINDOW_HOURS * 60 * 60 * 1000,
-  ).toISOString();
-
   const { data: acceptedExpired, error: acceptedError } = await supabase
     .from('offers')
     .update({ status: 'expired' })
     .eq('status', 'accepted')
-    .lt('updated_at', checkoutCutoff)
+    .lt('expires_at', now)
     .select()
     .limit(100);
 
@@ -393,32 +461,42 @@ export async function expirePendingOffersServer(): Promise<{
     throw new Error(`Failed to expire accepted offers: ${acceptedError.message}`);
   }
 
-  const now = new Date().toISOString();
-  const allExpired = [...(pendingExpired ?? []), ...(acceptedExpired ?? [])];
+  const jobs: [Offer, string, 'expired' | 'checkout_lapsed'][] = [
+    ...(pendingExpired ?? []).map((o): [Offer, string, 'expired'] => [
+      o,
+      'This offer has expired.',
+      'expired',
+    ]),
+    ...(acceptedExpired ?? []).map((o): [Offer, string, 'checkout_lapsed'] => [
+      o,
+      'The checkout window for this offer closed. The listing is back at its asking price.',
+      'checkout_lapsed',
+    ]),
+  ];
 
-  for (const offer of allExpired) {
-    const { error: msgError } = await supabase.from('messages').insert({
-      thread_id: offer.thread_id,
-      sender_id: offer.buyer_id,
-      type: 'system',
-      content: 'This offer has expired.',
-    });
-
-    if (msgError) {
-      console.error(`Failed to insert expiry message for offer ${offer.id}:`, msgError.message);
-      continue;
-    }
-
-    const { error: threadError } = await supabase
-      .from('message_threads')
-      .update({
-        last_message_at: now,
-        last_message_preview: 'This offer has expired.',
-      })
-      .eq('id', offer.thread_id);
-
-    if (threadError) {
-      console.error(`Failed to update thread ${offer.thread_id}:`, threadError.message);
+  for (const [offer, line, event] of jobs) {
+    try {
+      await syncOfferMessage(offer.id, 'expired');
+      if (event === 'checkout_lapsed') {
+        // The buyer did check out at the agreed price: nothing lapsed, so nothing to say.
+        const { count } = await supabase
+          .from('orders')
+          .select('id', { count: 'exact', head: true })
+          .eq('buyer_id', offer.buyer_id)
+          .eq('listing_id', offer.listing_id)
+          .gte('created_at', offer.created_at);
+        if (count) continue;
+      }
+      await createMessageServer({
+        threadId: offer.thread_id,
+        senderId: offer.offered_by,
+        content: line,
+        type: 'system',
+        trusted: true,
+      });
+      void notifyOfferEvent(event, offer, null);
+    } catch (err) {
+      console.error(`Failed to record expiry for offer ${offer.id}:`, err);
     }
   }
 

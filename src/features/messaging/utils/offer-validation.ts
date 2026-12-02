@@ -16,7 +16,20 @@ export function validateOfferAmount(
     return { valid: false, error: 'Offer must be at least 70% of the listing price' };
   }
 
+  if (amountCents >= listingPriceCents) {
+    return {
+      valid: false,
+      error:
+        'Offers have to be below the asking price. At the asking price, add it to your cart and buy it now.',
+    };
+  }
+
   return { valid: true };
+}
+
+/** The highest offer that still makes sense: one cent under the asking price. */
+export function calculateMaxOffer(listingPriceCents: number): number {
+  return Math.max(0, listingPriceCents - 1);
 }
 
 export function calculateMinOffer(listingPriceCents: number): number {

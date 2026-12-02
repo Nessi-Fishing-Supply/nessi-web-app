@@ -2,7 +2,7 @@
 
 import { useRef, useState, useCallback, useEffect, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { HiPaperAirplane, HiPlus, HiTag, HiShare, HiCamera } from 'react-icons/hi';
+import { HiPaperAirplane, HiPlus, HiTag, HiCamera } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import { useSendMessage } from '@/features/messaging/hooks/use-send-message';
 import { useSendImages } from '@/features/messaging/hooks/use-send-images';
@@ -188,7 +188,11 @@ export default function ComposeBar({
     sendImages(selectedFiles);
   }, [selectedFiles, isUploadPending, sendImages]);
 
-  const showMakeOffer = threadType === 'inquiry' && currentUserRole === 'buyer' && !!onMakeOffer;
+  // The buyer can make an offer from a question about the listing, or a new one in an offer thread.
+  const showMakeOffer =
+    (threadType === 'inquiry' || threadType === 'offer') &&
+    currentUserRole === 'buyer' &&
+    !!onMakeOffer;
 
   // Menu cannot be open while compose bar is disabled
   const isMenuOpen = menuOpen && !disabled;
@@ -276,7 +280,7 @@ export default function ComposeBar({
                   onClick={handleMakeOffer}
                 >
                   <HiTag aria-hidden="true" className={styles.menuItemIcon} />
-                  Make an Offer
+                  Make an offer
                 </button>
               )}
               <button
@@ -286,17 +290,7 @@ export default function ComposeBar({
                 onClick={handlePhotoSelect}
               >
                 <HiCamera aria-hidden="true" className={styles.menuItemIcon} />
-                Send Photo
-              </button>
-              <button
-                type="button"
-                className={styles.menuItem}
-                role="menuitem"
-                disabled
-                aria-disabled="true"
-              >
-                <HiShare aria-hidden="true" className={styles.menuItemIcon} />
-                Share a Listing
+                Send a photo
               </button>
             </div>,
             document.getElementById('modal-root') ?? document.body,

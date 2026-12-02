@@ -9,7 +9,11 @@ import PhotoViewer from '@/components/layout/photo-viewer';
 import OfferBubble from '@/features/messaging/components/offer-bubble';
 import type { MessageWithSender } from '@/features/messaging/types/message';
 import type { ImageAttachment } from '@/features/messaging/types/message';
-import type { OfferStatus } from '@/features/messaging/types/offer';
+import type { Offer, OfferStatus } from '@/features/messaging/types/offer';
+import type { RedactedKind } from '@/libs/moderation';
+import { effectiveOfferStatus, offerRoleFor } from '@/features/messaging/utils/offer-state';
+import { formatMessageTime } from '@/features/messaging/utils/format-message-time';
+import { redactionNote } from '@/features/messaging/utils/redaction-note';
 import styles from './message-thread.module.scss';
 
 export type { MessageWithSender };
@@ -19,12 +23,23 @@ interface MessageThreadProps {
   currentUserId: string;
   className?: string;
   otherParticipantLastReadAt?: string | null;
-  onAcceptOffer?: () => void;
-  onCounterOffer?: () => void;
-  onDeclineOffer?: () => void;
+  /**
+   * The thread's offer rows. Each offer bubble takes its status, expiry and actions from its row;
+   * the snapshot in the message is only a fallback for an offer with no row.
+   */
+  offers?: Offer[];
+  /** Called with the offer id the viewer is answering. */
+  onAcceptOffer?: (offerId: string) => void;
+  onCounterOffer?: (offerId: string) => void;
+  onDeclineOffer?: (offerId: string) => void;
+  /** The buyer's "Check out at $X" on an accepted offer. */
+  onCheckoutOffer?: (offerId: string) => void;
   isOfferActionPending?: boolean;
-  latestPendingOfferId?: string;
-  currentUserRole?: string;
+  /**
+   * Whose side the viewer answers offers for. Shop staff with Pricing answer offers to the shop as
+   * its seller; defaults to `currentUserId`.
+   */
+  offerActorId?: string;
 }
 
 function formatDateSeparator(dateStr: string): string {
@@ -50,8 +65,12 @@ function isSameDay(a: string, b: string): boolean {
   );
 }
 
-function formatTime(dateStr: string): string {
-  return new Date(dateStr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const formatTime = formatMessageTime;
+
+function redactedKinds(metadata: MessageWithSender['metadata']): RedactedKind[] {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return [];
+  const value = (metadata as Record<string, unknown>).redacted;
+  return Array.isArray(value) ? (value as RedactedKind[]) : [];
 }
 
 export default function MessageThread({
@@ -59,13 +78,15 @@ export default function MessageThread({
   currentUserId,
   className,
   otherParticipantLastReadAt,
+  offers,
   onAcceptOffer,
+  offerActorId,
   onCounterOffer,
   onDeclineOffer,
+  onCheckoutOffer,
   isOfferActionPending,
-  latestPendingOfferId,
-  currentUserRole,
 }: MessageThreadProps) {
+  const offersById = new Map((offers ?? []).map((o) => [o.id, o]));
   const [lightboxImages, setLightboxImages] = useState<ImageAttachment[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -162,10 +183,20 @@ export default function MessageThread({
             (meta?.amountCents as number | undefined) ??
             0;
           const originalPriceCents = (meta?.original_price_cents as number | undefined) ?? 0;
-          const status = (meta?.status as string | undefined) ?? 'expired';
-          const expiresAt = meta?.expires_at as string | undefined;
+          const offerId = meta?.offer_id as string | undefined;
+          const row = offerId ? offersById.get(offerId) : undefined;
+          const snapshotStatus = ((meta?.status as string | undefined) ?? 'expired') as OfferStatus;
+          const status = row ? effectiveOfferStatus(row) : snapshotStatus;
+          const expiresAt = row?.expires_at ?? (meta?.expires_at as string | undefined);
+          const role = row ? offerRoleFor(row, offerActorId ?? currentUserId) : 'none';
           const isSent = message.sender_id === currentUserId;
           const senderName = `${message.sender.first_name} ${message.sender.last_name}`;
+          const hint =
+            role === 'waiting'
+              ? 'Waiting for an answer'
+              : role === 'awaiting_payment'
+                ? 'Waiting for the buyer to check out'
+                : undefined;
 
           return (
             <div key={message.id}>
@@ -190,17 +221,23 @@ export default function MessageThread({
                 )}
                 <div className={styles.bubbleGroup}>
                   <OfferBubble
-                    amount={amountCents}
+                    amount={row?.amount_cents ?? amountCents}
                     originalPrice={originalPriceCents}
                     expiresAt={expiresAt ? new Date(expiresAt) : new Date()}
-                    status={(status as OfferStatus | undefined) ?? 'expired'}
-                    {...(message.id === latestPendingOfferId &&
-                    status === 'pending' &&
-                    currentUserRole === 'seller'
+                    status={status}
+                    isCounter={!!(row?.parent_offer_id ?? meta?.parent_offer_id)}
+                    hint={hint}
+                    {...(role === 'respond' && offerId
                       ? {
-                          onAccept: onAcceptOffer,
-                          onCounter: onCounterOffer,
-                          onDecline: onDeclineOffer,
+                          onAccept: onAcceptOffer && (() => onAcceptOffer(offerId)),
+                          onCounter: onCounterOffer && (() => onCounterOffer(offerId)),
+                          onDecline: onDeclineOffer && (() => onDeclineOffer(offerId)),
+                          isPending: isOfferActionPending,
+                        }
+                      : {})}
+                    {...(role === 'checkout' && offerId && onCheckoutOffer
+                      ? {
+                          onCheckout: () => onCheckoutOffer(offerId),
                           isPending: isOfferActionPending,
                         }
                       : {})}
@@ -312,6 +349,11 @@ export default function MessageThread({
                 >
                   {message.content}
                 </div>
+                {isSent && message.is_filtered && (
+                  <p className={styles.filterNote}>
+                    {redactionNote(redactedKinds(message.metadata))}
+                  </p>
+                )}
                 <time className={styles.timestamp} dateTime={message.created_at}>
                   {formatTime(message.created_at)}
                 </time>

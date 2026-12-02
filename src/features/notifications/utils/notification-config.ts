@@ -8,9 +8,14 @@ import {
   HiTruck,
   HiStar,
   HiTrendingDown,
-  HiEye,
+  HiSwitchHorizontal,
+  HiCash,
+  HiShieldCheck,
+  HiHand,
   HiBell,
   HiExclamationCircle,
+  HiUserAdd,
+  HiKey,
 } from 'react-icons/hi';
 import type { NotificationType } from '@/features/notifications/types/notification';
 
@@ -23,20 +28,29 @@ export interface NotificationConfig {
 const notificationConfig: Record<NotificationType, NotificationConfig> = {
   new_message: { Icon: HiChat, label: 'Message', colorClass: 'message' },
   offer_received: { Icon: HiTag, label: 'Offer', colorClass: 'offer' },
+  offer_countered: { Icon: HiSwitchHorizontal, label: 'Counter-offer', colorClass: 'offer' },
   offer_accepted: { Icon: HiCheckCircle, label: 'Offer accepted', colorClass: 'offerAccepted' },
   offer_declined: { Icon: HiXCircle, label: 'Offer declined', colorClass: 'offerDeclined' },
   offer_expired: { Icon: HiClock, label: 'Offer expired', colorClass: 'offerExpired' },
   item_sold: { Icon: HiShoppingBag, label: 'Sale', colorClass: 'sale' },
   order_shipped: { Icon: HiTruck, label: 'Order shipped', colorClass: 'orderShipped' },
-  order_delivered: { Icon: HiCheckCircle, label: 'Order delivered', colorClass: 'orderDelivered' },
+  order_picked_up: { Icon: HiHand, label: 'Picked up', colorClass: 'orderDelivered' },
+  order_delivered: { Icon: HiCheckCircle, label: 'Delivered', colorClass: 'orderDelivered' },
+  order_released: { Icon: HiCash, label: 'Payment released', colorClass: 'sale' },
   order_problem_reported: {
     Icon: HiExclamationCircle,
     label: 'Problem reported',
     colorClass: 'orderProblem',
   },
+  order_problem_received: {
+    Icon: HiShieldCheck,
+    label: 'Report received',
+    colorClass: 'orderProblem',
+  },
   review_received: { Icon: HiStar, label: 'Review', colorClass: 'review' },
   price_drop: { Icon: HiTrendingDown, label: 'Price drop', colorClass: 'priceDrop' },
-  listing_watched: { Icon: HiEye, label: 'Listing watched', colorClass: 'listingWatched' },
+  shop_invite: { Icon: HiUserAdd, label: 'Shop invite', colorClass: 'message' },
+  shop_ownership_transfer: { Icon: HiKey, label: 'Shop ownership', colorClass: 'message' },
 };
 
 /**

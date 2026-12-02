@@ -120,3 +120,15 @@
   padding: 0 var(--spacing-50);
   font-weight: var(--font-weight-500);
 }
+
+// The safety filter's note, under the sender's own bubble only (audit SB-S13).
+.filterNote {
+  margin: 0;
+  padding: var(--spacing-100) var(--spacing-200);
+  border-radius: var(--radius-200);
+  background: var(--color-warning-100);
+  color: var(--color-warning-700);
+  font-size: var(--font-size-200);
+  line-height: var(--line-height-300);
+  text-align: left;
+}

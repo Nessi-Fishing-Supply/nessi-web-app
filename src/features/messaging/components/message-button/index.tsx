@@ -11,12 +11,15 @@ import styles from './message-button.module.scss';
 type MessageButtonProps = {
   participantId: string;
   participantName: string;
+  /** Messaging a shop: the conversation is with the shop (its name and avatar), via its owner. */
+  shopId?: string;
   className?: string;
 };
 
 export default function MessageButton({
   participantId,
   participantName,
+  shopId,
   className,
 }: MessageButtonProps) {
   const { user, isAuthenticated } = useAuth();
@@ -50,6 +53,7 @@ export default function MessageButton({
               type: 'direct',
               participantIds: [userId, participantId],
               roles: ['initiator', 'recipient'],
+              shopId,
             }),
         },
       });
@@ -60,8 +64,9 @@ export default function MessageButton({
       type: 'direct',
       participantIds: [user.id, participantId],
       roles: ['initiator', 'recipient'],
+      shopId,
     });
-  }, [isAuthenticated, user, participantId, participantName, mutate]);
+  }, [isAuthenticated, user, participantId, participantName, shopId, mutate]);
 
   const buttonClassName = [styles.button, styles.sm].filter(Boolean).join(' ');
 

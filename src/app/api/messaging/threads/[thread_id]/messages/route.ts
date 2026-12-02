@@ -14,6 +14,7 @@ import {
 } from '@/libs/moderation';
 import { requireShopPermission } from '@/libs/shop-permissions';
 import { parseMessageContext } from '@/features/messaging/utils/parse-context';
+import { notifyNewMessage } from '@/features/messaging/services/message-notify-server';
 
 // List messages in a thread with cursor-based pagination
 export async function GET(
@@ -162,12 +163,15 @@ export async function POST(
 
     let messageContent = content.trim();
     let isFiltered = false;
-    let originalContent: string | undefined;
+    let metadata: Record<string, unknown> | undefined;
 
     if (filterResult.action === 'redact') {
       messageContent = filterResult.filteredContent ?? content.trim();
       isFiltered = true;
-      originalContent = filterResult.originalContent;
+      // The original goes to moderation_flags only (logged below): a copy on the message row would
+      // reach the recipient through Realtime, which sends whole rows.
+      // The sender's bubble says what was taken out and why (audit SB-S13).
+      metadata = { redacted: filterResult.redactedKinds ?? [] };
       void logModerationFlag({
         memberId: user.id,
         context: 'message',
@@ -183,8 +187,8 @@ export async function POST(
       senderId: user.id,
       content: messageContent,
       type: type ?? 'text',
+      metadata,
       isFiltered,
-      originalContent,
     });
 
     // Insert nudge system message after the user's message
@@ -204,151 +208,14 @@ export async function POST(
       });
     }
 
-    // Fire-and-forget email notification for first unread message
-    void (async () => {
-      try {
-        const { data: updatedParticipants } = await supabase
-          .from('message_thread_participants')
-          .select('member_id, unread_count')
-          .eq('thread_id', thread_id)
-          .neq('member_id', user.id);
-
-        if (!updatedParticipants) return;
-
-        const recipientsToNotify = updatedParticipants.filter((p) => p.unread_count === 1);
-        if (recipientsToNotify.length === 0) return;
-
-        const { data: senderMember } = await supabase
-          .from('members')
-          .select('first_name, last_name')
-          .eq('id', user.id)
-          .single();
-
-        const senderName = senderMember
-          ? `${senderMember.first_name} ${senderMember.last_name}`.trim()
-          : 'Someone';
-
-        const { newMessage } = await import('@/features/email/templates/new-message');
-        const { sendNotificationEmail } =
-          await import('@/features/messaging/utils/notification-email');
-
-        const { subject, html } = newMessage({
-          senderName,
-          messagePreview: messageContent,
-          threadId: thread_id,
-        });
-
-        for (const p of recipientsToNotify) {
-          sendNotificationEmail({ recipientId: p.member_id, subject, html });
-        }
-
-        // Send email to shop members for shop participant threads
-        const shopParticipants = participants.filter(
-          (p) => p.context_type === 'shop' && p.context_id,
-        );
-
-        if (shopParticipants.length > 0) {
-          const adminSupabase = (await import('@/libs/supabase/admin')).createAdminClient();
-          const { getShopMembersWithPermission } =
-            await import('@/features/messaging/utils/shop-notification');
-
-          for (const sp of shopParticipants) {
-            const { data: shopData } = await adminSupabase
-              .from('shops')
-              .select('shop_name')
-              .eq('id', sp.context_id!)
-              .single();
-
-            const shopName = shopData?.shop_name ?? undefined;
-            const { subject: shopSubject, html: shopHtml } = newMessage({
-              senderName,
-              messagePreview: messageContent,
-              threadId: thread_id,
-              shopName,
-            });
-
-            const shopMembers = await getShopMembersWithPermission(
-              sp.context_id!,
-              'messaging',
-              'view',
-            );
-
-            for (const sm of shopMembers) {
-              if (sm.member_id !== user.id) {
-                sendNotificationEmail({
-                  recipientId: sm.member_id,
-                  subject: shopSubject,
-                  html: shopHtml,
-                });
-              }
-            }
-          }
-        }
-      } catch (err) {
-        console.error('[message-email-notification] failed:', err);
-      }
-    })();
-
-    // Fire-and-forget in-app notification for text messages
+    // The other side hears about it: in-app always, email for the first unread message.
     if ((type ?? 'text') === 'text') {
-      void (async () => {
-        try {
-          const { data: senderMember } = await supabase
-            .from('members')
-            .select('first_name, last_name')
-            .eq('id', user.id)
-            .single();
-
-          const senderName = senderMember
-            ? `${senderMember.first_name} ${senderMember.last_name}`.trim()
-            : 'Someone';
-
-          const preview =
-            messageContent.length > 100 ? messageContent.slice(0, 100) + '...' : messageContent;
-
-          const { dispatchNotification } =
-            await import('@/features/notifications/utils/dispatch-notification');
-
-          for (const p of participants.filter((p) => p.member_id !== user.id)) {
-            dispatchNotification({
-              userId: p.member_id,
-              type: 'new_message',
-              title: senderName,
-              body: preview,
-              link: `/dashboard/messages/${thread_id}`,
-            });
-          }
-
-          // Notify all shop members with messaging permission for shop participants
-          const { getShopMembersWithPermission } =
-            await import('@/features/messaging/utils/shop-notification');
-
-          const shopParticipants = participants.filter(
-            (p) => p.context_type === 'shop' && p.context_id,
-          );
-
-          for (const sp of shopParticipants) {
-            const shopMembers = await getShopMembersWithPermission(
-              sp.context_id!,
-              'messaging',
-              'view',
-            );
-            for (const sm of shopMembers) {
-              if (sm.member_id !== user.id) {
-                dispatchNotification({
-                  userId: sm.member_id,
-                  type: 'new_message',
-                  title: senderName,
-                  body: preview,
-                  link: `/dashboard/messages/${thread_id}`,
-                });
-              }
-            }
-          }
-        } catch (err) {
-          console.error('[message-in-app-notification] failed:', err);
-        }
-      })();
+      void notifyNewMessage({
+        threadId: thread_id,
+        senderId: user.id,
+        senderShopId: context.type === 'shop' ? context.shopId : null,
+        preview: messageContent,
+      });
     }
 
     return NextResponse.json(message, { status: 201, headers: AUTH_CACHE_HEADERS });

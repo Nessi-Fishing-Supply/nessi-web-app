@@ -42,6 +42,7 @@ const fakeOffer: Offer = {
   listing_id: 'listing-123',
   buyer_id: 'buyer-789',
   seller_id: 'seller-456',
+  offered_by: 'buyer-789',
   amount_cents: 8000,
   status: 'pending',
   parent_offer_id: null,
@@ -96,19 +97,19 @@ describe('OfferSheet — onOfferCreated callback', () => {
 describe('OfferSheet — the bottom sheet it is named for', () => {
   it('exposes a dialog named for the mode it is in', () => {
     render(<OfferSheet {...baseProps} />);
-    expect(screen.getByRole('dialog', { name: 'Make an Offer' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Make an offer' })).toBeInTheDocument();
   });
 
   it('names the dialog Counter Offer in counter mode', () => {
     render(<OfferSheet {...baseProps} mode="counter" offerId="offer-abc" />);
-    expect(screen.getByRole('dialog', { name: 'Counter Offer' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Counter-offer' })).toBeInTheDocument();
   });
 
   it('renders no heading of its own — the sheet owns the accessible name', () => {
     render(<OfferSheet {...baseProps} />);
     const headings = screen.getAllByRole('heading');
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent('Make an Offer');
+    expect(headings[0]).toHaveTextContent('Make an offer');
   });
 
   it('is hidden from the accessibility tree while closed, and stays mounted', () => {
@@ -133,7 +134,7 @@ describe('OfferSheet — the CTA and its validation', () => {
   it('submits through a single enabled action button', () => {
     render(<OfferSheet {...baseProps} />);
     // 70% of $100.00 is the default offer, which is valid.
-    expect(screen.getByRole('button', { name: 'Send Offer' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Send offer' })).toBeEnabled();
   });
 
   it('disables the action and describes the error when the offer is under the floor', () => {
@@ -146,11 +147,18 @@ describe('OfferSheet — the CTA and its validation', () => {
     expect(error).toHaveTextContent('Minimum offer is $70');
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAttribute('aria-describedby', error.id);
-    expect(screen.getByRole('button', { name: 'Send Offer' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Send offer' })).toBeDisabled();
+  });
+
+  it('refuses an offer above the asking price and says why (audit SB-S5)', () => {
+    render(<OfferSheet {...baseProps} />);
+    fireEvent.change(screen.getByLabelText('Your offer'), { target: { value: '120' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(/below the asking price of \$100/);
+    expect(screen.getByRole('button', { name: 'Send offer' })).toBeDisabled();
   });
 
   it('labels the counter action Send Counter', () => {
     render(<OfferSheet {...baseProps} mode="counter" offerId="offer-abc" />);
-    expect(screen.getByRole('button', { name: 'Send Counter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send counter-offer' })).toBeInTheDocument();
   });
 });

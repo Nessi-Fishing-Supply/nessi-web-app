@@ -43,7 +43,7 @@ export function useRealtimeMessages(threadId: string | null, currentUserId: stri
             content: newRow.content,
             metadata: newRow.metadata,
             is_filtered: newRow.is_filtered,
-            original_content: newRow.original_content,
+            original_content: null,
             edited_at: newRow.edited_at,
             created_at: newRow.created_at,
             // Realtime payloads don't include joined sender data — refetch will hydrate
@@ -62,6 +62,10 @@ export function useRealtimeMessages(threadId: string | null, currentUserId: stri
         queryClient.invalidateQueries({ queryKey: messagesKey });
         // Also refresh thread list (last_message_preview, timestamps)
         queryClient.invalidateQueries({ queryKey: ['messages', 'threads'] });
+        // An offer or its answer arrived: every bubble's status comes from the offer rows.
+        if (newRow.type === 'offer_node' || newRow.type === 'system') {
+          queryClient.invalidateQueries({ queryKey: ['messages', 'offers'] });
+        }
       },
     });
 

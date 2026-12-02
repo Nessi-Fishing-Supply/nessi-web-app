@@ -65,9 +65,21 @@ The safety filter (`utils/safety-filter.ts`) intercepts outgoing message content
 | `participant_role`         | `'buyer'`, `'seller'`, `'initiator'`, `'recipient'`                                                   |
 | `message_type`             | `'text'`, `'system'`, `'offer_node'`, `'custom_request_node'`, `'listing_node'`, `'nudge'`, `'image'` |
 
-### RLS Policies
+### RLS Policies and who writes
 
-Participants can only see threads and messages they belong to. Insert is gated to authenticated users who are participants in the target thread.
+Reads go through one definition, `public.can_access_thread(thread_id)` (migration
+`20261203000200_messaging_offers_repair.sql`): the reader is a participant, or belongs to the shop
+of the thread's shop participant (the shared shop inbox). Threads, **every participant row** of
+those threads, messages and message photos are readable through it — and nothing of a thread the
+reader is not in. Before it, participants were readable only row by row by their own member, so the
+other side of every conversation came back as "Unknown" and new-message notifications found no one
+to notify (audit SB-B2).
+
+**Writes run with the service role** (`createAdminClient`) inside `messaging-server.ts` /
+`offers-server.ts`, after the function or route has authorized the caller: there are no member
+INSERT policies on threads or participants, and none on offers. A route never lets the body decide
+who is in a thread or as whom — `POST /api/messaging/threads` derives participants, roles and shop
+context from the listing or shop (audit SB-B1: every member-started thread used to 500).
 
 ### Storage
 
@@ -128,7 +140,10 @@ Shop threads have one participant row shared across all shop members. Marking re
 
 ### Server (`src/features/messaging/services/messaging-server.ts`)
 
-Uses `@/libs/supabase/server` (cookie-based auth, user JWT). Called by API route handlers only.
+Reads use `@/libs/supabase/server` (cookie-based auth, user JWT, so RLS applies); writes use the admin
+client after `canAccessThread()` (any participant row visible to the caller) or the route's own
+checks. Called by API route handlers only. `createMessageServer({ trusted: true })` skips the access
+check for the session-less offer-expiry cron only.
 
 | Function               | Signature                                                                | Description                                                                                                                                |
 | ---------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -163,13 +178,14 @@ Tanstack Query hooks live in `src/features/messaging/hooks/`.
 
 ### Query Hooks
 
-| Hook                       | Query Key                                       | Description                                                                                                                                  |
-| -------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useThreads(type?)`        | `['messages', 'threads', type]`                 | List threads; optional `ThreadType` filter for independent caching per type                                                                  |
-| `useThread(threadId)`      | `['messages', 'threads', threadId]`             | Single thread with participants; disabled when `threadId` is falsy                                                                           |
-| `useMessages(threadId)`    | `['messages', 'threads', threadId, 'messages']` | `useInfiniteQuery` with cursor-based pagination; disabled when `threadId` is falsy                                                           |
-| `useUnreadCount(enabled?)` | `['messages', 'unread-count']`                  | Total unread count; no polling — driven by `useRealtimeUnreadCount` Supabase Realtime subscription; pass `enabled=false` for unauthenticated |
-| `useOffer(offerId)`        | `['messages', 'offers', offerId]`               | Single offer with listing/buyer/seller details; disabled when `offerId` is falsy                                                             |
+| Hook                        | Query Key                                       | Description                                                                                                                                  |
+| --------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useThreads(type?)`         | `['messages', 'threads', type]`                 | List threads; optional `ThreadType` filter for independent caching per type                                                                  |
+| `useThread(threadId)`       | `['messages', 'threads', threadId]`             | Single thread with participants; disabled when `threadId` is falsy                                                                           |
+| `useMessages(threadId)`     | `['messages', 'threads', threadId, 'messages']` | `useInfiniteQuery` with cursor-based pagination; disabled when `threadId` is falsy                                                           |
+| `useUnreadCount(enabled?)`  | `['messages', 'unread-count']`                  | Total unread count; no polling — driven by `useRealtimeUnreadCount` Supabase Realtime subscription; pass `enabled=false` for unauthenticated |
+| `useOffer(offerId)`         | `['messages', 'offers', offerId]`               | Single offer with listing/buyer/seller details; disabled when `offerId` is falsy                                                             |
+| `useThreadOffers(threadId)` | `['messages', 'offers', 'thread', threadId]`    | Every offer in a thread. Offer bubbles and the thread header render status, expiry and actions from these rows, never the message snapshot   |
 
 ### Realtime Hooks
 
@@ -292,44 +308,70 @@ Connection state banner displayed at the top of the message area. Props: `{ stat
 | `CreateOfferParams`  | `{ listingId, sellerId, amountCents }` — input for creating an offer |
 | `CounterOfferParams` | `{ amountCents }` — input for countering an offer                    |
 
+### The offer model
+
+`buyer_id` / `seller_id` always name the listing's buyer and seller. `offered_by` names who made
+the offer; it is **addressed to the other party** (`offerAddressee()` in `utils/offer-state.ts`).
+A counter from the seller is therefore answered by the buyer, and vice versa (audit SB-B3 — counters
+used to swap buyer and seller, and only the "seller" could answer, so every counter was a dead end).
+One offer per thread is live: a partial unique index on `pending` rows, and a new offer from the
+buyer continues their existing offer thread for that listing, expiring whatever was open.
+
+`utils/offer-state.ts`: `offerAddressee`, `effectiveOfferStatus` (pending past expiry reads as
+expired), `offerRoleFor(offer, userId)` → `respond | waiting | checkout | awaiting_payment | none`,
+`pickLiveOffer(offers)`.
+
+**Accepting leads to checkout.** Accept sets `expires_at` to now + 4 hours (the checkout window).
+The buyer sees "Check out at $X" on the bubble, which adds the listing to the cart and opens
+`/checkout`; `checkout-deps.loadCandidates` reads the buyer's accepted, unexpired offer for each
+listing and `buildCheckoutLine` prices one unit at the agreed amount (never above the asking
+price), so the price is enforced on the server. The review step labels it "Your accepted offer".
+
 ### Server Services (`src/features/messaging/services/offers-server.ts`)
 
-Uses `@/libs/supabase/server` (cookie-based auth). Called by API route handlers only.
+Reads as the member; writes with the service role after the checks below. Member-facing failures
+throw `OfferError(message, status)`, which the routes return as `{ error }` with that status.
 
-| Function                    | Signature                                                              | Description                                                                                                       |
-| --------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `createOfferServer`         | `(userId, params: CreateOfferParams) => Promise<Offer>`                | Validates listing active, not seller, 70% min, seller match; expires stale offers; creates thread + offer         |
-| `getOfferByIdServer`        | `(userId, offerId) => Promise<OfferWithDetails \| null>`               | Returns enriched offer or null if user is not buyer/seller                                                        |
-| `acceptOfferServer`         | `(userId, offerId) => Promise<Offer>`                                  | Seller-only, pending-only; sets accepted; inserts system message                                                  |
-| `declineOfferServer`        | `(userId, offerId) => Promise<Offer>`                                  | Seller-only, pending-only; sets declined; inserts system message                                                  |
-| `counterOfferServer`        | `(userId, offerId, params: CounterOfferParams) => Promise<Offer>`      | Seller-only; marks original as countered; creates new offer with swapped buyer/seller + parent_offer_id           |
-| `getOffersForListingServer` | `(userId, listingId) => Promise<Offer[]>`                              | All offers for a listing where user is buyer or seller, newest first                                              |
-| `expirePendingOffersServer` | `() => Promise<{ expired_pending: number, expired_checkout: number }>` | Cron: expires pending (24h) and accepted (4h checkout window) offers; inserts system messages. Uses admin client. |
+| Function                    | Description                                                                                                            |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `createOfferServer`         | Listing active, not your own, 70% floor, **below the asking price** (SB-S5), no block; reuses the buyer's offer thread |
+| `getOffersForThreadServer`  | Every offer in a thread the member can read, oldest first                                                              |
+| `getOfferByIdServer`        | Enriched offer, or null if the member is neither buyer nor seller                                                      |
+| `acceptOfferServer`         | Addressee only, pending and in date; opens the 4-hour checkout window; system message                                  |
+| `declineOfferServer`        | Addressee only, pending and in date; system message                                                                    |
+| `counterOfferServer`        | Addressee only; marks the original `countered`, inserts the counter with `offered_by` = caller and `parent_offer_id`   |
+| `expirePendingOffersServer` | Cron: pending past 24h and accepted past their window → expired, with a thread line and a notification                 |
+
+Every transition is conditional on the row still being `pending` and updates the offer bubble's
+metadata snapshot too (`syncOfferMessage`). Notifications and emails for each step come from
+`services/offer-notify-server.ts` (`notifyOfferEvent`).
 
 ### Client Services (`src/features/messaging/services/offers.ts`)
 
 Thin `fetch` wrappers using `@/libs/fetch`.
 
-| Function       | HTTP                            | Returns            |
-| -------------- | ------------------------------- | ------------------ |
-| `createOffer`  | `POST /api/offers`              | `Offer`            |
-| `getOffer`     | `GET /api/offers/{id}`          | `OfferWithDetails` |
-| `acceptOffer`  | `POST /api/offers/{id}/accept`  | `Offer`            |
-| `declineOffer` | `POST /api/offers/{id}/decline` | `Offer`            |
-| `counterOffer` | `POST /api/offers/{id}/counter` | `Offer`            |
+| Function          | HTTP                            | Returns            |
+| ----------------- | ------------------------------- | ------------------ |
+| `getThreadOffers` | `GET /api/offers?threadId=`     | `Offer[]`          |
+| `createOffer`     | `POST /api/offers`              | `Offer`            |
+| `getOffer`        | `GET /api/offers/{id}`          | `OfferWithDetails` |
+| `acceptOffer`     | `POST /api/offers/{id}/accept`  | `Offer`            |
+| `declineOffer`    | `POST /api/offers/{id}/decline` | `Offer`            |
+| `counterOffer`    | `POST /api/offers/{id}/counter` | `Offer`            |
 
 ### Offer Validation (`src/features/messaging/utils/offer-validation.ts`)
 
-| Constant/Function                  | Value/Signature                                         | Description                              |
-| ---------------------------------- | ------------------------------------------------------- | ---------------------------------------- |
-| `OFFER_MIN_PERCENTAGE`             | `0.70`                                                  | Minimum 70% of listing price             |
-| `OFFER_EXPIRY_HOURS`               | `24`                                                    | Pending offers expire after 24 hours     |
-| `OFFER_CHECKOUT_WINDOW_HOURS`      | `4`                                                     | Accepted offers expire after 4 hours     |
-| `OFFER_DEFAULT_PREFILL_PERCENTAGE` | `0.80`                                                  | Default offer prefill at 80%             |
-| `validateOfferAmount`              | `(amountCents, listingPriceCents) => { valid, error? }` | Validates amount >= 70% of listing price |
-| `calculateMinOffer`                | `(listingPriceCents) => number`                         | Returns minimum acceptable cents         |
-| `calculateDefaultOffer`            | `(listingPriceCents) => number`                         | Returns 80% prefill cents                |
-| `isOfferExpired`                   | `(expiresAt: string) => boolean`                        | Checks if offer has expired              |
+| Constant/Function                  | Value/Signature                                         | Description                                                                   |
+| ---------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `OFFER_MIN_PERCENTAGE`             | `0.70`                                                  | Minimum 70% of listing price                                                  |
+| `OFFER_EXPIRY_HOURS`               | `24`                                                    | Pending offers expire after 24 hours                                          |
+| `OFFER_CHECKOUT_WINDOW_HOURS`      | `4`                                                     | Accepted offers expire after 4 hours                                          |
+| `OFFER_DEFAULT_PREFILL_PERCENTAGE` | `0.80`                                                  | Default offer prefill at 80%                                                  |
+| `validateOfferAmount`              | `(amountCents, listingPriceCents) => { valid, error? }` | 70% floor, and below the asking price (at or above it: "add it to your cart") |
+| `calculateMaxOffer`                | `(listingPriceCents) => number`                         | One cent under the asking price                                               |
+| `calculateMinOffer`                | `(listingPriceCents) => number`                         | Returns minimum acceptable cents                                              |
+| `calculateDefaultOffer`            | `(listingPriceCents) => number`                         | Returns 80% prefill cents                                                     |
+| `isOfferExpired`                   | `(expiresAt: string) => boolean`                        | Checks if offer has expired                                                   |
 
 ### Offer Lifecycle
 
@@ -338,7 +380,7 @@ pending ──→ accepted ──→ expired (4h checkout window)
    │
    ├──→ declined
    │
-   ├──→ countered ──→ new pending offer (roles swap, parent_offer_id chain)
+   ├──→ countered ──→ new pending offer from the other party (offered_by, parent_offer_id chain)
    │
    └──→ expired (24h)
 ```
@@ -389,10 +431,10 @@ Thin `fetch` wrappers using `@/libs/fetch`.
 
 Two helper functions for email notifications in messaging and offer API routes:
 
-| Function                | Signature                                                                      | Description                                                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sendNotificationEmail` | `({ recipientId, subject, html }) => Promise<void>`                            | Checks `notification_preferences.email.community_messages` (defaults to true), fetches recipient email via admin client, calls `sendEmail`. Silently catches all errors. |
-| `getOfferEmailContext`  | `({ senderId, listingId, supabase }) => Promise<{ senderName, listingTitle }>` | Fetches sender name and listing title for offer email templates. Returns fallback values (`'A user'`, `'a listing'`) on any error.                                       |
+| Function                | Signature                                                                      | Description                                                                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sendNotificationEmail` | `({ recipientId, subject, html, category? }) => Promise<void>`                 | Delegates to `sendMemberEmail` (notifications feature), gated by the member's email switch (`community_messages` by default). Never throws. |
+| `getOfferEmailContext`  | `({ senderId, listingId, supabase }) => Promise<{ senderName, listingTitle }>` | Fetches sender name and listing title for offer email templates. Returns fallback values (`'A user'`, `'a listing'`) on any error.          |
 
 **Usage in API routes:** Both functions are dynamically imported inside fire-and-forget `void (async () => { ... })()` blocks to avoid loading email modules on every request. Email dispatch never blocks the API response.
 
@@ -596,7 +638,9 @@ src/app/api/members/block/
 
 - Thread participants are a separate join table (`message_thread_participants`) — RLS is enforced at the participant level, not on the thread itself
 - `ThreadWithParticipants` carries a `my_unread_count` field computed at query time (not stored on the thread row) so callers don't need a second lookup
-- Safety filter runs **before** persistence — if `action === 'redact'`, the API stores the filtered content in `content` and the original in `original_content`, with `is_filtered = true`; this preserves an audit trail without exposing PII to the recipient
+- Safety filter runs **before** persistence — if `action === 'redact'`, the API stores the filtered content in `content`, `is_filtered = true` and `metadata.redacted` (the kinds removed: `phone`, `email`, `address`, `card`). The sender's bubble shows `redactionNote()` — what was removed and that contact and payment stay on Nessi for buyer protection (audit SB-S13); the recipient sees only `[removed]`. The original goes to `moderation_flags` only: `original_content` is no longer written, because Realtime delivers whole rows to the recipient
+- New-message notifications and emails go through `services/message-notify-server.ts` (`notifyNewMessage`): every other participant plus the staff of a shop participant, each person once, email only on the first unread message
+- Inbox tabs come from `utils/inbox-tabs.ts`: All · Questions · Offers · People (+ Requests only when a custom request exists). Thread times use `utils/format-message-time.ts` ("9:05 AM")
 - Paginated messages use a `cursor` (last message `id`) rather than offset pagination to avoid duplicate/skipped rows during real-time updates
 - Off-platform nudges and price-negotiation nudges insert a `message_type = 'nudge'` system message into the thread rather than rejecting the original message — the user's message still sends, but they see in-thread guidance
 

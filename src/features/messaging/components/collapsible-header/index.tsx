@@ -1,5 +1,6 @@
 'use client';
 
+import BlockMemberButton from '@/features/blocks/components/block-member-button';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -228,6 +229,15 @@ export default function CollapsibleHeader({
               </div>
             </div>
             <p className={styles.customRequestNote}>Custom gear request</p>
+          </div>
+        )}
+
+        {otherParticipant && (
+          <div className={styles.section}>
+            <BlockMemberButton
+              memberId={otherParticipant.member.id}
+              name={otherParticipant.member.first_name}
+            />
           </div>
         )}
       </div>

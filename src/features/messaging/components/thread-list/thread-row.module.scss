@@ -102,3 +102,14 @@
   border-radius: var(--radius-circle);
   background-color: var(--color-primary-500);
 }
+
+// What the conversation is about: the listing's title (audit SB-S17).
+.listingTitle {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-500);
+  color: var(--color-neutral-800);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

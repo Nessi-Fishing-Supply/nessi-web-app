@@ -9,6 +9,10 @@ import type {
 export const createOffer = async (params: CreateOfferParams): Promise<Offer> =>
   post<Offer>('/api/offers', params);
 
+/** Every offer in a conversation, oldest first — each offer bubble's status comes from here. */
+export const getThreadOffers = async (threadId: string): Promise<Offer[]> =>
+  get<Offer[]>(`/api/offers?threadId=${encodeURIComponent(threadId)}`);
+
 export const getOffer = async (offerId: string): Promise<OfferWithDetails> =>
   get<OfferWithDetails>(`/api/offers/${offerId}`);
 

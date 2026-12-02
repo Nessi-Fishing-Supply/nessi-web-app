@@ -8,6 +8,7 @@ import type { ImageAttachment } from '@/features/messaging/types/message';
 import { IMAGE_MESSAGE_PREVIEW } from '@/features/messaging/utils/constants';
 import { requireShopPermission } from '@/libs/shop-permissions';
 import { parseMessageContext } from '@/features/messaging/utils/parse-context';
+import { notifyNewMessage } from '@/features/messaging/services/message-notify-server';
 
 export const runtime = 'nodejs';
 
@@ -194,132 +195,13 @@ export async function POST(
       metadata: { images: uploadedImages },
     });
 
-    // Fire-and-forget notifications (email + in-app)
-    void (async () => {
-      try {
-        const { data: senderMember } = await supabase
-          .from('members')
-          .select('first_name, last_name')
-          .eq('id', user.id)
-          .single();
-
-        const senderName = senderMember
-          ? `${senderMember.first_name} ${senderMember.last_name}`.trim()
-          : 'Someone';
-
-        // Email notification for first unread message
-        const { data: updatedParticipants } = await supabase
-          .from('message_thread_participants')
-          .select('member_id, unread_count')
-          .eq('thread_id', thread_id)
-          .neq('member_id', user.id);
-
-        if (updatedParticipants) {
-          const recipientsToNotify = updatedParticipants.filter((p) => p.unread_count === 1);
-          if (recipientsToNotify.length > 0) {
-            const { newMessage } = await import('@/features/email/templates/new-message');
-            const { sendNotificationEmail } =
-              await import('@/features/messaging/utils/notification-email');
-
-            const { subject, html } = newMessage({
-              senderName,
-              messagePreview: IMAGE_MESSAGE_PREVIEW,
-              threadId: thread_id,
-            });
-
-            for (const p of recipientsToNotify) {
-              sendNotificationEmail({ recipientId: p.member_id, subject, html });
-            }
-
-            // Send email to shop members for shop participant threads
-            const shopParticipants = (participants ?? []).filter(
-              (p) => p.context_type === 'shop' && p.context_id,
-            );
-
-            if (shopParticipants.length > 0) {
-              const adminSupabase = (await import('@/libs/supabase/admin')).createAdminClient();
-              const { getShopMembersWithPermission } =
-                await import('@/features/messaging/utils/shop-notification');
-
-              for (const sp of shopParticipants) {
-                const { data: shopData } = await adminSupabase
-                  .from('shops')
-                  .select('shop_name')
-                  .eq('id', sp.context_id!)
-                  .single();
-
-                const shopName = shopData?.shop_name ?? undefined;
-                const { subject: shopSubject, html: shopHtml } = newMessage({
-                  senderName,
-                  messagePreview: IMAGE_MESSAGE_PREVIEW,
-                  threadId: thread_id,
-                  shopName,
-                });
-
-                const shopMembers = await getShopMembersWithPermission(
-                  sp.context_id!,
-                  'messaging',
-                  'view',
-                );
-
-                for (const sm of shopMembers) {
-                  if (sm.member_id !== user.id) {
-                    sendNotificationEmail({
-                      recipientId: sm.member_id,
-                      subject: shopSubject,
-                      html: shopHtml,
-                    });
-                  }
-                }
-              }
-            }
-          }
-        }
-
-        // In-app notification
-        const { dispatchNotification } =
-          await import('@/features/notifications/utils/dispatch-notification');
-
-        for (const p of (participants ?? []).filter((p) => p.member_id !== user.id)) {
-          dispatchNotification({
-            userId: p.member_id,
-            type: 'new_message',
-            title: senderName,
-            body: IMAGE_MESSAGE_PREVIEW,
-            link: `/dashboard/messages/${thread_id}`,
-          });
-        }
-
-        // Notify all shop members with messaging permission for shop participants
-        const { getShopMembersWithPermission } =
-          await import('@/features/messaging/utils/shop-notification');
-
-        const shopParticipants = (participants ?? []).filter(
-          (p) => p.context_type === 'shop' && p.context_id,
-        );
-
-        for (const sp of shopParticipants) {
-          const shopMembers = await getShopMembersWithPermission(
-            sp.context_id!,
-            'messaging',
-            'view',
-          );
-          for (const sm of shopMembers) {
-            if (sm.member_id !== user.id) {
-              dispatchNotification({
-                userId: sm.member_id,
-                type: 'new_message',
-                title: senderName,
-                body: IMAGE_MESSAGE_PREVIEW,
-                link: `/dashboard/messages/${thread_id}`,
-              });
-            }
-          }
-        }
-      } catch (err) {
-        console.error('[image-upload-notification] failed:', err);
-      }
-    })();
+    // The other side hears about it: in-app always, email for the first unread message.
+    void notifyNewMessage({
+      threadId: thread_id,
+      senderId: user.id,
+      senderShopId: context.type === 'shop' ? context.shopId : null,
+      preview: IMAGE_MESSAGE_PREVIEW,
+    });
 
     return NextResponse.json(message, { status: 201, headers: AUTH_CACHE_HEADERS });
   } catch (error) {

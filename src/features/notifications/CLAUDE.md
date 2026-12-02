@@ -41,29 +41,46 @@ and deletes the oldest rows over the cap). `getNotificationsServer` clamps `limi
 
 ## Notification Types
 
-**Only `new_message` is dispatched today.** It is sent from the two messaging write routes —
-`src/app/api/messaging/threads/[thread_id]/messages/route.ts` and `.../upload/route.ts` — to every
-other thread participant plus every shop member holding `messaging:view`, with
-`link: /dashboard/messages/{thread_id}`. Every other row below is the type's _intended_ target, not a
-live dispatch; two of those targets are not routes yet.
+Every type is dispatched from a real event, and every link is built by `notificationLinks`
+(`utils/notification-links.ts`). `NOTIFICATION_LINK_EXAMPLES` is typed `Record<NotificationType,
+string>`, and `utils/__tests__/notification-links.test.ts` proves each one resolves to a page under
+`src/app/(frontend)`. Add a type there or the build fails. (`listing_watched` was removed: nothing
+dispatched it.)
 
-| Type              | Trigger                         | Link target                       | Route exists |
-| ----------------- | ------------------------------- | --------------------------------- | ------------ |
-| `new_message`     | Message sent in thread          | `/dashboard/messages/{thread_id}` | yes          |
-| `offer_received`  | Buyer submits offer             | `/dashboard/messages/{thread_id}` | yes          |
-| `offer_accepted`  | Seller accepts offer            | `/dashboard/messages/{thread_id}` | yes          |
-| `offer_declined`  | Seller declines offer           | `/dashboard/messages/{thread_id}` | yes          |
-| `offer_expired`   | Offer TTL expires               | `/dashboard/messages/{thread_id}` | yes          |
-| `item_sold`       | Listing purchased               | `/dashboard/orders/{id}`          | **no**       |
-| `order_shipped`   | Order marked shipped            | `/dashboard/orders/{id}`          | **no**       |
-| `order_delivered` | Order marked delivered          | `/dashboard/orders/{id}`          | **no**       |
-| `review_received` | Review left on profile          | `/dashboard/reviews`              | **no**       |
-| `price_drop`      | Watched listing price decreased | `/listing/{id}`                   | yes          |
-| `listing_watched` | Someone watched your listing    | `/dashboard/listings`             | yes          |
+| Type                     | To     | Written by                                                      | Link                             |
+| ------------------------ | ------ | --------------------------------------------------------------- | -------------------------------- |
+| `new_message`            | both   | `notifyNewMessage` (message + photo routes)                     | `/dashboard/messages/{thread}`   |
+| `offer_received`         | seller | `notifyOfferEvent('received')` (`POST /api/offers`)             | `/dashboard/messages/{thread}`   |
+| `offer_countered`        | either | `notifyOfferEvent('countered')`                                 | `/dashboard/messages/{thread}`   |
+| `offer_accepted`         | either | `notifyOfferEvent('accepted')` — to whoever made the offer      | `/dashboard/messages/{thread}`   |
+| `offer_declined`         | either | `notifyOfferEvent('declined')`                                  | `/dashboard/messages/{thread}`   |
+| `offer_expired`          | either | offers-expiry cron (unanswered; or the buyer's checkout window) | `/dashboard/messages/{thread}`   |
+| `item_sold`              | seller | `fulfillCheckoutPayment` (orders), per order created            | `/dashboard/sales?orderId=<id>`  |
+| `order_shipped`          | buyer  | `POST /api/orders/[id]/ship`                                    | `/dashboard/orders?orderId={id}` |
+| `order_picked_up`        | buyer  | `POST /api/orders/[id]/picked-up`                               | `/dashboard/orders?orderId={id}` |
+| `order_delivered`        | seller | `POST /api/orders/[id]/deliver` (buyer confirmed arrival)       | `/dashboard/sales?orderId=<id>`  |
+| `order_released`         | both   | `notifyOrderReleased` (buyer accept, auto-release cron)         | orders (buyer) / sales (seller)  |
+| `order_problem_reported` | seller | `POST /api/orders/[id]/report-problem`                          | `/dashboard/sales?orderId=<id>`  |
+| `order_problem_received` | buyer  | `POST /api/orders/[id]/report-problem`                          | `/dashboard/orders?orderId={id}` |
+| `review_received`        | seller | `notifyReviewReceived` (`POST /api/reviews`)                    | `/{shop\|member}/{slug}#reviews` |
+| `price_drop`             | buyer  | price-drops cron, per watcher                                   | `/listing/{id}`                  |
 
-`/dashboard/orders` is a single page with no `[id]` segment, and there is no `/dashboard/reviews`
-route at all. Ship those routes before dispatching the types that point at them, or the notification
-lands on a 404.
+## Email switches
+
+The four switches in Account settings → Notifications (`members.notification_preferences.email`)
+are read by `emailAllowed()` (`utils/email-preferences.ts`, missing = on) inside
+`sendMemberEmail({ memberId, category, subject, html, to? })`
+(`services/member-email-server.ts`). Every member-facing email goes through it:
+
+| Switch               | Emails                                                                                           |
+| -------------------- | ------------------------------------------------------------------------------------------------ |
+| `community_messages` | new message (first unread), offer received / countered / accepted / declined                     |
+| `order_updates`      | order shipped, picked up / auto-delivered (3-day check), payment released, problem report (both) |
+| `listing_activity`   | price drop on a saved listing                                                                    |
+| `marketing`          | none exist yet                                                                                   |
+
+Not gated, deliberately: the support team's copy of a problem report, shop invites, shop ownership
+transfers and the chargeback notice — transactional or account mail, not preferences.
 
 ## Architecture
 
@@ -78,7 +95,7 @@ lands on a 404.
 
 ### Types (`types/notification.ts`)
 
-- `NotificationType` — string union of all 11 notification types
+- `NotificationType` — string union of all 15 notification types
 - `Notification` — row type (hand-written, not derived from `database.ts`)
 - `NotificationInsert` — insert type (omits id, is_read, created_at)
 - `NotificationsResponse` — `{ notifications: Notification[]; total: number }`
@@ -170,6 +187,10 @@ All four answer 401 for a signed-out caller and carry `AUTH_CACHE_HEADERS`.
   ship server-side ahead of the client.
 - `dispatch-notification.ts` — fire-and-forget wrapper for cross-feature use; dynamically imports the
   server service and swallows every error so a notification can never break the parent operation.
+- `notification-links.ts` — `notificationLinks` (every link target) and `NOTIFICATION_LINK_EXAMPLES`.
+- `email-preferences.ts` — `emailAllowed(prefs, category)`; `services/member-email-server.ts` sends.
+- `order-notifications.ts` — `notifyOrderReleased`; `services/review-notify-server.ts` —
+  `notifyReviewReceived`.
 - `browser-notifications.ts` — wrapper for the Web Notifications API.
 
 ## Key Patterns
@@ -225,6 +246,4 @@ because it must stay a single-mount hook.
   subscription, and the route-registry entry for `/dashboard/notifications`
 - **Dashboard** (`src/features/dashboard/`) — the Activity section renders the latest five rows out of
   the shared `['notifications', 'list', 20]` entry
-- **Messaging** — the only feature dispatching notifications today (`new_message`, from the message
-  send and image upload routes)
-- **Watchlist** — `price_drop` notifications (future integration)
+- **Messaging, orders, reviews, watchlist** — dispatch the types in the table above

@@ -64,6 +64,7 @@ export default function ThreadRow({ thread, currentUserId, isActive, basePath }:
           </span>
           <TypeBadge type={thread.type} />
         </div>
+        {thread.listing && <p className={styles.listingTitle}>{thread.listing.title}</p>}
         <p className={styles.preview}>
           {thread.last_message_preview === IMAGE_MESSAGE_PREVIEW && (
             <HiCamera aria-hidden="true" className={styles.previewIcon} />

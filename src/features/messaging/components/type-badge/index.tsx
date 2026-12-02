@@ -13,7 +13,7 @@ const TYPE_MAP: Record<
   inquiry: { color: 'primary', label: 'Inquiry' },
   offer: { color: 'warning', label: 'Offer' },
   direct: { color: 'default', label: 'Direct' },
-  custom_request: { color: 'secondary', label: 'Custom Request' },
+  custom_request: { color: 'secondary', label: 'Custom request' },
 };
 
 export default function TypeBadge({ type, className }: TypeBadgeProps) {
