@@ -1,0 +1,161 @@
+import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
+import { registerFromHome } from '../support/accounts';
+import { addAddressAtCheckout, newPerson, paySuccessfully } from '../support/buying';
+import { confirmDialog } from '../support/orders';
+import { fillWizardAndPublish, startSellingFirstTime, uniqueTitle } from '../support/selling';
+
+/** The conversation log of the open thread. */
+function log(page: Page) {
+  return page.getByRole('log');
+}
+
+async function openThreadWith(page: Page, otherName: string) {
+  await page.goto('/dashboard/messages');
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: new RegExp(otherName) })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/dashboard\/messages\/[0-9a-f-]{36}/);
+}
+
+async function send(page: Page, text: string) {
+  const compose = page.getByRole('form', { name: 'Compose message' });
+  await compose.getByRole('textbox', { name: 'Type a message' }).fill(text);
+  await compose.getByRole('button', { name: 'Send message' }).click();
+}
+
+/**
+ * The shared journey: list at $100 → message (phone number redacted) → offer $75 → counter $85 →
+ * accept → check out and pay $95 ($85 + $10 shipping). Leaves both people signed in.
+ */
+async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo) {
+  const title = uniqueTitle('Daiwa BG 4000 spinning reel');
+  const sellerPage = page;
+
+  const seller = await test.step('a seller lists a reel at $100', async () => {
+    const member = await registerFromHome(sellerPage, 'offerseller');
+    await startSellingFirstTime(sellerPage);
+    return member;
+  });
+  const listingPath = await fillWizardAndPublish(sellerPage, {
+    title,
+    priceDollars: '100.00',
+    delivery: { kind: 'ship', shippingDollars: '10.00' },
+  });
+
+  const buyerSide = await newPerson(browser, testInfo);
+  const buyerPage = buyerSide.page;
+  const buyer = await registerFromHome(buyerPage, 'offerbuyer');
+
+  await test.step('the buyer messages the seller; a phone number is removed and they are told', async () => {
+    await buyerPage.goto(listingPath);
+    await buyerPage.getByRole('main').getByRole('button', { name: 'Message seller' }).click();
+    await expect(buyerPage).toHaveURL(/\/dashboard\/messages\/[0-9a-f-]{36}/);
+    await expect(
+      buyerPage.getByRole('main').getByRole('link', { name: new RegExp(`^${title} \\$`) }),
+    ).toBeVisible();
+    await send(buyerPage, 'Is the drag smooth? Text me at 406-555-0134 if easier.');
+    const thread = log(buyerPage);
+    await expect(thread).toContainText('Is the drag smooth?');
+    await expect(thread).not.toContainText('406-555-0134');
+    await expect(thread).toContainText(
+      'We removed a phone number from this message. Keep contact and payment on Nessi',
+    );
+  });
+
+  await test.step('the seller reads it without the number and replies', async () => {
+    await openThreadWith(sellerPage, buyer.fullName);
+    const thread = log(sellerPage);
+    await expect(thread).toContainText('Is the drag smooth?');
+    await expect(thread).not.toContainText('406-555-0134');
+    // The note is for the sender only.
+    await expect(thread).not.toContainText('We removed a phone number');
+    await send(sellerPage, 'Smooth as anything. Make me an offer.');
+    await expect(thread).toContainText('Smooth as anything.');
+  });
+
+  await test.step('the buyer offers $75', async () => {
+    await buyerPage.goto(listingPath);
+    await buyerPage.getByRole('main').getByRole('button', { name: 'Make an offer' }).click();
+    const sheet = buyerPage.getByRole('dialog', { name: 'Make an offer' });
+    await expect(sheet).toContainText('Listed at $100');
+    await sheet.getByRole('textbox', { name: 'Your offer' }).fill('75.00');
+    await expect(sheet).toContainText(/Total\s*\$75\.00/);
+    await sheet.getByRole('button', { name: 'Send offer' }).click();
+    await expect(sheet).toBeHidden();
+  });
+
+  await test.step('the seller counters at $85', async () => {
+    await openThreadWith(sellerPage, buyer.fullName);
+    const thread = log(sellerPage);
+    await expect(thread).toContainText('$75.00');
+    await thread.getByRole('button', { name: 'Counter' }).last().click();
+    const sheet = sellerPage.getByRole('dialog', { name: 'Counter-offer' });
+    await sheet.getByRole('textbox', { name: 'Your counter-offer' }).fill('85.00');
+    await sheet.getByRole('button', { name: 'Send counter-offer' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(thread).toContainText('Countered');
+    await expect(thread).toContainText('$85.00');
+  });
+
+  await test.step('the buyer accepts the counter and checks out at $85', async () => {
+    await openThreadWith(buyerPage, seller.fullName);
+    const thread = log(buyerPage);
+    await thread.getByRole('button', { name: 'Accept' }).last().click();
+    const confirm = confirmDialog(buyerPage, `Accept $85.00 for ${title}?`);
+    if (await confirm.isVisible().catch(() => false)) {
+      await confirm.getByRole('button', { name: /accept/i }).click();
+    }
+    const checkout = buyerPage.getByRole('button', { name: 'Check out at $85.00' }).first();
+    await expect(checkout).toBeVisible();
+    await checkout.click();
+    await expect(buyerPage).toHaveURL(/\/checkout/);
+    await addAddressAtCheckout(buyerPage);
+    const main = buyerPage.getByRole('main');
+    await main.getByRole('button', { name: 'Review order' }).click();
+    await expect(main).toContainText('Your accepted offer');
+    await expect(main.getByRole('complementary', { name: 'Order summary' })).toContainText(
+      /Total\s*\$95\.00/,
+    );
+    await main.getByRole('button', { name: 'Continue to payment' }).click();
+    await paySuccessfully(buyerPage, '$95.00');
+    await expect(main).toContainText('You paid $95.00.');
+  });
+
+  return { buyerSide, buyerPage, seller, listingPath };
+}
+
+test('buyer and seller message and negotiate, and the agreed price is paid once', async ({
+  page,
+  browser,
+}, testInfo) => {
+  const { buyerSide, buyerPage, listingPath } = await negotiateAndBuy(page, browser, testInfo);
+
+  await test.step('the listing is sold: it cannot be bought or offered on again', async () => {
+    await buyerPage.goto(listingPath);
+    const main = buyerPage.getByRole('main');
+    await expect(main.getByRole('button', { name: 'Add to cart' })).toHaveCount(0);
+    await expect(main.getByRole('button', { name: 'Make an offer' })).toHaveCount(0);
+    await expect(main).toContainText(/sold/i);
+  });
+
+  await buyerSide.context.close();
+});
+
+// PRODUCT DEFECT: after the accepted offer has been paid for, the offer thread still reads
+// "Counter-offer: $85.00 Ready to check out" and "Price held for 3h 59m", and still shows a
+// "Check out at $85.00" button. Tapping it does nothing at all: no navigation, no message. The
+// server refuses the reuse (offer-once.db.test.ts), but the buyer is shown a live offer that
+// silently fails. Expected: the offer reads as used ("Paid" / "Bought") with no checkout action.
+test.fixme('a used offer no longer offers checkout in the thread', async ({
+  page,
+  browser,
+}, testInfo) => {
+  const { buyerSide, buyerPage, seller } = await negotiateAndBuy(page, browser, testInfo);
+  await openThreadWith(buyerPage, seller.fullName);
+  await expect(buyerPage.getByRole('log')).toContainText('$85.00');
+  await expect(buyerPage.getByRole('button', { name: 'Check out at $85.00' })).toHaveCount(0);
+  await expect(buyerPage.getByRole('main')).not.toContainText('Ready to check out');
+  await buyerSide.context.close();
+});

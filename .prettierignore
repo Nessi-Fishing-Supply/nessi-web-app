@@ -4,3 +4,7 @@ pnpm-lock.yaml
 src/types/database.ts
 .claude
 docs/design/component-showcase-reference.html
+
+# Playwright end-to-end output
+e2e/.results/
+e2e/.report/

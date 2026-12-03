@@ -46,3 +46,7 @@ next-env.d.ts
 
 # Screenshots and working notes from scripts/audit-capture.mjs
 /audit-captures/
+
+# Playwright end-to-end output (e2e/README.md)
+/e2e/.results/
+/e2e/.report/
