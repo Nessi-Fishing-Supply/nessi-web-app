@@ -1,6 +1,7 @@
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { signMessageImages } from '@/features/messaging/services/message-images-server';
+import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
 import type { Json } from '@/types/database';
 import type {
   CreateThreadResult,
@@ -270,7 +271,16 @@ export async function getThreadByIdServer(
     userId,
     context,
   );
-  return results[0] ?? null;
+  const built = results[0];
+  if (!built) return null;
+
+  // A block either way between the two members ends the conversation for both. The thread says
+  // only that sending is unavailable, never who blocked whom.
+  const otherMemberIds = built.participants
+    .map((p) => p.member_id)
+    .filter((id) => id && id !== userId);
+  const blocked = await isBlockedEitherWayServer(userId, otherMemberIds, supabase);
+  return { ...built, can_send: !blocked };
 }
 
 export async function createThreadServer(params: {

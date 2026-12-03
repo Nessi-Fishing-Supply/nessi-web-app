@@ -6,6 +6,7 @@ import type {
   ShippingAddressSnapshot,
 } from '@/features/checkout/types/checkout';
 import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
+import { resolveNotificationsServer } from '@/features/notifications/services/resolve-notifications';
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { soldNextStep } from '@/features/orders/utils/seller-order-status';
@@ -255,6 +256,15 @@ export async function fulfillCheckoutPayment({
 
     if (orderId) {
       result.created.push(line.listingId);
+      if (line.offerId && line.agreedPriceCents != null) {
+        await settleOfferNotifications({
+          offerId: line.offerId,
+          buyerId: checkout.buyerId,
+          orderId,
+          title: line.title,
+          amountCents: line.agreedPriceCents,
+        });
+      }
       const recipients = store.getSellerRecipients
         ? await store.getSellerRecipients(line.sellerId, line.shopId ?? null)
         : line.sellerId
@@ -279,4 +289,37 @@ export async function fulfillCheckoutPayment({
   });
 
   return result;
+}
+
+/** Every notification an offer can leave behind, on either side. */
+const OFFER_NOTIFICATION_TYPES = ['offer_received', 'offer_countered', 'offer_accepted'] as const;
+
+/**
+ * An order placed at an accepted offer ends the offer: its notifications stop saying "accepted"
+ * (with a checkout clock) and say what happened, each linking to its side of the order. The buyer's
+ * read "Bought at $X"; the seller's, or the shop staff's, "Sold at $X". Never throws.
+ */
+async function settleOfferNotifications(input: {
+  offerId: string;
+  buyerId: string;
+  orderId: string;
+  title: string;
+  amountCents: number;
+}) {
+  const amount = formatPriceExact(input.amountCents);
+  const types = [...OFFER_NOTIFICATION_TYPES];
+  await resolveNotificationsServer(
+    { types, offerId: input.offerId, userId: input.buyerId },
+    {
+      body: `${input.title}. Bought at ${amount}.`,
+      link: notificationLinks.buyerOrder(input.orderId),
+    },
+  );
+  await resolveNotificationsServer(
+    { types, offerId: input.offerId, excludeUserId: input.buyerId },
+    {
+      body: `${input.title}. Sold at ${amount}.`,
+      link: notificationLinks.sellerOrder(input.orderId),
+    },
+  );
 }

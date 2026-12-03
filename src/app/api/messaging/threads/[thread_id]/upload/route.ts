@@ -6,7 +6,10 @@ import type { NextRequest } from 'next/server';
 import { createMessageServer } from '@/features/messaging/services/messaging-server';
 import { scanImage } from '@/features/messaging/utils/image-moderation';
 import type { StoredImageAttachment } from '@/features/messaging/types/message';
-import { IMAGE_MESSAGE_PREVIEW } from '@/features/messaging/utils/constants';
+import {
+  IMAGE_MESSAGE_PREVIEW,
+  THREAD_UNAVAILABLE_MESSAGE,
+} from '@/features/messaging/utils/constants';
 import { requireShopPermission } from '@/libs/shop-permissions';
 import { parseMessageContext } from '@/features/messaging/utils/parse-context';
 import { notifyNewMessage } from '@/features/messaging/services/message-notify-server';
@@ -75,7 +78,7 @@ export async function POST(
     // A block either way ends the conversation for both of them.
     if (await isBlockedEitherWayServer(user.id, otherMemberIds)) {
       return NextResponse.json(
-        { error: 'You cannot send messages to this user.' },
+        { error: THREAD_UNAVAILABLE_MESSAGE },
         { status: 403, headers: AUTH_CACHE_HEADERS },
       );
     }

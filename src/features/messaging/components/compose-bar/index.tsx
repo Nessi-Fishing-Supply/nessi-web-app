@@ -15,6 +15,8 @@ import styles from './compose-bar.module.scss';
 interface ComposeBarProps {
   threadId: string;
   disabled?: boolean;
+  /** Shown above the composer while it is disabled, and read with the message box. */
+  disabledReason?: string;
   threadType?: ThreadType;
   currentUserRole?: ParticipantRole;
   onMakeOffer?: () => void;
@@ -29,6 +31,7 @@ const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gi
 export default function ComposeBar({
   threadId,
   disabled = false,
+  disabledReason,
   threadType,
   currentUserRole,
   onMakeOffer,
@@ -40,6 +43,11 @@ export default function ComposeBar({
   const [menuPosition, setMenuPosition] = useState<{ bottom: number; left: number } | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [imageError, setImageError] = useState<string | null>(null);
+  // Why the last send failed, beside the composer. The draft stays in the box so nothing typed is
+  // lost; editing it clears the reason.
+  const [sendError, setSendError] = useState<string | null>(null);
+  const reasonId = useId();
+  const sendErrorId = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // The "+" menu is a real menu (audit A-S7): focus moves to its first item, arrows / Home / End
   // move within it, and Escape or Tab close it without dropping focus to <body>.
@@ -61,10 +69,14 @@ export default function ComposeBar({
     currentUserId: user?.id ?? '',
     onSuccess: () => {
       setValue('');
+      setSendError(null);
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
         textareaRef.current.focus();
       }
+    },
+    onError: (error) => {
+      setSendError(error.message || 'Your message was not sent. Try again.');
     },
   });
 
@@ -93,6 +105,7 @@ export default function ComposeBar({
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setValue(e.target.value);
+      setSendError(null);
       adjustHeight();
 
       // Throttle typing broadcasts to once per second
@@ -210,9 +223,21 @@ export default function ComposeBar({
         isPending={isUploadPending}
       />
 
+      {disabled && disabledReason && (
+        <p id={reasonId} className={styles.unavailable}>
+          {disabledReason}
+        </p>
+      )}
+
       {imageError && (
         <p className={styles.imageError} role="alert">
           {imageError}
+        </p>
+      )}
+
+      {sendError && !disabled && (
+        <p id={sendErrorId} className={styles.imageError} role="alert">
+          {sendError}
         </p>
       )}
 
@@ -300,6 +325,10 @@ export default function ComposeBar({
         aria-multiline="true"
         rows={1}
         disabled={disabled}
+        aria-describedby={
+          disabled && disabledReason ? reasonId : sendError ? sendErrorId : undefined
+        }
+        aria-invalid={sendError && !disabled ? true : undefined}
       />
 
       <button

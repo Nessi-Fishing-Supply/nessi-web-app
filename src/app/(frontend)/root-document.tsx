@@ -33,8 +33,11 @@ const dmSerif = DM_Serif_Display({
  */
 export default function RootDocument({
   children,
+  shellPathname,
 }: Readonly<{
   children: React.ReactNode;
+  /** The 404 document's fixed shell pathname (see `AppShell`'s `pathname`). */
+  shellPathname?: string;
 }>) {
   return (
     /* The font variables belong on <html>, not <body>.
@@ -50,7 +53,9 @@ export default function RootDocument({
         <Providers>
           {/* SiteFooter is passed as a slot, not imported by AppShell: AppShell is a client
               component, and the footer is static markup that has no business in the bundle. */}
-          <AppShell footer={<SiteFooter />}>{children}</AppShell>
+          <AppShell footer={<SiteFooter />} pathname={shellPathname}>
+            {children}
+          </AppShell>
           <div id={MODAL_ROOT_ID} />
         </Providers>
         <Analytics />

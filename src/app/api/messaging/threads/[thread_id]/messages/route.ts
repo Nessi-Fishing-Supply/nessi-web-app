@@ -2,6 +2,7 @@ import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
 import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
+import { THREAD_UNAVAILABLE_MESSAGE } from '@/features/messaging/utils/constants';
 import type { NextRequest } from 'next/server';
 import {
   getMessagesServer,
@@ -138,7 +139,7 @@ export async function POST(
     // A block either way ends the conversation for both of them.
     if (await isBlockedEitherWayServer(user.id, otherMemberIds)) {
       return NextResponse.json(
-        { error: 'You cannot send messages to this user.' },
+        { error: THREAD_UNAVAILABLE_MESSAGE },
         { status: 403, headers: AUTH_CACHE_HEADERS },
       );
     }

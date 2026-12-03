@@ -2,7 +2,7 @@ import ListingCard from '@/features/listings/components/listing-card';
 import ListingGrid from '@/features/listings/components/listing-grid';
 import Reveal from '@/components/layout/reveal';
 import EmptyState from '@/components/layout/empty-state';
-import { getActiveListingsServer } from '@/features/listings/services/listing-server';
+import { getJustListed } from '@/features/editorial/services/editorial';
 
 /** How many cards the front door shows before browse takes over. */
 const HOME_LISTING_LIMIT = 12;
@@ -17,7 +17,7 @@ const HOME_LISTING_LIMIT = 12;
 export default async function ListingsSection() {
   let listings;
   try {
-    listings = (await getActiveListingsServer()).slice(0, HOME_LISTING_LIMIT);
+    listings = await getJustListed(HOME_LISTING_LIMIT);
   } catch {
     // One failed query must not take the front door down with it.
     return null;

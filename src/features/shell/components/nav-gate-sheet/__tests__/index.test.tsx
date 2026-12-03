@@ -105,6 +105,12 @@ describe('NavGateSheet', () => {
     expect(
       screen.getByRole('dialog', { name: "Your role can't view messages for Reel Deals" }),
     ).toBeInTheDocument();
+    // The same words the Inbox page's route guard says, from the same route table.
+    expect(
+      screen.getByText(
+        "Your role in Reel Deals doesn't include messages. Ask the owner if you need it.",
+      ),
+    ).toBeInTheDocument();
     openGate('sell-no-permission');
     expect(
       screen.getByRole('dialog', { name: "Your role can't create listings for Reel Deals" }),

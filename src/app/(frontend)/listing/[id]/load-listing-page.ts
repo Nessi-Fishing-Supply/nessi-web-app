@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { getListingWithSellerServer } from '@/features/listings/services/listing-server';
 import { isBlockedByServer } from '@/features/blocks';
+import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
 import { createClient } from '@/libs/supabase/server';
 
 /**
@@ -21,5 +22,11 @@ export const loadListingPage = cache(async (id: string) => {
   const currentUserId = user?.id ?? null;
 
   if (await isBlockedByServer(currentUserId, listing.seller_id)) return null;
-  return { listing, currentUserId };
+  // The seller did not block the viewer (that 404s above), but the viewer may have blocked the
+  // seller: the listing stays readable, while offers and messages to them are closed. The page
+  // says so on "Make an offer" instead of failing after the offer is submitted.
+  const offersUnavailable = currentUserId
+    ? await isBlockedEitherWayServer(currentUserId, [listing.seller_id], supabase)
+    : false;
+  return { listing, currentUserId, offersUnavailable };
 });

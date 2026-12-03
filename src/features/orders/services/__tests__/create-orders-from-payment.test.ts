@@ -16,6 +16,11 @@ vi.mock('@/features/notifications/utils/dispatch-notification', () => ({
   dispatchNotification: notify,
 }));
 
+const resolve = vi.hoisted(() => vi.fn());
+vi.mock('@/features/notifications/services/resolve-notifications', () => ({
+  resolveNotificationsServer: resolve,
+}));
+
 const BUYER = 'buyer-1';
 const PI = 'pi_multi';
 
@@ -407,5 +412,70 @@ describe('fulfillCheckoutPayment', () => {
     expect(bodies.some((b) => b.endsWith('Ship it.'))).toBe(true);
     expect(bodies.some((b) => b.endsWith('Arrange the pickup.'))).toBe(true);
     expect(bodies.some((b) => b.includes('Ship it or arrange'))).toBe(false);
+  });
+});
+
+describe('an order placed at an accepted offer settles the offer notifications', () => {
+  it('rewords the buyer\'s "accepted" as Bought at $X and the seller\'s as Sold at $X, linking the order', async () => {
+    resolve.mockClear();
+    const offerLine = buildCheckoutLine({
+      cartItemId: 'cart-net',
+      quantity: 1,
+      priceAtAddCents: 6000,
+      agreedPriceCents: 4500,
+      agreedOfferId: 'offer-9',
+      listing: {
+        id: 'net',
+        title: 'Fishpond Nomad net',
+        cover_photo_url: null,
+        price_cents: 6000,
+        quantity: 1,
+        status: 'active',
+        seller_id: 'seller-a',
+        shop_id: null,
+        shipping_paid_by: 'buyer',
+        shipping_price_cents: 900,
+        deleted_at: null,
+      },
+      seller: { key: 'member:seller-a', name: 'seller-a', href: null, avatarUrl: null },
+    });
+    const co: FulfillmentCheckout = {
+      ...checkout,
+      id: 'co-offer',
+      lines: [offerLine],
+      totalCents: offerLine.totalCents,
+    };
+    const { store } = fakeStore(co, [reservedByBuyer('net')]);
+    await fulfillCheckoutPayment({
+      paymentIntent: {
+        id: 'pi_offer',
+        amount: co.totalCents,
+        metadata: { checkout_id: 'co-offer' },
+      },
+      store,
+      gateway: fakeGateway(),
+    });
+
+    // Whoever accepted, the buyer's notifications about the offer become the purchase, and every
+    // other recipient's (the seller, or the shop's staff) become the sale.
+    const types = ['offer_received', 'offer_countered', 'offer_accepted'];
+    expect(resolve).toHaveBeenCalledWith(
+      { types, offerId: 'offer-9', userId: BUYER },
+      { body: 'Fishpond Nomad net. Bought at $45.00.', link: '/dashboard/orders?orderId=order-1' },
+    );
+    expect(resolve).toHaveBeenCalledWith(
+      { types, offerId: 'offer-9', excludeUserId: BUYER },
+      { body: 'Fishpond Nomad net. Sold at $45.00.', link: '/dashboard/sales?orderId=order-1' },
+    );
+  });
+
+  it('touches no notification for an order at the listed price', async () => {
+    resolve.mockClear();
+    const { store } = fakeStore(
+      checkout,
+      lines.map((l) => reservedByBuyer(l.listingId, 5)),
+    );
+    await fulfillCheckoutPayment({ paymentIntent: pi, store, gateway: fakeGateway() });
+    expect(resolve).not.toHaveBeenCalled();
   });
 });

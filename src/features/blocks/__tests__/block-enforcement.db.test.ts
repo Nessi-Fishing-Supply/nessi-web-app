@@ -61,6 +61,17 @@ async function send(threadId: string, content: string) {
   );
 }
 
+async function getThread(threadId: string) {
+  const { GET } = await import('@/app/api/messaging/threads/[thread_id]/route');
+  const res = await GET(
+    new Request(`http://localhost/api/messaging/threads/${threadId}`, {
+      headers: { 'X-Nessi-Context': 'member' },
+    }) as never,
+    { params: Promise.resolve({ thread_id: threadId }) },
+  );
+  return (await res.json()) as { can_send?: boolean };
+}
+
 async function makeOffer() {
   const { POST } = await import('@/app/api/offers/route');
   return POST(
@@ -115,7 +126,19 @@ describe.skipIf(!reachable)('a block, enforced', () => {
 
   it('nor send a message in the conversation they already had', async () => {
     await signInAs('dev@nessi.test');
-    expect((await send(threadId, 'Hello again')).status).toBe(403);
+    const res = await send(threadId, 'Hello again');
+    expect(res.status).toBe(403);
+    // The reason names no one: the blocked side is not told who blocked whom.
+    expect(((await res.json()) as { error: string }).error).toBe(
+      "You can't send messages in this conversation.",
+    );
+  });
+
+  it('and the thread tells both sides, before they type, that sending is unavailable', async () => {
+    await signInAs('dev@nessi.test');
+    expect((await getThread(threadId)).can_send).toBe(false);
+    await signInAs('sam@nessi.test');
+    expect((await getThread(threadId)).can_send).toBe(false);
   });
 
   it('nor make Sam an offer', async () => {
@@ -129,10 +152,36 @@ describe.skipIf(!reachable)('a block, enforced', () => {
     expect((await send(threadId, 'Still there?')).status).toBe(403);
   });
 
+  it('the blocker sees why they cannot make an offer, before opening the offer sheet', async () => {
+    // This time Dev is the blocker: the listing stays visible to him, the offer does not.
+    await setBlock(false);
+    await signInAs('dev@nessi.test');
+    await clients['dev@nessi.test']
+      .from('member_blocks')
+      .upsert(
+        { blocker_id: DEV, blocked_id: SAM },
+        { onConflict: 'blocker_id,blocked_id', ignoreDuplicates: true },
+      );
+    try {
+      const { loadListingPage } = await import('@/app/(frontend)/listing/[id]/load-listing-page');
+      const page = await loadListingPage(SAM_LISTING);
+      expect(page?.offersUnavailable).toBe(true);
+    } finally {
+      await clients['dev@nessi.test']
+        .from('member_blocks')
+        .delete()
+        .eq('blocker_id', DEV)
+        .eq('blocked_id', SAM);
+    }
+  });
+
   it('unblocking lets them talk again', async () => {
     await setBlock(false);
     await signInAs('dev@nessi.test');
     const res = await startThread(SAM);
     expect([201, 409]).toContain(res.status);
+    expect((await getThread(threadId)).can_send).toBe(true);
+    const { loadListingPage } = await import('@/app/(frontend)/listing/[id]/load-listing-page');
+    expect((await loadListingPage(SAM_LISTING))?.offersUnavailable).toBe(false);
   });
 });

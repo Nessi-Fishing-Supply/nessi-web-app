@@ -17,6 +17,7 @@ import {
   confirmationLead,
   confirmationNextStep,
 } from '@/features/checkout/utils/confirmation-copy';
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './checkout-complete.module.scss';
 
 const MAX_POLLS = 30;
@@ -201,17 +202,22 @@ export default function CheckoutComplete() {
                     )}
                   </div>
                   {order.sellerName && (
-                    <p className={styles.orderMeta}>
-                      From{' '}
-                      {order.sellerHref ? (
-                        <Link href={order.sellerHref} className={styles.sellerLink}>
-                          {order.sellerName}
-                        </Link>
-                      ) : (
-                        order.sellerName
-                      )}
-                      {order.quantity && order.quantity > 1 ? ` · Qty ${order.quantity}` : ''}
-                    </p>
+                    <MetaLine
+                      className={styles.orderMeta}
+                      parts={[
+                        <>
+                          From{' '}
+                          {order.sellerHref ? (
+                            <Link href={order.sellerHref} className={styles.sellerLink}>
+                              {order.sellerName}
+                            </Link>
+                          ) : (
+                            order.sellerName
+                          )}
+                        </>,
+                        order.quantity && order.quantity > 1 ? `Qty ${order.quantity}` : null,
+                      ]}
+                    />
                   )}
                   <p className={styles.orderNext}>{confirmationNextStep(order)}</p>
                 </div>

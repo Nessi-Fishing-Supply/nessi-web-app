@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import RootDocument from './(frontend)/root-document';
 import NotFoundPage from '@/features/shell/components/not-found-page';
+import { NOT_FOUND_PATHNAME } from '@/features/shell/constants';
 
 export const metadata: Metadata = {
   // Absolute: no layout wraps this file, so the `%s | Nessi` template never applies (A-M1).
@@ -17,7 +18,10 @@ export const metadata: Metadata = {
  */
 export default function GlobalNotFound() {
   return (
-    <RootDocument>
+    // The shell is drawn for a fixed pathname: Next renders this page's server HTML as
+    // "/_not-found" while the browser reads the real URL, and a URL that looks like a dashboard
+    // page would otherwise hydrate a different top bar (React #418).
+    <RootDocument shellPathname={NOT_FOUND_PATHNAME}>
       <NotFoundPage />
     </RootDocument>
   );

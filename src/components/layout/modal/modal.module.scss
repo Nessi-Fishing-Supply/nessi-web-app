@@ -54,6 +54,14 @@
 
   // DS: fade + scale(0.96 → 1), 180ms ease-out.
   animation: modal-panel-in var(--duration-200) var(--easing-out);
+
+  // The panel takes focus only as the trap's fallback target (`tabIndex={-1}`), never by Tab. It
+  // is not a control, so it draws no ring: the global :focus-visible ring outlined the whole crop
+  // dialog in green when its opener had been used from the keyboard.
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
 }
 
 .modalTitle {

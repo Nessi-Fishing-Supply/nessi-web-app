@@ -6,6 +6,8 @@ import { sendEmail } from '@/features/email/services/send-email';
 import { deliverEmail } from '@/features/shops/utils/deliver-email';
 import { inviteUrl } from '@/features/shops/utils/invite-url';
 import { inviteToShop } from '@/features/email/templates/invite-to-shop';
+import { repointNotificationsServer } from '@/features/notifications/services/resolve-notifications';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 
 // Resends a shop invite email with a refreshed token and expiry.
 export async function POST(
@@ -67,6 +69,13 @@ export async function POST(
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
+
+    // The invitee's in-app notification follows the new token: the same one, unread again, so
+    // they hold one live invite rather than one per send, and the old link is not left behind.
+    await repointNotificationsServer(
+      { types: ['shop_invite'], link: notificationLinks.shopInvite(invite.token) },
+      notificationLinks.shopInvite(newToken),
+    );
 
     // Get shop name, inviter name, and role name for email
     const [{ data: shop }, { data: inviter }, { data: role }] = await Promise.all([

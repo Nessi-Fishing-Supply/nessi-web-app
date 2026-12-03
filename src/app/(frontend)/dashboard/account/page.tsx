@@ -21,6 +21,7 @@ import SellerSettings from '@/features/members/components/account/seller-setting
 import AddressList from '@/features/addresses/components/address-list';
 import type { DeletionBlockers } from '@/features/auth/services/account-deletion';
 import type { Member } from '@/features/members/types/member';
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './account.module.scss';
 
 /**
@@ -227,9 +228,14 @@ export default function Account() {
                     <li key={order.id}>
                       <Link href={order.href} className={styles.blockerLink}>
                         <span className={styles.blockerTitle}>{order.title}</span>
-                        <span className={styles.blockerState}>
-                          {order.role === 'buyer' ? 'You bought it' : 'You sold it'} · {order.state}
-                        </span>
+                        <MetaLine
+                          as="span"
+                          className={styles.blockerState}
+                          parts={[
+                            order.role === 'buyer' ? 'You bought it' : 'You sold it',
+                            order.state,
+                          ]}
+                        />
                         <HiChevronRight aria-hidden="true" />
                       </Link>
                     </li>

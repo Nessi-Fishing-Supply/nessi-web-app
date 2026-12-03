@@ -41,6 +41,7 @@ import HubQuickActions, {
 } from '@/features/dashboard/components/hub-quick-actions';
 import HubSalesCard from '@/features/dashboard/components/hub-sales-card';
 import HubActivity from '@/features/dashboard/components/hub-activity';
+import { shopActivity } from '@/features/dashboard/utils/shop-activity';
 import HubSkeleton from '@/features/dashboard/components/hub-skeleton';
 import HubBuyerOrders from '@/features/dashboard/components/hub-buyer-orders';
 import { useHubSummary, type HubSummary } from '@/features/dashboard/hooks/use-hub-summary';
@@ -472,10 +473,18 @@ export default function AccountHub() {
 
         <div className={styles.aside}>
           <HubActivity
-            notifications={summary.notifications.data?.notifications ?? []}
+            notifications={
+              isShopCtx
+                ? shopActivity(summary.notifications.data?.notifications ?? [], {
+                    orderIds: (summary.sellerOrders.data ?? []).map((o) => o.id),
+                    listingIds: (summary.listings.data ?? []).map((l) => l.id),
+                  })
+                : (summary.notifications.data?.notifications ?? [])
+            }
             isLoading={summary.notifications.isLoading}
             isError={summary.notifications.isError}
             onRetry={() => void summary.notifications.refetch()}
+            shopName={isShopCtx ? (summary.shop?.shop_name ?? '') : undefined}
           />
 
           {isMemberCtx && !isSeller && (

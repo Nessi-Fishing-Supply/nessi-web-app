@@ -159,6 +159,21 @@ describe('useTabItems', () => {
     });
   });
 
+  it('decides every tab in shop context from the shop route table, as the side nav does', async () => {
+    authState.user = { id: 'u1' };
+    getMyShopRole.mockResolvedValue(shopRole('none'));
+    asShop();
+    const { result } = renderHook(() => useTabItems(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current[2].gate).toBeDefined());
+    const { canOpenInShop } = await import('@/features/shops/config/shop-route-access');
+    const perms = shopRole('none').shop_roles.permissions;
+    for (const tab of result.current.filter((t) => t.id !== 'home' && t.id !== 'browse')) {
+      expect(!!tab.gate).toBe(!canOpenInShop(tab.href, perms as never));
+      // A tab the role cannot open carries no unread dot for the shop's inbox.
+      if (tab.gate) expect(tab.dot).toBeFalsy();
+    }
+  });
+
   it('renders Inbox as a plain link in a shop with messaging access', async () => {
     authState.user = { id: 'u1' };
     getMyShopRole.mockResolvedValue(shopRole('view'));

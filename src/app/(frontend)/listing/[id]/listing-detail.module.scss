@@ -278,6 +278,14 @@
   margin-bottom: var(--spacing-600);
 }
 
+// Why "Make an offer" cannot go ahead, said under the button instead of failing after submit.
+.offerNote {
+  margin: 0;
+  font-size: var(--font-size-300);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
 /* A text button, so its tap target is invisible padding: 44px tall on touch screens (it was 31),
    back to its compact height at lg, where a pointer aims and the buy column stays tight. */
 .messageLink {

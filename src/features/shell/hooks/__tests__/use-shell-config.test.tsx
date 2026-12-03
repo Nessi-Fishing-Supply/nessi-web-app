@@ -27,3 +27,19 @@ describe('useShellConfig', () => {
     expect(result.current.activeTab).toBe('browse');
   });
 });
+
+describe('useShellConfig on the 404 document', () => {
+  it('reads the fixed not-found pathname, not the URL, so server and browser render the same shell', async () => {
+    const { ShellPathnameProvider, NOT_FOUND_PATHNAME } =
+      await import('@/features/shell/context/shell-pathname');
+    // On the server Next reports "/_not-found" for an unmatched URL; the browser reports the URL.
+    // A dashboard-looking URL would draw a "detail" top bar in the browser only (React #418).
+    nav.pathname = '/dashboard/no-such-page';
+    const wrapper = ({ children }: { children: React.ReactNode }) => (
+      <ShellPathnameProvider pathname={NOT_FOUND_PATHNAME}>{children}</ShellPathnameProvider>
+    );
+    const { result } = renderHook(() => useShellConfig(), { wrapper });
+    expect(result.current.topBar).toBe('brand');
+    expect(result.current.detailTitle).toBeUndefined();
+  });
+});

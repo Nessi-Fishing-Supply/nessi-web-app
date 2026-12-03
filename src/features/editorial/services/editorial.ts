@@ -8,6 +8,11 @@ import {
   selectPriceDrops,
 } from '@/features/editorial/utils/merchandising';
 import { LISTING_CARD_SELECT, attachSellers } from '@/features/listings/services/listing-seller';
+import {
+  excludeViewerListings,
+  getSignedInViewerOwnership,
+  withoutViewerListings,
+} from '@/features/listings/services/viewer-exclusion';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import type {
   FeaturedListing,
@@ -40,22 +45,21 @@ const SHOP_PREVIEW_COUNT = 3;
 export async function getFeaturedListing(): Promise<FeaturedListing | null> {
   try {
     const supabase = await createClient();
-    // A signed-in member is never shown their own listing as the front page's feature (SB-S27).
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    // A UUID no listing has, so the filter is the same shape signed in or not.
-    const viewerId = user?.id ?? '00000000-0000-0000-0000-000000000000';
+    // A signed-in member is never shown their own listing, or their shop's, as the front page's
+    // feature (SB-S27).
+    const ownership = await getSignedInViewerOwnership(supabase);
 
     // The hand-picked one first, and `status` is part of the filter rather than checked afterwards:
     // a feature that has since sold should fall through to the rule, not render as sold.
-    const { data: flagged } = await supabase
-      .from('listings')
-      .select(LISTING_CARD_SELECT)
-      .eq('is_featured', true)
-      .eq('status', 'active')
-      .eq('is_visible', true)
-      .neq('seller_id', viewerId)
+    const { data: flagged } = await excludeViewerListings(
+      supabase
+        .from('listings')
+        .select(LISTING_CARD_SELECT)
+        .eq('is_featured', true)
+        .eq('status', 'active')
+        .eq('is_visible', true),
+      ownership,
+    )
       .order('published_at', { ascending: false })
       .limit(1);
 
@@ -66,12 +70,14 @@ export async function getFeaturedListing(): Promise<FeaturedListing | null> {
 
     // Nothing flagged, or the flag pointed at something no longer for sale. Most-watched is the
     // rule because it is the closest honest proxy for "the thing people are interested in".
-    const { data: derived } = await supabase
-      .from('listings')
-      .select(LISTING_CARD_SELECT)
-      .eq('status', 'active')
-      .eq('is_visible', true)
-      .neq('seller_id', viewerId)
+    const { data: derived } = await excludeViewerListings(
+      supabase
+        .from('listings')
+        .select(LISTING_CARD_SELECT)
+        .eq('status', 'active')
+        .eq('is_visible', true),
+      ownership,
+    )
       .order('watcher_count', { ascending: false })
       .limit(1);
 
@@ -87,28 +93,33 @@ export async function getFeaturedListing(): Promise<FeaturedListing | null> {
 export async function getHighlightShop(): Promise<HighlightShop | null> {
   try {
     const supabase = await createClient();
+    // Never a shop the viewer works in: Home does not sell a member their own shop.
+    const ownership = await getSignedInViewerOwnership(supabase);
+    const notMine = <Q extends { not: (c: string, o: string, v: string) => unknown }>(q: Q): Q =>
+      ownership && ownership.shopIds.length > 0
+        ? (q.not('id', 'in', `(${ownership.shopIds.join(',')})`) as Q)
+        : q;
 
     const select =
       'id, slug, shop_name, tagline, identity_tags, avatar_url, hero_banner_url, average_rating, total_transactions';
 
     // A flagged shop with no tagline is skipped rather than shown with invented copy: the quote is
     // the shop's own words or the block does not run.
-    const { data: flagged } = await supabase
-      .from('shops')
-      .select(select)
-      .eq('is_featured', true)
-      .eq('status', 'active')
-      .not('tagline', 'is', null)
-      .limit(1);
+    const { data: flagged } = await notMine(
+      supabase
+        .from('shops')
+        .select(select)
+        .eq('is_featured', true)
+        .eq('status', 'active')
+        .not('tagline', 'is', null),
+    ).limit(1);
 
     let row = flagged?.[0];
 
     if (!row) {
-      const { data: fallback } = await supabase
-        .from('shops')
-        .select(select)
-        .eq('status', 'active')
-        .not('tagline', 'is', null)
+      const { data: fallback } = await notMine(
+        supabase.from('shops').select(select).eq('status', 'active').not('tagline', 'is', null),
+      )
         .order('average_rating', { ascending: false, nullsFirst: false })
         .limit(1);
       row = fallback?.[0];
@@ -207,13 +218,18 @@ export async function getMakerStories(limit = 1): Promise<MakerStory[]> {
 export async function getRecentSales(limit = 8): Promise<RecentSale[]> {
   try {
     const supabase = await createClient();
+    // A seller is not shown their own sales as proof that gear moves here.
+    const ownership = await getSignedInViewerOwnership(supabase);
 
-    const { data } = await supabase
-      .from('listings')
-      .select('id, title, price_cents, cover_photo_url, sold_at')
-      .eq('status', 'sold')
-      .not('sold_at', 'is', null)
-      .not('cover_photo_url', 'is', null)
+    const { data } = await excludeViewerListings(
+      supabase
+        .from('listings')
+        .select('id, title, price_cents, cover_photo_url, sold_at')
+        .eq('status', 'sold')
+        .not('sold_at', 'is', null)
+        .not('cover_photo_url', 'is', null),
+      ownership,
+    )
       .order('sold_at', { ascending: false })
       .limit(limit);
 
@@ -245,6 +261,8 @@ const UNDER_PRICE_CENTS = 5000;
  */
 export async function getMerchandisedRows(): Promise<MerchandisedRow[]> {
   const supabase = await createClient();
+  // Resolved from this request's signed-in member, so the rows are that member's alone.
+  const ownership = await getSignedInViewerOwnership(supabase).catch(() => null);
 
   const priceDrops = async (): Promise<MerchandisedRow | null> => {
     const admin = createAdminClient();
@@ -265,7 +283,8 @@ export async function getMerchandisedRows(): Promise<MerchandisedRow[]> {
       .eq('is_visible', true)
       .is('deleted_at', null);
 
-    const picked = selectPriceDrops(drops, attachSellers(data)).slice(0, MERCH_MAX_LISTINGS);
+    const mine = withoutViewerListings(attachSellers(data), ownership);
+    const picked = selectPriceDrops(drops, mine).slice(0, MERCH_MAX_LISTINGS);
     if (!hasEnoughStock(picked)) return null;
     return {
       id: 'price-drops',
@@ -277,13 +296,16 @@ export async function getMerchandisedRows(): Promise<MerchandisedRow[]> {
   };
 
   const mostWatched = async (): Promise<MerchandisedRow | null> => {
-    const { data } = await supabase
-      .from('listings')
-      .select(LISTING_CARD_SELECT)
-      .eq('status', 'active')
-      .eq('is_visible', true)
-      .is('deleted_at', null)
-      .gt('watcher_count', 0)
+    const { data } = await excludeViewerListings(
+      supabase
+        .from('listings')
+        .select(LISTING_CARD_SELECT)
+        .eq('status', 'active')
+        .eq('is_visible', true)
+        .is('deleted_at', null)
+        .gt('watcher_count', 0),
+      ownership,
+    )
       .order('watcher_count', { ascending: false })
       .limit(MERCH_MAX_LISTINGS);
     const rows = attachSellers(data);
@@ -298,13 +320,16 @@ export async function getMerchandisedRows(): Promise<MerchandisedRow[]> {
   };
 
   const underFifty = async (): Promise<MerchandisedRow | null> => {
-    const { data } = await supabase
-      .from('listings')
-      .select(LISTING_CARD_SELECT)
-      .eq('status', 'active')
-      .eq('is_visible', true)
-      .is('deleted_at', null)
-      .lt('price_cents', UNDER_PRICE_CENTS)
+    const { data } = await excludeViewerListings(
+      supabase
+        .from('listings')
+        .select(LISTING_CARD_SELECT)
+        .eq('status', 'active')
+        .eq('is_visible', true)
+        .is('deleted_at', null)
+        .lt('price_cents', UNDER_PRICE_CENTS),
+      ownership,
+    )
       .order('watcher_count', { ascending: false })
       .order('created_at', { ascending: false })
       .limit(MERCH_MAX_LISTINGS);
@@ -321,6 +346,29 @@ export async function getMerchandisedRows(): Promise<MerchandisedRow[]> {
 
   const settled = await Promise.allSettled([priceDrops(), mostWatched(), underFifty()]);
   return settled.flatMap((r) => (r.status === 'fulfilled' && r.value ? [r.value] : []));
+}
+
+/**
+ * "Just listed": the newest active listings, less the viewer's own and their shops'.
+ * Throws on a failed query; `ListingsSection` drops the block.
+ */
+export async function getJustListed(limit: number): Promise<ListingWithPhotos[]> {
+  const supabase = await createClient();
+  const ownership = await getSignedInViewerOwnership(supabase);
+  const { data, error } = await excludeViewerListings(
+    supabase
+      .from('listings')
+      .select(LISTING_CARD_SELECT)
+      .eq('status', 'active')
+      .eq('is_visible', true)
+      .is('deleted_at', null),
+    ownership,
+  )
+    .order('created_at', { ascending: false })
+    .order('position', { referencedTable: 'listing_photos', ascending: true })
+    .limit(limit);
+  if (error) throw new Error(`Failed to fetch new listings: ${error.message}`);
+  return attachSellers(data);
 }
 
 /**

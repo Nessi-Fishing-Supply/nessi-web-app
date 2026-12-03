@@ -11,6 +11,7 @@ import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import type { NavGateReason } from '@/features/shell/types';
 import { useShop } from '@/features/shops/hooks/use-shops';
+import { noAccessSentence, shopRouteRule } from '@/features/shops/config/shop-route-access';
 import styles from './nav-gate-sheet.module.scss';
 
 const GUEST_TITLES = {
@@ -83,6 +84,11 @@ export default function NavGateSheet() {
       onClose={closeGate}
       initialFocusRef={firstButtonRef}
     >
+      {reason === 'inbox-no-permission' && (
+        <p className={styles.explanation}>
+          {noAccessSentence(shopName, shopRouteRule('/dashboard/messages')?.area ?? 'messages')}
+        </p>
+      )}
       <div className={styles.actions}>
         {isGuestReason(reason) ? (
           <>

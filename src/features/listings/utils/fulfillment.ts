@@ -56,16 +56,19 @@ export function pickupLocationLabel(listing: LocationFields): string | null {
   return parts.length > 0 ? parts.join(', ') : null;
 }
 
-/** The shipping line under a listing's price. */
-export function describeListingFulfillment(
+/**
+ * The shipping line under a listing's price, as its parts: "Shipping $18", "or local pickup in
+ * Duluth, MN". Render with `MetaLine`, which joins them with a middot that never starts a line.
+ */
+export function describeListingFulfillmentParts(
   listing: FulfillmentFields & LocationFields & { shipping_price_cents: number | null },
-): string {
+): string[] {
   const { ships, pickup } = getFulfillmentOptions(listing);
   const place = pickupLocationLabel(listing);
 
   if (!ships) {
-    if (!pickup) return 'Message the seller about delivery';
-    return place ? `Local pickup in ${place}` : 'Local pickup only';
+    if (!pickup) return ['Message the seller about delivery'];
+    return [place ? `Local pickup in ${place}` : 'Local pickup only'];
   }
 
   const shipping =
@@ -76,7 +79,14 @@ export function describeListingFulfillment(
         : 'Shipping quoted by the seller';
 
   if (pickup) {
-    return `${shipping} · ${place ? `or local pickup in ${place}` : 'or local pickup'}`;
+    return [shipping, place ? `or local pickup in ${place}` : 'or local pickup'];
   }
-  return place ? `${shipping} · Ships from ${place}` : shipping;
+  return place ? [shipping, `Ships from ${place}`] : [shipping];
+}
+
+/** The shipping line under a listing's price, as one string. */
+export function describeListingFulfillment(
+  listing: FulfillmentFields & LocationFields & { shipping_price_cents: number | null },
+): string {
+  return describeListingFulfillmentParts(listing).join(' · ');
 }

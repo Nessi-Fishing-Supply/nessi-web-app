@@ -27,6 +27,7 @@ import { useKeyboardOpen } from '@/features/shell/hooks/use-keyboard-open';
 import { useSellEntry } from '@/features/shell/hooks/use-sell-entry';
 import { hasFooter } from '@/features/shell/config/routes';
 import { useShellConfig } from '@/features/shell/hooks/use-shell-config';
+import { ShellPathnameProvider } from '@/features/shell/context/shell-pathname';
 import { useTabItems } from '@/features/shell/hooks/use-tab-items';
 import useShellStore, { selectAnyShellOverlayOpen } from '@/features/shell/stores/shell-store';
 import styles from './app-shell.module.scss';
@@ -41,6 +42,11 @@ export interface AppShellProps {
    * byte of it out of the browser bundle. The route registry still decides whether it renders.
    */
   footer?: React.ReactNode;
+  /**
+   * Draw the shell for this pathname instead of the URL's. Only the 404 document sets it
+   * (`NOT_FOUND_PATHNAME`), so its server HTML and the browser agree; see `shell-pathname.tsx`.
+   */
+  pathname?: string;
 }
 
 /**
@@ -50,7 +56,18 @@ export interface AppShellProps {
  * route registry so the step-1 `--shell-bottom-inset` / `--shell-top-inset` tokens resolve per
  * route.
  */
-export default function AppShell({ children, footer }: AppShellProps) {
+export default function AppShell({ children, footer, pathname }: AppShellProps) {
+  if (pathname) {
+    return (
+      <ShellPathnameProvider pathname={pathname}>
+        <AppShell footer={footer}>{children}</AppShell>
+      </ShellPathnameProvider>
+    );
+  }
+  return <AppShellBody footer={footer}>{children}</AppShellBody>;
+}
+
+function AppShellBody({ children, footer }: AppShellProps) {
   const config = useShellConfig();
   const items = useTabItems();
   const { onSell, busy } = useSellEntry();

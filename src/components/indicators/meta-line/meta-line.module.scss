@@ -1,11 +1,37 @@
-// A row of facts joined by middots, in ordinary inline flow so a long part can wrap inside
-// itself. The markup glues each middot to the part after it (a non-breaking space), so a wrap
-// carries the dot down to the next line rather than stranding it at the end of this one.
+// A row of facts joined by middots. Each part is a flex item that wraps as a unit (a long part
+// still wraps inside itself) and draws the middot introducing it in a gutter on its left.
+
+// The row is pulled left by one gutter and the line clips horizontally, so the first part of every
+// line, whichever line it is, has its gutter (and its middot) outside the box. That is the only
+// way to hide a separator at a wrap: CSS cannot otherwise tell which item starts a line.
 .line {
+  --meta-gutter: var(--spacing-300);
+
+  display: block;
   margin: 0;
+
+  // `clip` on one axis leaves the other visible (unlike `hidden`), so descenders and focus rings
+  // above and below are untouched.
+  overflow-x: clip;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--meta-gutter));
+}
+
+.part {
+  position: relative;
+  min-width: 0;
+  padding-left: var(--meta-gutter);
 }
 
 // Inherits the line's ink: a middot is visible text and must meet the same contrast (1.4.3).
 .separator {
+  position: absolute;
+  left: 0;
+  width: var(--meta-gutter);
   color: inherit;
+  text-align: center;
 }

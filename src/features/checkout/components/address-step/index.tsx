@@ -7,6 +7,7 @@ import Button from '@/components/controls/button';
 import Pill from '@/components/indicators/pill';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { MAX_ADDRESSES, type Address } from '@/features/addresses/types/address';
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './address-step.module.scss';
 
 interface AddressStepProps {
@@ -109,10 +110,13 @@ export default function AddressStep({
                   {address.is_default && <Pill color="primary">Default</Pill>}
                 </span>
                 <span className={styles.lines}>
-                  {address.label ? `${address.label} · ` : ''}
-                  {address.line1}
-                  {address.line2 ? `, ${address.line2}` : ''}
-                  <br />
+                  <MetaLine
+                    as="span"
+                    parts={[
+                      address.label,
+                      `${address.line1}${address.line2 ? `, ${address.line2}` : ''}`,
+                    ]}
+                  />
                   {address.city}, {address.state} {address.zip}
                 </span>
               </span>

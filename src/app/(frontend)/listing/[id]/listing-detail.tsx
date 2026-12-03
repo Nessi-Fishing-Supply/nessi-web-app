@@ -27,7 +27,7 @@ import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import { getCategoryLabel } from '@/features/listings/constants/category';
 import { formatListingAttributes } from '@/features/listings/utils/listing-attributes';
 import {
-  describeListingFulfillment,
+  describeListingFulfillmentParts,
   getFulfillmentOptions,
   pickupLocationLabel,
 } from '@/features/listings/utils/fulfillment';
@@ -40,24 +40,34 @@ import useContextStore from '@/features/context/stores/context-store';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import type { ListingWithPhotos, SellerIdentity } from '@/features/listings/types/listing';
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './listing-detail.module.scss';
 
 type Props = {
   listing: ListingWithPhotos;
   seller: SellerIdentity | null;
   currentUserId: string | null;
+  /** The viewer blocked this seller: offers and messages to them are closed, and the page says so. */
+  offersUnavailable?: boolean;
 };
 
 /** Past this many characters the display serif steps down so a long title does not run five lines. */
 const LONG_TITLE_CHARS = 60;
 
-export default function ListingDetail({ listing, seller, currentUserId }: Props) {
+export default function ListingDetail({
+  listing,
+  seller,
+  currentUserId,
+  offersUnavailable = false,
+}: Props) {
   const router = useRouter();
   const { showToast } = useToast();
   const { isAuthenticated, user } = useAuth();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [isOfferSheetOpen, setIsOfferSheetOpen] = useState(false);
+  // Shown in place of the offer sheet when an offer could only fail (the viewer blocked the seller).
+  const [offerNote, setOfferNote] = useState<string | null>(null);
   // The inline buy buttons. The sticky bar only appears once they have scrolled off the top, so a
   // buyer never sees two Add to Cart buttons stacked on the same screen.
   const [buyEl, setBuyEl] = useState<HTMLDivElement | null>(null);
@@ -167,6 +177,12 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
       });
       return;
     }
+    if (offersUnavailable) {
+      setOfferNote(
+        "You blocked this seller, so you can't make offers or message them. Unblock them in Account settings to trade again.",
+      );
+      return;
+    }
     setIsOfferSheetOpen(true);
   }
 
@@ -179,7 +195,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
   // Pickup names the city and state only — never a street.
   const fulfillment = getFulfillmentOptions(listing);
   const isPickupOnly = fulfillment.pickup && !fulfillment.ships;
-  const shippingLine = describeListingFulfillment(listing);
+  const shippingLine = describeListingFulfillmentParts(listing);
   const pickupPlace = pickupLocationLabel(listing);
   const attributeRows = formatListingAttributes(listing.category, listing.attributes);
 
@@ -244,15 +260,11 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
           {isSold ? (
             /* A sold listing is not for sale, so it shows no live price and no shipping promise. */
             <div className={styles.priceRow}>
-              <span className={styles.soldLine}>
-                Sold
-                {listing.sold_at && (
-                  <>
-                    {' · '}
-                    <LocalDate value={listing.sold_at} />
-                  </>
-                )}
-              </span>
+              <MetaLine
+                as="span"
+                className={styles.soldLine}
+                parts={['Sold', listing.sold_at ? <LocalDate value={listing.sold_at} /> : null]}
+              />
             </div>
           ) : (
             <>
@@ -273,16 +285,18 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                         : styles.shippingLabel
                     }
                   >
-                    {shippingLine}
+                    <MetaLine as="span" parts={shippingLine} />
                   </span>
                 </div>
               )}
               {(listedAt || watcherCount > 0) && (
-                <p className={styles.metaLine}>
-                  {listedAt && <LocalDate value={listedAt} prefix="Listed" />}
-                  {listedAt && watcherCount > 0 && ' · '}
-                  {watcherCount > 0 && `${watcherCount} watching`}
-                </p>
+                <MetaLine
+                  className={styles.metaLine}
+                  parts={[
+                    listedAt ? <LocalDate value={listedAt} prefix="Listed" /> : null,
+                    watcherCount > 0 ? `${watcherCount} watching` : null,
+                  ]}
+                />
               )}
             </>
           )}
@@ -349,9 +363,20 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   fullWidth
                   emphasis="primary"
                 />
-                <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  outline
+                  onClick={handleMakeOffer}
+                  aria-describedby={offerNote ? 'listing-offer-note' : undefined}
+                >
                   Make an offer
                 </Button>
+                {offerNote && (
+                  <p id="listing-offer-note" className={styles.offerNote} role="status">
+                    {offerNote}
+                  </p>
+                )}
               </ReadyGate>
               <div className={styles.protection}>
                 <BuyerProtection />
@@ -388,9 +413,20 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   fullWidth
                   emphasis="primary"
                 />
-                <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  outline
+                  onClick={handleMakeOffer}
+                  aria-describedby={offerNote ? 'listing-offer-note' : undefined}
+                >
                   Make an offer
                 </Button>
+                {offerNote && (
+                  <p id="listing-offer-note" className={styles.offerNote} role="status">
+                    {offerNote}
+                  </p>
+                )}
                 <button
                   type="button"
                   className={styles.messageLink}

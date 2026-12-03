@@ -15,7 +15,10 @@ import {
   type WizardPhoto,
 } from '@/features/listings/stores/wizard-photo-store';
 import { commitWizardPhotos } from '@/features/listings/utils/commit-wizard-photos';
-import { validateListingAttributes } from '@/features/listings/validations/attributes';
+import {
+  findChangedListingProblem,
+  type WizardListingData,
+} from '@/features/listings/validations/listing';
 
 import WizardErrorSummary from '../create-wizard/wizard-error-summary';
 import CategoryConditionStep from '../create-wizard/steps/category-condition-step';
@@ -125,11 +128,14 @@ export default function EditWizard({ listing }: EditWizardProps) {
   );
 
   // Hydrate store on mount and open on the first step: everything is editable, Photos included.
+  // The listing as loaded, the baseline Save compares against.
   const hydratedRef = useRef(false);
+  const originalRef = useRef<WizardListingData | null>(null);
   useEffect(() => {
     if (hydratedRef.current) return;
     hydratedRef.current = true;
     useEditWizardStore.getState().hydrate(listing);
+    originalRef.current = currentData();
     setStep(1);
   }, [listing, setStep]);
 
@@ -181,46 +187,35 @@ export default function EditWizard({ listing }: EditWizardProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveStep, step, photos, photosChanged]);
 
-  /** The checks the API would refuse, caught here so the seller lands on the field to fix. */
-  function findBlockingProblem(): BlockingProblem | null {
+  /** The listing as the wizards' shared check reads it: the store plus the photos here. */
+  function currentData(): WizardListingData {
     const state = useEditWizardStore.getState();
-    if (photosChanged && photosRef.current.length < 2) {
-      return { step: 1, errors: { photoCount: 'Add at least 2 photos' } };
-    }
-    // Only what this edit touched: a title fix must not be held up by an older listing's gaps.
-    const touched = (...fields: string[]) => fields.some((f) => state.changedFields.has(f));
-    if (state.category && touched('attributes', 'category')) {
-      const attributes = validateListingAttributes(state.category, state.attributes);
-      if (!attributes.ok) return { step: 3, errors: { attributes: attributes.error } };
-    }
-    if (touched('title') && state.title.trim().length < 10) {
-      return { step: 3, errors: { title: 'Title must be at least 10 characters' } };
-    }
-    if (touched('description') && state.description.trim().length < 20) {
-      return { step: 3, errors: { description: 'Description must be at least 20 characters' } };
-    }
-    if (touched('priceCents') && (state.priceCents < 100 || state.priceCents > 999900)) {
-      return { step: 4, errors: { priceCents: 'Price must be between $1.00 and $9,999.00' } };
-    }
-    const pickupOnly = state.shippingPreference === 'local_pickup';
-    if (
-      touched('shippingPreference', 'localPickup', 'locationCity', 'locationState') &&
-      (pickupOnly || state.localPickup)
-    ) {
-      const errors: Record<string, string> = {};
-      if (!state.locationCity.trim()) errors.locationCity = 'Add the city buyers pick up in';
-      if (!state.locationState) errors.locationState = 'Choose the state buyers pick up in';
-      if (Object.keys(errors).length > 0) return { step: pickupOnly ? 4 : 5, errors };
-    }
-    if (
-      touched('shippingPreference', 'shippingPaidBy', 'shippingPriceCents') &&
-      !pickupOnly &&
-      state.shippingPaidBy === 'buyer' &&
-      !(state.shippingPriceCents > 0)
-    ) {
-      return { step: 5, errors: { shippingPriceCents: 'Add what the buyer pays for shipping' } };
-    }
-    return null;
+    return {
+      photoCount: photosRef.current.length,
+      category: state.category,
+      condition: state.condition,
+      title: state.title,
+      description: state.description,
+      priceCents: state.priceCents,
+      shippingPreference: state.shippingPreference,
+      shippingPaidBy: state.shippingPaidBy,
+      weightOz: state.weightOz,
+      shippingPriceCents: state.shippingPriceCents,
+      localPickup: state.localPickup,
+      locationCity: state.locationCity,
+      locationState: state.locationState,
+      attributes: state.attributes,
+    };
+  }
+
+  /**
+   * The create wizard's own per-step schemas, run on the whole listing, refusing what this edit
+   * broke or touched (an older gap it leaves alone does not block a price fix). The API runs the
+   * same function on `PUT`, so Save is never refused there for something not shown here.
+   */
+  function findBlockingProblem(): BlockingProblem | null {
+    if (!originalRef.current) return null;
+    return findChangedListingProblem(originalRef.current, currentData());
   }
 
   async function handleSave() {

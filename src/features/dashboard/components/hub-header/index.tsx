@@ -6,6 +6,7 @@ import Avatar from '@/components/controls/avatar';
 import SettingsRow from '@/components/indicators/settings-row';
 import { formatMemberName } from '@/features/members/utils/format-name';
 import type { HubSummary } from '@/features/dashboard/hooks/use-hub-summary';
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './hub-header.module.scss';
 
 interface HubHeaderProps {
@@ -33,11 +34,13 @@ export default function HubHeader({ summary, onSwitch }: HubHeaderProps) {
           />
           <div className={styles.text}>
             <h1 className={styles.title}>{shopName}</h1>
-            <p className={styles.meta}>
-              {shop ? `${shop.follower_count} followers` : null}
-              {shop && memberName ? ' · ' : null}
-              {memberName ? `Logged in as ${memberName}` : null}
-            </p>
+            <MetaLine
+              className={styles.meta}
+              parts={[
+                shop ? `${shop.follower_count} followers` : null,
+                memberName ? `Logged in as ${memberName}` : null,
+              ]}
+            />
           </div>
         </div>
         {shop && (

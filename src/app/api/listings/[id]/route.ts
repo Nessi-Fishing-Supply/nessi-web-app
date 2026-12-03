@@ -3,6 +3,10 @@ import { canManageListing } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { scanText, logModerationFlag } from '@/libs/moderation';
 import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
+import {
+  findChangedListingProblem,
+  listingRowToWizardData,
+} from '@/features/listings/validations/listing';
 import { NextResponse } from 'next/server';
 import {
   cleanupExpiredReservationsServer,
@@ -89,7 +93,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 
     const { data: existing, error: fetchError } = await supabase
       .from('listings')
-      .select('seller_id, shop_id, category')
+      .select('*, listing_photos(id)')
       .eq('id', id)
       .is('deleted_at', null)
       .single();
@@ -157,6 +161,27 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       );
     }
     const filteredBody = checked.fields;
+
+    // A live listing stays one the wizards would publish: the same per-step check the edit wizard
+    // runs, refusing what this write breaks (a cleared weight, an empty price) but not an older
+    // gap it leaves alone. Drafts are allowed to be incomplete.
+    if (existing.status === 'active' || existing.status === 'reserved') {
+      const photoCount = (existing.listing_photos ?? []).length;
+      const before = listingRowToWizardData({ ...existing, photoCount });
+      const after = listingRowToWizardData({
+        ...existing,
+        ...(filteredBody as Partial<typeof existing>),
+        photoCount,
+      });
+      const problem = findChangedListingProblem(before, after);
+      if (problem) {
+        const [field, message] = Object.entries(problem.errors)[0];
+        return NextResponse.json(
+          { error: message, field, step: problem.step },
+          { status: 400, headers: AUTH_CACHE_HEADERS },
+        );
+      }
+    }
 
     // Text moderation: scan title and description if present
     const textFields = ['title', 'description'] as const;

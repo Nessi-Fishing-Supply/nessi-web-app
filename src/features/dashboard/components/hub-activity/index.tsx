@@ -14,6 +14,11 @@ interface HubActivityProps {
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
+  /**
+   * Acting as a shop: the rows are the shop's (see `shopActivity`), the empty state speaks for the
+   * shop, and there is no "See all", whose page lists the member's own notifications.
+   */
+  shopName?: string;
 }
 
 export default function HubActivity({
@@ -21,16 +26,20 @@ export default function HubActivity({
   isLoading,
   isError,
   onRetry,
+  shopName,
 }: HubActivityProps) {
+  const isShop = shopName !== undefined;
   const rows = notifications.slice(0, HUB_ACTIVITY_LIMIT);
 
   return (
     <div className={styles.root}>
       <div className={styles.header}>
         <h2 className={styles.title}>Activity</h2>
-        <Link href="/dashboard/notifications" className={styles.seeAll}>
-          See all
-        </Link>
+        {!isShop && (
+          <Link href="/dashboard/notifications" className={styles.seeAll}>
+            See all
+          </Link>
+        )}
       </div>
 
       {isError ? (
@@ -56,7 +65,9 @@ export default function HubActivity({
           <HiOutlineBell className={styles.emptyIcon} aria-hidden="true" />
           <p className={styles.emptyTitle}>No activity yet</p>
           <p className={styles.emptyDescription}>
-            Offers, messages, and order updates will show up here.
+            {isShop
+              ? `Sales and offers for ${shopName || 'this shop'} will show up here.`
+              : 'Offers, messages, and order updates will show up here.'}
           </p>
         </div>
       ) : (

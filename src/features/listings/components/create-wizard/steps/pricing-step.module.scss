@@ -172,14 +172,6 @@
   color: var(--color-neutral-700);
 }
 
-.feeComparisonDot {
-  font-size: var(--font-size-200);
-
-  // Decorative and aria-hidden, but still visible text. neutral-400 is 1.47:1 on the
-  // --surface-raised fee card; neutral-700 is 7.01:1, matching .feeComparisonItem beside it.
-  color: var(--color-neutral-700);
-}
-
 // Shipping toggle
 
 .shippingToggle {

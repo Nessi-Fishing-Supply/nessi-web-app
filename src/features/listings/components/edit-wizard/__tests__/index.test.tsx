@@ -51,7 +51,7 @@ const listing: ListingWithPhotos = {
   member_id: 'user-1',
   shop_id: null,
   title: 'Sage X 9ft 5wt',
-  description: 'Lightly used',
+  description: 'Lightly used, one season, no nicks in the blank.',
   brand: 'Sage',
   model: 'X',
   category: 'rods',
@@ -59,7 +59,7 @@ const listing: ListingWithPhotos = {
   price_cents: 45000,
   quantity: 1,
   shipping_paid_by: 'buyer',
-  shipping_price_cents: null,
+  shipping_price_cents: 1200,
   weight_oz: 16,
   status: 'active',
   is_visible: true,
@@ -232,8 +232,23 @@ describe('EditWizard — errors clear as each field becomes valid (verify-seller
 
   it('Pricing: a valid price clears the price error', async () => {
     await refuseSaveWith({ priceCents: 50 });
-    expect(summary()).toHaveTextContent('Price must be between');
+    expect(summary()).toHaveTextContent('Price must be at least $1.00');
     act(() => useEditWizardStore.getState().setField('priceCents', 4800));
+    await vi.waitFor(() => expect(summary()).toBeNull());
+  });
+
+  it('Pricing: an empty price says "Price is required", as the create wizard does', async () => {
+    await refuseSaveWith({ priceCents: 0 });
+    expect(summary()).toHaveTextContent('Price is required');
+    expect(summary()).not.toHaveTextContent('between');
+  });
+
+  it('Shipping: clearing the package weight of a buyer-paid listing is refused', async () => {
+    await refuseSaveWith({ weightOz: 0 });
+    expect(summary()).toHaveTextContent('Add the package weight');
+    expect(useEditWizardStore.getState().step).toBe(5);
+    expect(updateListing).not.toHaveBeenCalled();
+    act(() => useEditWizardStore.getState().setField('weightOz', 20));
     await vi.waitFor(() => expect(summary()).toBeNull());
   });
 

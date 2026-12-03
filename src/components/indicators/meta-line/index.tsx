@@ -12,9 +12,10 @@ interface MetaLineProps {
 /**
  * A row of facts joined by middots: "0 views · 0 watching · Listed today".
  *
- * Built from the non-empty parts only, and each middot travels with the part it introduces, so a
- * line never ends on a stranded "·" when a part is missing or the line wraps on a phone. Long
- * parts still wrap inside themselves.
+ * Built from the non-empty parts only. Each part is one wrapping unit that carries the middot
+ * introducing it, drawn in a gutter to its left. The row is pulled left by one gutter and clipped,
+ * so the first part on every line, the first line or a wrapped one, has its middot cut off: a line
+ * never starts with "·" and never ends with one (a phone at 390 showed "· Listed 4d ago").
  */
 export default function MetaLine({ parts, className, as: Tag = 'p' }: MetaLineProps) {
   const shown = parts.filter(
@@ -23,22 +24,23 @@ export default function MetaLine({ parts, className, as: Tag = 'p' }: MetaLinePr
   if (shown.length === 0) return null;
   return (
     <Tag className={`${styles.line}${className ? ` ${className}` : ''}`}>
-      {shown.map((part, index) => (
-        <span key={index} data-meta-part="">
-          {/* A breakable space before the dot, a non-breaking one after: a wrap moves the dot
-              down with its part instead of leaving it at the end of the line. */}
-          {index > 0 && (
-            <>
-              {' '}
-              <span className={styles.separator} aria-hidden="true">
-                ·
-              </span>
-              {'\u00a0'}
-            </>
-          )}
-          {part}
-        </span>
-      ))}
+      <span className={styles.parts}>
+        {shown.map((part, index) => (
+          <span key={index} className={styles.part} data-meta-part="">
+            {/* The space keeps the parts apart for a screen reader and a copy; the dot is
+                decoration and is hidden from both. */}
+            {index > 0 && (
+              <>
+                {' '}
+                <span className={styles.separator} aria-hidden="true" data-meta-separator="">
+                  ·
+                </span>
+              </>
+            )}
+            {part}
+          </span>
+        ))}
+      </span>
     </Tag>
   );
 }

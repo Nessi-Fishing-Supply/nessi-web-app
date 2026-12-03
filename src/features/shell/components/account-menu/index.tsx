@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import Avatar from '@/components/controls/avatar';
 import { getActiveHref } from '@/components/navigation/side-nav';
 import { useAuth } from '@/features/auth/context';
@@ -19,6 +18,8 @@ import { useShopsByMember } from '@/features/shops/hooks/use-shops';
 import type { ShopPermissionFeature, ShopPermissions } from '@/features/shops/types/permissions';
 import { hasAccess } from '@/features/shops/utils/check-permission';
 import { canOpenInShop } from '@/features/shops/config/shop-route-access';
+import MetaLine from '@/components/indicators/meta-line';
+import { useShellPathname } from '@/features/shell/context/shell-pathname';
 import styles from './account-menu.module.scss';
 
 interface MenuLink {
@@ -71,7 +72,7 @@ function AccountMenuPanel() {
   const { accountDot } = useShellBadges();
   const logout = useLogout();
   const activeContext = useContextStore.use.activeContext();
-  const pathname = usePathname();
+  const pathname = useShellPathname();
   const rootRef = useRef<HTMLDivElement>(null);
   const linkRefs = useRef<Array<HTMLAnchorElement | null>>([]);
 
@@ -245,9 +246,10 @@ function AccountMenuPanel() {
         <div className={styles.identityText}>
           <p className={styles.name}>{displayName}</p>
           {isShop && shopName && memberName ? (
-            <p className={styles.meta}>
-              Acting as {shopName} · Logged in as {memberName}
-            </p>
+            <MetaLine
+              className={styles.meta}
+              parts={[`Acting as ${shopName}`, `Logged in as ${memberName}`]}
+            />
           ) : null}
         </div>
       </div>

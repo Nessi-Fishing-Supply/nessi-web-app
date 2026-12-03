@@ -1,5 +1,13 @@
 @use '@/styles/mixins/breakpoints' as *;
 
+// Why the role cannot open the page: the route guard's own sentence, from the route table.
+.explanation {
+  margin: 0 0 var(--spacing-400);
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
 .actions {
   display: flex;
   flex-direction: column;

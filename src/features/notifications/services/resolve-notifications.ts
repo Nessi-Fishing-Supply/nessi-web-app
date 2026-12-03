@@ -9,6 +9,8 @@ import type { NotificationType } from '@/features/notifications/types/notificati
 export type NotificationSubject = {
   types: NotificationType[];
   userId?: string;
+  /** Everyone but this recipient (the other side of an offer, which may be a shop's staff). */
+  excludeUserId?: string;
   link?: string;
   offerId?: string;
 };
@@ -36,11 +38,43 @@ export async function resolveNotificationsServer(
       })
       .in('type', subject.types);
     if (subject.userId) query = query.eq('user_id', subject.userId);
+    if (subject.excludeUserId) query = query.neq('user_id', subject.excludeUserId);
     if (subject.link) query = query.eq('link', subject.link);
     if (subject.offerId) query = query.contains('data', { offer_id: subject.offerId });
     const { error } = await query;
     if (error) console.error('[resolveNotifications] update failed', error.message);
   } catch (error) {
     console.error('[resolveNotifications] failed', String(error));
+  }
+}
+
+/**
+ * The subject is live again under a new link (a resent invite gets a new token): its notification
+ * moves to that link and is unread again, so the recipient has one live notification, not one per
+ * send. Returns how many were moved (0 when the recipient had none). Never throws.
+ */
+export async function repointNotificationsServer(
+  subject: NotificationSubject,
+  link: string,
+): Promise<number> {
+  if (!subject.link && !subject.offerId) return 0;
+  try {
+    const admin = createAdminClient();
+    let query = (admin as any)
+      .from('notifications')
+      .update({ link, is_read: false })
+      .in('type', subject.types);
+    if (subject.userId) query = query.eq('user_id', subject.userId);
+    if (subject.link) query = query.eq('link', subject.link);
+    if (subject.offerId) query = query.contains('data', { offer_id: subject.offerId });
+    const { data, error } = await query.select('id');
+    if (error) {
+      console.error('[repointNotifications] update failed', error.message);
+      return 0;
+    }
+    return (data ?? []).length;
+  } catch (error) {
+    console.error('[repointNotifications] failed', String(error));
+    return 0;
   }
 }

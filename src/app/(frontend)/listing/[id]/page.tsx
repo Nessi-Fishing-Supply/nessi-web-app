@@ -57,9 +57,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   // The layout has already 404'd a missing listing; this is the same cached lookup.
   const loaded = await loadListingPage(id);
   if (!loaded) notFound();
-  const { listing, currentUserId } = loaded;
+  const { listing, currentUserId, offersUnavailable } = loaded;
 
   const { seller, ...listingData } = listing;
 
-  return <ListingDetail listing={listingData} seller={seller} currentUserId={currentUserId} />;
+  return (
+    <ListingDetail
+      listing={listingData}
+      seller={seller}
+      currentUserId={currentUserId}
+      offersUnavailable={offersUnavailable}
+    />
+  );
 }

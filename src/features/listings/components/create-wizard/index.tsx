@@ -24,8 +24,11 @@ import {
   updateListingStatus,
 } from '@/features/listings/services/listing';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
-import { STEP_SCHEMAS } from '@/features/listings/validations/listing';
-import type { ValidationError } from 'yup';
+import {
+  STEP_SCHEMAS,
+  collectErrors,
+  findListingProblem,
+} from '@/features/listings/validations/listing';
 
 import CategoryConditionStep from './steps/category-condition-step';
 import DetailsStep from './steps/details-step';
@@ -59,18 +62,6 @@ const STEP_LABELS: Record<number, string> = {
 
 /** What an element carrying a step's first error looks like, for moving focus to it. */
 const ERROR_FOCUS_SELECTOR = '[data-error-focus], [aria-invalid="true"]';
-
-function collectErrors(err: unknown): Record<string, string> {
-  const errors: Record<string, string> = {};
-  const validationError = err as ValidationError;
-  for (const e of validationError.inner ?? []) {
-    if (e.path && !errors[e.path]) errors[e.path] = e.message;
-  }
-  if (Object.keys(errors).length === 0 && validationError.path) {
-    errors[validationError.path] = validationError.message;
-  }
-  return errors;
-}
 
 /** Load a saved draft into the create wizard store, replacing whatever was there. */
 function hydrateStoreFromDraft(draft: ListingWithPhotos) {
@@ -432,19 +423,13 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
 
   async function handlePublish() {
     // Validate all steps before publishing; land on the first one with a problem, marked inline.
-    const data = getStepData();
-    for (let i = 0; i < STEP_SCHEMAS.length; i++) {
-      const schema = STEP_SCHEMAS[i];
-      if (!schema) continue;
-      if (i === 4 && isLocalPickup) continue; // skip shipping validation for local pickup
-      try {
-        await schema.validate(data, { abortEarly: false });
-      } catch (err) {
-        setDirection('backward');
-        setStep(i + 1);
-        showStepErrors(collectErrors(err), i + 1);
-        return;
-      }
+    // The same check the edit wizard and the API run (`findListingProblem`).
+    const problem = findListingProblem(getStepData());
+    if (problem) {
+      setDirection('backward');
+      setStep(problem.step);
+      showStepErrors(problem.errors, problem.step);
+      return;
     }
 
     setSaving(true);

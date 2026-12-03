@@ -4,6 +4,10 @@ import type { ListingStatus } from '@/features/listings/types/listing';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
 import {
+  findListingProblem,
+  listingRowToWizardData,
+} from '@/features/listings/validations/listing';
+import {
   cleanupExpiredReservationsServer,
   getLiveCheckoutHoldServer,
 } from '@/features/reservations/services/reservation-server';
@@ -90,6 +94,25 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         },
         { status: 400, headers: AUTH_CACHE_HEADERS },
       );
+    }
+
+    // Publishing a draft runs the create wizard's whole check: an incomplete draft cannot go live
+    // by calling this route directly. (Reactivating an archived listing changes no content.)
+    if (currentStatus === 'draft' && status === 'active') {
+      const { count } = await supabase
+        .from('listing_photos')
+        .select('id', { count: 'exact', head: true })
+        .eq('listing_id', id);
+      const problem = findListingProblem(
+        listingRowToWizardData({ ...listing, photoCount: count ?? 0 }),
+      );
+      if (problem) {
+        const [field, message] = Object.entries(problem.errors)[0];
+        return NextResponse.json(
+          { error: message, field, step: problem.step },
+          { status: 400, headers: AUTH_CACHE_HEADERS },
+        );
+      }
     }
 
     const updatePayload: Record<string, string | number | null> = { status };

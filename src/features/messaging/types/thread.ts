@@ -43,6 +43,11 @@ export type ThreadWithParticipants = MessageThread & {
   })[];
   my_unread_count: number;
   listing?: ThreadListingDetails | null;
+  /**
+   * Single-thread reads only: false when a block either way stops either side from writing. Says
+   * nothing about who blocked whom; the composer shows `THREAD_UNAVAILABLE_MESSAGE`.
+   */
+  can_send?: boolean;
 };
 
 export type CreateThreadResult = {

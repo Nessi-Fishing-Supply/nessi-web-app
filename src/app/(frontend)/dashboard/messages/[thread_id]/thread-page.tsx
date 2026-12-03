@@ -43,6 +43,7 @@ import { acceptOfferConfirmation } from '@/features/messaging/utils/offer-accept
 import ThreadList from '@/features/messaging/components/thread-list';
 import MessageThread from '@/features/messaging/components/message-thread';
 import ComposeBar from '@/features/messaging/components/compose-bar';
+import { THREAD_UNAVAILABLE_MESSAGE } from '@/features/messaging/utils/constants';
 import TypingIndicator from '@/features/messaging/components/typing-indicator';
 import OfferSheet from '@/features/messaging/components/offer-sheet';
 import ThreadActionsMenu from '@/features/messaging/components/thread-actions-menu';
@@ -294,8 +295,14 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   const iBlockedOther =
     !!otherParticipant &&
     (blockedMembers ?? []).some((b) => b.blocked_id === otherParticipant.member.id);
+  // The server says when a block either way stops sending; it does not say who blocked whom, so the
+  // blocked side sees only that this conversation is closed to new messages and offers.
+  const sendingUnavailable = thread?.can_send === false && !iBlockedOther;
   const isThreadInactive =
-    thread?.status === 'archived' || thread?.status === 'closed' || iBlockedOther;
+    thread?.status === 'archived' ||
+    thread?.status === 'closed' ||
+    iBlockedOther ||
+    sendingUnavailable;
 
   const handleMakeOffer = () => {
     if (isThreadInactive) return;
@@ -609,7 +616,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         {isOtherTyping && (
           <TypingIndicator name={otherParticipant?.member.first_name ?? 'Someone'} />
         )}
-        {isThreadInactive && (
+        {isThreadInactive && !sendingUnavailable && (
           <div className={styles.inactiveBanner}>
             <InlineBanner
               variant="info"
@@ -631,6 +638,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         <ComposeBar
           threadId={threadId}
           disabled={isThreadInactive}
+          disabledReason={sendingUnavailable ? THREAD_UNAVAILABLE_MESSAGE : undefined}
           threadType={thread?.type}
           currentUserRole={currentUserRole}
           onMakeOffer={handleMakeOffer}

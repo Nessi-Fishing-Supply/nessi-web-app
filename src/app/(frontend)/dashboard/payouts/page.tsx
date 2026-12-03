@@ -11,6 +11,7 @@ import { useSellerEarnings } from '@/features/orders/hooks/use-seller-earnings';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { describeSellerWork } from '@/features/orders/utils/seller-order-status';
 import type { EarningsBucketResponse } from '@/features/orders/types/payout';
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './payouts-page.module.scss';
 import { formatDate } from '@/features/shared/utils/dates';
 
@@ -45,9 +46,11 @@ function OrderList({
             <Link href={`/dashboard/sales?orderId=${order.id}`} className={styles.orderRow}>
               <span className={styles.orderText}>
                 <span className={styles.orderTitle}>{order.title}</span>
-                <span className={styles.orderMeta}>
-                  {order.buyerName ?? 'Former member'} · {order.moneyLabel}
-                </span>
+                <MetaLine
+                  as="span"
+                  className={styles.orderMeta}
+                  parts={[order.buyerName ?? 'Former member', order.moneyLabel]}
+                />
               </span>
               <span className={styles.orderAmount}>{formatPriceExact(order.netCents)}</span>
             </Link>

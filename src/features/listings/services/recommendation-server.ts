@@ -14,6 +14,10 @@ import type {
   RecommendationsParams,
 } from '@/features/listings/types/recommendation';
 import { LISTING_CARD_SELECT, attachSellers } from '@/features/listings/services/listing-seller';
+import {
+  getViewerOwnership,
+  withoutViewerListings,
+} from '@/features/listings/services/viewer-exclusion';
 
 const STRIP_SIZE = 12;
 /** Fetched past the strip's size, so leaving out the viewer's own listings still fills it. */
@@ -22,28 +26,13 @@ const FETCH_SIZE = 24;
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 type ListingRow = { id: string; seller_id: string | null; shop_id: string | null };
 
-/**
- * What a reader is never shown in a strip: listings they made, and listings of a shop they work
- * in. (Sam saw his own waders under "You might also like"; only one strip filtered them.)
- */
-async function viewerOwnership(supabase: Supabase, viewerId: string | null | undefined) {
-  if (!viewerId) return null;
-  const { data } = await supabase.from('shop_members').select('shop_id').eq('member_id', viewerId);
-  const shopIds = new Set(
-    ((data ?? []) as { shop_id: string | null }[]).map((r) => r.shop_id).filter(Boolean),
-  );
-  return (row: ListingRow) =>
-    row.seller_id === viewerId || (row.shop_id !== null && shopIds.has(row.shop_id));
-}
-
 async function withoutOwn<T extends ListingRow>(
   supabase: Supabase,
   rows: T[] | null,
   viewerId: string | null | undefined,
 ): Promise<T[]> {
-  const isOwn = await viewerOwnership(supabase, viewerId);
-  const kept = isOwn ? (rows ?? []).filter((row) => !isOwn(row)) : (rows ?? []);
-  return kept.slice(0, STRIP_SIZE);
+  const ownership = await getViewerOwnership(supabase, viewerId);
+  return withoutViewerListings(rows, ownership).slice(0, STRIP_SIZE);
 }
 
 async function getSimilarListings(params: SimilarParams): Promise<ListingWithPhotos[]> {
@@ -191,8 +180,7 @@ async function getRecentlyViewedListings(
   }
 
   let rows = (data ?? []) as unknown as (ListingRow & Record<string, unknown>)[];
-  const isOwn = await viewerOwnership(supabase, params.viewerId);
-  if (isOwn) rows = rows.filter((row) => !isOwn(row));
+  rows = withoutViewerListings(rows, await getViewerOwnership(supabase, params.viewerId));
 
   // Gear the reader already bought is not a "recently viewed" suggestion.
   if (params.viewerId) {

@@ -3,8 +3,19 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('@/features/auth/context', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
+const send = vi.hoisted(() => ({
+  fail: null as string | null,
+  calls: [] as string[],
+}));
 vi.mock('@/features/messaging/hooks/use-send-message', () => ({
-  useSendMessage: () => ({ mutate: vi.fn(), isPending: false }),
+  useSendMessage: (opts: { onSuccess?: () => void; onError?: (e: Error) => void }) => ({
+    mutate: (content: string) => {
+      send.calls.push(content);
+      if (send.fail) opts.onError?.(new Error(send.fail));
+      else opts.onSuccess?.();
+    },
+    isPending: false,
+  }),
 }));
 vi.mock('@/features/messaging/hooks/use-send-images', () => ({
   useSendImages: () => ({ mutate: vi.fn(), isPending: false }),
@@ -20,7 +31,11 @@ async function flushFrame() {
 
 const trigger = () => screen.getByRole('button', { name: 'Open action menu' });
 
-beforeEach(() => cleanup());
+beforeEach(() => {
+  cleanup();
+  send.fail = null;
+  send.calls = [];
+});
 
 describe('ComposeBar "+" menu (A-S7)', () => {
   const renderBar = (onMakeOffer = vi.fn()) =>
@@ -68,5 +83,47 @@ describe('ComposeBar "+" menu (A-S7)', () => {
     await flushFrame();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Make an offer' }));
     expect(onMakeOffer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('ComposeBar when sending is not possible', () => {
+  const box = () => screen.getByRole('textbox', { name: 'Type a message' }) as HTMLTextAreaElement;
+
+  it('a failed send shows the reason beside the composer and keeps the draft', () => {
+    send.fail = "You can't send messages in this conversation.";
+    render(<ComposeBar threadId="t1" />);
+    fireEvent.change(box(), { target: { value: 'Is this still available?' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    expect(send.calls).toEqual(['Is this still available?']);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "You can't send messages in this conversation.",
+    );
+    expect(box().value).toBe('Is this still available?');
+  });
+
+  it('the reason clears once the member edits the draft, and a successful send empties it', () => {
+    send.fail = 'Network error';
+    render(<ComposeBar threadId="t1" />);
+    fireEvent.change(box(), { target: { value: 'Hi' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Network error');
+    send.fail = null;
+    fireEvent.change(box(), { target: { value: 'Hi there' } });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    expect(box().value).toBe('');
+  });
+
+  it('a disabled reason disables the box and says why', () => {
+    render(
+      <ComposeBar
+        threadId="t1"
+        disabled
+        disabledReason="You can't send messages in this conversation."
+      />,
+    );
+    expect(box()).toBeDisabled();
+    expect(screen.getByText("You can't send messages in this conversation.")).toBeInTheDocument();
+    expect(box()).toHaveAccessibleDescription("You can't send messages in this conversation.");
   });
 });

@@ -13,10 +13,9 @@ import {
 import { FEE_COMPETITORS } from '@/features/listings/components/fee-calculator';
 
 import PickupLocationFields from './pickup-location-fields';
+import MetaLine from '@/components/indicators/meta-line';
+import { priceProblem } from '@/features/listings/validations/listing';
 import styles from './pricing-step.module.scss';
-
-const MIN_CENTS = 100;
-const MAX_CENTS = 999900;
 
 function dollarsToDisplay(cents: number): string {
   if (cents === 0) return '';
@@ -55,15 +54,8 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
     debounceRef.current = setTimeout(() => {
       setFeeDisplay(cents);
 
-      if (raw === '' || cents === 0) {
-        setValidationError('Price is required');
-      } else if (cents < MIN_CENTS) {
-        setValidationError('Price must be at least $1.00');
-      } else if (cents > MAX_CENTS) {
-        setValidationError('Price must be at most $9,999.00');
-      } else {
-        setValidationError(null);
-      }
+      // The schema's own wording, so the field and the error summary never disagree.
+      setValidationError(priceProblem(raw === '' ? 0 : cents));
     }, 200);
   }
 
@@ -84,7 +76,7 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
     };
   }, []);
 
-  const hasValidPrice = feeDisplay >= MIN_CENTS && feeDisplay <= MAX_CENTS;
+  const hasValidPrice = priceProblem(feeDisplay) === null;
   const nessiFeeCents = hasValidPrice ? calculateFee(feeDisplay) : 0;
   const netCents = hasValidPrice ? calculateNet(feeDisplay) : 0;
 
@@ -146,17 +138,14 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
 
             <div className={styles.feeComparison}>
               <span className={styles.feeComparisonLabel}>How we compare</span>
-              {FEE_COMPETITORS.map((platform, i) => (
-                <span key={platform.name} className={styles.feeComparisonItem}>
-                  {i > 0 && (
-                    <span className={styles.feeComparisonDot} aria-hidden="true">
-                      ·{' '}
-                    </span>
-                  )}
-                  {platform.name}: ~{formatPrice(Math.round(feeDisplay * platform.rate))} fee (
-                  {platform.rateLabel.replace('~', '')})
-                </span>
-              ))}
+              <MetaLine
+                as="span"
+                className={styles.feeComparisonItem}
+                parts={FEE_COMPETITORS.map(
+                  (platform) =>
+                    `${platform.name}: ~${formatPrice(Math.round(feeDisplay * platform.rate))} fee (${platform.rateLabel.replace('~', '')})`,
+                )}
+              />
             </div>
             {/* Where the money goes, said where the price is set (SS-S13). */}
             <p className={styles.feeNote}>

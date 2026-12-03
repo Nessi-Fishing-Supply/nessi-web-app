@@ -249,9 +249,10 @@ describe('AccountMenu', () => {
     // The role's permissions gate messaging: 'none', so Inbox must not appear —
     // matches SideNav's `requiredFeature: 'messaging'` gate on the same destination.
     expect(screen.queryByRole('link', { name: 'Inbox' })).not.toBeInTheDocument();
-    expect(
-      await screen.findByText('Acting as Reel Deals · Logged in as Alex Holloway'),
-    ).toBeInTheDocument();
+    // One meta line, its two facts joined by a middot that never starts a wrapped line.
+    expect((await screen.findByText('Acting as Reel Deals')).closest('p')?.textContent).toBe(
+      'Acting as Reel Deals ·Logged in as Alex Holloway',
+    );
     expect(screen.getByRole('listbox', { name: 'Act as' })).toBeInTheDocument();
     expect(messagingUnread).not.toHaveBeenCalled();
   });
