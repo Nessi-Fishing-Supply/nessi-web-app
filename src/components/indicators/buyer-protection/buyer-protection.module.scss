@@ -1,27 +1,22 @@
-@use '@/styles/mixins/touch-target' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   padding: var(--spacing-400);
   background-color: var(--surface-raised);
-  border: 1px solid var(--color-neutral-200);
+  border: var(--hairline);
   border-radius: var(--radius-300);
 }
 
 .head {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
 }
 
 .icon {
   flex-shrink: 0;
   font-size: var(--font-size-900);
-  color: var(--color-primary-600);
+  color: var(--text-brand-strong);
 }
 
 .title {
@@ -29,15 +24,12 @@
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  @include stack(var(--spacing-100));
+  @include list-reset;
+
   font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 }
 
 .link {
@@ -46,7 +38,7 @@
   align-self: flex-start;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-primary-600);
+  color: var(--text-brand-strong);
 
   @include link-underline;
 
@@ -64,12 +56,12 @@
   margin: 0;
   font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .compactIcon {
   flex-shrink: 0;
-  margin-top: 2px;
+  margin-top: var(--spacing-50);
   font-size: var(--font-size-800);
-  color: var(--color-primary-600);
+  color: var(--text-brand-strong);
 }

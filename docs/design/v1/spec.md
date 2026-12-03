@@ -11,9 +11,15 @@ have since been extended. Later additions are marked inline and justified in
 
 ## Naming Convention
 
-All tokens use **semantic role names with numeric scales**. No raw color names (no `--color-green-*`), no semantic aliases (no `--z-modal`).
+All tokens use **semantic role names with numeric scales**. No raw color names (no `--color-green-*`), no semantic aliases (no `--z-modal`) **in the primitive tier**.
 
 Pattern: `--{category}-{role}-{scale}` or `--{category}-{scale}`
+
+**Amended 2026-12-03 (style refactor, Wave 0).** The token library is one file,
+`src/styles/tokens.scss`, in three tiers. The rule above binds **tier 1 (primitives)** only. Tier 2
+holds semantic aliases by design — `--text-secondary`, `--border-default`, `--z-modal` — each a
+`var()` of a primitive, and it is the tier components read. Tier 3 holds sizes several components
+share (`--size-avatar-md`). See `src/styles/CLAUDE.md`.
 
 ---
 

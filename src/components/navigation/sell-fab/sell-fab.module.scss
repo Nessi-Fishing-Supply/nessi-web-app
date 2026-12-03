@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .fab {
   // Vertically centred in the pill: 64px bar − 48px FAB leaves 8px above and below.
@@ -24,7 +23,7 @@
   padding: 0;
   border: none;
   border-radius: var(--radius-circle);
-  color: var(--color-white);
+  color: var(--text-on-fill);
   box-shadow: var(--shadow-sell);
   cursor: pointer;
 
@@ -53,12 +52,12 @@
   // same ~1px left bias the nav items carry, so the whole row stays consistent.
   padding: 0 calc(var(--spacing-400) + var(--spacing-50)) 0 var(--spacing-400);
   border: none;
-  border-radius: var(--radius-800);
+  border-radius: var(--radius-pill);
 
   // The one orange treatment for a dark label: accent-500 / 400 / 600.
   @include interactive-fill(accent);
 
-  color: var(--color-neutral-900); // 5.6:1 (white on accent measures 3.03:1)
+  color: var(--text-primary); // 5.6:1 (white on accent measures 3.03:1)
   font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);

@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 .root {
   display: inline-flex;
   align-items: center;
@@ -10,7 +12,7 @@
   // --surface-raised and 4.23:1 on --surface-overlay. At 13px this is normal-size text, so the bar
   // is 4.5:1 and neutral-600 fails on every surface we ship. --color-neutral-700 (#524f4a) is
   // 6.19:1 on the page and reads as the same quiet gray. Accessibility outranks the DS.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
 }
 
@@ -21,6 +23,6 @@
 
 // --color-error-500 measures 4.98:1 on the page ground, so urgent keeps the DS's color as-is.
 .urgent {
-  color: var(--color-error-500);
+  color: var(--text-error);
   font-weight: var(--font-weight-500);
 }

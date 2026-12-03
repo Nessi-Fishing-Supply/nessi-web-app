@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    SideNav — dashboard navigation
@@ -24,28 +23,22 @@
     overflow-y: auto;
     padding: var(--spacing-600) var(--spacing-300);
     background: var(--surface-page);
-    border-right: 1px solid var(--color-surface-500);
+    border-right: var(--hairline);
   }
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  @include stack(var(--spacing-100));
+  @include list-reset;
 }
 
 .link {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $justify: flex-start);
+
   min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-400);
   border-radius: var(--radius-300);
-  color: var(--color-neutral-700); /* 6.3:1 on --surface-page */
+  color: var(--text-secondary); /* 6.3:1 on --surface-page */
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
   text-decoration: none;
@@ -60,8 +53,8 @@
   }
 
   &[aria-current='page'] {
-    background: var(--color-primary-100);
-    color: var(--color-primary-700);
+    background: var(--surface-brand-soft);
+    color: var(--text-brand-deep);
     font-weight: var(--font-weight-600);
   }
 }
@@ -69,13 +62,12 @@
 /* Only the icon span is sized; the label span is plain text (there is no md
    rail left to hide it for). */
 .icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include cluster(null, $justify: center);
+
   width: var(--spacing-600);
   height: var(--spacing-600);
   flex-shrink: 0;
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 
   > svg {
     width: 100%;
@@ -84,8 +76,5 @@
 }
 
 .label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include truncate;
 }

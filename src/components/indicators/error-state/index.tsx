@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { HiExclamationCircle } from 'react-icons/hi';
 import { GiFishingHook } from 'react-icons/gi';
 
@@ -102,16 +101,19 @@ const ErrorState: React.FC<ErrorStateProps> = ({
       <p className={styles.pageMessage}>{message}</p>
       {description && <p className={styles.pageDescription}>{description}</p>}
 
-      {action &&
-        ('href' in action ? (
-          <Link href={action.href} className={styles.pageAction}>
-            {action.label}
-          </Link>
-        ) : (
-          <Button variant="primary" onClick={action.onClick}>
-            {action.label}
-          </Button>
-        ))}
+      {action && (
+        <div className={styles.pageAction}>
+          {'href' in action ? (
+            <Button href={action.href} variant="primary">
+              {action.label}
+            </Button>
+          ) : (
+            <Button variant="primary" onClick={action.onClick}>
+              {action.label}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 };

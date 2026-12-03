@@ -56,3 +56,26 @@ describe('SkeletonCircle', () => {
     expect(container.querySelector('span')).toHaveStyle({ width: '40px', height: '40px' });
   });
 });
+
+describe('token sizes', () => {
+  it('sizes a SkeletonCircle from an avatar size key, so it cannot drift from Avatar', () => {
+    const { container } = render(<SkeletonCircle size="sm" />);
+    const bone = container.firstElementChild as HTMLElement;
+    expect(bone.style.width).toBe('var(--size-avatar-sm)');
+    expect(bone.style.height).toBe('var(--size-avatar-sm)');
+  });
+
+  it('sizes a Skeleton from a named token instead of a pixel count', () => {
+    const { container } = render(<Skeleton height="thumb-lg" width="thumb-lg" />);
+    const bone = container.firstElementChild as HTMLElement;
+    expect(bone.style.height).toBe('var(--size-thumb-lg)');
+    expect(bone.style.width).toBe('var(--size-thumb-lg)');
+  });
+
+  it('still accepts a length or a number for a one-off shape', () => {
+    const { container } = render(<Skeleton height={12} width="60%" />);
+    const bone = container.firstElementChild as HTMLElement;
+    expect(bone.style.height).toBe('12px');
+    expect(bone.style.width).toBe('60%');
+  });
+});

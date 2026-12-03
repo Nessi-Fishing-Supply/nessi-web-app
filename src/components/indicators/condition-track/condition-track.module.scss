@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 ////////////////////
 /// Condition Track — Design System v1
 ///
@@ -68,8 +70,8 @@
   position: relative;
   height: var(--spacing-100);
   margin-bottom: var(--spacing-200);
-  background: var(--color-surface-500);
-  border-radius: var(--radius-800);
+  background: var(--surface-sunken-strong);
+  border-radius: var(--radius-pill);
 }
 
 /* The fill stops at the CENTER of the reached dot, not at a round percentage. With N dots of
@@ -99,8 +101,8 @@
   left: 0;
   width: calc(var(--size-dot-lg) / 2 + var(--condition-track-run) / var(--condition-track-gaps));
   height: 100%;
-  background: var(--color-primary-500);
-  border-radius: var(--radius-800);
+  background: var(--fill-primary);
+  border-radius: var(--radius-pill);
   transition: width var(--duration-300) var(--easing-out);
 }
 
@@ -143,7 +145,7 @@
   width: var(--size-dot-lg);
   height: var(--size-dot-lg);
   background: var(--surface-raised);
-  border: 2px solid var(--color-surface-800);
+  border: var(--border-width-strong) solid var(--border-field);
   border-radius: var(--radius-circle);
 
   /* 180ms is `--duration-200`, the DS's own `.ct-dot { transition: all 180ms }`. The fill keeps
@@ -155,8 +157,8 @@
 }
 
 .dot[data-reached='true'] {
-  background: var(--color-primary-500);
-  border-color: var(--color-primary-500);
+  background: var(--fill-primary);
+  border-color: var(--border-brand);
 }
 
 ////////////////////
@@ -169,7 +171,7 @@
 
 .label {
   display: block;
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);

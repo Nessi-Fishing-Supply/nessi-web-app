@@ -135,6 +135,7 @@ import PriceDropAlert from '@/features/editorial/components/price-drop-alert';
 import RecentlySoldTicker from '@/features/editorial/components/recently-sold-ticker';
 
 import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
+import TokenLibraryShowcase from './token-library-showcase';
 import NavigationShowcase from './navigation-showcase';
 import HubShowcase from './hub-showcase';
 
@@ -481,6 +482,7 @@ export default function ComponentShowcase() {
         </div>
         <div className={styles.navLinks}>
           <a href="#foundation">Foundation</a>
+          <a href="#tokens">Tokens</a>
           <a href="#navigation">Navigation</a>
           <a href="#controls">Controls</a>
           <a href="#forms">Forms</a>
@@ -696,6 +698,21 @@ export default function ComponentShowcase() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════
+          01 — Foundation: the token library (live from :root)
+          ════════════════════════════════════════════════════════════ */}
+      <section id="tokens" className={styles.section}>
+        <div className={styles.sectionNumber}>01 — Foundation</div>
+        <h2 className={styles.sectionTitle}>Token Library</h2>
+        <p className={styles.sectionDesc}>
+          One master file, src/styles/tokens.scss, in three tiers: primitives (the ramps above),
+          semantic roles components read, and shared component sizes. Values below are read live
+          from :root. Components consume tier 2 and 3 through{' '}
+          <code>@use &apos;@/styles/ds&apos;</code> and never write a literal.
+        </p>
+        <TokenLibraryShowcase />
       </section>
 
       {/* ════════════════════════════════════════════════════════════
@@ -2112,7 +2129,7 @@ export default function ComponentShowcase() {
             render as the shared Button&apos;s 999px primary pill at the lg height. If it ever comes
             back as a 10px rectangle, the hand-roll has returned. Closed, the sheet stays in the
             DOM, inert and hidden — children keep their form state and Tab never reaches inside. At
-            md it centers at --width-sheet instead of going edge to edge, and the slide-up is
+            md it centers at --width-modal instead of going edge to edge, and the slide-up is
             cancelled outright, not run fast, under prefers-reduced-motion.
           </p>
         </Card>

@@ -26,9 +26,16 @@ matches the DS _design_ (layout, density, composition, hierarchy), never by whet
 
 **Three layers** (know which one your work has reached):
 
-1. **Tokens** — `src/styles/variables/*.scss`, 198 custom properties imported once via `globals.scss`. A
-   raw palette plus semantic aliases (`--surface-page`, `--surface-raised`, `--surface-nav`, `--scrim`).
-   Consume the semantic layer. Live showcase at `/dev/components`.
+1. **Tokens** — ONE master library, `src/styles/tokens.scss` (~396 custom properties), emitted once by
+   `globals.scss`, in three tiers: primitives (ramps: `--color-*-{step}`, `--spacing-*`,
+   `--font-size-*`, `--border-width-*`, …), semantic roles (`--text-*`, `--surface-*`, `--border-*`,
+   `--fill-*`, `--radius-card`, `--z-modal`, …) and shared component sizes (`--size-avatar-*`,
+   `--min-touch-target`, …). **Components consume semantic tokens and mixins; no literals.** Every
+   stylesheet starts with exactly `@use '@/styles/ds' as *;` (all mixins). `pnpm lint:styles` fails
+   on a literal value, a raw palette color outside `src/styles/`, or any other `@use`; unmigrated
+   files are listed in `stylelint/design-system-baseline.json` and the list only shrinks. Rules,
+   tiers, how to add a token and the literal allowlist: `src/styles/CLAUDE.md`. Live library at
+   `/dev/components#tokens`.
 2. **Primitives** — `src/components/**` and feature components. Catalogue with per-component gaps:
    `docs/design/v1/components/placement.md`.
 3. **Page bodies** — the routes under `src/app/(frontend)/`.

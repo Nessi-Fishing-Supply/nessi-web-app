@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 // A row of facts joined by middots. Each part is a flex item that wraps as a unit (a long part
 // still wraps inside itself) and draws the middot introducing it in a gutter on its left.
 

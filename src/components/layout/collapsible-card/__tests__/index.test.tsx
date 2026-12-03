@@ -5,10 +5,14 @@ import path from 'path';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import CollapsibleCard from '../index';
+import { withPaletteColors } from '@/test-utils/design-tokens';
 
-const scss = readFileSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), '../collapsible-card.module.scss'),
-  'utf8',
+// Semantic tokens resolved to the primitives these assertions name.
+const scss = withPaletteColors(
+  readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), '../collapsible-card.module.scss'),
+    'utf8',
+  ),
 );
 
 beforeEach(() => {

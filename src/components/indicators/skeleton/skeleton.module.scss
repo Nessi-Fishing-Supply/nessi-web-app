@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 ////////////////////
 /// Skeleton — Design System v1 (silent surface, designed in the DS idiom)
 ///
@@ -21,7 +23,7 @@
   /* Placeholders keep the size they were given. A bone that shrinks stops standing in for the
      thing it is measuring out. */
   flex-shrink: 0;
-  background-color: var(--color-surface-600);
+  background-color: var(--fill-skeleton);
   animation: skeleton-breathe var(--duration-500) var(--easing-linear) infinite alternate;
 }
 
@@ -42,7 +44,7 @@
 }
 
 .radiusPill {
-  border-radius: var(--radius-800);
+  border-radius: var(--radius-pill);
 }
 
 ////////////////////
@@ -83,7 +85,7 @@
   }
 
   to {
-    opacity: 0.6;
+    opacity: var(--opacity-muted);
   }
 }
 

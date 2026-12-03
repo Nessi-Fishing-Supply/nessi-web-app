@@ -1,4 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .band {
   &[data-space='md'] {
@@ -32,6 +32,6 @@
   // Sets the ink once, so children on the dark ground do not each have to know they landed on it.
   &[data-tone='forest'] {
     background: var(--surface-nav);
-    color: var(--color-white);
+    color: var(--text-on-fill);
   }
 }

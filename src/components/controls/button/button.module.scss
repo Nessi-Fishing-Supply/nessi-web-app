@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // Button — Design System v1
 // The DS button is a 999px pill (--radius-800). That is the single most recognizable thing about
@@ -11,12 +10,10 @@
 // and `sm` only drops below 44px from the `md` breakpoint up, where a pointer is likely.
 
 .base {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200), $justify: center);
+
   border: none;
-  border-radius: var(--radius-800);
+  border-radius: var(--radius-pill);
   background: none;
   box-shadow: none;
   font-family: var(--font-family-sans);
@@ -34,7 +31,7 @@
   // Left alone it squares off the pill exactly when a keyboard user is looking at it, so the
   // shape is re-asserted here (same workaround the thread-page module already uses).
   &:focus-visible {
-    border-radius: var(--radius-800);
+    border-radius: var(--radius-pill);
   }
 
   // Disabled is the DS treatment — dimmed and inert, not recolored to gray.
@@ -65,15 +62,7 @@
   // currentcolor so the spinner reads on filled, ghost and outline alike — it used to be
   // hardcoded white, which is invisible on every transparent variant.
   .loader {
-    width: var(--size-icon-sm);
-    height: var(--size-icon-sm);
-    border: 2px solid currentcolor;
-    border-top-color: transparent;
-    border-radius: var(--radius-circle);
-
-    // 1s is deliberate and stays raw: a spinner's rotation PERIOD is not a transition duration,
-    // so it does not belong on the --duration-* ramp (100–600ms) and has no token to take.
-    animation: spin 1s var(--easing-linear) infinite;
+    @include spinner;
   }
 
   &.fullWidth {
@@ -83,7 +72,7 @@
   // The pill is now the default, so `round` is a no-op. Kept because call sites still pass it and
   // a shipped prop is not removed without an owner ruling.
   &.round {
-    border-radius: var(--radius-800);
+    border-radius: var(--radius-pill);
   }
 
   // Icon-only — a square disc whose width equals its height at every step. The DS ships this as
@@ -114,7 +103,7 @@
   // a standalone variant, also provided below), but 16 call sites depend on this one.
   &.outline {
     background-color: transparent;
-    border: 1.5px solid currentcolor;
+    border: var(--border-width-field) solid currentcolor;
   }
 }
 
@@ -172,7 +161,7 @@
 ////////////////////
 
 // Every label here is normal text for WCAG purposes — 13 / 14 / 16px at weight 500 — so all of them
-// answer to 4.5:1, never 3:1. Rest / hover / pressed, from the --fill-* tokens (variables/colors.scss):
+// answer to 4.5:1, never 3:1. Rest / hover / pressed, from the --fill-* tokens (tokens.scss):
 //   primary    #fff on #1e4a40  9.96   hover #163831 12.77   pressed #0e2822 15.61
 //   secondary  #1c1c1c on #e27739 5.63 hover #e89048  6.91   pressed #cc6830  4.54
 //   dark       #fff on #1c1c1c 17.04   hover #2e2c28 13.93   pressed #524f4a  8.15
@@ -186,12 +175,12 @@
 .primary {
   @include interactive-fill(primary);
 
-  color: var(--color-white);
+  color: var(--text-on-fill);
 
   &.outline {
     @include interactive-tint;
 
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 }
 
@@ -214,7 +203,7 @@
 .secondary {
   @include interactive-fill(accent);
 
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   // accent-500 fills, accent-800 writes. On a transparent ground #e27739 measures 2.84:1 on
   // --surface-overlay, 2.61:1 on --surface-raised and 2.33:1 on --surface-page, all under the
@@ -223,7 +212,7 @@
   // to 4.45:1 on sunken, so this outline steps along the orange ramp's light end instead:
   // accent-100 on hover (6.28:1), accent-200 pressed (4.83:1).
   &.outline {
-    color: var(--color-accent-800);
+    color: var(--text-accent);
 
     @include motion(control);
 
@@ -243,19 +232,19 @@
   @include interactive-tint;
 
   background-color: transparent;
-  border: 1.5px solid var(--color-primary-500);
-  color: var(--color-primary-500);
+  border: var(--border-width-field) solid var(--border-brand);
+  color: var(--text-brand);
 }
 
 .dark {
   @include interactive-fill(dark);
 
-  color: var(--color-white);
+  color: var(--text-on-fill);
 
   &.outline {
     @include interactive-tint;
 
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
   }
 }
 
@@ -264,7 +253,7 @@
 .light {
   @include interactive-fill(light);
 
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   // The outline form is a NEUTRAL outlined button, not a near-white one. It used to inherit
   // `color: var(--color-surface-100)`, which is only legible on a dark surface — and both live
@@ -274,9 +263,23 @@
   &.outline {
     @include interactive-tint;
 
-    color: var(--color-neutral-900);
-    border-color: var(--color-neutral-600);
+    color: var(--text-primary);
+    border-color: var(--border-contrast);
   }
+}
+
+// Quiet — no fill, no border, no ink of its own: a dialog's close X, a header's back arrow. The
+// caller's placement class sets the ink (it inherits otherwise) and the glyph size; the wash is
+// the icon's own ink, the same treatment ghost and outline take.
+.quiet {
+  @include interactive-tint;
+
+  background-color: transparent;
+}
+
+// Zero specificity, so a caller's placement class sets the ink without a source-order race.
+:where(.quiet) {
+  color: inherit;
 }
 
 // Danger sits on the DS's maroon destructive ramp (500 / 600 / 700). It used to rest on error-700
@@ -284,25 +287,11 @@
 .danger {
   @include interactive-fill(danger);
 
-  color: var(--color-white);
+  color: var(--text-on-fill);
 
   &.outline {
     @include interactive-tint;
 
-    color: var(--color-destructive-500);
-  }
-}
-
-////////////////////
-/// Loading Animation
-////////////////////
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
+    color: var(--text-danger);
   }
 }

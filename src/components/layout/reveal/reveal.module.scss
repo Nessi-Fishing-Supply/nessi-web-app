@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 // The hidden state is scoped under the attribute the component sets on mount, never on `.reveal`
 // itself. That is the whole fail-open mechanism: no script, no attribute, no hiding.
 

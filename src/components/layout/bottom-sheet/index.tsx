@@ -72,9 +72,15 @@ export default function BottomSheet({
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Close">
+          <Button
+            variant="quiet"
+            iconOnly
+            className={styles.closeButton}
+            onClick={onClose}
+            ariaLabel="Close"
+          >
             <HiOutlineX aria-hidden="true" />
-          </button>
+          </Button>
         </div>
         <div className={styles.body}>{children}</div>
         {cta && (

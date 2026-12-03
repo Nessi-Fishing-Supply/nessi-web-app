@@ -5,10 +5,14 @@ import path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import SellerCard from '../index';
+import { withPaletteColors } from '@/test-utils/design-tokens';
 
-const scss = readFileSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), '../seller-card.module.scss'),
-  'utf8',
+// Semantic tokens resolved to the primitives these assertions name.
+const scss = withPaletteColors(
+  readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), '../seller-card.module.scss'),
+    'utf8',
+  ),
 );
 
 beforeEach(() => {

@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: var(--spacing-700) var(--spacing-page-sm);
+  padding: var(--spacing-700) var(--gutter-page-sm);
 
   /* Standalone route outside the dashboard shell, so nothing upstream paints a
      ground and the card was floating on the browser default. The DS ground has

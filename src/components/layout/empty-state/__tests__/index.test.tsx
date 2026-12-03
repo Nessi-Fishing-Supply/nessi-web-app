@@ -61,3 +61,45 @@ describe('EmptyState — the call to action', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });
+
+describe('EmptyState — the action slot and density', () => {
+  it('renders a custom action in place of the CTA, for empties with more than one way forward', () => {
+    render(
+      <EmptyState
+        message="No orders yet"
+        action={
+          <>
+            <a href="#browse">Browse</a>
+            <a href="#sell">Sell</a>
+          </>
+        }
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Browse' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Sell' })).toBeInTheDocument();
+  });
+
+  it('lets the action slot win over ctaLabel, so a page never shows two primary actions', () => {
+    render(
+      <EmptyState
+        message="No orders yet"
+        ctaLabel="Browse"
+        ctaHref="/"
+        action={<button type="button">Retry</button>}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Browse' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the same content and heading in the compact density', () => {
+    render(<EmptyState compact message="Nothing here" description="Try again later." />);
+    expect(screen.getByRole('heading', { name: 'Nothing here' })).toBeInTheDocument();
+    expect(screen.getByText('Try again later.')).toBeInTheDocument();
+  });
+
+  it('marks the compact density on the root, so a dashboard panel can hold it', () => {
+    const { container } = render(<EmptyState compact message="Nothing here" />);
+    expect(container.firstElementChild).toHaveAttribute('data-density', 'compact');
+  });
+});

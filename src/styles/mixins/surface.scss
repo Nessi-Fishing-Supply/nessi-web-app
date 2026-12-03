@@ -1,0 +1,53 @@
+////////////////////////
+/// Surfaces — cards, panels and the hairline
+////////////////////////
+///
+/// Signatures:
+///   @include surface-card(
+///     $ground: var(--surface-raised),   any --surface-* token, or null for no ground
+///     $radius: var(--radius-card),      the DS card corner, 10px
+///     $padding: var(--card-padding),    16px; null to leave padding to the caller
+///     $border: false,                   true draws the DS hairline (--hairline)
+///     $elevation: null                  a --shadow-* token, e.g. var(--shadow-100)
+///   );
+///   @include hairline($side: bottom, $color: var(--border-default));
+///
+/// 88 files re-typed a card shell (ground, radius, padding, sometimes a border and a shadow) at
+/// five radii and three border colors. A `Card` component is deliberately NOT provided: cards
+/// differ in content, not in shell, so the shell is a mixin and the markup stays the feature's.
+
+@mixin surface-card(
+  $ground: var(--surface-raised),
+  $radius: var(--radius-card),
+  $padding: var(--card-padding),
+  $border: false,
+  $elevation: null
+) {
+  @if $ground {
+    background-color: $ground;
+  }
+
+  border-radius: $radius;
+
+  @if $padding {
+    padding: $padding;
+  }
+
+  @if $border {
+    border: var(--hairline);
+  }
+
+  @if $elevation {
+    box-shadow: $elevation;
+  }
+}
+
+/// A 1px rule on one side (or `all`). Row separators use this; a standalone rule between blocks
+/// is the `Divider` component.
+@mixin hairline($side: bottom, $color: var(--border-default)) {
+  @if $side == all {
+    border: var(--border-width-hairline) solid $color;
+  } @else {
+    border-#{$side}: var(--border-width-hairline) solid $color;
+  }
+}

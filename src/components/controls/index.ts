@@ -19,3 +19,5 @@ export type { TabItem } from './tabs';
 export { default as QuantityStepper } from './quantity-stepper';
 export { default as Pagination } from './pagination';
 export { default as PillSelector } from './pill-selector';
+export { default as FilterOptionList } from './filter-option-list';
+export type { FilterOption } from './filter-option-list';

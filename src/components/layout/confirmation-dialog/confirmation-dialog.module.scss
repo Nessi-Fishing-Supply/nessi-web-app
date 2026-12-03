@@ -1,4 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 // ConfirmationDialog — Design System v1
 // The panel, its 12px radius, its parchment surface and its 17px/600 header all belong to Modal
@@ -12,16 +12,14 @@
 
   // neutral-700, not -500/-600: the rendered contrast audit measured the lighter steps at
   // 2.33–4.32:1 on the parchment surfaces, under the 4.5:1 bar for body copy this size.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 // Mobile-first: stacked and full-bleed, because a thumb hits a full-width row and the two labels
 // here can be long ("Confirm & release funds"). Cancel sits above the confirm so the visual order
 // matches the DOM and tab order exactly, and so the committing action is the last thing reached.
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack;
 
   // The DS pairs these side by side and right-aligned once there is room for it.
   @include breakpoint(md) {

@@ -1,4 +1,4 @@
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 ////////////////////
 /// Rating Display
@@ -41,7 +41,7 @@
 }
 
 .track {
-  color: var(--color-surface-800);
+  color: var(--text-warm-muted);
 }
 
 .fill {
@@ -49,7 +49,7 @@
   inset-block-start: 0;
   inset-inline-start: 0;
   overflow: hidden;
-  color: var(--color-accent-700);
+  color: var(--fill-accent-strong);
   white-space: nowrap;
 }
 
@@ -60,7 +60,7 @@
 }
 
 .value {
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   font-weight: var(--font-weight-700);
 
   /* Keeps the row from reflowing as the digits change between cards. */
@@ -68,14 +68,14 @@
 }
 
 .count {
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 /* The design system's "no data" state, rendered only when a caller opts in. Italic because it is a
    note about the absence of a rating rather than a rating, so it should not read as one. It carries
    no `role="img"`: there is no graphic here, just a sentence. */
 .empty {
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-400);
   font-style: italic;
 }
@@ -89,7 +89,7 @@
   gap: var(--spacing-200);
 
   .star {
-    font-size: var(--size-icon-sm);
+    font-size: var(--size-icon-200);
   }
 
   .value {

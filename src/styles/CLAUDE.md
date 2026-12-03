@@ -10,7 +10,7 @@ Nessi is a consumer marketplace where the majority of traffic comes from mobile 
 2. **Scale up with `@include breakpoint()`.** Use the project's `min-width` mixin to add tablet/desktop overrides:
 
    ```scss
-   @use '@/styles/mixins/breakpoints' as *;
+   @use '@/styles/ds' as *;
 
    .card {
      padding: var(--spacing-400);
@@ -107,9 +107,9 @@ not the fix — the overflowing element is still clipped. Check in a real browse
 
 **Touch-friendly tap targets:** interactive elements are at least 44×44px on mobile (`--min-touch-target`). Use padding, not text length, to reach it.
 
-**Typography scales automatically.** `--font-size-1200`–`--font-size-1500` grow at `md` (`variables/typography.scss`). Use the `--font-size-*` custom properties — never raw `font-size` values.
+**Typography scales automatically.** `--font-size-1200`–`--font-size-1500` grow at `md` (`tokens.scss`, responsive overrides at the bottom). Use the `--font-size-*` custom properties — never raw `font-size` values.
 
-**Spacing uses the numeric scale.** Use `--spacing-*` tokens (`--spacing-50` = 2px … `--spacing-1200` = 160px, plus `--spacing-page-sm|md|lg`) for all padding, margins and gaps. Gutters: `--spacing-400` mobile → `--spacing-600` at md → `--spacing-700` at lg; section gap `--spacing-700`; card padding `--spacing-400`.
+**Spacing uses the numeric scale.** Use `--spacing-*` tokens (`--spacing-50` = 2px … `--spacing-1200` = 160px, plus `--gutter-page-sm|md|lg`) for all padding, margins and gaps. Gutters: `--spacing-400` mobile → `--spacing-600` at md → `--spacing-700` at lg; section gap `--spacing-700`; card padding `--spacing-400`.
 
 ### What to Avoid
 
@@ -119,28 +119,103 @@ not the fix — the overflowing element is still clipped. Check in a real browse
 - **Desktop-first refactoring** — if existing code uses `max-width` queries, refactor it to mobile-first when you touch that file.
 - **Hand-written vendor prefixes** — stylelint's `property-no-vendor-prefix` rejects them; Next's autoprefixer emits `-webkit-` variants.
 - **Hardcoded chrome heights** — never 56 / 60 / 64 / 44px; use `--height-nav-top`, `--height-nav-bottom`, `--height-purchase-bar`, `--min-touch-target`.
-- **Hardcoded layout widths, icon sizes or indicator dots** — use `--width-*` / `--size-*` (`heights.scss`) instead of raw pixel values. The only literals still correct are `env(safe-area-inset-*)` (a browser API, not a design value), the `1px` clip rectangle inside the `.sr-only` idiom, and values built with `calc()` from existing tokens.
+- **Hardcoded layout widths, icon sizes or indicator dots** — use `--width-*` / `--size-*` (`tokens.scss`) instead of raw pixel values. The only literals still correct are `env(safe-area-inset-*)` (a browser API, not a design value), the `1px` clip rectangle inside the `.sr-only` idiom, and values built with `calc()` from existing tokens.
 
-## Design Token System
+## Architecture: one token library, one entry, no literals
 
-All visual values come from CSS custom properties defined in `src/styles/variables/`:
+```
+src/styles/
+  tokens.scss     THE master library. Every design value, in three tiers. Emitted once as :root
+                  custom properties by globals.scss. Nothing else may @use it.
+  ds.scss         THE entry for every stylesheet: `@use '@/styles/ds' as *;` forwards every mixin
+                  and the breakpoint scale. It emits no CSS.
+  mixins/         breakpoints, typography, text, field, layout, surface, list, control, a11y,
+                  touch-target, interaction — each file documents its signatures at the top.
+  globals.scss    Once per app: normalize, tokens, base elements, .sr-only, shell insets, utilities.
+  utilities/      Global element and third-party styles (forms, tables, typography, Swiper).
+```
 
-| File              | Tokens                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `colors.scss`     | `--color-{primary,accent,surface,destructive,neutral}-100…900`, `--color-{success,warning,error,info}-{100,200,500,700}`, `--color-white`, `--surface-*`, `--scrim*`                                                                                                                                                                                                                                                                                         | Backgrounds use the semantic surfaces: page `--surface-page`; cards, tiles, lists, sheets `--surface-raised`; modals, menus, dropdowns, inputs, slide panels `--surface-overlay`; inset wells `--surface-sunken`; green bar `--surface-nav`; glass pill `--surface-nav-pill`. `--color-white` only for the toggle knob. Full-screen overlay tints: `--scrim` is neutral-900 at 50% for modals, sheets and panels; `--scrim-strong` is true black at 95% for lightboxes only. Decorative photo overlays and box-shadow tints are deliberately not tokenized — they use many one-off opacities. |
-| `spacing.scss`    | `--spacing-50…1200`, `--spacing-page-{sm,md,lg}`                                                                                                                                                                                                                                                                                                                                                                                                             | 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 160px, plus `--spacing-650` (28px) — the DS modal internal padding, which the ramp's 24→32 jump skips                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `typography.scss` | `--font-family-{sans,serif}`, `--font-size-100…1600` (+ `750`), `--font-weight-300…700`, `--line-height-100…500`, `--letter-spacing-100…500`                                                                                                                                                                                                                                                                                                                 | 9px → 48px; `750` = 16px, sits between `700`/`800`; `1200`–`1500` grow at `md`; `1600` (48px) is the empty-state / 404 icon glyph and is deliberately fixed, not responsive                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `radius.scss`     | `--radius-100…800`, `--radius-circle`                                                                                                                                                                                                                                                                                                                                                                                                                        | 4, 6, 8, 10, 12, 16, 24, 999px, 50%                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `shadows.scss`    | `--shadow-100…500`, `--shadow-sell`, `--shadow-focus-{primary,accent,error}`, `--focus-ring-offset`                                                                                                                                                                                                                                                                                                                                                          | Five elevations plus the Sell FAB glow, focus rings and the focus-ring offset (2px)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `animations.scss` | `--duration-100…500`, `--easing-{out,in,spring,linear}`, `--motion-{quick,settle,media}`, `--ease-{standard,exit}`, `--transition-{control,surface,media}`, `--scale-{press,press-photo,media-zoom}`, `--transition-{basic,smooth,bounce,color}` (deprecated), `--blur-glass`                                                                                                                                                                                | Wrap motion in `prefers-reduced-motion: reduce`; `--blur-glass` (20px) is the translucent bottom bar's backdrop blur                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `heights.scss`    | `--height-nav-top` (56px), `--height-nav-bottom` (64px), `--height-filter-strip`, `--height-btn-{lg,md,sm,xs}`, `--height-input(-sm)`, `--height-purchase-bar` (80px), `--min-touch-target` (44px), `--width-{sidebar-rail,sidebar,menu,phone-frame,modal,pill-max,panel,search-dropdown,prose,sheet,column,page-max}` (`--width-modal` is 480px — the DS's centered-modal desktop maximum), `--size-{fab,icon-sm,icon-md,icon-lg,dot,dot-lg,grabber-width}` | Chrome and control heights, plus fixed component/container widths (64px–1200px) and icon/indicator sizes (8px–48px)                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `z-index.scss`    | `--z-100…1200` (+ `--z-1050`)                                                                                                                                                                                                                                                                                                                                                                                                                                | See the tier table below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+**The rule: components consume semantic tokens and mixins; no literals.** A module starts with
+exactly `@use '@/styles/ds' as *;`, reads tier-2/3 tokens with `var(--…)`, and writes no number with
+a unit, no raw palette step and no hex. Three stylelint rules hold that (`pnpm lint:styles`):
 
-**Do not hardcode colors, spacing, font sizes, or shadows.** Always use the corresponding token. If a new value is needed, add it to the appropriate variables file first.
+| Rule                         | Fails on                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `nessi/no-literal-values`    | a length, opacity, line-height, z-index or line-clamp literal outside `tokens.scss`                              |
+| `nessi/semantic-colors-only` | `var(--color-<ramp>-<step>)` / `var(--color-white)` outside `src/styles/` (use the role token)                   |
+| `nessi/ds-entry-only`        | any `@use` / `@import` other than `@/styles/ds` (and `sass:*`); `tokens.scss` loaded anywhere but `globals.scss` |
+
+Stylesheets the refactor has not reached yet are listed in `stylelint/design-system-baseline.json`;
+the three rules and `scripts/check-dead-classes.mjs` skip them. Each feature wave deletes its own
+entries; the list only shrinks (`docs/audits/2026-12-03-style-refactor-handoff.md`). Declarations
+inside hover, press and focus rules (and the `interaction.scss` includes) are owned by the
+interaction system and are not checked by the color and literal rules.
+
+`pnpm lint:tokens` (also run by `lint:styles`) fails when a tier-2/3 token has no reader;
+`pnpm lint:css-keys` also fails on a class no importer can reach.
+
+### The three tiers (`src/styles/tokens.scss`)
+
+| Tier                 | Holds                                                                                                                                                                                                                                                                                                                                                                                                                     | Who reads it                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 1 — Primitives       | Ramps of raw values: `--color-{primary,accent,surface,destructive,neutral}-100…900`, status ramps, `--spacing-50…1200`, `--font-size-100…1600`, `--font-weight-*`, `--line-height-none/100…500`, `--letter-spacing-*`, `--radius-100…800`, `--border-width-{hairline,field,strong,heavy,ring}`, `--opacity-*`, `--shadow-*`, `--blur-*`, `--size-icon-100…700`, `--z-200…1200`, `--duration-*`, `--easing-*`, `--scale-*` | tiers 2–3; spacing, type, radius, shadow and border-width steps are read directly by modules |
+| 2 — Semantic         | Roles, each a `var()` of tier 1: `--text-*`, `--icon-*`, `--surface-*`, `--scrim*`, `--border-*`, `--hairline`, `--ring-*`, `--fill-*`, `--state-*`/`--tint-*` (interaction), `--focus-ring-*`, `--motion-*`/`--ease-*`/`--transition-*`, `--radius-{card,control,pill}`, `--gutter-page-*`, `--width-*`, `--measure-*`, `--height-nav-*`, `--z-{sticky,nav-bar,top-bar,sheet,modal,viewer,toast,tooltip,local-*}`        | components                                                                                   |
+| 3 — Shared component | Sizes several components must agree on: `--min-touch-target`, `--height-btn-*`, `--height-input`, `--size-avatar-{xs…3xl}`, `--size-thumb-{sm…3xl}`, `--size-check`, `--size-toggle-*`, `--size-track*`, `--card-padding`, …                                                                                                                                                                                              | components                                                                                   |
+
+Color is never read from tier 1 in a component. Pick the role: ink → `--text-*` (`--icon-*` for a
+glyph exempt from 1.4.3), ground → `--surface-*`, line → `--border-*` / `--hairline`, solid mark or
+button fill → `--fill-*`. The full raw → role mapping is in the hand-off doc.
+
+A value only ONE component uses stays in that component's module as a `--{component}-*` custom
+property built from these tiers (inline-banner's `--banner-*` is the pattern). A literal is allowed
+there only when the comment directly above the run of custom properties contains `DS:` and the
+`docs/design/v1/` line it implements (the tooltip's arrow and padding, the filter list's tick).
+
+### How to add a token
+
+1. Look for an existing token within the DS's rounding (spacing and sizes ±2px, type ±1px). Reuse
+   beats a near-duplicate; a merge that changes pixels needs an owner decision.
+2. If the ramp lacks the step, add the primitive in tier 1 (raw value, numeric step name).
+3. Add the role components will read in tier 2 (or tier 3 for a shared size), as `var()` of tier 1,
+   with a one-line comment saying what plays that role.
+4. Use it in the same change — `pnpm lint:tokens` fails on a tier-2/3 token nothing reads. A token
+   added for a later wave goes in `pendingTokens` in the baseline file.
+
+### Legitimate literals (the allowlist the lint encodes)
+
+`0` in any unit; `none`/`auto`/`inherit`/`currentcolor`/`transparent`; `100%`, and `50%` outside
+`border-radius` (use `--radius-circle`); `100vh/vw/dvh/svh/lvh`; `1em` ("as large as the text");
+unitless flex factors, `order`, grid lines, `fr`, `repeat()` counts; `%` in `flex`/`flex-basis`,
+in `translate()`, `inset()` and positions; `aspect-ratio`; `deg`/`turn`; transform scale factors;
+unitless multipliers inside `calc()`; `z-index` −1/0/1 and `opacity` 0/1; `@keyframes` bodies;
+durations (owned by `nessi/no-raw-design-values` and its `ignoreAnimations` list); the `1px` / `-1px`
+idiom inside the `visually-hidden` mixin; the breakpoint map in `mixins/breakpoints.scss`;
+`env(safe-area-inset-*)`; translucent pure black/white films and `color-mix(…, transparent)` tints
+(exceptions.md ruling 6).
+
+### Mixin catalog (`@use '@/styles/ds' as *;`)
+
+| File                          | Mixins                                                                                                                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout`                      | `stack($gap)`, `cluster($gap, $justify, $wrap, $align)`, `section-header`, `centered-state`, `sticky-action-bar($clears-pill, $ground)`, `dashboard-page`, `dashboard-form-page` |
+| `text`                        | `truncate`, `line-clamp($lines)`, `meta-text($size)`, `text-error($size)`                                                                                                        |
+| `field`                       | `field`, `field-label`, `field-shell`, `field-disabled`, `field-help`, `field-error`                                                                                             |
+| `surface`                     | `surface-card($ground, $radius, $padding, $border, $elevation)`, `hairline($side, $color)`                                                                                       |
+| `list`                        | `list-reset`, `scroll-row($snap, $gap)`                                                                                                                                          |
+| `control`                     | `button-reset`, `icon-button($shape)`, `spinner($size, $width, $period)`                                                                                                         |
+| `a11y`                        | `visually-hidden`, `visually-hidden-focusable`                                                                                                                                   |
+| `typography`                  | `page-title`, `display-title`, `section-title`, `band-title`, `card-title`, `dialog-title`, `micro-label`, `chip-label`                                                          |
+| `interaction`                 | see [Interaction states](#interaction-states)                                                                                                                                    |
+| `breakpoints`, `touch-target` | `breakpoint($name)`, `touch-target`                                                                                                                                              |
+
+Prefer a shared component over a mixin when one exists: `Button` (with `href` for a link, `iconOnly`
+
+- `variant="quiet"` for a bare icon control, `className` for placement only), `Avatar` (xs…3xl),
+  `Spinner`, `EmptyState` (`compact`, `action`), `FilterOptionList`, `Divider`, `Skeleton` (token keys).
 
 ### Text on sand
 
-Text uses the semantic inks in `colors.scss`: `--text-primary` (neutral-900), `--text-secondary`
+Text uses the semantic inks in `tokens.scss`: `--text-primary` (neutral-900), `--text-secondary`
 (neutral-700: meta lines, eyebrows, helper text, placeholders) and `--text-accent` (accent-800:
 orange kickers and labels). Each clears 4.5:1 on every sand surface and on white
 (`pnpm audit:contrast --tokens` checks it). **`--color-neutral-600` and `--color-accent-700` are
@@ -151,7 +226,7 @@ opacity costs contrast too: dim a row to 0.7 at most, and only over `--text-prim
 
 ### Z-index tiers
 
-**Canonical source: the header comment in `src/styles/variables/z-index.scss`**, which sits next to the
+**Canonical source: the z-index comment in `src/styles/tokens.scss`** (tier 2), which sits next to the
 values and carries the full detail (which components occupy each tier, and why the sticky-bar tiers split
 by route). The table below is a quick reference — if it disagrees with that file, the file is right.
 
@@ -222,7 +297,7 @@ slide-up is canceled outright rather than merely run at `0.01ms`.
 ### Interaction states
 
 Every hover, press and state motion goes through `mixins/interaction.scss`
-(`@use '@/styles/mixins/interaction' as *;`). stylelint's `nessi/interaction-states`
+(reached through `@use '@/styles/ds' as *;`). stylelint's `nessi/interaction-states`
 (`stylelint/interaction-states.mjs`) fails on `:hover` anywhere else, on `transition: all`, on a
 raw easing, on a property name in front of a `--transition-*` composite (the browser drops it) and
 on the deprecated `--transition-basic|smooth|bounce`. The language: **tone, not color** (one step
@@ -268,11 +343,10 @@ Rules: in-flow content that must clear the pill uses `padding-bottom: var(--shel
 
 ## File Organization
 
-- `globals.scss` — Imports all variables, mixins, and utilities; owns `.sr-only` and the shell inset rules. Imported once in the root layout. (The skip link is not global — `AppShell` owns it as a module class.)
-- `mixins/breakpoints.scss` — The `breakpoint()` mixin. This is the only way to write media queries.
-- `mixins/interaction.scss` — every hover, press, focus ring and state transition (see [Interaction states](#interaction-states)). The only file allowed to write `:hover`.
-- `mixins/typography.scss` — every text treatment that recurs: `page-title` (the page `<h1>`), `display-title` (the `<h1>` of an editorial hero band), `section-title` (a block's `<h2>`), `band-title` (a home band's `<h2>`), `card-title` (a heading inside a card), `dialog-title` (a modal, sheet or panel title), `micro-label` (the small uppercase label) and `chip-label` (the text inside a filled chip). Consume them; never restate their declarations. `text-transform: uppercase` anywhere else fails `pnpm lint:styles`.
-- `variables/` — Design tokens as CSS custom properties on `:root`.
-- `utilities/` — Global styles for forms, tables, typography, and third-party overrides (Swiper).
+- `tokens.scss` — the master token library (see [Architecture](#architecture-one-token-library-one-entry-no-literals)). Emitted once, by `globals.scss`.
+- `ds.scss` — the single entry every stylesheet `@use`s; forwards all mixins.
+- `globals.scss` — normalize, tokens, base elements, global keyframes, `.sr-only` (`@include visually-hidden`), the shell inset rules and the utilities. Imported once in the root layout. (The skip link is not global — `AppShell` owns it as a module class.)
+- `mixins/` — every recurring treatment; each file lists its signatures at the top. `breakpoints.scss` holds the breakpoint map (a custom property cannot be read in a media query) and the only way to write a media query; `interaction.scss` is the only file allowed to write `:hover`; `typography.scss` is the only file allowed `text-transform: uppercase`.
+- `utilities/` — global styles for forms, tables, bare headings (decision V9: a bare `h1`–`h6` takes the DS treatment for its level) and third-party overrides (Swiper). Under the same lint as modules.
 
 Component styles live alongside their components as `*.module.scss` files, not in this directory.

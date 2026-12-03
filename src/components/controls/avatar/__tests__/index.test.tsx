@@ -3,10 +3,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import Avatar, { GRADIENTS } from '../index';
+import { TOKENS_SCSS } from '@/test-utils/design-tokens';
+import Avatar, { GRADIENTS, SIZE_PX } from '../index';
 
 // Repo-relative: vitest's root is the directory holding vitest.config.mts.
-const COLORS_SCSS = resolve(process.cwd(), 'src/styles/variables/colors.scss');
+const COLORS_SCSS = resolve(process.cwd(), 'src/styles/tokens.scss');
 
 /** `--color-foo: #abc;` -> { 'color-foo': '#abc' }, read from the real token file. */
 function readColorTokens(): Record<string, string> {
@@ -71,12 +72,22 @@ describe('Avatar', () => {
     expect(avatar.className).not.toMatch(/shop/);
   });
 
-  it('sets width and height inline style according to size prop', () => {
-    const { rerender } = render(<Avatar name="Test" size="xs" />);
-    expect(screen.getByLabelText('Test')).toHaveStyle({ width: '24px', height: '24px' });
+  it.each(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const)(
+    'sizes the %s circle from its --size-avatar token',
+    (size) => {
+      render(<Avatar name="Test" size={size} />);
+      const avatar = screen.getByLabelText('Test');
+      expect(avatar.style.width).toBe(`var(--size-avatar-${size})`);
+      expect(avatar.style.height).toBe(`var(--size-avatar-${size})`);
+    },
+  );
 
-    rerender(<Avatar name="Test" size="lg" />);
-    expect(screen.getByLabelText('Test')).toHaveStyle({ width: '48px', height: '48px' });
+  it('asks next/image for the same pixel size the token draws, so the srcset is not oversized', () => {
+    for (const [size, px] of Object.entries(SIZE_PX)) {
+      const declared = TOKENS_SCSS.match(new RegExp(`--size-avatar-${size}:\\s*(\\d+)px`))?.[1];
+      expect(Number(declared), `--size-avatar-${size}`).toBe(px);
+    }
+    expect(Object.keys(SIZE_PX)).toEqual(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']);
   });
 
   it('renders a decorative presence dot when hasDot is set', () => {
@@ -133,7 +144,7 @@ describe('Avatar initials contrast (WCAG 1.4.3)', () => {
 
     for (const stop of stops) {
       const hex = tokens[stop];
-      expect(hex, `${stop} is not defined in colors.scss`).toBeDefined();
+      expect(hex, `${stop} is not defined in tokens.scss`).toBeDefined();
       expect(
         contrastRatio(WHITE, hex),
         `white on --${stop} (${hex}) is below ${NORMAL_TEXT_MINIMUM}:1`,

@@ -1,27 +1,17 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .wrapper {
-  margin-bottom: var(--spacing-400);
-  display: flex;
-  flex-direction: column;
+  @include field;
 }
 
 .label {
-  margin-bottom: var(--spacing-200);
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  letter-spacing: var(--letter-spacing-300);
-  color: var(--color-neutral-900);
-
-  > span {
-    color: var(--color-error-500);
-  }
+  @include field-label;
 }
 
 .container {
   position: relative;
-  display: flex;
-  align-items: center;
+
+  @include cluster(null);
 }
 
 .select {
@@ -37,10 +27,8 @@
 
   /* Matches input/input.module.scss exactly — see the measured border note
      there for why the DS's sand hue is not used at 3:1. */
-  border: 1.5px solid var(--color-surface-800);
-  border-radius: var(--radius-400);
-  background-color: var(--surface-overlay);
-  color: var(--color-neutral-900);
+  @include field-shell;
+
   font-family: var(--font-family-sans);
   font-size: var(--font-size-700);
   cursor: pointer;
@@ -49,25 +37,22 @@
   /* The native dropdown list stays full-strength even while the closed
      control is showing dimmed placeholder text. */
   > option {
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
   }
 
   &.error {
-    border-color: var(--color-error-500);
+    border-color: var(--border-error);
   }
 
   &.unselected {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   // Hover darkens the border one step; green is reserved for focus.
   @include field-border('.error');
 
   &:disabled {
-    background-color: var(--surface-sunken);
-    border-color: var(--color-surface-600);
-    color: var(--color-neutral-600);
-    cursor: not-allowed;
+    @include field-disabled;
   }
 
   /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
@@ -103,20 +88,16 @@
 .chevron {
   position: absolute;
   right: var(--spacing-400);
-  width: var(--size-icon-md);
-  height: var(--size-icon-md);
-  color: var(--color-neutral-700);
+  width: var(--size-icon-500);
+  height: var(--size-icon-500);
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
 .helperText {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+  @include field-help;
 }
 
 .errorText {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  @include field-error;
 }

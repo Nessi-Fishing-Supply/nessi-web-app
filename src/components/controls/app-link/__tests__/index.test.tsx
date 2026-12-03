@@ -5,10 +5,14 @@ import path from 'path';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import AppLink from '../index';
+import { withPaletteColors } from '@/test-utils/design-tokens';
 
-const scss = readFileSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), '../app-link.module.scss'),
-  'utf8',
+// Semantic tokens resolved to the primitives these assertions name.
+const scss = withPaletteColors(
+  readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), '../app-link.module.scss'),
+    'utf8',
+  ),
 );
 
 /**

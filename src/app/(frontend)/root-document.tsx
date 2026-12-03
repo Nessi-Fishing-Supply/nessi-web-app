@@ -41,7 +41,7 @@ export default function RootDocument({
 }>) {
   return (
     /* The font variables belong on <html>, not <body>.
-       `src/styles/variables/typography.scss` declares --font-family-sans and --font-family-serif
+       `src/styles/tokens.scss` declares --font-family-sans and --font-family-serif
        on `:root`, and each is `var(--font-dm-*), 'Name', fallback`. A custom property whose value
        references an undefined variable is invalid at computed-value time, and descendants inherit
        that invalid result rather than re-evaluating it — so while these lived on <body>, both

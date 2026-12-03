@@ -10,14 +10,14 @@ const ruleName = 'nessi/no-raw-design-values';
 const messages = ruleMessages(ruleName, {
   fontWeight: (value) =>
     `"font-weight: ${value}" is a raw value. Use a --font-weight-* token (300/400/500/600/700) ` +
-    `so a weight change is one edit in src/styles/variables/typography.scss, not 300.`,
+    `so a weight change is one edit in src/styles/tokens.scss, not 300.`,
   duration: (prop, value) =>
     `"${prop}" carries the raw duration "${value}". Use a --duration-* token (100ms / 180ms / ` +
     `300ms / 450ms / 600ms) so motion stays on one ramp. A keyframe rotation period is the one ` +
     `exception — add its @keyframes name to ignoreAnimations and say why at the declaration.`,
   color: (prop, literal) =>
     `"${prop}" carries the raw color "${literal}". Every hue this app paints is a token in ` +
-    `src/styles/variables/colors.scss — use var(--color-*), or a --surface-* / --scrim alias. ` +
+    `src/styles/tokens.scss — use a semantic --text-* / --surface-* / --border-* / --fill-* token. ` +
     `Two exceptions, both sanctioned in docs/design/v1/components/exceptions.md: a TRANSLUCENT ` +
     `black or white film over photography (rgb(0 0 0 / 65%) and friends — a seller's photo is not ` +
     `a palette ground), and a color-mix(in srgb, var(--token) N%, transparent) tint.`,

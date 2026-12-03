@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 // Not ready yet: the server's paint before hydration. Nothing changes for the first moment, so a
 // fast connection (hydrated well inside the delay) never sees a flash. A slow one, past the delay,
 // sees the controls fade to the Button's disabled treatment until hydration removes the attribute.
@@ -10,6 +12,6 @@
 @keyframes not-ready {
   to {
     // The Button's disabled opacity (button.module.scss); the DS has no opacity token.
-    opacity: 0.38;
+    opacity: var(--opacity-disabled);
   }
 }

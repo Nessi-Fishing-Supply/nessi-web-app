@@ -1,0 +1,84 @@
+@use '@/styles/ds' as *;
+
+.root {
+  @include stack(var(--spacing-700));
+}
+
+.group {
+  @include stack(var(--spacing-300));
+}
+
+.groupTitle {
+  @include card-title;
+}
+
+.tier {
+  @include micro-label;
+
+  color: var(--text-secondary);
+}
+
+.list {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-200) var(--spacing-600);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.row {
+  @include cluster(var(--spacing-300));
+
+  min-height: var(--min-touch-target);
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: var(--size-icon-700);
+  height: var(--size-icon-700);
+  border: var(--hairline);
+  border-radius: var(--radius-200);
+}
+
+.box {
+  flex-shrink: 0;
+  border: var(--border-width-hairline) dashed var(--border-control);
+  border-radius: var(--radius-100);
+}
+
+.name {
+  @include truncate;
+
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-400);
+  color: var(--text-primary);
+}
+
+.value {
+  @include meta-text;
+
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.specimens {
+  @include cluster(var(--spacing-400), $wrap: true);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-600);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

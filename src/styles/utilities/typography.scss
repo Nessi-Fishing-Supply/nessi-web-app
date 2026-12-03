@@ -1,57 +1,80 @@
+@use '../mixins/breakpoints' as *;
+
 ////////////////////////
-/// Headings and Paragraph Styles
+/// Bare element defaults (decision V9)
 ////////////////////////
+///
+/// A heading with no class of its own takes the design system's treatment for its level, so a
+/// prose page or a hand-written <h2> cannot drift from the mixins. Before 2026-12-03 these were
+/// browser-style defaults: a bare <h2> rendered 28px bold while the DS `section-title` is 20px
+/// medium, and the weights were raw numbers.
+///
+///   h1     page-title    serif 28 / 32px, 400, 1.2, -0.02em
+///   h2     section-title 20 / 24px, 500, 1.3
+///   h3     dialog-title  17px, 600, 1.3
+///   h4–h6  card-title    15px, 600, 1.3
+///
+/// Element selectors (after normalize.css, which also sizes h1), so any module class wins. Color is
+/// deliberately not set: a heading inherits the ink of its ground (parchment in a forest band).
+/// Components still style their headings with the typography mixins; these are the floor.
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0 0 var(--spacing-400);
+  line-height: var(--line-height-200);
+}
 
 h1 {
-  font-size: var(--font-size-1400);
-  margin: 0 0 var(--spacing-400) 0;
-  font-weight: 700;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1400);
+  }
 }
 
 h2 {
-  font-size: var(--font-size-1300);
-  margin: 0 0 var(--spacing-400) 0;
-  font-weight: 700;
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-500);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1100);
+  }
 }
 
 h3 {
-  font-size: var(--font-size-1100);
-  margin: 0 0 var(--spacing-400) 0;
-  font-weight: 700;
-}
-
-h4 {
-  font-size: var(--font-size-1000);
-  margin: 0 0 var(--spacing-400) 0;
-  font-weight: 700;
-}
-
-h5 {
-  font-size: var(--font-size-900);
-  margin: 0 0 var(--spacing-400) 0;
-  font-weight: 500;
-}
-
-h6 {
   font-size: var(--font-size-800);
-  margin: 0 0 var(--spacing-400) 0;
-  font-weight: 500;
+  font-weight: var(--font-weight-600);
+}
+
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
 }
 
 p {
   font-size: var(--font-size-700);
-  font-weight: 400;
+  font-weight: var(--font-weight-400);
 }
 
 ////////////////////////
-/// Utility Classes for Smaller Sizes
+/// Utility classes for smaller sizes
 ////////////////////////
 .font-size--sm {
   font-size: var(--font-size-500);
-  font-weight: 400;
+  font-weight: var(--font-weight-400);
 }
 
 .font-size--xs {
   font-size: var(--font-size-200);
-  font-weight: 400;
+  font-weight: var(--font-weight-400);
 }

@@ -1,0 +1,33 @@
+////////////////////////
+/// Lists and rows of items
+////////////////////////
+///
+/// Signatures:
+///   @include list-reset;                                  no bullets, no indent, no margin
+///   @include scroll-row($snap: true, $gap: var(--spacing-300));  a horizontally scrolling strip
+///
+/// `list-reset` was typed by hand in 45 files; `scroll-row` in 14. `ListingScrollStrip` owns the
+/// listing-card case and is the component to reach for when the items are listings.
+
+@mixin list-reset {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/// A strip that scrolls sideways under a finger, hiding its scrollbar. With `$snap`, items snap to
+/// their start edge (give the children `scroll-snap-align: start`).
+@mixin scroll-row($snap: true, $gap: var(--spacing-300)) {
+  display: flex;
+  gap: $gap;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  @if $snap {
+    scroll-snap-type: x mandatory;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -2,6 +2,8 @@ import React, { useId } from 'react';
 import ReactDOM from 'react-dom';
 import { HiOutlineX } from 'react-icons/hi';
 import { useOverlay } from '@/features/shared/hooks/use-overlay';
+import Button from '@/components/controls/button';
+
 import styles from './modal.module.scss';
 
 interface ModalProps {
@@ -72,9 +74,15 @@ const Modal: React.FC<ModalProps> = ({
         aria-labelledby={labelledBy}
         aria-label={!labelledBy ? ariaLabel || 'Dialog' : undefined}
       >
-        <button className={styles.closeButton} onClick={onClose} aria-label="Close dialog">
+        <Button
+          variant="quiet"
+          iconOnly
+          className={styles.closeButton}
+          onClick={onClose}
+          ariaLabel="Close dialog"
+        >
           <HiOutlineX aria-hidden="true" />
-        </button>
+        </Button>
         {title && (
           <h2 id={titleId} className={styles.modalTitle}>
             {title}

@@ -33,12 +33,18 @@
         "message": "Uppercase labels go through the micro-label or chip-label mixin (src/styles/mixins/typography.scss); do not hand-roll them."
       }
     ],
-    "nessi/interaction-states": true
+    "nessi/interaction-states": true,
+    "nessi/no-literal-values": true,
+    "nessi/semantic-colors-only": true,
+    "nessi/ds-entry-only": true
   },
   "plugins": [
     "./stylelint/no-undefined-custom-properties.mjs",
     "./stylelint/no-raw-design-values.mjs",
-    "./stylelint/interaction-states.mjs"
+    "./stylelint/interaction-states.mjs",
+    "./stylelint/no-literal-values.mjs",
+    "./stylelint/semantic-colors-only.mjs",
+    "./stylelint/ds-entry-only.mjs"
   ],
   "overrides": [
     {

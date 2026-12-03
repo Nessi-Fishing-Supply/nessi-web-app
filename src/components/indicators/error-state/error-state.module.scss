@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 ////////////////////
 /// Error State — Design System v1
@@ -25,7 +23,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
-  color: var(--color-error-700);
+  color: var(--text-error);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-400);
   line-height: var(--line-height-300);
@@ -42,13 +40,10 @@
 /// Mobile-first: the phone gets the tighter vertical rhythm and desktop opens it up.
 ////////////////////
 .page {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  @include centered-state;
+
   justify-content: center;
-  gap: var(--spacing-300);
   padding: var(--spacing-1000) var(--spacing-400);
-  text-align: center;
 
   @include breakpoint(md) {
     padding: var(--spacing-1100) var(--spacing-600);
@@ -63,9 +58,9 @@
   align-items: center;
   justify-content: center;
   margin-bottom: var(--spacing-100);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   font-size: var(--font-size-1600);
-  opacity: 0.5;
+  opacity: var(--opacity-faint);
 
   > svg {
     display: block;
@@ -79,13 +74,13 @@
 .pageHeadline {
   @include page-title;
 
-  max-width: 20ch;
+  max-width: var(--measure-sm);
 }
 
 .pageMessage {
-  max-width: 280px;
+  max-width: var(--width-measure-narrow);
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-600);
   line-height: var(--line-height-400);
 }
@@ -93,38 +88,14 @@
 /// The optional second line. Same narrow measure, one step quieter, so the error itself stays the
 /// thing that is read first.
 .pageDescription {
-  max-width: 280px;
+  max-width: var(--width-measure-narrow);
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-500);
   line-height: var(--line-height-400);
 }
 
-/// A CTA that navigates has to be an anchor and `Button` renders only a `<button>`, so the pill is
-/// restated from the same tokens rather than reaching into Button's stylesheet — the same
-/// arrangement EmptyState carries, and the same reason.
+/// The CTA: a `Button`, rendered as a link when it navigates, set off from the copy above it.
 .pageAction {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--height-btn-md);
   margin-top: var(--spacing-200);
-  padding: var(--spacing-200) var(--spacing-500);
-  border-radius: var(--radius-800);
-  color: var(--color-white);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-500);
-  line-height: var(--line-height-200);
-  text-decoration: none;
-
-  @include interactive-fill(primary);
-
-  /// The global :focus-visible rule squares the radius off, so the pill is re-asserted — the same
-  /// workaround Button and EmptyState carry.
-  &:focus-visible {
-    border-radius: var(--radius-800);
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: var(--focus-ring-offset);
-  }
 }

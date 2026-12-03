@@ -1,0 +1,66 @@
+////////////////////////
+/// Control resets, icon buttons and the spinner
+////////////////////////
+///
+/// Signatures:
+///   @include button-reset;                    a <button> with no browser chrome, inheriting type
+///   @include icon-button($shape: circle);     a 44px centered icon control; circle | rounded
+///   @include spinner(
+///     $size: var(--size-icon-200),            the ring's diameter
+///     $width: var(--border-width-strong),     the ring's stroke
+///     $period: var(--duration-spin)           one rotation; --duration-spin-fast for 700ms
+///   );
+///
+/// Prefer the components: `<Button iconOnly variant="ghost" ariaLabel=…>` for an icon control,
+/// `<Button href=…>` for a link that looks like a button, `<Spinner />` for a loading ring. These
+/// mixins are for the cases a component cannot reach — a control drawn over a photograph, a
+/// spinner inside another component's layout.
+
+@mixin button-reset {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@mixin icon-button($shape: circle) {
+  @include button-reset;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+
+  @if $shape == circle {
+    border-radius: var(--radius-circle);
+  } @else {
+    border-radius: var(--radius-200);
+  }
+}
+
+/// A rotating ring in the current text color. It carries its own @keyframes (emitted at the
+/// module root): a CSS Module scopes keyframe names, so the global `spin` is unreachable from one.
+@mixin spinner(
+  $size: var(--size-icon-200),
+  $width: var(--border-width-strong),
+  $period: var(--duration-spin)
+) {
+  width: $size;
+  height: $size;
+  border: $width solid currentcolor;
+  border-top-color: transparent;
+  border-radius: var(--radius-circle);
+  animation: spin $period var(--easing-linear) infinite;
+
+  @at-root {
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  }
+}

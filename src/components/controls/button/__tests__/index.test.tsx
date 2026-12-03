@@ -5,11 +5,16 @@ import path from 'path';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { withPaletteColors } from '@/test-utils/design-tokens';
 import Button from '../index';
 
-const scss = readFileSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), '../button.module.scss'),
-  'utf8',
+// Semantic color tokens are rewritten to the palette step they resolve to, so the contrast rows
+// below measure the real color whichever tier the stylesheet reads.
+const scss = withPaletteColors(
+  readFileSync(
+    path.join(path.dirname(fileURLToPath(import.meta.url)), '../button.module.scss'),
+    'utf8',
+  ),
 );
 
 /** The `.base { ... }` block, stopping before the first top-level rule that follows it. */
@@ -29,17 +34,14 @@ const sizeBlock = ruleBlock;
 const TEXT_CONTRAST_MIN = 4.5;
 
 const colorsScss = readFileSync(
-  path.join(
-    path.dirname(fileURLToPath(import.meta.url)),
-    '../../../../styles/variables/colors.scss',
-  ),
+  path.join(path.dirname(fileURLToPath(import.meta.url)), '../../../../styles/tokens.scss'),
   'utf8',
 );
 
-/** Resolve a design token to the hex literal it is actually declared as in `colors.scss`. */
+/** Resolve a design token to the hex literal it is actually declared as in `tokens.scss`. */
 const token = (name: string) => {
   const match = colorsScss.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,8})\\s*;`));
-  if (!match) throw new Error(`No hex declaration for --${name} in colors.scss`);
+  if (!match) throw new Error(`No hex declaration for --${name} in tokens.scss`);
   return match[1];
 };
 
@@ -63,10 +65,10 @@ const contrast = (inkToken: string, groundToken: string) => {
 /** A variant block's own declarations, with the nested `&…` rules stripped off. */
 const variantHead = (name: string) => ruleBlock(name).split(/\n\s*&/)[0];
 
-/** Resolve a `--x: var(--y)` alias in colors.scss to the palette token it points at. */
+/** Resolve a `--x: var(--y)` alias in tokens.scss to the palette token it points at. */
 const alias = (name: string) => {
   const match = colorsScss.match(new RegExp(`--${name}:\\s*var\\(--([\\w-]+)\\)\\s*;`));
-  if (!match) throw new Error(`No alias declaration for --${name} in colors.scss`);
+  if (!match) throw new Error(`No alias declaration for --${name} in tokens.scss`);
   return match[1];
 };
 
@@ -330,6 +332,122 @@ describe('Button', () => {
     });
   });
 
+  // --- placement class and the quiet variant (dialog closers, back buttons) ---
+
+  describe('className and the quiet variant', () => {
+    it('adds a placement class alongside its own, never instead of them', () => {
+      render(
+        <Button className="placed" variant="quiet" iconOnly ariaLabel="Close dialog">
+          <span aria-hidden="true" />
+        </Button>,
+      );
+      const button = screen.getByRole('button', { name: 'Close dialog' });
+      expect(button).toHaveClass('placed');
+      expect(button.className).toMatch(/(^|\s)_base_/);
+    });
+
+    it('gives a link the same placement class', () => {
+      render(
+        <Button href="/" className="placed" variant="quiet">
+          Home
+        </Button>,
+      );
+      expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('placed');
+    });
+  });
+
+  // --- href: a link that looks like a button ---
+
+  describe('href', () => {
+    it('renders a link, not a button, with the same accessible name', () => {
+      render(
+        <Button href="/sell" variant="primary">
+          Start selling
+        </Button>,
+      );
+      const link = screen.getByRole('link', { name: 'Start selling' });
+      expect(link).toHaveAttribute('href', '/sell');
+      expect(screen.queryByRole('button')).toBeNull();
+    });
+
+    it('carries the same classes as the button it stands in for', () => {
+      const { container } = render(
+        <>
+          <Button variant="secondary" size="lg">
+            As button
+          </Button>
+          <Button href="/x" variant="secondary" size="lg">
+            As link
+          </Button>
+        </>,
+      );
+      const [button, link] = [
+        container.querySelector('button'),
+        container.querySelector('a'),
+      ] as HTMLElement[];
+      expect(link.className).toBe(button.className);
+    });
+
+    it('takes keyboard focus like any link', () => {
+      render(<Button href="/cart">View cart</Button>);
+      const link = screen.getByRole('link', { name: 'View cart' });
+      link.focus();
+      expect(document.activeElement).toBe(link);
+    });
+
+    it('names an icon-only link from ariaLabel', () => {
+      render(
+        <Button href="/back" iconOnly ariaLabel="Back">
+          <span aria-hidden="true" />
+        </Button>,
+      );
+      expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/back');
+    });
+
+    it('is not navigable when disabled: no href, so it is no longer a link or a tab stop', () => {
+      render(
+        <Button href="/checkout" disabled>
+          Checkout
+        </Button>,
+      );
+      const anchor = screen.getByText('Checkout').closest('a')!;
+      expect(anchor).not.toHaveAttribute('href');
+      expect(anchor).toHaveAttribute('aria-disabled', 'true');
+      // An <a> without href has no link role and is not in the tab sequence (HTML-AAM).
+      expect(screen.queryByRole('link', { name: 'Checkout' })).toBeNull();
+      expect(anchor).not.toHaveAttribute('tabindex');
+    });
+
+    it('is not navigable while busy, but keeps focus and announces busy', () => {
+      const onClick = vi.fn();
+      render(
+        <Button href="/checkout" loading onClick={onClick}>
+          Checkout
+        </Button>,
+      );
+      const link = screen.getByRole('link', { name: 'Checkout' });
+      expect(link).toHaveAttribute('aria-busy', 'true');
+      expect(link).toHaveAttribute('aria-disabled', 'true');
+      link.focus();
+      expect(document.activeElement).toBe(link);
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      link.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('passes a click through when it is neither disabled nor busy', () => {
+      const onClick = vi.fn((event: MouseEvent<HTMLAnchorElement>) => event.preventDefault());
+      render(
+        <Button href="/saved" onClick={onClick}>
+          Saved
+        </Button>,
+      );
+      fireEvent.click(screen.getByRole('link', { name: 'Saved' }));
+      expect(onClick).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // --- the variant prop is named `variant`, so `style` is the DOM attribute again ---
 
   describe('native attribute pass-through', () => {
@@ -362,7 +480,7 @@ describe('Button', () => {
     expect(outline).toMatch(/border-color:\s*var\(--color-neutral-600\)/);
   });
 
-  // --- WCAG 1.4.3, computed from colors.scss rather than asserted from a comment ---
+  // --- WCAG 1.4.3, computed from tokens.scss rather than asserted from a comment ---
 
   describe('label contrast', () => {
     // Each row is a claim about the stylesheet AND about the palette. Change either and the test
@@ -448,7 +566,7 @@ describe('Button', () => {
       return [pct('tint-hover'), pct('tint-pressed')];
     };
 
-    it('reads the hover and pressed tint strengths from colors.scss', () => {
+    it('reads the hover and pressed tint strengths from tokens.scss', () => {
       expect(tintPercents()).toEqual([8, 14]);
     });
 

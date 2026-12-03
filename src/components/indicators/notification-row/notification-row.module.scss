@@ -1,4 +1,4 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 ////////////////////
 /// Notification Row — DS anatomy: icon circle + title + description + right-aligned timestamp
@@ -35,90 +35,86 @@
 // list and 3.62:1 on the page ground — both clear WCAG 1.4.11's 3:1 bar for a state indicator,
 // which --color-accent-500 (2.61:1 / 2.33:1) does not.
 .unread {
-  box-shadow: inset var(--spacing-100) 0 0 0 var(--color-accent-700);
+  box-shadow: inset var(--spacing-100) 0 0 0 var(--fill-accent-strong);
 }
 
 .iconCircle {
   flex-shrink: 0;
-
-  // No token names a 36px round affordance; --height-btn-sm is 36px but means a button.
-  width: 36px;
-  height: 36px;
+  width: var(--size-icon-disc);
+  height: var(--size-icon-disc);
   border-radius: var(--radius-circle);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+
+  @include cluster(null, $justify: center);
 }
 
 .icon {
   font-size: var(--font-size-600);
-  color: var(--color-white);
+  color: var(--text-on-fill);
 }
 
 // One circle per NotificationType. Every fill clears 3:1 against the white glyph it carries.
 .message {
-  background-color: var(--color-info-500); // 9.96:1
+  background-color: var(--fill-info); // 9.96:1
 }
 
 .offer {
-  background-color: var(--color-primary-500); // 9.96:1
+  background-color: var(--fill-primary); // 9.96:1
 }
 
 .offerAccepted {
-  background-color: var(--color-success-500); // 6.51:1
+  background-color: var(--fill-success); // 6.51:1
 }
 
 .offerDeclined {
-  background-color: var(--color-error-500); // 6.47:1
+  background-color: var(--fill-error); // 6.47:1
 }
 
 // --color-neutral-500 gave the white glyph 2.70:1 — under 1.4.11. neutral-600 is 4.59:1 and still
 // reads as the muted circle an expired offer wants.
 .offerExpired {
-  background-color: var(--color-neutral-600); // 4.59:1
+  background-color: var(--fill-muted); // 4.59:1
 }
 
 .sale {
-  background-color: var(--color-success-500); // 6.51:1
+  background-color: var(--fill-success); // 6.51:1
 }
 
 .orderShipped {
-  background-color: var(--color-info-500); // 9.96:1
+  background-color: var(--fill-info); // 9.96:1
 }
 
 .orderDelivered {
-  background-color: var(--color-success-500); // 6.51:1
+  background-color: var(--fill-success); // 6.51:1
 }
 
 .orderProblem {
-  background-color: var(--color-error-500); // 6.47:1
+  background-color: var(--fill-error); // 6.47:1
 }
 
 .review {
-  background-color: var(--color-warning-500); // 3.98:1
+  background-color: var(--fill-warning); // 3.98:1
 }
 
 // accent-500 fills, accent-800 writes: this is a fill behind a non-text glyph, at 3.03:1.
 .priceDrop {
-  background-color: var(--color-accent-500);
+  background-color: var(--fill-accent);
 }
 
 .listingWatched {
-  background-color: var(--color-primary-500); // 9.96:1
+  background-color: var(--fill-primary); // 9.96:1
 }
 
 .body {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+
+  @include stack(var(--spacing-50));
 }
 
 .title {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   line-height: var(--line-height-200);
   white-space: nowrap;
   overflow: hidden;
@@ -135,7 +131,7 @@
 .description {
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
   white-space: nowrap;
   overflow: hidden;
@@ -144,10 +140,10 @@
 
 .meta {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
+
+  @include stack(var(--spacing-100));
+
   align-items: flex-end;
-  gap: var(--spacing-100);
   padding-top: var(--spacing-50);
 }
 
@@ -155,7 +151,7 @@
 // depending on which module the bundler emits first.
 .meta .timestamp {
   font-size: var(--font-size-300);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   white-space: nowrap;
 
   // The DS anatomizes this slot as bare 11px text. The shared clock's glyph earns its place on a
@@ -169,6 +165,6 @@
   width: var(--size-dot);
   height: var(--size-dot);
   border-radius: var(--radius-circle);
-  background-color: var(--color-accent-700);
+  background-color: var(--fill-accent-strong);
   flex-shrink: 0;
 }

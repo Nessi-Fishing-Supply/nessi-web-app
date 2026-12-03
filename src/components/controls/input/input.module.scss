@@ -1,23 +1,14 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .wrapper {
-  margin-bottom: var(--spacing-400);
-  display: flex;
-  flex-direction: column;
+  @include field;
 }
 
 /* DS label: 12px / 600 / 0.04em tracking, sitting tight above the field. */
 .label {
   display: block;
-  margin-bottom: var(--spacing-200);
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  letter-spacing: var(--letter-spacing-300);
-  color: var(--color-neutral-900);
 
-  > span {
-    color: var(--color-error-500);
-  }
+  @include field-label;
 }
 
 /* The field shell. The DS draws border, ground and radius on the input element
@@ -25,8 +16,9 @@
    field, so those properties live on this wrapper instead. */
 .container {
   position: relative;
-  display: flex;
-  align-items: center;
+
+  @include cluster(null);
+
   min-height: var(--height-input);
   padding: 0 var(--spacing-400);
 
@@ -40,19 +32,17 @@
        --color-surface-800 (#7a6e62)               4.69:1  PASS
      surface-800 is the first step on the sand ramp that passes, so it stays.
      Recorded as a written exception: DS shape and weight, accessible hue. */
-  border: 1.5px solid var(--color-surface-800);
-  border-radius: var(--radius-400);
-  background-color: var(--surface-overlay);
+  @include field-shell;
 
   // Hover darkens the border one step; green is reserved for focus.
   @include field-border('.error, .success');
 
   &.error {
-    border-color: var(--color-error-500);
+    border-color: var(--border-error);
   }
 
   &.success {
-    border-color: var(--color-success-500);
+    border-color: var(--border-success);
   }
 
   /* Sunken sand rather than the old --color-neutral-400: a cool gray reads as
@@ -60,7 +50,7 @@
      because the component took no `disabled` prop until now. */
   &.disabled {
     background-color: var(--surface-sunken);
-    border-color: var(--color-surface-600);
+    border-color: var(--border-strong);
   }
 
   /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
@@ -72,29 +62,29 @@
      field produced no perceivable indicator (WCAG 2.4.7). The opaque ring measures
      7.65:1 (primary) and 4.97:1 / 5.00:1 (error / success) against the page. */
   &.focused {
-    border-color: var(--color-primary-500);
+    border-color: var(--border-brand);
     box-shadow:
-      0 0 0 2px var(--color-primary-500),
+      0 0 0 var(--border-width-strong) var(--border-brand),
       var(--shadow-focus-primary);
 
     /* Forced-colors mode discards box-shadow. A transparent outline is repainted
        by the OS, so the focus ring survives high-contrast themes (WCAG 2.4.7). */
-    outline: 2px solid transparent;
+    outline: var(--border-width-strong) solid transparent;
     outline-offset: var(--focus-ring-offset);
   }
 
   /* Validity outranks focus: a focused invalid field stays red, not green. */
   &.error.focused {
-    border-color: var(--color-error-500);
+    border-color: var(--border-error);
     box-shadow:
-      0 0 0 2px var(--color-error-500),
+      0 0 0 var(--border-width-strong) var(--border-error),
       var(--shadow-focus-error);
   }
 
   &.success.focused {
-    border-color: var(--color-success-500);
+    border-color: var(--border-success);
     box-shadow:
-      0 0 0 2px var(--color-success-500),
+      0 0 0 var(--border-width-strong) var(--border-success),
       var(--shadow-focus-success);
   }
 }
@@ -105,16 +95,16 @@
   background: transparent;
   outline: none;
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   /* neutral-600 measured 4.30:1 on the new field ground — under the 4.5:1 that
      placeholder text needs. neutral-700 measures 7.5:1. */
   &::placeholder {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   &:disabled {
-    color: var(--color-neutral-600);
+    color: var(--text-disabled);
     cursor: not-allowed;
   }
 }
@@ -122,9 +112,10 @@
 .icon {
   position: absolute;
   right: var(--spacing-400);
-  display: flex;
-  align-items: center;
-  color: var(--color-neutral-900);
+
+  @include cluster(null);
+
+  color: var(--text-primary);
   cursor: pointer;
 
   @include interactive-tint;
@@ -135,15 +126,11 @@
 }
 
 .helperText {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+  @include field-help;
 }
 
 .errorText {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  @include field-error;
 }
 
 // Password Specific Styles
@@ -152,16 +139,16 @@
   background: none;
   border: none;
   padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+
+  @include cluster(null, $justify: center);
+
   margin-left: var(--spacing-200);
   cursor: pointer;
 
   > svg {
-    width: var(--size-icon-sm);
-    height: var(--size-icon-sm);
-    color: var(--color-primary-500);
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+    color: var(--text-brand);
   }
 
   /* The eye icon is 16px square. This invisible box gives it the 44x44 hit area
@@ -196,7 +183,7 @@
     left: 0;
     width: 100%;
     height: var(--spacing-300);
-    background-color: var(--color-neutral-300);
+    background-color: var(--fill-track);
     border-radius: var(--radius-100);
     z-index: 1;
   }
@@ -206,23 +193,23 @@
   height: var(--spacing-300);
   border-radius: var(--radius-100);
   position: relative;
-  z-index: 2;
+  z-index: var(--z-local-2);
   transition: width var(--duration-300) var(--easing-out);
 
   &.weak {
-    background-color: var(--color-error-500);
+    background-color: var(--fill-error);
   }
 
   &.fair {
-    background-color: var(--color-warning-500);
+    background-color: var(--fill-warning);
   }
 
   &.good {
-    background-color: var(--color-success-500);
+    background-color: var(--fill-success);
   }
 
   &.strong {
-    background-color: var(--color-success-500);
+    background-color: var(--fill-success);
   }
 }
 
@@ -231,22 +218,19 @@
 .passwordStrengthText {
   margin-top: var(--spacing-200);
   font-size: var(--font-size-200);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .passwordRequirements {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include list-reset;
 
   > li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    @include section-header(null);
+
     font-size: var(--font-size-500);
 
     svg {
-      color: var(--color-success-500);
+      color: var(--text-success);
     }
   }
 }
@@ -259,5 +243,5 @@
   flex-shrink: 0;
   width: var(--font-size-600);
   height: var(--font-size-600);
-  color: var(--color-success-500);
+  color: var(--text-success);
 }

@@ -1,4 +1,4 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* DS `.n-banner` — a PASTEL-TINTED RECTANGLE: 10px radius, a 1px border, colored text
    on a light ground. Ambient, and the deliberate visual opposite of Toast, which is a
@@ -19,7 +19,7 @@
 
    KNOWN TOKEN COLLISION, for the owner rather than a silent fix: `--color-info-100`,
    `-200`, `-500` and `-700` are byte-identical to `--color-primary-*` of the same step
-   (colors.scss:82-85 vs :6-14). So the `info` variant renders in exactly the brand
+   (the info ramp in tokens.scss aliases the primary ramp). So the `info` variant renders in exactly the brand
    forest green and is indistinguishable from a primary-tinted surface. Inventing a
    new hue here would be inventing a token, so it is recorded, not fixed. */
 .root {
@@ -29,7 +29,7 @@
   gap: var(--spacing-200) var(--spacing-300);
   border-radius: var(--radius-400);
   padding: var(--spacing-300) var(--spacing-400);
-  border: 1px solid var(--banner-edge);
+  border: var(--border-width-hairline) solid var(--banner-edge);
   background-color: var(--banner-fill);
   color: var(--banner-ink);
 }
@@ -68,8 +68,8 @@
   min-width: var(--min-touch-target);
   max-width: 100%;
   padding: 0 var(--spacing-300);
-  border: 1px solid currentcolor;
-  border-radius: var(--radius-800);
+  border: var(--border-width-hairline) solid currentcolor;
+  border-radius: var(--radius-pill);
   background: none;
   color: inherit;
   cursor: pointer;
@@ -89,25 +89,25 @@
 }
 
 .info {
-  --banner-fill: var(--color-info-100);
-  --banner-edge: var(--color-info-200);
-  --banner-ink: var(--color-info-700);
+  --banner-fill: var(--surface-info);
+  --banner-edge: var(--border-info);
+  --banner-ink: var(--text-info);
 }
 
 .success {
-  --banner-fill: var(--color-success-100);
-  --banner-edge: var(--color-success-200);
-  --banner-ink: var(--color-success-700);
+  --banner-fill: var(--surface-success);
+  --banner-edge: var(--border-success-soft);
+  --banner-ink: var(--text-success-strong);
 }
 
 .warning {
-  --banner-fill: var(--color-warning-100);
-  --banner-edge: var(--color-warning-200);
-  --banner-ink: var(--color-warning-700);
+  --banner-fill: var(--surface-warning);
+  --banner-edge: var(--border-warning);
+  --banner-ink: var(--text-warning);
 }
 
 .error {
-  --banner-fill: var(--color-error-100);
-  --banner-edge: var(--color-error-200);
-  --banner-ink: var(--color-error-700);
+  --banner-fill: var(--surface-error);
+  --banner-edge: var(--border-error-soft);
+  --banner-ink: var(--text-error);
 }

@@ -1,27 +1,17 @@
 // components/controls/button
 import React from 'react';
+import Link from 'next/link';
 import styles from './button.module.scss';
 
-/**
- * Everything the native `<button>` accepts, minus the attributes this component owns, is forwarded
- * to the element. That is what makes `style` — the real DOM attribute — passable again now that the
- * variant prop no longer squats on the name.
- */
-type ButtonProps = Omit<
-  React.ButtonHTMLAttributes<HTMLButtonElement>,
-  'type' | 'onClick' | 'disabled' | 'children' | 'className' | 'aria-busy' | 'aria-label'
-> & {
+/** The props every Button shares, whether it renders a `<button>` or a link. */
+type SharedProps = {
   /** Optional so an icon-only button can pass its glyph through `icon` and carry no label text. */
   children?: React.ReactNode;
-  onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  /** React 19 ref-as-prop — assigned to the native <button> (used by BottomSheet initialFocusRef). */
-  ref?: React.Ref<HTMLButtonElement>;
-  type?: 'button' | 'submit';
   /**
    * DS variant. Named `variant`, not `style`: the old name shadowed the DOM `style` attribute and
    * made an inline style impossible to pass.
    */
-  variant?: 'primary' | 'secondary' | 'ghost' | 'dark' | 'light' | 'danger';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'dark' | 'light' | 'danger' | 'quiet';
   /** DS size step. `sm` holds a 44px tap target below the md breakpoint, then drops to 36px. */
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
@@ -40,9 +30,203 @@ type ButtonProps = Omit<
   loading?: boolean;
   loader?: React.ReactNode;
   ariaLabel?: string;
+  /**
+   * A placement class from the caller's own stylesheet: position, margin, grid area, and for the
+   * `quiet` variant the ink and glyph size. Never the button's shape, height or fill — those are
+   * the variant's and size's, and overriding them is how 68 hand-rolled icon buttons drifted.
+   */
+  className?: string;
 };
 
-export default function Button({
+/** Attributes the component owns; a forwarded attribute may not clobber them. */
+type Owned =
+  | 'type'
+  | 'onClick'
+  | 'disabled'
+  | 'children'
+  | 'className'
+  | 'aria-busy'
+  | 'aria-label';
+
+/**
+ * A `<button>`. Everything the native element accepts, minus the attributes this component owns, is
+ * forwarded — that is what makes `style`, the real DOM attribute, passable.
+ */
+type ButtonElementProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, Owned> &
+  SharedProps & {
+    href?: undefined;
+    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    /** React 19 ref-as-prop — assigned to the native <button> (BottomSheet initialFocusRef). */
+    ref?: React.Ref<HTMLButtonElement>;
+    type?: 'button' | 'submit';
+  };
+
+/**
+ * A link that looks like a button: a CTA that NAVIGATES. Renders `next/link` with exactly the
+ * classes the button would carry, so the 15 hand-restated "link styled as a button" rules and the
+ * two files that imported this component's private stylesheet can use the component instead.
+ *
+ * Disabled renders an `<a>` with no `href` and `aria-disabled`: not focusable, not navigable — the
+ * same as a disabled `<button>`. Busy keeps the `href` (and so keyboard focus, as a busy button
+ * does) but swallows the click, so it does not navigate while its work is in flight.
+ */
+type LinkElementProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, Owned | 'href'> &
+  SharedProps & {
+    href: string;
+    onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+    ref?: React.Ref<HTMLAnchorElement>;
+    /** Forwarded to `next/link`. */
+    prefetch?: boolean;
+    replace?: boolean;
+    scroll?: boolean;
+  };
+
+type ButtonProps = ButtonElementProps | LinkElementProps;
+
+export default function Button(props: ButtonProps) {
+  if (props.href !== undefined) return <LinkButton {...props} />;
+  return <NativeButton {...props} />;
+}
+
+/** The class list both elements carry: `.base` plus the variant, size and modifier classes. */
+function buttonClassName({
+  variant = 'primary',
+  size = 'md',
+  outline = false,
+  round = false,
+  iconOnly = false,
+  fullWidth = false,
+  marginBottom = false,
+  className,
+}: SharedProps) {
+  return [
+    styles.base,
+    styles[variant],
+    styles[size],
+    outline && styles.outline,
+    round && styles.round,
+    iconOnly && styles.iconOnly,
+    fullWidth && styles.fullWidth,
+    marginBottom && styles.marginBottom,
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+/** An icon-only control has no visible text, so without `ariaLabel` it has no accessible name. */
+function warnIfUnnamed(iconOnly: boolean | undefined, ariaLabel: string | undefined) {
+  if (process.env.NODE_ENV !== 'production' && iconOnly && !ariaLabel) {
+    console.warn(
+      'Button: `iconOnly` renders no visible text, so `ariaLabel` is required. Without it the ' +
+        'button has no accessible name.',
+    );
+  }
+}
+
+/** Loader or icon, label, loader or icon — in the order `iconPosition` asks for. */
+function ButtonContent({
+  children,
+  icon = null,
+  iconPosition = 'right',
+  loading = false,
+  loader = <span className={styles.loader}></span>,
+}: SharedProps) {
+  const renderLoader = loading && loader;
+  return (
+    <>
+      {renderLoader && iconPosition === 'left' && <span className={styles.icon}>{loader}</span>}
+      {!renderLoader && icon && iconPosition === 'left' && (
+        <span className={styles.icon}>{icon}</span>
+      )}
+      {children}
+      {renderLoader && iconPosition === 'right' && <span className={styles.icon}>{loader}</span>}
+      {!renderLoader && icon && iconPosition === 'right' && (
+        <span className={styles.icon}>{icon}</span>
+      )}
+    </>
+  );
+}
+
+function LinkButton({
+  children,
+  onClick,
+  ref,
+  href,
+  variant,
+  size,
+  fullWidth,
+  round,
+  iconOnly,
+  outline,
+  disabled = false,
+  marginBottom,
+  icon,
+  iconPosition,
+  loading = false,
+  loader,
+  ariaLabel,
+  className: placement,
+  ...rest
+}: LinkElementProps) {
+  warnIfUnnamed(iconOnly, ariaLabel);
+  const className = buttonClassName({
+    variant,
+    size,
+    outline,
+    round,
+    iconOnly,
+    fullWidth,
+    marginBottom,
+    className: placement,
+  });
+  const content = (
+    <ButtonContent icon={icon} iconPosition={iconPosition} loading={loading} loader={loader}>
+      {children}
+    </ButtonContent>
+  );
+
+  if (disabled) {
+    // No href: an anchor without one is neither focusable nor navigable.
+    return (
+      <a
+        {...rest}
+        ref={ref}
+        className={className}
+        aria-disabled="true"
+        aria-label={ariaLabel || undefined}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  const isBusy = loading;
+  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isBusy) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  };
+
+  return (
+    <Link
+      {...rest}
+      ref={ref}
+      href={href}
+      onClick={handleClick}
+      className={className}
+      aria-disabled={isBusy || undefined}
+      aria-busy={isBusy || undefined}
+      aria-label={ariaLabel || undefined}
+    >
+      {content}
+    </Link>
+  );
+}
+
+function NativeButton({
   children,
   onClick,
   ref,
@@ -58,10 +242,11 @@ export default function Button({
   icon = null,
   iconPosition = 'right',
   loading = false,
-  loader = <span className={styles.loader}></span>, // Default loader spinner
+  loader,
   ariaLabel,
+  className: placement,
   ...rest
-}: ButtonProps) {
+}: ButtonElementProps) {
   // A loading button is NOT natively disabled. `disabled` makes the element unfocusable, so the
   // button a keyboard user just pressed would drop focus to <body> the moment its request started
   // (audit A-S1). Busy instead means aria-disabled + aria-busy, with the click swallowed below:
@@ -76,53 +261,17 @@ export default function Button({
     onClick?.(event);
   };
 
-  // An icon-only button has no accessible name of its own: whatever it renders is a glyph, and
-  // react-icons emits `aria-hidden` SVGs. Without `ariaLabel` a screen reader announces it as
-  // "button" and nothing else, so this is a development-time warning rather than a silent pass.
-  if (process.env.NODE_ENV !== 'production' && iconOnly && !ariaLabel) {
-    console.warn(
-      'Button: `iconOnly` renders no visible text, so `ariaLabel` is required. Without it the ' +
-        'button has no accessible name.',
-    );
-  }
-
-  // Determine if loader should be rendered
-  const renderLoader = loading && loader;
-
-  // `.base` carries the shape, size scaffolding and states; the variant and size classes layer on
-  // top. Built as a filtered list so the class attribute has no blank entries or stray newlines.
-  const className = [
-    styles.base,
-    styles[variant],
-    styles[size],
-    outline && styles.outline,
-    round && styles.round,
-    iconOnly && styles.iconOnly,
-    fullWidth && styles.fullWidth,
-    marginBottom && styles.marginBottom,
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  // Determine the button's content based on loading, icon, and iconPosition
-  const buttonContent = (
-    <>
-      {/* Loader or icon on the left if iconPosition is 'left' */}
-      {renderLoader && iconPosition === 'left' && <span className={styles.icon}>{loader}</span>}
-      {!renderLoader && icon && iconPosition === 'left' && (
-        <span className={styles.icon}>{icon}</span>
-      )}
-
-      {/* Button text */}
-      {children}
-
-      {/* Loader or icon on the right if no iconPosition is specified or it's 'right' */}
-      {renderLoader && iconPosition === 'right' && <span className={styles.icon}>{loader}</span>}
-      {!renderLoader && icon && iconPosition === 'right' && (
-        <span className={styles.icon}>{icon}</span>
-      )}
-    </>
-  );
+  warnIfUnnamed(iconOnly, ariaLabel);
+  const className = buttonClassName({
+    variant,
+    size,
+    outline,
+    round,
+    iconOnly,
+    fullWidth,
+    marginBottom,
+    className: placement,
+  });
 
   return (
     <button
@@ -136,7 +285,9 @@ export default function Button({
       aria-busy={loading}
       aria-label={ariaLabel || undefined}
     >
-      {buttonContent}
+      <ButtonContent icon={icon} iconPosition={iconPosition} loading={loading} loader={loader}>
+        {children}
+      </ButtonContent>
     </button>
   );
 }

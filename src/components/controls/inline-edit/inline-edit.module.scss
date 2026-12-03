@@ -1,11 +1,10 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .displayValue {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-200);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-100) var(--spacing-200);
   background: none;
   border: none;
@@ -31,7 +30,7 @@
 }
 
 .placeholder {
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .editIcon {
@@ -44,7 +43,7 @@
   // 3.950:1 on --surface-raised) but sits under 4.5:1 on every warm ground, so it is not
   // safe to reuse anywhere the same step carries text. neutral-700 is one ramp step and
   // measures 7.63 / 7.01 / 6.26 across overlay, raised and page.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-500);
 
   // Hidden until the value is hovered or focused, and always shown where there is no hover.
@@ -53,9 +52,8 @@
 }
 
 .editContainer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   width: 100%;
 }
 
@@ -64,12 +62,12 @@
   padding: var(--spacing-200) var(--spacing-300);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background-color: var(--surface-raised);
-  border: 1px solid var(--color-neutral-400);
+  border: var(--border-width-hairline) solid var(--border-control);
   border-radius: var(--radius-100);
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
 
   @include field-border;
 
@@ -86,50 +84,46 @@
 }
 
 .input[aria-invalid='true'] {
-  border-color: var(--color-error-700);
+  border-color: var(--border-error-strong);
 }
 
 .error {
-  margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-error-700);
+  @include text-error;
 }
 
 .textarea {
-  min-height: 88px;
+  min-height: calc(var(--min-touch-target) * 2);
   resize: vertical;
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
 .charCounter {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   text-align: right;
-  line-height: 1;
+  line-height: var(--line-height-none);
 }
 
 .charCounterOver {
-  color: var(--color-error-700);
+  color: var(--text-error);
   font-weight: var(--font-weight-600);
 }
 
 .actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
 }
 
 .actionBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200);
-  background-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
   border: none;
   border-radius: var(--radius-100);
-  color: var(--color-white);
+  color: var(--text-on-fill);
   font-size: var(--font-size-700);
   cursor: pointer;
 
@@ -153,7 +147,7 @@
 // sunken, 4.98:1 on hover, 4.69:1 pressed.
 .cancelBtn {
   background-color: var(--surface-sunken);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 
   @include interactive-surface(var(--surface-sunken));
 
@@ -167,14 +161,13 @@
 
 .spinner {
   display: block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid color-mix(in srgb, var(--color-white) 40%, transparent);
-  border-top-color: var(--color-white);
-  border-radius: 50%;
-
-  /* A spinner PERIOD, not a transition duration — the motion ramp has no token for it. */
-  animation: spin 0.7s var(--easing-linear) infinite;
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  border: var(--border-width-strong) solid
+    color-mix(in srgb, var(--border-on-fill) 40%, transparent);
+  border-top-color: var(--border-on-fill);
+  border-radius: var(--radius-circle);
+  animation: spin var(--duration-spin-fast) var(--easing-linear) infinite;
 }
 
 .compactContainer {
@@ -186,17 +179,17 @@
   padding: var(--spacing-200) var(--spacing-300);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background-color: var(--surface-raised);
-  border: 1px solid var(--color-neutral-300);
+  border: var(--hairline);
   border-radius: var(--radius-300);
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
 
   @include field-border;
 
   &::placeholder {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   &:focus {

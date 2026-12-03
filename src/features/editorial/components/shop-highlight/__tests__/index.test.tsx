@@ -6,7 +6,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 import ShopHighlight from '../index';
 
 // Repo-relative: vitest's root is the directory holding vitest.config.mts.
-const COLORS_SCSS = resolve(process.cwd(), 'src/styles/variables/colors.scss');
+const COLORS_SCSS = resolve(process.cwd(), 'src/styles/tokens.scss');
 const MODULE_SCSS = resolve(
   process.cwd(),
   'src/features/editorial/components/shop-highlight/shop-highlight.module.scss',

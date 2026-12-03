@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // ONE accordion, two named treatments.
 
@@ -22,21 +21,19 @@
 // the one-step-up rung the create wizard already documents for cards on an overlay ground.
 .card {
   background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   border-radius: var(--radius-500);
   box-shadow: var(--shadow-100);
   overflow: hidden;
 }
 
 .flat {
-  border-bottom: 1px solid var(--color-surface-500);
+  border-bottom: var(--hairline);
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
+
   width: 100%;
 
   // The DS header is 0.875rem of padding on a 15px title, which lands just under the tap floor on
@@ -94,7 +91,7 @@
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 // A boxed panel's header is a page-level section heading ("Fishing Identity", "Shipping
@@ -107,11 +104,11 @@
 // --color-surface-100 — under the 3:1 floor for a non-text state indicator (WCAG 1.4.11), and it
 // is the only visual carrier of open/closed. The DS's own --color-surface-800 clears it.
 .chevron {
-  display: flex;
-  align-items: center;
+  @include cluster(null);
+
   flex-shrink: 0;
   font-size: var(--font-size-750);
-  color: var(--color-surface-800);
+  color: var(--text-warm-muted);
   transition:
     transform var(--duration-200) var(--easing-out),
     color var(--duration-200) var(--easing-out);
@@ -143,7 +140,7 @@
   // nearest step and the one the rest of the app sets on running copy.
   font-size: var(--font-size-600);
   line-height: var(--line-height-400);
-  color: var(--color-surface-800);
+  color: var(--text-warm-muted);
 
   // Longhands, not the shorthand: visibility does not interpolate, so only the delay matters, and
   // the shorthand form needed a literal `0s` duration to reach it.
@@ -155,7 +152,7 @@
 // floor. --color-neutral-700 is 7.01:1 there, and is already the color every card consumer sets
 // on its own copy.
 .card .contentInner {
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 // Expanding must reveal the panel at once rather than 180ms late, and `transition-delay: 0s` was

@@ -1,8 +1,10 @@
+@use '@/styles/ds' as *;
+
 .root {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
-  border-radius: var(--radius-800);
+  border-radius: var(--radius-pill);
   padding: var(--spacing-100) var(--spacing-300);
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-500);
@@ -12,7 +14,7 @@
 
 .icon {
   font-size: var(--font-size-500);
-  line-height: 1;
+  line-height: var(--line-height-none);
 }
 
 .name {
@@ -20,8 +22,8 @@
 }
 
 .earned {
-  background-color: var(--color-success-500);
-  color: var(--color-white);
+  background-color: var(--fill-success);
+  color: var(--text-on-fill);
 }
 
 /* neutral-100 is a COLD near-white: 1.006:1 against --surface-overlay, so the locked chip had
@@ -35,6 +37,6 @@
    `.earned`, which is the same distinction without an illegible name. Ink is 7.01:1. */
 .locked {
   background-color: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  color: var(--color-neutral-700);
+  border: var(--hairline);
+  color: var(--text-secondary);
 }

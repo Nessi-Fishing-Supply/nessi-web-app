@@ -74,8 +74,8 @@
 
     &::after {
       font-size: var(--font-size-200);
-      color: var(--color-neutral-900);
-      margin-top: 1px;
+      color: var(--text-primary);
+      margin-top: var(--border-width-hairline);
     }
   }
 
@@ -121,12 +121,12 @@
     .swiper-pagination-bullet {
       width: var(--spacing-100);
       height: var(--spacing-100);
-      background: var(--color-neutral-500);
+      background: var(--fill-indicator-idle);
       margin: 0 !important;
       opacity: 1;
 
       &.swiper-pagination-bullet-active {
-        background-color: var(--color-white);
+        background-color: var(--fill-indicator-active);
       }
     }
   }
@@ -206,8 +206,8 @@
 
     &::after {
       font-size: var(--font-size-200);
-      color: var(--color-neutral-900);
-      margin-top: 1px;
+      color: var(--text-primary);
+      margin-top: var(--border-width-hairline);
     }
 
     @include breakpoint(lg) {
@@ -257,12 +257,12 @@
     .swiper-pagination-bullet {
       width: var(--spacing-100);
       height: var(--spacing-100);
-      background: var(--color-neutral-500);
+      background: var(--fill-indicator-idle);
       margin: 0 !important;
       opacity: 1;
 
       &.swiper-pagination-bullet-active {
-        background-color: var(--color-white);
+        background-color: var(--fill-indicator-active);
       }
     }
   }

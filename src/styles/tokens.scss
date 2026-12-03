@@ -1,0 +1,651 @@
+@use 'mixins/breakpoints' as *;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Nessi design tokens — THE master library
+////////////////////////////////////////////////////////////////////////////////////////////////////
+///
+/// Every design value in the codebase lives in this file, and nothing else does. It is emitted
+/// once, as custom properties on `:root`, by `globals.scss`. No other stylesheet may `@use` it
+/// (that would emit a second copy of every token into that stylesheet's chunk); modules read the
+/// tokens at runtime with `var(--…)` and reach the mixins through `@use '@/styles/ds' as *;`.
+///
+/// Three tiers, top to bottom. Read the tier banner before adding anything.
+///
+///   TIER 1  PRIMITIVES  Raw values on ramps. The only tier that holds literals (hex, px, ms…).
+///                       Named `--{category}-{role}-{step}` with numeric steps. Never read a
+///                       primitive color in a component — read its semantic role (tier 2).
+///   TIER 2  SEMANTIC    Roles. Every value is a `var()` of tier 1 (or a composition of tier-1
+///                       values). This is what components read: --text-*, --surface-*,
+///                       --border-*, --fill-*, --gutter-*, --radius-card, --z-{tier name}, …
+///   TIER 3  COMPONENT   Values more than one component must agree on: avatar and thumbnail
+///                       sizes, control heights, the touch target, card padding. A value only ONE
+///                       component uses stays in that component's module as a `--{component}-*`
+///                       custom property built from these tiers (inline-banner is the pattern).
+///
+/// Responsive overrides sit at the bottom, one block per breakpoint.
+///
+/// The one design value that cannot live here is the breakpoint scale: a custom property cannot
+/// be read inside a media query, so `$breakpoints` is a Sass map in `mixins/breakpoints.scss`
+/// (xs 320 · sm 375 · md 768 · lg 1024 · xl 1280), consumed only through `@include breakpoint()`.
+///
+/// Adding a token: see "How to add a token" in src/styles/CLAUDE.md. In short — use an existing
+/// token if one is within the DS's rounding; otherwise add the primitive (tier 1) only if the
+/// ramp lacks the step, then the role (tier 2/3) that components will read. `pnpm lint:tokens`
+/// fails on a tier-2/3 token nothing reads.
+
+:root {
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  /// TIER 1 — PRIMITIVES
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  // ── Color ramps (DS v1). Components never read these directly (nessi/semantic-colors-only).
+
+  // Primary (green)
+  --color-primary-100: #d6e9e4;
+  --color-primary-200: #9ecabb;
+  --color-primary-300: #6bad99;
+  --color-primary-400: #3d8c75;
+  --color-primary-500: #1e4a40;
+  --color-primary-600: #163831;
+  --color-primary-700: #0e2822;
+  --color-primary-800: #081812;
+  --color-primary-900: #030c09;
+
+  // Accent (orange)
+  --color-accent-100: #fbe9d9;
+  --color-accent-200: #f5c8a0;
+  --color-accent-300: #eea86b;
+  --color-accent-400: #e89048;
+  --color-accent-500: #e27739;
+  --color-accent-600: #cc6830;
+  --color-accent-700: #b55a28;
+  --color-accent-800: #8a4018;
+  --color-accent-900: #5c2a0c;
+
+  // Surface (sand)
+  --color-surface-100: #faf7f2;
+  --color-surface-200: #f5eddf;
+  --color-surface-300: #ede0cb;
+  --color-surface-400: #e3d1b4;
+  --color-surface-500: #d9ccba;
+  --color-surface-600: #c4b49e;
+  --color-surface-700: #a89278;
+  --color-surface-800: #7a6e62;
+  --color-surface-900: #4a3f35;
+
+  // Destructive (maroon)
+  --color-destructive-100: #f5d0d0;
+  --color-destructive-200: #e8a0a0;
+  --color-destructive-300: #d47070;
+  --color-destructive-400: #b84040;
+  --color-destructive-500: #681a19;
+  --color-destructive-600: #551414;
+  --color-destructive-700: #410f0f;
+  --color-destructive-800: #2a0909;
+  --color-destructive-900: #150404;
+
+  // Neutral (ink and cool UI grays)
+  --color-neutral-100: #f8f8f7;
+  --color-neutral-200: #efefed;
+  --color-neutral-300: #e0dfdc;
+  --color-neutral-400: #c8c6c1;
+  --color-neutral-500: #a09d97;
+  --color-neutral-600: #78756f;
+  --color-neutral-700: #524f4a;
+  --color-neutral-800: #2e2c28;
+  --color-neutral-900: #1c1c1c;
+  --color-white: #fff;
+
+  // Status ramps
+  --color-success-100: #d4edda;
+  --color-success-200: #a8d9bc;
+  --color-success-500: #1a6b43;
+  --color-success-700: #0f4028;
+  --color-warning-100: #fef3dc;
+  --color-warning-200: #f5d08a;
+  --color-warning-500: #b86e0a;
+  --color-warning-700: #7a4706;
+  --color-error-100: #fde8e8;
+  --color-error-200: #f5b5b5;
+  --color-error-500: #b91c1c;
+  --color-error-700: #7a1010;
+
+  // Info is not a hue of its own: the DS draws it in the brand green. These are aliases, kept on
+  // the ramp naming so the status families read alike.
+  --color-info-100: var(--color-primary-100);
+  --color-info-200: var(--color-primary-200);
+  --color-info-500: var(--color-primary-500);
+  --color-info-700: var(--color-primary-700);
+
+  // ── Spacing: 2 4 8 12 16 20 24 28 32 40 48 64 80 160. `650` (28px) is the DS modal padding.
+  --spacing-50: 2px;
+  --spacing-100: 4px;
+  --spacing-200: 8px;
+  --spacing-300: 12px;
+  --spacing-400: 16px;
+  --spacing-500: 20px;
+  --spacing-600: 24px;
+  --spacing-650: 28px;
+  --spacing-700: 32px;
+  --spacing-800: 40px;
+  --spacing-900: 48px;
+  --spacing-1000: 64px;
+  --spacing-1100: 80px;
+  --spacing-1200: 160px;
+
+  // ── Type. Families are backed by the next/font variables root-document.tsx injects.
+  --font-family-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif;
+  --font-family-serif: var(--font-dm-serif), 'DM Serif Display', georgia, serif;
+
+  // Mono is for a literal a person must copy exactly (a type-to-confirm phrase). Never a label.
+  --font-family-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', menlo, consolas, monospace;
+
+  // Sizes, fixed; 1200–1500 grow at md (see the overrides at the bottom). 750 = 16px.
+  --font-size-100: 9px;
+  --font-size-200: 10px;
+  --font-size-300: 11px;
+  --font-size-400: 12px;
+  --font-size-500: 13px;
+  --font-size-600: 14px;
+  --font-size-700: 15px;
+  --font-size-750: 16px;
+  --font-size-800: 17px;
+  --font-size-900: 20px;
+  --font-size-1000: 22px;
+  --font-size-1100: 24px;
+  --font-size-1200: 24px;
+  --font-size-1300: 28px;
+  --font-size-1400: 32px;
+  --font-size-1500: 40px;
+  --font-size-1600: 48px; // the empty-state / 404 icon glyph; deliberately not responsive
+  --font-weight-300: 300;
+  --font-weight-400: 400;
+  --font-weight-500: 500;
+  --font-weight-600: 600;
+  --font-weight-700: 700;
+
+  // Line heights. `none` (1) is for a box whose height its padding sets: chips, counts, glyphs.
+  // Running text is 300 (1.45); the old 1.4 and 1.5 literals merged onto it (decision V1).
+  --line-height-none: 1;
+  --line-height-100: 1.2;
+  --line-height-200: 1.3;
+  --line-height-300: 1.45;
+  --line-height-400: 1.6;
+  --line-height-500: 1.8;
+  --letter-spacing-100: -0.02em;
+  --letter-spacing-200: 0em;
+  --letter-spacing-300: 0.04em;
+  --letter-spacing-400: 0.06em;
+
+  // ── Radius: 4 6 8 10 12 16 24, the pill, the circle.
+  --radius-100: 4px;
+  --radius-200: 6px;
+  --radius-300: 8px;
+  --radius-400: 10px;
+  --radius-500: 12px;
+  --radius-600: 16px;
+  --radius-700: 24px;
+  --radius-800: 999px;
+  --radius-circle: 50%;
+
+  // ── Border widths. The DS names three; `heavy` is the selected-row and accent-edge rule.
+  --border-width-hairline: 1px;
+  --border-width-field: 1.5px; // DS input border (exceptions.md)
+  --border-width-strong: 2px; // selected cards, avatar rings, radio rings
+  --border-width-heavy: 3px;
+  --border-width-ring: 4px; // the parchment ring around an uploaded avatar
+
+  // ── Opacity. The DS disabled treatment is "never change color, use opacity".
+  --opacity-disabled: 0.38;
+  --opacity-faint: 0.5; // DS empty-state icon at 50%
+  --opacity-muted: 0.6; // DS sold / locked
+  --opacity-dim: 0.7; // DS loading; the most a row with text may be dimmed
+  --opacity-high: 0.8;
+  --opacity-soft: 0.85;
+
+  // ── Elevation (raw shadow recipes; black films are sanctioned, exceptions.md ruling 6).
+  --shadow-100: 0 1px 2px rgb(0 0 0 / 6%);
+  --shadow-200: 0 2px 8px rgb(0 0 0 / 8%), 0 1px 2px rgb(0 0 0 / 4%);
+  --shadow-300: 0 4px 16px rgb(0 0 0 / 10%), 0 2px 4px rgb(0 0 0 / 6%);
+  --shadow-400: 0 8px 32px rgb(0 0 0 / 12%), 0 4px 8px rgb(0 0 0 / 6%);
+  --shadow-500: 0 16px 48px rgb(0 0 0 / 15%), 0 8px 16px rgb(0 0 0 / 6%);
+  --shadow-sell: 0 4px 12px rgb(226 119 57 / 45%);
+  --shadow-focus-primary: 0 0 0 3px rgb(30 74 64 / 28%);
+  --shadow-focus-accent: 0 0 0 3px rgb(226 119 57 / 28%);
+  --shadow-focus-error: 0 0 0 3px rgb(185 28 28 / 22%);
+  --shadow-focus-success: 0 0 0 3px rgb(26 107 67 / 22%);
+
+  // Edge definition for white type set directly on a photograph.
+  --shadow-text-on-photo: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-text-on-photo-strong: 0 1px 3px rgb(0 0 0 / 60%);
+
+  // ── Blur
+  --blur-glass: 20px; // the translucent bottom bar and controls floating on photos
+  --blur-scrim: 4px; // the wizard saving overlays
+
+  // ── Icon sizes: 14 16 18 20 22 24 32.
+  --size-icon-100: 14px;
+  --size-icon-200: 16px;
+  --size-icon-300: 18px;
+  --size-icon-400: 20px;
+  --size-icon-500: 22px;
+  --size-icon-600: 24px;
+  --size-icon-700: 32px;
+
+  // ── Z-index ramp. Values are tiers, not proportional; read the named tiers in tier 2.
+  --z-200: 10;
+  --z-300: 20;
+  --z-400: 100;
+  --z-500: 150;
+  --z-600: 300;
+  --z-700: 400;
+  --z-800: 410;
+  --z-900: 500;
+  --z-1000: 510;
+  --z-1050: 560;
+  --z-1100: 600;
+  --z-1200: 700;
+
+  // ── Motion
+  --duration-100: 100ms;
+  --duration-200: 180ms;
+  --duration-300: 300ms;
+  --duration-400: 450ms;
+  --duration-500: 600ms;
+  --easing-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --easing-in: cubic-bezier(0.4, 0, 1, 1);
+  --easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --easing-linear: linear;
+
+  // A spinner's rotation PERIOD is not a transition duration, so it is not on the ramp above.
+  --duration-spin: 1s;
+  --duration-spin-fast: 700ms;
+
+  // Scale steps. Press is the DS's Active state, scale(0.98); a control floating on a photo
+  // presses deeper so the cue reads over busy imagery. Zoom is for photographs only.
+  --scale-press: 0.98;
+  --scale-press-photo: 0.94;
+  --scale-media-zoom: 1.03;
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  /// TIER 2 — SEMANTIC (what components read; every value is a var() of tier 1)
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  // ── Text inks. Each clears 4.5:1 on every sand surface and on white (`pnpm audit:contrast
+  // --tokens`). neutral-600 measures 3.53:1 on the page and accent-700 3.62:1 (audit A-S6), so
+  // neither is a text color on sand: quiet gray text is --text-secondary (decision V5).
+  --text-primary: var(--color-neutral-900);
+  --text-strong: var(--color-neutral-800); // a step under primary: values in a dense table
+  --text-secondary: var(--color-neutral-700); // meta lines, eyebrows, helper text, placeholders
+  --text-accent: var(--color-accent-800); // orange kickers and labels set as small text
+  --text-brand: var(--color-primary-500); // green ink: selected labels, brand words, links
+  --text-brand-strong: var(--color-primary-600);
+  --text-brand-deep: var(--color-primary-700); // the current item in a green-washed nav
+  --text-error: var(--color-error-700); // the one error ink (decision V4; was also error-500)
+  --text-danger: var(--color-destructive-500); // destructive-action label on a light ground
+  --text-success: var(--color-success-500);
+  --text-warning: var(--color-warning-700);
+  --text-success-strong: var(--color-success-700); // success ink on its own soft ground
+  --text-info: var(--color-info-700); // info ink on its own soft ground
+  --text-on-fill: var(--color-white); // ink on a green, maroon, dark or photo ground
+  --text-on-fill-muted: var(--color-surface-100); // parchment ink on the green bar and bands
+  --text-on-nav: var(--color-surface-300); // the quiet ink on the green nav bar
+  --text-on-nav-soft: var(--color-surface-400); // body copy on the green footer
+  --text-on-nav-quiet: var(--color-surface-500); // the quietest line on green (copyright)
+  --text-on-nav-accent: var(--color-accent-200); // an orange label on green
+  --text-warm: var(--color-surface-900); // sand-family ink: warm glyphs on a sand ground
+  --text-warm-muted: var(--color-surface-800); // icons and 24px+ text only (3.8:1 on the page)
+  --text-disabled: var(--color-neutral-600); // disabled labels (exempt from 1.4.3), not quiet text
+  --text-disabled-faint: var(--color-neutral-400); // a disabled glyph on a control (stepper − / +)
+
+  // ── Icons that are not text: decorative glyphs exempt from 1.4.3.
+  --icon-subtle: var(--color-neutral-400); // a row chevron, a trailing affordance
+  --icon-muted: var(--color-neutral-600); // a quiet control glyph (a dialog close); 4.3:1
+
+  // ── Surfaces (grounds). Never white: white is the toggle knob's alone (--surface-knob).
+  --surface-page: var(--color-surface-300);
+  --surface-raised: var(--color-surface-200);
+  --surface-overlay: var(--color-surface-100);
+  --surface-sunken: var(--color-surface-400);
+  --surface-sunken-strong: var(--color-surface-500); // skeleton base, empty photo frames
+  --surface-nav: var(--color-primary-500);
+  --surface-nav-field: color-mix(in srgb, var(--color-white) 13%, transparent);
+  --surface-nav-pill: rgb(237 224 203 / 82%); // surface-300 at 82%; backdrop-filter adds the blur
+  --surface-inverse: var(--color-neutral-900); // the toast, the tooltip
+  --surface-knob: var(--color-white);
+
+  // Status grounds: the soft wash behind a status message or chip.
+  --surface-brand-soft: var(--color-primary-100);
+  --surface-accent-soft: var(--color-accent-100);
+  --surface-success: var(--color-success-100);
+  --surface-warning: var(--color-warning-100);
+  --surface-error: var(--color-error-100);
+  --surface-info: var(--color-info-100);
+  --surface-neutral-soft: var(--color-neutral-100);
+  --surface-neutral: var(--color-neutral-200); // a neutral chip's ground
+
+  // ── Scrims — full-screen tints behind modals, sheets and lightboxes.
+  --scrim: rgb(28 28 28 / 50%); // neutral-900 at 50%
+  --scrim-strong: rgb(0 0 0 / 95%); // true black for photo viewing
+
+  // ── Borders. One hairline color, the DS's `--c-border` sand (decision V2: the cool
+  // neutral-200 / neutral-300 hairlines merged onto it).
+  --border-default: var(--color-surface-500);
+  --border-strong: var(--color-surface-600); // a hairline that must read on sunken grounds
+  --border-soft: var(--color-surface-400); // a chip edge on a raised ground
+  --border-control: var(--color-neutral-400); // unselected radio and checkbox rings, drop zones
+  --border-contrast: var(--color-neutral-600); // a neutral outline that must clear 3:1 (1.4.11)
+  --border-brand: var(--color-primary-500); // a green outline: the ghost button, a brand chip
+  --border-brand-soft: var(--color-primary-300); // the edge of a selected soft-green chip
+  --border-selected: var(--color-primary-500); // the selected card, option or tile
+  --border-accent: var(--color-accent-500);
+  --border-error: var(--color-error-500);
+  --border-error-soft: var(--color-error-200);
+  --border-error-strong: var(--color-error-700); // an invalid inline field, matching --text-error
+  --border-success: var(--color-success-500);
+  --border-success-soft: var(--color-success-200);
+  --border-info: var(--color-info-200);
+  --border-warning: var(--color-warning-200);
+  --border-on-fill: var(--color-white);
+  --border-on-nav: var(--color-primary-400); // a hairline on the green bar and footer
+
+  // Composites for the two commonest shorthands.
+  --hairline: var(--border-width-hairline) solid var(--border-default);
+
+  // Rings drawn with box-shadow so they never move layout.
+  --ring-selected: inset 0 0 0 var(--border-width-strong) var(--border-selected);
+  --ring-field: inset 0 0 0 var(--border-width-field) var(--border-field);
+
+  // ── Interaction (owned by src/styles/mixins/interaction.scss; never consumed by hand).
+  // State layers: the warm ink composited over whatever ground a row has. Over overlay / raised /
+  // page: #efece7 / #ebe3d5 / #e3d6c2 at hover; --text-secondary stays >= 5.37:1 on all three.
+  --state-ink: var(--color-surface-900);
+  --state-hover-mix: 6%;
+  --state-pressed-mix: 10%;
+  --state-hover: color-mix(in srgb, var(--state-ink) var(--state-hover-mix), transparent);
+  --state-pressed: color-mix(in srgb, var(--state-ink) var(--state-pressed-mix), transparent);
+
+  // Quiet controls (ghost, outline, icon-only, text buttons) wash in their own ink.
+  --tint-hover: color-mix(in srgb, currentcolor 8%, transparent);
+  --tint-pressed: color-mix(in srgb, currentcolor 14%, transparent);
+
+  // On dark grounds (--surface-nav, the toast, dark bands): a white wash.
+  --state-ink-inverse: var(--color-white);
+  --state-hover-inverse-mix: 10%;
+  --state-pressed-inverse-mix: 16%;
+  --state-hover-inverse: color-mix(
+    in srgb,
+    var(--state-ink-inverse) var(--state-hover-inverse-mix),
+    transparent
+  );
+  --state-pressed-inverse: color-mix(
+    in srgb,
+    var(--state-ink-inverse) var(--state-pressed-inverse-mix),
+    transparent
+  );
+
+  // Controls floating on photographs (the save heart, gallery buttons): --scrim at rest.
+  --scrim-hover: color-mix(in srgb, var(--color-neutral-900) 65%, transparent);
+
+  // Filled controls: rest / hover / pressed on each fill's own ramp. Labels (WCAG 1.4.3):
+  //   primary  white  9.96 / 12.77 / 15.61      the DS mapping (500 / 600 / 700)
+  //   accent   ink    5.63 / 6.91 / 4.54        dark label, so hover brightens (Button ruling)
+  //   accent-glyph white glyph 3.03 / 3.76 / 4.71 (graphic, 3:1) the DS mapping
+  //   danger   white 12.00 / 14.03 / 16.15      the DS maroon ramp
+  //   dark     white 17.04 / 13.93 / 8.15
+  //   light    ink   15.95 / 14.66 / 13.09      warm steps, not the cool neutral-200
+  --fill-primary: var(--color-primary-500);
+  --fill-primary-hover: var(--color-primary-600);
+  --fill-primary-pressed: var(--color-primary-700);
+  --fill-primary-deep: var(--color-primary-700); // the deep end of a green gradient (not a state)
+  --fill-accent: var(--color-accent-500);
+  --fill-accent-hover: var(--color-accent-400);
+  --fill-accent-pressed: var(--color-accent-600);
+
+  // An orange control carrying a WHITE glyph cannot brighten (white on accent-400 is 2.46:1,
+  // under 1.4.11's 3:1); it takes the DS's own orange mapping instead.
+  --fill-accent-glyph: var(--color-accent-500);
+  --fill-accent-glyph-hover: var(--color-accent-600);
+  --fill-accent-glyph-pressed: var(--color-accent-700);
+  --fill-danger: var(--color-destructive-500);
+  --fill-danger-hover: var(--color-destructive-600);
+  --fill-danger-pressed: var(--color-destructive-700);
+  --fill-dark: var(--color-neutral-900);
+  --fill-dark-hover: var(--color-neutral-800);
+  --fill-dark-pressed: var(--color-neutral-700);
+  --fill-light: var(--color-surface-100);
+  --fill-light-hover: var(--color-surface-200);
+  --fill-light-pressed: var(--color-surface-300);
+
+  // Status fills: a solid status mark (a dot, a count badge, a filled chip).
+  --fill-success: var(--color-success-500);
+  --fill-warning: var(--color-warning-500);
+  --fill-error: var(--color-error-500);
+  --fill-info: var(--color-info-500);
+  --fill-accent-soft: var(--color-accent-200);
+
+  // An orange mark that must clear 3:1 against sand: the unread edge, the rating stars.
+  --fill-accent-strong: var(--color-accent-700);
+  --fill-muted: var(--color-neutral-600); // a muted status disc carrying a white glyph
+  --fill-brand-mark: var(--color-primary-400); // a small green mark (3.47:1 on raised)
+  --fill-track: var(--color-neutral-300); // the empty track of a meter or progress bar
+  --fill-skeleton: var(--color-surface-600); // the loading placeholder bone
+  --fill-indicator-idle: var(--color-neutral-500); // an idle pager dot, an empty star
+  --fill-indicator-active: var(--color-white); // the current pager dot over a photo
+
+  // Field borders. "Hover (border darkens)"; focus stays primary-500 + --shadow-focus-primary.
+  --border-field: var(--color-surface-800);
+  --border-field-hover: var(--color-surface-900);
+
+  // Links: one underline family. Thickness never changes on hover (it shifts glyph ink).
+  --link-underline-offset: 0.2em;
+  --link-underline-thickness: 1px;
+  --link-underline-rest: color-mix(in srgb, currentcolor 40%, transparent);
+  --underline-offset-tight: 2px;
+  --underline-offset: 3px;
+  --underline-thickness-strong: 2px;
+
+  // Focus ring geometry.
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: var(--color-primary-500);
+
+  // Motion roles: 100ms controls, 180ms surfaces and fields, 300ms photographs, one easing.
+  --motion-quick: var(--duration-100);
+  --motion-settle: var(--duration-200);
+  --motion-media: var(--duration-300);
+  --ease-standard: var(--easing-out);
+  --ease-exit: var(--easing-in); // dismissals only; never a hover
+
+  // Explicit property lists. Never `all`: it animates layout and the focus outline.
+  --transition-control:
+    color var(--motion-quick) var(--ease-standard),
+    background-color var(--motion-quick) var(--ease-standard),
+    border-color var(--motion-quick) var(--ease-standard),
+    text-decoration-color var(--motion-quick) var(--ease-standard),
+    box-shadow var(--motion-quick) var(--ease-standard),
+    transform var(--motion-quick) var(--ease-standard);
+  --transition-surface:
+    color var(--motion-settle) var(--ease-standard),
+    background-color var(--motion-settle) var(--ease-standard),
+    border-color var(--motion-settle) var(--ease-standard),
+    box-shadow var(--motion-settle) var(--ease-standard);
+  --transition-media: transform var(--motion-media) var(--ease-standard);
+
+  // DEPRECATED — two callers remain (photo-manager, watch-button, stepper); new code uses the
+  // motion() mixin. Deleted when the last caller moves (Wave 7).
+  --transition-basic:
+    color var(--duration-200) var(--easing-out),
+    background-color var(--duration-200) var(--easing-out),
+    border-color var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out), opacity var(--duration-200) var(--easing-out),
+    transform var(--duration-200) var(--easing-out);
+  --transition-color:
+    color var(--duration-200) var(--easing-out),
+    background-color var(--duration-200) var(--easing-out),
+    border-color var(--duration-200) var(--easing-out);
+
+  // ── Radius roles. Cards take the DS's 10px (decision V3; they were 8px).
+  --radius-card: var(--radius-400);
+  --radius-control: var(--radius-400); // inputs, selects, text areas, field-like controls
+  --radius-pill: var(--radius-800);
+
+  // ── Page gutters (Container, the dashboard column): 16 → 24 at md → 40 at lg.
+  --gutter-page-sm: var(--spacing-400);
+  --gutter-page-md: var(--spacing-600);
+  --gutter-page-lg: var(--spacing-800);
+
+  // ── Layout measures (fixed component and container widths).
+  --width-sidebar-rail: 64px;
+  --width-sidebar: 240px;
+  --width-popover: 200px;
+  --width-tooltip: 220px; // DS tooltip max-width
+  --width-filter-panel: 260px;
+  --width-measure-narrow: 280px; // DS empty-state description measure
+  --width-menu: 320px;
+  --width-thread-list: 340px;
+  --width-thread-list-lg: 380px;
+  --width-phone-frame: 375px;
+  --width-auth-card: 420px;
+  --width-pill-max: 440px;
+  --width-modal: 480px; // DS centered modal, "max 480px desktop, full-width mobile"
+  --width-panel: 480px;
+  --width-search-dropdown: 560px;
+  --width-prose: 600px;
+  --width-wizard: 680px;
+  --width-column: 720px;
+  --width-page-max: 1200px;
+
+  // Reading measures, in characters (decision V10: 16/18/20ch → sm, 40/44/46ch → md, 52/60 → lg).
+  --measure-sm: 20ch;
+  --measure-md: 44ch;
+  --measure-lg: 60ch;
+
+  // ── Chrome heights. --height-nav-top grows at lg (below).
+  --height-nav-top: 56px;
+  --height-nav-bottom: 64px; // DS: "Bottom Tab Bar ... 64px height"
+  --height-purchase-bar: 80px;
+  --height-sheet-max: 85vh; // DS bottom sheet: "max 85vh"
+
+  // ── Z-index tiers by name. The numeric ramp is tier 1; read these.
+  //   Page sticky bars ............ --z-sticky (10) / --z-sticky-raised (20)
+  //   Filter strip ................ --z-filter-strip (150)
+  //   BottomTabBar ................ --z-nav-bar (300)
+  //   TopBar (sticky) ............. --z-top-bar (400) — it SHARES the sheet-scrim tier on purpose:
+  //       `position: sticky` creates a stacking context, so the account popover and the search
+  //       dropdown nested in TopBar are capped at TopBar's own tier; below the BottomTabBar they
+  //       were painted over at md–lg. A tie with the scrim resolves in the scrim's favor (it
+  //       portals to #modal-root, later in the DOM).
+  //   Sheet scrim / panel ......... --z-sheet / --z-sheet-panel (400 / 410): BottomSheet,
+  //       NavGateSheet, ContextSheet, SearchOverlay, FilterPanel, account popover, search dropdown
+  //   Modal scrim / panel ......... --z-modal / --z-modal-panel (500 / 510): Modal, SlidePanel,
+  //       the wizard saving overlays
+  //   Photo viewer ................ --z-viewer (560): above a modal it opens from, BELOW the toast
+  //       so an error toast stays readable (the DS's two tables disagree: components/extraction.md
+  //       :431 puts the viewer at 600, extraction.md:765 the toast at 600)
+  //   Toast ....................... --z-toast (600)
+  //   Tooltip, focused skip link .. --z-tooltip (700)
+  // Local stacking inside a component that sets `isolation: isolate` uses --z-local-*.
+  --z-sticky: var(--z-200);
+  --z-sticky-raised: var(--z-300);
+  --z-filter-strip: var(--z-500);
+  --z-nav-bar: var(--z-600);
+  --z-top-bar: var(--z-700);
+  --z-sheet: var(--z-700);
+  --z-sheet-panel: var(--z-800);
+  --z-modal: var(--z-900);
+  --z-modal-panel: var(--z-1000);
+  --z-viewer: var(--z-1050);
+  --z-toast: var(--z-1100);
+  --z-tooltip: var(--z-1200);
+  --z-local-under: -2;
+  --z-local-1: 1;
+  --z-local-2: 2;
+  --z-local-3: 3;
+  --z-local-4: 4;
+
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+  /// TIER 3 — SHARED COMPONENT TOKENS (values several components must agree on)
+  //////////////////////////////////////////////////////////////////////////////////////////////////
+
+  // ── Touch target and control heights. Button steps are 44 / 36 / 52 (the DS's 40 / 32 / 48
+  // rejected for the 44px tap-target floor); `sm` drops to 36 only for a fine pointer at md.
+  --min-touch-target: 44px;
+  --height-btn-xs: 28px;
+  --height-btn-sm: 36px;
+  --height-btn-md: 44px;
+  --height-btn-lg: 52px;
+  --height-input: 48px;
+
+  // ── Avatars (Avatar's size prop, SkeletonCircle, profile headers).
+  --size-avatar-xs: 24px;
+  --size-avatar-sm: 32px;
+  --size-avatar-md: 40px;
+  --size-avatar-lg: 48px;
+  --size-avatar-xl: 64px;
+  --size-avatar-2xl: 112px;
+  --size-avatar-3xl: 144px;
+
+  // ── Thumbnails (a listing photo in a row, a cart line, an upload tile).
+  --size-thumb-sm: 48px;
+  --size-thumb-md: 60px;
+  --size-thumb-lg: 80px;
+  --size-thumb-xl: 96px;
+  --size-thumb-2xl: 120px;
+  --size-thumb-3xl: 148px; // the avatar upload preview from md
+
+  // ── The listing card in a horizontal strip (ListingScrollStrip).
+  --size-card-strip: 160px;
+  --size-card-strip-lg: 220px;
+
+  // ── Indicators and small controls.
+  --size-fab: 48px;
+  --size-icon-disc: 36px; // a round icon badge (notification row)
+  --size-check: 22px; // the checkbox and radio box (DS: 22px with a 44px hit area)
+  --size-dot: 8px;
+  --size-dot-lg: 10px;
+  --size-grabber-width: 36px;
+
+  // The switch (DS: docs/design/v1/components/extraction.md:94): 44×24 track, 18px knob, 3px
+  // inset, 20px travel. Toggle and SettingsRow's switch both draw it.
+  --size-toggle-track-width: 44px;
+  --size-toggle-track-height: 24px;
+  --size-toggle-knob: 18px;
+  --size-toggle-knob-inset: 3px;
+  --size-toggle-knob-travel: 20px;
+
+  // ── Tracks and sliders (progress bars, the password meter, the crop zoom slider).
+  --size-track: 4px;
+  --size-track-thin: 3px; // the DS's Load-more progress bar
+  --size-slider-thumb: 20px;
+
+  // ── Single-surface measures: one component's fixed geometry, kept here so no module holds a
+  // literal. Promote to a role above if a second component needs it.
+  --height-crop-area: 300px;
+  --height-crop-area-lg: 400px;
+
+  // ── Cards. The DS card: 10px radius, hairline sand border, 16px padding.
+  --card-padding: var(--spacing-400);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Responsive overrides
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// md: the headline sizes grow.
+@include breakpoint(md) {
+  :root {
+    --font-size-1200: 28px;
+    --font-size-1300: 32px;
+    --font-size-1400: 40px;
+    --font-size-1500: 48px;
+  }
+}
+
+// lg: the desktop bar is taller. The TOKEN is overridden, not TopBar's own height, because
+// globals.scss derives --shell-top-inset from it and every sticky column is offset from that.
+@include breakpoint(lg) {
+  :root {
+    --height-nav-top: 72px;
+  }
+}

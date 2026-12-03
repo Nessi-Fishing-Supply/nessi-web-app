@@ -1,11 +1,4 @@
-@use '@/styles/variables/colors' as *;
-@use '@/styles/variables/spacing' as *;
-@use '@/styles/variables/typography' as *;
-@use '@/styles/variables/radius' as *;
-@use '@/styles/variables/shadows' as *;
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // This page documents the rules, so it has to obey them. Three of them bite here specifically.
 

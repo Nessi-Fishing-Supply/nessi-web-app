@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Chrome shell only. The banner's own anatomy — 16px warning icon, 13px semibold title,
    44px pill action, live region — belongs to InlineBanner and is not restated here.
@@ -14,13 +13,12 @@
 
    2. DISMISSAL. Nav chrome the owner shipped deliberately, kept outside the live region. */
 .shell {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include cluster(var(--spacing-100));
+
   padding-right: var(--spacing-200);
-  border-bottom: 1px solid var(--color-warning-200);
-  background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
+  border-bottom: var(--border-width-hairline) solid var(--border-warning);
+  background-color: var(--surface-warning);
+  color: var(--text-warning);
 
   @include breakpoint(md) {
     padding-right: var(--spacing-400);
@@ -45,9 +43,8 @@
 }
 
 .close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include cluster(null, $justify: center);
+
   min-width: var(--min-touch-target);
   min-height: var(--min-touch-target);
   padding: var(--spacing-200);
@@ -59,8 +56,8 @@
   flex-shrink: 0;
 
   > svg {
-    width: var(--size-icon-sm);
-    height: var(--size-icon-sm);
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 
   @include interactive-tint;

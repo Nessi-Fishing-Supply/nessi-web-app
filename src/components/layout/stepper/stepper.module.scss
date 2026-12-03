@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // DS "Stepper & Progress" (docs/design/v1/components/extraction.md):
 // Completed = green circle + checkmark, Active = green circle + number + glow ring,
@@ -15,15 +14,15 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+
+  @include list-reset;
+
   position: relative;
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   align-items: center;
   flex: 1;
   position: relative;
@@ -36,10 +35,10 @@
   top: calc(var(--min-touch-target) / 2);
   right: 50%;
   left: calc(-50% + (var(--min-touch-target) / 2));
-  height: 2px;
+  height: var(--border-width-strong);
 
   // DS: pending connectors are sand-400, not a cool grey.
-  background-color: var(--color-surface-400);
+  background-color: var(--surface-sunken);
   z-index: 0;
 }
 
@@ -50,9 +49,9 @@
 .circleButton {
   position: relative;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+
+  @include cluster(null, $justify: center);
+
   width: var(--min-touch-target);
   height: var(--min-touch-target);
   flex-shrink: 0;
@@ -66,7 +65,7 @@
     width: var(--height-btn-xs);
     height: var(--height-btn-xs);
     border-radius: var(--radius-circle);
-    border: 2px solid var(--color-neutral-400);
+    border: var(--border-width-strong) solid var(--border-control);
 
     // The wizard header behind this is --surface-raised, so the pip takes the
     // lighter --surface-overlay and reads as sitting on top of it.
@@ -76,8 +75,8 @@
 
   @include breakpoint(md) {
     &::before {
-      width: 32px;
-      height: 32px;
+      width: var(--size-icon-700);
+      height: var(--size-icon-700);
     }
   }
 }
@@ -103,18 +102,18 @@
   font-weight: var(--font-weight-600);
 
   // neutral-500 is 2.53:1 on the pip's --surface-overlay fill; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
-  line-height: 1;
+  color: var(--text-secondary);
+  line-height: var(--line-height-none);
 }
 
 .checkIcon {
-  width: 14px;
-  height: 14px;
-  color: var(--color-white);
+  width: var(--size-icon-100);
+  height: var(--size-icon-100);
+  color: var(--text-on-fill);
 
   @include breakpoint(md) {
-    width: 16px;
-    height: 16px;
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 }
 
@@ -125,7 +124,7 @@
   font-size: var(--font-size-200);
 
   // neutral-500 is 2.33:1 on the --surface-raised header; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   text-align: center;
   white-space: nowrap;
 
@@ -136,33 +135,34 @@
 
 .completed {
   .connector {
-    background-color: var(--color-primary-500);
+    background-color: var(--fill-primary);
   }
 
   .circle::before,
   .circleButton::before {
-    border-color: var(--color-primary-500);
-    background-color: var(--color-primary-500);
+    border-color: var(--border-brand);
+    background-color: var(--fill-primary);
   }
 
   .label {
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 }
 
 .current {
   .circle::before,
   .circleButton::before {
-    border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 15%, transparent);
+    border-color: var(--border-brand);
+    box-shadow: 0 0 0 var(--border-width-heavy)
+      color-mix(in srgb, var(--border-brand) 15%, transparent);
   }
 
   .number {
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 
   .label {
-    color: var(--color-primary-500);
+    color: var(--text-brand);
     font-weight: var(--font-weight-600);
   }
 }
@@ -171,7 +171,7 @@
 .upcoming {
   .circle::before,
   .circleButton::before {
-    border-color: var(--color-neutral-400);
+    border-color: var(--border-control);
   }
 }
 
@@ -181,12 +181,12 @@
   .circle::before,
   .circleButton::before {
     border-style: dashed;
-    border-color: var(--color-neutral-400);
-    background-color: var(--color-neutral-100);
+    border-color: var(--border-control);
+    background-color: var(--surface-neutral-soft);
   }
 
   .connector {
-    background-color: var(--color-surface-400);
+    background-color: var(--surface-sunken);
   }
 }
 

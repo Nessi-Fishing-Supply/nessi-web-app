@@ -1,4 +1,4 @@
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 ////////////////////
 /// Pill — Design System v1
@@ -24,7 +24,7 @@
      when the reader scales text up (WCAG 1.4.4). */
   min-height: calc(var(--spacing-500) + var(--spacing-50));
   padding-inline: var(--spacing-300);
-  border-radius: var(--radius-800);
+  border-radius: var(--radius-pill);
 }
 
 ////////////////////
@@ -36,48 +36,48 @@
 
 /* 14.66:1 */
 .new {
-  background-color: var(--color-surface-200);
-  color: var(--color-neutral-900);
-  border: 1.5px solid var(--color-surface-500);
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  border: var(--border-width-field) solid var(--border-default);
 }
 
 /* 7.89:1 */
 .verygood {
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-500);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand);
 }
 
 /* 7.85:1 */
 .good {
-  background-color: var(--color-surface-300);
-  color: var(--color-surface-900);
+  background-color: var(--surface-page);
+  color: var(--text-warm);
 }
 
 /* The DS pairs accent-500 ink with the accent-100 ground at 2.56:1, which fails AA outright.
    Darkened to accent-800 — the first step down the ramp that clears 4.5:1 — at 6.28:1. */
 .fair {
-  background-color: var(--color-accent-100);
-  color: var(--color-accent-800);
+  background-color: var(--surface-accent-soft);
+  color: var(--text-accent);
 }
 
 /* 9.96:1 — the one DS variant that is a solid fill with white text. */
 .shop {
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
+  background-color: var(--fill-primary);
+  color: var(--text-on-fill);
 }
 
 /* 7.85:1 */
 .tag {
-  background-color: var(--color-surface-300);
-  color: var(--color-surface-900);
-  border: 1px solid var(--color-surface-500);
+  background-color: var(--surface-page);
+  color: var(--text-warm);
+  border: var(--hairline);
 }
 
 /* 7.89:1 */
 .active {
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-500);
-  border: 1.5px solid var(--color-primary-300);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand);
+  border: var(--border-width-field) solid var(--border-brand-soft);
 }
 
 ////////////////////
@@ -90,38 +90,38 @@
 
 /* 7.89:1 */
 .primary {
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-500);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand);
 }
 
 /* accent-500 is 2.56:1 on this ground and fails; accent-800 is 6.28:1. */
 .secondary {
-  background-color: var(--color-accent-100);
-  color: var(--color-accent-800);
+  background-color: var(--surface-accent-soft);
+  color: var(--text-accent);
 }
 
 /* 5.51:1 */
 .error {
-  background-color: var(--color-error-100);
-  color: var(--color-error-500);
+  background-color: var(--surface-error);
+  color: var(--text-error);
 }
 
 /* 5.24:1 */
 .success {
-  background-color: var(--color-success-100);
-  color: var(--color-success-500);
+  background-color: var(--surface-success);
+  color: var(--text-success);
 }
 
 /* warning-500 is 3.62:1 on this ground and fails; warning-700 is 6.98:1. */
 .warning {
-  background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
+  background-color: var(--surface-warning);
+  color: var(--text-warning);
 }
 
 /* 12.10:1. Bordered like the DS `tag`, since a neutral chip on the sand page has almost no
    luminance step of its own to define its edge. */
 .default {
-  background-color: var(--color-neutral-200);
-  color: var(--color-neutral-800);
-  border: 1px solid var(--color-neutral-300);
+  background-color: var(--surface-neutral);
+  color: var(--text-strong);
+  border: var(--hairline);
 }

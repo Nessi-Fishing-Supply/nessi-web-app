@@ -5,13 +5,12 @@ import path from 'path';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import Tabs, { type TabItem } from '../index';
+import { withPaletteColors } from '@/test-utils/design-tokens';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const scss = readFileSync(path.join(here, '../tabs.module.scss'), 'utf8');
-const colorsScss = readFileSync(
-  path.join(here, '../../../../styles/variables/colors.scss'),
-  'utf8',
-);
+// Semantic tokens resolved to the primitives these assertions name.
+const scss = withPaletteColors(readFileSync(path.join(here, '../tabs.module.scss'), 'utf8'));
+const colorsScss = readFileSync(path.join(here, '../../../../styles/tokens.scss'), 'utf8');
 
 /** Any top-level rule block by class name, stopping at the first column-0 closing brace. */
 const ruleBlock = (name: string) =>
@@ -22,7 +21,7 @@ const head = (name: string) => ruleBlock(name).split(/\n\s*&/)[0];
 
 const token = (name: string) => {
   const match = colorsScss.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{3,8})\\s*;`));
-  if (!match) throw new Error(`No hex declaration for --${name} in colors.scss`);
+  if (!match) throw new Error(`No hex declaration for --${name} in tokens.scss`);
   return match[1];
 };
 
@@ -188,7 +187,7 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: /offers/i })).toHaveAccessibleName('Offers 2 items');
   });
 
-  // --- WCAG 1.4.3, computed from colors.scss rather than asserted from a comment ---
+  // --- WCAG 1.4.3, computed from tokens.scss rather than asserted from a comment ---
 
   describe('label contrast', () => {
     it('clears 4.5:1 at rest on every ground a tab row is drawn on, the rail included', () => {
@@ -210,7 +209,7 @@ describe('Tabs', () => {
       // Hover steps the ink to --text-primary (neutral-900) through the pointer-gated mixin; the
       // active tab absorbs it.
       expect(ruleBlock('tab')).toMatch(
-        /@include hover\(\$not: '\.active'\)\s*{\s*color:\s*var\(--text-primary\)/,
+        /@include hover\(\$not: '\.active'\)\s*{\s*color:\s*var\(--color-neutral-900\)/,
       );
       expect(head('active')).toMatch(/color:\s*var\(--color-primary-500\)/);
       GROUNDS.forEach((ground) => {

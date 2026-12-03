@@ -13,14 +13,8 @@ import AccountMenu, { canAccessShopFeature } from '../index';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const scss = readFileSync(path.join(testDir, '../account-menu.module.scss'), 'utf8');
-const colorsScss = readFileSync(
-  path.join(testDir, '../../../../../styles/variables/colors.scss'),
-  'utf8',
-);
-const spacingScss = readFileSync(
-  path.join(testDir, '../../../../../styles/variables/spacing.scss'),
-  'utf8',
-);
+const colorsScss = readFileSync(path.join(testDir, '../../../../../styles/tokens.scss'), 'utf8');
+const spacingScss = readFileSync(path.join(testDir, '../../../../../styles/tokens.scss'), 'utf8');
 
 /** Resolves a token to its literal value, following one level of `var(--x)`
  * indirection (e.g. --surface-raised: var(--color-surface-200)) so callers get

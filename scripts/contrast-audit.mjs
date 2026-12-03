@@ -32,13 +32,13 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * `--tokens`: a static check of the semantic text tokens against every sand surface, read straight
- * from `src/styles/variables/colors.scss`. No browser and no server needed. It covers the pairs the
+ * from `src/styles/tokens.scss`. No browser and no server needed. It covers the pairs the
  * 2026-12-02 accessibility audit measured (A-S6): secondary text, accent text and placeholders on
  * the page, raised, overlay and sunken grounds, plus the sold row's dimmed composite.
  */
 if (process.argv.includes('--tokens')) {
   const scss = readFileSync(
-    fileURLToPath(new URL('../src/styles/variables/colors.scss', import.meta.url)),
+    fileURLToPath(new URL('../src/styles/tokens.scss', import.meta.url)),
     'utf8',
   );
   const declared = Object.fromEntries(

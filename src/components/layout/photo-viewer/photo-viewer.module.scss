@@ -1,5 +1,4 @@
-@use '../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // The full-screen ground. `--scrim-strong` is true black at 95% — the one sanctioned deviation
 // from the DS's "never pure black" scrim, because a warm tint casts onto every photo shown here.
@@ -7,7 +6,7 @@
 .scrim {
   position: fixed;
   inset: 0;
-  z-index: var(--z-1050);
+  z-index: var(--z-viewer);
   background: var(--scrim-strong);
   display: flex;
 }
@@ -15,8 +14,8 @@
 // The dialog surface. Capped at the page maximum so the wide-viewport gutters are real scrim —
 // a mousedown there dismisses, via useOverlay.
 .viewer {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   width: 100%;
   max-width: var(--width-page-max);
   margin-inline: auto;
@@ -43,7 +42,7 @@
 .counter {
   grid-column: 2;
   text-align: center;
-  color: var(--color-white);
+  color: var(--text-on-fill);
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
   letter-spacing: var(--letter-spacing-400);
@@ -51,18 +50,10 @@
 }
 
 .close {
+  @include icon-button;
+
   grid-column: 3;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-circle);
-  background: transparent;
-  color: var(--color-white);
-  cursor: pointer;
+  color: var(--text-on-fill);
 
   // A white wash on the black lightbox.
   @include interactive-tint(inverse);
@@ -73,8 +64,8 @@
   }
 
   > svg {
-    width: var(--size-icon-lg);
-    height: var(--size-icon-lg);
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
   }
 }
 
@@ -97,17 +88,11 @@
   top: 50%;
   transform: translateY(-50%);
   z-index: var(--z-200);
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-circle);
+
+  @include icon-button;
+
   background: var(--scrim);
-  color: var(--color-white);
-  cursor: pointer;
+  color: var(--text-on-fill);
 
   // The photo-control treatment: the scrim deepens one step. No press scale: the translateY that
   // centers the button would be replaced by it.
@@ -123,8 +108,8 @@
   }
 
   > svg {
-    width: var(--size-icon-lg);
-    height: var(--size-icon-lg);
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
   }
 }
 
@@ -150,7 +135,7 @@
   padding: var(--spacing-300) var(--spacing-400);
   padding-bottom: calc(var(--spacing-300) + env(safe-area-inset-bottom, 0px));
   text-align: center;
-  color: var(--color-white);
+  color: var(--text-on-fill);
   font-size: var(--font-size-600);
   line-height: var(--line-height-300);
 }

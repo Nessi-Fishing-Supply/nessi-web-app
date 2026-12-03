@@ -68,7 +68,10 @@ describe('TopBar', () => {
       ),
       'utf8',
     );
-    const measuredGap = pageHeaderScss.match(/\.header\s*{[^}]*gap:\s*(var\(--[\w-]+\))/)?.[1];
+    // The gap is the first argument of the row's `cluster()` include (or a bare `gap:`).
+    const measuredGap = pageHeaderScss.match(
+      /\.header\s*{[^}]*?(?:gap:\s*|@include cluster\()(var\(--[\w-]+\))/,
+    )?.[1];
     expect(measuredGap).toBe('var(--spacing-300)');
 
     const detailTitleBlock = scss.match(/\.detail\s*>\s*p\s*{[^}]*}/)?.[0] ?? '';

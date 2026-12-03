@@ -1,18 +1,19 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .bar {
   position: fixed;
   bottom: calc(var(--spacing-400) + env(safe-area-inset-bottom, 0px));
   left: 50%;
-  z-index: var(--z-600);
+  z-index: var(--z-nav-bar);
   width: calc(100% - var(--spacing-700));
   max-width: var(--width-pill-max);
   height: var(--height-nav-bottom);
   padding: 0 var(--spacing-200);
   background: var(--surface-nav-pill);
   backdrop-filter: blur(var(--blur-glass)) saturate(1.4); // autoprefixer emits -webkit-backdrop-filter
-  border: 1px solid color-mix(in srgb, var(--color-surface-500) 60%, transparent);
-  border-radius: var(--radius-800);
+  border: var(--border-width-hairline) solid
+    color-mix(in srgb, var(--border-default) 60%, transparent);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-300);
   transform: translateX(-50%);
 
@@ -32,12 +33,11 @@
 }
 
 .list {
-  display: flex;
-  align-items: center;
+  @include cluster(null);
+
   height: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+
+  @include list-reset;
 }
 
 .slot {
@@ -47,8 +47,7 @@
 }
 
 .sellSlot {
-  display: flex;
+  @include cluster(null, $justify: center);
+
   flex: 0 0 var(--spacing-1000);
-  align-items: center;
-  justify-content: center;
 }

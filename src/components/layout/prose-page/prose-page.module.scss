@@ -1,11 +1,9 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .title {
   @include display-title;
 
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .meta {
@@ -19,14 +17,14 @@
   margin: var(--spacing-500) 0 0;
   font-size: var(--font-size-800);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .body {
   margin-top: var(--spacing-800);
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 
   h2 {
     scroll-margin-top: calc(var(--height-nav-top) + var(--spacing-500));
@@ -34,7 +32,7 @@
     font-size: var(--font-size-1000);
     font-weight: var(--font-weight-600);
     line-height: var(--line-height-200);
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
   }
 
   p {
@@ -46,7 +44,7 @@
     font-size: var(--font-size-800);
     font-weight: var(--font-weight-600);
     line-height: var(--line-height-200);
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
   }
 
   ul,
@@ -60,8 +58,8 @@
   mark {
     padding: 0 var(--spacing-100);
     border-radius: var(--radius-100);
-    background: var(--color-accent-100);
-    color: var(--color-neutral-900);
+    background: var(--surface-accent-soft);
+    color: var(--text-primary);
   }
 
   li {
@@ -75,7 +73,7 @@
     @include link-underline(prose);
 
     /* The color never changes on hover: it used to lighten to primary-400, 3.10:1 on the page. */
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 }
 
@@ -83,17 +81,17 @@
 .notice {
   margin: var(--spacing-700) 0 0;
   padding: var(--spacing-500);
-  border-left: 3px solid var(--color-accent-500);
+  border-left: var(--border-width-heavy) solid var(--border-accent);
   border-radius: var(--radius-200);
   background: var(--surface-overlay);
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 
   a {
     @include link-underline(prose);
 
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 }
 
@@ -113,7 +111,7 @@
 .body .contents {
   margin: 0 0 var(--spacing-800);
   padding: var(--spacing-500);
-  border: 1px solid var(--color-neutral-300);
+  border: var(--hairline);
   border-radius: var(--radius-200);
   background: var(--surface-page);
 }

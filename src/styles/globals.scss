@@ -5,18 +5,12 @@
 // Normalize
 @use '~normalize.css/normalize' as *;
 
-// Variables
-@use 'variables/animations' as *;
-@use 'variables/colors' as *;
-@use 'variables/spacing' as *;
-@use 'variables/typography' as *;
-@use 'variables/shadows' as *;
-@use 'variables/radius' as *;
-@use 'variables/z-index' as *;
-@use 'variables/heights' as *;
+// Tokens — the master library, emitted once as custom properties on :root
+@use 'tokens';
 
 // Mixins
 @use 'mixins/breakpoints' as *;
+@use 'mixins/a11y' as *;
 
 // Utilities
 @use 'utilities/forms' as *;
@@ -61,8 +55,8 @@ a {
 // rounded card at the exact moment a keyboard user arrived on it, which is the one moment the
 // shape most needs to stay put.
 :focus-visible {
-  outline: 2px solid var(--color-primary-500);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 // Global reduced-motion reset (WCAG 2.3.3 / 2.2.2).
@@ -93,17 +87,27 @@ a {
   }
 }
 
-// Screen reader only — visually hidden but accessible to assistive technology
+// Screen reader only — visually hidden but accessible to assistive technology. Modules use the
+// same idiom through `@include visually-hidden` (mixins/a11y.scss); never copy its declarations.
 .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border-width: 0;
+  @include visually-hidden;
+}
+
+// Global keyframes. CSS Modules scope a keyframe name declared in a module, so a module cannot
+// reach these; they serve global stylesheets and the `Spinner` primitive's fallbacks.
+
+/* Progress bar fill — width grows from 0 */
+@keyframes progress-fill {
+  from {
+    width: 0%;
+  }
+}
+
+/* Spinner rotation */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 // Horizontal-overflow containment for the fixed shell.
@@ -119,7 +123,7 @@ a {
 // viewport and clips nothing; with `html` non-visible, `body`'s own value finally applies.
 // Safari < 16 drops `clip` and simply goes unguarded, which is the safe degradation.
 
-// This is containment, not a licence to overflow: it stops one page's bug taking the chrome down
+// This is containment, not a license to overflow: it stops one page's bug taking the chrome down
 // with it, but an overflowing element is still a bug and is still cut off. Fix the source.
 html,
 body {
@@ -139,7 +143,7 @@ body {
 
 body {
   background-color: var(--surface-page);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 // Shell insets — toggled by AppShell through body classes from step 4; until then the :root defaults hold

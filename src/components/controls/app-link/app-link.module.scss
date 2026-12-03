@@ -1,9 +1,9 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .link {
   // Focus ring defaults. Each variant re-points these so the ring reads as part of the link it
   // belongs to rather than a stray green halo on a red or muted link.
-  --app-link-focus-outline: var(--color-primary-500);
+  --app-link-focus-outline: var(--text-brand);
   --app-link-focus-ring: var(--shadow-focus-primary);
 
   display: inline-flex;
@@ -64,17 +64,17 @@
 
   // Styles
   &.primary {
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 
   // accent-500 is the brand orange and is correct as a FILL, but as text it measures 2.33:1 on
   // the page background and 3.03:1 on white — below 4.5:1 on every surface in this palette.
   // accent-800 is the first step that reads as the same orange and passes (5.70 / 7.43).
   &.secondary {
-    --app-link-focus-outline: var(--color-accent-800);
+    --app-link-focus-outline: var(--text-accent);
     --app-link-focus-ring: var(--shadow-focus-accent);
 
-    color: var(--color-accent-800);
+    color: var(--text-accent);
   }
 
   // The DS's "secondary muted" link — a de-emphasized neutral for a link that must not compete
@@ -82,17 +82,17 @@
   // all three sand surfaces (7.63 overlay / 7.01 raised / 6.26 page). neutral-600 measures
   // 4.30 / 3.95 / 3.53 and neutral-500 is worse, so neither may carry text on this palette.
   &.muted {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   // Destructive — "remove this", "delete my account". error-700 measures 10.29 on
   // --surface-overlay, 9.46 on --surface-raised and 8.45 on --surface-page.
   // A link never changes color on hover; it underlines like every other link.
   &.destructive {
-    --app-link-focus-outline: var(--color-error-700);
+    --app-link-focus-outline: var(--text-error);
     --app-link-focus-ring: var(--shadow-focus-error);
 
-    color: var(--color-error-700);
+    color: var(--text-error);
   }
 
   // Inline body copy — a link inside a paragraph. It inherits the prose color instead of being

@@ -1,6 +1,91 @@
 @use 'breakpoints' as *;
 
 ////////////////////////
+/// Layout mixins
+////////////////////////
+///
+/// Signatures:
+///   @include stack($gap: var(--spacing-300));            a column of children (null: no gap)
+///   @include cluster($gap: var(--spacing-200), $justify: null, $wrap: false, $align: center);
+///                                                       a row of children, vertically centered
+///   @include section-header($gap: var(--spacing-300));  a heading row: title left, action right
+///   @include centered-state($gap: var(--spacing-300));  a centered column: empty, error, done
+///   @include sticky-action-bar(
+///     $clears-pill: true,                                sits above the floating tab bar
+///     $ground: var(--surface-overlay)
+///   );                                                  the phone's fixed bottom action bar
+///   @include dashboard-page;                            the dashboard's wide column
+///   @include dashboard-form-page;                       the dashboard's reading column
+///
+/// stack / cluster replace the two most-typed blocks in the codebase (`display: flex;
+/// flex-direction: column; gap` in 147 files, `display: flex; align-items: center; gap` in 104).
+/// Each emits exactly the declarations it replaces, so adopting one changes nothing on screen.
+
+@mixin stack($gap: var(--spacing-300)) {
+  display: flex;
+  flex-direction: column;
+
+  @if $gap {
+    gap: $gap;
+  }
+}
+
+@mixin cluster($gap: var(--spacing-200), $justify: null, $wrap: false, $align: center) {
+  display: flex;
+
+  @if $align {
+    align-items: $align;
+  }
+
+  @if $justify {
+    justify-content: $justify;
+  }
+
+  @if $wrap {
+    flex-wrap: wrap;
+  }
+
+  @if $gap {
+    gap: $gap;
+  }
+}
+
+@mixin section-header($gap: var(--spacing-300)) {
+  @include cluster($gap, $justify: space-between);
+}
+
+/// Prefer the `EmptyState` / `ErrorState` components; this is for a centered panel that is
+/// neither (an invite accepted, an order placed).
+@mixin centered-state($gap: var(--spacing-300)) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $gap;
+  text-align: center;
+}
+
+/// The fixed bottom bar on a phone (cart, listing purchase bar, checkout, the wizards). With
+/// `$clears-pill` it sits above the floating tab bar and pads with `--shell-bottom-safe`; on a
+/// route that opts out of the tab bar pass `false` and it sits on the viewport edge. Stacking is
+/// `--z-sticky`; hiding it at a breakpoint is the caller's call.
+@mixin sticky-action-bar($clears-pill: true, $ground: var(--surface-overlay)) {
+  position: fixed;
+  right: 0;
+  left: 0;
+  z-index: var(--z-sticky);
+  padding: var(--spacing-300) var(--spacing-400);
+  padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
+  border-top: var(--hairline);
+  background-color: $ground;
+
+  @if $clears-pill {
+    bottom: var(--shell-bottom-inset);
+  } @else {
+    bottom: 0;
+  }
+}
+
+////////////////////////
 /// Dashboard page column
 ////////////////////////
 ///
@@ -11,7 +96,7 @@
 /// column moved as you navigated between them, next to a sidebar that did not. Two of those
 /// numbers (960, 1280) were not tokens at all.
 ///
-/// The gutters are `--spacing-page-*`, the same ramp `Container` uses, so a dashboard page and a
+/// The gutters are `--gutter-page-*`, the same ramp `Container` uses, so a dashboard page and a
 /// storefront page share one inset.
 ///
 /// `dashboard-page` is the wide measure, for lists and tables. `dashboard-form-page` is the
@@ -25,14 +110,14 @@
   width: 100%;
   max-width: var(--width-page-max);
   margin-inline: auto;
-  padding: var(--spacing-600) var(--spacing-page-sm);
+  padding: var(--spacing-600) var(--gutter-page-sm);
 
   @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-page-md);
+    padding: var(--spacing-700) var(--gutter-page-md);
   }
 
   @include breakpoint(lg) {
-    padding: var(--spacing-700) var(--spacing-page-lg);
+    padding: var(--spacing-700) var(--gutter-page-lg);
   }
 }
 
@@ -45,13 +130,13 @@
      gutter this breakpoint already has, which keeps the content exactly --width-column wide while
      its left edge stays put. */
   margin-inline: 0;
-  max-width: calc(var(--width-column) + (2 * var(--spacing-page-sm)));
+  max-width: calc(var(--width-column) + (2 * var(--gutter-page-sm)));
 
   @include breakpoint(md) {
-    max-width: calc(var(--width-column) + (2 * var(--spacing-page-md)));
+    max-width: calc(var(--width-column) + (2 * var(--gutter-page-md)));
   }
 
   @include breakpoint(lg) {
-    max-width: calc(var(--width-column) + (2 * var(--spacing-page-lg)));
+    max-width: calc(var(--width-column) + (2 * var(--gutter-page-lg)));
   }
 }

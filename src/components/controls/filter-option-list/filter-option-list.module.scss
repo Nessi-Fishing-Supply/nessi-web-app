@@ -1,0 +1,99 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// FilterOptionList — one row per filter option, the whole row the tap target
+////////////////////
+
+.fieldset {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.list {
+  width: 100%;
+}
+
+.row {
+  @include cluster(var(--spacing-300));
+  @include hairline(bottom);
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-300);
+  background-color: var(--surface-overlay);
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  // The warm state layer over the row's overlay ground, the step every row in the app takes.
+  @include interactive-surface(var(--surface-overlay));
+}
+
+// The native checkbox: hidden, still focusable and still the thing a screen reader reports.
+.input {
+  @include visually-hidden;
+
+  &:focus-visible + .box {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:checked + .box {
+    border-color: var(--border-selected);
+    background-color: var(--fill-primary);
+
+    &::after {
+      display: block;
+    }
+  }
+}
+
+// The drawn box, with the tick drawn by two borders of a rotated rectangle.
+.box {
+  // DS: docs/design/v1/components/extraction.md:90 (Checkbox) — the tick inside the 18px box.
+  --filter-tick-width: 5px;
+  --filter-tick-height: 9px;
+  --filter-tick-left: 4px;
+  --filter-tick-top: 1px;
+
+  position: relative;
+  flex-shrink: 0;
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
+  border: var(--border-width-strong) solid var(--border-control);
+  border-radius: var(--radius-100);
+  background-color: var(--surface-overlay);
+
+  @include motion(control);
+
+  &::after {
+    content: '';
+    display: none;
+    position: absolute;
+    top: var(--filter-tick-top);
+    left: var(--filter-tick-left);
+    width: var(--filter-tick-width);
+    height: var(--filter-tick-height);
+    border: var(--border-width-strong) solid var(--border-on-fill);
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+  }
+}
+
+// 14px label and 12px count for all four lists (decision V11; two of them were 13px / 10px).
+.label {
+  flex: 1;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+}
+
+.count {
+  @include meta-text(var(--font-size-400));
+
+  margin-left: auto;
+}

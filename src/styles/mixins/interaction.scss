@@ -21,8 +21,8 @@
 ///   - Focus is a ring, never a hover look-alike. Press is the DS Active state: one step darker
 ///     and scale(0.98), the scale skipped under prefers-reduced-motion.
 ///
-/// Tokens: `variables/colors.scss` (state layers, fills, field borders, link underline, disabled
-/// opacity) and `variables/animations.scss` (motion speeds, the easing, scale steps).
+/// Tokens: `tokens.scss` (state layers, fills, field borders, link underline, disabled
+/// opacity) and its motion section (motion speeds, the easing, scale steps).
 
 /// Never reacts to the pointer.
 $inert-states: ":disabled, [aria-disabled='true'], [aria-busy='true']";

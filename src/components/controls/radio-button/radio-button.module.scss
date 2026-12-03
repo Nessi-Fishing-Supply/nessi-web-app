@@ -1,4 +1,4 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Fieldset carries the group semantics, so the UA chrome has to be reset. */
 .wrapper {
@@ -11,42 +11,32 @@
 
 .label {
   padding: 0;
-  margin-bottom: var(--spacing-200);
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  letter-spacing: var(--letter-spacing-300);
-  color: var(--color-neutral-900);
 
-  > span {
-    color: var(--color-error-500);
-  }
+  @include field-label;
 }
 
 .options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 /* Row height, not control height, carries the touch target: the label fills
    the row and activates the radio. */
 .option {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+
   min-height: var(--min-touch-target);
 }
 
 .radio {
   flex: 0 0 auto;
-  width: var(--size-icon-md);
-  height: var(--size-icon-md);
+  width: var(--size-check);
+  height: var(--size-check);
   margin: 0;
   appearance: none;
 
   /* Matches input/input.module.scss exactly — see the measured border note
      there for why the DS's sand hue is not used at 3:1. */
-  border: 1.5px solid var(--color-surface-800);
+  border: var(--border-width-field) solid var(--border-field);
   border-radius: var(--radius-circle);
   background-color: var(--surface-overlay);
   cursor: pointer;
@@ -56,15 +46,15 @@
 
   &:disabled {
     background-color: var(--surface-sunken);
-    border-color: var(--color-surface-600);
+    border-color: var(--border-strong);
     cursor: not-allowed;
   }
 
   /* The inset ring punches the white gap between dot and border. */
   &:checked {
-    border-color: var(--color-primary-500);
-    background-color: var(--color-primary-500);
-    box-shadow: inset 0 0 0 var(--spacing-100) var(--color-white);
+    border-color: var(--border-brand);
+    background-color: var(--fill-primary);
+    box-shadow: inset 0 0 0 var(--spacing-100) var(--border-on-fill);
   }
 
   &:focus-visible {
@@ -83,17 +73,17 @@
 }
 
 .optionLabel {
-  display: flex;
+  @include cluster(null);
+
   flex: 1 1 auto;
-  align-items: center;
   min-height: var(--min-touch-target);
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   cursor: pointer;
 }
 
 .wrapper:disabled .optionLabel {
-  color: var(--color-neutral-600);
+  color: var(--text-disabled);
   cursor: not-allowed;
 }
 
@@ -101,12 +91,12 @@
   display: block;
   margin-top: var(--spacing-100);
   font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .errorText {
   display: block;
   margin-top: var(--spacing-100);
   font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  color: var(--text-error);
 }

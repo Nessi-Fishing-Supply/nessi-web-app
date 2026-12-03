@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useId } from 'react';
-import Link from 'next/link';
 import { HiChevronLeft } from 'react-icons/hi';
+import Button from '@/components/controls/button';
 import styles from './page-header.module.scss';
 
 interface PageHeaderProps {
@@ -36,15 +36,27 @@ export default function PageHeader({
   let backControl: React.ReactNode = null;
   if (backHref) {
     backControl = (
-      <Link href={backHref} className={styles.backButton} aria-label={backLabel}>
+      <Button
+        href={backHref}
+        variant="quiet"
+        iconOnly
+        className={styles.backButton}
+        ariaLabel={backLabel}
+      >
         <HiChevronLeft aria-hidden="true" />
-      </Link>
+      </Button>
     );
   } else if (onBack) {
     backControl = (
-      <button type="button" className={styles.backButton} onClick={onBack} aria-label={backLabel}>
+      <Button
+        variant="quiet"
+        iconOnly
+        className={styles.backButton}
+        onClick={onBack}
+        ariaLabel={backLabel}
+      >
         <HiChevronLeft aria-hidden="true" />
-      </button>
+      </Button>
     );
   }
 

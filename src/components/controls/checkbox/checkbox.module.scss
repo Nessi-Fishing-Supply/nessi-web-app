@@ -1,10 +1,9 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .checkboxWrapper {
-  display: flex;
-  align-items: center;
+  @include cluster(null, $wrap: true);
+
   margin-bottom: var(--spacing-400);
-  flex-wrap: wrap;
 }
 
 /* The real control is hidden but NOT removed: it keeps the checkbox in the tab
@@ -20,9 +19,8 @@
 /* The row, not the 22px box, carries the touch target: the label fills the row
    and activates the checkbox. Matches radio-button.module.scss. */
 .checkboxLabel {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+
   width: 100%;
   min-height: var(--min-touch-target);
   cursor: pointer;
@@ -30,23 +28,23 @@
 
 .labelText {
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .requiredIndicator {
-  color: var(--color-error-500);
+  color: var(--text-error);
 }
 
 /* Same border, radius family and ground as the other fields — 1.5px
    --color-surface-800 (4.69:1 on --surface-overlay), sized to match the radio. */
 .customCheckbox {
   flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-icon-md);
-  height: var(--size-icon-md);
-  border: 1.5px solid var(--color-surface-800);
+
+  @include cluster(null, $justify: center);
+
+  width: var(--size-check);
+  height: var(--size-check);
+  border: var(--border-width-field) solid var(--border-field);
   border-radius: var(--radius-100);
   background-color: var(--surface-overlay);
   transition: var(--transition-surface);
@@ -61,8 +59,8 @@
 }
 
 .customCheckbox.checked {
-  background-color: var(--color-primary-500);
-  border-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
+  border-color: var(--border-brand);
 }
 
 /* The keyboard focus indicator (WCAG 2.4.7). Before this rule the file had no
@@ -76,9 +74,9 @@
 }
 
 .checkIcon {
-  color: var(--color-white);
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
+  color: var(--text-on-fill);
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
 }
 
 .checkboxInput:disabled + .checkboxLabel {
@@ -86,24 +84,22 @@
 
   .customCheckbox {
     background-color: var(--surface-sunken);
-    border-color: var(--color-surface-600);
+    border-color: var(--border-strong);
   }
 
   .labelText {
-    color: var(--color-neutral-600);
+    color: var(--text-disabled);
   }
 }
 
 .helperText {
   width: 100%;
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+
+  @include field-help;
 }
 
 .errorText {
   width: 100%;
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
+
+  @include field-error;
 }

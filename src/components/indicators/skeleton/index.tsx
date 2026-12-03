@@ -13,12 +13,44 @@ import styles from './skeleton.module.scss';
  * "Loading your cart" once instead of hearing a dozen anonymous boxes.
  */
 
-type Dimension = string | number;
+/**
+ * Named sizes a bone can take, each a token in src/styles/tokens.scss. A skeleton that stands in
+ * for an avatar or a thumbnail should name it, so the placeholder cannot drift from the thing it
+ * measures out: `<SkeletonCircle size="sm" />` is exactly `<Avatar size="sm" />`.
+ */
+const TOKEN_LENGTHS = {
+  'avatar-xs': '--size-avatar-xs',
+  'avatar-sm': '--size-avatar-sm',
+  'avatar-md': '--size-avatar-md',
+  'avatar-lg': '--size-avatar-lg',
+  'avatar-xl': '--size-avatar-xl',
+  'avatar-2xl': '--size-avatar-2xl',
+  'avatar-3xl': '--size-avatar-3xl',
+  'thumb-sm': '--size-thumb-sm',
+  'thumb-md': '--size-thumb-md',
+  'thumb-lg': '--size-thumb-lg',
+  'thumb-xl': '--size-thumb-xl',
+  'thumb-2xl': '--size-thumb-2xl',
+  input: '--height-input',
+  button: '--height-btn-md',
+  'button-sm': '--height-btn-sm',
+  'button-lg': '--height-btn-lg',
+  touch: '--min-touch-target',
+} as const;
 
-/** A bare number is pixels; a string passes through so callers can hand in a token or a percent. */
+export type SkeletonToken = keyof typeof TOKEN_LENGTHS;
+
+/** A named token (preferred), a CSS length (`'60%'`), or a pixel count for a one-off shape. */
+type Dimension = SkeletonToken | (string & {}) | number;
+
 function toLength(value: Dimension): string {
-  return typeof value === 'number' ? `${value}px` : value;
+  if (typeof value === 'number') return `${value}px`;
+  return value in TOKEN_LENGTHS ? `var(${TOKEN_LENGTHS[value as SkeletonToken]})` : value;
 }
+
+/** Avatar's size keys, so a placeholder circle is sized exactly like the avatar it stands in for. */
+export type SkeletonAvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
+const AVATAR_SIZES = new Set<string>(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']);
 
 function classes(...names: (string | undefined | false)[]): string {
   return names.filter(Boolean).join(' ');
@@ -121,7 +153,10 @@ interface SkeletonCircleProps {
 
 /** An avatar. */
 export function SkeletonCircle({ size, className }: SkeletonCircleProps) {
-  const length = toLength(size);
+  const length =
+    typeof size === 'string' && AVATAR_SIZES.has(size)
+      ? `var(--size-avatar-${size})`
+      : toLength(size);
   return (
     <span
       aria-hidden="true"

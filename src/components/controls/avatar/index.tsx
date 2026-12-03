@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import styles from './avatar.module.scss';
 
-type AvatarSize = 'xs' | 'sm' | 'md' | 'lg';
+type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 
 interface AvatarProps {
   size?: AvatarSize;
@@ -20,11 +20,19 @@ interface AvatarProps {
   decorative?: boolean;
 }
 
-const SIZE_PX: Record<AvatarSize, number> = {
+/**
+ * The circle is drawn from `--size-avatar-{size}` (src/styles/tokens.scss); these are the same
+ * values in pixels, for `next/image`'s `sizes` hint only. The test suite holds them to the tokens.
+ * xl is a profile card, 2xl / 3xl the member and shop profile headers (112 / 144px).
+ */
+export const SIZE_PX: Record<AvatarSize, number> = {
   xs: 24,
   sm: 32,
   md: 40,
   lg: 48,
+  xl: 64,
+  '2xl': 112,
+  '3xl': 144,
 };
 
 /**
@@ -42,7 +50,7 @@ const SIZE_PX: Record<AvatarSize, number> = {
  * Only the endpoints need checking. A CSS gradient interpolates componentwise in sRGB, and
  * sRGB -> linear-light is convex, so no interpolated pixel is ever lighter than the lighter
  * endpoint. Proving both stops clear 4.5:1 proves the entire circle does — and
- * `__tests__/index.test.tsx` recomputes exactly that from the hex values in colors.scss.
+ * `__tests__/index.test.tsx` recomputes exactly that from the hex values in tokens.scss.
  */
 export const GRADIENTS = [
   'linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-700) 100%)',
@@ -52,6 +60,17 @@ export const GRADIENTS = [
   'linear-gradient(135deg, var(--color-accent-700) 0%, var(--color-destructive-500) 100%)',
   'linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-destructive-400) 100%)',
 ];
+
+/** Class per size. `2xl` / `3xl` are not valid bare class names, so they map to xxl / xxxl. */
+const SIZE_CLASS: Record<AvatarSize, string | undefined> = {
+  xs: styles.xs,
+  sm: styles.sm,
+  md: styles.md,
+  lg: styles.lg,
+  xl: styles.xl,
+  '2xl': styles.xxl,
+  '3xl': styles.xxxl,
+};
 
 function hashString(str: string): number {
   let hash = 0;
@@ -83,14 +102,15 @@ export default function Avatar({
   decorative = false,
 }: AvatarProps) {
   const px = SIZE_PX[size];
+  const dimension = `var(--size-avatar-${size})`;
   const initials = getInitials(name);
   const gradient = getGradient(colorSeed ?? name);
   const accessibleName = hasDot && dotLabel ? `${name}, ${dotLabel}` : name;
 
   return (
     <span
-      className={`${styles.avatar} ${styles[size]} ${isShop ? styles.shop : ''}`}
-      style={{ width: px, height: px, minWidth: px }}
+      className={`${styles.avatar} ${SIZE_CLASS[size]} ${isShop ? styles.shop : ''}`}
+      style={{ width: dimension, height: dimension, minWidth: dimension }}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : accessibleName}
       aria-hidden={decorative ? 'true' : undefined}

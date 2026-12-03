@@ -1,24 +1,20 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   width: 100%;
 }
 
 .meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
+  @include section-header(var(--spacing-200));
 }
 
 .label {
   font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
 }
 
@@ -29,22 +25,22 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
 }
 
 .track {
   width: 100%;
-  height: 4px;
-  background: var(--color-surface-400);
-  border-radius: var(--radius-800);
+  height: var(--size-track);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
 .fill {
   height: 100%;
-  background: var(--color-success-500);
-  border-radius: var(--radius-800);
+  background: var(--fill-success);
+  border-radius: var(--radius-pill);
   transition: width var(--duration-300) var(--easing-out);
   min-width: 0;
 }

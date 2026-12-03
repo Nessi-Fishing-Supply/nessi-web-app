@@ -1,42 +1,22 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .header {
-  display: flex;
-  align-items: center;
+  @include cluster(var(--spacing-300));
+
   height: var(--height-nav-top);
   background: var(--surface-overlay);
   padding: 0 var(--spacing-400);
-  gap: var(--spacing-300);
   position: relative;
 }
 
 .backButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
   flex-shrink: 0;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-
-  // A circle, matching the TopBar's own back button and every icon-only control.
-  border-radius: var(--radius-circle);
-  color: var(--color-neutral-800);
-  padding: 0;
-  text-decoration: none;
+  color: var(--text-strong);
 
   > svg {
-    width: var(--size-icon-lg);
-    height: var(--size-icon-lg);
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
   }
-
-  /* PageHeader renders on two grounds (the /dev/components showcase on
-     --surface-overlay, the TopBar detail row on --surface-page). A wash in the
-     icon's own ink reads on both; the old tan block looked like a selection. */
-  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -49,7 +29,7 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-800);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   line-height: var(--line-height-100);
   margin: 0;
   white-space: nowrap;
@@ -62,9 +42,8 @@
 }
 
 .actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
+
   flex-shrink: 0;
   margin-left: auto;
 }

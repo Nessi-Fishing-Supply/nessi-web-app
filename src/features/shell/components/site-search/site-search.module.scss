@@ -161,8 +161,8 @@
   color: var(--color-surface-800); /* 3.31:1, non-text glyph */
 
   > svg {
-    width: var(--size-icon-sm);
-    height: var(--size-icon-sm);
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 }
 
@@ -205,8 +205,8 @@
   cursor: pointer;
 
   > svg {
-    width: var(--size-icon-sm);
-    height: var(--size-icon-sm);
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 
   @include interactive-tint;

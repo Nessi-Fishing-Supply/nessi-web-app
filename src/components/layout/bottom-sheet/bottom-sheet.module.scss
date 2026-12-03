@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // BottomSheet — Design System v1
 // Handle 36x4px in the sand border color, 17px semibold title, max 85vh, slide up 300ms ease-out.
@@ -22,7 +20,7 @@
   position: fixed;
   inset: 0;
   background: transparent;
-  z-index: var(--z-900);
+  z-index: var(--z-modal);
   pointer-events: none;
   transition: background var(--duration-300) var(--easing-out);
 }
@@ -37,12 +35,13 @@
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: var(--z-1000);
+  z-index: var(--z-modal-panel);
   background: var(--surface-raised);
   border-radius: var(--radius-700) var(--radius-700) 0 0;
-  max-height: 85vh;
-  display: flex;
-  flex-direction: column;
+  max-height: var(--height-sheet-max);
+
+  @include stack(null);
+
   visibility: hidden;
   transform: translateY(100%);
 
@@ -77,7 +76,7 @@
     width: calc(100vw - 2 * var(--spacing-700));
     max-width: var(--width-modal);
     inset: 50% auto auto 50%;
-    max-height: 85vh;
+    max-height: var(--height-sheet-max);
     border-radius: var(--radius-500);
     transform: translate(-50%, -50%) scale(0.96);
     opacity: 0;
@@ -110,8 +109,8 @@
 .handle {
   width: var(--size-grabber-width);
   height: var(--spacing-100);
-  background: var(--color-surface-400);
-  border-radius: var(--radius-800);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-pill);
   margin: var(--spacing-300) auto var(--spacing-100);
   flex-shrink: 0;
 
@@ -143,29 +142,13 @@
 }
 
 .closeButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  margin-top: calc(-1 * var(--spacing-200));
   flex-shrink: 0;
-  background: none;
-  border: none;
-  border-radius: var(--radius-300);
-  color: var(--color-neutral-700);
-  cursor: pointer;
+  margin-top: calc(-1 * var(--spacing-200));
+  color: var(--text-secondary);
 
   > svg {
-    width: var(--spacing-600);
-    height: var(--spacing-600);
-  }
-
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: var(--focus-ring-offset);
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
   }
 }
 

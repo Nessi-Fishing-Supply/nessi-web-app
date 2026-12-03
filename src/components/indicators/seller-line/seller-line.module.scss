@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 ////////////////////
 /// Seller Line — Design System v1
 ///
@@ -11,9 +13,8 @@
 ////////////////////
 
 .root {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include cluster(var(--spacing-100));
+
   min-width: 0;
   max-width: 100%;
   font-weight: var(--font-weight-400);
@@ -24,14 +25,11 @@
      card ground and fails WCAG 1.4.3 outright — and at 11px this is small text, so the bar is
      4.5:1, not 3:1. --color-neutral-700 is the first step that clears it (6.26:1 on the page) and
      still reads as the same quiet gray beside the title. Accessibility outranks the DS. */
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  @include truncate;
 }
 
 .sm {

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import Button from '@/components/controls/button';
@@ -26,6 +25,13 @@ interface EmptyStateProps {
   ctaHref?: string;
   /** A CTA that acts — clearing filters, retrying. Rendered as the shared Button. */
   onCtaClick?: () => void;
+  /**
+   * Any action markup, for an empty state with more than one way forward. Replaces the CTA: a
+   * page never shows two primary actions.
+   */
+  action?: ReactNode;
+  /** The dashboard density: less padding and a smaller headline, for an empty panel in a page. */
+  compact?: boolean;
   className?: string;
 }
 
@@ -36,10 +42,27 @@ export default function EmptyState({
   ctaLabel,
   ctaHref,
   onCtaClick,
+  action,
+  compact = false,
   className,
 }: EmptyStateProps) {
+  const cta =
+    action ??
+    (ctaLabel && ctaHref ? (
+      <Button href={ctaHref} variant="primary">
+        {ctaLabel}
+      </Button>
+    ) : ctaLabel && onCtaClick ? (
+      <Button variant="primary" onClick={onCtaClick}>
+        {ctaLabel}
+      </Button>
+    ) : null);
+
   return (
-    <div className={[styles.container, className].filter(Boolean).join(' ')}>
+    <div
+      className={[styles.container, className].filter(Boolean).join(' ')}
+      data-density={compact ? 'compact' : undefined}
+    >
       {icon && (
         <span className={styles.icon} aria-hidden="true">
           {icon}
@@ -50,17 +73,7 @@ export default function EmptyState({
 
       {description && <p className={styles.description}>{description}</p>}
 
-      {ctaLabel && ctaHref && (
-        <Link href={ctaHref} className={styles.cta}>
-          {ctaLabel}
-        </Link>
-      )}
-
-      {ctaLabel && !ctaHref && onCtaClick && (
-        <Button variant="primary" onClick={onCtaClick}>
-          {ctaLabel}
-        </Button>
-      )}
+      {cta && <div className={styles.action}>{cta}</div>}
     </div>
   );
 }

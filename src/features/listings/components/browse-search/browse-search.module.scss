@@ -2,7 +2,7 @@
 @use '@/styles/mixins/typography' as *;
 @use '@/styles/mixins/interaction' as *;
 
-/* Block padding only — Container owns the inline gutters, and its --spacing-page-* ramp is what
+/* Block padding only — Container owns the inline gutters, and its --gutter-page-* ramp is what
    every other page-level surface in the app is measured against. */
 
 .root {

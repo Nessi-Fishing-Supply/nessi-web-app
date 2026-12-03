@@ -1,20 +1,19 @@
+@use '../mixins/layout' as *;
+@use '../mixins/text' as *;
+
 // Global form styles
 // Auth form layout
 .authForm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 // Form feedback messages
 .errorMessage {
-  color: var(--color-error-500);
-  font-size: var(--font-size-500);
-  margin: 0;
+  @include text-error;
 }
 
 .successMessage {
-  color: var(--color-success-500);
+  color: var(--text-success);
   font-size: var(--font-size-500);
   margin: 0;
 }

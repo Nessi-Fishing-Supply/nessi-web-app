@@ -1,9 +1,9 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--z-900);
+  z-index: var(--z-modal);
   background: var(--scrim);
   opacity: 0;
   pointer-events: none;
@@ -22,7 +22,7 @@
   bottom: 0;
   width: 100%;
   max-width: var(--width-panel);
-  z-index: var(--z-1000);
+  z-index: var(--z-modal-panel);
   background: var(--surface-overlay);
   overflow-y: auto;
 

@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 .wrapper {
   position: relative;
   display: inline-flex;
@@ -17,14 +19,19 @@
 }
 
 .tooltip {
+  // DS: docs/design/v1/components/extraction.md:107 (Tooltips) — 6px 10px padding, 5px arrow.
+  --tooltip-padding-block: 6px;
+  --tooltip-padding-inline: 10px;
+  --tooltip-arrow: 5px;
+
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  z-index: var(--z-1200);
-  max-width: 220px;
-  padding: 6px 10px;
-  background-color: var(--color-neutral-900);
-  color: var(--color-white);
+  z-index: var(--z-tooltip);
+  max-width: var(--width-tooltip);
+  padding: var(--tooltip-padding-block) var(--tooltip-padding-inline);
+  background-color: var(--surface-inverse);
+  color: var(--text-on-fill);
   font-size: var(--font-size-300);
   font-family: var(--font-family-sans);
   line-height: var(--line-height-300);
@@ -35,33 +42,33 @@
 }
 
 .top {
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + var(--spacing-200));
 
   .arrow {
     position: absolute;
-    bottom: -5px;
+    bottom: calc(var(--tooltip-arrow) * -1);
     left: 50%;
     transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 5px solid var(--color-neutral-900);
+    border-left: var(--tooltip-arrow) solid transparent;
+    border-right: var(--tooltip-arrow) solid transparent;
+    border-top: var(--tooltip-arrow) solid var(--surface-inverse);
   }
 }
 
 .bottom {
-  top: calc(100% + 8px);
+  top: calc(100% + var(--spacing-200));
 
   .arrow {
     position: absolute;
-    top: -5px;
+    top: calc(var(--tooltip-arrow) * -1);
     left: 50%;
     transform: translateX(-50%);
     width: 0;
     height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-bottom: 5px solid var(--color-neutral-900);
+    border-left: var(--tooltip-arrow) solid transparent;
+    border-right: var(--tooltip-arrow) solid transparent;
+    border-bottom: var(--tooltip-arrow) solid var(--surface-inverse);
   }
 }

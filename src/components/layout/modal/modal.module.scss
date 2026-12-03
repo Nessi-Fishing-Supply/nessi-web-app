@@ -1,5 +1,4 @@
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 @keyframes modal-scrim-in {
   from {
@@ -26,10 +25,9 @@
 .modalOverlay {
   position: fixed;
   inset: 0;
-  z-index: var(--z-900);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  z-index: var(--z-modal);
+
+  @include cluster(null, $justify: center);
 
   // DS: rgba(28,28,28,0.48) — never pure black. The shared --scrim token is that neutral-900 wash.
   background: var(--scrim);
@@ -38,7 +36,7 @@
 
 .modalContent {
   position: relative;
-  z-index: var(--z-1000);
+  z-index: var(--z-modal-panel);
   width: 100%;
 
   // DS: max 480px desktop, full-width mobile.
@@ -84,31 +82,11 @@
   // Above any positioned content in the panel. The button is rendered BEFORE {children},
   // so without this a positioned child would paint over it.
   z-index: 1;
-  width: var(--spacing-700);
-  height: var(--spacing-700);
-  min-width: 44px;
-  min-height: 44px;
-  color: var(--color-neutral-600);
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 0;
-  cursor: pointer;
-  border-radius: var(--radius-100);
-
-  // A warm wash in the icon's own ink; it used to flash the cool neutral-200.
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
+  color: var(--icon-muted);
 
   > svg {
-    width: var(--spacing-600);
-    height: var(--spacing-600);
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
   }
 }
 

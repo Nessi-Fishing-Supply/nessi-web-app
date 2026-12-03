@@ -22,7 +22,7 @@ const meta = { url: 'docs/superpowers/specs/2026-09-02-ui-redesign-program.md' }
 /**
  * Every custom property DEFINED anywhere under src/. Collected once per process.
  *
- * Deliberately whole-tree rather than just src/styles/variables/: a component may legitimately
+ * Deliberately whole-tree rather than just src/styles/tokens.scss: a component may legitimately
  * define a local custom property in its own module and consume it two rules later, and scoping
  * the scan to the foundation would fail that correct code.
  */

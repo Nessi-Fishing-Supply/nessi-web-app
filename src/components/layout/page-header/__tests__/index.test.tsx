@@ -70,14 +70,16 @@ describe('PageHeader', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('gives .backButton a hover that shows on the TopBar detail bar, whose ground is --surface-page', () => {
+  it('draws the back control as the shared quiet icon button, whose wash shows on any ground', () => {
+    // The hover is Button's `quiet` variant: a wash in the icon's own ink, composited over whatever
+    // ground the header sits on (a --surface-page fill was invisible on the TopBar detail bar).
+    // The placement class only sets ink and glyph size; it must never paint a ground of its own.
     const backButtonBlock = scss.match(/\.backButton\s*{[\s\S]*?\n}/)?.[0] ?? '';
-    // A wash in the icon's own ink composites over whatever ground the button sits on, so it can
-    // never resolve to the ground itself (a --surface-page fill was invisible on that bar).
-    expect(backButtonBlock).toMatch(/@include interactive-tint;/);
-    expect(backButtonBlock).not.toMatch(
-      /background(-color)?:\s*var\(--(surface-page|color-surface-300)\)/,
+    expect(backButtonBlock).not.toMatch(/background(-color)?:/);
+    render(<PageHeader title="Orders" backHref="/dashboard" backLabel="Back to dashboard" />);
+    expect(screen.getByRole('link', { name: 'Back to dashboard' })).toHaveAttribute(
+      'href',
+      '/dashboard',
     );
-    expect(backButtonBlock).toMatch(/border-radius:\s*var\(--radius-circle\)/);
   });
 });
