@@ -64,6 +64,36 @@ includes (411 literals excluded that way), and counts durations and easings with
 
 ---
 
+## Status as of 2026-12-03
+
+This audit has no finding IDs; its work is the waves in Part D, so the table lists those plus the
+"noticed outside the brief" items. Waves 0 to 7 are complete: Waves 0 and 1 in `480a2849`, Waves 2 to
+7 in `31b1d228`. Measured results from the commit messages: hard-coded values outside the allowlist
+1,080 to 0; raw palette color reads 2,083 to 0 (the audit table counted 2,121 earlier); SCSS lines
+31,706 to 28,822; 494 tokens in one file (`src/styles/tokens.scss`, entered through
+`src/styles/ds.scss`); the lint baseline file is deleted, so stylelint now refuses any literal, raw
+palette color or stray import in every stylesheet and checks unused tokens, dead classes and an SCSS
+size budget. Net: 7 rows fixed in code, 0 verified in a browser, 1 unclear, 2 open.
+
+**Not yet seen in a browser.** The plan's D6 check (a computed-style diff and a pixel diff per wave,
+against a production build) was never run. Unit tests, typecheck, lint and the build ran; whether any
+page changed appearance beyond the approved D3 consolidations is unknown. This is the largest
+unverified change on the branch. The handoff contract is
+`docs/audits/2026-12-03-style-refactor-handoff.md`; the living rules are in `src/styles/CLAUDE.md`.
+
+| Item                                                                                                                                                                         | Status                                                                       | Commit(s)          |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------ |
+| Wave 0: foundation (`tokens.scss`, `ds.scss`, mixins, D2 tokens, aliases)                                                                                                    | Fixed in code, not yet seen in browser                                       | 480a2849           |
+| Wave 1: shared primitives (`src/components/**`, Button as link, Avatar sizes, EmptyState density, Spinner)                                                                   | Fixed in code, not yet seen in browser                                       | 480a2849           |
+| Waves 2-6: listings, page bodies, members/shops/shell, messaging/orders/checkout/cart/dashboard, everything else (205 stylesheets)                                           | Fixed in code, not yet seen in browser                                       | 31b1d228           |
+| Wave 7: guards on for every stylesheet, baseline and `pendingTokens` deleted, deprecated aliases removed                                                                     | Fixed in code, not yet seen in browser                                       | 31b1d228           |
+| D3 approved consolidations (hairline sand borders, 10px card corners, one error red, secondary text for failing grays, merged line-heights, `ch` measures, heading defaults) | Fixed in code, not yet seen in browser (these change how things look)        | 480a2849           |
+| D5 guards: extended `no-raw-design-values`, `semantic-colors-only`, `ds-entry-only`, `check-unused-tokens`, `check-dead-classes`, `scss-budget`                              | Fixed in code (run by `pnpm lint:styles` and `pnpm lint:css-keys`)           | 480a2849, 31b1d228 |
+| D6 verification: computed-style diff and pixel diff per wave, in a browser against a production build                                                                        | Open: not run                                                                | none               |
+| Noticed outside the brief: 14 `neutral-600` text colors failing contrast on sand                                                                                             | Fixed in code, not yet seen in browser                                       | 54614ff1, 480a2849 |
+| Noticed outside the brief: `checkout-complete` and `checkout-button` import the Button CSS module                                                                            | Unclear from history (Button as link was added, consumers not checked)       | 480a2849, 31b1d228 |
+| Noticed outside the brief: root `CLAUDE.md` token count (198) and `placement.md` ("eight hand-rolled dividers") are stale                                                    | Open (root `CLAUDE.md` still says 198; there are now 494 tokens in one file) | none               |
+
 ## Part A: token architecture as it is
 
 ### A1. Inventory

@@ -62,6 +62,12 @@ local ones (the Home hero placeholder on desktop and the account hub's placehold
 The card-motion decision (section 1) is not in this list because it is about consistency, but its
 recommendation also removes a hidden-content gap and a reduced-motion bug.
 
+## Status as of 2026-12-03
+
+**Status: implementation in progress.** None of the ten recommendations (P-1 to P-10) or the card
+animation and image loading decisions has been committed yet. The numbers below are lab numbers from a
+build that predates `8c5da902`, and real-device performance has not been measured.
+
 ## 1. Card load-in animations
 
 ### 1.1 What exists today (by code)

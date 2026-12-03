@@ -4,13 +4,57 @@ Items to address before Nessi goes to production. Organized by priority.
 
 ---
 
+## Open after the 2026-12-03 pass
+
+The audit-and-fix work of 2026-11-30 to 2026-12-03 is indexed in `docs/audits/README.md`. These are the
+things it leaves open, in the order they matter. Each links to the longer item further down where one
+exists. Nothing here has been done.
+
+- [ ] **Re-paste the hosted Supabase email templates.** The links in the templates changed twice
+      (the 8-digit code, then `&email={{ .Email }}` with the `/auth/confirm` step), and hosted template
+      settings cannot be set from the repo. Follow the existing instructions under "Auth email templates
+      on the hosted project" (High Priority) and "Hosted email templates need the account email in the
+      link" (Opened by the shops fix pass). Until then members can be asked for an address the link
+      could have carried, or stranded where the template has no code.
+- [ ] **Terms and Privacy are drafts and need counsel.** Both pages carry a "Draft for review" notice
+      and are not in effect. See "Legal pages". Do not remove the notice before sign-off.
+- [ ] **No real Stripe payment has ever been run**, and **payout onboarding (Stripe Connect) does not
+      exist for members or shops.** Checkout and escrow release were exercised only through the
+      labeled test payment (`NESSI_TEST_PAYMENTS=1`). See "Run a real test payment" and "Stripe Connect
+      onboarding dead end".
+- [ ] **Shops are the seller of record for their listings but cannot connect a payout account.**
+      `shops.stripe_account_id` has nothing that sets it. See "Shop payouts need shop Stripe onboarding".
+- [ ] **Accepting an offer does not hold the item.** A product decision, left as is: the app says so
+      plainly. Until the buyer checks out at the agreed price, the listing stays on sale.
+- [ ] **Order-page primary buttons are green by design-system reading.** The owner may prefer orange;
+      decide before launch.
+- [ ] **The typing-indicator realtime channels are public.** They carry presence only (who is typing in
+      which thread), no message content.
+- [ ] **No real screen-reader session has been run.** The accessibility audit's fixes were checked with
+      axe-core and a verifier, not with VoiceOver, NVDA or TalkBack.
+- [ ] **Real-device performance has not been measured.** Every number in
+      `docs/audits/2026-12-03-performance-and-image-audit.md` is a lab number (throttled Chromium on a
+      local production build). The audit's ten recommendations are in progress, none committed.
+- [ ] **The hover system and the style refactor have not been seen in a browser.** `c7bdccc1`,
+      `480a2849` and `31b1d228` changed nearly every stylesheet; the plan's computed-style and pixel
+      diffs (style architecture audit, D6) were not run. Three hover findings (H-3, H-17, H-20) are
+      only partly done.
+- [ ] **The root `CLAUDE.md` token count is stale** (it says 198; `src/styles/tokens.scss` now holds
+      494, in one file), and `docs/design/v1/components/placement.md` still says "eight hand-rolled
+      dividers". Documentation only.
+- [ ] **The branch is 241 commits ahead of `main` and has not been pushed.**
+      `feature/ui-overhaul-sp1-navigation-shell` has no upstream, so none of this work exists outside
+      this machine, and nothing has run in CI.
+
+---
+
 ## Critical (must-have for launch)
 
 - [x] **Environment variables** — ~~Vercel env vars split per environment.~~ Done 2026-03-19. `NEXT_PUBLIC_APP_URL`: production=`https://nessifishingsupply.com`, preview=`https://nessifishingsupply.com`, development=`http://localhost:3000`. Supabase vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`) added to all environments.
 - [x] **Production URLs in Supabase** — ~~Update Site URL and redirect allowlist.~~ Done 2026-03-19. Site URL set to `https://nessifishingsupply.com`. Redirect allowlist: `https://nessifishingsupply.com/api/auth/callback`, `http://localhost:3000/api/auth/callback`.
 - [x] **Resend custom domain + Supabase SMTP** — ~~Verify custom sending domain and configure SMTP.~~ Done 2026-03-19. Resend domain verified for `nessifishingsupply.com`. Supabase Custom SMTP configured with Resend (`smtp.resend.com:465`).
-- [ ] **Nested overlays dismiss their parent** — `useOverlay` has no overlay stack. Every open overlay keeps its own document-level `mousedown` listener, and a click inside a nested dialog is "outside" the parent's container, so the parent closes (`src/features/shared/hooks/use-overlay.ts:128-140`). On `/dashboard/orders` below 1024px the order detail renders inside a dismiss-on-scrim `SlidePanel` (`src/components/layout/slide-panel/index.tsx:21-24`) and "Confirm & release funds" lives in a `ConfirmationDialog` portaled into the same `#modal-root` (`src/features/orders/components/order-detail-panel/index.tsx:203-210`) — so pressing confirm tears the panel out from under the dialog and the escrow release never fires. The dialog's own `dismissOnScrim={false}` does not help; it is the parent's listener that fires. Needs a stack so only the topmost overlay responds. Found by code review on `feature/ui-overhaul-sp1-navigation-shell`.
-- [ ] **Listing card photo well at 3-up** — `Grid`'s `listings` preset is `repeat(3, minmax(0, 1fr))` from 0px with no lower guard (`src/components/layout/grid/grid.module.scss:33-39`) while the card's photo well is a fixed `height: 224px` (`src/features/listings/components/listing-card/listing-card.module.scss:23`). Against the 12px page padding and 8px gutter that search and category actually ship, the well renders about 88px wide by 224px tall at the DS's own 375px design target, and about 69px wide on a 320px phone. Either the well takes an aspect ratio instead of a fixed height, or the preset drops to 2-up below 375px. Found by code review on `feature/ui-overhaul-sp1-navigation-shell`.
+- [x] **Nested overlays dismiss their parent** — ~~`useOverlay` has no overlay stack.~~ Resolved in code: `useOverlay` keeps a module-level overlay stack and only the topmost overlay reacts (`b8920b29`, adjusted by `41201bb5` so a press on a toast is never an outside press); covered by unit tests, not re-checked on `/dashboard/orders` below 1024px in a browser. Original finding: `useOverlay` has no overlay stack. Every open overlay keeps its own document-level `mousedown` listener, and a click inside a nested dialog is "outside" the parent's container, so the parent closes (`src/features/shared/hooks/use-overlay.ts:128-140`). On `/dashboard/orders` below 1024px the order detail renders inside a dismiss-on-scrim `SlidePanel` (`src/components/layout/slide-panel/index.tsx:21-24`) and "Confirm & release funds" lives in a `ConfirmationDialog` portaled into the same `#modal-root` (`src/features/orders/components/order-detail-panel/index.tsx:203-210`) — so pressing confirm tears the panel out from under the dialog and the escrow release never fires. The dialog's own `dismissOnScrim={false}` does not help; it is the parent's listener that fires. Needs a stack so only the topmost overlay responds. Found by code review on `feature/ui-overhaul-sp1-navigation-shell`.
+- [x] **Listing card photo well at 3-up** — ~~fixed photo height at 3-up.~~ Done: the `listings` grid is two-up on phones (`b8920b29`; the customer audit's B7, seen fixed in the running app) and the card photo is a square frame. Original finding: `Grid`'s `listings` preset is `repeat(3, minmax(0, 1fr))` from 0px with no lower guard (`src/components/layout/grid/grid.module.scss:33-39`) while the card's photo well is a fixed `height: 224px` (`src/features/listings/components/listing-card/listing-card.module.scss:23`). Against the 12px page padding and 8px gutter that search and category actually ship, the well renders about 88px wide by 224px tall at the DS's own 375px design target, and about 69px wide on a 320px phone. Either the well takes an aspect ratio instead of a fixed height, or the preset drops to 2-up below 375px. Found by code review on `feature/ui-overhaul-sp1-navigation-shell`.
 
 ## High Priority (should-have for launch)
 
@@ -77,7 +121,7 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
 - [ ] **Dashboard summary endpoint + shop-context Sales** — There is no `src/app/api/dashboard/` at all; the hub composes itself from 16 separate query hooks (`src/features/dashboard/hooks/use-hub-summary.ts:93-121`). Add `GET /api/dashboard/summary` (context-aware via the `X-Nessi-Context` header the listings routes already read, validated with `requireShopPermission` from `src/libs/shop-permissions.ts:57`, key `['dashboard', 'summary', contextKey]`) to collapse those requests and unlock shop sales / escrow / payout tiles and a shop-context Sales quick action. Until then the shop hub shows "Shop sales reporting is coming — your personal sales are under your member profile" (`src/features/dashboard/components/account-hub/index.tsx:49`), and the hub has no shop sales totals. Sales itself is scoped by context since 2026-12-03 (audit SS-S17): `orders.shop_id` records the selling shop, `/api/orders/seller` lists the shop's orders in shop context (Orders permission required) and only non-shop sales in member context.
 - [ ] **Stripe Connect onboarding dead end** — The hub's Payouts action only appears when `member.is_stripe_connected` (`src/features/dashboard/components/account-hub/index.tsx:184`; the balance query is gated the same way at `src/features/dashboard/hooks/use-hub-summary.ts:117`). There is no "Set up payouts" entry because no Connect onboarding route exists under `src/app/api/`. Add the route, then a "Set up payouts" quick action for sellers without a connected account.
 - [ ] **Cart icon placement** — Kept in the TopBar `actions` slot (`src/components/navigation/top-bar/index.tsx:25-26`) with its numeric count on every width (`src/features/cart/components/cart-icon/index.tsx:25-28`) — a documented DS deviation, since the "no count badge" rule is scoped to the tab bar. SP3 (listing detail + cart) decides its final home.
-- [ ] **Persistent toast live-region** — The provider renders a plain `<div className={styles.overlay}>` only while a toast exists (`src/components/indicators/toast/context.tsx:61-63`), and each `Toast` carries its own `role="status"` / `role="alert"` and `aria-live` (`src/components/indicators/toast/index.tsx:72`). Because the region mounts with its content, an announcement can be missed on first render. Add a permanently mounted live-region the toasts write into.
+- [x] **Persistent toast live-region** — ~~The provider renders the region only while a toast exists.~~ Done in `54614ff1`: the region is always mounted and empty until a toast arrives (`src/components/indicators/toast/context.tsx`). Original finding: The provider renders a plain `<div className={styles.overlay}>` only while a toast exists (`src/components/indicators/toast/context.tsx:61-63`), and each `Toast` carries its own `role="status"` / `role="alert"` and `aria-live` (`src/components/indicators/toast/index.tsx:72`). Because the region mounts with its content, an announcement can be missed on first render. Add a permanently mounted live-region the toasts write into.
 - [x] **Lightbox above toast** — ~~Lightboxes use a raw `z-index` outside the `--z-*` tiers, so a toast fired while one is open renders behind it.~~ Resolved before this section was written: the lightboxes were consolidated into `src/components/layout/photo-viewer`, which sits on `--z-1050` (`photo-viewer.module.scss:9`) — above the modal surface tier and deliberately below the `--z-1100` toast tier, so a confirmation toast stays readable over an open viewer. No raw `z-index: 9999` remains in `src/`. Rationale is recorded in the z-index tier comment of `src/styles/tokens.scss`.
 - [ ] **Notification pagination past 100** — `/dashboard/notifications` grows its `limit` by `NOTIFICATIONS_PAGE_SIZE` per "Load more" and clamps at `NOTIFICATIONS_MAX` (100), re-requesting from offset 0 each time, then states "Showing your latest 100 notifications" (`src/app/(frontend)/dashboard/notifications/notifications-page.tsx:22,33-37,97`); older items are unreachable. Replace with true offset pagination when the summary-endpoint work touches notifications.
 - [ ] **Tablet dashboard sidebar** — `SideNav` is `display: none` until `lg` (1024px) (`src/components/navigation/side-nav/side-nav.module.scss:13-18`), so the 768–1023px band gets the pill + detail TopBar and no sidebar. Reintroduce a labeled tablet sidebar in a later sub-project without touching the shell.
@@ -112,7 +156,8 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
      support. Decide whether that is acceptable or a feature is needed. No ship-by deadline exists.
   5. **Sales tax.** Nessi collects and remits none; most US states treat a marketplace like this as
      a marketplace facilitator.
-  6. **Minimum age and identity.** Sign-up checks neither. The registration checkbox ("I accept the
+  6. **Minimum age and identity.** Sign-up checks neither. (Terms acceptance has been stored since
+     `0834934b`; the text below is as first written.) The registration checkbox ("I accept the
      terms and conditions") links to nothing and the acceptance is not stored with a date or
      version, so there is no record of which terms anyone agreed to.
   7. **Shop payouts.** A shop sale pays the shop's connected account (since 2026-12-03), not the
@@ -131,8 +176,12 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
       unsubscribe link.
   12. **Support mailbox.** Both pages, `/help` and the order screen use
       `support@nessifishingsupply.com`; confirm the mailbox exists and is monitored.
-- [ ] **Product gaps the drafts had to describe rather than promise** (fix or keep the wording):
-      account deletion cannot complete for anyone who has sold (`orders_seller_id_fkey` RESTRICT, and
+- [ ] **Product gaps the drafts had to describe rather than promise** (fix or keep the wording).
+      **Update 2026-12-03:** account deletion now checks everything before changing anything and works
+      for members who have sold (`0834934b`; `orders.seller_id` and `listings.seller_id` are nullable),
+      and terms acceptance is recorded (`0834934b`), so the first gap below, and the "not stored"
+      half of counsel item 6, are fixed; re-read the Terms and Privacy text against that. Still open:
+      the rest of this item. As first written: account deletion cannot complete for anyone who has sold (`orders_seller_id_fkey` RESTRICT, and
       personal listings with orders block the `products_member_id_fkey` cascade), and the route
       soft-deletes every listing **before** that failure, so a failed deletion leaves the account
       alive with all its listings taken down; `cleanupMessageImages` runs after the participant
@@ -176,10 +225,10 @@ were implemented on 2026-12-01 and 2026-12-02; the audit's "Status after the fix
 which were seen fixed in the running app. B7 there is the "Listing card photo well at 3-up" item
 under Critical above.
 
-- [ ] **Checkout cannot take a payment yet** (B1) — the flow is built (`/checkout`: address, review
-      with a 10-minute hold, pay, `/checkout/complete`; see `src/features/checkout/CLAUDE.md`) and
-      was driven to the pay step, but no card payment has ever been run: the local environment has
-      no Stripe keys. See "Opened by the audit fix pass" below for the test steps.
+- [ ] **Checkout cannot take a real payment yet** (B1) — the flow is built (`/checkout`: address,
+      review with a 10-minute hold, pay, `/checkout/complete`; see `src/features/checkout/CLAUDE.md`)
+      and runs end to end with the labeled test payment (`be864de4`, `d8f8ea6a`), but no card payment
+      has ever been run. Same item as "Run a real test payment" below, which has the steps.
 - [x] **One-photo listings show a blank photo below desktop** (B2) — fixed; the photo measures
       358×358 at 390.
 - [x] **Search does not match category or partial words** (B3) — fixed; "reel" and "ree" return
@@ -264,10 +313,10 @@ Found while implementing and reviewing the audit's recommendations. None of thes
       name that route as their target.
 - [ ] **The "Price drops" row on Home has never been seen rendering**; the seed has no price-drop
       rows. Selection logic is unit-tested only.
-- [ ] **"Mark as picked up" has never been seen in the app**; no seeded order is a pickup order.
-- [ ] **Local storage has no buckets**, so publishing a listing from the sell wizard fails locally
-      at photo upload. The attribute and pickup fields were verified by finishing the listing in the
-      database.
+- [x] **"Mark as picked up" has never been seen in the app** — ~~no seeded order is a pickup order.~~ Done: `be864de4` seeds an order at every stage, and `e2e/specs/pickup.spec.ts` (`d8f8ea6a`) drives the pickup journey in a browser.
+- [x] **Local storage has no buckets** — ~~publishing a listing from the sell wizard failed locally
+      at photo upload.~~ Done in `be864de4` (migration `20261203000000_storage_buckets_and_test_payments.sql`
+      creates the three buckets); the seller journey in `e2e/` publishes with photos (`d8f8ea6a`).
 - [ ] **nessi-docs `FEATURE_TO_DOMAIN` needs `checkout` and `reviews`**, or both features are
       silently left out of the docs site.
 - [ ] **Five `react-hooks/set-state-in-effect` exemptions** were added when Next moved to 16.4.6

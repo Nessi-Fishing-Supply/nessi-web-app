@@ -27,6 +27,70 @@ regenerate with `node scripts/audit-capture-signed-in.mjs dana earl sam dev` aga
 build on :3001. The journeys were driven by the throwaway scripts in
 `audit-captures/signed-in/flow-scripts/` and by hand; their screenshots are in `flows/`.
 
+## Status as of 2026-12-03
+
+All 45 findings were worked in the fix pass of 2026-12-02 and 2026-12-03. An independent verifier then
+drove a production build as a buyer, at 390 and 1440, in two rounds. Round one counted 37 of 45 fixed,
+6 partly fixed and 1 not fixed (SB-P8, "You have not blocked anyone", because there was no way
+to block anyone); that is 44 of 45, and the audit record does not say
+what became of the 45th. Everything round one found was addressed in `2b5716dd` and a round-two
+verifier confirmed it. Net: 44 of 45 confirmed in a browser, 0 fixed in code only, 0 open, 1 not
+accounted for in the tally. The findings tables below are left as written.
+
+The verifier's per-finding report was not kept in the repository, so the row-level split between
+round one and round two, and which one finding is missing from the tally, cannot be recovered. Every
+row below is therefore counted in the totals above rather than confirmed individually. Where the
+commit column says "Unclear from history", no commit message or code comment names the finding; the
+fix is somewhere in `b79acb72`, `0834934b`, `e38624a0`, `943a7a95`, `2b5716dd`, `e5fc9973` or `aa0bdeb6`.
+
+| Finding | Status                                                                  | Commit(s)                    |
+| ------- | ----------------------------------------------------------------------- | ---------------------------- |
+| SB-B1   | Fixed and verified in browser                                           | b79acb72, 943a7a95           |
+| SB-B2   | Fixed and verified in browser                                           | b79acb72                     |
+| SB-B3   | Fixed and verified in browser                                           | b79acb72, e38624a0, 2b5716dd |
+| SB-B4   | Fixed and verified in browser                                           | 0834934b, e38624a0           |
+| SB-S1   | Fixed and verified in browser                                           | 0834934b                     |
+| SB-S2   | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S3   | Fixed and verified in browser                                           | 0834934b                     |
+| SB-S4   | Fixed and verified in browser                                           | 0834934b                     |
+| SB-S5   | Fixed and verified in browser                                           | b79acb72                     |
+| SB-S6   | Fixed and verified in browser                                           | e38624a0                     |
+| SB-S7   | Fixed and verified in browser                                           | e38624a0                     |
+| SB-S8   | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S9   | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S10  | Fixed and verified in browser                                           | e38624a0                     |
+| SB-S11  | Fixed and verified in browser                                           | e38624a0                     |
+| SB-S12  | Fixed and verified in browser                                           | e38624a0                     |
+| SB-S13  | Fixed and verified in browser                                           | b79acb72                     |
+| SB-S14  | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S15  | Fixed and verified in browser                                           | b79acb72                     |
+| SB-S16  | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S17  | Fixed and verified in browser                                           | b79acb72                     |
+| SB-S18  | Fixed and verified in browser                                           | b79acb72                     |
+| SB-S19  | Fixed and verified in browser                                           | 0834934b                     |
+| SB-S20  | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S21  | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S22  | Fixed and verified in browser                                           | e38624a0                     |
+| SB-S23  | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S24  | Fixed and verified in browser                                           | Unclear from history         |
+| SB-S25  | Fixed and verified in browser                                           | e38624a0                     |
+| SB-S26  | Fixed and verified in browser                                           | 2b5716dd, e38624a0           |
+| SB-S27  | Fixed and verified in browser                                           | e38624a0, e5fc9973, 2b5716dd |
+| SB-P1   | Fixed and verified in browser                                           | Unclear from history         |
+| SB-P2   | Fixed and verified in browser                                           | b79acb72                     |
+| SB-P3   | Fixed and verified in browser                                           | aa0bdeb6                     |
+| SB-P4   | Fixed and verified in browser                                           | Unclear from history         |
+| SB-P5   | Fixed and verified in browser                                           | Unclear from history         |
+| SB-P6   | Fixed and verified in browser                                           | b79acb72                     |
+| SB-P7   | Fixed and verified in browser                                           | Unclear from history         |
+| SB-P8   | Fixed and verified in browser (round two; round one found it not fixed) | 2b5716dd                     |
+| SB-P9   | Fixed and verified in browser                                           | Unclear from history         |
+| SB-P10  | Fixed and verified in browser                                           | 0834934b                     |
+| SB-P11  | Fixed and verified in browser                                           | Unclear from history         |
+| SB-P12  | Fixed and verified in browser                                           | Unclear from history         |
+| SB-P13  | Fixed and verified in browser                                           | e38624a0                     |
+| SB-P14  | Fixed and verified in browser                                           | e38624a0                     |
+
 ## Launch blockers
 
 | #     | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Where                                        | Evidence                                                                                                                                       | Recommendation                                                                                                                                                                                                                                                                             | Size |

@@ -49,6 +49,56 @@ Counts: **0 blockers, 9 serious, 15 moderate, 10 minor.** No finding stops a key
 screen-reader user from completing a core journey (browse, search, buy, sell, message, manage
 orders, run a shop); each one makes a journey slower, more confusing or partly invisible.
 
+## Status as of 2026-12-03
+
+34 findings. 33 were fixed in `54614ff1`; the one not done is A-N6 (type ramp from `px` to `rem`),
+deliberately left. A verifier then re-ran the axe-core sweep against a production build: violations
+fell from 8 rule types on 41 page views to 1 rule type on 28 page views. The remaining items were
+addressed in `8c5da902` (focus recovery to the status heading, photo strips as one named tab stop,
+breadcrumb hierarchy, busy buttons ignoring hover) and the toast follow-ups `41201bb5` and
+`41aa6e26`. Net: 33 fixed and verified in a browser, 1 decided not to do, 0 open.
+
+What "verified" means here: an automated axe sweep and a verifier pass in a real browser. Row-level
+manual keyboard confirmation is not recorded, and **no real screen-reader session has ever been
+run** (tracked in `docs/launch-checklist.md`). The findings tables below are left as written.
+
+| Finding | Status                                                                                                         | Commit(s)                    |
+| ------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| A-S1    | Fixed and verified in browser                                                                                  | 54614ff1, 8c5da902           |
+| A-S2    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-S3    | Fixed and verified in browser                                                                                  | 54614ff1, 8c5da902           |
+| A-S4    | Fixed and verified in browser                                                                                  | 54614ff1, 41201bb5, 41aa6e26 |
+| A-S5    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-S6    | Fixed and verified in browser                                                                                  | 54614ff1, 480a2849           |
+| A-S7    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-S8    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-S9    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M1    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M2    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M3    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M4    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M5    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M6    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M7    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M8    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M9    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M10   | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M11   | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M12   | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M13   | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M14   | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-M15   | Fixed and verified in browser                                                                                  | 54614ff1, 8c5da902           |
+| A-N1    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-N2    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-N3    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-N4    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-N5    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-N6    | Decided not to do (type ramp stays in px; page zoom works, the browser text-size preference does not scale it) | none                         |
+| A-N7    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-N8    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-N9    | Fixed and verified in browser                                                                                  | 54614ff1                     |
+| A-N10   | Fixed and verified in browser                                                                                  | 54614ff1                     |
+
 ## Blockers
 
 None found. Every core journey was walked by keyboard in the overlays and flows listed under

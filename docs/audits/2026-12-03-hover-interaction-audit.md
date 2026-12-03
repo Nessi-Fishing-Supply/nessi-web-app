@@ -101,6 +101,51 @@ hub quick-action cards lighten (raised → overlay, the cards adding a shadow), 
 brown chevron), so the same gesture means a different thing on each page.
 `offenders/o5-condition-details.png`, `shots/hank-*-cwZjpW_title*`, `shots/dana-*-vJeYBa_row*`
 
+## Status as of 2026-12-03
+
+30 findings, all implemented in one commit, `c7bdccc1`: 27 fixed in code, 3 partly done (H-3 save
+heart, H-17 underline styles, H-20 hover-less controls), 0 open. **None has been seen in a browser
+since the change.** What the commit reports: every hover is written by a mixin (pointer devices only,
+never on disabled, busy or selected controls); 235 hand-written hover rules and 47 hover colors became
+generated states; 21 invalid transitions and every `transition: all` are gone; pressed states went
+from 6 to 207; a stylelint rule (`stylelint/interaction-states.mjs`) refuses hand-written hovers; the
+Follow button no longer turns into "Unfollow" after a click (H-19). `480a2849` and `31b1d228` later
+touched the same stylesheets for the token migration, so a visual check should be run on the final
+build, not on `c7bdccc1`. The findings tables below are left as written.
+
+| Finding | Status                                                                                          | Commit(s) |
+| ------- | ----------------------------------------------------------------------------------------------- | --------- |
+| H-1     | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-2     | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-3     | Partly (what remains is not recorded in the commit; compare the row below with the stylesheets) | c7bdccc1  |
+| H-4     | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-5     | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-6     | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-7     | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-8     | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-9     | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-10    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-11    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-12    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-13    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-14    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-15    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-16    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-17    | Partly (what remains is not recorded in the commit; compare the row below with the stylesheets) | c7bdccc1  |
+| H-18    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-19    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-20    | Partly (what remains is not recorded in the commit; compare the row below with the stylesheets) | c7bdccc1  |
+| H-21    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-22    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-23    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-24    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-25    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-26    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-27    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-28    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-29    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+| H-30    | Fixed in code, not yet seen in browser                                                          | c7bdccc1  |
+
 ## Findings
 
 Sizes: **S** under an hour, **M** a few hours, **L** a day or more. "Live" means confirmed in the

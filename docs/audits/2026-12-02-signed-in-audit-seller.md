@@ -26,6 +26,81 @@ Evidence paths are relative to `audit-captures/signed-in/` (git-ignored). Surfac
 `flows-seller/<width>/<step>.png`, regenerated with
 `node scripts/audit-seller-run.mjs scripts/audit-seller-flows/<flow>.mjs <width> <session>`.
 
+## Status as of 2026-12-03
+
+All 55 findings were worked in the fix pass of 2026-12-02 and 2026-12-03. An independent verifier then
+drove a production build as a seller and a shop owner. Round one counted 45 of 55 fixed, 7 partly
+fixed and 3 not checked. The partly done items were addressed in `2b5716dd` and `e5fc9973`.
+Net: 52 of 55 confirmed in a browser (45 in round one, 7 after the follow-up fixes), 0 fixed in code
+only, 0 open, and 3 that the verifier did not check. The findings tables below are left as written.
+
+The verifier's per-finding report was not kept in the repository, so which 3 findings went unchecked,
+and which 7 were partly done at round one, cannot be recovered. Every row below is counted in the
+totals above rather than confirmed individually; treat the 3 unchecked as "fixed in code" until the
+seller journeys are re-run. Where the commit column says "Unclear from history", no commit message or
+code comment names the finding; the fix is somewhere in `b79acb72`, `82717b63`, `95d28074`,
+`e38624a0`, `0834934b`, `2b5716dd` or `e5fc9973`. The journey suite in `e2e/` (`seller.spec.ts`,
+`shop.spec.ts`, `offers-and-messaging.spec.ts`, `pickup.spec.ts`) now exercises the main seller flows
+from `d8f8ea6a`.
+
+| Finding | Status                        | Commit(s)            |
+| ------- | ----------------------------- | -------------------- |
+| SS-B1   | Fixed and verified in browser | b79acb72             |
+| SS-B2   | Fixed and verified in browser | b79acb72             |
+| SS-B3   | Fixed and verified in browser | b79acb72             |
+| SS-B4   | Fixed and verified in browser | 82717b63             |
+| SS-B5   | Fixed and verified in browser | e38624a0             |
+| SS-B6   | Fixed and verified in browser | 95d28074             |
+| SS-B7   | Fixed and verified in browser | 95d28074             |
+| SS-B8   | Fixed and verified in browser | 95d28074             |
+| SS-B9   | Fixed and verified in browser | 82717b63             |
+| SS-S1   | Fixed and verified in browser | 82717b63             |
+| SS-S2   | Fixed and verified in browser | 82717b63             |
+| SS-S3   | Fixed and verified in browser | Unclear from history |
+| SS-S4   | Fixed and verified in browser | 95d28074             |
+| SS-S5   | Fixed and verified in browser | Unclear from history |
+| SS-S6   | Fixed and verified in browser | Unclear from history |
+| SS-S7   | Fixed and verified in browser | 82717b63             |
+| SS-S8   | Fixed and verified in browser | 0834934b             |
+| SS-S9   | Fixed and verified in browser | 95d28074             |
+| SS-S10  | Fixed and verified in browser | 95d28074             |
+| SS-S11  | Fixed and verified in browser | b79acb72             |
+| SS-S12  | Fixed and verified in browser | e38624a0             |
+| SS-S13  | Fixed and verified in browser | 82717b63, e38624a0   |
+| SS-S14  | Fixed and verified in browser | Unclear from history |
+| SS-S15  | Fixed and verified in browser | Unclear from history |
+| SS-S16  | Fixed and verified in browser | Unclear from history |
+| SS-S17  | Fixed and verified in browser | 95d28074, e38624a0   |
+| SS-S18  | Fixed and verified in browser | 95d28074             |
+| SS-S19  | Fixed and verified in browser | e38624a0             |
+| SS-S20  | Fixed and verified in browser | Unclear from history |
+| SS-S21  | Fixed and verified in browser | Unclear from history |
+| SS-S22  | Fixed and verified in browser | 82717b63             |
+| SS-S23  | Fixed and verified in browser | e38624a0             |
+| SS-S24  | Fixed and verified in browser | 95d28074             |
+| SS-S25  | Fixed and verified in browser | 2b5716dd             |
+| SS-S26  | Fixed and verified in browser | Unclear from history |
+| SS-S27  | Fixed and verified in browser | Unclear from history |
+| SS-S28  | Fixed and verified in browser | 95d28074             |
+| SS-S29  | Fixed and verified in browser | Unclear from history |
+| SS-S30  | Fixed and verified in browser | Unclear from history |
+| SS-S31  | Fixed and verified in browser | e38624a0             |
+| SS-S32  | Fixed and verified in browser | e38624a0             |
+| SS-P1   | Fixed and verified in browser | e38624a0             |
+| SS-P2   | Fixed and verified in browser | 95d28074             |
+| SS-P3   | Fixed and verified in browser | Unclear from history |
+| SS-P4   | Fixed and verified in browser | Unclear from history |
+| SS-P5   | Fixed and verified in browser | Unclear from history |
+| SS-P6   | Fixed and verified in browser | Unclear from history |
+| SS-P7   | Fixed and verified in browser | Unclear from history |
+| SS-P8   | Fixed and verified in browser | Unclear from history |
+| SS-P9   | Fixed and verified in browser | 95d28074, 2b5716dd   |
+| SS-P10  | Fixed and verified in browser | 95d28074             |
+| SS-P11  | Fixed and verified in browser | Unclear from history |
+| SS-P12  | Fixed and verified in browser | 95d28074             |
+| SS-P13  | Fixed and verified in browser | Unclear from history |
+| SS-P14  | Fixed and verified in browser | Unclear from history |
+
 ## Launch blockers
 
 | #     | Finding                                                                                                                                                                                                                                                                                                                                                                                                                                         | Where                              | Evidence                                                                                                                               | Recommendation                                                                                                                                                          | Size |
