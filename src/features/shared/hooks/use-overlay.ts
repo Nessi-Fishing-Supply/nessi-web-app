@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type RefObject } from 'react';
+import { useEffect, useId, useRef, useSyncExternalStore, type RefObject } from 'react';
 import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
 import { restoreFocus } from '@/features/shared/utils/focus';
 import { useIsMounted } from './use-is-mounted';
@@ -26,6 +26,33 @@ export const OVERLAY_FOCUSABLE_SELECTOR =
  * panel and close the panel out from under itself. Only the topmost overlay reacts.
  */
 const overlayStack: string[] = [];
+
+/** Subscribers told when an overlay opens or closes (the toast stack holds toasts meanwhile). */
+const overlayListeners = new Set<() => void>();
+
+function notifyOverlayListeners() {
+  overlayListeners.forEach((listener) => listener());
+}
+
+function subscribeToOverlays(listener: () => void) {
+  overlayListeners.add(listener);
+  return () => {
+    overlayListeners.delete(listener);
+  };
+}
+
+/**
+ * Whether any dialog surface built on `useOverlay` (Modal, BottomSheet, SlidePanel,
+ * ConfirmationDialog, PhotoViewer) is open. The toast stack reads it so a toast never lands on a
+ * dialog's controls: non-urgent toasts wait until the dialog closes.
+ */
+export function useIsOverlayOpen(): boolean {
+  return useSyncExternalStore(
+    subscribeToOverlays,
+    () => overlayStack.length > 0,
+    () => false,
+  );
+}
 
 /**
  * How many overlays currently want body scroll frozen. A naive set/unset breaks on nesting: the
@@ -96,9 +123,11 @@ export function useOverlay<T extends HTMLElement = HTMLDivElement>({
   useEffect(() => {
     if (!isOpen) return;
     overlayStack.push(overlayId);
+    notifyOverlayListeners();
     return () => {
       const index = overlayStack.lastIndexOf(overlayId);
       if (index !== -1) overlayStack.splice(index, 1);
+      notifyOverlayListeners();
     };
   }, [isOpen, overlayId]);
 
@@ -200,7 +229,9 @@ export function useOverlay<T extends HTMLElement = HTMLDivElement>({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, closeOnEscape, overlayId]);
 
-  // Close on a mousedown outside the dialog surface
+  // Close on a mousedown outside the dialog surface. A press on a toast never arrives here: the
+  // toast stack stops mousedown from bubbling to the document (ToastProvider), so dismissing an
+  // error toast shown over a dialog does not also close the dialog.
   useEffect(() => {
     if (!isOpen || !dismissOnScrim) return;
 

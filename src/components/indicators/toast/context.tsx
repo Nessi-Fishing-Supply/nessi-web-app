@@ -9,6 +9,9 @@ import React, {
   useState,
   type ReactNode,
 } from 'react';
+import { usePathname } from 'next/navigation';
+import { useIsOverlayOpen } from '@/features/shared/hooks/use-overlay';
+import { restoreFocus } from '@/features/shared/utils/focus';
 import Toast, { type ToastType } from './index';
 import styles from './toast.module.scss';
 
@@ -19,10 +22,17 @@ interface ToastData {
   type: ToastType;
   duration?: number;
   action?: { label: string; href: string };
+  /**
+   * Survive every route change until it times out. Without it a toast belongs to the page it
+   * was raised on — except that it rides along with the navigation that raised it (see below).
+   */
+  persist?: boolean;
 }
 
 interface QueuedToast extends ToastData {
   id: string;
+  /** The person pressed or typed something after it appeared, so it now belongs to this page. */
+  settled: boolean;
 }
 
 interface ToastContextType {
@@ -30,25 +40,74 @@ interface ToastContextType {
 }
 
 /**
- * How many toasts share the column before the oldest is retired. Three is the point at
- * which the stack still reads as a stack rather than a wall — the DS specifies no
- * stacking behavior, so this is ours.
+ * How many toasts share the column before the oldest is retired. Two: on a phone the column hangs
+ * under the TopBar, and a third pill would push the stack over the page's first screen of content.
+ * The DS specifies no stacking behavior, so this is ours.
  */
-const MAX_VISIBLE_TOASTS = 3;
+export const MAX_VISIBLE_TOASTS = 2;
 
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [toasts, setToasts] = useState<QueuedToast[]>([]);
   const nextId = useRef(0);
+  const overlayOpen = useIsOverlayOpen();
+  const pathname = usePathname();
 
   const showToast = useCallback((data: ToastData) => {
     nextId.current += 1;
-    const queued: QueuedToast = { ...data, id: `toast-${nextId.current}` };
+    const queued: QueuedToast = { ...data, id: `toast-${nextId.current}`, settled: false };
     setToasts((current) => [...current, queued].slice(-MAX_VISIBLE_TOASTS));
   }, []);
 
+  // A press or key anywhere after a toast appeared means the person has seen it and carried on, so
+  // it now belongs to this page. A toast with no input since it appeared was raised by whatever is
+  // navigating right now ("Listing published!" then the listing, "Welcome to Nessi" then
+  // checkout) and rides along to the next page, once.
+  useEffect(() => {
+    function settle() {
+      setToasts((current) =>
+        current.some((toast) => !toast.settled)
+          ? current.map((toast) => (toast.settled ? toast : { ...toast, settled: true }))
+          : current,
+      );
+    }
+    document.addEventListener('pointerdown', settle, true);
+    document.addEventListener('keydown', settle, true);
+    return () => {
+      document.removeEventListener('pointerdown', settle, true);
+      document.removeEventListener('keydown', settle, true);
+    };
+  }, []);
+
+  // A route change clears the previous page's toasts: "Added to cart · View cart" must not follow
+  // the guest to /cart and sit over the sign-in sheet there. A toast that rode along is settled
+  // now, so the change after this one clears it.
+  const previousPathRef = useRef(pathname);
+  useEffect(() => {
+    if (previousPathRef.current === pathname) return;
+    previousPathRef.current = pathname;
+    setToasts((current) =>
+      current
+        .filter((toast) => toast.persist || !toast.settled)
+        .map((toast) => (toast.settled ? toast : { ...toast, settled: true })),
+    );
+  }, [pathname]);
+
   const stackRef = useRef<HTMLDivElement>(null);
+
+  // A press on a toast is never a press "outside" whatever dialog, sheet or menu is open under it.
+  // Every outside-press dismiss in the app listens for mousedown on the document (useOverlay,
+  // useMenu, the account menu, site search), so stopping it here exempts toasts from all of them
+  // in one place. Tapping a toast's close button used to close the sign-in sheet beneath it. Only
+  // propagation is stopped, so the press still focuses and clicks as usual.
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack) return;
+    const stop = (event: Event) => event.stopPropagation();
+    stack.addEventListener('mousedown', stop);
+    return () => stack.removeEventListener('mousedown', stop);
+  }, []);
   /** Where focus was before Alt+T jumped into the stack, so Escape can send it back. */
   const returnFocusRef = useRef<HTMLElement | null>(null);
 
@@ -64,7 +123,9 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     if (stack && active && stack.contains(active)) {
       const target = returnFocusRef.current;
       returnFocusRef.current = null;
-      if (target?.isConnected) target.focus();
+      // Back to where Alt+T came from; failing that, into the open dialog, else the page heading.
+      const dialogs = document.querySelectorAll<HTMLElement>('[aria-modal="true"]');
+      restoreFocus(target?.isConnected ? target : dialogs[dialogs.length - 1]);
     }
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
@@ -76,7 +137,9 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (!event.altKey || event.code !== 'KeyT') return;
-      const toastsInStack = stackRef.current?.querySelectorAll<HTMLElement>('[data-toast]');
+      const toastsInStack = stackRef.current?.querySelectorAll<HTMLElement>(
+        '[data-toast]:not([data-toast-held])',
+      );
       const newest = toastsInStack?.[toastsInStack.length - 1];
       const control = newest?.querySelector<HTMLElement>('a[href], button');
       if (!control) return;
@@ -96,12 +159,21 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       {/* Always mounted, empty until a toast arrives: a live region must exist before its
           content changes for screen readers to announce the change. Error toasts carry their
           own role="alert" inside it and are announced assertively. */}
-      <div ref={stackRef} className={styles.overlay} aria-live="polite" aria-relevant="additions">
+      <div
+        ref={stackRef}
+        className={styles.overlay}
+        aria-live="polite"
+        aria-relevant="additions"
+        data-overlay-open={overlayOpen ? '' : undefined}
+      >
         {toasts.map((toast) => (
           <Toast
             key={toast.id}
             toastId={toast.id}
             visible
+            // While a dialog is open a non-urgent toast waits (announced, not painted, not
+            // counting down) so it never covers the dialog's controls. Errors show at once.
+            held={overlayOpen && toast.type !== 'error'}
             type={toast.type}
             message={toast.message}
             description={toast.description}

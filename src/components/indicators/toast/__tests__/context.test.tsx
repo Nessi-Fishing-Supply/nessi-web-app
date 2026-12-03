@@ -1,21 +1,30 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { useState } from 'react';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import Modal from '@/components/layout/modal';
+import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
 import { ToastProvider, useToast } from '../context';
+import { TOAST_DURATIONS } from '../index';
+
+let mockPathname = '/listing/abc';
+vi.mock('next/navigation', () => ({ usePathname: () => mockPathname }));
 
 interface TriggerProps {
   label: string;
   message: string;
   duration?: number;
+  type?: 'success' | 'error' | 'info';
+  persist?: boolean;
 }
 
-function Trigger({ label, message, duration }: TriggerProps) {
+function Trigger({ label, message, duration, type = 'success', persist }: TriggerProps) {
   const { showToast } = useToast();
   return (
     <button
       type="button"
       onClick={() =>
-        showToast({ type: 'success', message, description: `${message} description`, duration })
+        showToast({ type, message, description: `${message} description`, duration, persist })
       }
     >
       {label}
@@ -39,6 +48,11 @@ const click = (label: string) => fireEvent.click(screen.getByRole('button', { na
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  mockPathname = '/listing/abc';
+  document.getElementById(MODAL_ROOT_ID)?.remove();
+  const modalRoot = document.createElement('div');
+  modalRoot.id = MODAL_ROOT_ID;
+  document.body.appendChild(modalRoot);
 });
 
 afterEach(() => {
@@ -157,18 +171,153 @@ describe('ToastProvider', () => {
     expect(screen.getByText('Second')).toBeInTheDocument();
   });
 
-  it('retires the oldest toast once the stack is full', () => {
+  it('shows at most two toasts, the newest replacing the oldest', () => {
     renderHarness();
 
     click('show first');
     click('show second');
     click('show third');
-    click('show fourth');
 
     expect(screen.queryByText('First')).not.toBeInTheDocument();
     expect(screen.getByText('Second')).toBeInTheDocument();
     expect(screen.getByText('Third')).toBeInTheDocument();
-    expect(screen.getByText('Fourth')).toBeInTheDocument();
+    expect(document.querySelectorAll('[data-toast]')).toHaveLength(2);
+  });
+
+  describe('route changes', () => {
+    function renderOnRoute() {
+      const view = render(
+        <ToastProvider>
+          <Trigger label="show" message="Added to cart" />
+          <Trigger label="show kept" message="Kept" persist />
+        </ToastProvider>,
+      );
+      const navigateTo = (path: string) => {
+        mockPathname = path;
+        view.rerender(
+          <ToastProvider>
+            <Trigger label="show" message="Added to cart" />
+            <Trigger label="show kept" message="Kept" persist />
+          </ToastProvider>,
+        );
+      };
+      return navigateTo;
+    }
+
+    it('dismisses a toast the person has moved on from when the page changes', () => {
+      const navigateTo = renderOnRoute();
+      click('show');
+      // The person taps something else on the page (the cart icon) after the toast appeared.
+      fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+      navigateTo('/cart');
+      expect(screen.queryByText('Added to cart')).not.toBeInTheDocument();
+    });
+
+    it('carries a toast raised by the action that navigated ("Saved", then the next page)', () => {
+      const navigateTo = renderOnRoute();
+      click('show');
+      navigateTo('/checkout');
+      expect(screen.getByText('Added to cart')).toBeInTheDocument();
+      // ...but only that once: on the next page it belongs to that page.
+      fireEvent.pointerDown(document.body, { pointerType: 'mouse' });
+      navigateTo('/checkout/review');
+      expect(screen.queryByText('Added to cart')).not.toBeInTheDocument();
+    });
+
+    it('keeps a toast flagged to persist', () => {
+      const navigateTo = renderOnRoute();
+      click('show kept');
+      fireEvent.pointerDown(document.body, { pointerType: 'touch' });
+      navigateTo('/cart');
+      expect(screen.getByText('Kept')).toBeInTheDocument();
+    });
+  });
+
+  describe('with a dialog open', () => {
+    function DialogHarness() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            open dialog
+          </button>
+          <Modal isOpen={open} onClose={() => setOpen(false)} ariaLabel="Sign in to check out">
+            <Trigger label="fail" message="Sign-in failed" type="error" />
+            <Trigger label="note" message="Address added" />
+            <button type="button" onClick={() => setOpen(false)}>
+              done
+            </button>
+          </Modal>
+        </>
+      );
+    }
+
+    it('pressing a toast close button does not count as a press outside the dialog', () => {
+      render(
+        <ToastProvider>
+          <DialogHarness />
+        </ToastProvider>,
+      );
+      click('open dialog');
+      click('fail');
+      const close = screen.getByRole('button', { name: 'Dismiss notification' });
+      fireEvent.pointerDown(close, { pointerType: 'touch' });
+      fireEvent.mouseDown(close);
+      fireEvent.mouseUp(close);
+      fireEvent.click(close);
+
+      expect(screen.queryByText('Sign-in failed')).not.toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'Sign in to check out' })).toBeInTheDocument();
+    });
+
+    it('a press on the page behind still closes the dialog (the exemption is only the toast)', () => {
+      render(
+        <ToastProvider>
+          <DialogHarness />
+        </ToastProvider>,
+      );
+      click('open dialog');
+      fireEvent.mouseDown(document.body);
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('holds a non-urgent toast until the dialog closes, then runs its timer', () => {
+      vi.useFakeTimers();
+      render(
+        <ToastProvider>
+          <DialogHarness />
+        </ToastProvider>,
+      );
+      click('open dialog');
+      click('note');
+      // Announced now (it is in the live region), but not on screen and not counting down.
+      expect(screen.getByText('Address added').closest('[aria-live="polite"]')).not.toBeNull();
+      act(() => vi.advanceTimersByTime(60000));
+      expect(screen.getByText('Address added')).toBeInTheDocument();
+      // Alt+T does not reach a held toast: it would pull focus out of the dialog.
+      fireEvent.keyDown(document, { key: 't', code: 'KeyT', altKey: true });
+      expect(screen.queryByRole('button', { name: 'Dismiss notification' })).not.toHaveFocus();
+
+      click('done');
+      act(() => vi.advanceTimersByTime(TOAST_DURATIONS.success - 1));
+      expect(screen.getByText('Address added')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.queryByText('Address added')).not.toBeInTheDocument();
+    });
+
+    it('shows an error at once, even with a dialog open', () => {
+      vi.useFakeTimers();
+      render(
+        <ToastProvider>
+          <DialogHarness />
+        </ToastProvider>,
+      );
+      click('open dialog');
+      click('fail');
+      act(() => vi.advanceTimersByTime(TOAST_DURATIONS.error));
+      expect(screen.queryByText('Sign-in failed')).not.toBeInTheDocument();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
   });
 
   it('announces an error toast assertively alongside a polite one', () => {

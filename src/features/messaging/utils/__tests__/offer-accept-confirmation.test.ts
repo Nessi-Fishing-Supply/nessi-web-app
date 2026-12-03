@@ -31,4 +31,30 @@ describe('acceptOfferConfirmation (verify-seller #8)', () => {
       message: `The buyer gets ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price. The item stays for sale until someone checks out, so another buyer can still get it first.`,
     });
   });
+
+  it('names the buyer to the seller who is accepting', () => {
+    const { message } = acceptOfferConfirmation({
+      amountCents: 1800,
+      itemTitle: 'Rapala spoon lot',
+      buyerName: 'Bo',
+      confirmerRole: 'seller',
+    });
+    expect(message).toMatch(
+      new RegExp(`^Bo gets ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price\\.`),
+    );
+  });
+
+  it("speaks to the buyer accepting a seller's counter-offer, never about them", () => {
+    const { title, message } = acceptOfferConfirmation({
+      amountCents: 1800,
+      itemTitle: 'Rapala spoon lot',
+      buyerName: 'Bo',
+      confirmerRole: 'buyer',
+    });
+    expect(title).toBe('Accept $18.00 for Rapala spoon lot?');
+    expect(message).toBe(
+      `You'll have ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price. The item stays for sale until someone checks out, so another buyer can still get it first.`,
+    );
+    expect(message).not.toContain('Bo');
+  });
 });

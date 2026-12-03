@@ -660,6 +660,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
             amountCents: liveOffer.amount_cents,
             itemTitle: thread?.listing?.title,
             buyerName: thread?.participants.find((p) => p.role === 'buyer')?.member.first_name,
+            confirmerRole: currentUserRole === 'buyer' ? 'buyer' : 'seller',
           })}
         />
       )}

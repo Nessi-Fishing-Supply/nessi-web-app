@@ -33,8 +33,9 @@
 ///   Modal, SlidePanel, create/edit wizard .savingOverlay
 /// photo viewer (full-screen takeover) ........ --z-1050 (560)
 ///   The consolidated lightbox. Above the modal surface tier so a viewer opened FROM a modal covers
-///   it, and deliberately BELOW toast (600) so a confirmation toast — "Photo deleted", "Link
-///   copied" — stays readable over an open viewer. The DS's own tables contradict each other here:
+///   it, and deliberately BELOW toast (600) so an error toast stays readable over an open viewer
+///   (since 2026-12-02 non-error toasts wait until any dialog, the viewer included, closes; see
+///   toast.module.scss). The DS's own tables contradict each other here:
 ///   docs/design/v1/components/extraction.md:431 puts the photo viewer at 600, and
 ///   docs/design/v1/extraction.md:765 puts toast at 600. Both cannot hold, so the viewer takes its
 ///   own tier between the modal surface and the toast, and the toast keeps the top of the two.

@@ -10,22 +10,12 @@ import {
 } from '../support/buying';
 import { detailPanel } from '../support/orders';
 import { fillWizardAndPublish, startSellingFirstTime, uniqueTitle } from '../support/selling';
-import { isPhone, searchFor, toast } from '../support/ui';
+import { searchFor, toast } from '../support/ui';
 
 test('a guest browses, searches, buys as a new member and sees the order waiting to ship', async ({
   page,
   browser,
 }, testInfo) => {
-  // DEFECT (phone): toasts sit over the bottom of the screen and will not leave.
-  // 1. "Added to cart" now has an action, so it never times out: it follows the guest to /cart and
-  //    covers the sign-in sheet's "Create an account" button. Tapping its close button also closes
-  //    the sheet (the tap lands outside the dialog).
-  // 2. "Address added" and "Welcome to Nessi" cover the sticky "Review order" bar at checkout, and
-  //    a tap on a toast (aiming for the button under it) fires mouseenter, which pauses its timer,
-  //    so it stays over the button until the person taps somewhere else.
-  // Toast: src/components/indicators/toast/index.tsx (hover pause, no timeout with an action) and
-  // context.tsx / toast.module.scss (stack position above sticky bars and sheets).
-  test.fixme(isPhone(page), 'Toasts cover the sign-in sheet and the checkout bar on a phone');
   const title = uniqueTitle('Pflueger Trion 30 spinning reel');
   let listingPath = '';
   let sellerName = '';
