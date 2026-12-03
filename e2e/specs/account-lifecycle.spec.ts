@@ -10,7 +10,7 @@ import { fillAddressDialog, newPerson, type Address } from '../support/buying';
 import { newSale, shipSale } from '../support/journeys';
 import { waitForAuthMail } from '../support/mail';
 import { confirmDialog, openOrder, openSale } from '../support/orders';
-import { tick } from '../support/ui';
+import { tick, toast } from '../support/ui';
 
 const BOISE: Address = {
   street: '77 Harbor Ln',
@@ -61,7 +61,7 @@ test('password reset by code, profile edit and address book', async ({ page }) =
     await main.getByRole('textbox', { name: /^New password/ }).fill(newPassword);
     await main.getByRole('textbox', { name: /^Confirm password/ }).fill(newPassword);
     await main.getByRole('button', { name: 'Update password' }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Password updated' })).toBeVisible();
+    await expect(toast(page, 'Password updated')).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
     await expectSignedIn(page);
 
@@ -161,9 +161,7 @@ test('a problem report puts the order under review for both buyer and seller', a
       .getByRole('textbox', { name: /^Describe the problem/ })
       .fill('The spool arrived cracked and the handle is missing.');
     await form.getByRole('button', { name: 'Send report' }).click();
-    await expect(
-      sale.buyerPage.getByRole('status').filter({ hasText: 'Report sent' }),
-    ).toBeVisible();
+    await expect(toast(sale.buyerPage, 'Report sent')).toBeVisible();
   });
 
   await test.step('buyer and seller both see "Under review"', async () => {

@@ -9,6 +9,7 @@ import {
   paySuccessfully,
 } from './buying';
 import { fillWizardAndPublish, startSellingFirstTime, uniqueTitle } from './selling';
+import { toast } from './ui';
 
 export interface Sale {
   title: string;
@@ -88,5 +89,5 @@ export async function shipSale(sale: Sale) {
   await ship.getByRole('combobox', { name: 'Carrier' }).selectOption('USPS');
   await ship.getByRole('textbox', { name: 'Tracking number' }).fill('9400111899223344556677');
   await ship.getByRole('button', { name: 'Mark as shipped' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Marked as shipped' })).toBeVisible();
+  await expect(toast(page, 'Marked as shipped')).toBeVisible();
 }

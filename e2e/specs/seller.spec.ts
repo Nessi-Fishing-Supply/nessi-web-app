@@ -12,7 +12,7 @@ import {
 } from '../support/buying';
 import { confirmDialog, openOrder, openSale } from '../support/orders';
 import { fillWizardAndPublish, startSellingFirstTime, uniqueTitle } from '../support/selling';
-import { searchFor, tick } from '../support/ui';
+import { searchFor, tick, toast } from '../support/ui';
 
 const ASHEVILLE: Address = {
   street: '480 French Broad Ave',
@@ -61,11 +61,22 @@ test('a new seller lists, sells, ships and is paid, and the buyer’s review lan
     await buyerMain.getByRole('link', { name: title }).click();
     await expect(buyerPage).toHaveURL(listingPath);
     await expect(buyerMain.getByRole('heading', { level: 1, name: title })).toBeVisible();
-    // Product specs render as label/value pairs with no table or list semantics.
-    await expect(buyerMain).toContainText(
-      /Product specs\s*Condition\s*Like New\s*Category\s*Reels/,
-    );
-    await expect(buyerMain).toContainText(/Type\s*Spinning\s*Size\s*2500\s*Retrieve\s*Switchable/);
+    // Product specs are a description list: each term is followed by its value.
+    const specs = buyerMain.getByRole('region', { name: 'Product specs' });
+    for (const [term, value] of [
+      ['Condition', 'Like New'],
+      ['Category', 'Reels'],
+      ['Type', 'Spinning'],
+      ['Size', '2500'],
+      ['Retrieve', 'Switchable'],
+    ]) {
+      await expect(
+        specs
+          .getByRole('term')
+          .filter({ hasText: new RegExp(`^${term}$`) })
+          .locator('xpath=following-sibling::dd[1]'),
+      ).toHaveText(value);
+    }
     await expect(buyerMain.getByRole('img', { name: `${title} photo 2` })).toBeAttached();
   });
 
@@ -112,9 +123,7 @@ test('a new seller lists, sells, ships and is paid, and the buyer’s review lan
     await ship.getByRole('combobox', { name: 'Carrier' }).selectOption('USPS');
     await ship.getByRole('textbox', { name: 'Tracking number' }).fill('9400111899223344556677');
     await ship.getByRole('button', { name: 'Mark as shipped' }).click();
-    await expect(
-      sellerPage.getByRole('status').filter({ hasText: 'Marked as shipped' }),
-    ).toBeVisible();
+    await expect(toast(sellerPage, 'Marked as shipped')).toBeVisible();
     await expect(
       main
         .getByRole('navigation', { name: 'Sales status filter' })
@@ -130,9 +139,7 @@ test('a new seller lists, sells, ships and is paid, and the buyer’s review lan
       order.getByRole('link', { name: '9400111899223344556677 (opens in a new tab)' }),
     ).toBeVisible();
     await order.getByRole('button', { name: 'It arrived', exact: true }).click();
-    await expect(
-      buyerPage.getByRole('status').filter({ hasText: 'Marked as arrived' }),
-    ).toBeVisible();
+    await expect(toast(buyerPage, 'Marked as arrived')).toBeVisible();
     await expect(order.getByRole('heading', { name: 'It arrived. Check it over' })).toBeVisible();
     await order.getByRole('button', { name: 'It’s as described', exact: true }).click();
     const confirm = confirmDialog(buyerPage, 'Pay the seller?');
@@ -157,7 +164,7 @@ test('a new seller lists, sells, ships and is paid, and the buyer’s review lan
     await tick(form.getByRole('radio', { name: '5 stars, Excellent' }));
     await form.getByRole('textbox', { name: 'Your review (optional)' }).fill(reviewText);
     await form.getByRole('button', { name: 'Post review' }).click();
-    await expect(buyerPage.getByRole('status').filter({ hasText: 'Review posted' })).toBeVisible();
+    await expect(toast(buyerPage, 'Review posted')).toBeVisible();
     await expect(form).toBeHidden();
   });
 

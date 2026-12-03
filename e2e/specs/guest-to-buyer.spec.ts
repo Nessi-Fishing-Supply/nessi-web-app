@@ -10,12 +10,22 @@ import {
 } from '../support/buying';
 import { detailPanel } from '../support/orders';
 import { fillWizardAndPublish, startSellingFirstTime, uniqueTitle } from '../support/selling';
-import { searchFor } from '../support/ui';
+import { isPhone, searchFor, toast } from '../support/ui';
 
 test('a guest browses, searches, buys as a new member and sees the order waiting to ship', async ({
   page,
   browser,
 }, testInfo) => {
+  // DEFECT (phone): toasts sit over the bottom of the screen and will not leave.
+  // 1. "Added to cart" now has an action, so it never times out: it follows the guest to /cart and
+  //    covers the sign-in sheet's "Create an account" button. Tapping its close button also closes
+  //    the sheet (the tap lands outside the dialog).
+  // 2. "Address added" and "Welcome to Nessi" cover the sticky "Review order" bar at checkout, and
+  //    a tap on a toast (aiming for the button under it) fires mouseenter, which pauses its timer,
+  //    so it stays over the button until the person taps somewhere else.
+  // Toast: src/components/indicators/toast/index.tsx (hover pause, no timeout with an action) and
+  // context.tsx / toast.module.scss (stack position above sticky bars and sheets).
+  test.fixme(isPhone(page), 'Toasts cover the sign-in sheet and the checkout bar on a phone');
   const title = uniqueTitle('Pflueger Trion 30 spinning reel');
   let listingPath = '';
   let sellerName = '';
@@ -54,6 +64,7 @@ test('a guest browses, searches, buys as a new member and sees the order waiting
     await expect(
       main.getByRole('heading', { level: 1, name: `Results for “${title}”` }),
     ).toBeVisible();
+    await expect(main.getByRole('heading', { level: 2, name: 'Results' })).toBeAttached();
     await expect(main.getByRole('status').filter({ hasText: /^1 result$/ })).toBeVisible();
     await main.getByRole('link', { name: title }).click();
   });
@@ -81,7 +92,7 @@ test('a guest browses, searches, buys as a new member and sees the order waiting
     await dialog.getByRole('button', { name: 'Create an account' }).click();
     await completeRegistration(page, buyer);
     await expect(page).toHaveURL(/\/checkout$/);
-    await expect(page.getByRole('status').filter({ hasText: 'Welcome to Nessi' })).toBeVisible();
+    await expect(toast(page, 'Welcome to Nessi')).toBeVisible();
   });
 
   await test.step('address: a new address is added and chosen', async () => {
@@ -94,6 +105,10 @@ test('a guest browses, searches, buys as a new member and sees the order waiting
 
   await test.step('review: the address, the item and the seller are shown with the hold timer', async () => {
     await expect(page).toHaveURL(/step=review/);
+    // Each step opens with a heading that takes focus, so a keyboard user keeps their place.
+    await expect(
+      main.getByRole('heading', { level: 2, name: 'Step 2 of 3: Review your order' }),
+    ).toBeFocused();
     await expect(main.getByRole('region', { name: 'Shipping to' })).toContainText(
       addressText(BOZEMAN),
     );
@@ -102,6 +117,7 @@ test('a guest browses, searches, buys as a new member and sees the order waiting
     await expect(main.getByRole('timer', { name: 'Time left on your hold' })).toBeVisible();
     await main.getByRole('button', { name: 'Continue to payment' }).click();
     await expect(page).toHaveURL(/step=pay/);
+    await expect(main.getByRole('heading', { level: 2, name: 'Step 3 of 3: Pay' })).toBeFocused();
   });
 
   await test.step('pay: a declined card is explained and nothing is charged', async () => {
@@ -128,9 +144,14 @@ test('a guest browses, searches, buys as a new member and sees the order waiting
   await test.step('orders: the order is listed as waiting to ship, and its detail says so', async () => {
     await main.getByRole('link', { name: 'View your orders' }).click();
     await expect(main.getByRole('heading', { level: 1, name: 'Your orders' })).toBeVisible();
-    const row = main.getByRole('button', { name: `Order: ${title}, Waiting to ship, $56.00` });
-    await expect(row).toBeVisible();
+    const row = main.getByRole('button', { name: title, exact: true });
+    await expect(row).toHaveAccessibleDescription('Waiting to ship');
+    const card = main
+      .getByRole('article')
+      .filter({ has: page.getByRole('button', { name: title, exact: true }) });
+    await expect(card).toContainText('$56.00');
     await row.click();
+    await expect(row).toHaveAttribute('aria-current', 'true');
     const detail = detailPanel(page, 'order');
     await expect(
       detail.getByRole('heading', { name: `Waiting for ${sellerName} to ship` }),

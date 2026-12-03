@@ -9,6 +9,7 @@ import {
   paySuccessfully,
 } from '../support/buying';
 import { escape } from '../support/orders';
+import { toast } from '../support/ui';
 import { fillWizardAndPublish, startSellingFirstTime, uniqueTitle } from '../support/selling';
 
 /** From the account hub, act as `name` (a shop name, or the member's own name). */
@@ -47,7 +48,7 @@ async function openShopWithTeammate(page: Page, browser: Browser, testInfo: Test
     await expect(main.getByRole('textbox', { name: 'Handle' })).not.toHaveValue('');
     await main.getByRole('textbox', { name: 'Description' }).fill('Tackle from the e2e suite.');
     await main.getByRole('button', { name: 'Create shop' }).click();
-    await expect(ownerPage.getByRole('status').filter({ hasText: 'Shop created!' })).toBeVisible();
+    await expect(toast(ownerPage, 'Shop created!')).toBeVisible();
     await expect(main.getByRole('heading', { level: 1, name: shopName })).toBeVisible();
     await expect(main.getByRole('button', { name: `Acting as ${shopName} Switch` })).toBeVisible();
     return member;
@@ -201,16 +202,22 @@ test('the owner hands over the shop and it lands with exactly one owner', async 
       .first()
       .click();
     await expect(teammate.page).toHaveURL(/\/shop\/transfer\//);
-    await teammate.page
-      .getByRole('main')
-      .getByRole('button', { name: /accept/i })
-      .click();
+    const transfer = teammate.page.getByRole('main');
+    await expect(transfer.getByRole('heading', { level: 1, name: shopName })).toBeVisible();
+    await transfer.getByRole('button', { name: 'Accept ownership' }).click();
+    await expect(toast(teammate.page, `You now own ${shopName}`)).toBeVisible();
+    await expect(teammate.page).toHaveURL(/\/dashboard$/);
+
+    // The former owner is now a Manager, whose role does not include the member roster.
+    await ownerPage.goto('/dashboard/shop/roles');
     await expect(
-      teammate.page.getByText(/you (now )?own|are now the owner|ownership/i).first(),
+      main.getByRole('heading', { level: 2, name: 'Not part of your role' }),
     ).toBeVisible();
 
-    await ownerPage.goto('/dashboard/shop/roles');
-    const roster = main.getByRole('list', { name: 'Shop members' });
+    // The new owner sees the roster: one Owner (them), and the former owner as a Manager.
+    await actAs(teammate.page, shopName);
+    await teammate.page.goto('/dashboard/shop/roles');
+    const roster = teammate.page.getByRole('main').getByRole('list', { name: 'Shop members' });
     await expect(roster.getByRole('listitem').filter({ hasText: mate.fullName })).toContainText(
       'Owner',
     );

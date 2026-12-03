@@ -5,7 +5,7 @@ import {
   type Page,
   type TestInfo,
 } from '@playwright/test';
-import { settle, tick } from './ui';
+import { settle, tick, toast } from './ui';
 
 export interface Address {
   street: string;
@@ -56,7 +56,7 @@ export async function addToCart(page: Page) {
   const main = page.getByRole('main');
   await settle(page);
   await main.getByRole('button', { name: 'Add to cart' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Added to cart' })).toBeVisible();
+  await expect(toast(page, 'Added to cart')).toBeVisible();
   await expect(main.getByRole('link', { name: 'In your cart · View cart' })).toBeVisible();
 }
 

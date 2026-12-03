@@ -3,14 +3,13 @@ import { isPhone, settle } from './ui';
 
 /**
  * The detail of an order (buyer) or a sale (seller). On a phone it is a dialog named "Order
- * details" / "Sale details"; on a desktop the same content renders as an inline side panel with no
- * accessible name (reported as a gap), so the test scopes to the page's main region instead.
+ * details" / "Sale details"; on a desktop the same content renders inline as a region with the
+ * same name.
  */
 export function detailPanel(page: Page, kind: 'order' | 'sale'): Locator {
-  if (isPhone(page)) {
-    return page.getByRole('dialog', { name: kind === 'order' ? 'Order details' : 'Sale details' });
-  }
-  return page.getByRole('main');
+  const name = kind === 'order' ? 'Order details' : 'Sale details';
+  if (isPhone(page)) return page.getByRole('dialog', { name });
+  return page.getByRole('main').getByRole('region', { name });
 }
 
 /** Buyer: open /dashboard/orders and the order whose row names `title` and `status`. */
@@ -19,13 +18,16 @@ export async function openOrder(page: Page, title: string, status?: string) {
   await settle(page);
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1, name: 'Your orders' })).toBeVisible();
-  const row = main.getByRole('button', {
-    name: new RegExp(`^Order: ${escape(title)}, ${status ? escape(status) : '[^,]+'}, `),
-  });
+  // Each order card is a button named by the listing title and described by its status.
+  const row = main.getByRole('button', { name: title, exact: true });
   await expect(row).toBeVisible();
+  if (status) await expect(row).toHaveAccessibleDescription(status);
   await row.click();
+  await expect(row).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('button', { name: 'Close order details' })).toBeVisible();
-  return detailPanel(page, 'order');
+  const panel = detailPanel(page, 'order');
+  await expect(panel).toBeVisible();
+  return panel;
 }
 
 /** Seller: open /dashboard/sales on `tab`, and the sale row that starts with `title`. */

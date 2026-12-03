@@ -80,3 +80,13 @@ export async function searchFor(page: Page, query: string) {
 export async function settle(page: Page) {
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
 }
+
+/**
+ * A toast with this text. Toasts are inserted into one permanent polite live region (a region
+ * created together with its text is not announced reliably), so a success or info toast carries
+ * no role of its own; an error toast is a `role="alert"` inside the same region. Looking inside
+ * the live region asserts the toast is announced, not merely painted.
+ */
+export function toast(page: Page, text: string | RegExp) {
+  return page.locator('[aria-live="polite"]').getByText(text);
+}

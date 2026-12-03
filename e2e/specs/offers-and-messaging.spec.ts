@@ -103,10 +103,15 @@ async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo)
     await openThreadWith(buyerPage, seller.fullName);
     const thread = log(buyerPage);
     await thread.getByRole('button', { name: 'Accept' }).last().click();
+    // Accepting asks first, and says the price is held but the item is not.
     const confirm = confirmDialog(buyerPage, `Accept $85.00 for ${title}?`);
-    if (await confirm.isVisible().catch(() => false)) {
-      await confirm.getByRole('button', { name: /accept/i }).click();
-    }
+    await expect(confirm).toContainText('4 hours to check out at this price.');
+    await expect(confirm).toContainText('The item stays for sale until someone checks out');
+    await confirm.getByRole('button', { name: 'Accept offer' }).click();
+    await expect(confirm).toBeHidden();
+    await expect(thread).toContainText(
+      'Offer of $85.00 accepted. This price is good for 4 hours. The item stays for sale until someone checks out.',
+    );
     const checkout = buyerPage.getByRole('button', { name: 'Check out at $85.00' }).first();
     await expect(checkout).toBeVisible();
     await checkout.click();
