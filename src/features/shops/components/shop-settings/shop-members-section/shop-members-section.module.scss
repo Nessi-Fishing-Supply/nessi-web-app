@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .card {
   background: var(--surface-overlay);
@@ -14,9 +12,8 @@
 }
 
 .sectionHeader {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   margin-bottom: var(--spacing-400);
 
   @include breakpoint(sm) {
@@ -35,32 +32,26 @@
 
 .description {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: 0;
 }
 
 .stateMessage {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: 0;
 }
 
 .memberList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include list-reset;
+  @include stack(var(--spacing-200));
 }
 
 .memberRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
+  @include section-header(var(--spacing-200));
+
   padding: var(--spacing-300) 0;
-  border-bottom: 1px solid var(--color-neutral-200);
+  border-bottom: var(--hairline);
 
   &:last-child {
     border-bottom: none;
@@ -68,9 +59,8 @@
 }
 
 .memberInfo {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   min-width: 0;
   flex: 1;
 
@@ -79,56 +69,29 @@
   }
 }
 
-.avatar {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-800);
-  overflow: hidden;
-  background: var(--surface-raised);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.avatarImage {
-  object-fit: cover;
-  border-radius: var(--radius-800);
-}
-
-.avatarInitials {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
-  user-select: none;
-}
-
 .memberDetails {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   min-width: 0;
 }
 
 .memberName {
+  @include truncate;
+
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--text-primary);
 }
 
 .memberHandle {
+  @include truncate;
+
   font-size: var(--font-size-300);
-  color: var(--color-neutral-700);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--text-secondary);
 }
 
 .youBadge {
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-weight: var(--font-weight-400);
 }
 
@@ -137,29 +100,29 @@
   display: none;
   align-items: center;
   padding: var(--spacing-50) var(--spacing-200);
-  border-radius: var(--radius-800);
+  border-radius: var(--radius-pill);
   font-size: var(--font-size-200);
   font-weight: var(--font-weight-500);
   background: var(--surface-raised);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 
   @include breakpoint(sm) {
     display: inline-flex;
   }
 
   &.role-owner {
-    background: var(--color-primary-100);
-    color: var(--color-primary-700);
+    background: var(--surface-brand-soft);
+    color: var(--text-brand-deep);
   }
 
   &.role-manager {
-    background: var(--color-success-100);
-    color: var(--color-success-700);
+    background: var(--surface-success);
+    color: var(--text-success-strong);
   }
 
   &.role-admin {
-    background: var(--color-warning-100);
-    color: var(--color-warning-700);
+    background: var(--surface-warning);
+    color: var(--text-warning);
   }
 }
 
@@ -171,23 +134,22 @@
 }
 
 .menuButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+  @include cluster(null, $justify: center);
+
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
   padding: 0;
   background: none;
   border: none;
   border-radius: var(--radius-200);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   cursor: pointer;
 
   @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:disabled {
@@ -204,10 +166,10 @@
   position: absolute;
   right: 0;
   top: 100%;
-  z-index: 10;
-  min-width: 200px;
+  z-index: var(--z-sticky);
+  min-width: var(--width-popover);
   background: var(--surface-overlay);
-  border: 1px solid var(--color-surface-600);
+  border: var(--border-width-hairline) solid var(--border-strong);
   border-radius: var(--radius-200);
   box-shadow: var(--shadow-300);
   padding: var(--spacing-100) 0;
@@ -217,7 +179,7 @@
 @keyframes menu-fade-in {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc(var(--spacing-100) * -1));
   }
 
   to {
@@ -227,14 +189,13 @@
 }
 
 .menuItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   width: 100%;
   padding: var(--spacing-200) var(--spacing-300);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   background: none;
   border: none;
   cursor: pointer;
@@ -244,8 +205,8 @@
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 
   svg {
@@ -255,13 +216,13 @@
 }
 
 .menuDivider {
-  height: 1px;
-  background: var(--color-surface-400);
+  height: var(--border-width-hairline);
+  background: var(--surface-sunken);
   margin: var(--spacing-100) 0;
 }
 
 .menuItemDanger {
-  color: var(--color-error-500);
+  color: var(--text-error);
 
   // The danger item washes in its own ink.
   @include interactive-tint($scale: null);
@@ -275,15 +236,15 @@
 
 .confirmMessage {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  line-height: 1.5;
+  color: var(--text-secondary);
+  line-height: var(--line-height-300);
   margin: 0 0 var(--spacing-400);
 }
 
 .confirmHint {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-  line-height: 1.5;
+  color: var(--text-secondary);
+  line-height: var(--line-height-300);
   margin: 0 0 var(--spacing-400);
 }
 
@@ -293,8 +254,8 @@
 
 .confirmList {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  line-height: 1.6;
+  color: var(--text-secondary);
+  line-height: var(--line-height-400);
   margin: 0 0 var(--spacing-400);
   padding-left: var(--spacing-400);
 
@@ -318,19 +279,19 @@
   padding: var(--spacing-200) var(--spacing-300);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background: var(--surface-overlay);
-  border: 1.5px solid var(--color-surface-800);
+  border: var(--border-width-field) solid var(--border-field);
   border-radius: var(--radius-200);
   margin-bottom: var(--spacing-400);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &::placeholder {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 }
 

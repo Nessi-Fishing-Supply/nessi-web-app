@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { HiChevronRight } from 'react-icons/hi';
 import type { Metadata } from 'next';
 import { getMemberBySlugServer } from '@/features/members/services/member-server';
-import { formatMemberName, getMemberInitials } from '@/features/members/utils/format-name';
+import { formatMemberName } from '@/features/members/utils/format-name';
 import { getListingsByMemberServer } from '@/features/listings/services/listing-server';
 import { createClient } from '@/libs/supabase/server';
 import { isBlockedByServer } from '@/features/blocks';
@@ -123,7 +123,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         handle={member.slug}
         avatarUrl={member.avatar_url}
         avatarAlt={`${memberName}'s avatar`}
-        initials={getMemberInitials(member.first_name, member.last_name)}
         rating={
           showMemberRating
             ? { average: member.average_rating, count: member.review_count ?? 0 }

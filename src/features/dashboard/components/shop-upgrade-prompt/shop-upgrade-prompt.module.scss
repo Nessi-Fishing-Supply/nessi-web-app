@@ -1,14 +1,11 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .prompt {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-  padding: var(--spacing-600);
-  background: linear-gradient(135deg, var(--color-primary-600) 0%, var(--color-primary-800) 100%);
-  border-radius: var(--radius-600);
-  color: var(--color-white);
+  @include stack(var(--spacing-400));
+  @include surface-card(null, $radius: var(--radius-600), $padding: var(--spacing-600));
+
+  background: var(--gradient-brand-deep);
+  color: var(--text-on-fill);
 }
 
 .pill {
@@ -17,18 +14,18 @@
   display: inline-flex;
   align-self: flex-start;
   padding: var(--spacing-100) var(--spacing-300);
-  background-color: var(--color-accent-500);
-  color: var(--color-neutral-900);
-  border-radius: var(--radius-800);
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-accent);
+  color: var(--text-primary);
 }
 
 .headline {
+  margin: 0;
   font-family: var(--font-family-serif);
   font-size: var(--font-size-1300);
   font-weight: var(--font-weight-400);
-  margin: 0;
   line-height: var(--line-height-200);
-  color: var(--color-white);
+  color: var(--text-on-fill);
 
   @include breakpoint(md) {
     font-size: var(--font-size-1400);
@@ -36,42 +33,35 @@
 }
 
 .subtext {
-  font-size: var(--font-size-600);
-  color: var(--color-primary-200);
   margin: 0;
+  font-size: var(--font-size-600);
   line-height: var(--line-height-300);
+  color: var(--text-on-brand-muted);
 }
 
 .benefits {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include list-reset;
+  @include stack(var(--spacing-200));
 }
 
 .benefitItem {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200), $align: flex-start);
+
   font-size: var(--font-size-600);
-  color: var(--color-primary-100);
   line-height: var(--line-height-300);
+  color: var(--text-on-brand);
 }
 
 .benefitIcon {
-  width: 16px;
-  height: 16px;
-  color: var(--color-accent-400);
   flex-shrink: 0;
-  margin-top: 2px;
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  margin-top: var(--spacing-50);
+  color: var(--icon-on-brand-accent);
 }
 
 .actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  flex-wrap: wrap;
+  @include cluster(var(--spacing-300), $wrap: true);
+
   margin-top: var(--spacing-100);
 }

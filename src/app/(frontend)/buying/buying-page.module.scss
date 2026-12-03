@@ -1,87 +1,45 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* ── Hero: a forest band, headline in the brand's serif with its italic tail ── */
 
 .heroInner {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-400));
+
   align-items: flex-start;
-  gap: var(--spacing-400);
 }
 
 .eyebrow {
   @include micro-label;
 
   margin: 0;
-  color: var(--color-accent-200);
+  color: var(--text-on-nav-accent);
 }
 
 .heroTitle {
   @include display-title;
 
-  max-width: 18ch;
-  color: var(--color-surface-100);
+  max-width: var(--measure-sm);
+  color: var(--text-on-fill-muted);
 
   em {
     display: block;
     font-style: italic;
-    color: var(--color-surface-500);
-  }
-
-  @include breakpoint(md) {
-    max-width: 20ch;
+    color: var(--text-on-nav-quiet);
   }
 }
 
 .heroBody {
   margin: 0;
-  max-width: 50ch;
+  max-width: var(--measure-lead);
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-surface-300);
+  color: var(--text-on-nav);
 }
 
 .heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $wrap: true, $align: null);
+
   margin-top: var(--spacing-200);
-}
-
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--min-touch-target);
-  padding-inline: var(--spacing-600);
-  border-radius: var(--radius-800);
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-700);
-  text-decoration: none;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-surface-100);
-    outline-offset: var(--focus-ring-offset);
-  }
-}
-
-.primary {
-  // The one orange treatment: accent-500 / 400 / 600 (it used to snap to pale peach).
-  @include interactive-fill(accent);
-
-  color: var(--color-neutral-900);
-}
-
-.secondary {
-  border: 1px solid var(--color-surface-400);
-  color: var(--color-surface-100);
-
-  // A white wash on the green band (cream label 7.0:1). It used to fill with primary-400, which
-  // dropped the label to 3.77:1.
-  @include interactive-tint(inverse);
 }
 
 /* ── Sections ── */
@@ -91,12 +49,12 @@
 }
 
 .steps {
+  @include list-reset;
+
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-700);
-  margin: var(--spacing-700) 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: var(--spacing-700);
 
   @include breakpoint(md) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -105,18 +63,19 @@
 }
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   padding-top: var(--spacing-400);
-  border-top: 2px solid var(--color-primary-500);
+  border-top: var(--border-width-strong) solid var(--border-brand);
 }
 
 .stepNumber {
   font-family: var(--font-family-serif);
   font-size: var(--font-size-1100);
   line-height: var(--line-height-100);
-  color: var(--color-accent-700);
+
+  // A decorative 24px numeral (aria-hidden): the strong orange mark, not running text.
+  color: var(--fill-accent-strong);
 }
 
 .stepTitle {
@@ -124,10 +83,10 @@
 }
 
 .stepBody {
+  @include meta-text(var(--font-size-700));
+
   margin: 0;
-  font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 /* ── The numbers: facts in the micro-label treatment ── */
@@ -145,17 +104,16 @@
 }
 
 .fact {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
+  @include hairline(top, var(--border-strong));
+
   padding-top: var(--spacing-300);
-  border-top: 1px solid var(--color-surface-600);
 }
 
 .factLabel {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .factValue {
@@ -163,14 +121,14 @@
   font-family: var(--font-family-serif);
   font-size: var(--font-size-1300);
   line-height: var(--line-height-100);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .factNote {
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
-  font-size: var(--font-size-600);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 /* ── Prose bands ── */
@@ -182,26 +140,27 @@
     margin: 0 0 var(--spacing-400);
     font-size: var(--font-size-700);
     line-height: var(--line-height-400);
-    color: var(--color-neutral-800);
+    color: var(--text-strong);
   }
 
   a {
-    color: var(--color-primary-500);
+    color: var(--text-brand);
 
     @include link-underline(prose);
   }
 }
 
 .closing {
+  @include hairline(top, var(--border-strong));
+
   margin: var(--spacing-600) 0 0;
   padding-top: var(--spacing-400);
-  border-top: 1px solid var(--color-surface-600);
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 
   a {
-    color: var(--color-primary-500);
+    color: var(--text-brand);
 
     @include link-underline(prose);
   }

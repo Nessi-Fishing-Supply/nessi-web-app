@@ -1,27 +1,13 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
+// Placement, ink and glyph size for the quiet icon-only Button. The ink is --text-secondary
+// (6.26:1 on the listing detail ground); the old neutral-500 was 2.08:1.
 .shareButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
   margin-left: auto;
-  padding: 0;
-  background: none;
-  border: none;
+  color: var(--text-secondary);
 
-  // Icon-only control on the listing detail ground, where neutral-500 is 2.08:1 — below even the
-  // 3:1 non-text floor. neutral-700 is 6.26:1. Hover is the quiet wash in that ink.
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-900);
-  cursor: pointer;
-  border-radius: var(--radius-200);
-
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
   }
 }

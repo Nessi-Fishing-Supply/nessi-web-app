@@ -1,17 +1,13 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .calculator {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
+  @include stack(var(--spacing-500));
+
   width: 100%;
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 // DS serif rule: section headers are DM Serif Display at 400, never a price and never
@@ -23,7 +19,7 @@
   font-size: var(--font-size-1100);
   font-weight: var(--font-weight-400);
   line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   @include breakpoint(md) {
     font-size: var(--font-size-1200);
@@ -36,8 +32,8 @@
   line-height: var(--line-height-300);
 
   // neutral-600 measures 4.30:1 on --surface-overlay and less on the sand page ground,
-  // under the 4.5:1 floor. neutral-700 clears it on both.
-  color: var(--color-neutral-700);
+  // under the 4.5:1 floor. --text-secondary clears it on both.
+  color: var(--text-secondary);
 }
 
 ////////////////////
@@ -45,9 +41,7 @@
 ////////////////////
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 // DS field label: 12px / 600 / tracked, matching the shared Input primitive.
@@ -56,7 +50,7 @@
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
   letter-spacing: var(--letter-spacing-300);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 // Border, radius and focus treatment are lifted from the Input primitive so the money
@@ -64,26 +58,26 @@
 // WCAG 1.4.11's 3:1 against the field ground — see components/controls/input.
 
 .inputWrapper {
+  @include cluster(null);
+
   position: relative;
-  display: flex;
-  align-items: center;
   height: var(--height-btn-lg);
   background-color: var(--surface-overlay);
-  border: 1.5px solid var(--color-surface-800);
-  border-radius: var(--radius-400);
+  border: var(--border-width-field) solid var(--border-field);
+  border-radius: var(--radius-control);
   transition:
     border-color var(--duration-200) var(--easing-out),
     box-shadow var(--duration-200) var(--easing-out);
 
   &:focus-within {
-    border-color: var(--color-primary-500);
+    border-color: var(--focus-ring-color);
     box-shadow:
-      0 0 0 2px var(--color-primary-500),
+      0 0 0 var(--focus-ring-width) var(--focus-ring-color),
       var(--shadow-focus-primary);
 
     // Forced-colors mode discards box-shadow; a transparent outline is repainted by
     // the OS, so the focus ring survives high-contrast themes (WCAG 2.4.7).
-    outline: 2px solid transparent;
+    outline: var(--focus-ring-width) solid transparent;
     outline-offset: var(--focus-ring-offset);
   }
 }
@@ -93,7 +87,7 @@
   left: var(--spacing-400);
   font-size: var(--font-size-800);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
@@ -104,7 +98,7 @@
   font-family: var(--font-family-sans);
   font-size: var(--font-size-800);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background: none;
   border: none;
   border-radius: inherit;
@@ -118,8 +112,8 @@
   }
 
   &::placeholder {
-    // neutral-400 measures 1.60:1 on this ground; neutral-700 measures 7.63:1.
-    color: var(--color-neutral-700);
+    // neutral-400 measures 1.60:1 on this ground; --text-secondary measures 7.63:1.
+    color: var(--text-secondary);
     font-weight: var(--font-weight-400);
   }
 }
@@ -129,46 +123,35 @@
 ////////////////////
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 
-  // Never white: --surface-overlay is the sanctioned raised ground.
-  background-color: var(--surface-overlay);
-  border: 1px solid var(--color-surface-400);
-  border-radius: var(--radius-300);
+  // Never white: --surface-overlay is the sanctioned raised ground. The DS names 20px padding
+  // for this card specifically.
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-500));
 
-  // The DS names 20px padding for this card specifically.
-  padding: var(--spacing-500);
+  border: var(--border-width-hairline) solid var(--border-soft);
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
+  @include section-header(var(--spacing-200));
 }
 
 .label {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
-  font-size: var(--font-size-600);
+  @include cluster(var(--spacing-100));
+  @include meta-text(var(--font-size-600));
+
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-700);
 }
 
 .rateHint {
-  font-size: var(--font-size-400);
-
-  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; --text-secondary 7.63:1.
+  @include meta-text;
 }
 
 .value {
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   font-variant-numeric: tabular-nums;
 }
 
@@ -187,7 +170,7 @@
 .labelNet {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 // DS: "net payout (success green, 20px bold)". This used to render at 13px — smaller
@@ -197,7 +180,7 @@
   font-size: var(--font-size-900);
   font-weight: var(--font-weight-700);
   line-height: var(--line-height-100);
-  color: var(--color-success-500);
+  color: var(--text-success);
   font-variant-numeric: tabular-nums;
 }
 
@@ -207,27 +190,30 @@
   text-align: center;
 
   // Real content, not a placeholder attribute: neutral-400 measures 1.60:1 here.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .shopBanner {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-200);
+  @include cluster($align: flex-start);
+  @include surface-card(
+    var(--surface-info),
+    var(--radius-200),
+    var(--spacing-200) var(--spacing-300)
+  );
+
   margin-top: var(--spacing-100);
-  padding: var(--spacing-200) var(--spacing-300);
-  background-color: var(--color-info-100);
-  border-radius: var(--radius-200);
   font-size: var(--font-size-500);
   line-height: var(--line-height-300);
-  color: var(--color-info-500);
+
+  // The info hue is the brand green; this is its 500 step as ink.
+  color: var(--text-brand);
 }
 
 .bannerIcon {
   flex-shrink: 0;
   width: var(--size-icon-200);
   height: var(--size-icon-200);
-  margin-top: 1px;
+  margin-top: var(--border-width-hairline);
 }
 
 ////////////////////
@@ -236,8 +222,8 @@
 
 .comparisonWrapper {
   overflow-x: auto;
-  border: 1px solid var(--color-surface-400);
-  border-radius: var(--radius-300);
+  border: var(--border-width-hairline) solid var(--border-soft);
+  border-radius: var(--radius-card);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -254,7 +240,7 @@
   text-align: left;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .th {
@@ -265,13 +251,14 @@
   font-weight: var(--font-weight-600);
 
   // The seller's own fee breakdown: neutral-500 measures 2.53:1 on this ground.
-  color: var(--color-neutral-700);
-  border-bottom: 1px solid var(--color-surface-400);
+  color: var(--text-secondary);
+
+  @include hairline(bottom, var(--border-soft));
 }
 
 .td {
   padding: var(--spacing-400) var(--spacing-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .thNumeric,
@@ -281,16 +268,16 @@
 }
 
 .trCompetitor {
-  border-bottom: 1px solid var(--color-surface-400);
+  @include hairline(bottom, var(--border-soft));
 }
 
 .trNessi {
-  background: var(--color-primary-100);
+  background: var(--surface-brand-soft);
 }
 
 .tdNessi {
   font-weight: var(--font-weight-600);
-  color: var(--color-primary-600);
+  color: var(--text-brand-strong);
 }
 
 .badge {
@@ -299,9 +286,9 @@
   display: inline-block;
   margin-left: var(--spacing-200);
   padding: var(--spacing-50) var(--spacing-200);
-  background: var(--color-primary-500);
+  background: var(--fill-primary);
 
   // White survives as a text color on a saturated ground.
-  color: var(--color-white);
-  border-radius: var(--radius-800);
+  color: var(--text-on-fill);
+  border-radius: var(--radius-pill);
 }

@@ -1,34 +1,34 @@
+@use '@/styles/ds' as *;
+
 // The sheet supplies the top gutter, the side gutters and the heading, so this owns only the
 // stack rhythm and the bottom gutter the sheet body deliberately leaves to its content.
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
+
   padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
 }
 
 .fieldGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 .label {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .priceInputWrapper {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--color-neutral-400);
+  @include cluster(null);
+
+  border: var(--border-width-hairline) solid var(--border-control);
   border-radius: var(--radius-100);
   overflow: hidden;
 
   &:focus-within {
-    border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-500) 15%, transparent);
+    border-color: var(--focus-ring-color);
+    box-shadow: 0 0 0 var(--focus-ring-width)
+      color-mix(in srgb, var(--focus-ring-color) 15%, transparent);
   }
 }
 
@@ -37,14 +37,14 @@
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
 
-  // The BottomSheet panel is --surface-raised: neutral-500 is 2.33:1, neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
+  // The BottomSheet panel is --surface-raised: neutral-500 is 2.33:1, --text-secondary 7.01:1.
+  color: var(--text-secondary);
 
   // neutral-100 is a cold near-white 1.09:1 above the sheet — it read as a lighter patch, not a
   // prefix. One step down the sand ramp is the recess this affix was drawn as.
   background-color: var(--surface-page);
-  border-right: 1px solid var(--color-neutral-400);
-  line-height: 44px;
+  border-right: var(--border-width-hairline) solid var(--border-control);
+  line-height: var(--min-touch-target);
 }
 
 .priceInput {
@@ -53,66 +53,63 @@
   padding: var(--spacing-200) var(--spacing-300);
   font-size: var(--font-size-900);
   font-weight: var(--font-weight-600);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   outline: none;
 }
 
 .feeCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  padding: var(--spacing-300);
+  @include stack(var(--spacing-100));
 
   // Same reasoning as .currencyPrefix: on the --surface-raised sheet, a fee breakdown is a
   // recessed information block, so it takes the step DOWN the sand ramp.
-  background-color: var(--surface-page);
-  border-radius: var(--radius-100);
+  @include surface-card(var(--surface-page), var(--radius-100), var(--spacing-300));
 }
 
 .feeRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  @include section-header(null);
 }
 
 .feeLabel {
   font-size: var(--font-size-500);
 
-  // neutral-500 is 2.08:1 on the --surface-page fee card; neutral-700 is 6.26:1. The seller reads
-  // these figures before agreeing to a new price.
-  color: var(--color-neutral-700);
+  // neutral-500 is 2.08:1 on the --surface-page fee card; --text-secondary is 6.26:1. The
+  // seller reads these figures before agreeing to a new price.
+  color: var(--text-secondary);
 }
 
 .feeValue {
   font-size: var(--font-size-500);
 
-  // neutral-600 is 3.53:1 on --surface-page; neutral-700 is 6.26:1.
-  color: var(--color-neutral-700);
+  // neutral-600 is 3.53:1 on --surface-page; --text-secondary is 6.26:1.
+  color: var(--text-secondary);
 }
 
 .feeRowNet {
+  @include hairline(top);
+
   padding-top: var(--spacing-100);
-  border-top: 1px solid var(--color-neutral-300);
 }
 
 .feeValueNet {
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-size: var(--font-size-700);
 }
 
 .watcherNotice {
+  @include meta-text(var(--font-size-500));
+  @include surface-card(
+    color-mix(in srgb, var(--fill-warning) 10%, transparent),
+    var(--radius-100),
+    var(--spacing-200) var(--spacing-300)
+  );
+
   margin: 0;
-  padding: var(--spacing-200) var(--spacing-300);
-  background-color: color-mix(in srgb, var(--color-warning-500) 10%, transparent);
-  border-radius: var(--radius-100);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }
 
 // Why Save is disabled: under $1, over $9,999, or empty.
 .problem {
+  @include text-error;
+
   margin: var(--spacing-100) 0 0;
-  font-size: var(--font-size-500);
-  color: var(--color-error-700);
 }

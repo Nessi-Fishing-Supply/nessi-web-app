@@ -8,6 +8,7 @@ import Pill from '@/components/indicators/pill';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { MAX_ADDRESSES, type Address } from '@/features/addresses/types/address';
 import MetaLine from '@/components/indicators/meta-line';
+import EmptyState from '@/components/layout/empty-state';
 import styles from './address-step.module.scss';
 
 interface AddressStepProps {
@@ -56,29 +57,31 @@ export default function AddressStep({
   if (isLoading) {
     return (
       <SkeletonGroup label="Loading your addresses" className={styles.list}>
-        <Skeleton height={96} radius="lg" />
-        <Skeleton height={96} radius="lg" />
+        <Skeleton height="thumb-xl" radius="lg" />
+        <Skeleton height="thumb-xl" radius="lg" />
       </SkeletonGroup>
     );
   }
 
   if (!addresses || addresses.length === 0) {
     return (
-      <div className={styles.empty}>
-        <HiOutlineLocationMarker className={styles.emptyIcon} aria-hidden="true" />
-        <h2 className={styles.emptyTitle}>Where should it go?</h2>
-        <p className={styles.emptyText}>
-          Add a shipping address. It’s saved to your account, so next time it’s one tap.
-        </p>
-        <Button
-          variant="primary"
-          onClick={onAdd}
-          icon={<HiPlus aria-hidden="true" />}
-          iconPosition="left"
-        >
-          Add an address
-        </Button>
-      </div>
+      <EmptyState
+        compact
+        className={styles.empty}
+        icon={<HiOutlineLocationMarker />}
+        message="Where should it go?"
+        description="Add a shipping address. It’s saved to your account, so next time it’s one tap."
+        action={
+          <Button
+            variant="primary"
+            onClick={onAdd}
+            icon={<HiPlus aria-hidden="true" />}
+            iconPosition="left"
+          >
+            Add an address
+          </Button>
+        }
+      />
     );
   }
 

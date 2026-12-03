@@ -31,8 +31,8 @@
   // outranks the DS. No `border-radius` — see the note in globals.scss; setting one here would
   // reshape the element on focus rather than round the ring.
   &:focus-visible {
-    outline: 2px solid var(--app-link-focus-outline);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--app-link-focus-outline);
+    outline-offset: var(--focus-ring-offset);
     box-shadow: var(--app-link-focus-ring);
   }
 

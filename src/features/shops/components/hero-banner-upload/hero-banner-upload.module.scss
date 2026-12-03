@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Hero Banner Upload — landscape 3:1 aspect ratio
@@ -20,7 +18,7 @@
   cursor: pointer;
   padding: 0;
   background: none;
-  border: 2px dashed var(--color-neutral-400);
+  border: var(--border-width-strong) dashed var(--border-control);
   border-radius: var(--radius-300);
 
   // The dashed border darkens one step along the sand ramp (it used to turn orange).
@@ -31,7 +29,7 @@
   }
 
   &:focus-visible {
-    outline: 3px solid var(--color-accent-500);
+    outline: var(--border-width-heavy) solid var(--border-accent);
     outline-offset: var(--spacing-100);
   }
 
@@ -42,20 +40,19 @@
 }
 
 .placeholder {
+  @include stack(var(--spacing-200));
+
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-200);
   background: var(--surface-raised);
 }
 
 .placeholderIcon {
   width: var(--spacing-800);
   height: var(--spacing-800);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 
   @include breakpoint(md) {
     width: var(--spacing-900);
@@ -66,7 +63,7 @@
 .placeholderText {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 /* Both films below cover the whole control and sit over the shop's OWN uploaded banner, so
@@ -77,14 +74,13 @@
    photography — gives 6.98:1. The spinner film matches it because the two are alternate
    states of the same button and must not read as different weights of scrim. */
 .hoverOverlay {
+  @include stack(var(--spacing-200));
+
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-200);
-  background: rgb(0 0 0 / 65%);
+  background: var(--film-strong);
   opacity: 0;
   transition: opacity var(--motion-settle) var(--ease-standard);
 
@@ -102,33 +98,30 @@
 .hoverIcon {
   width: var(--spacing-800);
   height: var(--spacing-800);
-  color: var(--color-white);
+  color: var(--text-on-fill);
 }
 
 .hoverText {
   @include micro-label;
 
-  color: var(--color-white);
+  color: var(--text-on-fill);
 }
 
 .spinnerOverlay {
+  @include cluster(null, $justify: center);
+
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(0 0 0 / 65%);
+  background: var(--film-strong);
 }
 
 .spinner {
   width: var(--spacing-700);
   height: var(--spacing-700);
-  border: 3px solid rgb(255 255 255 / 35%);
-  border-top-color: var(--color-white);
-  border-radius: 50%;
-
-  /* 0.7s is a spinner period, not a transition duration, so it has no token. */
-  animation: spin 0.7s linear infinite;
+  border: var(--border-width-heavy) solid var(--border-on-photo);
+  border-top-color: var(--border-on-fill);
+  border-radius: var(--radius-circle);
+  animation: spin var(--duration-spin-fast) var(--easing-linear) infinite;
 }
 
 @keyframes spin {
@@ -138,13 +131,5 @@
 }
 
 .hiddenInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  @include visually-hidden;
 }

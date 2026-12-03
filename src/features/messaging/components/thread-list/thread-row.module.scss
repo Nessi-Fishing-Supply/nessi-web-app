@@ -1,15 +1,13 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // Rest on the overlay ground; hover is the warm state layer over it; the open thread is
 // --surface-raised and absorbs hover (it used to darken again under the pointer).
 .row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+  @include hairline(bottom);
+
+  min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-400);
-  min-height: 44px;
-  border-bottom: 1px solid var(--color-neutral-200);
   text-decoration: none;
   color: inherit;
   background-color: var(--surface-overlay);
@@ -22,8 +20,8 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 
   @include breakpoint(md) {
@@ -41,18 +39,16 @@
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   margin-bottom: var(--spacing-50);
 }
 
 .name {
+  @include truncate;
+
   font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
 }
 
 .unread {
@@ -60,13 +56,11 @@
 }
 
 .preview {
+  @include truncate;
+  @include meta-text(var(--font-size-500));
+
   display: block;
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .previewIcon {
@@ -75,34 +69,32 @@
 }
 
 .meta {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-100));
+
   align-items: flex-end;
-  gap: var(--spacing-100);
   flex-shrink: 0;
 }
 
 .timestamp {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-400));
+
   white-space: nowrap;
 }
 
 .dot {
   display: block;
-  width: 8px;
-  height: 8px;
+  width: var(--size-dot);
+  height: var(--size-dot);
   border-radius: var(--radius-circle);
-  background-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
 }
 
 // What the conversation is about: the listing's title (audit SB-S17).
 .listingTitle {
+  @include truncate;
+
   margin: 0;
-  overflow: hidden;
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-800);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--text-strong);
 }

@@ -145,31 +145,36 @@ a unit, no raw palette step and no hex. Three stylelint rules hold that (`pnpm l
 | `nessi/semantic-colors-only` | `var(--color-<ramp>-<step>)` / `var(--color-white)` outside `src/styles/` (use the role token)                   |
 | `nessi/ds-entry-only`        | any `@use` / `@import` other than `@/styles/ds` (and `sass:*`); `tokens.scss` loaded anywhere but `globals.scss` |
 
-Stylesheets the refactor has not reached yet are listed in `stylelint/design-system-baseline.json`;
-the three rules and `scripts/check-dead-classes.mjs` skip them. Each feature wave deletes its own
-entries; the list only shrinks (`docs/audits/2026-12-03-style-refactor-handoff.md`). Declarations
-inside hover, press and focus rules (and the `interaction.scss` includes) are owned by the
-interaction system and are not checked by the color and literal rules.
+The rules apply to **every** stylesheet under `src/`, hover, press and focus rules included. There
+is no exemption list: the refactor's baseline was emptied and deleted when the last wave landed
+(2026-12-03). The only file the literal rule skips is `tokens.scss` itself; the color rule also
+skips the rest of `src/styles/`, where palette steps become roles (the interaction mixins).
 
-`pnpm lint:tokens` (also run by `lint:styles`) fails when a tier-2/3 token has no reader;
-`pnpm lint:css-keys` also fails on a class no importer can reach.
+`pnpm lint:styles` also runs `scripts/check-unused-tokens.mjs` (`pnpm lint:tokens`: a tier-2/3
+token nothing reads fails — a token is added in the same change as its first reader),
+`scripts/check-dead-classes.mjs` (a class no importer can reach fails) and
+`scripts/scss-budget.mjs` (`pnpm lint:budget`: total SCSS code lines may not pass the recorded
+figure plus 2%, and no module may pass 400 code lines). CI runs `lint:styles` and `lint:css-keys`.
 
 ### The three tiers (`src/styles/tokens.scss`)
 
-| Tier                 | Holds                                                                                                                                                                                                                                                                                                                                                                                                                     | Who reads it                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 1 — Primitives       | Ramps of raw values: `--color-{primary,accent,surface,destructive,neutral}-100…900`, status ramps, `--spacing-50…1200`, `--font-size-100…1600`, `--font-weight-*`, `--line-height-none/100…500`, `--letter-spacing-*`, `--radius-100…800`, `--border-width-{hairline,field,strong,heavy,ring}`, `--opacity-*`, `--shadow-*`, `--blur-*`, `--size-icon-100…700`, `--z-200…1200`, `--duration-*`, `--easing-*`, `--scale-*` | tiers 2–3; spacing, type, radius, shadow and border-width steps are read directly by modules |
-| 2 — Semantic         | Roles, each a `var()` of tier 1: `--text-*`, `--icon-*`, `--surface-*`, `--scrim*`, `--border-*`, `--hairline`, `--ring-*`, `--fill-*`, `--state-*`/`--tint-*` (interaction), `--focus-ring-*`, `--motion-*`/`--ease-*`/`--transition-*`, `--radius-{card,control,pill}`, `--gutter-page-*`, `--width-*`, `--measure-*`, `--height-nav-*`, `--z-{sticky,nav-bar,top-bar,sheet,modal,viewer,toast,tooltip,local-*}`        | components                                                                                   |
-| 3 — Shared component | Sizes several components must agree on: `--min-touch-target`, `--height-btn-*`, `--height-input`, `--size-avatar-{xs…3xl}`, `--size-thumb-{sm…3xl}`, `--size-check`, `--size-toggle-*`, `--size-track*`, `--card-padding`, …                                                                                                                                                                                              | components                                                                                   |
+| Tier           | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Who reads it                                                                                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 1 — Primitives | Ramps of raw values: `--color-{primary,accent,surface,destructive,neutral}-100…900`, status ramps, `--spacing-50…1200`, `--font-size-100…1600`, `--font-weight-*`, `--line-height-none/100…500`, `--letter-spacing-*`, `--radius-100…800`, `--border-width-{hairline,field,strong,heavy,ring}`, `--opacity-*`, `--shadow-*`, `--blur-*`, `--size-icon-100…700`, `--dimension-{3xs…5xl}` (140–900px), `--z-200…1200`, `--duration-*`, `--easing-*`, `--scale-*`                                                                                                                                  | tiers 2–3; spacing, type, radius, shadow, border-width and dimension steps are read directly by modules |
+| 2 — Semantic   | Roles, each a `var()` of tier 1: `--text-*` (incl. `--text-on-{fill,nav,brand,dark,photo}-*`), `--icon-*`, `--surface-*`, `--scrim*`, `--film-*` (photo films and their gradients), `--gradient-*`, `--fade-footer`, `--border-*`, `--hairline`, `--ring-*`, `--fill-*`, `--state-*`/`--tint-*` (interaction), `--focus-ring-*`, `--motion-*`/`--ease-*`/`--transition-*`, `--radius-{card,control,pill}`, `--gutter-page-*`, `--width-*`, `--measure-*`, `--height-{nav-*,viewport-major,hero*}`, `--z-{sticky,nav-bar,top-bar,sheet,modal,viewer,toast,tooltip,local-*}`                      | components                                                                                              |
+| 3 — Component  | Sizes several components must agree on: `--min-touch-target`, `--height-btn-*`, `--height-input(-lg)`, `--height-row(-tall)`, `--height-textarea`, `--size-avatar-{xs…3xl}`, `--size-thumb-{2xs…3xl,line}`, `--size-check`, `--size-count`, `--size-arrow`, `--size-toggle-*`, `--size-track*`, `--width-bubble`, `--card-padding`; the condition tiers (`--condition-{tier}-{ground,ink,edge}`); and **single-surface measures** — one component's DS geometry (`--height-gallery`, `--width-order-summary`, `--tooltip-padding-*`, `--filter-tick-*`, …), each with the DS line it implements | components                                                                                              |
 
 Color is never read from tier 1 in a component. Pick the role: ink → `--text-*` (`--icon-*` for a
 glyph exempt from 1.4.3), ground → `--surface-*`, line → `--border-*` / `--hairline`, solid mark or
 button fill → `--fill-*`. The full raw → role mapping is in the hand-off doc.
 
-A value only ONE component uses stays in that component's module as a `--{component}-*` custom
-property built from these tiers (inline-banner's `--banner-*` is the pattern). A literal is allowed
-there only when the comment directly above the run of custom properties contains `DS:` and the
-`docs/design/v1/` line it implements (the tooltip's arrow and padding, the filter list's tick).
+A module may still name a local `--{component}-*` custom property (inline-banner's `--banner-*`,
+RadioButton's `--radio-card-ground`) to pass a value between its own rules, but only built from
+tokens. **A literal never lives in a module, not even with a DS citation**: a value only one
+component needs goes in tier 3's "Single-surface measures" in `tokens.scss`, with the DS line it
+implements in its comment. Responsive values are tokens too: `--height-hero*`, `--height-textarea`
+and `--width-bubble` change at md in the overrides at the bottom of `tokens.scss`, so their readers
+write no breakpoint of their own.
 
 ### How to add a token
 
@@ -178,8 +183,10 @@ there only when the comment directly above the run of custom properties contains
 2. If the ramp lacks the step, add the primitive in tier 1 (raw value, numeric step name).
 3. Add the role components will read in tier 2 (or tier 3 for a shared size), as `var()` of tier 1,
    with a one-line comment saying what plays that role.
-4. Use it in the same change — `pnpm lint:tokens` fails on a tier-2/3 token nothing reads. A token
-   added for a later wave goes in `pendingTokens` in the baseline file.
+4. Use it in the same change — `pnpm lint:tokens` fails on a tier-2/3 token nothing reads.
+5. A fixed width or height larger than a thumbnail reads the `--dimension-*` ramp. Add a named role
+   only when the value has a meaning more than one surface shares (`--width-menu` is
+   `--dimension-lg`); add a step to the ramp only when no step is within the DS's rounding.
 
 ### Legitimate literals (the allowlist the lint encodes)
 
@@ -187,31 +194,39 @@ there only when the comment directly above the run of custom properties contains
 `border-radius` (use `--radius-circle`); `100vh/vw/dvh/svh/lvh`; `1em` ("as large as the text");
 unitless flex factors, `order`, grid lines, `fr`, `repeat()` counts; `%` in `flex`/`flex-basis`,
 in `translate()`, `inset()` and positions; `aspect-ratio`; `deg`/`turn`; transform scale factors;
-unitless multipliers inside `calc()`; `z-index` −1/0/1 and `opacity` 0/1; `@keyframes` bodies;
-durations (owned by `nessi/no-raw-design-values` and its `ignoreAnimations` list); the `1px` / `-1px`
-idiom inside the `visually-hidden` mixin; the breakpoint map in `mixins/breakpoints.scss`;
-`env(safe-area-inset-*)`; translucent pure black/white films and `color-mix(…, transparent)` tints
-(exceptions.md ruling 6).
+unitless multipliers inside `calc()`; `z-index` −1/0/1 and `opacity` 0/1; keyframe selectors
+(`0%`, `50%`) and the scale and opacity factors in a keyframe body (its lengths are tokens: every
+one in the codebase reads `--spacing-*`); the `1px` / `-1px` idiom inside the `visually-hidden` mixin; the breakpoint map in `mixins/breakpoints.scss`;
+`env(safe-area-inset-*)`; the percentage inside a `color-mix(…, transparent)` tint. That is the
+whole list. Durations, delays, photo films (`rgb(0 0 0 / n%)`) and gradients — stops included —
+are tokens (`--duration-*`, `--film-*`, `--gradient-*`), written only in `tokens.scss`.
 
 ### Mixin catalog (`@use '@/styles/ds' as *;`)
 
-| File                          | Mixins                                                                                                                                                                           |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `layout`                      | `stack($gap)`, `cluster($gap, $justify, $wrap, $align)`, `section-header`, `centered-state`, `sticky-action-bar($clears-pill, $ground)`, `dashboard-page`, `dashboard-form-page` |
-| `text`                        | `truncate`, `line-clamp($lines)`, `meta-text($size)`, `text-error($size)`                                                                                                        |
-| `field`                       | `field`, `field-label`, `field-shell`, `field-disabled`, `field-help`, `field-error`                                                                                             |
-| `surface`                     | `surface-card($ground, $radius, $padding, $border, $elevation)`, `hairline($side, $color)`                                                                                       |
-| `list`                        | `list-reset`, `scroll-row($snap, $gap)`                                                                                                                                          |
-| `control`                     | `button-reset`, `icon-button($shape)`, `spinner($size, $width, $period)`                                                                                                         |
-| `a11y`                        | `visually-hidden`, `visually-hidden-focusable`                                                                                                                                   |
-| `typography`                  | `page-title`, `display-title`, `section-title`, `band-title`, `card-title`, `dialog-title`, `micro-label`, `chip-label`                                                          |
-| `interaction`                 | see [Interaction states](#interaction-states)                                                                                                                                    |
-| `breakpoints`, `touch-target` | `breakpoint($name)`, `touch-target`                                                                                                                                              |
+| File                          | Mixins                                                                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `layout`                      | `stack($gap)`, `cluster($gap, $justify, $wrap, $align)`, `section-header`, `centered-state`, `sticky-action-bar($clears-pill, $ground)`, `sticky-card-footer($inline, $bottom)`, `dashboard-page`, `dashboard-form-page` |
+| `text`                        | `truncate`, `line-clamp($lines)`, `meta-text($size)`, `text-error($size)`                                                                                                                                                |
+| `field`                       | `field`, `field-label`, `field-shell`, `field-disabled`, `field-help`, `field-error`                                                                                                                                     |
+| `surface`                     | `surface-card($ground, $radius, $padding, $border, $elevation)`, `hairline($side, $color)`                                                                                                                               |
+| `list`                        | `list-reset`, `scroll-row($snap, $gap)`                                                                                                                                                                                  |
+| `control`                     | `button-reset`, `icon-button($shape)`, `spinner($size, $width, $period)`                                                                                                                                                 |
+| `a11y`                        | `visually-hidden`, `visually-hidden-focusable`                                                                                                                                                                           |
+| `typography`                  | `page-title`, `display-title`, `section-title`, `band-title`, `card-title`, `dialog-title`, `micro-label`, `chip-label`                                                                                                  |
+| `interaction`                 | see [Interaction states](#interaction-states)                                                                                                                                                                            |
+| `breakpoints`, `touch-target` | `breakpoint($name)`, `touch-target`                                                                                                                                                                                      |
 
-Prefer a shared component over a mixin when one exists: `Button` (with `href` for a link, `iconOnly`
+Prefer a shared component over a mixin when one exists:
 
-- `variant="quiet"` for a bare icon control, `className` for placement only), `Avatar` (xs…3xl),
-  `Spinner`, `EmptyState` (`compact`, `action`), `FilterOptionList`, `Divider`, `Skeleton` (token keys).
+- `Button` — `href` for a link (server-safe: with no `onClick` or `loading` it hands `next/link` no
+  function, so a Server Component can render it), `iconOnly` + `variant="quiet"` for a bare icon
+  control, `variant="inverse"` for the ghost on a green or dark band, `className` for placement only.
+- `Avatar` — `xs…3xl`, or `size={{ base, md }}` to step up at md; `alt` for what the photo shows;
+  `priority` when it is the LCP image (the profile headers).
+- `RadioButton` — options may carry a `description` (the option's `aria-describedby`);
+  `variant="cards"` for the bordered list of whole-row options; `errorFocus`, `hideLabel`,
+  `describedBy`. `Checkbox` — `isRequired` never changes the accessible name.
+- `Spinner`, `EmptyState` (`compact`, `action`), `FilterOptionList`, `Divider`, `Skeleton` (token keys).
 
 ### Text on sand
 
@@ -300,7 +315,7 @@ Every hover, press and state motion goes through `mixins/interaction.scss`
 (reached through `@use '@/styles/ds' as *;`). stylelint's `nessi/interaction-states`
 (`stylelint/interaction-states.mjs`) fails on `:hover` anywhere else, on `transition: all`, on a
 raw easing, on a property name in front of a `--transition-*` composite (the browser drops it) and
-on the deprecated `--transition-basic|smooth|bounce`. The language: **tone, not color** (one step
+on the removed `--transition-basic|smooth|bounce`. The language: **tone, not color** (one step
 along the element's own ramp, or a state layer; never a hue switch); **links never change color**;
 one property per hover; nothing that moves layout and no scale on hover; 100ms controls, 180ms
 surfaces and fields, 300ms photographs, one easing; hover is pointer-only; disabled, busy and

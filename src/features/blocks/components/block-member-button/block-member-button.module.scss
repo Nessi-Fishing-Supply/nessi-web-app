@@ -1,25 +1,23 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .button {
+  @include button-reset;
+
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-200);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: 0 var(--spacing-200);
-  font-family: inherit;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-error-700);
-  background: none;
-  border: none;
+  color: var(--text-error);
   border-radius: var(--radius-200);
-  cursor: pointer;
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-error-700);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-error-strong);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:disabled {

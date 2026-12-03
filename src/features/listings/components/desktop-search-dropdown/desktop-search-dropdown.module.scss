@@ -1,31 +1,30 @@
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .dropdown {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
-  z-index: var(--z-800);
+  z-index: var(--z-sheet-panel);
   background-color: var(--surface-overlay);
-  border: 1px solid var(--color-neutral-200);
+  border: var(--hairline);
   border-top: none;
   border-radius: 0 0 var(--radius-500) var(--radius-500);
   box-shadow: var(--shadow-300);
-  max-height: 400px;
+  max-height: var(--dimension-2xl);
   overflow-y: auto;
 }
 
 .divider {
-  height: 1px;
-  background-color: var(--color-neutral-200);
+  height: var(--border-width-hairline);
+  background-color: var(--border-default);
   margin: 0 var(--spacing-400);
 }
 
+/* --text-secondary is ~7.6:1 on --surface-overlay (neutral-500 was ~2.5:1, under the AA floor). */
 .sectionHeader {
   @include micro-label;
 
-  /* neutral-500 on --surface-overlay is ~2.5:1, well under the 4.5:1 AA floor
-     for text this size. neutral-700 is ~7.6:1. */
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   padding: var(--spacing-300) var(--spacing-400) var(--spacing-100);
 }

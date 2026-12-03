@@ -1,16 +1,11 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-800);
+  @include stack(var(--spacing-800));
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .heading {
@@ -19,26 +14,20 @@
 
 // A step's own error, beside the choice it is about. The summary above the step announces it.
 .error {
-  margin: 0;
-  font-size: var(--font-size-600);
+  @include text-error(var(--font-size-600));
+
   font-weight: var(--font-weight-500);
-  color: var(--color-error-700);
 }
 
 // After a category change cleared the item details: what happened, and the way to the fix.
 .changedNote {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  border-radius: var(--radius-300);
-  background-color: var(--color-surface-200);
+  @include cluster(var(--spacing-300), $wrap: true);
+  @include surface-card($padding: var(--spacing-300));
 }
 
 .changedText {
   flex: 1 1 auto;
   margin: 0;
   font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }

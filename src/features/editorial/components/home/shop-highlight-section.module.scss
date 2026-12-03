@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .head {
   margin-bottom: var(--spacing-500);
@@ -8,5 +7,5 @@
 .title {
   @include band-title;
 
-  color: var(--color-surface-100);
+  color: var(--text-on-fill-muted);
 }

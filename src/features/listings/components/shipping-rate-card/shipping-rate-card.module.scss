@@ -1,26 +1,22 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header(var(--spacing-300));
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-300) var(--spacing-400));
+
   width: 100%;
-  padding: var(--spacing-300) var(--spacing-400);
-  border-radius: var(--radius-300);
-  border: 1px solid var(--color-surface-400);
-  background-color: var(--surface-overlay);
+  border: var(--border-width-hairline) solid var(--border-soft);
   cursor: pointer;
   text-align: left;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .selected {
-  border: 2px solid var(--color-primary-400);
+  border: var(--border-width-strong) solid var(--border-selected);
   box-shadow: var(--shadow-focus-primary);
 }
 
@@ -31,16 +27,15 @@
 }
 
 .left {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+
   min-width: 0;
 }
 
 .carrier {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   line-height: var(--line-height-100);
 }
 
@@ -49,45 +44,43 @@
   font-weight: var(--font-weight-400);
 
   // neutral-600 is 4.30:1 on --surface-overlay — it cleared 4.5:1 on white by a hair and no
-  // longer does. neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  // longer does. --text-secondary is 7.63:1.
+  color: var(--text-secondary);
   line-height: var(--line-height-100);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+
+  @include truncate;
 }
 
 .eta {
   font-size: var(--font-size-300);
   font-weight: var(--font-weight-400);
 
-  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  // --text-secondary is 7.63:1 on --surface-overlay (neutral-500 was 2.53:1).
+  color: var(--text-secondary);
   line-height: var(--line-height-100);
 }
 
 .right {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-100));
+
   align-items: flex-end;
-  gap: var(--spacing-100);
   flex-shrink: 0;
 }
 
 .price {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   line-height: var(--line-height-100);
 }
 
 .priceFree {
-  color: var(--color-success-500);
+  color: var(--text-success);
 }
 
 .checkIcon {
-  width: 18px;
-  height: 18px;
-  color: var(--color-primary-400);
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
+  color: var(--fill-brand-mark);
   flex-shrink: 0;
 }

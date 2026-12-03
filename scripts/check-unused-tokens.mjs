@@ -9,19 +9,15 @@
  * that is itself read — so `--border-default`, read only through `--hairline`, is alive while
  * `--hairline` is.
  *
- * Tokens added ahead of the feature waves that will adopt them are listed in
- * stylelint/design-system-baseline.json under `pendingTokens`: they may be unread. A pending token
- * that IS read fails too, with an instruction to drop it from the list, so the list only shrinks.
+ * There is no pending list: a token is added in the same change as its first reader.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve('src');
 const TOKENS = join(ROOT, 'styles/tokens.scss');
-const BASELINE = resolve('stylelint/design-system-baseline.json');
 
 const tokensSource = readFileSync(TOKENS, 'utf8');
-const pending = new Set(JSON.parse(readFileSync(BASELINE, 'utf8')).pendingTokens ?? []);
 
 // Tier of each definition, from the banners in tokens.scss.
 const tierOf = new Map();
@@ -82,34 +78,16 @@ while (queue.length) {
 }
 
 const unused = [];
-const stale = [];
 for (const [name, t] of tierOf) {
   if (t < 2) continue;
-  if (pending.has(name)) {
-    if (alive.has(name)) stale.push(name);
-    continue;
-  }
   if (!alive.has(name)) unused.push({ name, tier: t });
 }
-for (const name of pending) if (!tierOf.has(name)) stale.push(`${name} (no longer defined)`);
 
-if (!unused.length && !stale.length) {
-  console.log(
-    `unused-tokens: ok — every tier-2/3 token is read (${pending.size} pending adoption by later waves)`,
-  );
+if (!unused.length) {
+  console.log('unused-tokens: ok — every tier-2/3 token is read');
   process.exit(0);
 }
-if (unused.length) {
-  console.error(`unused-tokens: ${unused.length} tier-2/3 token(s) nothing reads\n`);
-  for (const { name, tier: t } of unused) console.error(`  ${name}  (tier ${t})`);
-  console.error('\nDelete the token, or use it. A role nothing plays is not a design decision.\n');
-}
-if (stale.length) {
-  console.error(`unused-tokens: ${stale.length} pendingTokens entr(ies) to remove\n`);
-  for (const name of stale) console.error(`  ${name}`);
-  console.error(
-    '\nThese are now read (or gone). Delete them from pendingTokens in ' +
-      'stylelint/design-system-baseline.json.',
-  );
-}
+console.error(`unused-tokens: ${unused.length} tier-2/3 token(s) nothing reads\n`);
+for (const { name, tier: t } of unused) console.error(`  ${name}  (tier ${t})`);
+console.error('\nDelete the token, or use it. A role nothing plays is not a design decision.\n');
 process.exit(1);

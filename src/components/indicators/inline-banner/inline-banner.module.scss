@@ -83,7 +83,7 @@
   @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid currentcolor;
+    outline: var(--focus-ring-width) solid currentcolor;
     outline-offset: var(--focus-ring-offset);
   }
 }

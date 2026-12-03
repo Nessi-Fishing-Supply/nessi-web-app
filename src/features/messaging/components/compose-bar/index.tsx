@@ -8,6 +8,7 @@ import { useSendMessage } from '@/features/messaging/hooks/use-send-message';
 import { useSendImages } from '@/features/messaging/hooks/use-send-images';
 import ImagePreviewStrip from '@/features/messaging/components/image-preview-strip';
 import { useMenu } from '@/components/controls/menu';
+import Button from '@/components/controls/button';
 import type { ThreadType } from '@/features/messaging/types/thread';
 import type { ParticipantRole } from '@/features/messaging/types/thread';
 import styles from './compose-bar.module.scss';
@@ -252,11 +253,12 @@ export default function ComposeBar({
         tabIndex={-1}
       />
       <div className={styles.actionMenuAnchor}>
-        <button
+        <Button
           ref={actionBtnRef}
-          type="button"
-          className={`${styles.actionBtn}${!disabled ? ` ${styles.actionBtnEnabled}` : ''}`}
-          aria-label="Open action menu"
+          iconOnly
+          variant="quiet"
+          className={styles.actionBtn}
+          ariaLabel="Open action menu"
           aria-expanded={isMenuOpen}
           aria-haspopup="menu"
           aria-controls={isMenuOpen ? menuId : undefined}
@@ -271,7 +273,7 @@ export default function ComposeBar({
           }}
         >
           <HiPlus aria-hidden="true" />
-        </button>
+        </Button>
 
         {isMenuOpen &&
           menuPosition &&
@@ -331,16 +333,15 @@ export default function ComposeBar({
         aria-invalid={sendError && !disabled ? true : undefined}
       />
 
-      <button
-        type="button"
-        className={styles.sendBtn}
+      <Button
+        iconOnly
         onClick={handleSend}
         disabled={isSendDisabled}
-        aria-label="Send message"
-        aria-busy={isPending}
-      >
-        <HiPaperAirplane aria-hidden="true" className={styles.sendIcon} />
-      </button>
+        ariaLabel="Send message"
+        loading={isPending}
+        loader={null}
+        icon={<HiPaperAirplane aria-hidden="true" className={styles.sendIcon} />}
+      />
     </form>
   );
 }

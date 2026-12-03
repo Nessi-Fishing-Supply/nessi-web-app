@@ -1,0 +1,88 @@
+@use '@/styles/ds' as *;
+
+/* The onboarding choice pattern, shared by the wizard's Intent and Seller-type steps and the
+   seller onboarding modal: a "Back" text control and a radiogroup of option cards. It was copied
+   into all three stylesheets (plus the Back control into Fishing identity). */
+
+.back {
+  @include button-reset;
+
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  color: var(--text-brand);
+  font-size: var(--font-size-500);
+
+  // Underline on hover and focus; the color stays put (it used to darken to primary-700).
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+}
+
+.cards {
+  @include stack(var(--spacing-300));
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    gap: var(--spacing-600);
+  }
+}
+
+.card {
+  @include stack(var(--spacing-200));
+
+  flex: 1;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-700) var(--spacing-400);
+  border: var(--border-width-strong) solid var(--border-default);
+  border-radius: var(--radius-600);
+  background: var(--surface-raised);
+  text-align: center;
+  cursor: pointer;
+
+  // An option card: the warm state layer over its raised ground; the border stays put. The
+  // selected card absorbs hover.
+  @include interactive-surface(var(--surface-raised), '.cardSelected');
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.cardSelected {
+  border-color: var(--border-brand);
+  box-shadow: 0 0 0 var(--border-width-hairline) var(--border-brand);
+  background: var(--surface-brand-soft);
+}
+
+.cardIcon {
+  @include cluster(null, $justify: center);
+
+  font-size: var(--font-size-1300);
+  color: var(--text-brand);
+}
+
+.cardTitle {
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-700);
+  color: var(--text-primary);
+}
+
+.cardDescription {
+  font-size: var(--font-size-500);
+  color: var(--text-secondary);
+  line-height: var(--line-height-300);
+}
+
+.cardNote {
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-600);
+  color: var(--text-accent);
+}

@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
+import Button from '@/components/controls/button';
 import styles from './maker-story-block.module.scss';
 
 /**
@@ -58,9 +58,9 @@ export default function MakerStoryBlock({
           </cite>
         </blockquote>
         <p className={styles.narrative}>{narrative}</p>
-        <Link href={ctaHref} className={styles.cta}>
+        <Button href={ctaHref} variant="ghost" className={styles.cta}>
           {ctaLabel}
-        </Link>
+        </Button>
       </div>
     </div>
   );

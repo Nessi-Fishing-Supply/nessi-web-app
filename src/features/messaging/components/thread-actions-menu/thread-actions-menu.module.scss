@@ -1,4 +1,4 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // The conversation header's ⋮ menu: the shop-members row menu's construction (raised panel,
 // hairline, shadow-300) with the DS's 44px tap floor on every row.
@@ -8,77 +8,60 @@
   flex-shrink: 0;
 }
 
+// Placement only: the ink and glyph size of a quiet `Button`.
 .trigger {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: var(--radius-200);
-  color: var(--color-neutral-800);
-  cursor: pointer;
+  color: var(--text-strong);
 
   > svg {
-    width: 20px;
-    height: 20px;
-  }
-
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
   }
 }
 
 .menu {
+  @include stack(null);
+  @include surface-card(
+    var(--surface-overlay),
+    $radius: var(--radius-200),
+    $padding: var(--spacing-100) 0,
+    $elevation: var(--shadow-300)
+  );
+  @include hairline(all, var(--border-strong));
+
   position: absolute;
   right: 0;
   top: 100%;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  min-width: 200px;
-  padding: var(--spacing-100) 0;
-  background: var(--surface-overlay);
-  border: 1px solid var(--color-surface-600);
-  border-radius: var(--radius-200);
-  box-shadow: var(--shadow-300);
+  z-index: var(--z-sticky-raised);
+  min-width: var(--width-popover);
 }
 
 .item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include button-reset;
+  @include cluster(var(--spacing-200));
+
   width: 100%;
   min-height: var(--min-touch-target);
   padding: 0 var(--spacing-400);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   text-align: left;
   text-decoration: none;
   white-space: nowrap;
-  background: none;
-  border: none;
-  cursor: pointer;
 
   > svg {
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
+    width: var(--size-icon-300);
+    height: var(--size-icon-300);
   }
 
   // A menu item: the warm state layer over the menu's ground.
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 
   &:disabled {
@@ -88,5 +71,5 @@
 }
 
 .danger {
-  color: var(--color-error-700);
+  color: var(--text-error);
 }

@@ -1,11 +1,11 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .wizard {
+  @include stack(null);
+
   width: 100%;
-  max-width: 520px;
+  max-width: var(--dimension-3xl);
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
   min-height: 0;
   flex: 1;
   background: var(--surface-overlay);
@@ -30,16 +30,16 @@
 }
 
 .stepContent {
+  @include stack(null);
+
   flex: 1;
-  display: flex;
-  flex-direction: column;
   animation: fade-slide-in var(--duration-300) var(--easing-out);
 }
 
 @keyframes fade-slide-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(var(--spacing-200));
   }
 
   to {
@@ -49,7 +49,5 @@
 }
 
 .loading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }

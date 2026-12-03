@@ -1,11 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .container {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  flex-wrap: wrap;
+  @include cluster(var(--spacing-300), $wrap: true);
+
   flex: 1;
   min-width: 0;
 }
@@ -23,12 +20,11 @@
 }
 
 .clearAll {
+  @include button-reset;
+
   flex-shrink: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
   font-size: var(--font-size-400);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   font-weight: var(--font-weight-600);
   white-space: nowrap;
   min-height: var(--min-touch-target);
@@ -37,8 +33,8 @@
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }

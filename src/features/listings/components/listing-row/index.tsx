@@ -10,6 +10,7 @@ import {
   HiOutlineTrash,
 } from 'react-icons/hi';
 
+import { Button } from '@/components/controls';
 import Pill from '@/components/indicators/pill';
 import { LISTING_STATUS_LABELS, LISTING_STATUS_COLORS } from '@/features/listings/constants/status';
 import {
@@ -134,7 +135,7 @@ export default function ListingRow({
     <Image src={thumbnail} alt={listing.title} fill sizes="52px" style={{ objectFit: 'cover' }} />
   ) : (
     <span className={styles.thumbnailEmpty} aria-hidden="true">
-      <HiOutlineCamera size={20} />
+      <HiOutlineCamera />
     </span>
   );
 
@@ -149,7 +150,7 @@ export default function ListingRow({
           data-revealed={translateX < 0 ? 'true' : undefined}
         >
           <Link href={editHref} className={styles.swipeEdit} onClick={closeSwipe}>
-            <HiOutlinePencil size={18} aria-hidden="true" />
+            <HiOutlinePencil aria-hidden="true" />
             Edit
           </Link>
           <button
@@ -165,7 +166,7 @@ export default function ListingRow({
               }
             }}
           >
-            <HiOutlineTrash size={18} aria-hidden="true" />
+            <HiOutlineTrash aria-hidden="true" />
             Delete
           </button>
         </div>
@@ -248,19 +249,19 @@ export default function ListingRow({
         </div>
 
         {onActionsClick && (
-          <button
+          <Button
             ref={menuButtonRef}
-            type="button"
+            iconOnly
+            variant="quiet"
             className={styles.menuButton}
             onClick={() => {
               closeSwipe();
               onActionsClick(listing, menuButtonRef.current);
             }}
-            aria-label={`Actions for ${listing.title}`}
+            ariaLabel={`Actions for ${listing.title}`}
             aria-haspopup="dialog"
-          >
-            <HiOutlineDotsVertical size={20} aria-hidden="true" />
-          </button>
+            icon={<HiOutlineDotsVertical aria-hidden="true" />}
+          />
         )}
       </div>
     </div>

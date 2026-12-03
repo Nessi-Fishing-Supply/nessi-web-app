@@ -1,26 +1,27 @@
+@use '@/styles/ds' as *;
+
 // The frozen-order block. Warning ground, not error: nothing has gone wrong with the app, and
 // the order is waiting on a person.
 .notice {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300);
-  background-color: var(--color-warning-100);
-  border: 1px solid var(--color-warning-200);
-  border-radius: var(--radius-200);
-  color: var(--color-warning-700);
+  @include stack(var(--spacing-200));
+  @include surface-card(
+    var(--surface-warning),
+    $radius: var(--radius-200),
+    $padding: var(--spacing-300)
+  );
+  @include hairline(all, var(--border-warning));
+
+  color: var(--text-warning);
 }
 
 .head {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
 }
 
 .icon {
   flex-shrink: 0;
-  width: var(--spacing-500);
-  height: var(--spacing-500);
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
 }
 
 .title {
@@ -30,10 +31,9 @@
 }
 
 .report {
+  @include stack(var(--spacing-100));
+
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
   font-size: var(--font-size-500);
 
   dt {

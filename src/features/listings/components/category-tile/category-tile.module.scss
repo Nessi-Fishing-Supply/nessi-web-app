@@ -1,5 +1,4 @@
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 ////////////////////
 /// Category Tile
@@ -22,29 +21,25 @@
 
 .tile {
   position: relative;
+  isolation: isolate;
   display: block;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: var(--radius-300);
+  border-radius: var(--radius-card);
   overflow: hidden;
   text-decoration: none;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 65%) 0%,
-    rgb(0 0 0 / 65%) 36%,
-    rgb(0 0 0 / 0%) 76%
-  );
-  z-index: 1;
+  background: var(--film-tile); // DS: extraction.md:263
+  z-index: var(--z-local-1);
 }
 
 .label {
@@ -54,8 +49,8 @@
   bottom: var(--spacing-300);
   left: 0;
   right: 0;
-  z-index: 2;
+  z-index: var(--z-local-2);
   text-align: center;
-  color: var(--color-white);
+  color: var(--text-on-fill);
   padding: 0 var(--spacing-200);
 }

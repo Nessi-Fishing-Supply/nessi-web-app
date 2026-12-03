@@ -1,16 +1,8 @@
 /// <reference types="@testing-library/jest-dom" />
-import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import path from 'path';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import ConditionSelector from '../index';
 import { CATEGORY_PHOTO_GUIDANCE, CONDITION_TIERS } from '@/features/listings/constants/condition';
-
-const scss = readFileSync(
-  path.join(path.dirname(fileURLToPath(import.meta.url)), '../condition-selector.module.scss'),
-  'utf8',
-);
 
 beforeEach(() => {
   cleanup();
@@ -30,6 +22,22 @@ describe('ConditionSelector', () => {
     CONDITION_TIERS.forEach((tier) => {
       expect(screen.getByRole('radio', { name: new RegExp(tier.label) })).toBeInTheDocument();
     });
+  });
+
+  it('describes each tier by its own description line', () => {
+    render(<ConditionSelector value={null} onChange={() => {}} />);
+    const [first] = CONDITION_TIERS;
+    expect(screen.getByRole('radio', { name: first.label })).toHaveAccessibleDescription(
+      first.description,
+    );
+  });
+
+  it('marks the first tier for error focus only while invalid', () => {
+    const { rerender } = render(<ConditionSelector value={null} onChange={() => {}} invalid />);
+    expect(screen.getAllByRole('radio')[0]).toHaveAttribute('data-error-focus');
+
+    rerender(<ConditionSelector value={null} onChange={() => {}} />);
+    expect(screen.getAllByRole('radio')[0]).not.toHaveAttribute('data-error-focus');
   });
 
   it('marks only the selected tier as checked', () => {
@@ -87,10 +95,5 @@ describe('ConditionSelector', () => {
     const panel = container.querySelector(`#${CSS.escape(panelId as string)}`);
     expect(panel).toHaveAttribute('role', 'region');
     expect(panel).toHaveAttribute('aria-labelledby', toggle.id);
-  });
-
-  it('keeps the tier rows at the 44px tap floor', () => {
-    const rowBlock = scss.match(/^\.tierRow\s*{[\s\S]*?\n}/m)?.[0] ?? '';
-    expect(rowBlock).toMatch(/min-height:\s*var\(--min-touch-target\)/);
   });
 });

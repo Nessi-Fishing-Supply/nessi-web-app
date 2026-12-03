@@ -1,11 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $wrap: true);
+
   width: 100%;
   padding: var(--spacing-400);
   background: var(--surface-raised);
@@ -17,14 +14,13 @@
   flex-shrink: 0;
   width: var(--spacing-600);
   height: var(--spacing-600);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 }
 
 .body {
-  display: flex;
-  flex: 1 1 16rem;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
+
+  flex: 1 1 var(--dimension-sm);
   min-width: 0;
 }
 
@@ -36,5 +32,5 @@
   margin: 0;
   font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }

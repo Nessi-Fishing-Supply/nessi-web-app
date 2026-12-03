@@ -1,8 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import Link from 'next/link';
 import { HiStar } from 'react-icons/hi';
+import Avatar from '@/components/controls/avatar';
+import Button from '@/components/controls/button';
 import { countLabel, formatPrice } from '@/features/shared/utils/format';
 import styles from './shop-highlight.module.scss';
 
@@ -61,20 +62,9 @@ export default function ShopHighlight({
         <span className={styles.shopBadge}>Shop</span>
         <div className={styles.heroIdentity}>
           <div className={styles.avatar}>
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={shopName}
-                width={40}
-                height={40}
-                sizes="40px"
-                style={{ objectFit: 'cover' }}
-              />
-            ) : (
-              <span className={styles.avatarFallback} aria-hidden="true">
-                {shopName.charAt(0).toUpperCase()}
-              </span>
-            )}
+            {/* The photo is named for the shop, as it always was; the initials stand in for a
+                name printed beside them, so they stay out of the accessibility tree. */}
+            <Avatar size="md" name={shopName} imageUrl={avatarUrl} decorative={!avatarUrl} />
           </div>
           <div className={styles.heroMeta}>
             <p className={styles.heroName}>{shopName}</p>
@@ -117,9 +107,9 @@ export default function ShopHighlight({
             </span>
             <span className={styles.sales}>{countLabel(salesCount, 'sale')}</span>
           </div>
-          <Link href={shopUrl} className={styles.cta}>
+          <Button href={shopUrl} variant="primary" size="sm">
             Visit shop
-          </Link>
+          </Button>
         </div>
       </div>
     </article>

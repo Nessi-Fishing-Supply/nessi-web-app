@@ -1,8 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .page {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   align-items: center;
   justify-content: center;
   min-height: calc(100dvh - var(--shell-top-inset)); /* the minimal TopBar sets body.hasTopBar */

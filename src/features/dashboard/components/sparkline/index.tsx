@@ -13,7 +13,7 @@ interface SparklineProps {
 
 export default function Sparkline({
   data,
-  color = 'var(--color-primary-400)',
+  color = 'var(--fill-brand-mark)',
   width = 120,
   height = 32,
   className,

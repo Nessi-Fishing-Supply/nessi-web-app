@@ -23,7 +23,7 @@
   transition: color var(--motion-quick) var(--ease-standard);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -82,7 +82,7 @@
   // --surface-nav resolves to — so on the green TopBar that ring is the same colour as the bar
   // behind it (1:1 contrast, invisible). White gives ~19:1 here. WCAG 2.4.7 / 1.4.11.
   &:focus-visible {
-    outline-color: var(--color-white);
+    outline-color: var(--border-on-fill);
   }
 
   // Pill geometry so the hover wash matches the bar's other controls (SearchPill,

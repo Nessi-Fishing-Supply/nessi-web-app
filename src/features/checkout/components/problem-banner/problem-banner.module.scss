@@ -1,25 +1,20 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .banner {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-300);
-  padding: var(--spacing-400);
-  border: 1px solid var(--color-error-200);
-  border-radius: var(--radius-300);
-  background-color: var(--color-error-100);
+  @include cluster(var(--spacing-300), $align: flex-start);
+  @include surface-card(var(--surface-error));
+  @include hairline(all, var(--border-error-soft));
 }
 
 .icon {
   flex-shrink: 0;
   font-size: var(--font-size-900);
-  color: var(--color-error-700);
+  color: var(--text-error);
 }
 
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   min-width: 0;
 }
 
@@ -27,34 +22,28 @@
   margin: 0;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-error-700);
+  color: var(--text-error);
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  @include list-reset;
+  @include stack(var(--spacing-200));
 
   li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-50);
+    @include stack(var(--spacing-50));
   }
 }
 
 .itemTitle {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
@@ -62,27 +51,25 @@
 .reason {
   font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-400);
+  @include cluster(var(--spacing-400), $wrap: true);
 }
 
 .cartLink {
+  @include cluster(null);
+
   display: inline-flex;
-  align-items: center;
   min-height: var(--min-touch-target);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }

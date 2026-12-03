@@ -1,16 +1,17 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  border-radius: var(--radius-200);
-  border: 1px solid var(--color-surface-500);
+  @include cluster(var(--spacing-300), $align: flex-start);
+  @include surface-card(
+    null,
+    $radius: var(--radius-200),
+    $padding: var(--spacing-300),
+    $border: true
+  );
 
   /* The real order card reserves this rail for its escrow status stripe. Holding the space
      keeps the row from jumping sideways when the order arrives. */
-  border-left: 3px solid transparent;
+  border-left: var(--border-width-heavy) solid transparent;
 
   @include breakpoint(md) {
     align-items: center;
@@ -18,23 +19,22 @@
   }
 }
 
-/* 60/80px and a 4px radius are the real `.thumbnail` in order-card.module.scss. */
+/* The real `.thumbnail` in order-card.module.scss: thumb-md, thumb-lg from md. */
 .thumbnail {
   display: block;
   flex-shrink: 0;
-  width: 60px;
-  height: 60px;
+  width: var(--size-thumb-md);
+  height: var(--size-thumb-md);
 
   @include breakpoint(md) {
-    width: 80px;
-    height: 80px;
+    width: var(--size-thumb-lg);
+    height: var(--size-thumb-lg);
   }
 }
 
 .details {
+  @include stack(var(--spacing-100));
+
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
 }

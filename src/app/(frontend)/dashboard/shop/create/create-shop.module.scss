@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .page {
   @include dashboard-form-page;
@@ -11,20 +9,16 @@
 }
 
 .subtitle {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
+
   margin-bottom: var(--spacing-600);
 }
 
 .explainer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+  @include surface-card($border: true);
+
   margin-bottom: var(--spacing-600);
-  padding: var(--spacing-400);
-  background: var(--surface-raised);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-300);
 }
 
 .explainerTitle {
@@ -32,16 +26,14 @@
 }
 
 .points {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+  @include meta-text(var(--font-size-500));
+
   padding-left: var(--spacing-400);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
   line-height: var(--line-height-300);
 
   strong {
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
     font-weight: var(--font-weight-600);
   }
 }

@@ -246,8 +246,8 @@ export default function PayStep({ state, error, holdEnded, test }: PayStepProps)
 
       {state === 'loading' && (
         <SkeletonGroup label="Loading the card form" className={styles.card}>
-          <Skeleton height={44} />
-          <Skeleton height={44} />
+          <Skeleton height="button" />
+          <Skeleton height="button" />
         </SkeletonGroup>
       )}
 
@@ -255,7 +255,7 @@ export default function PayStep({ state, error, holdEnded, test }: PayStepProps)
         <div className={styles.card} aria-busy={!elementReady}>
           {!elementReady && (
             <SkeletonGroup label="Loading the card form">
-              <Skeleton height={44} />
+              <Skeleton height="button" />
             </SkeletonGroup>
           )}
           <PaymentElement

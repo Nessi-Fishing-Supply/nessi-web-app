@@ -1,51 +1,48 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // The sheet supplies the heading, the top gutter and the side gutters. Everything here sits on
 // BottomSheet's --surface-raised ground, one step darker than the centered Modal panel this used
 // to open on, so every fill below is re-seated one step to keep the same separation it had.
 
 .listingContext {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+  @include hairline(bottom);
+
   padding-bottom: var(--spacing-400);
-  border-bottom: 1px solid var(--color-surface-500);
   margin-bottom: var(--spacing-400);
 }
 
 .listingTitle {
+  margin: 0;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  margin: 0;
   line-height: var(--line-height-200);
+  color: var(--text-primary);
 }
 
+// The quieter neutral-600 was 3.95:1 on the sheet's --surface-raised ground.
 .listingPrice {
-  font-size: var(--font-size-400);
+  @include meta-text(var(--font-size-400));
 
-  // 3.95:1 at neutral-600 on the sheet's --surface-raised ground; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
   margin: 0;
 }
 
 .inputGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
+
   margin-bottom: var(--spacing-400);
 }
 
 .inputLabel {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .inputWrapper {
+  @include cluster(null);
+
   position: relative;
-  display: flex;
-  align-items: center;
 }
 
 .currencySymbol {
@@ -53,7 +50,7 @@
   left: var(--spacing-300);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
@@ -61,12 +58,12 @@
   width: 100%;
   height: var(--height-btn-lg);
   padding: var(--spacing-300) var(--spacing-300) var(--spacing-300) var(--spacing-600);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-400);
+  border: var(--hairline);
+  border-radius: var(--radius-control);
 
   // Lighter than the sheet it sits on, so the field reads as a well rather than as flat sheet.
   background-color: var(--surface-overlay);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
 
@@ -75,61 +72,54 @@
   @include field-border;
 
   &::placeholder {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
     font-weight: var(--font-weight-400);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--color-primary-400);
+    border-color: var(--border-field-focus);
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--opacity-faint);
     cursor: not-allowed;
   }
 }
 
 .priceInputError {
-  border-color: var(--color-error-500);
+  border-color: var(--border-error);
 
   &:focus {
-    border-color: var(--color-error-500);
+    border-color: var(--border-error);
   }
 }
 
 .errorMessage {
-  font-size: var(--font-size-400);
-  color: var(--color-error-500);
-  margin: 0;
+  @include text-error(var(--font-size-400));
 }
 
 .feeBreakdown {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300);
+  @include stack(var(--spacing-200));
 
   // --surface-raised would land 1.000:1 on the sheet and the card would disappear; --surface-page
   // keeps the one-step separation the card had against the centered modal's --surface-overlay.
-  background-color: var(--surface-page);
-  border-radius: var(--radius-300);
+  @include surface-card(var(--surface-page), $padding: var(--spacing-300));
+
   margin-bottom: var(--spacing-400);
 }
 
 .feeRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include section-header(null);
+  @include meta-text(var(--font-size-500));
 }
 
 .feeRowTotal {
+  @include hairline(top);
+
   padding-top: var(--spacing-200);
-  border-top: 1px solid var(--color-surface-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 // The sheet body has no bottom gutter of its own — its content owns it, plus the home indicator.

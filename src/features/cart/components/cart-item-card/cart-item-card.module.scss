@@ -1,28 +1,23 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .card {
+  // Recessed row against the bright --surface-overlay CartSummary beside it — the same
+  // hierarchy the guest cart uses (.guestItem / .guestSubtotal).
+  @include surface-card($padding: var(--spacing-300));
+
   position: relative;
   display: flex;
-  flex-direction: row;
   gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  border-radius: var(--radius-300);
-
-  // Recessed row against the bright --surface-overlay CartSummary beside it — the same
-  // hierarchy the guest cart uses (.guestItem / .guestSubtotal). neutral-100 here was a
-  // cool gray next to warm parchment, and only 1.006:1 from --surface-overlay.
-  background-color: var(--surface-raised);
 }
 
 .thumbnail {
   position: relative;
+  display: block;
   flex-shrink: 0;
-  width: 80px;
-  height: 80px;
+  width: var(--size-thumb-lg);
+  height: var(--size-thumb-lg);
   border-radius: var(--radius-200);
   overflow: hidden;
-  display: block;
 
   // Recessed well on the --surface-raised card: neutral-200 would be 1.010:1 here and
   // the empty-photo placeholder below would vanish. --surface-page holds 1.120:1.
@@ -36,61 +31,54 @@
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
+
   flex: 1;
   min-width: 0;
   padding-right: var(--spacing-600);
 }
 
 .title {
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
-  text-decoration: none;
-
   // Two lines before truncating: a one-line ellipsis made "Shimano Stradic FL 2500…" and
   // "Shimano Stradic FL 4000…" the same row on a phone.
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
+  @include line-clamp(2);
+
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
+  text-decoration: none;
   overflow-wrap: anywhere;
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
-.meta {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  gap: var(--spacing-200);
+.meta,
+.quantityRow {
+  @include cluster(var(--spacing-200), $wrap: true);
+}
+
+.quantityRow {
+  margin-top: var(--spacing-100);
 }
 
 .pricing {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
 }
 
 .currentPrice {
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .oldPrice {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
 }
 
 .priceChangedNotice {
@@ -99,82 +87,43 @@
 
 // Same slot and pill as "Price changed", with the reason beside it.
 .heldNotice {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include cluster(var(--spacing-100), $wrap: true);
+
   margin-top: var(--spacing-50);
 }
 
-.heldText {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-}
-
-.quantityRow {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  gap: var(--spacing-200);
-  margin-top: var(--spacing-100);
-}
-
+.heldText,
 .available {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-400));
 }
 
 .lineTotal {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 
   strong {
     font-weight: var(--font-weight-600);
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
   }
 }
 
+// Placement only: the corner, the ink and the glyph size of a quiet `Button`.
 .removeButton {
   position: absolute;
   top: var(--spacing-300);
   right: var(--spacing-300);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: var(--spacing-200);
-  border: none;
-  border-radius: var(--radius-200);
-  background-color: transparent;
-  color: var(--color-neutral-700);
-  cursor: pointer;
+  color: var(--text-secondary);
 
   svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: var(--opacity-disabled);
-    cursor: not-allowed;
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 
   @include breakpoint(sm) {
-    width: 32px;
-    height: 32px;
-
     svg {
-      width: 18px;
-      height: 18px;
+      width: var(--size-icon-300);
+      height: var(--size-icon-300);
     }
   }
 }
@@ -182,58 +131,55 @@
 // Ship-or-collect choice for a listing that offers both (audit M4). Two segmented options that
 // wrap on a narrow phone; each is a 44px tap target with a visible focus ring.
 .fulfillment {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200), $wrap: true, $align: null);
+
   margin-top: var(--spacing-100);
   min-width: 0;
 }
 
 .fulfillmentOption {
+  @include cluster(var(--spacing-200));
+
   display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-100) var(--spacing-300);
-  border: 1px solid var(--color-neutral-400);
+  border: var(--border-width-hairline) solid var(--border-control);
   border-radius: var(--radius-circle);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   cursor: pointer;
 
   // An option: the warm state layer; the border stays put (green means selected).
   @include interactive-surface($not: '.fulfillmentOptionSelected');
 
   &:has(.fulfillmentInput:focus-visible) {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .fulfillmentOptionSelected {
-  border-color: var(--color-primary-500);
-  background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
+  border-color: var(--border-selected);
+  background-color: color-mix(in srgb, var(--fill-primary) 8%, transparent);
 }
 
 .fulfillmentInput {
-  width: 16px;
-  height: 16px;
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
   margin: 0;
-  accent-color: var(--color-primary-500);
+  accent-color: var(--fill-primary);
 }
 
 .pickupLine {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include cluster(var(--spacing-100));
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 
   svg {
     flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 }

@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Below lg: icon-then-row disclosure on the green bar. The <form> itself carries no visual
    chrome and no layout weight beyond the 44px toggle — the expanded row is an overlay (see .row
@@ -7,12 +6,17 @@
    At lg and up the toggle is gone and the row is a permanent field in the bar (see the lg
    overrides on .toggle, .row, .inner and .field). */
 .form {
-  display: flex;
-  align-items: center;
+  @include cluster(null);
 
   @include breakpoint(lg) {
     width: 100%;
     min-width: 0;
+
+    /* lg: the field is always there, so there is nothing to toggle. Two classes, so it outranks
+       the Button's own display whatever order the chunks load in. */
+    .toggle {
+      display: none;
+    }
   }
 
   /* Deliberately NOT position: relative. .row (below) is position: absolute with
@@ -23,25 +27,14 @@
      tracking the bar's bottom edge. */
 }
 
+/* The quiet icon Button; this class sets the ink, the glyph and the bar's white wash. */
 .toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-circle);
-  background: none;
-  color: var(--color-white); /* 9.96:1 on --surface-nav */
-  cursor: pointer;
+  color: var(--text-on-fill); /* 9.96:1 on --surface-nav */
 
   > svg {
-    /* No 20px --size-icon-* token exists (16/22/24) — --spacing-500 is the DS's
-       own 20x20 svg size for this icon. */
-    width: var(--spacing-500);
-    height: var(--spacing-500);
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
   }
 
   // The one white wash on the green bar: 10% hover, 16% pressed.
@@ -52,13 +45,8 @@
        IS --surface-nav (#1e4a40) — 1:1 on this bar, invisible. This override is
        mandatory, matching the same pattern already used by the brand link and
        the light-tone cart icon. */
-    outline: 2px solid var(--surface-page);
+    outline: var(--focus-ring-width) solid var(--surface-page);
     outline-offset: var(--focus-ring-offset);
-  }
-
-  /* lg: the field is always there, so there is nothing to toggle. */
-  @include breakpoint(lg) {
-    display: none;
   }
 }
 
@@ -128,37 +116,36 @@
 }
 
 .field {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   height: var(--height-btn-md); /* 44 — a real tap target, not the DS's ~33px pill */
   padding-inline: var(--spacing-300);
-  border: 1px solid var(--color-surface-800); /* 3.81:1 — the DS's own pill/row pair is 1.15:1 */
-  border-radius: var(--radius-800);
+  border: var(--border-width-hairline) solid var(--border-field); /* 3.81:1 — the DS's own pill/row pair is 1.15:1 */
+  border-radius: var(--radius-pill);
   background: var(--surface-sunken);
 
   &:focus-within {
-    box-shadow: 0 0 0 2px var(--color-primary-500); /* 6.64:1 on --surface-page */
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color); /* 6.64:1 on --surface-page */
 
     /* box-shadow is dropped in forced-colors mode; this becomes a real, visible
        outline there while staying invisible (transparent) everywhere else. */
-    outline: 2px solid transparent;
+    outline: var(--focus-ring-width) solid transparent;
 
     /* lg: the field sits on the forest bar, where --color-primary-500 is the bar's own ground and
        the ring would vanish. The page parchment, drawn outside the border, reads at 9.96:1. */
     @include breakpoint(lg) {
       box-shadow: none;
-      outline: 2px solid var(--surface-page);
+      outline: var(--focus-ring-width) solid var(--surface-page);
       outline-offset: var(--focus-ring-offset);
     }
   }
 }
 
 .icon {
-  display: flex;
-  align-items: center;
+  @include cluster(null);
+
   flex-shrink: 0;
-  color: var(--color-surface-800); /* 3.31:1, non-text glyph */
+  color: var(--text-warm-muted); /* 3.31:1, non-text glyph */
 
   > svg {
     width: var(--size-icon-200);
@@ -172,7 +159,7 @@
   border: none;
   outline: none;
   background: transparent;
-  color: var(--color-neutral-900); /* 11.36:1 */
+  color: var(--text-primary); /* 11.36:1 */
 
   /* 16px, not the DS's 13px: below 16px iOS/iPadOS zooms the page on focus. */
   font-size: var(--font-size-750);
@@ -181,7 +168,7 @@
 
   &::placeholder {
     /* 6.82:1 — the DS's own #7a6e62 placeholder is 3.31:1, fails AA for text. */
-    color: var(--color-surface-900);
+    color: var(--text-warm);
   }
 
   &::-webkit-search-cancel-button {
@@ -189,30 +176,19 @@
   }
 }
 
+/* Quiet icon Buttons inside the field: the warm ink and the 16px glyph. */
 .clear,
 .submit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-circle);
-  background: none;
-  color: var(--color-surface-800);
-  cursor: pointer;
+  color: var(--text-warm-muted);
 
   > svg {
     width: var(--size-icon-200);
     height: var(--size-icon-200);
   }
 
-  @include interactive-tint;
-
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }

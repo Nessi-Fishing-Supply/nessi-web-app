@@ -177,36 +177,38 @@ const PHOTO_DARK = fixturePhoto('Dark photo', 0.8);
 // Token reference data
 // ═══════════════════════════════════════════════════════════════════
 
+// Swatches name a token, never a hex: the fill is `var(--color-…)` and the printed value is read
+// from the live :root, so this page cannot drift from src/styles/tokens.scss.
 const GREEN_COLORS = [
-  { name: 'primary-100', hex: '#d6e9e4' },
-  { name: 'primary-300', hex: '#6bad99' },
-  { name: 'primary-500', hex: '#1e4a40' },
-  { name: 'primary-600', hex: '#163831' },
-  { name: 'primary-700', hex: '#0e2822' },
+  { name: 'primary-100' },
+  { name: 'primary-300' },
+  { name: 'primary-500' },
+  { name: 'primary-600' },
+  { name: 'primary-700' },
 ];
 
 const ORANGE_COLORS = [
-  { name: 'accent-100', hex: '#fbe9d9' },
-  { name: 'accent-300', hex: '#eea86b' },
-  { name: 'accent-500', hex: '#e27739', desc: 'fills only' },
-  { name: 'accent-700', hex: '#b55a28' },
-  { name: 'accent-800', hex: '#8a4018', desc: 'orange text' },
+  { name: 'accent-100' },
+  { name: 'accent-300' },
+  { name: 'accent-500', desc: 'fills only' },
+  { name: 'accent-700' },
+  { name: 'accent-800', desc: 'orange text' },
 ];
 
 const SAND_COLORS = [
-  { name: 'surface-100', hex: '#faf7f2', desc: 'overlay' },
-  { name: 'surface-200', hex: '#f5eddf', desc: 'raised' },
-  { name: 'surface-300', hex: '#ede0cb', desc: 'page' },
-  { name: 'surface-400', hex: '#e3d1b4', desc: 'sunken' },
-  { name: 'surface-800', hex: '#7a6e62', desc: 'sand text' },
+  { name: 'surface-100', desc: 'overlay' },
+  { name: 'surface-200', desc: 'raised' },
+  { name: 'surface-300', desc: 'page' },
+  { name: 'surface-400', desc: 'sunken' },
+  { name: 'surface-800', desc: 'sand text' },
 ];
 
 const SURFACE_TOKENS = [
-  { name: '--surface-page', desc: 'surface-300', hex: '#ede0cb' },
-  { name: '--surface-raised', desc: 'surface-200 · cards', hex: '#f5eddf' },
-  { name: '--surface-overlay', desc: 'surface-100 · modal', hex: '#faf7f2' },
-  { name: '--surface-sunken', desc: 'surface-400 · inset', hex: '#e3d1b4' },
-  { name: '--surface-nav', desc: 'primary-500 · top nav', hex: '#1e4a40' },
+  { name: '--surface-page', desc: 'surface-300' },
+  { name: '--surface-raised', desc: 'surface-200 · cards' },
+  { name: '--surface-overlay', desc: 'surface-100 · modal' },
+  { name: '--surface-sunken', desc: 'surface-400 · inset' },
+  { name: '--surface-nav', desc: 'primary-500 · top nav' },
 ];
 
 const SPACING_ITEMS = [
@@ -372,16 +374,28 @@ function Card({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function ColorRow({ colors }: { colors: { name: string; hex: string; desc?: string }[] }) {
+/** Live :root values for a set of custom properties, read once mounted (the server has none). */
+function useRootValues(names: string[]) {
+  const mounted = useIsMounted();
+  return useMemo(() => {
+    if (!mounted) return {} as Record<string, string>;
+    const style = getComputedStyle(document.documentElement);
+    return Object.fromEntries(names.map((n) => [n, style.getPropertyValue(n).trim()]));
+  }, [mounted, names]);
+}
+
+function ColorRow({ colors }: { colors: { name: string; desc?: string }[] }) {
+  const names = useMemo(() => colors.map((c) => `--color-${c.name}`), [colors]);
+  const values = useRootValues(names);
   return (
     <div className={styles.colorRow}>
       {colors.map((c) => (
         <div key={c.name} className={styles.colorSwatch}>
-          <div className={styles.swatchFill} style={{ background: c.hex }} />
+          <div className={styles.swatchFill} style={{ background: `var(--color-${c.name})` }} />
           <div className={styles.swatchInfo}>
             <div className={styles.swatchName}>{c.name}</div>
             <div className={styles.swatchHex}>
-              {c.hex}
+              {values[`--color-${c.name}`] ?? ''}
               {c.desc ? ` · ${c.desc}` : ''}
             </div>
           </div>
@@ -566,7 +580,7 @@ export default function ComponentShowcase() {
           <div className={styles.surfaceRow}>
             {SURFACE_TOKENS.map((s) => (
               <div key={s.name} className={styles.surfaceSwatch}>
-                <div className={styles.surfaceFill} style={{ background: s.hex }} />
+                <div className={styles.surfaceFill} style={{ background: `var(${s.name})` }} />
                 <div className={styles.surfaceInfo}>
                   <div className={styles.surfaceName}>{s.name}</div>
                   <div className={styles.surfaceDesc}>{s.desc}</div>

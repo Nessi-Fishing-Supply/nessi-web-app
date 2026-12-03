@@ -26,16 +26,17 @@ matches the DS _design_ (layout, density, composition, hierarchy), never by whet
 
 **Three layers** (know which one your work has reached):
 
-1. **Tokens** — ONE master library, `src/styles/tokens.scss` (~396 custom properties), emitted once by
+1. **Tokens** — ONE master library, `src/styles/tokens.scss` (~500 custom properties), emitted once by
    `globals.scss`, in three tiers: primitives (ramps: `--color-*-{step}`, `--spacing-*`,
-   `--font-size-*`, `--border-width-*`, …), semantic roles (`--text-*`, `--surface-*`, `--border-*`,
-   `--fill-*`, `--radius-card`, `--z-modal`, …) and shared component sizes (`--size-avatar-*`,
-   `--min-touch-target`, …). **Components consume semantic tokens and mixins; no literals.** Every
+   `--font-size-*`, `--dimension-*`, `--border-width-*`, …), semantic roles (`--text-*`, `--surface-*`,
+   `--border-*`, `--fill-*`, `--film-*`, `--radius-card`, `--z-modal`, …) and shared component sizes
+   (`--size-avatar-*`, `--size-thumb-*`, `--height-hero*`, `--condition-*`, `--min-touch-target`, …).
+   **Components consume semantic tokens and mixins; no literals, no raw palette, one entry.** Every
    stylesheet starts with exactly `@use '@/styles/ds' as *;` (all mixins). `pnpm lint:styles` fails
-   on a literal value, a raw palette color outside `src/styles/`, or any other `@use`; unmigrated
-   files are listed in `stylelint/design-system-baseline.json` and the list only shrinks. Rules,
-   tiers, how to add a token and the literal allowlist: `src/styles/CLAUDE.md`. Live library at
-   `/dev/components#tokens`.
+   on a literal value, a raw palette color outside `src/styles/`, any other `@use`, an unread token,
+   an unreachable class or SCSS growth past the recorded budget — in every stylesheet, with no
+   exemption list. Rules, tiers, how to add a token and the short literal allowlist:
+   `src/styles/CLAUDE.md`. Live library at `/dev/components#tokens`.
 2. **Primitives** — `src/components/**` and feature components. Catalogue with per-component gaps:
    `docs/design/v1/components/placement.md`.
 3. **Page bodies** — the routes under `src/app/(frontend)/`.
@@ -66,7 +67,9 @@ statement about that phase, never about the program's goal above.
 - **Dev server:** `pnpm dev`
 - **Build:** `pnpm build`
 - **Lint:** `pnpm lint`
-- **Lint styles:** `pnpm lint:styles`
+- **Lint styles:** `pnpm lint:styles` — stylelint (no literals, semantic colors only, one `@use`), unused tokens, unreachable classes and the SCSS budget, over every stylesheet
+- **SCSS budget:** `pnpm lint:budget` (also in `lint:styles`) — total SCSS code lines may not grow
+  past the figure recorded in `scripts/scss-budget.mjs` plus 2%, and no module may pass 400 lines.
 - **Lint CSS-module keys:** `pnpm lint:css-keys` — fails on `styles.foo` where the imported module
   defines no `.foo`. That reference renders **no class at all**, and nothing else in the toolchain
   can see it: TypeScript types the import as an index signature, the stylesheet is valid, and in a
@@ -271,7 +274,7 @@ When building a feature that hits these thresholds, flag it for domain evaluatio
 
 ### Styling
 
-SCSS with CSS Modules for component-scoped styles. Global variables in `src/styles/variables/`, responsive breakpoints in `src/styles/mixins/breakpoints.scss`. CSS Modules use flat class names (not BEM) since module scoping makes BEM redundant.
+SCSS with CSS Modules for component-scoped styles. Every design value is a token in `src/styles/tokens.scss`; every stylesheet reaches the mixins and the breakpoint scale through `@use '@/styles/ds' as *;` (`src/styles/mixins/breakpoints.scss` holds the breakpoints). CSS Modules use flat class names (not BEM) since module scoping makes BEM redundant.
 
 **Mobile-first is mandatory.** Nessi is a consumer marketplace — the majority of users browse, buy, and list gear on their phones. All styles must be written for the smallest screen first, then progressively enhanced with `@include breakpoint()` for larger viewports. Never write `max-width` media queries or desktop-first styles that get overridden downward. See `src/styles/CLAUDE.md` for the full mobile-first guide.
 
@@ -323,7 +326,7 @@ All file and folder names use **kebab-case**, enforced by `eslint-plugin-check-f
   loads and a CSS-module import is a proxy that invents `_<key>_<file hash>` for any key, real or
   misspelled — the assertion checks the proxy, not the code.
 - **TypeScript** — `strict: true`. Run `pnpm typecheck` for standalone type checking.
-- **CI** — GitHub Actions runs lint, lint:styles, typecheck, format:check, test:run, and build on every PR and push to main.
+- **CI** — GitHub Actions runs lint, lint:styles, lint:css-keys, typecheck, format:check, test:run, and build on every PR and push to main.
 - **Layout measures are mixins too.** `src/styles/mixins/layout.scss` defines `dashboard-page` and
   `dashboard-form-page`. Before them the dashboard's pages capped themselves at four different
   widths, so the content column moved as you navigated beside a sidebar that did not.

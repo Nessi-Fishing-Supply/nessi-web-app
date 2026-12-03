@@ -219,7 +219,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
         tabIndex={-1}
         aria-hidden="true"
         onChange={handleHiddenInputChange}
-        style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: 0, height: 0 }}
+        className="sr-only"
       />
 
       {error && (

@@ -9,7 +9,7 @@ import { HiCheckCircle, HiOutlineClock, HiXCircle } from 'react-icons/hi';
 import Container from '@/components/layout/container';
 import InlineBanner from '@/components/indicators/inline-banner';
 import BuyerProtection from '@/components/indicators/buyer-protection';
-import buttonStyles from '@/components/controls/button/button.module.scss';
+import Button from '@/components/controls/button';
 import { useAuth } from '@/features/auth/context';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { useCheckoutStatus } from '@/features/checkout/hooks/use-checkout';
@@ -21,9 +21,6 @@ import MetaLine from '@/components/indicators/meta-line';
 import styles from './checkout-complete.module.scss';
 
 const MAX_POLLS = 30;
-
-const primaryLink = `${buttonStyles.base} ${buttonStyles.primary} ${buttonStyles.md}`;
-const secondaryLink = `${buttonStyles.base} ${buttonStyles.ghost} ${buttonStyles.md}`;
 
 /**
  * `/checkout/complete?checkout=<id>` — where a paid checkout lands, both after an in-page card
@@ -72,9 +69,9 @@ export default function CheckoutComplete() {
             We couldn’t find that checkout. If you paid, your orders are in your account.
           </p>
           <div className={styles.actions}>
-            <Link href="/dashboard/orders" className={primaryLink}>
+            <Button href="/dashboard/orders" variant="primary">
               Your orders
-            </Link>
+            </Button>
           </div>
         </div>
       </Container>
@@ -92,12 +89,12 @@ export default function CheckoutComplete() {
             is still running, try again with the same card or another one.
           </p>
           <div className={styles.actions}>
-            <Link href="/checkout?step=pay" className={primaryLink}>
+            <Button href="/checkout?step=pay" variant="primary">
               Try again
-            </Link>
-            <Link href="/cart" className={secondaryLink}>
+            </Button>
+            <Button href="/cart" variant="ghost">
               Back to cart
-            </Link>
+            </Button>
           </div>
         </div>
       </Container>
@@ -118,12 +115,12 @@ export default function CheckoutComplete() {
             want to try again.
           </p>
           <div className={styles.actions}>
-            <Link href="/cart" className={primaryLink}>
+            <Button href="/cart" variant="primary">
               Back to cart
-            </Link>
-            <Link href="/search" className={secondaryLink}>
+            </Button>
+            <Button href="/search" variant="ghost">
               Keep browsing
-            </Link>
+            </Button>
           </div>
         </div>
       </Container>
@@ -145,9 +142,9 @@ export default function CheckoutComplete() {
           </p>
           {gaveUp && (
             <div className={styles.actions}>
-              <Link href="/dashboard/orders" className={primaryLink}>
+              <Button href="/dashboard/orders" variant="primary">
                 Your orders
-              </Link>
+              </Button>
             </div>
           )}
         </div>
@@ -261,12 +258,12 @@ export default function CheckoutComplete() {
         )}
 
         <div className={styles.actions}>
-          <Link href="/dashboard/orders" className={primaryLink}>
+          <Button href="/dashboard/orders" variant="primary">
             View your orders
-          </Link>
-          <Link href="/search" className={secondaryLink}>
+          </Button>
+          <Button href="/search" variant="ghost">
             Keep browsing
-          </Link>
+          </Button>
         </div>
       </div>
 

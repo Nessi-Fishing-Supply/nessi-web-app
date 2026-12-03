@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 /* Same colors and reasoning as rating-display: accent-700 solid against surface-800 outline. */
 
 .stars {
@@ -8,9 +10,9 @@
 }
 
 .filled {
-  color: var(--color-accent-700);
+  color: var(--fill-accent-strong);
 }
 
 .empty {
-  color: var(--color-surface-800);
+  color: var(--text-warm-muted);
 }

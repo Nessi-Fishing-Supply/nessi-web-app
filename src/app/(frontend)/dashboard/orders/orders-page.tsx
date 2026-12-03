@@ -85,14 +85,15 @@ export default function OrdersPage() {
               <Skeleton height={120} radius="lg" />
             </SkeletonGroup>
           ) : isOrderNotFound ? (
-            <div className={styles.notFound}>
-              <p className={styles.notFoundText}>
-                That order isn’t one of yours, or it no longer exists.
-              </p>
-              <Button variant="ghost" onClick={handleClose}>
-                Back to orders
-              </Button>
-            </div>
+            <EmptyState
+              compact
+              message="That order isn’t one of yours, or it no longer exists."
+              action={
+                <Button variant="ghost" onClick={handleClose}>
+                  Back to orders
+                </Button>
+              }
+            />
           ) : selectedOrder ? (
             <OrderDetailPanel order={selectedOrder} onClose={handleClose} />
           ) : null}

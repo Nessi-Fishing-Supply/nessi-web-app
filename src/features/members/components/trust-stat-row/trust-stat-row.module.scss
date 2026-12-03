@@ -1,15 +1,13 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   width: 100%;
   padding: var(--spacing-400);
   background: var(--surface-overlay);
   border-radius: var(--radius-300);
-  border: 1px solid var(--color-neutral-200);
+  border: var(--hairline);
   box-shadow: var(--shadow-100);
 
   @include breakpoint(md) {
@@ -19,38 +17,32 @@
 }
 
 .topRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
 }
 
 .identity {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+
   flex: 1;
   min-width: 0;
 }
 
 .name {
+  @include truncate;
+
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
 }
 
 .ratingRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include cluster(var(--spacing-100));
 }
 
 .stars {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: var(--spacing-50);
 }
 
 ////////////////////
@@ -59,26 +51,26 @@
 /// Measured on `--surface-overlay` (#faf7f2), this card's ground. Star glyphs are non-text UI,
 /// so the bar is WCAG 1.4.11's 3:1.
 ///
-/// A solid star stays `--color-accent-600` at 3.52:1 — it clears the bar, so the DS value stands.
-/// An empty star stays `--color-neutral-300` at 1.25:1 on purpose: absence is read by POSITION in
-/// a five-slot row, not by the glyph's own contrast, and darkening it would make an unearned star
-/// look earned.
+/// A solid star is `--fill-accent-strong` (accent-700, 4.41:1), the star role RatingDisplay also
+/// reads (it was accent-600 at 3.52:1). An empty star is `--fill-track` (neutral-300) at 1.25:1 on
+/// purpose: absence is read by POSITION in a five-slot row, not by the glyph's own contrast, and
+/// darkening it would make an unearned star look earned.
 ///
 /// The half star is the one that was broken. It was a whole glyph in `--color-accent-300`
 /// (1.88:1) — a tint too faint to separate from the empty state it exists to differ from. It is
 /// now drawn as geometry: an empty star with a 50%-wide clip of a filled one laid over it. That
-/// lets the fill take `--color-accent-700` (4.41:1), a step darker than a solid star instead of
-/// lighter, because the silhouette now carries the fraction.
+/// lets the fill take `--fill-accent-strong` (4.41:1) like a solid star instead of a paler tint,
+/// because the silhouette now carries the fraction.
 ////////////////////
 
 .starFull {
   font-size: var(--font-size-500);
-  color: var(--color-accent-600);
+  color: var(--fill-accent-strong);
 }
 
 .starEmpty {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-300);
+  color: var(--fill-track);
 }
 
 .halfStar {
@@ -101,13 +93,13 @@
 
 .starHalf {
   font-size: var(--font-size-500);
-  color: var(--color-accent-700);
+  color: var(--fill-accent-strong);
 }
 
 .ratingValue {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 /* The three stats are separated by the shared `Divider` with `orientation="vertical"`
@@ -116,31 +108,28 @@
    gray inside an otherwise warm card. */
 
 .statsRow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $justify: center);
+
   padding-top: var(--spacing-300);
-  border-top: 1px solid var(--color-neutral-200);
+  border-top: var(--hairline);
 }
 
 .stat {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-50));
+
   align-items: center;
-  gap: var(--spacing-50);
   flex: 1;
 }
 
 .statLabel {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
 .statValue {
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 }

@@ -1,23 +1,16 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .identity {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-400);
+  @include cluster(var(--spacing-400));
 }
 
 .text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+
   min-width: 0;
 }
 
@@ -30,32 +23,30 @@
 }
 
 .meta {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }
 
 .link {
+  @include cluster(var(--spacing-100));
+
   display: inline-flex;
-  align-items: center;
   align-self: flex-start;
-  gap: var(--spacing-100);
   min-height: var(--min-touch-target);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-200);
   }
 }
 
 .switchRow {
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-100);
+  @include surface-card($padding: null, $elevation: var(--shadow-100));
 }

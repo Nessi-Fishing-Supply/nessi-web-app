@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { GiFishingHook } from 'react-icons/gi';
 import { HiSearch } from 'react-icons/hi';
+import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
 import styles from './not-found-page.module.scss';
 
@@ -52,12 +52,12 @@ export default function NotFoundPage() {
         </form>
 
         <div className={styles.actions}>
-          <Link href="/search" className={styles.primary}>
+          <Button href="/search" variant="secondary">
             Browse gear
-          </Link>
-          <Link href="/" className={styles.secondary}>
+          </Button>
+          <Button href="/" variant="ghost">
             Back to home
-          </Link>
+          </Button>
         </div>
       </Container>
     </div>

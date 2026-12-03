@@ -1,4 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Linked Accounts — Provider row with
@@ -6,10 +6,8 @@
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header(var(--spacing-300));
+
   padding: var(--spacing-200);
   border-radius: var(--radius-300);
 
@@ -18,38 +16,33 @@
 }
 
 .provider {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
 }
 
 .icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include cluster(null, $justify: center);
+
   width: var(--spacing-900);
   height: var(--spacing-900);
   border-radius: var(--radius-600);
-  background: linear-gradient(135deg, var(--surface-overlay) 0%, var(--color-surface-300) 100%);
+  background: linear-gradient(135deg, var(--surface-overlay) 0%, var(--surface-page) 100%);
   font-size: var(--font-size-1000);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   box-shadow: var(--shadow-100);
 }
 
 .info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
 }
 
 .name {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .status {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-style: italic;
 }

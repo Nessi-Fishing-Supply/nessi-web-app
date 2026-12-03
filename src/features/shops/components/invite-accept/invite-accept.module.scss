@@ -1,9 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .page {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   align-items: center;
   justify-content: center;
   min-height: 100vh;
@@ -16,49 +15,26 @@
 }
 
 .card {
+  @include stack(var(--spacing-600));
+
   width: 100%;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--spacing-600);
   background: var(--surface-overlay);
   border-radius: var(--radius-500);
   box-shadow: var(--shadow-300);
-  border: 1px solid var(--color-surface-600);
+  border: var(--border-width-hairline) solid var(--border-strong);
   padding: var(--spacing-700) var(--spacing-600);
 
   @include breakpoint(md) {
-    max-width: 480px;
+    max-width: var(--width-panel);
     padding: var(--spacing-800) var(--spacing-700);
   }
 }
 
-.avatarWrapper {
-  position: relative;
-  width: 80px;
-  height: 80px;
-  border-radius: var(--radius-circle);
-  overflow: hidden;
-  background: var(--color-surface-300);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.avatarFallback {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
-  user-select: none;
-}
-
 .details {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-200));
+
   align-items: center;
-  gap: var(--spacing-200);
   text-align: center;
 }
 
@@ -68,22 +44,22 @@
 
 .inviteMeta {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
   margin: 0;
 }
 
 .expiry {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: 0;
 }
 
 .apiError {
   width: 100%;
   font-size: var(--font-size-500);
-  color: var(--color-error-500);
-  background: var(--color-error-100);
+  color: var(--text-error);
+  background: var(--surface-error);
   border-radius: var(--radius-200);
   padding: var(--spacing-300) var(--spacing-400);
   text-align: center;
@@ -97,10 +73,9 @@
 }
 
 .errorState {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-300));
+
   align-items: center;
-  gap: var(--spacing-300);
   text-align: center;
 }
 
@@ -110,22 +85,21 @@
 
 .errorMessage {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
   margin: 0;
 }
 
 .unauthState {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-400));
+
   align-items: center;
-  gap: var(--spacing-400);
   width: 100%;
 }
 
 .unauthMessage {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: 0;
   text-align: center;
 }

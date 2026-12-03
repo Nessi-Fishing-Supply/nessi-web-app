@@ -24,17 +24,17 @@ describe('Sparkline', () => {
     expect(container.querySelector('svg')).not.toBeInTheDocument();
   });
 
-  it('applies the default token colour through inline CSS so var() resolves', () => {
+  it('applies the default token color through inline CSS so var() resolves', () => {
     const { container } = render(<Sparkline data={[1, 2, 3]} />);
     expect(container.querySelector('polyline')?.getAttribute('style')).toContain(
-      '--color-primary-400',
+      '--fill-brand-mark',
     );
     expect(container.querySelector('polygon')?.getAttribute('style')).toContain(
-      '--color-primary-400',
+      '--fill-brand-mark',
     );
   });
 
-  it('uses a custom colour on the polyline stroke', () => {
+  it('uses a custom color on the polyline stroke', () => {
     const { container } = render(<Sparkline data={[1, 2, 3]} color="var(--color-accent-500)" />);
     expect(container.querySelector('polyline')?.getAttribute('style')).toContain(
       '--color-accent-500',

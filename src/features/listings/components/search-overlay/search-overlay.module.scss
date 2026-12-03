@@ -1,23 +1,22 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: var(--z-700);
+  z-index: var(--z-sheet);
 
-  // --scrim is this same 50% wash mixed from --color-neutral-900 instead of pure black, which is
-  // what every other overlay in the app dims with.
+  // --scrim is this same 50% wash mixed from neutral-900 instead of pure black, which is what
+  // every other overlay in the app dims with.
   background-color: var(--scrim);
 }
 
 .content {
+  @include stack(null);
+
   position: absolute;
   inset: 0;
-  z-index: var(--z-800);
+  z-index: var(--z-sheet-panel);
   background-color: var(--surface-overlay);
-  display: flex;
-  flex-direction: column;
   outline: none;
 
   @include breakpoint(md) {
@@ -25,10 +24,10 @@
     top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 600px;
-    max-height: 80vh;
+    width: var(--width-prose);
+    max-height: var(--height-viewport-major);
     border-radius: 0 0 var(--radius-300) var(--radius-300);
-    box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+    box-shadow: var(--shadow-400);
   }
 }
 
@@ -38,48 +37,36 @@
   padding: var(--spacing-300);
 }
 
+// Placement, ink and glyph size for the quiet icon-only Buttons below.
 .closeButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  background: none;
-  border: none;
-  border-radius: var(--radius-300);
-  cursor: pointer;
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-900);
+  color: var(--text-secondary);
 
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
   }
 }
 
 .searchForm {
+  @include stack(null);
+
   flex: 1;
-  display: flex;
-  flex-direction: column;
   padding: 0 var(--spacing-400) var(--spacing-400);
   overflow-y: auto;
 }
 
 .inputWrapper {
+  @include cluster(null);
+
   position: relative;
-  display: flex;
-  align-items: center;
 }
 
+// neutral-500 is 2.53:1 on the --surface-overlay panel and this glyph labels the field it sits
+// in. --text-secondary is 7.63:1 — and 7.01:1 once the input takes its own --surface-raised fill.
 .searchIcon {
   position: absolute;
   left: var(--spacing-300);
-
-  // neutral-500 is 2.53:1 on the --surface-overlay panel and this glyph labels the field it sits
-  // in. neutral-700 is 7.63:1 — and 7.01:1 once the input takes its own --surface-raised fill.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-900);
   pointer-events: none;
 }
@@ -89,10 +76,10 @@
   min-height: var(--height-input);
   padding: var(--spacing-300) calc(var(--min-touch-target) + var(--spacing-200)) var(--spacing-300)
     var(--spacing-900);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
+  border: var(--hairline);
+  border-radius: var(--radius-control);
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   // The field was neutral-100 at rest — 1.006:1 from the --surface-overlay panel, so the fill
   // contributed nothing and only the 1px border drew the input — and then switched to
@@ -103,12 +90,12 @@
   appearance: none;
 
   &::placeholder {
-    // neutral-500 is 2.33:1 on the --surface-raised well; neutral-700 is 7.01:1.
-    color: var(--color-neutral-700);
+    // neutral-500 is 2.33:1 on the --surface-raised well; --text-secondary is 7.01:1.
+    color: var(--text-secondary);
   }
 
   &:focus {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-offset) * -1);
     background-color: var(--surface-overlay);
   }
@@ -119,29 +106,16 @@
   }
 }
 
+// Icon-only clear control sitting ON the input: --text-secondary is 7.01:1 against the well's
+// --surface-raised (neutral-500 was 2.33:1, below even the 3:1 non-text floor).
 .clearButton {
   position: absolute;
   right: var(--spacing-100);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  background: none;
-  border: none;
-  border-radius: var(--radius-circle);
-  cursor: pointer;
+  color: var(--text-secondary);
 
-  // Icon-only clear control sitting ON the input: neutral-500 is 2.33:1 against the well's
-  // --surface-raised, below even the 3:1 non-text floor. neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-750);
-
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: var(--focus-ring-offset);
+  svg {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 }
 

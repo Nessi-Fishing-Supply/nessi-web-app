@@ -1,9 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .wizard {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   min-height: 100dvh;
 
   // Semantic layer, not the raw palette (CLAUDE.md). Same value as before, so this repaints
@@ -25,11 +24,12 @@
 
   // .wizard is already --surface-overlay, so this sticky chrome takes --surface-raised to stay a
   // distinct band.
+  @include hairline;
+
   background-color: var(--surface-raised);
-  border-bottom: 1px solid var(--color-neutral-200);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
 
   @include breakpoint(md) {
     grid-template-areas: 'cancel stepper save';
@@ -43,7 +43,7 @@
   text-align: center;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   @include breakpoint(md) {
     display: none;
@@ -57,25 +57,24 @@
 
 .cancelLink,
 .saveLink {
-  background: none;
-  border: none;
+  @include button-reset;
+
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
 
-  // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
-  cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
+  // --text-secondary is 7.01:1 on --surface-raised (neutral-600 was 3.95:1, under the floor).
+  color: var(--text-secondary);
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
   white-space: nowrap;
 
   // A text button: underline on hover and focus, the color never changes (it used to turn green).
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
@@ -88,14 +87,16 @@
 .saveLink {
   grid-area: save;
   text-align: right;
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   font-weight: var(--font-weight-600);
 }
 
 .stepContainer {
   flex: 1;
   padding: var(--spacing-600) var(--spacing-400);
-  padding-bottom: calc(48px + 48px + var(--spacing-700) + var(--spacing-600) + var(--spacing-200));
+  padding-bottom: calc(
+    (2 * var(--spacing-900)) + var(--spacing-700) + var(--spacing-600) + var(--spacing-200)
+  );
   overflow-y: auto;
 
   @include breakpoint(md) {
@@ -103,7 +104,7 @@
 
     // The footer is in flow from md, so only the gap above its hairline is reserved.
     padding-bottom: var(--spacing-600);
-    max-width: 680px;
+    max-width: var(--width-wizard);
     margin: 0 auto;
     width: 100%;
   }
@@ -114,20 +115,9 @@
 }
 
 .footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
-
   // Same band as .header — see the note there.
-  background-color: var(--surface-raised);
-  border-top: 1px solid var(--color-neutral-200);
-  z-index: 10;
+  @include sticky-action-bar(false, var(--surface-raised));
+  @include stack(var(--spacing-200));
 
   // Desktop: the same foot as the create wizard — on the form column's measure and padding,
   // under a hairline, Save on the right and Cancel beside it.
@@ -138,7 +128,7 @@
     justify-content: flex-start;
     gap: var(--spacing-300);
     width: 100%;
-    max-width: 680px;
+    max-width: var(--width-wizard);
     margin: 0 auto var(--spacing-800);
     padding: 0 var(--spacing-700);
     background-color: transparent;
@@ -147,9 +137,9 @@
     &::before {
       content: '';
       flex-basis: 100%;
-      height: 1px;
+      height: var(--border-width-hairline);
       margin-bottom: var(--spacing-300);
-      background-color: var(--color-neutral-200);
+      background-color: var(--border-default);
     }
 
     > * {
@@ -166,55 +156,39 @@
 
 // Why Save failed, above the buttons it is about — never a toast laid over them.
 .formError {
-  margin: 0;
-  font-size: var(--font-size-600);
+  @include text-error(var(--font-size-600));
+
   font-weight: var(--font-weight-500);
-  color: var(--color-error-700);
 }
 
 .savingOverlay {
+  @include cluster(null, center);
+
   position: fixed;
   inset: 0;
-  z-index: var(--z-900);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: var(--z-modal);
 
   // A 90% white veil over a warm wizard reads blue-gray. Mixing the same veil from
   // --surface-overlay keeps the flow in the sand palette while it saves.
   background-color: color-mix(in srgb, var(--surface-overlay) 90%, transparent);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--blur-scrim));
 }
 
 .savingContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-600);
-  text-align: center;
+  @include centered-state(var(--spacing-600));
 }
 
 .savingSpinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--color-neutral-300);
-  border-top-color: var(--color-primary-500);
-  border-radius: 50%;
+  // The shared ring at 40px on the fast spinner period, drawn as a green arc on the meter track.
+  @include spinner(var(--spacing-800), var(--border-width-heavy), var(--duration-spin-fast));
 
-  // A spinner PERIOD, not a transition duration — the motion tokens top out at 600ms and none of
-  // them describes a rotation rate, so the value stays raw and named here instead.
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  border-color: var(--fill-track);
+  border-top-color: var(--fill-primary);
 }
 
 .savingText {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   margin: 0;
 }

@@ -1,50 +1,42 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .chip {
+  @include cluster(var(--spacing-100));
+
   display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-100);
   padding: var(--spacing-100) var(--spacing-200);
-  background-color: var(--color-surface-200);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-800);
+  background-color: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 
 .label {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-900);
-  line-height: 1.3;
+  color: var(--text-primary);
+  line-height: var(--line-height-200);
 }
 
+// Icon-only remove control on the chip's raised fill: --text-secondary is 7.01:1 (neutral-500
+// was 2.33:1, under even the 3:1 non-text floor); hover steps the ink to primary.
 .removeButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  @include icon-button;
+
   margin: calc(-1 * var(--spacing-200));
   margin-left: 0;
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
-
-  // Icon-only remove control on the chip's --color-surface-200 fill: neutral-500 is 2.33:1, which
-  // misses even the 3:1 non-text floor. neutral-700 is 7.01:1; hover steps the ink to 900.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 
   > svg {
-    width: 14px;
-    height: 14px;
+    width: var(--size-icon-100);
+    height: var(--size-icon-100);
   }
 
   @include ink-step;
   @include pressed;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: 50%;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-circle);
   }
 }

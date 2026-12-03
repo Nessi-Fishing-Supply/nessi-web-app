@@ -93,7 +93,76 @@ describe('RadioButton', () => {
     screen.getAllByRole('radio').forEach((radio) => {
       expect(radio).toBeRequired();
     });
-    expect(screen.getByText('(required)')).toBeInTheDocument();
+    // aria-required announces it; the legend, and so the group's name, stays the label alone.
+    expect(screen.getByRole('radiogroup', { name: 'Delivery' })).toBeInTheDocument();
+  });
+
+  describe('options with a description', () => {
+    const DESCRIBED = [
+      { value: 'new', label: 'New', description: 'Never used, in the box.' },
+      { value: 'used', label: 'Used', description: 'Fished, with honest wear.' },
+    ];
+
+    it('associates each description with its own option through aria-describedby', () => {
+      render(<RadioButton name="condition" label="Condition" options={DESCRIBED} />);
+
+      const radio = screen.getByRole('radio', { name: 'New' });
+      expect(radio).toHaveAccessibleDescription('Never used, in the box.');
+      expect(screen.getByRole('radio', { name: 'Used' })).toHaveAccessibleDescription(
+        'Fished, with honest wear.',
+      );
+    });
+
+    it('keeps the option name to its label, not label plus description', () => {
+      render(<RadioButton name="condition" label="Condition" options={DESCRIBED} />);
+      expect(screen.getByRole('radio', { name: 'Used' })).toBeInTheDocument();
+    });
+
+    it('renders the card variant as the same radios, checked by value', () => {
+      render(
+        <RadioButton
+          name="condition"
+          label="Condition"
+          variant="cards"
+          options={DESCRIBED}
+          value="used"
+        />,
+      );
+      expect(screen.getByRole('radio', { name: 'Used' })).toBeChecked();
+      expect(screen.getByRole('radio', { name: 'New' })).not.toBeChecked();
+    });
+  });
+
+  it('marks the first option as where focus goes on an error, only while errorFocus', () => {
+    const { rerender } = render(
+      <RadioButton name="delivery" label="Delivery" options={OPTIONS} errorFocus />,
+    );
+    const [first, second] = screen.getAllByRole('radio');
+    expect(first).toHaveAttribute('data-error-focus');
+    expect(second).not.toHaveAttribute('data-error-focus');
+
+    rerender(<RadioButton name="delivery" label="Delivery" options={OPTIONS} />);
+    expect(screen.getAllByRole('radio')[0]).not.toHaveAttribute('data-error-focus');
+  });
+
+  it('can hide its legend visually and still name the group', () => {
+    render(<RadioButton name="delivery" label="Delivery" options={OPTIONS} hideLabel />);
+    expect(screen.getByRole('radiogroup', { name: 'Delivery' })).toBeInTheDocument();
+  });
+
+  it('adds a caller message to the group description', () => {
+    render(
+      <>
+        <p id="delivery-problem">Pick one to continue.</p>
+        <RadioButton
+          name="delivery"
+          label="Delivery"
+          options={OPTIONS}
+          describedBy="delivery-problem"
+        />
+      </>,
+    );
+    expect(screen.getByRole('radiogroup')).toHaveAccessibleDescription('Pick one to continue.');
   });
 
   it('links helper text with aria-describedby', () => {

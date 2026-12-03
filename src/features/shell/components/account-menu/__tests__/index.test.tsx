@@ -9,16 +9,21 @@ import useContextStore from '@/features/context/stores/context-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import { ACCOUNT_MENU_ID, ACCOUNT_TRIGGER_ID } from '@/features/shell/constants';
 import { getDashboardTitle } from '@/features/shell/config/routes';
+import { withPaletteColors } from '@/test-utils/design-tokens';
 import AccountMenu, { canAccessShopFeature } from '../index';
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
-const scss = readFileSync(path.join(testDir, '../account-menu.module.scss'), 'utf8');
+// Semantic roles are rewritten to the palette steps they name, so the contrast checks below
+// measure the color the browser actually paints.
+const scss = withPaletteColors(
+  readFileSync(path.join(testDir, '../account-menu.module.scss'), 'utf8'),
+);
 const colorsScss = readFileSync(path.join(testDir, '../../../../../styles/tokens.scss'), 'utf8');
 const spacingScss = readFileSync(path.join(testDir, '../../../../../styles/tokens.scss'), 'utf8');
 
 /** Resolves a token to its literal value, following one level of `var(--x)`
  * indirection (e.g. --surface-raised: var(--color-surface-200)) so callers get
- * a real hex colour or px length, not another custom-property name. */
+ * a real hex color or px length, not another custom-property name. */
 function resolveToken(source: string, name: string): string {
   const match = source.match(new RegExp(`--${name}:\\s*([^;]+);`));
   if (!match) throw new Error(`--${name} not found`);
@@ -40,7 +45,7 @@ function relativeLuminance([r, g, b]: [number, number, number]): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
-/** WCAG contrast ratio between two hex colours (e.g. '#f5eddf'). */
+/** WCAG contrast ratio between two hex colors (e.g. '#f5eddf'). */
 function contrastRatio(hexA: string, hexB: string): number {
   const lA = relativeLuminance(hexToRgb(hexA));
   const lB = relativeLuminance(hexToRgb(hexB));
@@ -466,12 +471,12 @@ describe('AccountMenu', () => {
     // The active row's actual "you are here" signal is its accent bar, in a property the hover
     // layer never touches.
     const activeBoxShadow = bodyAfter(itemBody, "&[aria-current='page'] {").match(
-      /box-shadow:\s*inset\s+var\(--(spacing-\d+)\)\s+0\s+0\s+var\(--(color-[\w-]+)\)/,
+      /box-shadow:\s*inset\s+var\(--((?:spacing|border-width)-[\w-]+)\)\s+0\s+0\s+var\(--(color-[\w-]+)\)/,
     );
     expect(activeBoxShadow, 'active row must declare an inset accent box-shadow').not.toBeNull();
     const [, spacingToken, colorToken] = activeBoxShadow!;
     expect(Number(resolveToken(spacingScss, spacingToken).replace('px', ''))).toBeGreaterThan(0);
-    // That accent colour must clear the WCAG 1.4.11 3:1 floor for a non-text UI
+    // That accent color must clear the WCAG 1.4.11 3:1 floor for a non-text UI
     // indicator against the panel it sits on.
     expect(contrastRatio(resolveToken(colorsScss, colorToken), panelBg)).toBeGreaterThanOrEqual(3);
   });

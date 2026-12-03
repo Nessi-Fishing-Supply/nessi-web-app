@@ -1,10 +1,9 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .root {
+  @include cluster(null);
+
   position: relative; /* anchors the AccountMenu popover */
-  display: flex;
-  align-items: center;
 }
 
 /* Same footprint as every resolved control (--min-touch-target, 44px) so
@@ -16,23 +15,14 @@
   border-radius: var(--radius-circle);
 }
 
+/* The guest control is the shared quiet icon Button; this class keeps the bar's own white wash
+   and the parchment focus ring a green ground needs. */
 .guest {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-circle);
-  background: none;
-  cursor: pointer;
-
   /* The one white wash on the green bar: 10% hover, 16% pressed. */
   @include interactive-tint(inverse);
 
   &:focus-visible {
-    outline: 2px solid var(--surface-page);
+    outline: var(--focus-ring-width) solid var(--surface-page);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -42,32 +32,29 @@
 }
 
 .ghost {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--spacing-800);
-  height: var(--spacing-800);
+  @include cluster(null, $justify: center);
+
+  width: var(--size-avatar-md);
+  height: var(--size-avatar-md);
   border-radius: var(--radius-circle);
-  background: var(--color-surface-500);
-  color: var(--color-primary-700);
+  background: var(--surface-sunken-strong);
+  color: var(--text-brand-deep);
 
   > svg {
-    width: var(--spacing-500);
-    height: var(--spacing-500);
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
   }
 }
 
 .belowLg,
 .lgUp {
+  @include button-reset;
+
   align-items: center;
   justify-content: center;
   min-width: var(--min-touch-target);
   min-height: var(--min-touch-target);
-  padding: 0;
-  border: none;
   border-radius: var(--radius-circle);
-  background: none;
-  cursor: pointer;
   transition: var(--transition-control);
 
   /* NOT a background: the child avatar's own box (the .ring below, flush with
@@ -88,7 +75,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--surface-page);
+    outline: var(--focus-ring-width) solid var(--surface-page);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -130,5 +117,5 @@
 /* Members get a parchment ring on the green bar (the green gradient is ~1:1
    against --surface-nav); shops keep Avatar's own accent outline. */
 .ring {
-  box-shadow: 0 0 0 2px var(--surface-page);
+  box-shadow: 0 0 0 var(--border-width-strong) var(--surface-page);
 }

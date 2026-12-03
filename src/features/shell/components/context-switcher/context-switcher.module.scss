@@ -1,19 +1,13 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include list-reset;
+  @include stack(var(--spacing-100));
 }
 
 .option {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+
   min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-300);
   border-radius: var(--radius-300);
@@ -22,7 +16,7 @@
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -36,33 +30,32 @@
 // Matches what account-menu already settled for its own aria-current row.
 .selected {
   background: var(--surface-raised);
-  box-shadow: inset var(--spacing-50) 0 0 var(--color-primary-500);
+  box-shadow: inset var(--border-width-strong) 0 0 var(--border-brand);
 }
 
 .text {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   flex: 1;
   min-width: 0;
 }
 
 .name {
+  @include truncate;
+
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
 }
 
 .hint {
   font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .check {
   width: var(--spacing-500);
   height: var(--spacing-500);
   flex-shrink: 0;
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 }

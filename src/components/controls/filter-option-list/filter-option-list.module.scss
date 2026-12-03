@@ -53,12 +53,6 @@
 
 // The drawn box, with the tick drawn by two borders of a rotated rectangle.
 .box {
-  // DS: docs/design/v1/components/extraction.md:90 (Checkbox) — the tick inside the 18px box.
-  --filter-tick-width: 5px;
-  --filter-tick-height: 9px;
-  --filter-tick-left: 4px;
-  --filter-tick-top: 1px;
-
   position: relative;
   flex-shrink: 0;
   width: var(--size-icon-300);

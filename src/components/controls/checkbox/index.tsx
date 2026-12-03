@@ -91,13 +91,12 @@ const CheckboxField: React.FC<CheckboxFieldProps> = ({
         </span>
         <span className={styles.labelText}>
           {label}
+          {/* The asterisk is visual only: `aria-required` announces "required", and spoken text
+              here would become part of the checkbox's NAME as well. */}
           {isRequired && (
-            <>
-              <span className={styles.requiredIndicator} aria-hidden="true">
-                *
-              </span>
-              <span className="sr-only"> (required)</span>
-            </>
+            <span className={styles.requiredIndicator} aria-hidden="true">
+              *
+            </span>
           )}
         </span>
       </label>

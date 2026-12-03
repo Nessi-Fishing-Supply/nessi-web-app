@@ -324,11 +324,11 @@ export default function ListingDetail({
             </>
           ) : isOwnListing ? (
             <div className={styles.actionButtons}>
-              {/* One interactive element: a link styled as the primary button. It used to be a
-                  link wrapping a <Button> of the same name — two tab stops, one action. */}
-              <Link href={`/dashboard/listings/${listing.id}/edit`} className={styles.editLink}>
+              {/* One interactive element: Button in its link mode. It used to be a link wrapping
+                  a <Button> of the same name — two tab stops, one action. */}
+              <Button href={`/dashboard/listings/${listing.id}/edit`} fullWidth>
                 Edit listing
-              </Link>
+              </Button>
               <Button
                 variant="secondary"
                 outline

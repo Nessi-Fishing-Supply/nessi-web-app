@@ -9,6 +9,7 @@ import Button from '@/components/controls/button';
 import Select from '@/components/controls/select';
 import ErrorState from '@/components/indicators/error-state';
 import { SkeletonGroup } from '@/components/indicators/skeleton';
+import Pill from '@/components/indicators/pill';
 import EmptyState from '@/components/layout/empty-state';
 import OrderCardSkeleton from '@/features/orders/components/order-card-skeleton';
 import { useToast } from '@/components/indicators/toast/context';
@@ -229,7 +230,7 @@ export default function ListingsDashboard() {
                 aria-pressed={isActive}
               >
                 {DASHBOARD_TAB_LABELS[tab]}
-                <span className={styles.tabCount}>{count}</span>
+                <Pill className={styles.tabCount}>{count}</Pill>
               </button>
             );
           })}

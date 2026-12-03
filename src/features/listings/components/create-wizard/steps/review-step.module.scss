@@ -1,10 +1,7 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-600);
+  @include stack(var(--spacing-600));
 }
 
 .heading {
@@ -14,10 +11,9 @@
 // ── Preview: the real listing card ─────────────────────────────────────────────
 
 .preview {
+  @include stack(var(--spacing-200));
+
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
 }
 
 // The card's own grid column width: about half a phone, a quarter of the desktop grid.
@@ -32,46 +28,43 @@
 .previewCaption {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 // ── Details summary ───────────────────────────────────────────────────────────
 
 .summary {
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-600);
-
   // Same plane as .previewCard — see the note there.
-  background-color: var(--surface-raised);
+  @include surface-card($radius: var(--radius-600), $padding: null, $border: true);
+
   overflow: hidden;
 }
 
 .summaryHeading {
   @include micro-label;
+  @include hairline;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: 0;
   padding: var(--spacing-300) var(--spacing-400);
 
   // neutral-100 is 1.09:1 against the card's --surface-raised, so this heading band barely
   // existed. One step down the sand ramp gives it the band it was drawn as.
   background-color: var(--surface-page);
-  border-bottom: 1px solid var(--color-neutral-200);
 }
 
 .detailList {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   margin: 0;
   padding: 0;
 }
 
 .detailRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+  @include hairline;
+
   padding: var(--spacing-300) var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-200);
 
   @include breakpoint(sm) {
     flex-direction: row;
@@ -80,65 +73,61 @@
   }
 }
 
+// --text-secondary is 7.01:1 on --surface-raised (neutral-500 was 2.33:1).
 .detailLabel {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-500);
+  @include meta-text(var(--font-size-500));
 
-  // neutral-500 is 2.33:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
-  min-width: 140px;
+  font-weight: var(--font-weight-500);
+  min-width: var(--dimension-3xs);
   flex-shrink: 0;
 }
 
 .detailValue {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   margin: 0;
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
+// --text-secondary is 7.01:1 on --surface-raised (neutral-500 was 2.33:1). The italic carries the
+// "shortened for preview" cue instead of the color.
 .truncated {
-  // neutral-500 is 2.33:1 on --surface-raised; neutral-700 is 7.01:1. The italic carries the
-  // "shortened for preview" cue instead of the color.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-style: italic;
 }
 
 // ── Fee breakdown ─────────────────────────────────────────────────────────────
 
 .feeBreakdown {
-  border-top: 1px solid var(--color-neutral-200);
+  @include hairline(top);
 }
 
 .feeList {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   margin: 0;
   padding: 0;
 }
 
 .feeRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  @include section-header(null);
+  @include hairline;
+
   padding: var(--spacing-300) var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-200);
 
   &:last-child {
     border-bottom: none;
   }
 }
 
+// --text-secondary is 7.01:1 on --surface-raised (neutral-600 was 3.95:1, under the floor).
 .feeLabel {
-  font-size: var(--font-size-500);
-
-  // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
 }
 
 .feeValue {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -150,12 +139,12 @@
 .feeLabelNet {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .feeValueNet {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-700);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   margin: 0;
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { HiOutlineBell } from 'react-icons/hi';
 import ErrorState from '@/components/indicators/error-state';
+import EmptyState from '@/components/layout/empty-state';
 import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import NotificationItem from '@/features/notifications/components/notification-item';
 import type { Notification } from '@/features/notifications/types/notification';
@@ -52,7 +53,7 @@ export default function HubActivity({
         <SkeletonGroup label="Loading your activity" className={styles.skeleton}>
           {[0, 1, 2].map((i) => (
             <div key={i} className={styles.skeletonRow}>
-              <SkeletonCircle size="var(--spacing-800)" />
+              <SkeletonCircle size="md" />
               <span className={styles.skeletonLines}>
                 <SkeletonText size="md" width="70%" />
                 <SkeletonText size="sm" width="45%" />
@@ -61,15 +62,17 @@ export default function HubActivity({
           ))}
         </SkeletonGroup>
       ) : rows.length === 0 ? (
-        <div className={styles.empty}>
-          <HiOutlineBell className={styles.emptyIcon} aria-hidden="true" />
-          <p className={styles.emptyTitle}>No activity yet</p>
-          <p className={styles.emptyDescription}>
-            {isShop
+        <EmptyState
+          compact
+          className={styles.empty}
+          icon={<HiOutlineBell />}
+          message="No activity yet"
+          description={
+            isShop
               ? `Sales and offers for ${shopName || 'this shop'} will show up here.`
-              : 'Offers, messages, and order updates will show up here.'}
-          </p>
-        </div>
+              : 'Offers, messages, and order updates will show up here.'
+          }
+        />
       ) : (
         <ul className={styles.list}>
           {rows.map((n) => (

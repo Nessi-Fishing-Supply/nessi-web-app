@@ -1,9 +1,7 @@
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .title {
@@ -14,31 +12,25 @@
   margin: 0;
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
+// The Modal panel is --surface-overlay. This line is the only warning that a delete cannot be
+// undone, so it clears 4.5:1: --text-secondary is 7.63:1 (neutral-500 was 2.53:1).
 .warning {
-  margin: 0;
-  font-size: var(--font-size-500);
+  @include meta-text(var(--font-size-500));
 
-  // The Modal panel is --surface-overlay, where neutral-500 measures 2.53:1. This line is the
-  // only warning that a delete cannot be undone, so it clears 4.5:1 — neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  margin: 0;
 }
 
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 // The server's refusal (a buyer's checkout hold, for one), in the dialog that asked for it.
 .error {
-  margin: 0;
-  padding: var(--spacing-300);
-  border-radius: var(--radius-300);
-  background-color: var(--color-error-100);
-  color: var(--color-error-700);
-  font-size: var(--font-size-500);
+  @include text-error;
+  @include surface-card(var(--surface-error), $padding: var(--spacing-300));
+
   line-height: var(--line-height-400);
 }

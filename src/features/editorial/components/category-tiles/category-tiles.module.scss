@@ -1,28 +1,19 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Scrolls on a phone, settles into a row once there is room. `scroll-snap` rather than a carousel
    library: native momentum, no JavaScript. */
 
 .row {
+  @include list-reset;
+  @include scroll-row;
+
   display: grid;
   grid-auto-flow: column;
 
   // 2.5 tiles across, never a whole number: the half tile at the edge is the cue that this row
   // scrolls. Two gaps are visible at that width, so they come off before dividing.
   grid-auto-columns: calc((100% - var(--spacing-300) * 2) / 2.5);
-  gap: var(--spacing-300);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
   overscroll-behavior-x: contain;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
 
   @include breakpoint(md) {
     grid-auto-flow: row;
@@ -71,13 +62,13 @@
   }
 
   &:focus-visible {
-    outline: var(--spacing-50) solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 }
 
 .photo {
-  z-index: -2;
+  z-index: var(--z-local-under);
 
   // The photograph zooms inside its clipped frame on hover AND keyboard focus (it was hover-only).
   @include media-zoom('.tile');
@@ -90,13 +81,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 78%) 0%,
-    rgb(0 0 0 / 62%) 34%,
-    rgb(0 0 0 / 18%) 72%,
-    rgb(0 0 0 / 4%) 100%
-  );
+  background: var(--film-tile-deep); // exceptions.md:412
 }
 
 .plain {
@@ -109,14 +94,14 @@
   left: var(--spacing-300);
   width: var(--spacing-700);
   height: var(--spacing-700);
-  color: var(--color-primary-200);
+  color: var(--text-on-brand-muted);
 }
 
 .label {
   padding: var(--spacing-300);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  color: var(--color-surface-100);
+  color: var(--text-on-fill-muted);
 
   [data-compact='true'] & {
     @include breakpoint(md) {

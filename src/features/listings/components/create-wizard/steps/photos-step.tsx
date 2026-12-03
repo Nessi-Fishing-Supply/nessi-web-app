@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { HiOutlineQuestionMarkCircle } from 'react-icons/hi2';
 
+import { Button } from '@/components/controls';
 import BottomSheet from '@/components/layout/bottom-sheet';
 import PhotoManager from '@/features/listings/components/photo-manager';
 import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
@@ -40,14 +41,14 @@ export default function PhotosStep({
     <div className={styles.photosStep}>
       <div className={styles.header}>
         <h2 className={styles.title}>Add photos</h2>
-        <button
-          type="button"
+        <Button
+          iconOnly
+          variant="quiet"
           className={styles.guidanceButton}
           onClick={() => setShowGuidance(true)}
-          aria-label="Photo tips"
-        >
-          <HiOutlineQuestionMarkCircle aria-hidden="true" />
-        </button>
+          ariaLabel="Photo tips"
+          icon={<HiOutlineQuestionMarkCircle aria-hidden="true" />}
+        />
       </div>
 
       {error ? (

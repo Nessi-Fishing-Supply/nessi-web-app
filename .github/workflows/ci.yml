@@ -33,6 +33,9 @@ jobs:
       - name: Lint Styles
         run: pnpm lint:styles
 
+      - name: Lint CSS-module keys
+        run: pnpm lint:css-keys
+
       - name: Type Check
         run: pnpm typecheck
 

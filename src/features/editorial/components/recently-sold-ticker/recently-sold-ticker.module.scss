@@ -1,36 +1,34 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 ////////////////////
 /// Recently Sold Ticker
 ///
 /// The band consumes the semantic surface layer (--surface-raised on the page ground) rather
-/// than the raw sand palette, and takes --surface-sunken for its hairlines — the system has
-/// no dedicated border alias and that is the value the shared Divider paints rules with.
+/// than the raw sand palette, and draws its hairlines in --border-soft (surface-400, the value
+/// they always had).
 ///
 /// Secondary text moved off --color-neutral-500/-600, which measured 2.9:1 and 4.3:1 here,
-/// onto --color-neutral-700 at 7.01:1.
+/// onto --text-secondary (neutral-700) at 7.01:1.
 ////////////////////
 
 .ticker {
-  background-color: var(--surface-raised);
-  border: 1px solid var(--surface-sunken);
-  border-radius: var(--radius-500);
+  @include surface-card($radius: var(--radius-500), $padding: null);
+  @include hairline(all, var(--border-soft));
+
   overflow: hidden;
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @include section-header(null);
+  @include hairline(bottom, var(--border-soft));
+
   padding: var(--spacing-200) var(--spacing-400);
-  border-bottom: 1px solid var(--surface-sunken);
 }
 
 .headerLabel {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .pulse {
@@ -38,7 +36,7 @@
   width: var(--size-dot);
   height: var(--size-dot);
   border-radius: var(--radius-circle);
-  background-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
 
   // Six beats (about 3.6s), then still: an endless loop is motion the user cannot stop (A-N5).
   animation: pulse-sale var(--duration-500) var(--easing-out) 6 alternate;
@@ -54,25 +52,18 @@
   }
 
   to {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
     transform: scale(0.75);
   }
 }
 
 .feed {
+  @include list-reset;
+  @include scroll-row($gap: null);
+
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 78%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  grid-auto-columns: var(--width-ticker-card);
 
   // From md the row stops scrolling and fills the measure. At most three across, so a title keeps
   // room to read; the count follows the number of sales, so six are two full rows of three and
@@ -94,9 +85,8 @@
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+
   padding: var(--spacing-300) var(--spacing-400);
   scroll-snap-align: start;
   min-width: 0;
@@ -104,34 +94,32 @@
 
 .thumbnail {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: var(--size-thumb-sm);
+  height: var(--size-thumb-sm);
   border-radius: var(--radius-200);
   overflow: hidden;
   flex-shrink: 0;
 }
 
 .info {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+
   flex: 1;
   min-width: 0;
 }
 
 .title {
+  @include truncate;
+
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .time {
-  font-size: var(--font-size-200);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-200));
+
   margin: 0;
 }
 
@@ -141,5 +129,5 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-700);
   line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }

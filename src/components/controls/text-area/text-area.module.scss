@@ -55,19 +55,19 @@
      The transparent outline is invisible normally but is repainted by the OS
      in Windows High Contrast Mode, where box-shadow is dropped. */
   &:focus-visible {
-    border-color: var(--color-primary-500);
+    border-color: var(--focus-ring-color);
     box-shadow:
-      0 0 0 2px var(--color-primary-500),
+      0 0 0 var(--focus-ring-width) var(--focus-ring-color),
       var(--shadow-focus-primary);
-    outline: 2px solid transparent;
+    outline: var(--focus-ring-width) solid transparent;
     outline-offset: var(--focus-ring-offset);
   }
 
   /* Validity outranks focus: a focused invalid field stays red, not green. */
   &.error:focus-visible {
-    border-color: var(--color-error-500);
+    border-color: var(--border-error);
     box-shadow:
-      0 0 0 2px var(--color-error-500),
+      0 0 0 var(--focus-ring-width) var(--border-error),
       var(--shadow-focus-error);
   }
 }

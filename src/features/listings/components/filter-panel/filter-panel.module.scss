@@ -1,21 +1,20 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // Desktop sidebar — hidden by default, shown when isOpen=true (parent-controlled)
 .sidebar {
   display: none;
 
   @include breakpoint(lg) {
+    @include hairline(right);
+
     display: block;
-    width: 260px;
-    min-width: 260px;
+    width: var(--width-filter-panel);
+    min-width: var(--width-filter-panel);
     position: sticky;
     top: calc(var(--shell-top-inset) + var(--spacing-400));
     max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-900));
     overflow-y: auto;
     padding-right: var(--spacing-400);
-    border-right: 1px solid var(--color-neutral-200);
   }
 }
 
@@ -27,14 +26,13 @@
 
 // Clear all button
 .clearAll {
+  @include button-reset;
+
   display: block;
   width: 100%;
   padding: var(--spacing-200) var(--spacing-300);
-  background: none;
-  border: none;
-  cursor: pointer;
   font-size: var(--font-size-600);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   text-align: left;
   font-weight: var(--font-weight-600);
 
@@ -43,7 +41,7 @@
 
 // Collapsible filter group
 .group {
-  border-bottom: 1px solid var(--color-neutral-200);
+  @include hairline;
 
   &[open] > .groupTitle::after {
     transform: rotate(180deg);
@@ -51,16 +49,15 @@
 }
 
 .groupTitle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @include section-header(null);
+
   padding: var(--spacing-300);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   cursor: pointer;
   list-style: none;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
 
   &::-webkit-details-marker {
     display: none;
@@ -72,33 +69,32 @@
 
     // The disclosure caret is a UI indicator, so its floor is 3:1. neutral-500 missed it on BOTH
     // grounds this panel renders on — 2.53:1 on the mobile sheet (--surface-overlay) and 2.70:1 in
-    // the desktop .sidebar, which paints no fill of its own. neutral-700 is 7.63:1 / 8.15:1.
-    color: var(--color-neutral-700);
+    // the desktop .sidebar, which paints no fill of its own. --text-secondary is 7.63:1 / 8.15:1.
+    color: var(--text-secondary);
     transition: transform var(--duration-200) var(--easing-out);
   }
 }
 
 .toggleGroup {
-  border-bottom: 1px solid var(--color-neutral-200);
+  @include hairline;
 }
 
 // Mobile full-screen overlay
 .mobileOverlay {
+  @include stack(null);
+
   position: fixed;
   inset: 0;
-  z-index: var(--z-700);
+  z-index: var(--z-sheet);
   background-color: var(--surface-overlay);
-  display: flex;
-  flex-direction: column;
   outline: none;
 }
 
 .mobileHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @include section-header(null);
+  @include hairline;
+
   padding: var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-200);
   flex-shrink: 0;
 }
 
@@ -113,7 +109,8 @@
 }
 
 .mobileFooter {
+  @include hairline(top);
+
   flex-shrink: 0;
   padding: var(--spacing-400);
-  border-top: 1px solid var(--color-neutral-200);
 }

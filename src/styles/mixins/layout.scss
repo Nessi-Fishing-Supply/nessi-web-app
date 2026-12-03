@@ -14,6 +14,7 @@
 ///     $clears-pill: true,                                sits above the floating tab bar
 ///     $ground: var(--surface-overlay)
 ///   );                                                  the phone's fixed bottom action bar
+///   @include sticky-card-footer($inline: 0, $bottom: 0); a card's own footer, sticky on a phone
 ///   @include dashboard-page;                            the dashboard's wide column
 ///   @include dashboard-form-page;                       the dashboard's reading column
 ///
@@ -82,6 +83,29 @@
     bottom: var(--shell-bottom-inset);
   } @else {
     bottom: 0;
+  }
+}
+
+/// A footer that is sticky INSIDE a card on a phone (the onboarding steps): it pins to the card's
+/// floor and fades the content scrolling under it into the card's ground (`--fade-footer`), then
+/// goes back into flow on the card's solid ground at md. `$inline` is its side padding, `$bottom`
+/// the padding under its buttons before the safe area. Spacing at md is the caller's.
+@mixin sticky-card-footer($inline: 0, $bottom: 0) {
+  position: sticky;
+  bottom: 0;
+  padding: var(--spacing-400) $inline 0;
+
+  @if $bottom == 0 {
+    padding-bottom: var(--shell-bottom-safe);
+  } @else {
+    padding-bottom: calc(#{$bottom} + var(--shell-bottom-safe));
+  }
+
+  background: var(--fade-footer);
+
+  @include breakpoint(md) {
+    position: static;
+    background: var(--surface-overlay);
   }
 }
 

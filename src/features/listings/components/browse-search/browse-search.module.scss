@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Block padding only — Container owns the inline gutters, and its --gutter-page-* ramp is what
    every other page-level surface in the app is measured against. */
@@ -28,9 +26,9 @@
    every other route, where the page has no field of its own. */
 
 .field {
+  @include cluster(null);
+
   position: relative;
-  display: flex;
-  align-items: center;
   margin-bottom: var(--spacing-500);
 
   /* At lg the TopBar's field is always in view and shows this page's query (through the shell
@@ -43,9 +41,9 @@
 .fieldIcon {
   position: absolute;
   left: var(--spacing-400);
-  width: var(--spacing-500);
-  height: var(--spacing-500);
-  color: var(--color-neutral-600);
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  color: var(--icon-muted);
   pointer-events: none;
 }
 
@@ -53,10 +51,10 @@
   width: 100%;
   min-height: var(--min-touch-target);
   padding: 0 var(--spacing-900) 0 var(--spacing-1000);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-800);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
   background: var(--surface-overlay);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-family: inherit;
   font-size: var(--font-size-750);
 
@@ -65,7 +63,7 @@
   }
 
   &:focus-visible {
-    outline: var(--spacing-50) solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -75,40 +73,28 @@
   }
 }
 
+/* Placement, ink and glyph size for the quiet icon-only Button. */
 .clear {
   position: absolute;
   right: var(--spacing-200);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  border: 0;
-  border-radius: var(--radius-circle);
-  background: transparent;
-  color: var(--color-neutral-700);
-  cursor: pointer;
+  color: var(--text-secondary);
 
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: var(--spacing-50) solid var(--color-primary-500);
-    outline-offset: var(--focus-ring-offset);
+  svg {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 }
 
 /* Recent searches drop down from the empty, focused field. */
 
 .recents {
+  @include surface-card(var(--surface-overlay), var(--radius-500), null, true, var(--shadow-300));
+
   position: absolute;
   top: calc(100% + var(--spacing-200));
   right: 0;
   left: 0;
-  z-index: var(--z-300);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
-  background: var(--surface-overlay);
-  box-shadow: var(--shadow-300);
+  z-index: var(--z-sticky-raised);
 }
 
 /* ── Shop by category ────────────────────────────────────────────

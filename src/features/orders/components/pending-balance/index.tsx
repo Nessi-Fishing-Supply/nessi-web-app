@@ -15,7 +15,7 @@ export default function PendingBalance() {
   if (isLoading) {
     return (
       <SkeletonGroup className={styles.card} label="Loading held money">
-        <Skeleton height={80} radius="sm" />
+        <Skeleton height="thumb-lg" radius="sm" />
       </SkeletonGroup>
     );
   }

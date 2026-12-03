@@ -1,126 +1,73 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .composeBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--spacing-200);
-  padding: var(--spacing-200) var(--spacing-300);
-  padding-bottom: calc(var(--spacing-200) + var(--shell-bottom-safe));
-  background-color: var(--surface-overlay);
-  border-top: 1px solid var(--color-neutral-200);
+  @include cluster(var(--spacing-200), $wrap: true, $align: flex-end);
+
   position: sticky;
   bottom: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
+  padding: var(--spacing-200) var(--spacing-300);
+  padding-bottom: calc(var(--spacing-200) + var(--shell-bottom-safe));
+  border-top: var(--hairline);
+  background-color: var(--surface-overlay);
   overflow: visible;
 
   @include breakpoint(md) {
     padding: var(--spacing-300) var(--spacing-500);
     padding-bottom: calc(var(--spacing-200) + var(--shell-bottom-safe));
-    gap: var(--spacing-200);
   }
 }
 
+// Placement only: the green ink and the glyph size of a quiet `Button`.
 .actionBtn {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: var(--radius-circle);
-  background-color: transparent;
-  color: var(--color-neutral-400);
-  cursor: not-allowed;
-  transition: var(--transition-control);
+  color: var(--text-brand);
   font-size: var(--font-size-700);
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.actionBtnEnabled {
-  color: var(--color-primary-500);
-  cursor: pointer;
-
-  // A quiet icon button: a wash in its own green ink.
-  @include interactive-tint;
 }
 
 // Sunk one step BELOW the bar (--surface-overlay) so the field still reads as a well,
 // and so :focus has somewhere brighter to go. Left at neutral-100 it would sit
 // 1.005:1 from the bar and the focus lift would invert.
 .textarea {
+  display: block;
   flex: 1;
-  min-height: 44px;
-  max-height: 120px;
+  width: 100%;
+  min-height: var(--min-touch-target);
+
+  // Five rows of text plus the padding: the same cap MAX_ROWS sets in the component.
+  max-height: calc(5 * var(--font-size-500) * var(--line-height-300) + 2 * var(--spacing-300));
   padding: var(--spacing-300) var(--spacing-400);
-  border: 1px solid var(--color-neutral-300);
+  border: var(--hairline);
   border-radius: var(--radius-500);
   background-color: var(--surface-raised);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-size: var(--font-size-500);
-  line-height: 1.5;
+  line-height: var(--line-height-300);
   resize: none;
   overflow: hidden;
   transition:
     border-color var(--duration-200) var(--easing-out),
     background-color var(--duration-200) var(--easing-out),
     box-shadow var(--duration-200) var(--easing-out);
-  display: block;
-  width: 100%;
 
   &::placeholder {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   &:focus {
     outline: none;
-    border-color: var(--color-primary-400);
+    border-color: var(--border-field-focus);
     background-color: var(--surface-overlay);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary-500) 8%, transparent);
+    box-shadow: 0 0 0 var(--border-width-heavy)
+      color-mix(in srgb, var(--focus-ring-color) 8%, transparent);
   }
 
   &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-.sendBtn {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: var(--radius-circle);
-  color: var(--color-white);
-  cursor: pointer;
-
-  // Button's primary fill: 500 / 600 / 700, pressed at the DS's scale(0.98). It used to grow to
-  // 1.04 on hover.
-  @include interactive-fill(primary);
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    background-color: var(--color-neutral-300);
-    color: var(--color-neutral-400);
+    opacity: var(--opacity-faint);
     cursor: not-allowed;
   }
 }
 
 .sendIcon {
-  font-size: var(--font-size-600);
   transform: rotate(90deg);
 }
 
@@ -130,53 +77,42 @@
 }
 
 .actionMenu {
-  min-width: 200px;
-  background-color: var(--surface-overlay);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-300);
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-100) 0, $border: true);
+
+  z-index: var(--z-sticky-raised);
+  min-width: var(--width-popover);
   box-shadow: var(--shadow-400);
-  padding: var(--spacing-100) 0;
-  z-index: 20;
 
   @include breakpoint(md) {
-    min-width: 220px;
+    min-width: var(--dimension-xs);
   }
 }
 
 .menuItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include button-reset;
+  @include cluster(var(--spacing-200));
+
   width: 100%;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-400);
-  background: none;
-  border: none;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
-  cursor: pointer;
+  color: var(--text-primary);
   text-align: left;
 
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
-  }
-
-  &:disabled {
-    color: var(--color-neutral-400);
-    cursor: not-allowed;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
 .menuItemIcon {
-  font-size: var(--font-size-600);
   flex-shrink: 0;
+  font-size: var(--font-size-600);
 
-  // 4.30:1 at neutral-600 on the menu's --surface-overlay ground; neutral-700 is 7.63:1
-  // and matches the neutral-900 label it sits beside.
-  color: var(--color-neutral-700);
+  // Matches the label it sits beside; the quieter neutral-600 was 4.30:1 on the menu.
+  color: var(--text-secondary);
 }
 
 .hiddenFileInput {
@@ -189,18 +125,17 @@
 }
 
 .imageError {
+  @include text-error(var(--font-size-300));
+
   width: 100%;
-  margin: 0;
   padding: var(--spacing-100) var(--spacing-300);
-  font-size: var(--font-size-300);
-  color: var(--color-error-500);
 }
 
 // Why the composer is off (a block either way). Neutral, not an error: nothing the member did.
 .unavailable {
+  @include meta-text(var(--font-size-300));
+
   width: 100%;
   margin: 0;
   padding: var(--spacing-100) var(--spacing-300);
-  font-size: var(--font-size-300);
-  color: var(--text-secondary);
 }

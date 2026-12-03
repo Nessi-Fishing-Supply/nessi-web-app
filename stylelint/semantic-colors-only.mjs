@@ -1,5 +1,5 @@
 import stylelint from 'stylelint';
-import { exempt, inInteraction, relativeFile } from './design-system-shared.mjs';
+import { exempt, relativeFile } from './design-system-shared.mjs';
 
 const {
   createPlugin,
@@ -29,7 +29,6 @@ const rule = (primary) => (root, result) => {
   if (exempt(relative) || relative.startsWith('src/styles/')) return;
 
   root.walkDecls((decl) => {
-    if (inInteraction(decl)) return; // owned by the interaction system
     for (const match of decl.value.matchAll(RAW_PALETTE)) {
       report({ result, ruleName, node: decl, word: match[1], message: messages.raw(match[1]) });
     }

@@ -16,7 +16,7 @@
 // ─── Page Shell ─────────────────────────────────────────────────
 .page {
   background: var(--surface-page);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-family: var(--font-family-sans);
   min-height: 100vh;
 }
@@ -25,14 +25,14 @@
 .topNav {
   position: sticky;
   top: var(--shell-top-inset);
-  z-index: var(--z-400);
+  z-index: var(--z-sticky);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--spacing-400);
   height: var(--height-nav-top);
   background: var(--surface-page);
-  border-bottom: 1px solid var(--color-surface-500);
+  border-bottom: var(--hairline);
 
   @include breakpoint(md) {
     padding: 0 var(--spacing-600);
@@ -49,13 +49,13 @@
     font-style: italic;
     font-size: var(--font-size-900);
     font-weight: var(--font-weight-400);
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 
   .navTitle {
     @include micro-label;
 
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 }
 
@@ -70,12 +70,12 @@
   a {
     font-size: var(--font-size-500);
     font-weight: var(--font-weight-500);
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
 
     @include link-underline;
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
       outline-offset: var(--focus-ring-offset);
       border-radius: var(--radius-100);
     }
@@ -89,7 +89,7 @@
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
-  background: var(--color-primary-700);
+  background: var(--fill-primary-deep);
   padding: var(--spacing-1000) 0 var(--spacing-800);
 }
 
@@ -97,8 +97,8 @@
   position: relative;
   z-index: 1;
   padding: 0 var(--spacing-400);
-  color: var(--color-white);
-  max-width: 900px;
+  color: var(--text-on-fill);
+  max-width: var(--dimension-5xl);
   margin: 0 auto;
   width: 100%;
 
@@ -110,7 +110,7 @@
 .heroLabel {
   @include micro-label;
 
-  color: var(--color-primary-200);
+  color: var(--text-on-brand-muted);
   margin-bottom: var(--spacing-600);
 }
 
@@ -118,7 +118,7 @@
   @include display-title;
 
   margin: 0 0 var(--spacing-600);
-  max-width: 700px;
+  max-width: var(--width-column);
 
   em {
     font-style: italic;
@@ -128,8 +128,8 @@
 .heroDesc {
   font-size: var(--font-size-750);
   line-height: var(--line-height-400);
-  color: var(--color-surface-300);
-  max-width: 560px;
+  color: var(--text-on-nav);
+  max-width: var(--dimension-4xl);
   margin: 0;
 }
 
@@ -140,7 +140,7 @@
   grid-template-columns: repeat(2, 1fr);
   gap: var(--spacing-400);
   padding: 0 var(--spacing-400);
-  max-width: 900px;
+  max-width: var(--dimension-5xl);
   margin: var(--spacing-800) auto 0;
   width: 100%;
 
@@ -154,26 +154,26 @@
 }
 
 .heroMetaItem {
-  color: var(--color-white);
+  color: var(--text-on-fill);
 
   .heroMetaLabel {
     @include micro-label;
 
-    color: var(--color-primary-200);
+    color: var(--text-on-brand-muted);
     margin-bottom: var(--spacing-100);
   }
 
   .heroMetaValue {
     font-size: var(--font-size-600);
     font-weight: var(--font-weight-500);
-    color: var(--color-white);
+    color: var(--text-on-fill);
   }
 }
 
 // ─── Content Sections ───────────────────────────────────────────
 .section {
   padding: var(--spacing-800) var(--spacing-400);
-  max-width: 900px;
+  max-width: var(--dimension-5xl);
   margin: 0 auto;
 
   @include breakpoint(md) {
@@ -188,7 +188,7 @@
 .sectionNumber {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin-bottom: var(--spacing-200);
 }
 
@@ -196,21 +196,21 @@
   font-family: var(--font-family-serif);
   font-size: var(--font-size-1300);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   margin: 0 0 var(--spacing-300);
 }
 
 .sectionDesc {
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: 0 0 var(--spacing-600);
-  max-width: 720px;
+  max-width: var(--width-column);
 
   code {
     font-size: var(--font-size-400);
     background: var(--surface-raised);
-    border: 1px solid var(--color-surface-500);
+    border: var(--hairline);
     padding: var(--spacing-50) var(--spacing-100);
     border-radius: var(--radius-100);
     font-family: var(--font-family-mono);
@@ -218,18 +218,18 @@
 
   strong {
     font-weight: var(--font-weight-600);
-    color: var(--color-neutral-800);
+    color: var(--text-strong);
   }
 }
 
 // Same three blocks, on the two dark grounds. Sand steps rather than translucent white:
 // --color-surface-500 measures 10.79:1 on --color-neutral-900, white-at-40% measures 3.79:1.
 .sectionNumberDark {
-  color: var(--color-surface-600);
+  color: var(--text-on-dark-quiet);
 }
 
 .sectionTitleDark {
-  color: var(--color-white);
+  color: var(--text-on-fill);
 }
 
 .sectionTitleSerif {
@@ -237,7 +237,7 @@
 }
 
 .sectionDescDark {
-  color: var(--color-surface-500);
+  color: var(--text-on-nav-quiet);
 }
 
 // ─── Color Swatches ─────────────────────────────────────────────
@@ -248,7 +248,7 @@
 .colorGroupLabel {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin-bottom: var(--spacing-300);
 }
 
@@ -263,16 +263,16 @@
 }
 
 .colorSwatch {
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   border-radius: var(--radius-300);
   overflow: hidden;
 }
 
 .swatchFill {
-  height: 64px;
+  height: var(--spacing-1000);
 
   @include breakpoint(md) {
-    height: 80px;
+    height: var(--spacing-1100);
   }
 }
 
@@ -283,13 +283,13 @@
   .swatchName {
     font-size: var(--font-size-300);
     font-weight: var(--font-weight-500);
-    color: var(--color-neutral-800);
+    color: var(--text-strong);
   }
 
   .swatchHex {
     font-size: var(--font-size-200);
     font-family: var(--font-family-mono);
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
     margin-top: var(--spacing-50);
   }
 }
@@ -299,9 +299,9 @@
   font-family: var(--font-family-serif);
   font-size: var(--font-size-1000);
   line-height: var(--line-height-300);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   margin: var(--spacing-600) 0;
-  max-width: 720px;
+  max-width: var(--width-column);
 
   @include breakpoint(md) {
     font-size: var(--font-size-1300);
@@ -320,13 +320,13 @@
 }
 
 .surfaceSwatch {
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   border-radius: var(--radius-300);
   overflow: hidden;
 }
 
 .surfaceFill {
-  height: 64px;
+  height: var(--spacing-1000);
 }
 
 .surfaceInfo {
@@ -337,20 +337,20 @@
     font-size: var(--font-size-200);
     font-weight: var(--font-weight-600);
     font-family: var(--font-family-mono);
-    color: var(--color-neutral-800);
+    color: var(--text-strong);
   }
 
   .surfaceDesc {
     font-size: var(--font-size-200);
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
     margin-top: var(--spacing-50);
   }
 }
 
 // ─── Typography Section ─────────────────────────────────────────
 .typographySection {
-  background: var(--color-neutral-900);
-  color: var(--color-white);
+  background: var(--surface-inverse);
+  color: var(--text-on-fill);
   padding: var(--spacing-800) var(--spacing-400);
 
   @include breakpoint(md) {
@@ -363,8 +363,8 @@
   flex-direction: column;
   gap: var(--spacing-200);
   padding: var(--spacing-500) 0;
-  border-bottom: 1px solid var(--color-neutral-700);
-  max-width: 900px;
+  border-bottom: var(--border-width-hairline) solid var(--border-on-dark);
+  max-width: var(--dimension-5xl);
   margin: 0 auto;
 
   @include breakpoint(sm) {
@@ -382,18 +382,18 @@
   flex-shrink: 0;
 
   @include breakpoint(sm) {
-    width: 160px;
+    width: var(--spacing-1200);
   }
 
   .typeFont {
     @include micro-label;
 
-    color: var(--color-surface-500);
+    color: var(--text-on-nav-quiet);
   }
 
   .typeUse {
     font-size: var(--font-size-200);
-    color: var(--color-surface-600);
+    color: var(--text-on-dark-quiet);
     margin-top: var(--spacing-50);
   }
 }
@@ -406,7 +406,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--color-white);
+  color: var(--text-on-fill);
 }
 
 .typeSerif {
@@ -457,7 +457,7 @@
   h4 {
     @include micro-label;
 
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
     margin: 0 0 var(--spacing-400);
   }
 }
@@ -470,15 +470,15 @@
 }
 
 .spacingDot {
-  background: var(--color-primary-500);
-  border-radius: var(--radius-800);
+  background: var(--fill-primary);
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 }
 
 .spacingLabel {
   font-size: var(--font-size-400);
   font-family: var(--font-family-mono);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .radiusItem {
@@ -489,17 +489,17 @@
 }
 
 .radiusBox {
-  width: 40px;
-  height: 40px;
+  width: var(--spacing-800);
+  height: var(--spacing-800);
   background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   flex-shrink: 0;
 }
 
 .radiusLabel {
   font-size: var(--font-size-400);
   font-family: var(--font-family-mono);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .shadowHeading {
@@ -517,8 +517,8 @@
 }
 
 .shadowBox {
-  width: 80px;
-  height: 56px;
+  width: var(--spacing-1100);
+  height: var(--height-input-lg);
   background: var(--surface-raised);
   border-radius: var(--radius-300);
   margin-bottom: var(--spacing-100);
@@ -527,7 +527,7 @@
 .shadowLabel {
   font-size: var(--font-size-300);
   font-family: var(--font-family-mono);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 // ─── Specimen scaffolding ───────────────────────────────────────
@@ -536,7 +536,7 @@
 // wrong, which is the entire point of the page.
 .componentCard {
   background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   border-radius: var(--radius-500);
   padding: var(--spacing-500);
   margin-bottom: var(--spacing-400);
@@ -545,7 +545,7 @@
 .componentCardLabel {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin-bottom: var(--spacing-400);
 }
 
@@ -567,16 +567,16 @@
 .specimenLabel {
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   margin: 0 0 var(--spacing-200);
 }
 
 .specimenNote {
   font-size: var(--font-size-400);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: var(--spacing-200) 0 0;
-  max-width: 60ch;
+  max-width: var(--measure-lg);
 }
 
 .specimenGrid {
@@ -620,24 +620,18 @@
   padding: var(--spacing-400);
 }
 
-.groundNav {
-  background: var(--surface-nav);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-400);
-}
-
 // 360px is the width the DS's wrapping accommodations were written for.
 .narrow {
-  max-width: 360px;
+  max-width: var(--dimension-xl);
 }
 
 // Roughly one listing card, so a card-scale line's truncation is visible.
 .cardWidth {
-  max-width: 180px;
+  max-width: var(--dimension-2xs);
 }
 
 .panelWidth {
-  max-width: 320px;
+  max-width: var(--width-menu);
 }
 
 // ─── Divider demo: the DS's three-stat seller row ───────────────
@@ -654,26 +648,26 @@
 .statValue {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .statLabel {
   font-size: var(--font-size-300);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 // ─── Grid demo tiles ────────────────────────────────────────────
 .gridTile {
   background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   border-radius: var(--radius-300);
-  min-height: 64px;
+  min-height: var(--spacing-1000);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 // ─── On-photo controls ──────────────────────────────────────────
@@ -681,8 +675,8 @@
 // it one. Rendered on the sand ground it reads as a bug rather than as the component.
 .photoStage {
   position: relative;
-  width: 160px;
-  height: 160px;
+  width: var(--spacing-1200);
+  height: var(--spacing-1200);
   border-radius: var(--radius-500);
   overflow: hidden;
   background: var(--surface-sunken);
@@ -720,9 +714,9 @@
 
 .sheetListItem {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   padding: var(--spacing-200) 0;
-  border-bottom: 1px solid var(--color-surface-500);
+  border-bottom: var(--hairline);
 
   &:last-child {
     border-bottom: none;
@@ -732,7 +726,7 @@
 .dialogBody {
   font-size: var(--font-size-600);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   margin: 0 0 var(--spacing-400);
 }
 
@@ -775,7 +769,7 @@
 
 .liveCard {
   background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   border-radius: var(--radius-500);
   padding: var(--spacing-400);
   overflow: hidden;
@@ -784,7 +778,7 @@
 .liveCardLabel {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin-bottom: var(--spacing-300);
 }
 
@@ -811,7 +805,7 @@
   align-items: center;
   gap: var(--spacing-200);
   font-size: var(--font-size-500);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 }
 
 // ─── Form demo ──────────────────────────────────────────────────
@@ -819,7 +813,7 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--spacing-400);
-  max-width: 480px;
+  max-width: var(--width-modal);
 
   @include breakpoint(md) {
     grid-template-columns: 1fr 1fr;
@@ -855,7 +849,7 @@
 .controlCellLabel {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin-bottom: var(--spacing-200);
 }
 
@@ -876,8 +870,8 @@
 
 // ─── Editorial Section ──────────────────────────────────────────
 .editorialSection {
-  background: var(--color-neutral-900);
-  color: var(--color-white);
+  background: var(--surface-inverse);
+  color: var(--text-on-fill);
   padding: var(--spacing-800) var(--spacing-400);
 
   @include breakpoint(md) {
@@ -886,7 +880,7 @@
 }
 
 .editorialInner {
-  max-width: 900px;
+  max-width: var(--dimension-5xl);
   margin: 0 auto;
 }
 
@@ -894,9 +888,9 @@
   font-family: var(--font-family-serif);
   font-size: var(--font-size-1000);
   line-height: var(--line-height-300);
-  color: var(--color-surface-400);
+  color: var(--text-on-nav-soft);
   margin: var(--spacing-600) 0;
-  max-width: 720px;
+  max-width: var(--width-column);
 
   @include breakpoint(md) {
     font-size: var(--font-size-1300);
@@ -913,23 +907,23 @@
   display: flex;
   gap: var(--spacing-400);
   padding: var(--spacing-400) 0;
-  border-top: 1px solid var(--color-neutral-700);
+  border-top: var(--border-width-hairline) solid var(--border-on-dark);
 
   .editorialListNum {
     font-size: var(--font-size-400);
     font-weight: var(--font-weight-600);
-    color: var(--color-surface-600);
+    color: var(--text-on-dark-quiet);
     flex-shrink: 0;
-    width: 24px;
+    width: var(--spacing-600);
   }
 
   .editorialListText {
     font-size: var(--font-size-600);
     line-height: var(--line-height-400);
-    color: var(--color-surface-500);
+    color: var(--text-on-nav-quiet);
 
     strong {
-      color: var(--color-white);
+      color: var(--text-on-fill);
       font-weight: var(--font-weight-600);
     }
   }
@@ -950,22 +944,22 @@
   h4 {
     @include micro-label;
 
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
     margin: 0 0 var(--spacing-200);
   }
 
   p {
     font-size: var(--font-size-600);
     line-height: var(--line-height-400);
-    color: var(--color-neutral-800);
+    color: var(--text-strong);
     margin: 0;
   }
 }
 
 // ─── Footer CTA ─────────────────────────────────────────────────
 .footerCta {
-  background: var(--color-primary-500);
-  color: var(--color-white);
+  background: var(--fill-primary);
+  color: var(--text-on-fill);
   text-align: center;
   padding: var(--spacing-1000) var(--spacing-400);
 
@@ -985,23 +979,23 @@
 .footerDesc {
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-surface-300);
-  max-width: 560px;
+  color: var(--text-on-nav);
+  max-width: var(--dimension-4xl);
   margin: 0 auto var(--spacing-600);
 }
 
 .footerVersion {
   font-size: var(--font-size-400);
-  color: var(--color-surface-400);
+  color: var(--text-on-nav-soft);
   padding: var(--spacing-400);
   text-align: center;
-  background: var(--color-primary-600);
+  background: var(--surface-nav-deep);
 }
 
 // ─── Production guard ───────────────────────────────────────────
 .guard {
   padding: var(--spacing-800);
   text-align: center;
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   font-family: var(--font-family-sans);
 }

@@ -1,5 +1,4 @@
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .page {
   @include dashboard-form-page;

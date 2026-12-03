@@ -1,23 +1,21 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .triggerButton {
+  @include button-reset;
+  @include meta-text(var(--font-size-200));
+
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
   margin-block-start: var(--spacing-600);
   padding: var(--spacing-200) var(--spacing-400);
-  min-height: 44px;
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-200);
-  cursor: pointer;
-  background: none;
-  border: none;
+  min-height: var(--min-touch-target);
 
   // Underline on hover and focus; the color stays put.
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }

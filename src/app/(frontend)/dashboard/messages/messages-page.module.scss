@@ -1,10 +1,9 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 // Shell — the full messaging dashboard layout
 .shell {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   overflow: hidden;
   background-color: var(--surface-overlay);
 
@@ -16,8 +15,8 @@
 // ─── Thread list panel ───────────────────────────────
 
 .listPanel {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   flex: 1;
   min-height: 0;
 
@@ -27,13 +26,14 @@
      the screen against a chat panel that is empty until you pick something. */
 
   @include breakpoint(lg) {
+    @include hairline(right);
+
     flex: none;
-    width: 340px;
-    border-right: 1px solid var(--color-neutral-200);
+    width: var(--width-thread-list);
   }
 
   @include breakpoint(xl) {
-    width: 380px;
+    width: var(--width-thread-list-lg);
   }
 }
 
@@ -56,7 +56,7 @@
 .tabsWrap {
   padding: 0 var(--spacing-400);
   overflow-x: auto;
-  border-bottom: 1px solid var(--color-neutral-200);
+  border-bottom: var(--hairline);
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 
@@ -84,47 +84,28 @@
   }
 }
 
+// The shared EmptyState, stretched to fill the panel it centers in.
 .noThreadSelected {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   flex: 1;
-  gap: var(--spacing-300);
-}
-
-.noThreadIcon {
-  width: 48px;
-  height: 48px;
-  color: var(--color-neutral-300);
-}
-
-.noThreadText {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  margin: 0;
 }
 
 // ─── Skeleton ────────────────────────────────────────
 
 .skeleton {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
 }
 
 // The divider matches the real thread row so the list does not redraw its rules on arrival.
 .skeletonRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+  @include hairline;
+
   padding: var(--spacing-300) var(--spacing-400);
-  border-bottom: 1px solid var(--color-surface-500);
 }
 
 .skeletonBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   flex: 1;
   min-width: 0;
 }

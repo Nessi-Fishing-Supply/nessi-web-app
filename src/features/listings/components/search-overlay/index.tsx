@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { HiSearch, HiOutlineX } from 'react-icons/hi';
+import { Button } from '@/components/controls';
 import { useAutocomplete } from '../../hooks/use-autocomplete';
 import { useRecentSearches } from '../../hooks/use-recent-searches';
 import { SEARCH_OVERLAY_INPUT_ID } from '../../constants/search';
@@ -170,14 +171,14 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
         tabIndex={-1}
       >
         <div className={styles.header}>
-          <button
+          <Button
+            iconOnly
+            variant="quiet"
             className={styles.closeButton}
             onClick={onClose}
-            aria-label="Close search"
-            type="button"
-          >
-            <HiOutlineX aria-hidden="true" />
-          </button>
+            ariaLabel="Close search"
+            icon={<HiOutlineX aria-hidden="true" />}
+          />
         </div>
         <form
           onSubmit={handleSubmit}
@@ -212,14 +213,14 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
               autoComplete="off"
             />
             {query && (
-              <button
-                type="button"
+              <Button
+                iconOnly
+                variant="quiet"
                 className={styles.clearButton}
                 onClick={clearInput}
-                aria-label="Clear search"
-              >
-                <HiOutlineX aria-hidden="true" />
-              </button>
+                ariaLabel="Clear search"
+                icon={<HiOutlineX aria-hidden="true" />}
+              />
             )}
           </div>
           <Autocomplete

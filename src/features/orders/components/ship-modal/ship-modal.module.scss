@@ -1,18 +1,14 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 
   // No padding of its own: the shared Modal's 28px is the panel's inset, as in every other dialog
   // (this added 16px on top, 44px in all).
-  min-width: 280px;
+  min-width: var(--width-measure-narrow);
 
   @include breakpoint(md) {
-    min-width: 360px;
+    min-width: var(--dimension-xl);
   }
 }
 
@@ -21,25 +17,23 @@
 }
 
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 .label {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .input,
 .select {
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-300);
-  min-height: 44px;
-  border: 1px solid var(--color-neutral-300);
+  border: var(--hairline);
   border-radius: var(--radius-200);
   font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background-color: var(--surface-overlay);
 
   // Hover darkens the border one step. (The old transition named a property in front of a
@@ -48,8 +42,8 @@
 
   &:focus {
     outline: none;
-    border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 2px var(--color-primary-100);
+    border-color: var(--focus-ring-color);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--surface-brand-soft);
   }
 }
 
@@ -62,38 +56,32 @@
 }
 
 .shipTo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  padding: var(--spacing-300);
-  border-radius: var(--radius-200);
-  background-color: var(--surface-raised);
+  @include stack(var(--spacing-100));
+  @include surface-card($radius: var(--radius-200), $padding: var(--spacing-300));
 }
 
 .shipToLabel {
   @include micro-label;
 
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .address {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   font-size: var(--font-size-600);
   font-style: normal;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .hint {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 .error {
-  margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  @include text-error;
 }

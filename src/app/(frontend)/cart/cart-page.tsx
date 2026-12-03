@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { HiOutlineArrowLeft, HiOutlineShoppingCart, HiOutlineX } from 'react-icons/hi';
 import { useRouter } from 'next/navigation';
@@ -32,6 +31,8 @@ import { RecentlyViewedStrip } from '@/features/recently-viewed';
 import CartItemCard from '@/features/cart/components/cart-item-card';
 import CartSummary from '@/features/cart/components/cart-summary';
 import Container from '@/components/layout/container';
+import Avatar from '@/components/controls/avatar';
+import Button from '@/components/controls/button';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import Skeleton, {
   SkeletonCircle,
@@ -39,16 +40,10 @@ import Skeleton, {
   SkeletonText,
 } from '@/components/indicators/skeleton';
 import { formatPriceExact } from '@/features/shared/utils/format';
-import { formatMemberName, getMemberInitials } from '@/features/members/utils/format-name';
+import { formatMemberName } from '@/features/members/utils/format-name';
 import type { SellerIdentity } from '@/features/listings/types/listing';
 import type { CartItemWithListing, CartValidationResult } from '@/features/cart/types/cart';
 import styles from './cart-page.module.scss';
-
-function getShopInitials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  if (words.length === 1) return words[0].charAt(0).toUpperCase();
-  return `${words[0].charAt(0)}${words[1].charAt(0)}`.toUpperCase();
-}
 
 function SellerHeader({ seller }: { seller: SellerIdentity | null }) {
   if (!seller) return null;
@@ -57,31 +52,12 @@ function SellerHeader({ seller }: { seller: SellerIdentity | null }) {
   const displayName = isShop
     ? seller.shop_name
     : formatMemberName(seller.first_name, seller.last_name);
-  const initials = isShop
-    ? getShopInitials(seller.shop_name)
-    : getMemberInitials(seller.first_name, seller.last_name);
   const href = isShop ? `/shop/${seller.slug}` : `/member/${seller.slug}`;
 
   return (
     <div className={styles.sellerHeader}>
       <Link href={href} className={styles.sellerLink} aria-label={`View ${displayName}'s profile`}>
-        <div className={styles.sellerAvatar}>
-          {seller.avatar_url ? (
-            <Image
-              src={seller.avatar_url}
-              alt=""
-              width={32}
-              height={32}
-              sizes="32px"
-              style={{ objectFit: 'cover' }}
-              className={styles.sellerAvatarImage}
-            />
-          ) : (
-            <span className={styles.sellerAvatarFallback} aria-hidden="true">
-              {initials}
-            </span>
-          )}
-        </div>
+        <Avatar size="sm" name={displayName} imageUrl={seller.avatar_url ?? undefined} decorative />
         <span className={styles.sellerName}>{displayName}</span>
       </Link>
     </div>
@@ -300,18 +276,18 @@ export default function CartPage() {
             <div className={styles.itemsColumn}>
               <div className={styles.skeletonGroup}>
                 <div className={styles.skeletonSellerHeader}>
-                  <SkeletonCircle size={32} />
+                  <SkeletonCircle size="sm" />
                   <SkeletonText width={120} />
                 </div>
-                <Skeleton height={96} />
-                <Skeleton height={96} />
+                <Skeleton height="thumb-xl" />
+                <Skeleton height="thumb-xl" />
               </div>
               <div className={styles.skeletonGroup}>
                 <div className={styles.skeletonSellerHeader}>
-                  <SkeletonCircle size={32} />
+                  <SkeletonCircle size="sm" />
                   <SkeletonText width={120} />
                 </div>
-                <Skeleton height={96} />
+                <Skeleton height="thumb-xl" />
               </div>
             </div>
             <div className={styles.summaryColumn}>
@@ -366,8 +342,8 @@ export default function CartPage() {
 
         {guestListings.isLoading ? (
           <SkeletonGroup label="Loading your cart">
-            <Skeleton height={96} />
-            <Skeleton height={96} />
+            <Skeleton height="thumb-xl" />
+            <Skeleton height="thumb-xl" />
           </SkeletonGroup>
         ) : (
           <>
@@ -452,14 +428,15 @@ export default function CartPage() {
               ))}
             </ul>
           </div>
-          <button
-            type="button"
+          <Button
+            iconOnly
+            variant="quiet"
             className={styles.staleBannerDismiss}
             onClick={() => setShowStaleBanner(false)}
-            aria-label="Dismiss notification"
+            ariaLabel="Dismiss notification"
           >
             <HiOutlineX aria-hidden="true" />
-          </button>
+          </Button>
         </div>
       )}
 

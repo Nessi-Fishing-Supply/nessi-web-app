@@ -1,28 +1,25 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include list-reset;
+
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-300);
 
   @include breakpoint(md) {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--spacing-400);
   }
 }
 
 .note {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-300);
-  color: var(--color-neutral-700);
 }

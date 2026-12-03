@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { Elements } from '@stripe/react-stripe-js';
 import { HiOutlineArrowLeft, HiOutlineLocationMarker, HiOutlineShoppingCart } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
+import EmptyState from '@/components/layout/empty-state';
 import Stepper from '@/components/layout/stepper';
 import InlineBanner from '@/components/indicators/inline-banner';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
@@ -369,8 +369,8 @@ export default function CheckoutFlow() {
           </span>
           <div className={styles.layout}>
             <div className={styles.main}>
-              <Skeleton height={120} radius="lg" />
-              <Skeleton height={120} radius="lg" />
+              <Skeleton height="thumb-2xl" radius="lg" />
+              <Skeleton height="thumb-2xl" radius="lg" />
             </div>
             <div className={styles.aside}>
               <Skeleton height={240} radius="lg" />
@@ -385,18 +385,18 @@ export default function CheckoutFlow() {
     return (
       <Container className={styles.page}>
         <h1 className={styles.pageTitle}>Checkout</h1>
-        <div className={styles.empty}>
-          <HiOutlineShoppingCart className={styles.emptyIcon} aria-hidden="true" />
-          <h2 className={styles.emptyTitle}>Nothing to check out</h2>
-          <p className={styles.emptyText}>
-            {heldCart.length > 0
+        <EmptyState
+          compact
+          icon={<HiOutlineShoppingCart />}
+          message="Nothing to check out"
+          description={
+            heldCart.length > 0
               ? 'Everything in your cart is held by another shopper right now. It may come back — it stays in your cart.'
-              : 'Your cart is empty. Find something worth casting for, then come back.'}
-          </p>
-          <Link href={heldCart.length > 0 ? '/cart' : '/search'} className={styles.emptyLink}>
-            {heldCart.length > 0 ? 'Back to cart' : 'Browse gear'}
-          </Link>
-        </div>
+              : 'Your cart is empty. Find something worth casting for, then come back.'
+          }
+          ctaLabel={heldCart.length > 0 ? 'Back to cart' : 'Browse gear'}
+          ctaHref={heldCart.length > 0 ? '/cart' : '/search'}
+        />
       </Container>
     );
   }

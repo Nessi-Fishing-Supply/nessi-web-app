@@ -117,7 +117,7 @@ describe('AppLink', () => {
   });
 
   it('declares an explicit focus-visible ring rather than leaning on the global rule', () => {
-    expect(scss).toContain('outline: 2px solid var(--app-link-focus-outline)');
+    expect(scss).toContain('outline: var(--focus-ring-width) solid var(--app-link-focus-outline)');
     expect(scss).toContain('box-shadow: var(--app-link-focus-ring)');
   });
 });

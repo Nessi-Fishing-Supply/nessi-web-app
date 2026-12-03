@@ -1,6 +1,4 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* A square on phone and tablet, a fixed-height well at lg. The height comes from `padding-bottom`,
    so everything that fills the well must be absolutely positioned: a child in normal flow has a
@@ -8,8 +6,7 @@
    one-photo listing rendered a blank 0px photo on phone and tablet. */
 
 .root {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
 
   @include breakpoint(lg) {
     flex-direction: row;
@@ -21,11 +18,10 @@
   display: none;
 
   @include breakpoint(lg) {
-    display: flex;
-    flex: 0 0 64px;
-    flex-direction: column;
-    gap: var(--spacing-200);
-    max-height: 520px;
+    @include stack(var(--spacing-200));
+
+    flex: 0 0 var(--width-sidebar-rail);
+    max-height: var(--height-gallery);
     overflow-y: auto;
     scrollbar-width: none;
 
@@ -36,32 +32,32 @@
 }
 
 .thumb {
+  @include button-reset;
+
   position: relative;
-  flex: 0 0 64px;
-  width: 64px;
-  height: 64px;
-  padding: 0;
+  flex: 0 0 var(--width-sidebar-rail);
+  width: var(--width-sidebar-rail);
+  height: var(--width-sidebar-rail);
   overflow: hidden;
-  cursor: pointer;
   background-color: var(--surface-sunken);
-  border: 2px solid transparent;
+  border: var(--border-width-strong) solid transparent;
   border-radius: var(--radius-200);
   transition: border-color var(--motion-settle) var(--ease-standard);
 
   // The border warms to the sand ink on hover (it used to go cool gray); the active thumb keeps
   // its green.
   @include hover($not: '.thumbActive') {
-    border-color: var(--color-surface-800);
+    border-color: var(--border-field);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 }
 
 .thumbActive {
-  border-color: var(--color-primary-500);
+  border-color: var(--border-selected);
 }
 
 .gallery {
@@ -77,7 +73,7 @@
     flex: 1;
     min-width: 0;
     padding-bottom: 0;
-    height: 520px;
+    height: var(--height-gallery);
     border-radius: var(--radius-300);
   }
 
@@ -105,41 +101,37 @@
 // paints exactly like the single-photo slide, and draw the focus ring inside the photo, where the
 // gallery's rounded clip cannot cut it off.
 .slideButton {
+  @include button-reset;
+
   display: block;
   width: 100%;
   height: 100%;
-  padding: 0;
   margin: 0;
-  border: 0;
-  background: none;
-  font: inherit;
 
   &:focus-visible {
-    outline: 2px solid var(--color-white);
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
     outline-offset: calc(-1 * var(--spacing-100));
-    box-shadow: inset 0 0 0 var(--spacing-100) var(--color-primary-500);
+    box-shadow: inset 0 0 0 var(--border-width-ring) var(--border-selected);
   }
 }
 
 .emptyState {
+  @include stack(var(--spacing-200));
+
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-200);
   background-color: var(--surface-sunken);
 }
 
 .emptyIcon {
   font-size: var(--font-size-1300);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .emptyText {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
 }
 
 .soldMark {
@@ -148,10 +140,10 @@
   position: absolute;
   top: var(--spacing-300);
   left: var(--spacing-300);
-  z-index: 20;
+  z-index: var(--z-sticky-raised);
   padding: var(--spacing-100) var(--spacing-300);
-  color: var(--color-white);
-  background-color: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
+  color: var(--text-on-fill);
+  background-color: color-mix(in srgb, var(--surface-inverse) 82%, transparent);
   border-radius: var(--radius-100);
   pointer-events: none;
 }
@@ -160,9 +152,9 @@
   position: absolute;
   bottom: var(--spacing-300);
   right: var(--spacing-300);
-  z-index: 20;
-  background-color: color-mix(in srgb, var(--color-neutral-900) 78%, transparent);
-  color: var(--color-white);
+  z-index: var(--z-sticky-raised);
+  background-color: color-mix(in srgb, var(--surface-inverse) 78%, transparent);
+  color: var(--text-on-fill);
   font-size: var(--font-size-200);
   font-weight: var(--font-weight-600);
   letter-spacing: var(--letter-spacing-300);
@@ -175,9 +167,9 @@
 .progress {
   position: absolute;
   inset: auto 0 0;
-  z-index: 20;
+  z-index: var(--z-sticky-raised);
   height: var(--spacing-50);
-  background-color: color-mix(in srgb, var(--color-neutral-900) 30%, transparent);
+  background-color: color-mix(in srgb, var(--surface-inverse) 30%, transparent);
   pointer-events: none;
 
   @include breakpoint(lg) {
@@ -188,7 +180,7 @@
 .progressFill {
   display: block;
   height: 100%;
-  background-color: var(--color-white);
+  background-color: var(--fill-indicator-active);
   transition: width var(--duration-200) var(--easing-out);
 }
 
@@ -196,7 +188,7 @@
 .arrow {
   position: absolute;
   top: 50%;
-  z-index: 20;
+  z-index: var(--z-sticky-raised);
   display: none;
   align-items: center;
   justify-content: center;
@@ -204,11 +196,11 @@
   height: var(--spacing-700);
   padding: 0;
   font-size: var(--font-size-900);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   cursor: pointer;
   background-color: var(--surface-overlay);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-800);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
 
   // The card elevation, not the modal one; the hover is the warm state layer over the disc (it
   // used to flash white, which is the toggle knob's alone).
@@ -218,7 +210,7 @@
   @include interactive-surface(var(--surface-overlay));
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 

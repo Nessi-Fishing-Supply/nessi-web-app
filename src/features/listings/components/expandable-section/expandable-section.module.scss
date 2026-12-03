@@ -1,45 +1,39 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // A clamp, not an accordion. The accordion half of this file duplicated CollapsibleCard and has
 // been removed; CollapsibleCard's `flat` variant is the app's one accordion.
 
 .wrapper {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-200));
+
   align-items: flex-start;
-  gap: var(--spacing-200);
 }
 
 .content {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: var(--max-collapsed-lines);
-  overflow: hidden;
+  @include line-clamp(var(--max-collapsed-lines));
+
   width: 100%;
 }
 
 .contentExpanded {
   display: block;
   -webkit-line-clamp: unset;
+  line-clamp: unset;
   overflow: visible;
 }
 
 // The old toggle dropped its tap target at md (`min-height: unset`), which strands every touch
 // device wider than 768px — tablets and touch laptops. The floor now holds at every width.
 .toggle {
+  @include button-reset;
+  @include cluster(var(--spacing-100));
+
   display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-100);
   min-height: var(--min-touch-target);
-  padding: 0;
-  background: none;
-  border: none;
-  cursor: pointer;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 
   // The chevron carries the affordance, so the underline is a hover and focus cue rather than a
   // permanent decoration — this is a standalone control, not a link inside a run of text. The
@@ -47,7 +41,7 @@
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }

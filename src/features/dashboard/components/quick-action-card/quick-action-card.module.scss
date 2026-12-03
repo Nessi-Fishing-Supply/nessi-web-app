@@ -1,95 +1,86 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .card {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-100);
+  @include cluster(var(--spacing-300));
+  @include surface-card(
+    $padding: var(--spacing-300) var(--spacing-400),
+    $elevation: var(--shadow-100)
+  );
+
+  min-height: var(--height-row-tall);
   text-decoration: none;
-  min-height: 64px;
 
   // The one sanctioned lift: a discrete raised card that is itself the click target. Shadow only,
   // --shadow-100 to --shadow-200; the ground no longer lightens as well.
   @include interactive-lift;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-300);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-card);
   }
 }
 
 .iconWrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-circle);
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-500);
+  @include cluster(null, $justify: center);
+
   flex-shrink: 0;
+  width: var(--size-icon-disc-lg);
+  height: var(--size-icon-disc-lg);
+  border-radius: var(--radius-circle);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand);
 
   svg {
-    width: 20px;
-    height: 20px;
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
   }
 }
 
 .text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+
   flex: 1;
   min-width: 0;
 }
 
 .label {
+  @include truncate;
+
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
 }
 
 .subtitle {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  @include truncate;
+  @include meta-text(var(--font-size-400));
 }
 
 .badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
+  @include cluster(null, $justify: center);
+
+  flex-shrink: 0;
+  min-width: var(--size-count);
+  height: var(--size-count);
   padding: 0 var(--spacing-100);
-  background-color: var(--color-accent-500);
-  color: var(--color-neutral-900);
+  border-radius: var(--radius-circle);
+  background-color: var(--fill-accent);
+  color: var(--text-primary);
   font-size: var(--font-size-200);
   font-weight: var(--font-weight-700);
-  border-radius: var(--radius-circle);
-  flex-shrink: 0;
-  line-height: 1;
+  line-height: var(--line-height-none);
 }
 
 .chevron {
-  width: 18px;
-  height: 18px;
-  color: var(--color-neutral-400);
   flex-shrink: 0;
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
+  color: var(--icon-subtle);
 }
 
 // Reserved badge slot while a count query loads (QuickActionCard badgeLoading)
 .card[aria-busy='true'] .badge {
   background-color: var(--surface-sunken);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }

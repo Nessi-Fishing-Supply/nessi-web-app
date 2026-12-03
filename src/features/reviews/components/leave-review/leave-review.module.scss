@@ -1,14 +1,10 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .section {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-200));
+  @include surface-card;
+
   align-items: flex-start;
-  gap: var(--spacing-200);
-  padding: var(--spacing-400);
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-400);
 }
 
 .title {
@@ -17,34 +13,30 @@
 
 .prompt,
 .body {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
   overflow-wrap: anywhere;
 }
 
 .body {
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   white-space: pre-line;
 }
 
 .form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
+  @include stack(var(--spacing-500));
 }
 
 .error {
-  margin: 0;
-  font-size: var(--font-size-400);
-  color: var(--color-error-700);
+  @include text-error(var(--font-size-400));
 }
 
 .actions {
-  display: flex;
+  @include stack(var(--spacing-200));
+
   flex-direction: column-reverse;
-  gap: var(--spacing-200);
 
   @include breakpoint(md) {
     flex-direction: row;

@@ -1,8 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/touch-target' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .page {
   @include dashboard-form-page;
@@ -18,7 +14,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-50);
-  color: var(--color-primary-600);
+  color: var(--text-brand-strong);
   font-size: var(--font-size-500);
   margin-bottom: var(--spacing-400);
 
@@ -26,12 +22,9 @@
 }
 
 .sections {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-600);
+  @include stack(var(--spacing-600));
 }
 
 .readOnlyNote {
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-500);
+  @include meta-text(var(--font-size-500));
 }

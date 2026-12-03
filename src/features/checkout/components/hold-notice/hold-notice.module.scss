@@ -1,19 +1,18 @@
+@use '@/styles/ds' as *;
+
 .notice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300) var(--spacing-400);
-  border: 1px solid var(--color-primary-200);
-  border-radius: var(--radius-300);
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-700);
+  @include cluster(var(--spacing-300), $align: flex-start);
+  @include surface-card(var(--surface-info), $padding: var(--spacing-300) var(--spacing-400));
+  @include hairline(all, var(--border-info));
+
+  color: var(--text-info);
 }
 
 /* The last two minutes shift to the warning family: same layout, more insistent. */
 .urgent {
-  border-color: var(--color-warning-200);
-  background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
+  border-color: var(--border-warning);
+  background-color: var(--surface-warning);
+  color: var(--text-warning);
 }
 
 .icon {
@@ -23,9 +22,8 @@
 }
 
 .text {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+
   margin: 0;
   font-size: var(--font-size-500);
   line-height: var(--line-height-400);

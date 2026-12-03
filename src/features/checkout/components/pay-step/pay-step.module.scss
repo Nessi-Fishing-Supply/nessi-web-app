@@ -1,9 +1,7 @@
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .pay {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .title {
@@ -11,22 +9,15 @@
 }
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
-  padding: var(--spacing-400);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-500);
-  background-color: var(--surface-overlay);
+  @include stack(var(--spacing-300));
+  @include surface-card(var(--surface-overlay), $radius: var(--radius-500), $border: true);
 }
 
 .secure {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+  @include meta-text(var(--font-size-400));
+
   margin: 0;
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
 
   svg {
     flex-shrink: 0;

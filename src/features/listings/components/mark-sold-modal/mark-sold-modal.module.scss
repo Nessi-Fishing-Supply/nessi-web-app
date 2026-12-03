@@ -1,9 +1,7 @@
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .title {
@@ -14,48 +12,47 @@
   margin: 0;
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .listedPrice {
   margin: 0;
   font-size: var(--font-size-500);
 
-  // The Modal panel is --surface-overlay: neutral-500 is 2.53:1, neutral-700 is 7.63:1. The seller
-  // checks this figure against what they are typing in, so it has to be readable.
-  color: var(--color-neutral-700);
+  // The Modal panel is --surface-overlay: neutral-500 is 2.53:1, --text-secondary 7.63:1. The
+  // seller checks this figure against what they are typing in, so it has to be readable.
+  color: var(--text-secondary);
 }
 
 .fieldGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 .label {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .optional {
   font-weight: var(--font-weight-400);
 
-  // neutral-500 is 2.53:1 on the --surface-overlay panel; neutral-700 is 7.63:1. The lighter
-  // weight already carries the "optional" cue, so nothing is lost by making it legible.
-  color: var(--color-neutral-700);
+  // neutral-500 is 2.53:1 on the --surface-overlay panel; --text-secondary is 7.63:1. The
+  // lighter weight already carries the "optional" cue, so nothing is lost by making it legible.
+  color: var(--text-secondary);
 }
 
 .priceInputWrapper {
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--color-neutral-400);
+  @include cluster(null);
+
+  border: var(--border-width-hairline) solid var(--border-control);
   border-radius: var(--radius-100);
   overflow: hidden;
 
   &:focus-within {
-    border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary-500) 15%, transparent);
+    border-color: var(--focus-ring-color);
+    box-shadow: 0 0 0 var(--focus-ring-width)
+      color-mix(in srgb, var(--focus-ring-color) 15%, transparent);
   }
 }
 
@@ -64,14 +61,14 @@
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
 
-  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  // --text-secondary is 7.63:1 on --surface-overlay (neutral-500 was 2.53:1).
+  color: var(--text-secondary);
 
   // neutral-100 is 1.006:1 against the --surface-overlay panel, so this affix read as part of the
   // input rather than a prefix. One step down the sand ramp is the recess it was drawn as.
   background-color: var(--surface-raised);
-  border-right: 1px solid var(--color-neutral-400);
-  line-height: 44px;
+  border-right: var(--border-width-hairline) solid var(--border-control);
+  line-height: var(--min-touch-target);
 }
 
 .priceInput {
@@ -79,23 +76,18 @@
   border: none;
   padding: var(--spacing-200) var(--spacing-300);
   font-size: var(--font-size-700);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   outline: none;
 }
 
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 // The server's refusal (a buyer's checkout hold, for one), in the dialog that asked for it.
 .error {
-  margin: 0;
-  padding: var(--spacing-300);
-  border-radius: var(--radius-300);
-  background-color: var(--color-error-100);
-  color: var(--color-error-700);
-  font-size: var(--font-size-500);
+  @include text-error;
+  @include surface-card(var(--surface-error), $padding: var(--spacing-300));
+
   line-height: var(--line-height-400);
 }

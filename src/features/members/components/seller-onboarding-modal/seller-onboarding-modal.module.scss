@@ -1,11 +1,7 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .heading {
@@ -14,149 +10,38 @@
   padding-right: var(--spacing-700);
 }
 
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
-}
-
 .bodyText {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  line-height: 1.6;
+  color: var(--text-secondary);
+  line-height: var(--line-height-400);
   margin: 0;
 }
 
 .points {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   margin: 0;
   padding-left: var(--spacing-500);
 
   strong {
     font-weight: var(--font-weight-600);
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
   }
 }
 
 .termsLink {
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
-}
-
-.termsRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-200);
-  padding: var(--spacing-200) 0;
-}
-
-.checkbox {
-  flex-shrink: 0;
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: var(--color-primary-500);
-  cursor: pointer;
-}
-
-.termsLabel {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
-  line-height: 1.5;
-  cursor: pointer;
 }
 
 .backRow {
   margin-bottom: var(--spacing-100);
-}
-
-.back {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-primary-500);
-  font-size: var(--font-size-500);
-  cursor: pointer;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-
-  // Underline on hover and focus; the color stays put (it used to darken to primary-700).
-  @include link-underline;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
-}
-
-.cards {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
-
-  @include breakpoint(md) {
-    flex-direction: row;
-    gap: var(--spacing-600);
-  }
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-200);
-  padding: var(--spacing-700) var(--spacing-400);
-  border: 2px solid var(--color-neutral-300);
-  border-radius: var(--radius-600);
-  background: var(--surface-raised);
-  cursor: pointer;
-  text-align: center;
-  min-height: 44px;
-  flex: 1;
-
-  // An option card: the warm state layer over its raised ground; the selected card absorbs it.
-  @include interactive-surface(var(--surface-raised), '.cardSelected');
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.cardSelected {
-  border-color: var(--color-primary-500);
-  box-shadow: 0 0 0 1px var(--color-primary-500);
-  background: var(--color-primary-100);
-}
-
-.cardIcon {
-  font-size: var(--font-size-1300);
-  color: var(--color-primary-500);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cardTitle {
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-}
-
-.cardDescription {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  line-height: 1.4;
 }
 
 .footer {

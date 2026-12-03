@@ -40,7 +40,7 @@ Launch the **ux-researcher** agent with:
 
 Also scan the codebase to understand:
 - Existing components that can be reused (`src/components/`)
-- Current SCSS variables and design tokens (`src/styles/variables/`)
+- Current SCSS variables and design tokens (`src/styles/tokens.scss`)
 - Related features already built (`src/features/`)
 - Database schema relevant to this feature (`src/types/database.ts`)
 

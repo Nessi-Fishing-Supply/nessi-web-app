@@ -1,36 +1,37 @@
+@use '@/styles/ds' as *;
+
 .identity {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   margin-bottom: var(--spacing-400);
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 
   strong {
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
     font-weight: var(--font-weight-600);
   }
 }
 
 .icon {
   flex-shrink: 0;
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 }
 
 .switch {
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   margin-left: auto;
   padding: 0 var(--spacing-200);
   background: none;
   border: none;
-  color: var(--color-primary-600);
+  color: var(--text-brand-strong);
   font: inherit;
   font-weight: var(--font-weight-500);
   text-decoration: underline;
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }

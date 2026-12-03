@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import Image from 'next/image';
+import Avatar from '@/components/controls/avatar';
 import RatingDisplay from '@/components/indicators/rating-display';
 import styles from './profile-header.module.scss';
 
@@ -8,8 +8,7 @@ interface ProfileHeaderProps {
   handle: string;
   avatarUrl: string | null;
   avatarAlt: string;
-  initials: string;
-  /** Shops get the rounded-square mark the shared Avatar uses for shops; members a circle. */
+  /** Shops take the shared Avatar's accent ring, at profile scale; members a plain circle. */
   isShop?: boolean;
   /** Seller rating. `null` renders no rating line at all (a member who does not sell). */
   rating: { average: number | null; count: number } | null;
@@ -32,7 +31,6 @@ export default function ProfileHeader({
   handle,
   avatarUrl,
   avatarAlt,
-  initials,
   isShop = false,
   rating,
   facts,
@@ -41,22 +39,15 @@ export default function ProfileHeader({
 }: ProfileHeaderProps) {
   return (
     <header className={styles.header}>
-      <div className={`${styles.avatar} ${isShop ? styles.shopAvatar : ''}`}>
-        {avatarUrl ? (
-          <Image
-            src={avatarUrl}
-            alt={avatarAlt}
-            fill
-            priority
-            sizes="(max-width: 768px) 112px, 144px"
-            style={{ objectFit: 'cover' }}
-          />
-        ) : (
-          <div className={styles.avatarFallback} aria-hidden="true">
-            {initials}
-          </div>
-        )}
-      </div>
+      {/* 112px on a phone, 144px from md; the photo is the page's LCP candidate. */}
+      <Avatar
+        name={name}
+        alt={avatarAlt}
+        imageUrl={avatarUrl ?? undefined}
+        isShop={isShop}
+        size={{ base: '2xl', md: '3xl' }}
+        priority
+      />
 
       <div className={styles.info}>
         <h1 className={styles.name}>{name}</h1>

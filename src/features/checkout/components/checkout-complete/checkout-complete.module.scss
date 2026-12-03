@@ -1,23 +1,19 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .page {
   padding-block: var(--spacing-700) var(--spacing-900);
 }
 
 .panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-400);
-  max-width: 560px;
+  @include centered-state(var(--spacing-400));
+  @include surface-card(
+    $radius: var(--radius-600),
+    $padding: var(--spacing-700) var(--spacing-500),
+    $border: true
+  );
+
+  max-width: var(--dimension-4xl);
   margin-inline: auto;
-  padding: var(--spacing-700) var(--spacing-500);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-600);
-  background-color: var(--surface-raised);
-  text-align: center;
 }
 
 .mark {
@@ -25,15 +21,15 @@
 }
 
 .markSuccess {
-  color: var(--color-success-500);
+  color: var(--text-success);
 }
 
 .markPending {
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 }
 
 .markError {
-  color: var(--color-error-500);
+  color: var(--text-error);
 }
 
 .title {
@@ -41,27 +37,28 @@
 }
 
 .lead {
-  max-width: 44ch;
+  @include meta-text(var(--font-size-600));
+
+  max-width: var(--measure-md);
   margin: 0;
-  font-size: var(--font-size-600);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 .orders {
-  display: flex;
-  flex-direction: column;
+  @include list-reset;
+  @include stack(null);
+  @include surface-card(
+    var(--surface-overlay),
+    $radius: var(--radius-500),
+    $padding: null,
+    $border: true
+  );
+
   align-self: stretch;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-500);
-  background-color: var(--surface-overlay);
   text-align: left;
 
   li + li {
-    border-top: 1px solid var(--color-neutral-100);
+    border-top: var(--border-width-hairline) solid var(--border-faint);
   }
 }
 
@@ -73,40 +70,36 @@
 
 .orderThumb {
   position: relative;
-  width: 64px;
-  height: 64px;
   flex-shrink: 0;
+  width: var(--size-thumb-line);
+  height: var(--size-thumb-line);
   overflow: hidden;
   border-radius: var(--radius-300);
   background-color: var(--surface-sunken);
 }
 
 .orderBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  min-width: 0;
+  @include stack(var(--spacing-100));
+
   flex: 1;
+  min-width: 0;
 }
 
 .orderHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $justify: space-between, $align: baseline);
 }
 
 .orderLink {
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -115,31 +108,30 @@
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   font-variant-numeric: tabular-nums;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .orderMeta,
 .orderNext {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 .sellerLink {
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-weight: var(--font-weight-500);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .shipTo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   align-self: stretch;
   text-align: left;
 }
@@ -148,22 +140,21 @@
   @include micro-label;
 
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .address {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   font-size: var(--font-size-600);
   font-style: normal;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .actions {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-300));
+
   align-self: stretch;
-  gap: var(--spacing-300);
 
   @include breakpoint(sm) {
     flex-direction: row;
@@ -173,6 +164,6 @@
 }
 
 .protection {
-  max-width: 560px;
+  max-width: var(--dimension-4xl);
   margin: var(--spacing-500) auto 0;
 }

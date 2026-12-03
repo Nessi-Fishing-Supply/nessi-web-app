@@ -1,16 +1,14 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .container {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   min-height: 100%;
 }
 
 .formBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-700);
+  @include stack(var(--spacing-700));
+
   flex: 1;
   padding: var(--spacing-700) var(--spacing-400);
   align-items: center;
@@ -30,9 +28,9 @@
 
 .stepSubtitle {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: var(--spacing-100) 0 0;
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
 .avatarSection {
@@ -41,15 +39,9 @@
 }
 
 .footer {
-  position: sticky;
-  bottom: 0;
-  padding: var(--spacing-400) var(--spacing-700);
-  padding-bottom: calc(var(--spacing-400) + var(--shell-bottom-safe));
-  background: linear-gradient(to top, var(--surface-overlay) 80%, transparent);
+  @include sticky-card-footer(var(--spacing-700), var(--spacing-400));
 
   @include breakpoint(md) {
-    position: static;
     padding: var(--spacing-600) var(--spacing-700) var(--spacing-700);
-    background: var(--surface-overlay);
   }
 }

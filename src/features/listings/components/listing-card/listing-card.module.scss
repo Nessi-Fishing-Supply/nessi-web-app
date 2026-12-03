@@ -1,11 +1,9 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .card {
+  @include stack(var(--spacing-200));
+
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
   width: 100%;
   padding: var(--spacing-200);
   border-radius: var(--radius-600);
@@ -31,7 +29,7 @@
      height turned a rod into a vertical sliver at three-up. The fill and the hairline are what
      make a grid of mixed photography read as one catalog. */
   aspect-ratio: 1;
-  border-radius: var(--radius-300);
+  border-radius: var(--radius-card);
   background-color: var(--surface-sunken);
   overflow: hidden;
 
@@ -39,9 +37,10 @@
     content: '';
     position: absolute;
     inset: 0;
-    z-index: 4;
+    z-index: var(--z-local-4);
     border-radius: inherit;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-neutral-900) 10%, transparent);
+    box-shadow: inset 0 0 0 var(--border-width-hairline)
+      color-mix(in srgb, var(--text-primary) 10%, transparent);
     pointer-events: none;
   }
 
@@ -60,7 +59,7 @@
     left: var(--spacing-200);
 
     // Above the photo strip (2) and the title's stretched ::after (1).
-    z-index: 3;
+    z-index: var(--z-local-3);
   }
 
   /* 32px on a phone, where a 44px disc covered a third of a two-up photo; 44px from md up. The
@@ -70,7 +69,7 @@
     position: absolute;
     top: var(--spacing-200);
     right: var(--spacing-200);
-    z-index: 3;
+    z-index: var(--z-local-3);
     width: var(--spacing-700);
     height: var(--spacing-700);
 
@@ -90,8 +89,8 @@
       height: var(--min-touch-target);
 
       svg {
-        width: var(--spacing-500);
-        height: var(--spacing-500);
+        width: var(--size-icon-400);
+        height: var(--size-icon-400);
       }
 
       &::after {
@@ -111,18 +110,12 @@
 }
 
 .photos {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  height: 100%;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
+  @include scroll-row($gap: 0);
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  position: relative;
+  z-index: var(--z-local-2);
+  height: 100%;
+  overscroll-behavior-x: contain;
 
   // The frame clips anything outside it, so the keyboard ring is drawn just inside the edge.
   &:focus-visible {
@@ -141,19 +134,14 @@
 }
 
 .contentWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 
   .title {
+    @include line-clamp(2);
+
     font-size: var(--font-size-400);
     font-weight: var(--font-weight-700);
     margin: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
     text-overflow: ellipsis;
 
     @include breakpoint(md) {
@@ -168,10 +156,9 @@
     margin: 0;
     font-size: var(--font-size-300);
     font-weight: var(--font-weight-600);
-    color: var(--color-primary-600);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: var(--text-brand-strong);
+
+    @include truncate;
   }
 
   /* The stretched link. Makes the whole card clickable without wrapping it in an anchor, which is
@@ -186,7 +173,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: var(--z-local-1);
     }
   }
 
@@ -199,7 +186,7 @@
     position: relative;
 
     // Above the stretched ::after, or the card link swallows it.
-    z-index: 3;
+    z-index: var(--z-local-3);
     align-self: flex-start;
     max-width: 100%;
     min-width: 0;

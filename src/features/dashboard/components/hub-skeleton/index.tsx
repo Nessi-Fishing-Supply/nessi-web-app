@@ -10,7 +10,7 @@ export default function HubSkeleton() {
   return (
     <SkeletonGroup label="Loading your dashboard" className={styles.root}>
       <div className={styles.headerRow}>
-        <SkeletonCircle size="var(--spacing-900)" />
+        <SkeletonCircle size="lg" />
         <span className={styles.lines}>
           <SkeletonText size="lg" width="60%" />
           <SkeletonText size="md" width="40%" />

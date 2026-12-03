@@ -1,13 +1,13 @@
+@use '@/styles/ds' as *;
+
 .row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header(var(--spacing-300));
+
   padding: var(--spacing-200) var(--spacing-300);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
 }
 
 .label {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }

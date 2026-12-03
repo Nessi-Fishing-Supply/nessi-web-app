@@ -1,6 +1,6 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
-/* The fill is `--color-accent-700`, the first accent step that clears 3:1 on every warm surface
+/* The fill is `--fill-accent-strong` (accent-700), the first accent step that clears 3:1 on every warm surface
    (see rating-display.module.scss for the measurements). Filled and empty differ by glyph form,
    solid against outline, so the choice survives grayscale. */
 
@@ -15,13 +15,11 @@
   margin-bottom: var(--spacing-200);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-50);
+  @include cluster(var(--spacing-50));
 }
 
 .option {
@@ -45,7 +43,7 @@
   min-height: var(--min-touch-target);
   border-radius: var(--radius-300);
   font-size: var(--font-size-1000);
-  color: var(--color-surface-800);
+  color: var(--text-warm-muted);
   cursor: pointer;
   transition:
     color var(--motion-quick) var(--ease-standard),
@@ -55,19 +53,19 @@
 }
 
 .filled {
-  color: var(--color-accent-700);
+  color: var(--fill-accent-strong);
 }
 
 .radio:focus-visible + .star {
-  outline: 2px solid var(--color-primary-500);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 // An empty star steps one tone darker along its own sand ramp on hover. No scale (it used to grow
 // to 1.08, which nudged its neighbors).
 .star:not(.filled) {
   @include hover {
-    color: var(--color-surface-900);
+    color: var(--text-warm);
   }
 }
 
@@ -80,11 +78,11 @@
   margin-left: var(--spacing-200);
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .error {
-  margin: var(--spacing-200) 0 0;
-  font-size: var(--font-size-400);
-  color: var(--color-error-700);
+  @include text-error(var(--font-size-400));
+
+  margin-top: var(--spacing-200);
 }

@@ -1,4 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Dashboard Layout
@@ -8,8 +8,8 @@
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .dashboardLayout {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   background: var(--surface-page);
 
   @include breakpoint(lg) {

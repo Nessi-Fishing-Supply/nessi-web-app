@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .wrapper {
   position: relative;
@@ -15,22 +14,22 @@
 .select {
   appearance: none;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-100) var(--spacing-500) var(--spacing-100) var(--spacing-200);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   background: var(--surface-overlay);
-  border: 1.5px solid var(--color-surface-800);
+  border: var(--border-width-field) solid var(--border-field);
   border-radius: var(--radius-200);
   cursor: pointer;
 
   @include field-border;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-color: var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-color: var(--focus-ring-color);
   }
 
   &:disabled {
@@ -41,7 +40,7 @@
 
   @include breakpoint(sm) {
     width: auto;
-    min-width: 140px;
+    min-width: var(--dimension-3xs);
   }
 }
 
@@ -51,11 +50,11 @@
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-400);
 
   /* 1s is a spinner period, not a transition duration, so it has no token. */
-  animation: spin 1s linear infinite;
+  animation: spin var(--duration-spin) linear infinite;
 }
 
 @keyframes spin {

@@ -1,14 +1,14 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .link {
+  @include cluster(null, $justify: center);
+
   position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-width: var(--min-touch-target);
   min-height: var(--min-touch-target);
   border-radius: var(--radius-circle);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   text-decoration: none;
 
   // An icon-only control: the quiet wash in its own ink, a white wash on the green bar (below).
@@ -16,43 +16,42 @@
   @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--spacing-100);
   }
 }
 
 .icon {
-  width: var(--spacing-700);
-  height: var(--spacing-700);
+  width: var(--size-icon-700);
+  height: var(--size-icon-700);
 }
 
 .badge {
+  @include cluster(null, $justify: center);
+
   position: absolute;
   top: var(--spacing-100);
   right: var(--spacing-100);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   min-width: var(--spacing-400);
   height: var(--spacing-400);
   padding: 0 var(--spacing-50);
-  background-color: var(--color-accent-500);
-  color: var(--color-neutral-900);
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-accent);
+  color: var(--text-primary);
   font-size: var(--font-size-100);
   font-weight: var(--font-weight-700);
-  line-height: 1;
-  border-radius: var(--spacing-300);
+  line-height: var(--line-height-none);
 }
 
 // White-on-green treatment for the TopBar; badge keeps accent-500 with neutral-900 text (5.6:1)
 .light {
-  color: var(--color-white);
+  color: var(--text-on-fill);
 
   @include interactive-tint(inverse);
 
   .icon {
-    opacity: 0.85;
+    opacity: var(--opacity-soft);
   }
 
   &:focus-visible {

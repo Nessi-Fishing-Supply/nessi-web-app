@@ -1,12 +1,16 @@
 'use client';
 
+import type React from 'react';
 import Image from 'next/image';
 import styles from './avatar.module.scss';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
 
+/** A size that steps up at the md breakpoint: the profile headers are 2xl on a phone, 3xl at md. */
+type ResponsiveAvatarSize = { base: AvatarSize; md: AvatarSize };
+
 interface AvatarProps {
-  size?: AvatarSize;
+  size?: AvatarSize | ResponsiveAvatarSize;
   name: string;
   imageUrl?: string;
   isShop?: boolean;
@@ -18,6 +22,13 @@ interface AvatarProps {
   dotLabel?: string;
   /** Hide from the accessibility tree — for use inside a control that already carries the name. */
   decorative?: boolean;
+  /**
+   * What the PHOTO shows, when that differs from the name ("Profile photo of Ann Lee"). It names
+   * the avatar only while a photo renders; initials are always named by `name`.
+   */
+  alt?: string;
+  /** Preload the photo: the avatar is the page's LCP candidate (a profile header). */
+  priority?: boolean;
 }
 
 /**
@@ -50,15 +61,16 @@ export const SIZE_PX: Record<AvatarSize, number> = {
  * Only the endpoints need checking. A CSS gradient interpolates componentwise in sRGB, and
  * sRGB -> linear-light is convex, so no interpolated pixel is ever lighter than the lighter
  * endpoint. Proving both stops clear 4.5:1 proves the entire circle does — and
- * `__tests__/index.test.tsx` recomputes exactly that from the hex values in tokens.scss.
+ * `__tests__/index.test.tsx` recomputes exactly that from the hex values in tokens.scss. The
+ * gradients themselves are tokens (`--gradient-avatar-1…6`, tier 3).
  */
 export const GRADIENTS = [
-  'linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-700) 100%)',
-  'linear-gradient(135deg, var(--color-accent-700) 0%, var(--color-accent-900) 100%)',
-  'linear-gradient(135deg, var(--color-destructive-400) 0%, var(--color-destructive-600) 100%)',
-  'linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-accent-800) 100%)',
-  'linear-gradient(135deg, var(--color-accent-700) 0%, var(--color-destructive-500) 100%)',
-  'linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-destructive-400) 100%)',
+  'var(--gradient-avatar-1)',
+  'var(--gradient-avatar-2)',
+  'var(--gradient-avatar-3)',
+  'var(--gradient-avatar-4)',
+  'var(--gradient-avatar-5)',
+  'var(--gradient-avatar-6)',
 ];
 
 /** Class per size. `2xl` / `3xl` are not valid bare class names, so they map to xxl / xxxl. */
@@ -100,17 +112,36 @@ export default function Avatar({
   hasDot = false,
   dotLabel,
   decorative = false,
+  alt,
+  priority = false,
 }: AvatarProps) {
-  const px = SIZE_PX[size];
-  const dimension = `var(--size-avatar-${size})`;
+  const base = typeof size === 'string' ? size : size.base;
+  const md = typeof size === 'string' ? null : size.md;
+  const dimension = `var(--size-avatar-${base})`;
   const initials = getInitials(name);
   const gradient = getGradient(colorSeed ?? name);
-  const accessibleName = hasDot && dotLabel ? `${name}, ${dotLabel}` : name;
+  const label = imageUrl && alt ? alt : name;
+  const accessibleName = hasDot && dotLabel ? `${label}, ${dotLabel}` : label;
+
+  // A fixed size is drawn inline. A responsive one hands both steps to the stylesheet as custom
+  // properties, because an inline style cannot change at a breakpoint.
+  const sizeStyle = md
+    ? ({
+        '--avatar-size': dimension,
+        '--avatar-size-md': `var(--size-avatar-${md})`,
+      } as React.CSSProperties)
+    : { width: dimension, height: dimension, minWidth: dimension };
+  const sizes = md
+    ? `(max-width: 767px) ${SIZE_PX[base]}px, ${SIZE_PX[md]}px`
+    : `${SIZE_PX[base]}px`;
 
   return (
     <span
-      className={`${styles.avatar} ${SIZE_CLASS[size]} ${isShop ? styles.shop : ''}`}
-      style={{ width: dimension, height: dimension, minWidth: dimension }}
+      className={[styles.avatar, SIZE_CLASS[base], md && styles.responsive, isShop && styles.shop]
+        .filter(Boolean)
+        .join(' ')}
+      style={sizeStyle}
+      data-size-md={md ?? undefined}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : accessibleName}
       aria-hidden={decorative ? 'true' : undefined}
@@ -118,9 +149,10 @@ export default function Avatar({
       {imageUrl ? (
         <Image
           src={imageUrl}
-          alt={decorative ? '' : name}
+          alt={decorative ? '' : label}
           fill
-          sizes={`${px}px`}
+          priority={priority}
+          sizes={sizes}
           style={{ objectFit: 'cover' }}
           className={styles.image}
         />

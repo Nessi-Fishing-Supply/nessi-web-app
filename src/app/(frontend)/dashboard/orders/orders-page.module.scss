@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 /* The orders page is the one dashboard surface with a real two-column layout: a list beside a
    detail panel. It takes the shared column and then becomes a grid inside it, rather than
@@ -31,9 +29,7 @@
 }
 
 .listColumn {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 .detailColumn {
@@ -46,38 +42,20 @@
     align-self: start;
     max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-800));
     overflow-y: auto;
-    border: 1px solid var(--color-neutral-200);
-    border-radius: var(--radius-200);
+    border: var(--hairline);
+    border-radius: var(--radius-card);
   }
 }
 
 .placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 300px;
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-600);
+  @include cluster(null, center);
+  @include meta-text(var(--font-size-600));
+
+  min-height: var(--dimension-md);
 }
 
 .detailLoading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
+
   padding: var(--spacing-600);
-}
-
-.notFound {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-800) var(--spacing-400);
-  text-align: center;
-}
-
-.notFoundText {
-  margin: 0;
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
 }

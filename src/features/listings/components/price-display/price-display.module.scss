@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 ////////////////////
 /// Price Display — Design System v1
 ///
@@ -16,10 +18,9 @@
 ////////////////////
 
 .wrapper {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-200));
+
   align-items: flex-start;
-  gap: var(--spacing-200);
 }
 
 /* The card is a dense surface — the DS card stacks price, title and seller line in ~60px. */
@@ -28,10 +29,7 @@
 }
 
 .priceRow {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200), $wrap: true, $align: baseline);
 }
 
 .card .priceRow {
@@ -42,7 +40,7 @@
 .price {
   font-size: var(--font-size-900);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   line-height: var(--line-height-100);
 }
 
@@ -50,21 +48,21 @@
 .priceCard {
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-accent-800);
+  color: var(--text-accent);
 }
 
 /* The price-drop variant overrides BOTH contexts: a dropped price reads red in the DS,
-   on the card as much as on the detail page. 4.97:1 on the page. */
+   on the card as much as on the detail page, in the one error ink (decision V4). */
 .priceDrop {
-  color: var(--color-error-500);
+  color: var(--text-error);
 }
 
 /* A struck price is meaningful text, not decoration, so it takes the 4.5:1 bar like any
-   other price. neutral-500 measured 2.08:1 on the page; neutral-700 is 6.26:1. */
+   other price. neutral-500 measured 2.08:1 on the page; --text-secondary is 6.26:1. */
 .originalPrice {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   text-decoration: line-through;
   line-height: var(--line-height-100);
 }
@@ -74,11 +72,12 @@
 }
 
 .dropBadge {
+  @include cluster(null);
+
   display: inline-flex;
-  align-items: center;
   padding: var(--spacing-50) var(--spacing-100);
-  background-color: var(--color-error-100);
-  color: var(--color-error-500);
+  background-color: var(--surface-error);
+  color: var(--text-error);
   font-size: var(--font-size-300);
   font-weight: var(--font-weight-700);
   border-radius: var(--radius-100);
@@ -89,7 +88,7 @@
 .orOffer {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .card .orOffer {
@@ -98,11 +97,12 @@
 
 /* 5.00:1 on the page. */
 .belowAvg {
+  @include cluster(null);
+
   display: inline-flex;
-  align-items: center;
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
-  color: var(--color-success-500);
+  color: var(--text-success);
 }
 
 ////////////////////

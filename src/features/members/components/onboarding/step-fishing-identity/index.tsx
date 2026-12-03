@@ -7,6 +7,7 @@ import PillSelector from '@/components/controls/pill-selector';
 import useOnboardingStore from '@/features/members/stores/onboarding-store';
 import { SPECIES_OPTIONS, TECHNIQUE_OPTIONS, US_STATES } from '@/features/members/types/onboarding';
 
+import optionCard from '@/features/members/components/option-card/option-card.module.scss';
 import styles from './step-fishing-identity.module.scss';
 
 export default function StepFishingIdentity() {
@@ -28,7 +29,7 @@ export default function StepFishingIdentity() {
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
       <div className={styles.header}>
-        <button type="button" className={styles.back} onClick={prevStep}>
+        <button type="button" className={optionCard.back} onClick={prevStep}>
           Back
         </button>
       </div>

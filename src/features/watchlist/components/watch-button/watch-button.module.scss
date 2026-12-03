@@ -1,4 +1,4 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // Watchlist Toggle — the DS's "on photo" variant (extraction.md, Watchlist Toggle).
 
@@ -16,23 +16,17 @@
 //    orange still means saved.
 
 .button {
+  @include icon-button;
+
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-circle);
   background-color: var(--scrim);
   backdrop-filter: blur(var(--blur-glass)) saturate(1.2);
   box-shadow: var(--shadow-200);
-  cursor: pointer;
   transition: var(--transition-control);
 
   // Without the blur the scrim alone is thin over a busy photo — go opaque instead.
   @supports not (backdrop-filter: blur(1px)) {
-    background-color: var(--color-neutral-900);
+    background-color: var(--surface-inverse);
   }
 
   // One property on hover: the scrim deepens. No scale — growth on hover nudged the circle over
@@ -47,7 +41,7 @@
   // A white ring plus the green glow so the focus indicator survives on both a dark and a
   // bright photo — neither ring alone is guaranteed to be visible over arbitrary imagery.
   &:focus-visible {
-    outline: 2px solid var(--color-white);
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
     outline-offset: var(--focus-ring-offset);
     box-shadow: var(--shadow-focus-primary);
   }
@@ -77,6 +71,7 @@
 .icon {
   width: var(--spacing-500);
   height: var(--spacing-500);
-  color: var(--color-white);
-  transition: var(--transition-color);
+  color: var(--text-on-fill);
+
+  @include motion(surface);
 }

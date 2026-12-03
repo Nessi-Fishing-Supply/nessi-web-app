@@ -1,63 +1,60 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 /* The cart's summary card, same surface, radius and rhythm, so the two read as one purchase. */
 
 .summary {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-  padding: var(--spacing-500);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-600);
-  background-color: var(--surface-overlay);
+  @include stack(var(--spacing-400));
+  @include surface-card(
+    var(--surface-overlay),
+    $radius: var(--radius-600),
+    $padding: var(--spacing-500),
+    $border: true
+  );
 }
 
 .heading {
   @include micro-label;
 
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   margin: 0;
 }
 
 .row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $justify: space-between, $align: baseline);
+
   font-size: var(--font-size-600);
 
   dt {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   dd {
     margin: 0;
     font-weight: var(--font-weight-600);
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
     font-variant-numeric: tabular-nums;
 
     &.free {
-      color: var(--color-success-700);
+      color: var(--text-success-strong);
     }
   }
 }
 
 .total {
+  @include hairline(top);
+
   padding-top: var(--spacing-300);
-  border-top: 1px solid var(--color-neutral-200);
 
   dt {
     font-size: var(--font-size-700);
     font-weight: var(--font-weight-600);
-    color: var(--color-neutral-900);
+    color: var(--text-primary);
   }
 
   dd {
@@ -76,8 +73,8 @@
 }
 
 .note {
+  @include meta-text(var(--font-size-400));
+
   margin: 0;
-  font-size: var(--font-size-400);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }

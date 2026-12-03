@@ -12,7 +12,7 @@ export default function AvailableBalance() {
   if (isLoading) {
     return (
       <SkeletonGroup className={styles.card} label="Loading your balance">
-        <Skeleton height={80} radius="sm" />
+        <Skeleton height="thumb-lg" radius="sm" />
       </SkeletonGroup>
     );
   }

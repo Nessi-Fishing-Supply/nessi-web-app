@@ -1,12 +1,7 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .card {
-  background: var(--surface-overlay);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-300);
-  padding: var(--spacing-300);
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-300), $border: true);
 
   @include breakpoint(md) {
     padding: var(--spacing-400) var(--spacing-500);
@@ -14,10 +9,8 @@
 }
 
 .header {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster($wrap: true);
+
   margin-bottom: var(--spacing-200);
 }
 
@@ -26,12 +19,10 @@
 }
 
 .addressLines {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+  @include meta-text(var(--font-size-500));
+
   font-style: normal;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
   margin-bottom: var(--spacing-300);
 
   @include breakpoint(md) {
@@ -41,57 +32,49 @@
 
 .recipient {
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .actions {
-  display: flex;
-  flex-flow: row wrap;
-  gap: var(--spacing-100);
-  align-items: center;
-  margin-inline-start: calc(-1 * var(--spacing-300));
+  @include cluster(var(--spacing-100), $wrap: true);
+
+  margin-inline-start: calc(var(--spacing-300) * -1);
 }
 
 /* Destructive, but quiet until asked: error ink, no fill. It sits last so a stray tap on the
    row's first action never lands on it. */
 .deleteLink {
-  min-height: 44px;
+  @include button-reset;
+
+  min-height: var(--min-touch-target);
   margin-inline-start: auto;
   padding: 0 var(--spacing-300);
-  font-family: inherit;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-error-700);
-  background: none;
-  border: none;
+  color: var(--text-error);
   border-radius: var(--radius-200);
-  cursor: pointer;
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-error-700);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-error-strong);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .deleteConfirm {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $wrap: true);
+
   width: 100%;
   margin-inline-start: var(--spacing-300);
 }
 
 .confirmText {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
+
   font-weight: var(--font-weight-500);
 }
 
 .confirmButtons {
-  display: flex;
-  flex-flow: row wrap;
-  gap: var(--spacing-200);
+  @include cluster($wrap: true, $align: null);
 }

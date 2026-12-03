@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { HiDotsVertical, HiOutlineBan, HiOutlineUserCircle } from 'react-icons/hi';
 import { useBlockToggle } from '@/features/blocks/hooks/use-block-toggle';
 import { useMenu } from '@/components/controls/menu';
+import Button from '@/components/controls/button';
 import styles from './thread-actions-menu.module.scss';
 
 interface ThreadActionsMenuProps {
@@ -48,11 +49,12 @@ export default function ThreadActionsMenu({
 
   return (
     <div className={styles.wrap}>
-      <button
+      <Button
         ref={triggerRef}
-        type="button"
+        iconOnly
+        variant="quiet"
         className={styles.trigger}
-        aria-label={`More options for ${name}`}
+        ariaLabel={`More options for ${name}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -60,7 +62,7 @@ export default function ThreadActionsMenu({
         onKeyDown={onTriggerKeyDown}
       >
         <HiDotsVertical aria-hidden="true" />
-      </button>
+      </Button>
       {open && (
         <div
           ref={menuRef}

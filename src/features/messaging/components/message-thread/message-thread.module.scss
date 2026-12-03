@@ -1,12 +1,10 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .thread {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  padding: var(--spacing-300) var(--spacing-300);
+  @include stack(var(--spacing-100));
+
   min-height: 0;
+  padding: var(--spacing-300);
 
   @include breakpoint(md) {
     padding: var(--spacing-400) var(--spacing-500);
@@ -14,9 +12,7 @@
 }
 
 .row {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $align: flex-end);
 
   &.sent {
     flex-direction: row-reverse;
@@ -33,14 +29,9 @@
 }
 
 .bubbleGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
-  max-width: 75%;
+  @include stack(var(--spacing-50));
 
-  @include breakpoint(md) {
-    max-width: 65%;
-  }
+  max-width: var(--width-bubble);
 
   .sent & {
     align-items: flex-end;
@@ -63,21 +54,21 @@
   // carries the separation on its own -- hence --shadow-200 rather than the old
   // hand-rolled 6% one-pixel shadow.
   background-color: var(--surface-overlay);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   border-radius: var(--radius-400) var(--radius-400) var(--radius-400) var(--radius-100);
   box-shadow: var(--shadow-200);
 }
 
 .bubbleSent {
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
+  background-color: var(--fill-primary);
+  color: var(--text-on-fill);
   border-radius: var(--radius-400) var(--radius-400) var(--radius-100) var(--radius-400);
 }
 
 .timestamp {
+  @include meta-text(var(--font-size-200));
+
   order: -1;
-  font-size: var(--font-size-200);
-  color: var(--color-neutral-700);
   padding: 0 var(--spacing-50);
 }
 
@@ -89,35 +80,34 @@
 }
 
 .dateSeparator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include cluster(null, $justify: center);
+
   padding: var(--spacing-300) 0 var(--spacing-200);
 
   span {
     @include chip-label;
 
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
 
     // .messageArea is --surface-raised; a neutral-200 pill reads 1.010:1 there and
     // disappears. --surface-page restores the 1.120:1 chip the cool ramp used to give.
     background-color: var(--surface-page);
     padding: var(--spacing-50) var(--spacing-300);
-    border-radius: var(--radius-800);
+    border-radius: var(--radius-pill);
   }
 }
 
 .customRequest {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-400));
+
   font-style: italic;
 }
 
 .readReceipt {
-  font-size: var(--font-size-200);
-  color: var(--color-primary-400);
   padding: 0 var(--spacing-50);
+  font-size: var(--font-size-200);
   font-weight: var(--font-weight-500);
+  color: var(--fill-brand-mark);
 }
 
 // The safety filter's note, under the sender's own bubble only (audit SB-S13).
@@ -125,8 +115,8 @@
   margin: 0;
   padding: var(--spacing-100) var(--spacing-200);
   border-radius: var(--radius-200);
-  background: var(--color-warning-100);
-  color: var(--color-warning-700);
+  background: var(--surface-warning);
+  color: var(--text-warning);
   font-size: var(--font-size-200);
   line-height: var(--line-height-300);
   text-align: left;

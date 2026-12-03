@@ -1,15 +1,12 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Container owns the width and the inline gutters. The identity block is the shared
    ProfileHeader, the same one the shop page renders: this page used to be left-aligned while the
    shop page was centered, two compositions for one idea. */
 
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-800);
+  @include stack(var(--spacing-800));
+
   padding-block: var(--spacing-600);
 
   @include breakpoint(md) {
@@ -22,7 +19,7 @@
   margin: 0;
   font-size: var(--font-size-600);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 }
 
 .sectionHeading {
@@ -32,18 +29,15 @@
 .shops,
 .preferences,
 .listings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .shopList {
+  @include list-reset;
+
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-300);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
   @include breakpoint(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -53,12 +47,9 @@
 /* The member-to-shop link: a whole-card target, because "this person runs a shop" is the most
    useful thing on a seller's personal page and should not hide in a line of text. */
 .shopCard {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-400);
-  padding: var(--spacing-400);
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-400);
+  @include cluster(var(--spacing-400));
+  @include surface-card;
+
   color: inherit;
   text-decoration: none;
 
@@ -66,48 +57,43 @@
   @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .shopText {
-  display: flex;
+  @include stack(null);
+
   flex: 1;
-  flex-direction: column;
   min-width: 0;
 }
 
 .shopName {
   font-family: var(--font-family-serif);
   font-size: var(--font-size-800);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
 .shopMeta {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  @include meta-text;
 }
 
 .shopChevron {
   flex-shrink: 0;
   font-size: var(--size-icon-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-200);
+  @include cluster($wrap: true, $align: null);
 }
 
 .emptyState {
+  @include surface-card($padding: var(--spacing-700) var(--spacing-400));
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
-  padding: var(--spacing-700) var(--spacing-400);
-  font-size: var(--font-size-600);
   text-align: center;
-  color: var(--color-neutral-700);
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-400);
 }

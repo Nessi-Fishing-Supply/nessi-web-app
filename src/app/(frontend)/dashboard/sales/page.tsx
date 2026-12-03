@@ -140,7 +140,7 @@ function SalesPageContent() {
                 aria-pressed={isActive}
               >
                 {tab.label}
-                <span className={styles.tabCount}>{count}</span>
+                <Pill className={styles.tabCount}>{count}</Pill>
               </button>
             );
           })}
@@ -272,14 +272,15 @@ function SalesPageContent() {
       >
         <SlidePanel isOpen={!!selectedOrderId} onClose={closeOrder} ariaLabel="Sale details">
           {isOrderNotFound ? (
-            <div className={styles.notFound}>
-              <p className={styles.emptyText}>
-                That sale isn’t one of yours, or it no longer exists.
-              </p>
-              <Button variant="ghost" onClick={closeOrder}>
-                Back to sales
-              </Button>
-            </div>
+            <EmptyState
+              compact
+              message="That sale isn’t one of yours, or it no longer exists."
+              action={
+                <Button variant="ghost" onClick={closeOrder}>
+                  Back to sales
+                </Button>
+              }
+            />
           ) : selectedOrder ? (
             <SellerOrderPanel
               order={selectedOrder}

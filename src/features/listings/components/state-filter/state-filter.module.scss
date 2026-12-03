@@ -1,28 +1,29 @@
+@use '@/styles/ds' as *;
+
 .container {
   padding: var(--spacing-200) var(--spacing-300);
 }
 
+// --text-secondary is 7.63:1 on --surface-overlay (neutral-500 was 2.53:1).
 .label {
-  display: block;
-  font-size: var(--font-size-400);
+  @include meta-text;
 
-  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  display: block;
   margin-bottom: var(--spacing-100);
 }
 
 .select {
   width: 100%;
   padding: var(--spacing-200) var(--spacing-300);
-  border: 2px solid var(--color-neutral-300);
+  border: var(--border-width-strong) solid var(--border-default);
   border-radius: var(--radius-100);
   font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background-color: var(--surface-overlay);
   appearance: auto;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }

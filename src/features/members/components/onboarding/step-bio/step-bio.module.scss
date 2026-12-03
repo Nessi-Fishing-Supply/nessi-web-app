@@ -1,11 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-600);
+  @include stack(var(--spacing-600));
+
   padding: var(--spacing-400) var(--spacing-700);
 
   @include breakpoint(md) {
@@ -19,15 +16,15 @@
   border: none;
   padding: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   cursor: pointer;
 
   // Always underlined; the line firms on hover and the color stays put.
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
@@ -42,68 +39,61 @@
 
 .stepSubtitle {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: var(--spacing-100) 0 0;
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
 .fieldGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 .label {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .textarea {
   width: 100%;
-  min-height: 120px;
+  min-height: var(--height-textarea);
   padding: var(--spacing-300) var(--spacing-400);
-  border: 1px solid var(--color-neutral-900);
+  border: var(--border-width-hairline) solid var(--border-field);
   border-radius: var(--radius-300);
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background: transparent;
   resize: vertical;
   outline: none;
   font-family: inherit;
 
   &::placeholder {
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   @include field-border;
 
   &:focus {
-    border-color: var(--color-primary-400);
-    outline: 2px solid var(--color-primary-500);
+    border-color: var(--border-field-focus);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: 0;
-  }
-
-  @include breakpoint(md) {
-    min-height: 140px;
   }
 }
 
 .charCounter {
   align-self: flex-end;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .charCounterWarn {
-  color: var(--color-error-500);
+  color: var(--text-error);
 }
 
 .actions {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-300));
+
   align-items: center;
-  gap: var(--spacing-300);
 }
 
 .skipLink {
@@ -111,19 +101,19 @@
   border: none;
   padding: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   cursor: pointer;
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--opacity-faint);
     cursor: not-allowed;
   }
 }

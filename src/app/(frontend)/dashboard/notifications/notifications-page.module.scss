@@ -1,7 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Notifications page — single column on the page surface
@@ -13,10 +10,7 @@
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
 }
 
 .heading {
@@ -24,23 +18,22 @@
 }
 
 .markAllRead {
+  @include button-reset;
+
   display: inline-flex;
   align-items: center;
   min-height: var(--min-touch-target);
   padding: var(--spacing-100) var(--spacing-200);
-  border: none;
   border-radius: var(--radius-200);
-  background: none;
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  cursor: pointer;
 
   // A text button: the quiet wash in its own green ink; the color stays put.
   @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -51,43 +44,36 @@
 }
 
 .list {
-  margin: 0;
-  padding: var(--spacing-100);
-  list-style: none;
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
+  @include list-reset;
+  @include surface-card($radius: var(--radius-500), $padding: var(--spacing-100), $border: true);
 
   > li + li {
-    border-top: 1px solid var(--color-surface-400);
+    @include hairline(top, var(--border-soft));
   }
 }
 
 .capNote {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  color: var(--color-neutral-700);
-  font-size: var(--font-size-500);
   text-align: center;
 }
 
 .empty {
-  background: var(--surface-raised);
-  border-radius: var(--radius-500);
+  @include surface-card($radius: var(--radius-500), $padding: null);
 }
 
 /* Skeleton — same footprint as a NotificationItem row. The bones are the shared Skeleton
    primitive now, so only the row's own geometry lives here. */
 .skeletonRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $align: flex-start);
+
   padding: var(--spacing-300) var(--spacing-400);
 }
 
 .skeletonBody {
-  display: flex;
+  @include stack(var(--spacing-200));
+
   flex: 1;
-  flex-direction: column;
-  gap: var(--spacing-200);
   padding-top: var(--spacing-100);
 }

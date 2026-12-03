@@ -1,47 +1,40 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // Listing actions — a bottom sheet below `lg` (the sheet owns the title) and, at `lg`, a popover
 // hung from the row's ⋮ button: the account menu's surface, radius and shadow.
 
 .actionList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include list-reset;
+  @include stack(var(--spacing-50));
 }
 
 .actionButton {
-  display: flex;
-  align-items: center;
+  @include button-reset;
+  @include cluster(null);
+
   width: 100%;
   min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-300);
-  background: none;
-  border: none;
   border-radius: var(--radius-200);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
-  cursor: pointer;
+  color: var(--text-primary);
   text-align: left;
 
   // A menu item: the warm state layer over the menu's ground.
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 
   // Kept visible so the seller can see what a hold is holding back; the note above says why.
   &:disabled {
     cursor: not-allowed;
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
     text-decoration: line-through;
-    text-decoration-color: var(--color-neutral-400);
+    text-decoration-color: var(--text-disabled-faint);
   }
 
   @include breakpoint(lg) {
@@ -51,32 +44,34 @@
 }
 
 .actionDanger:not(:disabled) {
-  color: var(--color-error-500);
+  color: var(--text-error);
 
   // The danger item washes in its own ink.
   @include interactive-tint($scale: null);
 }
 
 .holdNote {
+  @include surface-card(var(--surface-warning), $padding: var(--spacing-300));
+
   margin: 0 0 var(--spacing-300);
-  padding: var(--spacing-300);
-  border-radius: var(--radius-300);
-  background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
+  color: var(--text-warning);
   font-size: var(--font-size-500);
   line-height: var(--line-height-400);
 }
 
 .popover {
+  @include surface-card(
+    var(--surface-overlay),
+    var(--radius-600),
+    var(--spacing-200),
+    true,
+    var(--shadow-400)
+  );
+
   position: fixed;
-  z-index: var(--z-800);
+  z-index: var(--z-sheet-panel);
   width: var(--width-menu);
   margin-top: var(--spacing-100);
-  padding: var(--spacing-200);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-600);
-  background: var(--surface-overlay);
-  box-shadow: var(--shadow-400);
 
   .holdNote {
     margin: 0 var(--spacing-100) var(--spacing-200);
@@ -89,8 +84,7 @@
   padding: var(--spacing-200) var(--spacing-300);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
+
+  @include truncate;
 }

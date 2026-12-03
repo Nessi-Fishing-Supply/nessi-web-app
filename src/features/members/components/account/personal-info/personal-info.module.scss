@@ -1,26 +1,24 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Personal Info — sand profile card
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .card {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   overflow: hidden;
 }
 
 /* ── Raised profile hero band ── */
 .profileHero {
+  @include stack(null);
+
   position: relative;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   padding: var(--spacing-700) var(--spacing-400) var(--spacing-400);
   background: var(--surface-raised);
-  border-bottom: 1px solid var(--color-neutral-200);
+  border-bottom: var(--hairline);
   text-align: center;
 
   @include breakpoint(md) {
@@ -39,19 +37,18 @@
 }
 
 .identityBlock {
+  @include stack(var(--spacing-100));
+
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--spacing-100);
 }
 
 .displayName {
   font-size: var(--font-size-900);
   font-weight: var(--font-weight-700);
-  color: var(--color-primary-500);
-  letter-spacing: -0.01em;
+  color: var(--text-brand);
+  letter-spacing: var(--letter-spacing-100);
 
   @include breakpoint(md) {
     font-size: var(--font-size-1000);
@@ -61,14 +58,13 @@
 .handle {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 /* ── Fields section below hero ── */
 .fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   padding: var(--spacing-400);
 
   @include breakpoint(md) {
@@ -77,32 +73,29 @@
 }
 
 .sectionDivider {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   padding-bottom: var(--spacing-200);
-  border-bottom: 1px solid var(--color-neutral-200);
+  border-bottom: var(--hairline);
   margin-bottom: var(--spacing-100);
 }
 
 .headingIcon {
-  display: flex;
-  align-items: center;
-  color: var(--color-primary-500);
+  @include cluster(null);
+
+  color: var(--text-brand);
   font-size: var(--font-size-800);
 }
 
 .heading {
   @include micro-label;
 
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   margin: 0;
 }
 
 .nameRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 
   @include breakpoint(sm) {
     flex-direction: row;
@@ -115,62 +108,35 @@
 }
 
 .fieldRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 .fieldLabel {
   @include micro-label;
 
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .fieldStatic {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-style: italic;
 }
 
 .fieldValue {
+  @include stack(var(--spacing-100));
+
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-}
-
-.availabilityIcon {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--font-size-900);
-  pointer-events: none;
-}
-
-.iconSuccess {
-  color: var(--color-success-500);
-}
-
-.iconError {
-  color: var(--color-error-500);
-}
-
-.errorText {
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
-  margin: 0;
 }
 
 /* ── Email row with change link ── */
 .emailRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  flex-wrap: wrap;
+  @include cluster(var(--spacing-200), $wrap: true);
 }
 
 .emailValue {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   overflow-wrap: break-word;
   word-break: break-all;
   min-width: 0;
@@ -180,11 +146,11 @@
   background: none;
   border: none;
   padding: var(--spacing-100) var(--spacing-200);
-  min-height: 44px;
-  min-width: 44px;
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
   display: inline-flex;
   align-items: center;
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
   font-family: inherit;
@@ -194,8 +160,8 @@
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }

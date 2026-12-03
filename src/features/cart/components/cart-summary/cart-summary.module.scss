@@ -1,16 +1,13 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/touch-target' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .summary {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
-  padding: var(--spacing-500);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-600);
-  background-color: var(--surface-overlay);
+  @include stack(var(--spacing-500));
+  @include surface-card(
+    var(--surface-overlay),
+    $radius: var(--radius-600),
+    $padding: var(--spacing-500),
+    $border: true
+  );
 }
 
 .heading {
@@ -18,21 +15,17 @@
 }
 
 .lineItems {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   margin: 0;
 }
 
 .lineRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  @include section-header(null);
 }
 
 .lineLabel {
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-600));
 }
 
 .lineValue,
@@ -43,69 +36,66 @@
 .lineValue {
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .lineValueMuted {
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
   text-align: right;
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
 }
 
 .totalRow {
+  @include hairline(top);
+
   padding-top: var(--spacing-300);
-  border-top: 1px solid var(--color-neutral-200);
 }
 
 .totalLabel {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .totalValue {
   font-size: var(--font-size-800);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .disclaimer {
-  font-size: var(--font-size-300);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-300));
+
   margin: 0;
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   align-items: stretch;
 }
 
 .clearButton {
+  @include button-reset;
   @include touch-target;
 
   align-self: center;
-  background: none;
-  border: none;
-  padding: 0;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  cursor: pointer;
+  color: var(--text-secondary);
 
   // Always underlined; the line firms on hover and the color stays put.
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 
   &:disabled {
-    color: var(--color-neutral-400);
+    color: var(--text-disabled-faint);
     cursor: not-allowed;
     text-decoration: none;
   }

@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { useAuth } from '@/features/auth/context';
 import { useAcceptInvite } from '@/features/shops/hooks/use-shop-invites';
+import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useToast } from '@/components/indicators/toast/context';
@@ -100,21 +100,12 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <div className={styles.avatarWrapper}>
-          {invite.shopAvatarUrl ? (
-            <Image
-              src={invite.shopAvatarUrl}
-              alt={invite.shopName}
-              fill
-              sizes="80px"
-              style={{ objectFit: 'cover' }}
-            />
-          ) : (
-            <span className={styles.avatarFallback} aria-hidden="true">
-              {invite.shopName.charAt(0).toUpperCase()}
-            </span>
-          )}
-        </div>
+        <Avatar
+          size="xl"
+          name={invite.shopName}
+          imageUrl={invite.shopAvatarUrl ?? undefined}
+          isShop
+        />
 
         <div className={styles.details}>
           <h1 className={styles.shopName}>{invite.shopName}</h1>

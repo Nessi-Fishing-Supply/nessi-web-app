@@ -1,7 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Account settings — on the dashboard's own page surface, with the same gutter, title and
@@ -13,9 +10,7 @@
 }
 
 .header {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 .title {
@@ -23,9 +18,9 @@
 }
 
 .subtitle {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }
 
 .viewProfile {
@@ -33,25 +28,23 @@
   align-items: center;
   align-self: flex-start;
   gap: var(--spacing-50);
-  min-height: 44px;
-  color: var(--color-primary-600);
+  min-height: var(--min-touch-target);
+  color: var(--text-brand-strong);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
 /* ── Two columns from lg: the person on the left, their settings on the right ── */
 .layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
+  @include stack(var(--spacing-500));
 
   @include breakpoint(lg) {
     display: grid;
@@ -62,9 +55,7 @@
 }
 
 .sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 
   @include breakpoint(lg) {
     position: sticky;
@@ -73,25 +64,24 @@
 }
 
 .profileCard {
+  @include surface-card($radius: var(--radius-500), $padding: null, $border: true);
+
   overflow: hidden;
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
 }
 
 .sidebarLink {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  min-height: 44px;
-  padding: var(--spacing-300) var(--spacing-400);
+  @include cluster(var(--spacing-300));
+  @include surface-card(
+    $radius: var(--radius-500),
+    $padding: var(--spacing-300) var(--spacing-400),
+    $border: true
+  );
+
+  min-height: var(--min-touch-target);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   text-decoration: none;
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
 
   > span {
     flex: 1;
@@ -100,15 +90,15 @@
   svg {
     flex-shrink: 0;
     font-size: var(--font-size-800);
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   // The warm state layer over the link's raised ground (it used to LIGHTEN to overlay).
   @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -117,9 +107,8 @@
 }
 
 .main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
+
   min-width: 0;
   max-width: var(--width-column);
 
@@ -130,20 +119,19 @@
 
 /* ── Foot: session and deletion, quiet and apart ── */
 .foot {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+  @include hairline(top);
+
   margin-top: var(--spacing-400);
-  border-top: 1px solid var(--color-surface-500);
 }
 
 .footRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack;
+
   padding: var(--spacing-500) 0;
 
   & + & {
-    border-top: 1px solid var(--color-surface-500);
+    @include hairline(top);
   }
 
   @include breakpoint(md) {
@@ -167,29 +155,27 @@
   margin: 0;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .footValue,
 .footHint {
+  @include meta-text(var(--font-size-500));
+
   margin: var(--spacing-50) 0 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
   overflow-wrap: anywhere;
 }
 
 .deleteButton {
-  min-height: 44px;
+  @include button-reset;
+
+  min-height: var(--min-touch-target);
   padding: 0 var(--spacing-300);
   margin-inline-start: calc(-1 * var(--spacing-300));
-  font-family: inherit;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-error-700);
-  background: none;
-  border: none;
+  color: var(--text-error);
   border-radius: var(--radius-200);
-  cursor: pointer;
 
   @include breakpoint(md) {
     margin-inline-start: 0;
@@ -198,8 +184,8 @@
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-error-700);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-error-strong);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -210,9 +196,7 @@
 }
 
 .skeletonMain {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .skeletonSection {
@@ -222,9 +206,7 @@
 
 /* ── Delete dialog ── */
 .dialog {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .dialogTitle {
@@ -233,43 +215,38 @@
 }
 
 .dialogText {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-500);
-  color: var(--color-neutral-700);
 }
 
 .blockerGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 .blockerHeading {
   @include micro-label;
 
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .blockerHint {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }
 
 .blockerList {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-400);
+  @include list-reset;
+  @include stack(null);
+  @include surface-card(null, $padding: null, $border: true);
+
   overflow: hidden;
 
   > li + li {
-    border-top: 1px solid var(--color-surface-500);
+    @include hairline(top);
   }
 }
 
@@ -278,23 +255,23 @@
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: var(--spacing-300);
   align-items: center;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-400);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   text-decoration: none;
   background: var(--surface-raised);
 
   svg {
     grid-row: 1 / span 2;
     grid-column: 2;
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
   }
 
   @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
@@ -305,8 +282,7 @@
 }
 
 .blockerState {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
 }
 
 .dialogActions {

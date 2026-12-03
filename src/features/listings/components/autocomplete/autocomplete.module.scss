@@ -1,19 +1,16 @@
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include list-reset;
 }
 
 .item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   padding: var(--spacing-300) var(--spacing-400);
   cursor: pointer;
   font-size: var(--font-size-600);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   border-radius: var(--radius-200);
   margin: 0 var(--spacing-200);
 
@@ -29,8 +26,8 @@
 }
 
 .icon {
-  width: var(--spacing-400);
-  height: var(--spacing-400);
-  color: var(--color-neutral-400);
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  color: var(--icon-subtle);
   flex-shrink: 0;
 }

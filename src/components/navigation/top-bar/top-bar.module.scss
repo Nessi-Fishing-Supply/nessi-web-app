@@ -110,7 +110,7 @@
 
   &:focus-visible {
     /* The global ring is --color-primary-500, which IS this bar's ground. */
-    outline: 2px solid var(--surface-page);
+    outline: var(--focus-ring-width) solid var(--surface-page);
     outline-offset: var(--focus-ring-offset);
   }
 

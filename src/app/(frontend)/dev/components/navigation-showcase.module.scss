@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .root {
   display: grid;
@@ -22,19 +20,19 @@
   @include micro-label;
 
   margin: 0;
-  color: var(--color-neutral-600);
+  color: var(--text-secondary);
 }
 
 .note {
   margin: 0;
   font-size: var(--font-size-500);
   line-height: var(--line-height-300);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 
   code {
     font-size: var(--font-size-400);
     background: var(--surface-raised);
-    border: 1px solid var(--color-surface-500);
+    border: var(--hairline);
     padding: 0 var(--spacing-100);
     border-radius: var(--radius-100);
   }
@@ -45,7 +43,7 @@
 .shellFrame {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   border-radius: var(--radius-500);
   background: var(--surface-page);
 
@@ -61,7 +59,7 @@
 
 .shellFrame > :first-child {
   @include breakpoint(lg) {
-    min-width: 64rem; // 1024px — the lg breakpoint the composition is designed against
+    min-width: var(--width-desktop-frame); // the lg breakpoint the composition is designed against
   }
 }
 
@@ -72,7 +70,7 @@
 .logo {
   height: var(--spacing-600);
   width: auto;
-  fill: var(--color-white);
+  fill: var(--text-on-fill);
 }
 
 .actions {
@@ -90,7 +88,7 @@
   justify-content: center;
   width: var(--min-touch-target);
   height: var(--min-touch-target);
-  color: var(--color-white);
+  color: var(--text-on-fill);
 
   svg {
     width: var(--spacing-500);
@@ -103,9 +101,9 @@
     width: auto;
     min-width: calc(var(--spacing-1200) * 2);
     padding: 0 var(--spacing-300);
-    border-radius: var(--radius-800);
-    background: var(--color-surface-100);
-    color: var(--color-neutral-600);
+    border-radius: var(--radius-pill);
+    background: var(--surface-overlay);
+    color: var(--text-secondary);
 
     svg {
       width: var(--spacing-400);
@@ -149,7 +147,7 @@
   width: 100%;
   max-width: var(--width-phone-frame);
   margin: 0 auto;
-  border: 1px solid var(--color-surface-500);
+  border: var(--hairline);
   border-radius: var(--radius-600);
   background: var(--surface-page);
 
@@ -173,10 +171,10 @@
 .trigger {
   min-height: var(--min-touch-target);
   padding: 0 var(--spacing-400);
-  border: 1px solid var(--color-primary-500);
-  border-radius: var(--radius-800);
+  border: var(--border-width-hairline) solid var(--border-brand);
+  border-radius: var(--radius-pill);
   background: var(--surface-raised);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   font: inherit;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
@@ -185,7 +183,7 @@
   @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
-    outline: var(--spacing-50) solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 }
@@ -210,7 +208,7 @@
 
 .swatchCaption {
   font-size: var(--font-size-300);
-  color: var(--color-white);
+  color: var(--text-on-fill);
   text-align: center;
 }
 
@@ -219,7 +217,7 @@
   width: var(--spacing-800);
   height: var(--spacing-800);
   border-radius: var(--radius-circle);
-  background: var(--color-surface-500);
+  background: var(--surface-sunken-strong);
 }
 
 // Member ring on the green bar: the default green gradient is ~1:1 against --surface-nav.

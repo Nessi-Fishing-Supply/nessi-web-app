@@ -1,103 +1,43 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .photosStep {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
+  @include section-header(var(--spacing-200));
 }
 
 .title {
   @include section-title;
 }
 
+// Placement, ink and glyph size for the quiet icon-only Button. On the --surface-overlay wizard
+// body --text-secondary is 7.63:1 (neutral-500 was 2.53:1, under even the 3:1 non-text floor).
 .guidanceButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  padding: var(--spacing-100);
-
-  // Icon-only control on the --surface-overlay wizard body: neutral-500 is 2.53:1, which misses
-  // even the 3:1 non-text floor. neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
-  cursor: pointer;
-  border-radius: var(--radius-800);
-  min-height: 44px;
-  min-width: 44px;
+  color: var(--text-secondary);
 
   svg {
-    width: 22px;
-    height: 22px;
-  }
-
-  // An icon-only control: the quiet wash in its own ink (it used to turn green).
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    width: var(--size-icon-500);
+    height: var(--size-icon-500);
   }
 }
 
+// --text-secondary is 7.63:1 on --surface-overlay (neutral-500 was 2.53:1).
 .minPhotosHint {
-  font-size: var(--font-size-500);
+  @include meta-text(var(--font-size-500));
 
-  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
   margin: 0;
-}
-
-.loadingPlaceholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 160px;
-  border: 2px dashed var(--color-neutral-300);
-  border-radius: var(--radius-600);
-
-  // neutral-100 is a cold near-white and measures 1.006:1 against the --surface-overlay wizard
-  // body, so this well was invisible. --surface-raised is the step the sell flow already uses.
-  background: var(--surface-raised);
-}
-
-.loadingText {
-  font-size: var(--font-size-500);
-
-  // neutral-500 is 2.33:1 on the --surface-raised well above; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
-  margin: 0;
-}
-
-.guidanceTitle {
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-300);
 }
 
 .guidanceList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include list-reset;
+  @include stack(var(--spacing-200));
 }
 
 .guidanceTip {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
+
   padding-left: var(--spacing-300);
   position: relative;
 
@@ -105,14 +45,13 @@
     content: '•';
     position: absolute;
     left: 0;
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 }
 
 // Why Next refused, beside the photos it is about. The summary above the step announces it.
 .error {
-  margin: 0;
-  font-size: var(--font-size-600);
+  @include text-error(var(--font-size-600));
+
   font-weight: var(--font-weight-500);
-  color: var(--color-error-700);
 }

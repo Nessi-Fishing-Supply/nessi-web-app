@@ -182,14 +182,15 @@ export default function SellerOrderPanel({
     <div className={styles.panel} ref={panelRef}>
       <div className={styles.topRow}>
         <Pill color={SELLER_TONE_PILL[view.tone]}>{view.label}</Pill>
-        <button
-          type="button"
+        <Button
+          iconOnly
+          variant="quiet"
           className={styles.closeBtn}
           onClick={onClose}
-          aria-label="Close sale details"
+          ariaLabel="Close sale details"
         >
           <HiOutlineX aria-hidden="true" />
-        </button>
+        </Button>
       </div>
 
       <section className={styles.status} aria-labelledby={headlineId}>

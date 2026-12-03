@@ -2,11 +2,20 @@
 
 /* Fieldset carries the group semantics, so the UA chrome has to be reset. */
 .wrapper {
+  // The ground a card row rests on. A caller whose own ground is already --surface-overlay (the
+  // listing wizard) sets --surface-raised here so the rows stay a distinct plane.
+  --radio-card-ground: var(--surface-overlay);
+
   display: block;
   margin: 0 0 var(--spacing-400);
   padding: 0;
   border: 0;
   min-inline-size: 0;
+
+  // A card list is a block of its own; the page spaces it.
+  &[data-variant='cards'] {
+    margin: 0;
+  }
 }
 
 .label {
@@ -58,7 +67,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 }
@@ -72,6 +81,13 @@
   }
 }
 
+.optionText {
+  @include stack(null);
+
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .optionLabel {
   @include cluster(null);
 
@@ -80,6 +96,66 @@
   font-size: var(--font-size-700);
   color: var(--text-primary);
   cursor: pointer;
+}
+
+.optionDescription {
+  @include meta-text(var(--font-size-200));
+
+  margin-top: var(--spacing-50);
+  line-height: var(--line-height-300);
+}
+
+/* ── Cards: a bordered list of option rows (the listing condition tiers, the report reasons) ── */
+
+.cards {
+  @include hairline(all);
+
+  width: 100%;
+  border-radius: var(--radius-100);
+  overflow: hidden;
+}
+
+.card {
+  @include cluster(var(--spacing-300), $align: flex-start);
+  @include hairline;
+
+  position: relative;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300);
+  background-color: var(--radio-card-ground);
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  // The warm state layer over the row's ground; the chosen row absorbs hover.
+  @include interactive-surface(var(--radio-card-ground), '.cardSelected');
+
+  .radio {
+    margin-top: var(--spacing-50);
+  }
+
+  // The label is the option's name, and stretches over the whole row so the row is one target.
+  .optionLabel {
+    display: block;
+    min-height: 0;
+    font-size: var(--font-size-500);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-200);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+
+.cardSelected {
+  border-left: var(--border-width-ring) solid var(--border-selected);
+  background-color: color-mix(in srgb, var(--fill-primary) 8%, transparent);
+  padding-left: calc(var(--spacing-300) - var(--border-width-ring));
 }
 
 .wrapper:disabled .optionLabel {

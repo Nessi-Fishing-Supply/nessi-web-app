@@ -1,10 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .form {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   min-height: 100%;
   padding: var(--spacing-400);
 
@@ -15,27 +13,6 @@
 
 .header {
   margin-bottom: var(--spacing-300);
-}
-
-.back {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-primary-500);
-  font-size: var(--font-size-500);
-  cursor: pointer;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-
-  // Underline on hover and focus; the color stays put (it used to darken to primary-700).
-  @include link-underline;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
 }
 
 .stepHeader {
@@ -49,66 +26,57 @@
 
 .stepSubtitle {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: var(--spacing-100) 0 0;
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
 .sections {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-600);
+  @include stack(var(--spacing-600));
+
   flex: 1;
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .sectionLabel {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   margin: 0;
 }
 
 .select {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-300);
-  border: 1px solid var(--color-neutral-400);
+  border: var(--border-width-hairline) solid var(--border-control);
   border-radius: var(--radius-300);
   background: var(--surface-raised);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   font-size: var(--font-size-700);
   cursor: pointer;
   appearance: auto;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   // Hover darkens the border one step (it used to lighten to neutral-500).
   @include field-border;
 
   @include breakpoint(md) {
-    max-width: 320px;
+    max-width: var(--dimension-lg);
   }
 }
 
 .footer {
-  position: sticky;
-  bottom: 0;
-  padding: var(--spacing-400) 0 0;
-  padding-bottom: var(--shell-bottom-safe);
-  background: linear-gradient(to top, var(--surface-overlay) 80%, transparent);
+  @include sticky-card-footer;
 
   @include breakpoint(md) {
-    position: static;
     padding-top: var(--spacing-700);
-    background: var(--surface-overlay);
   }
 }

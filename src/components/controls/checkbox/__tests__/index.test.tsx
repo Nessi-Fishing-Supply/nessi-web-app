@@ -55,7 +55,17 @@ describe('Checkbox inside a form context', () => {
     const box = screen.getByRole('checkbox', { name: /I accept the terms/ });
     expect(box).toHaveAttribute('aria-required', 'true');
     expect(box).toBeRequired();
-    expect(screen.getByText('(required)')).toBeInTheDocument();
+  });
+
+  // aria-required already announces "required"; a "(required)" in the label text would put it in
+  // the NAME too, so a call site's label ("I agree to the seller terms") would stop matching.
+  it('keeps the accessible name exactly the label when required', () => {
+    render(
+      <Harness>
+        <Checkbox name="terms" label="I agree to the seller terms" isRequired />
+      </Harness>,
+    );
+    expect(screen.getByRole('checkbox', { name: 'I agree to the seller terms' })).toBeRequired();
   });
 
   it('exposes the error with aria-invalid, aria-describedby and role=alert', () => {

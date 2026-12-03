@@ -1,16 +1,11 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .bubble {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-400);
-  background-color: var(--surface-overlay);
-  border: 1.5px solid var(--color-accent-500);
-  border-radius: var(--radius-500);
-  max-width: 280px;
+  @include stack(var(--spacing-200));
+  @include surface-card(var(--surface-overlay), $radius: var(--radius-500));
+
+  max-width: var(--width-measure-narrow);
+  border: var(--border-width-field) solid var(--border-accent);
 }
 
 // accent-500 fills, accent-800 writes: the eyebrow is 10px uppercase text, so it needs
@@ -18,179 +13,152 @@
 .label {
   @include micro-label;
 
-  color: var(--color-accent-800);
+  color: var(--text-accent);
 }
 
 .amount {
+  margin: 0;
   font-size: var(--font-size-1100);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-  margin: 0;
   line-height: var(--line-height-100);
+  color: var(--text-primary);
 }
 
-.note {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-  margin: 0;
-}
-
+.note,
 .expiry {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-400));
+
   margin: 0;
 }
 
 .statusBadge {
+  margin: 0;
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
-  margin: 0;
 }
 
 .accepted {
-  color: var(--color-success-500);
+  color: var(--text-success);
 }
 
 .declined {
-  color: var(--color-error-500);
+  color: var(--text-error);
 }
 
 // 12px status text — same 4.5:1 bar as the eyebrow above.
 .countered {
-  color: var(--color-accent-800);
+  color: var(--text-accent);
 }
 
 .expired {
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .resolution {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 .resolution_bought,
 .resolution_sold {
-  color: var(--color-success-700);
+  color: var(--text-success-strong);
 }
 
 .resolution_sold_elsewhere,
 .resolution_unavailable,
 .resolution_checkout_expired {
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .resolutionLink {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-accent-800);
+  color: var(--text-accent);
 
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-accent-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-accent);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .problem {
-  font-size: var(--font-size-400);
-  color: var(--color-error-700);
-  margin: 0;
+  @include text-error(var(--font-size-400));
 }
 
 .actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  flex-wrap: wrap;
+  @include cluster(var(--spacing-200), $wrap: true);
+
   margin-top: var(--spacing-100);
 }
 
-.btnAccept {
+// The three answers share one shape: a 44px rounded rectangle, not the pill `Button` draws.
+.btnAccept,
+.btnCounter,
+.btnDecline {
+  @include button-reset;
+  @include cluster(var(--spacing-100), $justify: center);
+
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-400);
+  border-radius: var(--radius-300);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-white);
-  background-color: var(--color-success-500);
-  border: none;
-  border-radius: var(--radius-300);
-  cursor: pointer;
-  min-height: 44px;
+}
+
+.btnAccept {
+  color: var(--text-on-fill);
+  background-color: var(--fill-success);
 
   // A fill on the success ramp: hover and press take its one darker step (white 11.6:1).
   @include motion(control);
 
   @include hover {
-    background-color: var(--color-success-700);
+    background-color: var(--fill-success-strong);
   }
 
   @include pressed {
-    background-color: var(--color-success-700);
+    background-color: var(--fill-success-strong);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-success-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-success);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .btnCounter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
-  background-color: transparent;
-  border: 1.5px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
-  cursor: pointer;
-  min-height: 44px;
+  color: var(--text-secondary);
+  border: var(--border-width-field) solid var(--border-default);
 
   // Button's outline: a wash in its own ink; the border stays put.
   @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .btnDecline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-100);
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--color-destructive-500);
-  background-color: transparent;
-  border: 1.5px solid var(--color-destructive-300);
-  border-radius: var(--radius-300);
-  cursor: pointer;
-  min-height: 44px;
+  color: var(--text-danger);
+  border: var(--border-width-field) solid var(--border-danger);
 
   // Danger outline: a wash in its own maroon ink; the border stays put.
   @include interactive-tint;
 
   svg {
-    width: 14px;
-    height: 14px;
+    width: var(--size-icon-100);
+    height: var(--size-icon-100);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-destructive-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--fill-danger);
+    outline-offset: var(--focus-ring-offset);
   }
 }

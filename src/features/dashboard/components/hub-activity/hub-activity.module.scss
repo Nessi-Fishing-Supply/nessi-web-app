@@ -1,90 +1,58 @@
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .root {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
 }
 
 .title {
   @include micro-label;
 
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .seeAll {
+  @include cluster(null);
+
   display: inline-flex;
-  align-items: center;
   min-height: var(--min-touch-target);
   padding: 0 var(--spacing-200);
   margin-right: calc(var(--spacing-200) * -1);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-200);
   }
 }
 
-.list {
-  list-style: none;
-  margin: 0;
+// The list, the empty panel and the loading panel share one raised card.
+.list,
+.empty,
+.skeleton {
+  @include surface-card($padding: null, $elevation: var(--shadow-100));
+}
+
+.list,
+.skeleton {
+  @include stack(var(--spacing-50));
+
   padding: var(--spacing-100);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-100);
 }
 
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-200);
-  padding: var(--spacing-700) var(--spacing-400);
-  text-align: center;
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-100);
-}
+.list {
+  @include list-reset;
 
-.emptyIcon {
-  font-size: var(--font-size-1100);
-  color: var(--color-neutral-400);
-}
-
-.emptyTitle {
-  margin: 0;
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-800);
-}
-
-.emptyDescription {
-  margin: 0;
-  max-width: 32ch;
-  font-size: var(--font-size-500);
-
-  // neutral-600 on --surface-raised measures 3.95:1 — under the 4.5:1 AA minimum for 13px
-  // regular text. neutral-700 measures 7.01:1.
-  color: var(--color-neutral-700);
-  line-height: var(--line-height-300);
+  padding: var(--spacing-100);
 }
 
 ////////////////////
@@ -96,27 +64,15 @@
 /// this file no longer owns a second set of either.
 ////////////////////
 
-.skeleton {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
-  padding: var(--spacing-100);
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-100);
-}
-
 .skeletonRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $align: flex-start);
+
   min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-400);
 }
 
 .skeletonLines {
-  display: flex;
+  @include stack(var(--spacing-200));
+
   flex: 1;
-  flex-direction: column;
-  gap: var(--spacing-200);
 }

@@ -112,7 +112,7 @@
        the tighter constraint: they need a <= 82 composite to clear WCAG 1.4.11's 3:1, so this
        film is 70% rather than the 65% used for white ink elsewhere. Measured over a pure white
        photo: active bullet 8.52:1, idle bullet 3.15:1. */
-    background-color: rgb(0 0 0 / 70%);
+    background-color: var(--film-heavy);
     padding: var(--spacing-100) var(--spacing-200);
     border-radius: var(--radius-800);
     opacity: 0;
@@ -248,7 +248,7 @@
        the tighter constraint: they need a <= 82 composite to clear WCAG 1.4.11's 3:1, so this
        film is 70% rather than the 65% used for white ink elsewhere. Measured over a pure white
        photo: active bullet 8.52:1, idle bullet 3.15:1. */
-    background-color: rgb(0 0 0 / 70%);
+    background-color: var(--film-heavy);
     padding: var(--spacing-100) var(--spacing-200);
     border-radius: var(--radius-800);
     opacity: 1;

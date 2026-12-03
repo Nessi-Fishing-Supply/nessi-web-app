@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HiOutlineLocationMarker, HiOutlineX } from 'react-icons/hi';
 
+import Button from '@/components/controls/button';
 import QuantityStepper from '@/components/controls/quantity-stepper';
 import Pill from '@/components/indicators/pill';
 import ConditionBadge from '@/features/listings/components/condition-badge';
@@ -177,16 +178,18 @@ export default function CartItemCard({
         )}
       </div>
 
-      <button
-        type="button"
+      <Button
+        iconOnly
+        variant="quiet"
         className={styles.removeButton}
-        aria-label={`Remove ${listing.title} from cart`}
-        aria-busy={isRemoving}
+        ariaLabel={`Remove ${listing.title} from cart`}
+        loading={isRemoving}
+        loader={null}
         disabled={isRemoving}
         onClick={() => onRemove(item.id)}
       >
         <HiOutlineX aria-hidden="true" />
-      </button>
+      </Button>
     </article>
   );
 }

@@ -80,7 +80,7 @@
   text-decoration: none;
 
   &:focus-visible {
-    outline: 2px solid var(--color-surface-100);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
     outline-offset: var(--focus-ring-offset);
   }
 }
@@ -129,7 +129,7 @@
   border-radius: var(--radius-200);
 
   &:focus-visible {
-    outline: 2px solid var(--color-surface-100);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
     outline-offset: var(--focus-ring-offset);
   }
 }
@@ -180,7 +180,7 @@
   @include link-underline(inverse);
 
   &:focus-visible {
-    outline: 2px solid var(--color-surface-100);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }

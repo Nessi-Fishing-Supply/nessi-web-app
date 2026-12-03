@@ -1,17 +1,11 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-800);
+  @include stack(var(--spacing-800));
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .heading {
@@ -22,23 +16,21 @@
   display: block;
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   margin-bottom: var(--spacing-200);
 }
 
 .fieldGroup {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
 }
 
 // Price input
 
 .priceInputWrapper {
-  display: flex;
-  align-items: center;
-  gap: 0;
-  border: 1px solid var(--color-neutral-400);
-  border-radius: var(--radius-300);
+  @include cluster(0);
+
+  border: var(--border-width-hairline) solid var(--border-control);
+  border-radius: var(--radius-control);
 
   // Matches the shared Input/Select/TextArea field fill.
   background-color: var(--surface-overlay);
@@ -46,16 +38,16 @@
   transition: border-color var(--duration-200) var(--easing-out);
 
   &:focus-within {
-    border-color: var(--color-primary-500);
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    border-color: var(--focus-ring-color);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &.inputError {
-    border-color: var(--color-error-500);
+    border-color: var(--border-error);
 
     &:focus-within {
-      outline-color: var(--color-error-500);
+      outline-color: var(--border-error);
     }
   }
 }
@@ -66,9 +58,9 @@
   font-weight: var(--font-weight-600);
 
   // The currency symbol is read as part of the price, so it clears 4.5:1 like the price does:
-  // neutral-500 is 2.53:1 on --surface-overlay, neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
-  line-height: 1;
+  // neutral-500 is 2.53:1 on --surface-overlay, --text-secondary is 7.63:1.
+  color: var(--text-secondary);
+  line-height: var(--line-height-none);
   user-select: none;
 }
 
@@ -79,10 +71,10 @@
   padding: var(--spacing-300) var(--spacing-400) var(--spacing-300) var(--spacing-100);
   font-size: var(--font-size-1100);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background: transparent;
   min-width: 0;
-  line-height: 1;
+  line-height: var(--line-height-none);
 
   // neutral-400 measured under 2:1 here; placeholders use the secondary text ink (A-S6).
   &::placeholder {
@@ -91,36 +83,28 @@
 }
 
 .errorText {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  @include field-error;
 }
 
 // Fee calculator card
 
 .feeCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-400);
+  @include stack(var(--spacing-200));
 
   // neutral-100 is 1.006:1 against the --surface-overlay wizard body — this card had no visible
   // fill at all. A fee breakdown is a recessed information block, so it takes the step DOWN the
   // sand ramp: --surface-raised.
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-300);
-  border: 1px solid var(--color-neutral-200);
+  @include surface-card($border: true);
 }
 
 .feeRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  @include section-header(null);
 }
 
 .feeRowNet {
+  @include hairline(top);
+
   padding-top: var(--spacing-200);
-  border-top: 1px solid var(--color-neutral-300);
 }
 
 .feeLabel {
@@ -128,52 +112,46 @@
 
   // neutral-600 is 3.95:1 on the --surface-raised fee card, under the 4.5:1 floor; neutral-700 is
   // 7.01:1. This is the seller's own money, so it is read, not glanced at.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .feeValue {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 }
 
 .feeValueNet {
   font-size: var(--font-size-800);
   font-weight: var(--font-weight-700);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 }
 
 .feeComparison {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include cluster(var(--spacing-100), $wrap: true);
+  @include hairline(top);
+
   padding-top: var(--spacing-200);
   margin-top: var(--spacing-100);
-  border-top: 1px solid var(--color-neutral-200);
 }
 
 .feeComparisonLabel {
   @include micro-label;
 
-  // neutral-500 is 2.33:1 on the --surface-raised fee card; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
+  // neutral-500 is 2.33:1 on the --surface-raised fee card; --text-secondary is 7.01:1.
+  color: var(--text-secondary);
   width: 100%;
 }
 
 .feeComparisonItem {
-  font-size: var(--font-size-200);
-
-  // neutral-500 is 2.33:1 on the --surface-raised fee card; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
+  // neutral-500 is 2.33:1 on the --surface-raised fee card; --text-secondary is 7.01:1.
+  @include meta-text(var(--font-size-200));
 }
 
 // Shipping toggle
 
 .shippingToggle {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 
   @include breakpoint(sm) {
     flex-direction: row;
@@ -181,29 +159,26 @@
 }
 
 .shippingOption {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-100);
-  padding: var(--spacing-400);
+  @include stack(var(--spacing-100));
 
   // The wizard body is --surface-overlay, so these option cards take --surface-raised to stay a
   // plane above it.
-  background-color: var(--surface-raised);
-  border: 2px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
+  @include surface-card;
+
+  flex: 1;
+  align-items: flex-start;
+  border: var(--border-width-strong) solid var(--border-default);
   cursor: pointer;
   text-align: left;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
 
   // An option card: the warm state layer over its raised ground; the border stays put (it used
   // to turn green, the focus color). A selected option absorbs hover.
   @include interactive-surface(var(--surface-raised), '.shippingOptionSelected');
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   // The selected fill used to be --color-surface-100 — the wizard body's own value, and lighter
@@ -211,31 +186,30 @@
   // is the same one CategorySelector uses for its selected tile. It carries alpha, so it lands on
   // the body behind the card (#e8e9e4), not on the card's own --surface-raised fill.
   &.shippingOptionSelected {
-    border-color: var(--color-primary-500);
-    background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
+    border-color: var(--border-selected);
+    background-color: color-mix(in srgb, var(--fill-primary) 8%, transparent);
   }
 }
 
 .shippingOptionTitle {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .shippingOptionDescription {
-  font-size: var(--font-size-500);
+  // neutral-500 is 2.33:1 on --surface-raised, under the 4.5:1 floor; --text-secondary is 7.01:1.
+  @include meta-text(var(--font-size-500));
 
-  // neutral-500 is 2.33:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
-  line-height: 1.4;
+  line-height: var(--line-height-300);
 }
 
-// Watercraft nudge toward local pickup (audit M4). neutral-700 clears 4.5:1 on the wizard body.
+// Watercraft nudge toward local pickup (audit M4). --text-secondary clears 4.5:1 on the body.
 .pickupHint {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  line-height: 1.5;
-  color: var(--color-neutral-700);
+  line-height: var(--line-height-300);
 }
 
 .recommended {
@@ -243,17 +217,17 @@
   margin-left: var(--spacing-200);
   padding: 0 var(--spacing-200);
   border-radius: var(--radius-circle);
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-700);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand-deep);
   font-size: var(--font-size-300);
   font-weight: var(--font-weight-600);
-  line-height: 1.6;
+  line-height: var(--line-height-400);
   vertical-align: middle;
 }
 
 .feeNote {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }

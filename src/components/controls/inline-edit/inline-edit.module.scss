@@ -19,8 +19,8 @@
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -73,7 +73,7 @@
 
   &:focus {
     outline: none;
-    border-color: var(--color-primary-500);
+    border-color: var(--focus-ring-color);
     box-shadow: var(--shadow-focus-primary);
   }
 
@@ -130,8 +130,8 @@
   @include interactive-fill(primary);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:disabled {
@@ -155,7 +155,7 @@
      only 3.07:1 on --surface-sunken. neutral-700 is 5.45:1 and keeps the ring neutral, so the
      cancel action still does not read as the primary one. */
   &:focus-visible {
-    outline-color: var(--color-neutral-700);
+    outline-color: var(--text-secondary);
   }
 }
 
@@ -194,7 +194,7 @@
 
   &:focus {
     outline: none;
-    border-color: var(--color-primary-500);
+    border-color: var(--focus-ring-color);
     background-color: var(--surface-raised);
   }
 

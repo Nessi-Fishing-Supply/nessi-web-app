@@ -50,7 +50,7 @@
   // its color — it used to turn green, which is the link and focus color.
   .chevron {
     @include hover-from('.header') {
-      color: var(--color-surface-900);
+      color: var(--text-warm);
     }
   }
 }
@@ -68,8 +68,8 @@
 
   // The card clips to its radius, so the ring has to sit inside the border box or it is cut off.
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
@@ -80,7 +80,7 @@
 
   // A flat row has no box, so it takes the shared title and chevron hover and nothing else.
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 }

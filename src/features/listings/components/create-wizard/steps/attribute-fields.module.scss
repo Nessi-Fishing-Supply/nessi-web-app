@@ -1,34 +1,29 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 .heading {
   @include section-title;
 }
 
-// neutral-700 clears 4.5:1 on the --surface-overlay wizard body (neutral-500 does not).
+// --text-secondary clears 4.5:1 on the --surface-overlay wizard body (neutral-500 does not).
 .intro {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  line-height: 1.5;
-  color: var(--color-neutral-700);
+  line-height: var(--line-height-300);
 }
 
 // One column on a phone; two from md, where a label and its control still fit side by side.
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-300) var(--spacing-400);
 
   @include breakpoint(md) {
@@ -37,7 +32,5 @@
 }
 
 .error {
-  margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  @include text-error;
 }

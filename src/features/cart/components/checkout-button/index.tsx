@@ -1,8 +1,6 @@
 'use client';
 
-import Link from 'next/link';
 import Button from '@/components/controls/button';
-import buttonStyles from '@/components/controls/button/button.module.scss';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 
 import styles from './checkout-button.module.scss';
@@ -62,19 +60,15 @@ export default function CheckoutButton({
     );
   }
 
-  const classes = [
-    buttonStyles.base,
-    buttonStyles.primary,
-    buttonStyles.md,
-    fullWidth ? buttonStyles.fullWidth : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   const link = (
-    <Link href="/checkout" className={classes} aria-describedby={note ? reasonId : undefined}>
+    <Button
+      href="/checkout"
+      variant="primary"
+      fullWidth={fullWidth}
+      aria-describedby={note ? reasonId : undefined}
+    >
       {label}
-    </Link>
+    </Button>
   );
   if (!note) return link;
   return (

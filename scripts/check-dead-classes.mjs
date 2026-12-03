@@ -10,16 +10,13 @@
  * a dynamic expression (`styles[variant]`) is REPORTED, not failed: the reach of a dynamic key is
  * not knowable statically, and a gate that guesses is a gate that gets switched off.
  *
- * Modules listed in stylelint/design-system-baseline.json `files` are skipped until their wave
- * migrates them (docs/audits/2026-12-03-style-refactor-handoff.md).
+ * Every module is checked; there is no exemption list (the refactor's baseline was deleted in
+ * Wave 7, docs/audits/2026-12-03-style-refactor-handoff.md).
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 
 const ROOT = resolve('src');
-const baseline = new Set(
-  JSON.parse(readFileSync(resolve('stylelint/design-system-baseline.json'), 'utf8')).files ?? [],
-);
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir)) {
@@ -65,7 +62,6 @@ const failures = [];
 const reported = [];
 for (const mod of modules) {
   const rel = relative(process.cwd(), mod);
-  if (baseline.has(rel)) continue;
   const importers = importersOf.get(mod);
   if (!importers.length) continue; // orphan modules are a different problem
   const defined = definedClasses(readFileSync(mod, 'utf8'));
@@ -96,9 +92,7 @@ for (const { rel, dead } of reported) {
   );
 }
 if (!failures.length) {
-  console.log(
-    'dead-classes: ok — every class in a migrated module is reachable from its importers',
-  );
+  console.log('dead-classes: ok — every class in every module is reachable from its importers');
   process.exit(0);
 }
 console.error(`dead-classes: ${failures.length} module(s) define classes nothing renders\n`);

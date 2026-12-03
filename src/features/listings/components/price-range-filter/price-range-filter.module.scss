@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 /* Inset by the same gutter as the filter panel's group titles and rows, so Min lines up under
    "Price" and Max ends inside the panel instead of past the screen edge. */
 .fieldset {
@@ -9,9 +11,7 @@
 }
 
 .row {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $align: flex-end);
 }
 
 // Two equal columns that may shrink: an input's intrinsic width otherwise sets the floor.
@@ -21,26 +21,25 @@
 }
 
 .label {
-  display: block;
-  font-size: var(--font-size-400);
+  // --text-secondary is 7.63:1 on --surface-overlay (neutral-500 was 2.53:1).
+  @include meta-text;
 
-  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  display: block;
   margin-bottom: var(--spacing-100);
 }
 
 .inputWrapper {
-  display: flex;
-  align-items: center;
+  @include cluster(null);
+
   min-width: 0;
   min-height: var(--min-touch-target);
-  border: 2px solid var(--color-neutral-300);
+  border: var(--border-width-strong) solid var(--border-default);
   border-radius: var(--radius-100);
   overflow: hidden;
   background-color: var(--surface-overlay);
 
   &:focus-within {
-    border-color: var(--color-primary-500);
+    border-color: var(--focus-ring-color);
   }
 }
 
@@ -48,7 +47,7 @@
   padding-left: var(--spacing-300);
 
   // The currency symbol is read as part of the value, so it clears 4.5:1 like the value does.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-600);
 }
 
@@ -78,12 +77,12 @@
   // Decorative and aria-hidden, but still visible text, so 1.4.3 applies. neutral-400 is
   // 1.47:1 on the --surface-raised panel ground; neutral-700 is 7.01:1 there and 7.63:1 on
   // --surface-overlay, so it clears wherever the panel is mounted.
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-600);
 }
 
 .error {
+  @include text-error(var(--font-size-400));
+
   margin-top: var(--spacing-100);
-  font-size: var(--font-size-400);
-  color: var(--color-error-500);
 }

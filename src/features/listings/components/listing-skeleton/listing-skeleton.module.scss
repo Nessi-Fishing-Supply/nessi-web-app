@@ -1,9 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   width: 100%;
   padding: var(--spacing-200);
   border-radius: var(--radius-600);
@@ -25,7 +24,5 @@
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }

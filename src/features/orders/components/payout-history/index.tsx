@@ -16,9 +16,9 @@ export default function PayoutHistory() {
       <div className={styles.container}>
         <h2 className={styles.heading}>Payout history</h2>
         <SkeletonGroup className={styles.skeletonList} label="Loading your payout history">
-          <Skeleton height={48} radius="sm" />
-          <Skeleton height={48} radius="sm" />
-          <Skeleton height={48} radius="sm" />
+          <Skeleton height="thumb-sm" radius="sm" />
+          <Skeleton height="thumb-sm" radius="sm" />
+          <Skeleton height="thumb-sm" radius="sm" />
         </SkeletonGroup>
       </div>
     );

@@ -6,6 +6,8 @@ import styles from './radio-button.module.scss';
 interface RadioOption {
   value: string;
   label: string;
+  /** A line under the label, read as the option's description (`aria-describedby`). */
+  description?: string;
 }
 
 export interface RadioButtonProps {
@@ -28,6 +30,19 @@ export interface RadioButtonProps {
   disabled?: boolean;
   onChange?: (value: string) => void;
   onBlur?: () => void;
+  /**
+   * `list` (default): bare radios with their labels. `cards`: a bordered list of rows, each a
+   * whole-row target with the label and description, the chosen row edged and washed in green.
+   */
+  variant?: 'list' | 'cards';
+  /** Keep the legend for assistive tech only, when a visible heading already names the group. */
+  hideLabel?: boolean;
+  /** Marks the first radio as where a wizard sends focus on a validation error. */
+  errorFocus?: boolean;
+  /** Another element that describes the group (a step's own error message). */
+  describedBy?: string;
+  /** Placement on the fieldset only, never the radios' look. */
+  className?: string;
 }
 
 interface RadioGroupFieldProps extends Omit<
@@ -53,6 +68,11 @@ const RadioGroupField: React.FC<RadioGroupFieldProps> = ({
   helperText,
   isRequired = false,
   disabled = false,
+  variant = 'list',
+  hideLabel = false,
+  errorFocus = false,
+  describedBy: callerDescribedBy,
+  className,
   value,
   errorMessage,
   firstRadioRef,
@@ -62,8 +82,10 @@ const RadioGroupField: React.FC<RadioGroupFieldProps> = ({
   const fieldId = id ?? name;
   const errorId = `${fieldId}-error`;
   const helperId = `${fieldId}-helper`;
+  const isCards = variant === 'cards';
 
   const describedBy = [
+    callerDescribedBy,
     errorMessage ? errorId : undefined,
     helperText && !errorMessage ? helperId : undefined,
   ]
@@ -72,7 +94,8 @@ const RadioGroupField: React.FC<RadioGroupFieldProps> = ({
 
   return (
     <fieldset
-      className={styles.wrapper}
+      className={[styles.wrapper, className].filter(Boolean).join(' ')}
+      data-variant={variant}
       role="radiogroup"
       aria-required={isRequired}
       aria-invalid={errorMessage ? 'true' : 'false'}
@@ -80,37 +103,54 @@ const RadioGroupField: React.FC<RadioGroupFieldProps> = ({
       disabled={disabled}
     >
       {label && (
-        <legend className={styles.label}>
+        <legend className={hideLabel ? 'sr-only' : styles.label}>
           {label}
-          {isRequired && (
-            <>
-              <span aria-hidden="true">*</span>
-              <span className="sr-only"> (required)</span>
-            </>
-          )}
+          {/* Visual only: aria-required announces it, and text here would join the group's name. */}
+          {isRequired && !hideLabel && <span aria-hidden="true">*</span>}
         </legend>
       )}
-      <div className={styles.options}>
+      <div className={isCards ? styles.cards : styles.options}>
         {options.map((option, index) => {
           const optionId = `${fieldId}-${option.value}`;
+          const descriptionId = option.description ? `${optionId}-description` : undefined;
+          const isChecked = value === option.value;
 
           return (
-            <div key={option.value} className={styles.option}>
+            <div
+              key={option.value}
+              className={
+                isCards
+                  ? [styles.card, isChecked && styles.cardSelected].filter(Boolean).join(' ')
+                  : styles.option
+              }
+            >
               <input
                 type="radio"
                 id={optionId}
                 name={name}
                 value={option.value}
-                checked={value === option.value}
+                checked={isChecked}
                 className={styles.radio}
                 required={isRequired}
+                aria-describedby={descriptionId}
+                data-error-focus={errorFocus && index === 0 ? true : undefined}
                 onBlur={onBlur}
                 onChange={() => onChange(option.value)}
                 ref={index === 0 ? firstRadioRef : undefined}
               />
-              <label htmlFor={optionId} className={styles.optionLabel}>
-                {option.label}
-              </label>
+              {/* The label names the option; the description sits beside it, outside the label,
+                  so it is the option's description rather than part of its name. In a card the
+                  label stretches over the whole row, so the row is still one tap target. */}
+              <span className={styles.optionText}>
+                <label htmlFor={optionId} className={styles.optionLabel}>
+                  {option.label}
+                </label>
+                {option.description && (
+                  <span id={descriptionId} className={styles.optionDescription}>
+                    {option.description}
+                  </span>
+                )}
+              </span>
             </div>
           );
         })}

@@ -1,16 +1,11 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .page {
   @include dashboard-page;
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
 }
 
 .heading {
@@ -18,23 +13,19 @@
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 .skeletonList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 /* The wrapper holds the row geometry; the bone inside fills it. */
 .skeletonCard {
   display: block;
-  height: 80px;
+  height: var(--size-thumb-lg);
 
   @include breakpoint(md) {
-    height: 72px;
+    height: calc(var(--size-thumb-lg) - var(--spacing-200));
   }
 }

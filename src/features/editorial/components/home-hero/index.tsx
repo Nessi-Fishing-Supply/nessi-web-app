@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import Link from 'next/link';
+import Button from '@/components/controls/button';
 import ConditionBadge from '@/features/listings/components/condition-badge';
 import Container from '@/components/layout/container';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
@@ -71,9 +71,9 @@ export default function HomeHero({ listing, image, isFeatured }: HomeHeroProps) 
 
         <div className={styles.footer}>
           {listing.seller ? <span className={styles.seller}>{listing.seller.name}</span> : null}
-          <Link href={`/listing/${listing.id}`} className={styles.cta}>
+          <Button href={`/listing/${listing.id}`} variant="secondary">
             View listing
-          </Link>
+          </Button>
         </div>
       </Container>
     </section>

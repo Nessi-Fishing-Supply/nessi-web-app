@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Same measure and rhythm as the cart. The bottom padding is clearance for the fixed action bar
    below lg, which is why it shrinks where that bar stops rendering. */
@@ -14,10 +12,8 @@
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
+
   margin-bottom: var(--spacing-400);
 }
 
@@ -26,25 +22,23 @@
 }
 
 .backLink {
+  @include button-reset;
+  @include cluster(var(--spacing-100));
+
   display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-100);
   min-height: var(--min-touch-target);
   padding: 0 var(--spacing-200);
   margin-right: calc(-1 * var(--spacing-200));
-  border: 0;
   border-radius: var(--radius-200);
-  background: none;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
-  cursor: pointer;
+  color: var(--text-secondary);
 
   @include ink-step;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:disabled {
@@ -57,9 +51,8 @@
 }
 
 .banners {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   margin-bottom: var(--spacing-500);
 
   &:empty {
@@ -68,9 +61,7 @@
 }
 
 .layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
+  @include stack(var(--spacing-500));
 
   @include breakpoint(lg) {
     flex-direction: row;
@@ -80,9 +71,8 @@
 }
 
 .main {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
+
   min-width: 0;
 
   @include breakpoint(lg) {
@@ -92,7 +82,7 @@
 
 .aside {
   @include breakpoint(lg) {
-    flex: 0 0 340px;
+    flex: 0 0 var(--width-order-summary);
     position: sticky;
     top: calc(var(--shell-top-inset) + var(--spacing-600));
   }
@@ -100,19 +90,9 @@
 
 /* The step's one action, always in reach of the thumb below lg. At lg it moves into the summary. */
 .bar {
-  position: fixed;
-  right: 0;
-  bottom: var(--shell-bottom-inset);
-  left: 0;
-  z-index: var(--z-500);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-400);
-  padding: var(--spacing-300) var(--spacing-400);
-  padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
-  border-top: 1px solid var(--color-neutral-200);
-  background-color: var(--surface-overlay);
+  @include sticky-action-bar;
+  @include section-header(var(--spacing-400));
+
   box-shadow: var(--shadow-200);
 
   @include breakpoint(lg) {
@@ -121,97 +101,52 @@
 }
 
 .barTotal {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   flex-shrink: 0;
 }
 
 .barLabel {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-400));
 }
 
 .barValue {
   font-size: var(--font-size-800);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 
 .barAction {
-  flex: 1 1 auto;
   display: flex;
+  flex: 1 1 auto;
   justify-content: flex-end;
   min-width: 0;
 
   > * {
     width: 100%;
-    max-width: 280px;
-  }
-}
-
-// Nothing to check out
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-900) var(--spacing-400);
-  text-align: center;
-}
-
-.emptyIcon {
-  font-size: var(--font-size-1300);
-  color: var(--color-neutral-400);
-}
-
-.emptyTitle {
-  @include section-title;
-}
-
-.emptyText {
-  margin: 0;
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
-}
-
-.emptyLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--min-touch-target);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--color-primary-600);
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
+    max-width: var(--width-measure-narrow);
   }
 }
 
 .skeletonTitle {
   display: block;
-  width: 180px;
-  height: 36px;
+  width: var(--dimension-2xs);
+  height: var(--height-btn-sm);
   margin-bottom: var(--spacing-600);
 }
 
 // Pickup-only checkout: in place of the address list while the hold is placed.
 .pickupStart {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-300);
-  padding: var(--spacing-500);
-  border-radius: var(--radius-400);
-  background-color: var(--surface-raised);
+  @include cluster(var(--spacing-300), $align: flex-start);
+  @include surface-card($padding: var(--spacing-500));
 }
 
 .pickupStartIcon {
   flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  color: var(--color-primary-500);
+  width: var(--size-icon-600);
+  height: var(--size-icon-600);
+  color: var(--text-brand);
 }
 
 .pickupStartTitle {
@@ -221,8 +156,8 @@
 }
 
 .pickupStartText {
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
-  font-size: var(--font-size-600);
-  line-height: 1.5;
-  color: var(--color-neutral-700);
+  line-height: var(--line-height-300);
 }

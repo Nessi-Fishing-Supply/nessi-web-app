@@ -217,11 +217,11 @@
     @include motion(control);
 
     @include hover {
-      background-color: var(--color-accent-100);
+      background-color: var(--surface-accent-soft);
     }
 
     @include pressed {
-      background-color: var(--color-accent-200);
+      background-color: var(--fill-accent-soft);
     }
   }
 }
@@ -234,6 +234,21 @@
   background-color: transparent;
   border: var(--border-width-field) solid var(--border-brand);
   color: var(--text-brand);
+}
+
+// Inverse — the ghost for a green or dark band (the /buying hero): a parchment label inside a soft
+// sand edge, washed in white under the pointer. Cream on the nav green is 7.0:1; the ring switches
+// to the inverse color because the global primary ring is invisible on green.
+.inverse {
+  @include interactive-tint(inverse);
+
+  background-color: transparent;
+  border: var(--border-width-hairline) solid var(--border-soft);
+  color: var(--text-on-fill-muted);
+
+  &:focus-visible {
+    outline-color: var(--focus-ring-color-inverse);
+  }
 }
 
 .dark {

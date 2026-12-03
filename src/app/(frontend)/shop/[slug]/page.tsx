@@ -136,7 +136,6 @@ export default async function Page({
         handle={shop.slug}
         avatarUrl={shop.avatar_url}
         avatarAlt={`${shop.shop_name} logo`}
-        initials={shop.shop_name.charAt(0).toUpperCase()}
         isShop
         rating={{ average: shop.average_rating, count: shop.review_count ?? 0 }}
         facts={facts}

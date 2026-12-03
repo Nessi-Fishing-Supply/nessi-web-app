@@ -1,10 +1,9 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // Full-screen wizard layout — mobile-first, stacks vertically
 .wizard {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   min-height: 100dvh;
 
   // Semantic layer, not the raw palette (CLAUDE.md). Same value as before
@@ -29,11 +28,12 @@
 
   // .wizard is already --surface-overlay, so this sticky chrome takes --surface-raised to stay a
   // distinct band (1.088:1 against the body, where white gave 1.069:1).
+  @include hairline;
+
   background-color: var(--surface-raised);
-  border-bottom: 1px solid var(--color-neutral-200);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
 
   @include breakpoint(md) {
     grid-template-areas: 'back stepper save';
@@ -47,7 +47,7 @@
   text-align: center;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   @include breakpoint(md) {
     display: none;
@@ -61,26 +61,25 @@
 
 // Text-link style button — Back
 .backLink {
+  @include button-reset;
+
   grid-area: back;
-  background: none;
-  border: none;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
 
-  // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
-  cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
+  // --text-secondary is 7.01:1 on --surface-raised (neutral-600 was 3.95:1, under the floor).
+  color: var(--text-secondary);
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
   text-align: left;
 
   // A text button: underline on hover and focus, the color never changes (it used to turn green).
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
@@ -88,23 +87,22 @@
 // Invisible spacer so progress stays centered when Back is hidden
 .backPlaceholder {
   grid-area: back;
-  min-width: 44px;
+  min-width: var(--min-touch-target);
 }
 
 // Text-link style button — Save draft and exit
 .saveDraftLink {
+  @include button-reset;
+
   grid-area: save;
-  background: none;
-  border: none;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
 
-  // neutral-600 is 3.95:1 on --surface-raised, under the 4.5:1 floor; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
-  cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
+  // --text-secondary is 7.01:1 on --surface-raised (neutral-600 was 3.95:1, under the floor).
+  color: var(--text-secondary);
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
   text-align: right;
   white-space: nowrap;
 
@@ -112,8 +110,8 @@
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
@@ -124,7 +122,7 @@
   padding: var(--spacing-600) var(--spacing-400);
 
   // Reserve space for fixed footer (48px button + padding)
-  padding-bottom: calc(48px + var(--spacing-700) + var(--spacing-600));
+  padding-bottom: calc(var(--spacing-900) + var(--spacing-700) + var(--spacing-600));
   overflow-y: auto;
 
   @include breakpoint(md) {
@@ -132,7 +130,7 @@
 
     // The footer is in flow from md, so only the gap above its hairline is reserved.
     padding-bottom: var(--spacing-600);
-    max-width: 680px;
+    max-width: var(--width-wizard);
     margin: 0 auto;
     width: 100%;
   }
@@ -162,7 +160,7 @@
 
 @keyframes slide-in-from-right {
   from {
-    transform: translateX(24px);
+    transform: translateX(var(--spacing-600));
     opacity: 0;
   }
 
@@ -174,7 +172,7 @@
 
 @keyframes slide-in-from-left {
   from {
-    transform: translateX(-24px);
+    transform: translateX(calc(var(--spacing-600) * -1));
     opacity: 0;
   }
 
@@ -186,17 +184,8 @@
 
 // Sticky footer — fixed bottom on mobile
 .footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: var(--spacing-300) var(--spacing-400);
-  padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
-
   // Same band as .header — see the note there.
-  background-color: var(--surface-raised);
-  border-top: 1px solid var(--color-neutral-200);
-  z-index: 10;
+  @include sticky-action-bar(false, var(--surface-raised));
 
   // Button is 48px tall — enforced via Button's internal styles
   // Full-width is passed as prop; this ensures the container fills width
@@ -207,14 +196,11 @@
   // Desktop: no floating box. The actions sit at the foot of the form column, on its exact
   // measure and side padding, under a hairline that spans the content width, primary on the right.
   @include breakpoint(md) {
+    @include cluster(var(--spacing-300), flex-end, true);
+
     position: static;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--spacing-300);
     width: 100%;
-    max-width: 680px;
+    max-width: var(--width-wizard);
     margin: 0 auto var(--spacing-800);
     padding: 0 var(--spacing-700);
     background-color: transparent;
@@ -223,9 +209,9 @@
     &::before {
       content: '';
       flex-basis: 100%;
-      height: 1px;
+      height: var(--border-width-hairline);
       margin-bottom: var(--spacing-300);
-      background-color: var(--color-neutral-200);
+      background-color: var(--border-default);
     }
 
     > * {
@@ -243,17 +229,16 @@
 
 // Why Save or Publish failed, above the buttons it is about — never a toast laid over them.
 .formError {
+  @include text-error(var(--font-size-600));
+
   margin: 0 0 var(--spacing-200);
-  font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-error-700);
 }
 
 // Review step footer — two stacked buttons
 .reviewActions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   width: 100%;
 
   @include breakpoint(md) {
@@ -265,49 +250,34 @@
 
 // Saving/publishing overlay
 .savingOverlay {
+  @include cluster(null, center);
+
   position: fixed;
   inset: 0;
-  z-index: var(--z-900);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  z-index: var(--z-modal);
 
   // A 90% white veil over a warm wizard reads blue-gray. Mixing the same veil from
   // --surface-overlay keeps the flow in the sand palette while it saves.
   background-color: color-mix(in srgb, var(--surface-overlay) 90%, transparent);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(var(--blur-scrim));
 }
 
 .savingContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-600);
-  text-align: center;
+  @include centered-state(var(--spacing-600));
 }
 
 .savingSpinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--color-neutral-300);
-  border-top-color: var(--color-primary-500);
-  border-radius: 50%;
+  // The shared ring at 40px on the fast spinner period, drawn as a green arc on the meter track.
+  @include spinner(var(--spacing-800), var(--border-width-heavy), var(--duration-spin-fast));
 
-  // A spinner PERIOD, not a transition duration — the motion tokens top out at 600ms and none of
-  // them describes a rotation rate, so the value stays raw and named here instead.
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  border-color: var(--fill-track);
+  border-top-color: var(--fill-primary);
 }
 
 .savingText {
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   margin: 0;
 }
 

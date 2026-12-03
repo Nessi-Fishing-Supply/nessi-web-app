@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // Container
 .photoManager {
@@ -9,52 +8,51 @@
 // Grid of photo thumbnails
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-thumb-lg), 1fr));
   gap: var(--spacing-200);
 
   @include breakpoint(md) {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--size-thumb-2xl), 1fr));
     gap: var(--spacing-300);
   }
 }
 
 // Drop zone (when no photos or for adding more)
 .dropZone {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-200));
+
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-200);
   padding: var(--spacing-600);
-  border: 2px dashed var(--color-neutral-400);
+  border: var(--border-width-strong) dashed var(--border-control);
   border-radius: var(--radius-300);
   cursor: pointer;
-  min-height: 120px;
+  min-height: var(--size-thumb-2xl);
 
   // The drop zone sits on the --surface-overlay wizard body, where neutral-500 is 2.53:1 — below
-  // even the 3:1 non-text floor for the dashed border's own icon. neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  // even the 3:1 non-text floor for the dashed border's own icon. --text-secondary is 7.63:1.
+  color: var(--text-secondary);
 
   // The warm state layer on hover. A file dragged over it is a real state, not a hover: it
   // also turns the dashed border green to say "drop here".
   @include interactive-surface;
 
   &.dragOver {
-    border-color: var(--color-primary-500);
+    border-color: var(--border-selected);
     background-color: var(--state-hover);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .dropZoneIcon {
   font-size: var(--font-size-1100);
 
-  // neutral-500 is 2.53:1 on --surface-overlay; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  // neutral-500 is 2.53:1 on --surface-overlay; --text-secondary is 7.63:1.
+  color: var(--text-secondary);
 }
 
 .dropZoneText {
@@ -63,17 +61,17 @@
 }
 
 .dropZoneHint {
-  font-size: var(--font-size-200);
-
   // 10px hint naming the accepted formats and size cap: neutral-500 is 2.53:1 on
-  // --surface-overlay, neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  // --surface-overlay, --text-secondary is 7.63:1.
+  @include meta-text(var(--font-size-200));
+
   text-align: center;
 }
 
 // Individual photo tile
 .thumbnail {
   position: relative;
+  isolation: isolate;
   aspect-ratio: 1;
   border-radius: var(--radius-100);
   overflow: hidden;
@@ -84,11 +82,7 @@
 }
 
 .thumbnailError {
-  border: 2px solid var(--color-error-500);
-}
-
-.dragging {
-  opacity: 0.5;
+  border: var(--border-width-strong) solid var(--border-error);
 }
 
 .thumbnailImage {
@@ -103,39 +97,31 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  background-color: rgb(0 0 0 / 10%);
-  z-index: 2;
+  height: var(--spacing-50);
+  background-color: var(--film-faint);
+  z-index: var(--z-local-2);
 }
 
 .progressFill {
   height: 100%;
-  background-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
 
-  // --transition-basic is `all …`, so `width var(--transition-basic)` named two properties in one
-  // item and was dropped. Same duration and easing, spelled out.
-  transition: width var(--duration-200) var(--easing-out);
+  // A width, not a color, so it cannot use motion(); same speed and easing as a surface.
+  transition: width var(--motion-settle) var(--ease-standard);
 }
 
 // Error overlay with retry icon
 .errorOverlay {
+  @include cluster(null, center);
+
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgb(0 0 0 / 30%);
-  z-index: 2;
+  background-color: var(--film-soft);
+  z-index: var(--z-local-2);
 }
 
 .retryButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: 50%;
+  @include icon-button;
 
   // A FOURTH sanctioned --color-white surface, alongside the toggle knob, the swiper controls and
   // the watch button. This 44px disc floats on a `rgb(0 0 0 / 30%)` scrim over an arbitrary
@@ -143,15 +129,14 @@
   // seller's own image. --surface-overlay against a dark scrim over a dark photo is not reliably
   // distinguishable, and the error-500 glyph inside needs a light disc to read against. Same
   // situation, same answer as `components/controls/favorite`.
-  background-color: var(--color-white);
-  color: var(--color-error-500);
-  cursor: pointer;
+  background-color: var(--surface-disc);
+  color: var(--text-error);
   font-size: var(--font-size-800);
   box-shadow: var(--shadow-200);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -161,7 +146,7 @@
   position: absolute;
   bottom: var(--spacing-100);
   left: var(--spacing-100);
-  z-index: 2;
+  z-index: var(--z-local-2);
 
   // Decorative and above the drag handle: let a press on it reach the handle underneath.
   pointer-events: none;
@@ -170,39 +155,35 @@
 // The drag handle: a transparent button over the whole tile, under Delete / Retry (z-index 2-3),
 // so the tile can be picked up anywhere while those controls stay its siblings, not its children.
 .dragHandle {
+  @include button-reset;
+
   position: absolute;
   inset: 0;
-  z-index: 1;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  z-index: var(--z-local-1);
   cursor: grab;
   touch-action: none;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
 // Remove (top-right): a 44px transparent target around a small scrim disc, so the control keeps
 // its tap target without a dark block over the photo.
 .deleteButton {
+  @include button-reset;
+  @include cluster(null, flex-end, $align: flex-start);
+
   position: absolute;
   top: 0;
   right: 0;
-  display: flex;
-  align-items: flex-start;
-  justify-content: flex-end;
-  width: 44px;
-  height: 44px;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
   padding: var(--spacing-100);
-  border: none;
-  background: transparent;
-  color: var(--color-white);
-  cursor: pointer;
+  color: var(--text-on-fill);
   font-size: var(--font-size-600);
-  z-index: 3;
+  z-index: var(--z-local-3);
 
   // Shown while the thumbnail is hovered or holds focus, and always where there is no hover.
   @include reveal('.thumbnail');
@@ -211,10 +192,10 @@
   // The visible disc. A photo is an arbitrary ground, so it carries its own scrim.
   > svg {
     box-sizing: content-box;
-    width: var(--spacing-400);
-    height: var(--spacing-400);
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
     padding: var(--spacing-100);
-    border-radius: var(--radius-800);
+    border-radius: var(--radius-pill);
     background-color: var(--scrim);
     transition: background-color var(--motion-quick) var(--ease-standard);
   }
@@ -230,8 +211,8 @@
   }
 
   &:focus-visible > svg {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 1px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--border-width-hairline);
   }
 }
 
@@ -242,27 +223,26 @@
 }
 
 .addButton {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-100));
+
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-100);
   aspect-ratio: 1;
-  border: 2px dashed var(--color-neutral-400);
+  border: var(--border-width-strong) dashed var(--border-control);
   border-radius: var(--radius-100);
   cursor: pointer;
   background: none;
 
-  // neutral-500 is 2.53:1 on the --surface-overlay wizard body; neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  // neutral-500 is 2.53:1 on the --surface-overlay wizard body; --text-secondary is 7.63:1.
+  color: var(--text-secondary);
   font-size: var(--font-size-200);
 
   // The warm state layer; border and ink stay put (they used to turn green).
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -272,9 +252,9 @@
 
 // Minimum photos indicator
 .fileError {
+  @include text-error(var(--font-size-600));
+
   margin-top: var(--spacing-200);
-  font-size: var(--font-size-600);
-  color: var(--color-error-700);
 }
 
 // Mobile bottom sheet for photo source selection
@@ -283,18 +263,16 @@
 }
 
 .bottomSheetOption {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include button-reset;
+  @include cluster(var(--spacing-300));
+
   width: 100%;
   padding: var(--spacing-300) var(--spacing-400);
-  border: 1px solid var(--color-neutral-300);
+  border: var(--hairline);
   border-radius: var(--radius-300);
-  background: none;
-  cursor: pointer;
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
-  min-height: 44px;
+  color: var(--text-primary);
+  min-height: var(--min-touch-target);
 
   & + & {
     margin-top: var(--spacing-200);
@@ -304,8 +282,8 @@
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -313,20 +291,6 @@
   font-size: var(--font-size-900);
 
   // neutral-500 is 2.33:1 on the --surface-raised sheet, below the 3:1 non-text floor;
-  // neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
-}
-
-// Error message below thumbnail after 3 failed retries
-.errorMessage {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: var(--spacing-100);
-  background-color: var(--color-error-500);
-  color: var(--color-white);
-  font-size: var(--font-size-200);
-  text-align: center;
-  z-index: 2;
+  // --text-secondary is 7.01:1.
+  color: var(--text-secondary);
 }

@@ -1,25 +1,22 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* ── Hero ───────────────────────────────────────────────────────── */
 
 .hero {
+  @include cluster(null, $align: flex-end);
+
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  min-height: 30rem;
+  min-height: var(--height-hero-tall);
   overflow: hidden;
   isolation: isolate;
 
   @include breakpoint(md) {
-    min-height: 34rem;
     align-items: center;
   }
 }
 
 .heroPhoto {
-  z-index: -2;
+  z-index: var(--z-local-under);
 }
 
 /* A translucent black film over photography is the sanctioned exception to the raw-value gate
@@ -31,13 +28,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 90%) 0%,
-    rgb(0 0 0 / 84%) 38%,
-    rgb(0 0 0 / 46%) 72%,
-    rgb(0 0 0 / 18%) 100%
-  );
+  background: var(--film-hero-dense);
 
   /* Flatter and heavier than the category plates. Those sit over a subject with dark ground
      somewhere in frame; this is a sunrise over open water, bright from edge to edge, with a white
@@ -46,21 +37,14 @@
      it thinned to 34% right where the copy ends. Legibility wins over seeing more of the picture. */
 
   @include breakpoint(md) {
-    background: linear-gradient(
-      to right,
-      rgb(0 0 0 / 92%) 0%,
-      rgb(0 0 0 / 88%) 50%,
-      rgb(0 0 0 / 70%) 80%,
-      rgb(0 0 0 / 52%) 100%
-    );
+    background: var(--film-hero-dense-wide);
   }
 }
 
 .heroInner {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-400));
+
   align-items: flex-start;
-  gap: var(--spacing-400);
   padding-block: var(--spacing-800);
 
   @include breakpoint(md) {
@@ -72,88 +56,75 @@
   @include micro-label;
 
   margin: 0;
-  color: var(--color-accent-200);
+  color: var(--text-on-nav-accent);
 }
 
 .heroTitle {
   @include display-title;
 
-  max-width: 16ch;
-  color: var(--color-surface-100);
+  max-width: var(--measure-sm);
+  color: var(--text-on-fill-muted);
 
   /* The italic tail, the same treatment the home hero and the footer use. Brand voice, not
      decoration — the design system sets its own headlines this way. */
   em {
     display: block;
     font-style: italic;
-    color: var(--color-surface-500);
-  }
-
-  @include breakpoint(md) {
-    max-width: 18ch;
+    color: var(--text-on-nav-quiet);
   }
 }
 
 .heroBody {
   margin: 0;
-  max-width: 46ch;
+  max-width: var(--measure-md);
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-surface-300);
+  color: var(--text-on-nav);
 }
 
 /* A signed-in seller's version of the hero's ask: what is waiting for them, then the next
    listing. Light on the dark scrim, like the rest of the hero copy. */
 
 .sellerActions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack;
+
   width: 100%;
-  max-width: 28rem;
+  max-width: var(--width-sell-actions);
 }
 
 .nextSteps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  @include list-reset;
+  @include stack(var(--spacing-200));
 }
 
 .nextStep {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
+
   min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-400);
-  border: 1px solid color-mix(in srgb, var(--color-surface-100) 35%, transparent);
+  border: var(--border-width-hairline) solid
+    color-mix(in srgb, var(--text-on-fill-muted) 35%, transparent);
   border-radius: var(--radius-300);
-  background: color-mix(in srgb, var(--color-surface-100) 10%, transparent);
+  background: color-mix(in srgb, var(--text-on-fill-muted) 10%, transparent);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-surface-100);
+  color: var(--text-on-fill-muted);
   text-decoration: none;
 
   // The white state layer over the row's own 10% film, like every control on a green ground.
   @include interactive-surface(
-    color-mix(in srgb, var(--color-surface-100) 10%, transparent),
+    color-mix(in srgb, var(--text-on-fill-muted) 10%, transparent),
     $inverse: true
   );
 
   &:focus-visible {
-    outline: 2px solid var(--color-surface-100);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .sellerButtons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-400);
+  @include cluster(var(--spacing-400), $wrap: true);
 }
 
 .secondaryLink {
@@ -162,13 +133,13 @@
   min-height: var(--min-touch-target);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-surface-100);
+  color: var(--text-on-fill-muted);
 
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-surface-100);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -179,22 +150,22 @@
 }
 
 .sectionLead {
+  @include meta-text(var(--font-size-700));
+
   margin: var(--spacing-300) 0 var(--spacing-600);
-  max-width: 52ch;
-  font-size: var(--font-size-700);
+  max-width: var(--measure-lg);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 /* ── How a sale runs ────────────────────────────────────────────── */
 
 .steps {
+  @include list-reset;
+
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-700);
-  margin: var(--spacing-700) 0 0;
-  padding: 0;
-  list-style: none;
+  margin-top: var(--spacing-700);
 
   @include breakpoint(md) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -203,18 +174,19 @@
 }
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   padding-top: var(--spacing-400);
-  border-top: 2px solid var(--color-primary-500);
+  border-top: var(--border-width-strong) solid var(--border-brand);
 }
 
 .stepNumber {
   font-family: var(--font-family-serif);
   font-size: var(--font-size-1100);
   line-height: var(--line-height-100);
-  color: var(--color-accent-700);
+
+  // A decorative 24px numeral (aria-hidden): the strong orange mark, not running text.
+  color: var(--fill-accent-strong);
 }
 
 .stepTitle {
@@ -222,8 +194,8 @@
 }
 
 .stepBody {
+  @include meta-text(var(--font-size-700));
+
   margin: 0;
-  font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }

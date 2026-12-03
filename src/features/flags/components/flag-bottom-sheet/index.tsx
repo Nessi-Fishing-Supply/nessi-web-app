@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import Button from '@/components/controls/button';
+import RadioButton from '@/components/controls/radio-button';
 import Modal from '@/components/layout/modal';
 import { useToast } from '@/components/indicators/toast/context';
 import { FLAG_REASONS } from '@/features/flags/constants/reasons';
@@ -112,39 +113,19 @@ export default function FlagBottomSheet({
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title={`Report ${displayType}`}>
-      <fieldset className={styles.fieldset}>
-        <legend className="sr-only">Why are you reporting this {targetType}?</legend>
-
-        <div className={styles.reasonList}>
-          {FLAG_REASONS.map((reason) => {
-            const inputId = `flag-reason-${reason.value}`;
-            const isSelected = selectedReason === reason.value;
-
-            return (
-              <label
-                key={reason.value}
-                htmlFor={inputId}
-                className={`${styles.reasonRow}${isSelected ? ` ${styles.reasonRowSelected}` : ''}`}
-              >
-                <input
-                  type="radio"
-                  id={inputId}
-                  name="flag-reason"
-                  value={reason.value}
-                  checked={isSelected}
-                  onChange={() => setSelectedReason(reason.value)}
-                  className={styles.radioInput}
-                />
-                <span className={styles.radioCircle} aria-hidden="true" />
-                <span className={styles.reasonContent}>
-                  <span className={styles.reasonName}>{reason.label}</span>
-                  <span className={styles.reasonDescription}>{reason.description}</span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+      <RadioButton
+        name="flag-reason"
+        label={`Why are you reporting this ${targetType}?`}
+        hideLabel
+        variant="cards"
+        options={FLAG_REASONS.map(({ value, label, description }) => ({
+          value,
+          label,
+          description,
+        }))}
+        value={selectedReason ?? ''}
+        onChange={(next) => setSelectedReason(next as FlagReason)}
+      />
 
       <div className={styles.descriptionSection}>
         <label htmlFor="flag-description" className={styles.descriptionLabel}>

@@ -1,19 +1,14 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .system {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-  text-align: center;
+  @include meta-text(var(--font-size-400));
+
   margin: 0;
   padding: var(--spacing-200) var(--spacing-400);
+  text-align: center;
 }
 
-.nudge {
-  display: flex;
-  justify-content: center;
-  padding: var(--spacing-200) var(--spacing-400);
-}
-
+.nudge,
 .listingNodeWrap {
   display: flex;
   justify-content: center;
@@ -21,37 +16,37 @@
 }
 
 .listingNode {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  background-color: var(--surface-overlay);
-  box-shadow: var(--shadow-200);
-  border-radius: var(--radius-300);
-  text-decoration: none;
-  max-width: 280px;
+  @include cluster(var(--spacing-300));
+  @include surface-card(
+    var(--surface-overlay),
+    $padding: var(--spacing-300),
+    $elevation: var(--shadow-200)
+  );
+
   width: 100%;
+  max-width: var(--width-measure-narrow);
+  text-decoration: none;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .listingNodeUnavailable {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-  padding: var(--spacing-300);
-  background-color: var(--surface-overlay);
-  box-shadow: var(--shadow-200);
-  border-radius: var(--radius-300);
+  @include meta-text(var(--font-size-400));
+  @include surface-card(
+    var(--surface-overlay),
+    $padding: var(--spacing-300),
+    $elevation: var(--shadow-200)
+  );
 }
 
 .listingNodeThumb {
   position: relative;
   flex-shrink: 0;
-  width: 60px;
-  height: 60px;
+  width: var(--size-thumb-md);
+  height: var(--size-thumb-md);
   border-radius: var(--radius-200);
   overflow: hidden;
   background-color: var(--surface-raised);
@@ -67,38 +62,36 @@
 }
 
 .listingNodeInfo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
+
   min-width: 0;
 }
 
 .listingNodeTitle {
+  @include truncate;
+
+  margin: 0;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-900);
-  margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
 }
 
 .listingNodePrice {
+  margin: 0;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-  margin: 0;
+  color: var(--text-primary);
 }
 
 .imageGrid {
   display: grid;
   gap: var(--spacing-100);
-  border-radius: var(--radius-300);
+  width: var(--dimension-sm);
+  border-radius: var(--radius-card);
   overflow: hidden;
-  width: 240px;
 
   @include breakpoint(md) {
-    width: 280px;
+    width: var(--width-measure-narrow);
   }
 }
 
@@ -115,41 +108,30 @@
   grid-template-rows: 1fr 1fr;
 }
 
-.imageCell {
-  position: relative;
-  aspect-ratio: 1;
+// The well behind a loading attachment: --surface-sunken, as .listingNodeThumbEmpty.
+.imageCell,
+.imageCellWide {
+  @include button-reset;
 
-  // The well behind a loading attachment. neutral-100 is a cold near-white and sits
-  // 1.09:1 from the message area's --surface-raised; --surface-sunken gives 1.29:1,
-  // the same treatment .listingNodeThumbEmpty already uses.
-  background-color: var(--surface-sunken);
-  border: none;
-  padding: 0;
-  cursor: pointer;
+  position: relative;
   overflow: hidden;
+  background-color: var(--surface-sunken);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
-.imageCellWide {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  max-width: 280px;
-  background-color: var(--surface-sunken);
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  overflow: hidden;
+.imageCell {
+  aspect-ratio: 1;
+}
 
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
-  }
+.imageCellWide {
+  aspect-ratio: 16 / 10;
+  max-width: var(--width-measure-narrow);
 
   @include breakpoint(md) {
-    max-width: 320px;
+    max-width: var(--dimension-lg);
   }
 }

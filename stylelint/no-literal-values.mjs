@@ -1,11 +1,5 @@
 import stylelint from 'stylelint';
-import {
-  exempt,
-  inAtRule,
-  inInteraction,
-  precedingComment,
-  relativeFile,
-} from './design-system-shared.mjs';
+import { exempt, inAtRule, relativeFile } from './design-system-shared.mjs';
 
 const {
   createPlugin,
@@ -125,13 +119,8 @@ const rule = (primary) => (root, result) => {
     if (/^(order|flex-grow|flex-shrink|grid-(row|column)(-start|-end)?|grid-area)$/.test(prop))
       return;
     if (prop === 'animation-iteration-count') return;
-    if (inInteraction(decl)) return;
     if (inAtRule(decl, (at) => /keyframes$/.test(at.name))) return;
     if (inAtRule(decl, (at) => at.name === 'mixin' && /^visually-hidden\b/.test(at.params))) return;
-
-    // Component-tier escape hatch: a module's own `--{component}-*` custom property may hold a
-    // literal when the comment above it cites the DS line it implements.
-    if (prop.startsWith('--') && /\bDS:/.test(precedingComment(decl))) return;
 
     for (const hit of literalsIn(prop, decl.value)) {
       report({

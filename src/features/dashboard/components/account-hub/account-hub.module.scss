@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 /* The hub takes the dashboard's wide measure like every list page (it stopped at ~630px and left
    half the screen empty at 1440). At lg it becomes two columns: what the member does (selling,
@@ -14,60 +12,49 @@
 }
 
 .columns {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-700);
+  @include stack(var(--spacing-700));
 
   @include breakpoint(lg) {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     align-items: start;
-    gap: var(--spacing-700);
   }
 }
 
 .main,
 .aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-700);
+  @include stack(var(--spacing-700));
+
   min-width: 0;
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .sectionTitle {
   @include micro-label;
 
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .emptySeller {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-300));
+  @include surface-card;
+
   align-items: flex-start;
-  gap: var(--spacing-300);
-  padding: var(--spacing-400);
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
   box-shadow:
-    inset 3px 0 0 var(--color-accent-500),
+    inset var(--border-width-heavy) 0 0 var(--border-accent),
     var(--shadow-100);
 }
 
 .emptyText {
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
 }
 
 .logoutRow {
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-100);
+  @include surface-card($padding: null, $elevation: var(--shadow-100));
 }

@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .hero {
   position: relative;
@@ -11,11 +10,7 @@
   /* Deliberately shorter than the front door's hero. That one is the page; this one is a label on
      a grid, and a full-height plate would push the first row of gear below the fold. */
   &[data-photo='true'] {
-    min-height: 15rem;
-
-    @include breakpoint(md) {
-      min-height: 19rem;
-    }
+    min-height: var(--height-hero-compact);
   }
 
   // No photograph: a forest plate carrying the same type, sized to the copy rather than to an image.
@@ -25,41 +20,26 @@
 }
 
 .photo {
-  z-index: -2;
+  z-index: var(--z-local-under);
 }
 
 .scrim {
+  // A translucent black film (exceptions.md ruling 6): up from the floor on a phone, in from the
+  // left at md. The films live in tokens.scss.
   position: absolute;
   inset: 0;
   z-index: -1;
-
-  /* A translucent black film over photography is the sanctioned exception to the raw-value gate
-     (exceptions.md): a category photograph is not a palette ground, and no alpha ramp is
-     tokenized. */
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 88%) 0%,
-    rgb(0 0 0 / 80%) 34%,
-    rgb(0 0 0 / 34%) 68%,
-    rgb(0 0 0 / 8%) 100%
-  );
+  background: var(--film-plate);
 
   @include breakpoint(md) {
-    background: linear-gradient(
-      to right,
-      rgb(0 0 0 / 86%) 0%,
-      rgb(0 0 0 / 74%) 40%,
-      rgb(0 0 0 / 22%) 74%,
-      rgb(0 0 0 / 4%) 100%
-    );
+    background: var(--film-plate-wide);
   }
 }
 
 .inner {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-200));
+
   align-items: flex-start;
-  gap: var(--spacing-200);
   padding-block: var(--spacing-700);
 
   @include breakpoint(md) {
@@ -71,19 +51,19 @@
   @include micro-label;
 
   margin: 0;
-  color: var(--color-accent-200);
+  color: var(--text-on-nav-accent);
 }
 
 .title {
   @include display-title;
 
-  color: var(--color-surface-100);
+  color: var(--text-on-fill-muted);
 }
 
 .tagline {
   margin: 0;
-  max-width: 46ch;
+  max-width: var(--measure-md);
   font-size: var(--font-size-700);
   line-height: var(--line-height-300);
-  color: var(--color-surface-300);
+  color: var(--text-on-nav);
 }

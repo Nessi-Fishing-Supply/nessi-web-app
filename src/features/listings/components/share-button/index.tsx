@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import { HiOutlineShare } from 'react-icons/hi';
+import { Button } from '@/components/controls';
 import { useToast } from '@/components/indicators/toast/context';
 import styles from './share-button.module.scss';
 
@@ -42,13 +43,13 @@ export default function ShareButton({ listingId, listingTitle }: Props) {
   }, [listingId, listingTitle, showToast]);
 
   return (
-    <button
-      type="button"
+    <Button
+      iconOnly
+      variant="quiet"
       className={styles.shareButton}
       onClick={handleShare}
-      aria-label="Share this listing"
-    >
-      <HiOutlineShare aria-hidden="true" />
-    </button>
+      ariaLabel="Share this listing"
+      icon={<HiOutlineShare aria-hidden="true" />}
+    />
   );
 }

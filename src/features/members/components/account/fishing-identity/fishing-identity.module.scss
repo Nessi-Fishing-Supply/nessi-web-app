@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Fishing Identity — Premium card with
@@ -8,16 +6,13 @@
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
+
   padding-top: var(--spacing-200);
 }
 
 .pillGrid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 
   @include breakpoint(md) {
     display: grid;
@@ -27,9 +22,7 @@
 }
 
 .detailsRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 
   @include breakpoint(sm) {
     display: grid;
@@ -39,27 +32,25 @@
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 .sectionLabel {
   @include micro-label;
 
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   margin: 0;
   padding-bottom: var(--spacing-100);
 }
 
 .select {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-700) var(--spacing-200) var(--spacing-300);
-  border: 1px solid var(--color-neutral-300);
+  border: var(--hairline);
   border-radius: var(--radius-300);
   background: var(--surface-raised);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-700);
   cursor: pointer;
@@ -73,6 +64,6 @@
 
   &:focus-visible {
     outline: none;
-    border-color: var(--color-primary-500);
+    border-color: var(--focus-ring-color);
   }
 }

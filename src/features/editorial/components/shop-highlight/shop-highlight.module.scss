@@ -1,22 +1,18 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 ////////////////////
 /// Shop Highlight
 ///
 /// Four contrast fixes, all of them meaning-carrying:
 ///
-/// - `.starIcon` was --color-accent-500 at 2.61:1 on --surface-raised. A rating star is a
-///   graphical object under WCAG 1.4.11, so it needs 3:1 and it failed even that lower bar.
-///   --color-accent-700 measures 4.05:1, the same step rating-display already documents.
-/// - `.shopBadge` was --color-white on an accent-500 fill at 3.03:1. It is now the tinted
-///   chip the owner approved for ConditionBadge: accent-100 ground, accent-800 ink, 6.28:1.
-/// - `.sales` was --color-neutral-500 (2.9:1) and is now --color-neutral-700 (7.01:1).
-/// - `.avatarFallback` was --color-white on a --color-primary-400 fill at 4.03:1. The initial
-///   is 14px/700, and large text starts at 18.66px bold, so the bar is 4.5:1 and not 3:1 —
-///   which is how 4.03 shipped. --color-primary-500 is the lightest green on the ramp that
-///   clears it, at 9.96:1. Same rule and same step the Avatar gradients now use.
+/// - `.starIcon` was accent-500 at 2.61:1 on --surface-raised. A rating star is a graphical
+///   object under WCAG 1.4.11, so it needs 3:1 and it failed even that lower bar.
+///   --fill-accent-strong (accent-700) measures 4.05:1, the step rating-display documents.
+/// - `.shopBadge` was white on an accent-500 fill at 3.03:1. It is now the tinted chip the
+///   owner approved for ConditionBadge: --surface-accent-soft ground, --text-accent ink, 6.28:1.
+/// - `.sales` was neutral-500 (2.9:1) and is now --text-secondary (7.01:1).
+/// - The avatar fallback was white on a primary-400 fill at 4.03:1. It is the shared `Avatar`
+///   now, whose initials gradients all clear 4.5:1 (its own test recomputes them).
 ///
 /// The white text over the hero photograph and the preview tiles is a fifth fix, and the
 /// largest. It used to be excused on the grounds that it "composites against an arbitrary
@@ -45,30 +41,24 @@
 ////////////////////
 
 .card {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-600);
+  @include stack(null);
+  @include surface-card($radius: var(--radius-600), $padding: null, $elevation: var(--shadow-200));
+
   overflow: hidden;
-  box-shadow: var(--shadow-200);
 }
 
 .hero {
   position: relative;
-  height: 160px;
+  height: var(--height-shop-highlight-hero);
   overflow: hidden;
+  isolation: isolate;
   flex-shrink: 0;
 }
 
 .heroOverlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgb(0 0 0 / 65%) 0%,
-    rgb(0 0 0 / 65%) 40%,
-    rgb(0 0 0 / 0%) 80%
-  );
+  background: var(--film-feature); // exceptions.md:410
   z-index: 1;
 }
 
@@ -78,96 +68,76 @@
   position: absolute;
   top: var(--spacing-300);
   right: var(--spacing-300);
-  z-index: 2;
+  z-index: var(--z-local-2);
   padding: var(--spacing-50) var(--spacing-300);
-  background-color: var(--color-accent-100);
-  color: var(--color-accent-800);
-  border-radius: var(--radius-800);
+  background-color: var(--surface-accent-soft);
+  color: var(--text-accent);
+  border-radius: var(--radius-pill);
 }
 
 .heroIdentity {
+  @include cluster;
+
   position: absolute;
   bottom: var(--spacing-300);
   left: var(--spacing-300);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  z-index: var(--z-local-2);
 }
 
+/* The shared `Avatar` inside a white ring. The ring used to be white-on-white over a blown-out
+   photo; it is inside the 65% plateau now, so it reads at 6.98:1 without changing color. An inset
+   outline rather than a border keeps the circle at the avatar's own 40px. */
 .avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-circle);
-  overflow: hidden;
-
-  /* The ring used to be white-on-white over a blown-out photo. It is inside the 65% plateau
-     now, so it reads at 6.98:1 without changing color. */
-  border: 2px solid var(--color-white);
-  flex-shrink: 0;
-  position: relative;
-}
-
-.avatarFallback {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-700);
+  border-radius: var(--radius-circle);
+  outline: var(--border-width-strong) solid var(--border-on-fill);
+  outline-offset: calc(var(--border-width-strong) * -1);
+  flex-shrink: 0;
 }
 
 .heroMeta {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
 }
 
 .heroName {
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-700);
-  color: var(--color-white);
+  color: var(--text-on-fill);
   margin: 0;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 40%);
+  text-shadow: var(--shadow-text-on-photo);
 }
 
 .heroLocation {
   font-size: var(--font-size-300);
-  color: rgb(255 255 255 / 85%);
+  color: var(--text-on-photo-muted);
   margin: 0;
 }
 
 .body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
+
   padding: var(--spacing-400);
 }
 
 .quote {
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
   line-height: var(--line-height-400);
   font-style: italic;
 }
 
 .tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-200);
+  @include cluster($wrap: true, $align: null);
 }
 
 .tag {
   padding: var(--spacing-100) var(--spacing-300);
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-600);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand-strong);
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
-  border-radius: var(--radius-800);
+  border-radius: var(--radius-pill);
 }
 
 .previewGrid {
@@ -199,6 +169,7 @@
   aspect-ratio: 1;
   border-radius: var(--radius-300);
   overflow: hidden;
+  isolation: isolate;
 
   // Three squares across a 1200px card are 350px tall each. Wider than tall from md keeps the row
   // a strip under the quote instead of the whole card.
@@ -210,18 +181,13 @@
      photo-plus-price and nothing else; it paints after the <span>, so both carry a z-index.
      The narrowest tile this grid produces is ~61px (a 200px card body, three up, 8px gaps)
      and the price band tops out 17px above the tile floor, so the plateau runs to 36% —
-     22px at 61px wide, 43px at 120px — and the film is gone by 72%. */
+     22px at 61px wide, 43px at 120px — and the film is gone by 76% (the category tile's film). */
   &::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 1;
-    background: linear-gradient(
-      to top,
-      rgb(0 0 0 / 65%) 0%,
-      rgb(0 0 0 / 65%) 36%,
-      rgb(0 0 0 / 0%) 72%
-    );
+    background: var(--film-tile); // exceptions.md:411, now gone by 76% like the category tile
   }
 }
 
@@ -230,65 +196,39 @@
   bottom: var(--spacing-100);
   left: var(--spacing-100);
   right: var(--spacing-100);
-  z-index: 2;
+  z-index: var(--z-local-2);
   font-size: var(--font-size-300);
   font-weight: var(--font-weight-700);
-  color: var(--color-white);
+  color: var(--text-on-fill);
 
   /* Edge definition only — a blurred shadow is not a contrast mechanism and is not counted
      toward the 6.98:1 the scrim above delivers. */
-  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+  text-shadow: var(--shadow-text-on-photo-strong);
   text-align: center;
 }
 
 .footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @include section-header(null);
 }
 
 .stats {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
 }
 
 .rating {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include cluster(var(--spacing-100));
+
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 }
 
 .starIcon {
   width: var(--size-icon-200);
   height: var(--size-icon-200);
-  color: var(--color-accent-700);
+  color: var(--fill-accent-strong);
 }
 
 .sales {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-}
-
-.cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--color-white);
-  text-decoration: none;
-  border-radius: var(--radius-800);
-  min-height: var(--min-touch-target);
-
-  @include interactive-fill(primary);
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
+  @include meta-text;
 }

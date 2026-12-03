@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 // The buyer's order page. Reads top to bottom as the buyer asks: where is it and what do I do
 // (status block), what did I buy (item), where is it going (delivery), how far along is it
@@ -8,9 +6,8 @@
 // listing page's density.
 
 .panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
+  @include stack(var(--spacing-500));
+
   padding: var(--spacing-400);
 
   @include breakpoint(md) {
@@ -19,42 +16,19 @@
 }
 
 .topRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
 }
 
+// Placement only: the ink and glyph size of the quiet `Button` close.
 .closeBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--min-touch-target);
-  min-height: var(--min-touch-target);
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: var(--radius-circle);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-800);
-  cursor: pointer;
-  flex-shrink: 0;
-
-  // An icon-only close: the quiet wash in its own ink.
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
 }
 
 // ---- Status: headline, next step, actions ----
 
 .status {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .headline {
@@ -63,75 +37,71 @@
   font-size: var(--font-size-1100);
   font-weight: var(--font-weight-400);
   line-height: var(--line-height-100);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 }
 
 .nextStep {
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
-  font-size: var(--font-size-600);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 // One full-width primary, then secondaries at the same width: the hierarchy is the variant,
 // never the size.
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   margin-top: var(--spacing-200);
 }
 
 .reportNote {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 // A text button: it opens the report form rather than going anywhere.
 .reportLink {
+  @include button-reset;
+
   min-height: var(--min-touch-target);
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
   font-weight: var(--font-weight-600);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 
   @include link-underline(prose);
 
-  cursor: pointer;
-
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 // ---- Item ----
 
 .item {
+  @include hairline(top);
+
   display: flex;
   gap: var(--spacing-300);
   padding-top: var(--spacing-500);
-  border-top: 1px solid var(--color-neutral-200);
 }
 
 .itemThumb {
   position: relative;
   display: block;
-  width: 80px;
-  height: 80px;
+  flex-shrink: 0;
+  width: var(--size-thumb-lg);
+  height: var(--size-thumb-lg);
   border-radius: var(--radius-300);
   overflow: hidden;
-  flex-shrink: 0;
   background-color: var(--surface-raised);
 
   @include breakpoint(md) {
-    width: 96px;
-    height: 96px;
+    width: var(--size-thumb-xl);
+    height: var(--size-thumb-xl);
   }
 }
 
@@ -143,10 +113,9 @@
 }
 
 .itemInfo {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-100));
+
   justify-content: center;
-  gap: var(--spacing-100);
   min-width: 0;
 }
 
@@ -154,131 +123,123 @@
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   overflow-wrap: anywhere;
 
   @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .soldBy {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }
 
 .sellerName {
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .sellerLink {
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 // ---- Delivery, progress, price ----
 
 .block {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+  @include hairline(top);
+
   padding-top: var(--spacing-500);
-  border-top: 1px solid var(--color-neutral-200);
 }
 
 .blockTitle {
   @include micro-label;
 
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .blockText {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-100) var(--spacing-200);
+  @include cluster(var(--spacing-100) var(--spacing-200), $wrap: true);
+
   margin: 0;
   font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .inlineIcon {
   flex-shrink: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .blockHint {
+  @include meta-text(var(--font-size-500));
+
   flex-basis: 100%;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 .address {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+
   font-size: var(--font-size-600);
   font-style: normal;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .tracking {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200), $wrap: true);
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }
 
 .trackingLabel {
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .trackingLink {
+  @include cluster(var(--spacing-100));
+
   display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-100);
   min-height: var(--min-touch-target);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
 
   @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .priceList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   margin: 0;
 }
 
 .priceRow {
+  @include meta-text(var(--font-size-600));
+
   display: flex;
   justify-content: space-between;
   gap: var(--spacing-300);
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
 
   dt,
   dd {
@@ -291,14 +252,15 @@
 }
 
 .priceTotal {
+  @include hairline(top);
+
   padding-top: var(--spacing-200);
-  border-top: 1px solid var(--color-neutral-200);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .orderMeta {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }

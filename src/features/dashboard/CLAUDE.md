@@ -101,9 +101,9 @@ sweep a gradient, because the DS has no gradient anywhere.
 - **`HubSkeleton`** — `SkeletonGroup label="Loading your dashboard"`.
 - **`HubActivity`'s loading state** — `SkeletonGroup label="Loading your activity"` on the **raised
   card**, matching `.list` exactly, so there is no ground-and-position jump the moment data arrives. It
-  renders no `listitem`s while loading. Its avatar bone is `SkeletonCircle size="var(--spacing-800)"`
-  (40px) against the real 36px icon circle: no token names 36px, the token files are frozen, and a bone
-  is a placeholder rather than a measurement.
+  renders no `listitem`s while loading. Its avatar bone is `SkeletonCircle size="md"`
+  (40px, `--size-avatar-md`) against the real 36px icon circle (`--size-icon-disc`): a bone is a
+  placeholder rather than a measurement.
 
 If you change the sr-only phrasing, the hub-activity tests break — they assert a single `role="status"`
 carrying `aria-busy` and the sentence. That coupling is deliberate: the change is entirely about what a

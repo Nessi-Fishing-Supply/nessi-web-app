@@ -1,7 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/touch-target' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .page {
   display: grid;
@@ -13,40 +10,14 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* Bands run edge to edge; their contents sit in a Container. That is what lets the hero and the
-   dark shop band bleed while every column of text and cards stays on one shared measure. */
-
-.band {
-  padding-block: var(--spacing-800);
-
-  @include breakpoint(md) {
-    padding-block: var(--spacing-1000);
-  }
-}
-
-.bandForest {
-  background: var(--surface-nav);
-  color: var(--color-white);
-}
-
-.bandRaised {
-  background: var(--surface-raised);
-}
-
-.bandSunken {
-  background: var(--surface-sunken);
-}
-
 /* ── Section headers ─────────────────────────────────────────────
    Eyebrow, then a LIGHT large heading. The weight is the design system's own page language: it
    sets section titles in DM Sans 300 at a large size, which reads as editorial rather than as an
    app's bold section label. */
 
 .sectionHead {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--spacing-400);
+  @include cluster(var(--spacing-400), space-between, $align: flex-end);
+
   margin-bottom: var(--spacing-500);
 }
 
@@ -56,10 +27,6 @@
   display: block;
   margin-bottom: var(--spacing-200);
   color: var(--text-secondary);
-}
-
-.eyebrowOnForest {
-  color: var(--color-primary-200);
 }
 
 .sectionTitle {
@@ -83,19 +50,11 @@
   padding-bottom: var(--spacing-100);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   white-space: nowrap;
 
   /* "See all": underline on hover and focus, like every standalone link. It had no hover. */
   @include link-underline;
-}
-
-/* ── Hero ────────────────────────────────────────────────────────
-   A photographic plate, not a card — the design system's field-journal language. */
-
-.heroBand {
-  position: relative;
-  overflow: hidden;
 }
 
 .stripBand {

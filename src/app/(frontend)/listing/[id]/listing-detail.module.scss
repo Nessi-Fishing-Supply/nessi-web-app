@@ -1,15 +1,13 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Container owns the width and the inline gutters; this only sets the rhythm down the page. The
-   72px of bottom padding is clearance for the sticky purchase bar, which is why it is larger than
-   any spacing step and why it goes away at lg where that bar does not render. */
+   bottom padding is clearance for the sticky purchase bar, which is why it is larger than any
+   spacing step and why it goes away at lg where that bar does not render. */
 
 .page {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 72px;
+  @include stack(null);
+
+  padding-bottom: var(--height-purchase-bar);
 
   @include breakpoint(lg) {
     padding-bottom: var(--spacing-800);
@@ -34,7 +32,7 @@
     @include link-underline;
 
     &:focus-visible {
-      outline: 2px solid var(--color-primary-500);
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
       outline-offset: var(--focus-ring-offset);
       border-radius: var(--radius-100);
     }
@@ -46,11 +44,8 @@
 }
 
 .crumbList {
-  display: flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  @include list-reset;
+  @include cluster(null);
 
   li {
     flex: 0 0 auto;
@@ -59,19 +54,17 @@
   li:not(:last-child)::after {
     content: '/';
     margin-inline: var(--spacing-200);
-    color: var(--color-neutral-500);
+    color: var(--text-secondary);
   }
 }
 
 // The current page is the one crumb that shortens, so a 145-character title never wraps the trail.
 .crumbCurrent {
+  @include truncate;
+
   flex: 1 1 0 !important;
-  min-width: 0;
-  overflow: hidden;
   color: var(--text-primary);
   font-weight: var(--font-weight-600);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* One column on a phone in reading order: gallery, buy column, then the description and specs.
@@ -81,12 +74,11 @@
    it — when the row held only the gallery, the column left with it after one screen. It still
    cannot outrun the row, so it never overlaps the strips or the footer below. */
 .layout {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
 
   @include breakpoint(lg) {
     display: grid;
-    grid-template-columns: minmax(0, 58%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, var(--width-detail-gallery)) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
     column-gap: var(--spacing-800);
     padding-block: var(--spacing-600);
@@ -109,17 +101,20 @@
   }
 }
 
-// Wrapper to position WatchButton over the gallery
+// Wrapper to position WatchButton over the gallery. Isolated, so the gallery's own controls and
+// the overlay stack among themselves and never over the page's fixed purchase bar.
 .galleryWrapper {
   position: relative;
+  isolation: isolate;
 }
 
-// WatchButton overlay — top-right corner of gallery
+// WatchButton overlay — top-right corner of gallery. It shares the gallery controls' tier and wins
+// by coming later in the DOM.
 .watchButtonOverlay {
   position: absolute;
   top: var(--spacing-200);
   right: var(--spacing-200);
-  z-index: 21;
+  z-index: var(--z-sticky-raised);
 }
 
 // Details column — right side, sticky on desktop
@@ -138,15 +133,14 @@
 
 // Condition badge row
 .conditionRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
+
   margin-bottom: var(--spacing-200);
 }
 
 .quantityBadge {
   font-size: var(--font-size-200);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   background-color: var(--surface-overlay);
   padding: var(--spacing-50) var(--spacing-200);
   border-radius: var(--radius-100);
@@ -183,7 +177,7 @@
   font-size: var(--font-size-1300);
   font-weight: var(--font-weight-700);
   line-height: var(--line-height-100);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 // "Sold · Dec 3, 2026" sits where the live price was, and is set as quietly as the notice below it.
@@ -191,24 +185,23 @@
   font-size: var(--font-size-1300);
   font-weight: var(--font-weight-700);
   line-height: var(--line-height-100);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 // Shipping
 .shippingRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include cluster(var(--spacing-100));
+
   margin-bottom: var(--spacing-300);
 }
 
 // Listed date and watcher count, closing the price block with its own rule.
 .metaLine {
+  @include hairline;
+  @include meta-text(var(--font-size-500));
+
   margin: 0 0 var(--spacing-600);
   padding-bottom: var(--spacing-600);
-  border-bottom: 1px solid var(--color-neutral-200);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }
 
 .protection {
@@ -218,61 +211,51 @@
 .shippingIcon {
   flex-shrink: 0;
   font-size: var(--font-size-800);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .shippingLabel {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
 }
 
 .shippingFree {
   font-size: var(--font-size-500);
-  color: var(--color-success-500);
+  color: var(--text-success);
   font-weight: var(--font-weight-600);
 }
 
 // Sold banner
 .soldBanner {
-  padding: var(--spacing-600);
-  background-color: var(--surface-overlay);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-600), $border: true);
+
   text-align: center;
   margin-bottom: var(--spacing-600);
 }
 
 .soldText {
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-size: var(--font-size-700);
 }
 
 // Shop context notice
 .shopContextNotice {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-400);
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-300);
-  text-align: center;
+  @include centered-state;
+  @include surface-card($border: true);
+
   margin-bottom: var(--spacing-600);
 }
 
 .shopContextText {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 // Action buttons
 .actionButtons {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack;
+
   margin-bottom: var(--spacing-600);
 }
 
@@ -287,24 +270,21 @@
 /* A text button, so its tap target is invisible padding: 44px tall on touch screens (it was 31),
    back to its compact height at lg, where a pointer aims and the buy column stays tight. */
 .messageLink {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include button-reset;
+  @include cluster(null, center);
+
   min-height: var(--min-touch-target);
   text-align: center;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
-  color: var(--color-primary-600);
-  cursor: pointer;
-  background: none;
-  border: none;
+  color: var(--text-brand-strong);
   padding: var(--spacing-200) 0;
 
   // Underline on hover and focus; the color stays put.
   @include link-underline;
 
   &:disabled {
-    color: var(--color-neutral-500);
+    color: var(--text-disabled);
     cursor: not-allowed;
   }
 
@@ -333,8 +313,9 @@
 
 // Content sections with visual separation
 .contentSection {
+  @include hairline;
+
   padding: var(--spacing-600) 0;
-  border-bottom: 1px solid var(--color-neutral-200);
 }
 
 // A section whose only child is a flat accordion. The accordion closes itself with the design
@@ -363,7 +344,7 @@
   margin: 0;
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   white-space: pre-line;
 
   @include breakpoint(md) {
@@ -371,41 +352,18 @@
   }
 }
 
-// The owner's "Edit listing": a link drawn as the primary button (Button has no link mode).
-.editLink {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--height-btn-md);
-  padding: var(--spacing-200) var(--spacing-500);
-  border-radius: var(--radius-800);
-  color: var(--color-white);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-500);
-  line-height: var(--line-height-200);
-  text-decoration: none;
-
-  // Button's primary fill (500 / 600 / 700). Focus is the ring alone.
-  @include interactive-fill(primary);
-
-  &:focus-visible {
-    border-radius: var(--radius-800);
-  }
-}
-
 // Product specs, a description list
 .specsTable {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   margin: 0;
 }
 
 .specRow {
+  @include hairline;
+
   display: flex;
   padding: var(--spacing-200) 0;
-  border-bottom: 1px solid var(--color-neutral-100);
   font-size: var(--font-size-500);
 
   &:last-child {
@@ -414,33 +372,23 @@
 }
 
 .specLabel {
-  flex: 0 0 140px;
+  flex: 0 0 var(--dimension-3xs);
   margin: 0;
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   font-weight: var(--font-weight-500);
 }
 
 .specValue {
   flex: 1;
   margin: 0;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 // Sticky bar — mobile only
 .stickyBar {
-  position: fixed;
-  bottom: var(--shell-bottom-inset);
-  left: 0;
-  right: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
-  padding: var(--spacing-200) var(--spacing-400);
-  padding-bottom: calc(var(--spacing-200) + var(--shell-bottom-safe));
-  background-color: var(--surface-overlay);
-  border-top: 1px solid var(--color-neutral-200);
+  @include sticky-action-bar;
+  @include section-header;
+
   box-shadow: var(--shadow-400);
 
   @include breakpoint(lg) {
@@ -451,6 +399,6 @@
 .stickyPrice {
   font-size: var(--font-size-900);
   font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   white-space: nowrap;
 }

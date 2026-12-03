@@ -1,6 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .page {
   @include dashboard-page;
@@ -21,12 +19,11 @@
    255(1-a), so a must be >= 0.535. 48% measured 3.71:1. 65% — the house value over
    photography — is 6.98:1. */
 .soldOverlay {
+  @include cluster(null, center);
+
   position: absolute;
   inset: 0;
-  background-color: rgb(0 0 0 / 65%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background-color: var(--film-strong);
   border-radius: var(--radius-300);
   pointer-events: none;
 }
@@ -34,5 +31,5 @@
 .soldLabel {
   @include micro-label;
 
-  color: var(--color-white);
+  color: var(--text-on-fill);
 }

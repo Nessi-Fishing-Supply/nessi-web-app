@@ -70,7 +70,8 @@
     // The wizard header behind this is --surface-raised, so the pip takes the
     // lighter --surface-overlay and reads as sitting on top of it.
     background-color: var(--surface-overlay);
-    transition: var(--transition-color);
+
+    @include motion(surface);
   }
 
   @include breakpoint(md) {
@@ -85,8 +86,8 @@
   cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-circle);
   }
 }
@@ -199,7 +200,7 @@
   @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-200);
   }

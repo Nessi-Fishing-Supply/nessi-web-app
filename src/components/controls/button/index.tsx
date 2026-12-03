@@ -11,7 +11,7 @@ type SharedProps = {
    * DS variant. Named `variant`, not `style`: the old name shadowed the DOM `style` attribute and
    * made an inline style impossible to pass.
    */
-  variant?: 'primary' | 'secondary' | 'ghost' | 'dark' | 'light' | 'danger' | 'quiet';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'inverse' | 'dark' | 'light' | 'danger' | 'quiet';
   /** DS size step. `sm` holds a 44px tap target below the md breakpoint, then drops to 36px. */
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
@@ -69,6 +69,9 @@ type ButtonElementProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, Ow
  * Disabled renders an `<a>` with no `href` and `aria-disabled`: not focusable, not navigable — the
  * same as a disabled `<button>`. Busy keeps the `href` (and so keyboard focus, as a busy button
  * does) but swallows the click, so it does not navigate while its work is in flight.
+ *
+ * Server-safe: without `onClick` or `loading` it passes `next/link` no function, so a Server
+ * Component can render it.
  */
 type LinkElementProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, Owned | 'href'> &
   SharedProps & {
@@ -148,6 +151,11 @@ function ButtonContent({
   );
 }
 
+/** A busy link keeps its href (and so keyboard focus) but must not navigate. */
+function swallowClick(event: React.MouseEvent<HTMLAnchorElement>) {
+  event.preventDefault();
+}
+
 function LinkButton({
   children,
   onClick,
@@ -201,21 +209,17 @@ function LinkButton({
     );
   }
 
+  // `next/link` is a Client Component, so every prop here crosses the server/client boundary when
+  // a Server Component renders this button — and a function cannot. A plain link therefore hands
+  // Link no handler at all; only a busy link (client state by definition) or a caller's own
+  // onClick does.
   const isBusy = loading;
-  const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (isBusy) {
-      event.preventDefault();
-      return;
-    }
-    onClick?.(event);
-  };
-
   return (
     <Link
       {...rest}
       ref={ref}
       href={href}
-      onClick={handleClick}
+      onClick={isBusy ? swallowClick : onClick}
       className={className}
       aria-disabled={isBusy || undefined}
       aria-busy={isBusy || undefined}

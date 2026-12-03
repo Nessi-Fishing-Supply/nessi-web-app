@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { HiOutlineLocationMarker, HiOutlineTruck } from 'react-icons/hi';
+import Avatar from '@/components/controls/avatar';
 import BuyerProtection from '@/components/indicators/buyer-protection';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import type {
@@ -18,27 +19,10 @@ interface ReviewStepProps {
   onChangeAddress: () => void;
 }
 
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/);
-  return words
-    .slice(0, 2)
-    .map((w) => w.charAt(0).toUpperCase())
-    .join('');
-}
-
 function SellerHead({ seller }: { seller: CheckoutSeller }) {
-  const avatar = (
-    <span className={styles.avatar} aria-hidden="true">
-      {seller.avatarUrl ? (
-        <Image src={seller.avatarUrl} alt="" width={32} height={32} sizes="32px" />
-      ) : (
-        initials(seller.name)
-      )}
-    </span>
-  );
   return (
     <div className={styles.sellerHead}>
-      {avatar}
+      <Avatar size="sm" name={seller.name} imageUrl={seller.avatarUrl ?? undefined} decorative />
       <span className={styles.sellerLabel}>
         <span className={styles.sellerFrom}>From</span>{' '}
         {seller.href ? (

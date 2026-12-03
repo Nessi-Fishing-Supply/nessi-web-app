@@ -1,32 +1,28 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .icon {
   flex-shrink: 0;
   width: var(--spacing-500);
   height: var(--spacing-500);
-  color: var(--color-neutral-600);
+  color: var(--icon-muted);
 }
 
 .placeholder {
+  @include truncate;
+
   flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .pill {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+
   width: 100%;
   min-height: var(--min-touch-target);
   padding: 0 var(--spacing-400);
   background: var(--surface-overlay);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-800);
-  color: var(--color-neutral-700);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
   font-family: inherit;
   font-size: var(--font-size-700);
   line-height: var(--line-height-200);
@@ -38,7 +34,7 @@
   @include field-border("[data-tone='light']");
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
   }
 
@@ -47,7 +43,7 @@
   &[data-tone='light'] {
     background: var(--surface-nav-field);
     border-color: transparent;
-    color: color-mix(in srgb, var(--color-white) 80%, transparent);
+    color: color-mix(in srgb, var(--text-on-fill) 80%, transparent);
 
     // The white state layer over the 13% field, 10% hover and 16% pressed, like every other
     // control on the bar. The ink steps up to full white with it: 80% white text would drop to
@@ -55,18 +51,18 @@
     @include interactive-surface(var(--surface-nav-field), $inverse: true);
 
     @include hover {
-      color: var(--color-white);
+      color: var(--text-on-fill);
 
       .icon {
-        color: var(--color-white);
+        color: var(--text-on-fill);
       }
     }
 
     @include pressed(null) {
-      color: var(--color-white);
+      color: var(--text-on-fill);
 
       .icon {
-        color: var(--color-white);
+        color: var(--text-on-fill);
       }
     }
 
@@ -75,7 +71,7 @@
     }
 
     .icon {
-      color: color-mix(in srgb, var(--color-white) 60%, transparent);
+      color: color-mix(in srgb, var(--text-on-fill) 60%, transparent);
     }
   }
 

@@ -133,7 +133,7 @@ For each NEW component (not existing), generate two files:
 
 **`component-name/component-name.module.scss`:**
 - Import breakpoints: `@use '@/styles/mixins/breakpoints' as *;`
-- All values via tokens from `src/styles/variables/` — never hardcoded
+- All values via tokens from `src/styles/tokens.scss` — never hardcoded; every stylesheet starts with `@use '@/styles/ds' as *;`
 - Responsive via `@include breakpoint()` — mobile-first, never max-width
 - Flat class names (no BEM — CSS Modules handle scoping)
 - Variant classes matching design system visual spec

@@ -1,11 +1,9 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .container {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 80vh;
+  @include cluster(null, center);
+
+  min-height: var(--height-viewport-major);
   padding: var(--spacing-700) var(--gutter-page-sm);
 
   @include breakpoint(md) {
@@ -15,7 +13,7 @@
 
 .panel {
   width: 100%;
-  max-width: 420px;
+  max-width: var(--width-auth-card);
 
   h1 {
     @include page-title;
@@ -24,22 +22,20 @@
   }
 
   p {
+    @include meta-text(var(--font-size-700));
+
     margin-bottom: var(--spacing-500);
-    font-size: var(--font-size-700);
     line-height: var(--line-height-400);
-    color: var(--color-neutral-700);
   }
 }
 
 .account {
   overflow-wrap: anywhere;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .notice {
-  padding: var(--spacing-400);
-  border-radius: var(--radius-300);
-  background: var(--surface-raised);
+  @include surface-card;
 }
 
 .form {
@@ -50,23 +46,16 @@
   font-size: var(--font-size-500);
 }
 
-.homeLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-}
-
 .field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   margin-bottom: var(--spacing-400);
 }
 
 .label {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 // The Input primitive's field, restated for a plain form posted to the server (Input is bound to
@@ -77,30 +66,31 @@
   padding: 0 var(--spacing-400);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background: var(--surface-sunken);
-  border: 1px solid var(--color-surface-600);
+  border: var(--border-width-hairline) solid var(--border-strong);
   border-radius: var(--radius-200);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &[aria-invalid='true'] {
-    border-color: var(--color-error-700);
+    border-color: var(--border-error-strong);
   }
 }
 
 .panel .error {
-  margin: 0 0 var(--spacing-400);
-  font-size: var(--font-size-500);
-  color: var(--color-error-700);
+  @include text-error;
+
+  margin-bottom: var(--spacing-400);
 }
 
 .secondary {
+  @include hairline(top);
+
   padding-top: var(--spacing-500);
-  border-top: 1px solid var(--color-surface-500);
 }
 
 .subtitle {
@@ -110,19 +100,16 @@
 }
 
 .textButton {
+  @include button-reset;
+
   min-height: var(--min-touch-target);
-  padding: 0;
-  font-family: inherit;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-primary-500);
+  color: var(--text-brand);
   text-decoration: underline;
-  background: none;
-  border: none;
-  cursor: pointer;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }

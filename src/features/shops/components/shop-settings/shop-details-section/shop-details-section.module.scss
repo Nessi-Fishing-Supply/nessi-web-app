@@ -1,5 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .card {
   background: var(--surface-overlay);
@@ -19,9 +18,7 @@
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 
   @include breakpoint(md) {
     flex-direction: row;
@@ -40,36 +37,31 @@
 }
 
 .bannerSection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   margin-top: var(--spacing-100);
 }
 
 .fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
   flex: 1;
 }
 
 .fieldRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
 }
 
 .fieldLabel {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 .fieldValue {
+  @include stack(var(--spacing-100));
+
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
 }
 
 .availabilityIcon {
@@ -80,33 +72,31 @@
 }
 
 .iconSuccess {
-  color: var(--color-success-500);
+  color: var(--text-success);
 }
 
 .iconError {
-  color: var(--color-error-500);
+  color: var(--text-error);
 }
 
 .errorText {
   font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  color: var(--text-error);
   margin: 0;
 }
 
 .slugPreview {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   margin: 0;
 }
 
 .modalContent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 
   p {
     font-size: var(--font-size-500);
-    color: var(--color-neutral-700);
+    color: var(--text-secondary);
     margin: 0;
   }
 }

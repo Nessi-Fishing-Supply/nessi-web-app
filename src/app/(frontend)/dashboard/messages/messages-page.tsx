@@ -40,7 +40,7 @@ export default function MessagesPage() {
         <SkeletonGroup className={styles.skeleton} label="Loading your messages">
           {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
             <div key={i} className={styles.skeletonRow}>
-              <SkeletonCircle size={40} />
+              <SkeletonCircle size="md" />
               <div className={styles.skeletonBody}>
                 <SkeletonText width="55%" />
                 <SkeletonText width="75%" size="sm" />
@@ -103,10 +103,11 @@ export default function MessagesPage() {
 
       {/* Empty state for desktop — no thread selected */}
       <div className={styles.chatPanel}>
-        <div className={styles.noThreadSelected}>
-          <HiOutlineChatAlt2 className={styles.noThreadIcon} aria-hidden="true" />
-          <p className={styles.noThreadText}>Select a conversation</p>
-        </div>
+        <EmptyState
+          className={styles.noThreadSelected}
+          icon={<HiOutlineChatAlt2 />}
+          message="Select a conversation"
+        />
       </div>
     </div>
   );

@@ -1,30 +1,24 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 
   @include breakpoint(md) {
-    min-width: 400px;
+    min-width: var(--dimension-2xl);
   }
 }
 
 .intro {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-300);
-  color: var(--color-neutral-700);
 }
 
 .error {
-  margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-error-700);
+  @include text-error;
 }
 
 .actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }

@@ -25,8 +25,8 @@ interface TrustStatRowProps {
  * of WCAG 1.4.11 — so "half" was told apart from "empty" by a tint nobody could reliably see, and
  * from "full" by nothing but that same tint. Now an empty star is overlaid with a 50%-wide clip of
  * a filled one, so the fraction is carried by shape. That frees the fill color to be
- * `--color-accent-700` (4.41:1), a step DARKER than a solid star rather than lighter — safe only
- * because the silhouette, not the hue, is now what says "half".
+ * `--fill-accent-strong` (accent-700, 4.41:1), the same ink as a solid star rather than a paler
+ * one — safe only because the silhouette, not the hue, is now what says "half".
  */
 function renderStars(rating: number) {
   const clamped = Math.max(0, Math.min(5, rating));

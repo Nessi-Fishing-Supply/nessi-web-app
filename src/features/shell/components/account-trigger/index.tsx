@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { HiOutlineUser } from 'react-icons/hi';
 import Avatar from '@/components/controls/avatar';
+import Button from '@/components/controls/button';
 import { useAuth } from '@/features/auth/context';
 import AccountMenu from '@/features/shell/components/account-menu';
 import { ACCOUNT_MENU_ID, ACCOUNT_TRIGGER_ID } from '@/features/shell/constants';
@@ -33,10 +34,11 @@ export default function AccountTrigger() {
 
   if (!isAuthenticated) {
     return (
-      <button
-        type="button"
+      <Button
+        iconOnly
+        variant="quiet"
+        ariaLabel="Sign in"
         className={styles.guest}
-        aria-label="Sign in"
         onClick={(event) =>
           useAuthModalStore.getState().openLogin({ returnFocusTo: event.currentTarget })
         }
@@ -44,7 +46,7 @@ export default function AccountTrigger() {
         <span className={styles.ghost}>
           <HiOutlineUser aria-hidden="true" />
         </span>
-      </button>
+      </Button>
     );
   }
 

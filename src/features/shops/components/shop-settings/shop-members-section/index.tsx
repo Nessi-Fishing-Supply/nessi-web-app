@@ -10,7 +10,6 @@ import {
   HiUserAdd,
   HiLogout,
 } from 'react-icons/hi';
-import Image from 'next/image';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/context';
 import {
@@ -30,6 +29,7 @@ import { useShopRoles } from '@/features/shops/hooks/use-shop-roles';
 import { useShopInvites } from '@/features/shops/hooks/use-shop-invites';
 import { useToast } from '@/components/indicators/toast/context';
 import Modal from '@/components/layout/modal';
+import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
 import RoleSelect from '@/features/shops/components/role-select';
 import InviteMemberModal from '@/features/shops/components/invite-member-modal';
@@ -63,15 +63,6 @@ function formatDate(iso: string): string {
 
 function getMemberHandle(member: ShopMember): string | null {
   return member.members?.slug ?? null;
-}
-
-function getMemberInitials(member: ShopMember): string {
-  if (member.members) {
-    const first = member.members.first_name?.[0] ?? '';
-    const last = member.members.last_name?.[0] ?? '';
-    if (first || last) return `${first}${last}`.toUpperCase();
-  }
-  return '?';
 }
 
 type ModalAction =
@@ -116,7 +107,6 @@ function MemberRow({
   const displayName = getMemberDisplayName(member);
   const handle = getMemberHandle(member);
   const roleLabel = getRoleLabel(member.role_id, roles);
-  const initials = getMemberInitials(member);
   const avatarUrl = member.members?.avatar_url;
 
   const showMenu = isOwner && !isOwnerRole && !isCurrentUser;
@@ -125,15 +115,13 @@ function MemberRow({
   return (
     <li className={styles.memberRow}>
       <div className={styles.memberInfo}>
-        <div className={styles.avatar}>
-          {avatarUrl ? (
-            <Image src={avatarUrl} alt="" width={40} height={40} className={styles.avatarImage} />
-          ) : (
-            <span className={styles.avatarInitials} aria-hidden="true">
-              {initials}
-            </span>
-          )}
-        </div>
+        <Avatar
+          size="md"
+          name={displayName}
+          imageUrl={avatarUrl ?? undefined}
+          colorSeed={member.member_id}
+          decorative
+        />
         <div className={styles.memberDetails}>
           <span className={styles.memberName}>
             {displayName}

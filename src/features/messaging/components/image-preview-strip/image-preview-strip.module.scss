@@ -1,27 +1,22 @@
-@use '../../../../styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .strip {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   width: 100%;
   padding: var(--spacing-200) 0;
 
   // Renders as a direct child of ComposeBar, which is --surface-overlay: neutral-100
   // sits 1.006:1 there and the strip vanishes. --surface-raised gives 1.088:1.
   background-color: var(--surface-raised);
-  border-radius: var(--radius-300);
+  border-radius: var(--radius-card);
   overflow-x: auto;
 }
 
 .thumbnailList {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include list-reset;
+  @include cluster(var(--spacing-200));
+
   flex: 1;
 }
 
@@ -31,47 +26,38 @@
 
 .thumbnail {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: var(--size-thumb-line);
+  height: var(--size-thumb-line);
   border-radius: var(--radius-200);
   overflow: hidden;
 }
 
 .thumbnailImg {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
+// A 24px disc on the photo; touch-target grows its hit area to 44px.
 .removeBtn {
+  @include button-reset;
+  @include cluster(null, $justify: center);
+  @include touch-target;
+
   position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 24px;
-  height: 24px;
+  top: var(--spacing-50);
+  right: var(--spacing-50);
+  width: var(--size-icon-600);
+  height: var(--size-icon-600);
   border-radius: var(--radius-circle);
-  background-color: rgb(0 0 0 / 60%);
-  color: var(--color-white);
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background-color: var(--film-strong);
+  color: var(--text-on-fill);
   font-size: var(--font-size-300);
 
-  // Expand tap target beyond visible area
-  padding: 0;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -10px;
-  }
-
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   // A control on a photo: the film deepens on hover, from a token rather than a raw color.
@@ -83,48 +69,17 @@
 }
 
 .actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   flex-shrink: 0;
   margin-left: auto;
   padding-left: var(--spacing-200);
 }
 
 .count {
-  font-size: var(--font-size-400);
+  @include meta-text(var(--font-size-400));
 
-  // 2.33:1 at neutral-500 on the strip's own --surface-raised ground; neutral-700 is 7.01:1.
-  color: var(--color-neutral-700);
   white-space: nowrap;
-}
-
-.sendBtn {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: var(--radius-circle);
-  color: var(--color-white);
-  cursor: pointer;
-
-  @include interactive-fill(primary);
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    // neutral-200 is 1.010:1 against the strip's --surface-raised ground — the disabled
-    // button vanished. --surface-sunken holds 1.29:1 and stays in the warm ramp.
-    background-color: var(--surface-sunken);
-    color: var(--color-neutral-400);
-    cursor: not-allowed;
-  }
 }
 
 .sendIcon {

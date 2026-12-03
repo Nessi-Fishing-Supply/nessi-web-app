@@ -35,6 +35,9 @@ import Pagination from '@/components/controls/pagination';
 import Tabs from '@/components/controls/tabs';
 import type { TabItem } from '@/components/controls/tabs';
 import Avatar from '@/components/controls/avatar';
+import Button from '@/components/controls/button';
+import Pill, { type PillColor } from '@/components/indicators/pill';
+import Spinner from '@/components/indicators/spinner';
 import ErrorState from '@/components/indicators/error-state';
 import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import InlineBanner from '@/components/indicators/inline-banner';
@@ -50,6 +53,13 @@ import ThreadActionsMenu from '@/features/messaging/components/thread-actions-me
 import { useBlockedMembers } from '@/features/blocks/hooks/use-blocked-members';
 import styles from './thread-page.module.scss';
 import { participantDisplayName } from '@/features/members/utils/format-name';
+
+/** The offer's tone as a Pill color; `countered` and `expired` take the neutral chip. */
+const OFFER_BADGE_COLOR: Partial<Record<string, PillColor>> = {
+  pending: 'warning',
+  accepted: 'success',
+  declined: 'error',
+};
 
 /** The header's word for where the live offer stands, from the reader's side. */
 const OFFER_STATUS_LABEL: Record<OfferStatus, string> = {
@@ -378,7 +388,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
             <SkeletonGroup className={styles.skeleton} label="Loading your conversations">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className={styles.skeletonRow}>
-                  <SkeletonCircle size={40} />
+                  <SkeletonCircle size="md" />
                   <div className={styles.skeletonBody}>
                     <SkeletonText width="55%" />
                     <SkeletonText width="75%" size="sm" />
@@ -404,14 +414,15 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         </h1>
         {/* Mobile back header */}
         <div className={styles.mobileHeader}>
-          <button
-            type="button"
+          <Button
+            iconOnly
+            variant="quiet"
             className={styles.backBtn}
             onClick={() => router.push('/dashboard/messages')}
-            aria-label="Back to messages"
+            ariaLabel="Back to messages"
           >
             <HiChevronLeft aria-hidden="true" />
-          </button>
+          </Button>
           {otherParticipant &&
             (otherProfileHref ? (
               <Link href={otherProfileHref} className={styles.mobileHeaderInfo}>
@@ -526,13 +537,11 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                     {liveOfferResolution.link.label}
                   </Link>
                 )}
-                <span
-                  className={`${styles.contextBarOfferStatus} ${styles[`offerStatus_${liveOfferBadge}`] ?? ''}`}
-                >
+                <Pill color={OFFER_BADGE_COLOR[liveOfferBadge ?? ''] ?? 'default'}>
                   {liveOfferResolution?.title ??
                     liveOfferHint ??
                     OFFER_STATUS_LABEL[liveOfferStatus]}
-                </span>
+                </Pill>
               </div>
             )}
           </div>
@@ -541,8 +550,8 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         {/* Messages area */}
         {isLoading ? (
           <div className={styles.messageArea}>
-            <div className={styles.chatSkeleton} role="status">
-              <span className="sr-only">Loading conversation</span>
+            <div className={styles.chatSkeleton}>
+              <Spinner size="lg" label="Loading conversation" />
             </div>
           </div>
         ) : isError ? (

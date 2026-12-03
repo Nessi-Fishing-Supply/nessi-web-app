@@ -96,7 +96,7 @@ export default function PermissionMatrix({
                   <div
                     key={level}
                     role="cell"
-                    className={`${styles.levelCell} ${isActive ? styles[`active-${level}`] : styles.inactive}`}
+                    className={`${styles.levelCell} ${isActive ? styles[`active-${level}`] : ''}`}
                     aria-label={`${FEATURE_LABELS[feature]}: ${LEVEL_LABELS[level]} access${isActive ? ' (current)' : ''}`}
                   >
                     {isActive && (

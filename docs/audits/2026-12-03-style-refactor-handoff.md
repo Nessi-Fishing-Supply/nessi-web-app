@@ -1,5 +1,10 @@
 # Style refactor: hand-off to the feature waves (2026-12-03)
 
+> **Status: complete.** Wave 7 ran on 2026-12-03: the baseline file and `pendingTokens` are
+> deleted, every guard applies to every stylesheet, and the deprecated `--transition-basic` /
+> `--transition-color` are gone. This file is the record of how the waves worked; the living rules
+> are in `src/styles/CLAUDE.md`.
+
 Waves 0 (foundation) and 1 (shared components) of the plan in
 `docs/audits/2026-12-03-style-architecture-audit.md` (Part D) are done. This file is the contract
 for Waves 2–6. Read it, then `src/styles/CLAUDE.md` (architecture, tiers, mixin catalog, literal

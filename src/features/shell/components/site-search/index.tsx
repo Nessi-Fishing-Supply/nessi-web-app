@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
 import { HiSearch, HiOutlineX } from 'react-icons/hi';
+import Button from '@/components/controls/button';
 import DesktopSearchDropdown from '@/features/listings/components/desktop-search-dropdown';
 import { useAutocomplete } from '@/features/listings/hooks/use-autocomplete';
 import { useRecentSearches } from '@/features/listings/hooks/use-recent-searches';
@@ -253,17 +254,18 @@ export default function SiteSearch({ className }: SiteSearchProps) {
       onKeyDown={handleFormKeyDown}
       onSubmit={handleSubmit}
     >
-      <button
+      <Button
         ref={toggleRef}
-        type="button"
+        iconOnly
+        variant="quiet"
         className={styles.toggle}
-        aria-label="Search"
+        ariaLabel="Search"
         aria-expanded={expanded}
         aria-controls={ROW_ID}
         onClick={handleToggleClick}
       >
         <HiSearch aria-hidden="true" />
-      </button>
+      </Button>
       {/* Always mounted; see the component comment. `data-expanded` is the phone disclosure state
           and means nothing at lg, where the row is simply part of the bar. */}
       <div id={ROW_ID} className={styles.row} data-expanded={expanded ? 'true' : 'false'}>
@@ -307,18 +309,25 @@ export default function SiteSearch({ className }: SiteSearchProps) {
               autoComplete="off"
             />
             {query && (
-              <button
-                type="button"
+              <Button
+                iconOnly
+                variant="quiet"
                 className={styles.clear}
                 onClick={clearInput}
-                aria-label="Clear search"
+                ariaLabel="Clear search"
               >
                 <HiOutlineX aria-hidden="true" />
-              </button>
+              </Button>
             )}
-            <button className={styles.submit} type="submit" aria-label="Submit search">
+            <Button
+              iconOnly
+              variant="quiet"
+              className={styles.submit}
+              type="submit"
+              ariaLabel="Submit search"
+            >
               <HiSearch aria-hidden="true" />
-            </button>
+            </Button>
           </div>
           {open && (
             // Non-modal popup (no scrim, no Tab trap — Escape above already closes

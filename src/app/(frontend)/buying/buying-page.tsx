@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Button from '@/components/controls/button';
 import Band from '@/components/layout/band';
 import Container from '@/components/layout/container';
 import styles from './buying-page.module.scss';
@@ -67,12 +68,12 @@ export default function BuyingPage() {
             your payment until the gear is in your hands and you have had a look at it.
           </p>
           <div className={styles.heroActions}>
-            <Link href="/search" className={styles.primary}>
+            <Button href="/search" variant="secondary">
               Browse gear
-            </Link>
-            <Link href="/help" className={styles.secondary}>
+            </Button>
+            <Button href="/help" variant="inverse">
               Get help
-            </Link>
+            </Button>
           </div>
         </Container>
       </Band>

@@ -1,28 +1,25 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 .wrapper {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
 }
 
 .label {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
+
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .select {
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-300);
   font-size: var(--font-size-500);
   font-family: var(--font-family-sans);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background-color: var(--surface-overlay);
-  border: 1px solid var(--color-neutral-400);
-  border-radius: var(--radius-300);
+  border: var(--border-width-hairline) solid var(--border-control);
+  border-radius: var(--radius-control);
   cursor: pointer;
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23808080' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -34,9 +31,9 @@
   @include field-border;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-color: var(--color-primary-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-color: var(--focus-ring-color);
   }
 
   @include breakpoint(md) {

@@ -42,6 +42,43 @@
 .shop {
   outline: var(--border-width-strong) solid var(--border-accent);
   outline-offset: var(--border-width-hairline);
+
+  // At profile scale (2xl / 3xl) the ring and its gap grow with the mark, so a shop still reads
+  // as a shop beside a 112-144px circle.
+  &.xxl,
+  &.xxxl {
+    outline-width: var(--border-width-heavy);
+    outline-offset: var(--border-width-heavy);
+  }
+}
+
+// A size that steps up at md (`size={{ base, md }}`): the circle reads both steps from custom
+// properties the component sets inline, and the initials take the md step's type size.
+.responsive {
+  --avatar-size: var(--size-avatar-md);
+  --avatar-size-md: var(--avatar-size);
+
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  min-width: var(--avatar-size);
+
+  @include breakpoint(md) {
+    width: var(--avatar-size-md);
+    height: var(--avatar-size-md);
+    min-width: var(--avatar-size-md);
+
+    &[data-size-md='xl'] .initials {
+      font-size: var(--font-size-1000);
+    }
+
+    &[data-size-md='2xl'] .initials {
+      font-size: var(--font-size-1300);
+    }
+
+    &[data-size-md='3xl'] .initials {
+      font-size: var(--font-size-1500);
+    }
+  }
 }
 
 .dot {

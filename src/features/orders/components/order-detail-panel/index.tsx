@@ -193,14 +193,15 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
     <div className={styles.panel} ref={panelRef}>
       <div className={styles.topRow}>
         <Pill color={BUYER_TONE_PILL[view.tone]}>{view.label}</Pill>
-        <button
-          type="button"
+        <Button
+          iconOnly
+          variant="quiet"
           className={styles.closeBtn}
           onClick={onClose}
-          aria-label="Close order details"
+          ariaLabel="Close order details"
         >
           <HiOutlineX aria-hidden="true" />
-        </button>
+        </Button>
       </div>
 
       {/* Where it stands and what the buyer can do now */}

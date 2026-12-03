@@ -1,16 +1,11 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-800);
+  @include stack(var(--spacing-800));
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .heading {
@@ -18,16 +13,13 @@
 }
 
 .fieldGroup {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
 }
 
+// --text-secondary is 7.63:1 on the --surface-overlay wizard body (neutral-500 was 2.53:1).
 .counter {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
+  @include meta-text(var(--font-size-500));
 
-  // The wizard body is --surface-overlay, where neutral-500 measures 2.53:1 — under the 4.5:1
-  // floor. neutral-700 is 7.63:1.
-  color: var(--color-neutral-700);
+  margin-top: var(--spacing-100);
   text-align: right;
 }

@@ -1,19 +1,13 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/typography' as *;
+@use '@/styles/ds' as *;
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
+
   scroll-margin-top: calc(var(--height-nav-top) + var(--spacing-400));
 }
 
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-200) var(--spacing-400);
+  @include cluster(var(--spacing-200) var(--spacing-400), space-between, true, baseline);
 }
 
 .heading {
@@ -21,17 +15,17 @@
 }
 
 .headingCount {
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 }
 
 /* One column on a phone, two from md: reviews are prose, and a three-up row of prose is a wall. */
 .list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+
+  @include list-reset;
+
   gap: var(--spacing-300);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 
   @include breakpoint(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -40,45 +34,36 @@
 }
 
 .more {
-  display: flex;
-  justify-content: center;
+  @include cluster(null, $justify: center, $align: null);
 }
 
 .error {
-  margin: 0;
-  font-size: var(--font-size-400);
-  color: var(--color-error-700);
+  @include text-error(var(--font-size-400));
 }
 
 /* The DS empty-state anatomy at section scale: dimmed glyph, a short serif line, one sentence. */
 .empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-200);
-  padding: var(--spacing-700) var(--spacing-400);
-  text-align: center;
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-400);
+  @include centered-state(var(--spacing-200));
+  @include surface-card($padding: var(--spacing-700) var(--spacing-400));
 }
 
 .emptyIcon {
   font-size: var(--font-size-1300);
-  color: var(--color-neutral-700);
-  opacity: 0.5;
+  color: var(--text-secondary);
+  opacity: var(--opacity-faint);
 }
 
 .emptyTitle {
   margin: 0;
   font-family: var(--font-family-serif);
   font-size: var(--font-size-900);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .emptyText {
+  @include meta-text(var(--font-size-500));
+
   max-width: var(--width-prose);
   margin: 0;
-  font-size: var(--font-size-500);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }

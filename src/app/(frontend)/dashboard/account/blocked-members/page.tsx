@@ -3,6 +3,7 @@
 import { HiOutlineShieldCheck } from 'react-icons/hi';
 
 import ErrorState from '@/components/indicators/error-state';
+import EmptyState from '@/components/layout/empty-state';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import BlockedMemberCard from '@/features/blocks/components/blocked-member-card';
 import { useBlockedMembers } from '@/features/blocks/hooks/use-blocked-members';
@@ -54,13 +55,11 @@ export default function BlockedMembersPage() {
       </div>
 
       {isEmpty ? (
-        <div className={styles.empty}>
-          <HiOutlineShieldCheck className={styles.emptyIcon} aria-hidden="true" />
-          <p className={styles.emptyText}>You haven&apos;t blocked anyone</p>
-          <p className={styles.emptyHint}>
-            {HOW_TO_BLOCK} {BLOCK_EFFECT_GENERAL}
-          </p>
-        </div>
+        <EmptyState
+          icon={<HiOutlineShieldCheck />}
+          message="You haven't blocked anyone"
+          description={`${HOW_TO_BLOCK} ${BLOCK_EFFECT_GENERAL}`}
+        />
       ) : (
         <div className={styles.list}>
           {blockedMembers.map((item) => (

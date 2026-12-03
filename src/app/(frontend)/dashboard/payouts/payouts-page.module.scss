@@ -1,7 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
-@use '@/styles/mixins/layout' as *;
-@use '@/styles/mixins/typography' as *;
-@use '@/styles/mixins/interaction' as *;
+@use '@/styles/ds' as *;
 
 /* Payouts answers one question: where is my money. A notice when payouts are not connected, the
    figures as KPI tiles (the hub's), then each figure's sales as quiet rows linking to the sale. */
@@ -9,8 +6,6 @@
 .page {
   @include dashboard-page;
 
-  display: flex;
-  flex-direction: column;
   gap: var(--spacing-600);
 }
 
@@ -19,27 +14,23 @@
 }
 
 .notice {
-  display: flex;
-  gap: var(--spacing-300);
-  padding: var(--spacing-400);
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-300);
+  @include cluster(var(--spacing-300), $align: null);
+  @include surface-card;
+
   box-shadow:
-    inset 3px 0 0 var(--color-accent-500),
+    inset var(--border-width-heavy) 0 0 var(--border-accent),
     var(--shadow-100);
 }
 
 .noticeIcon {
   flex-shrink: 0;
-  width: var(--spacing-600);
-  height: var(--spacing-600);
-  color: var(--color-accent-500);
+  width: var(--size-icon-600);
+  height: var(--size-icon-600);
+  color: var(--fill-accent);
 }
 
 .noticeBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 .noticeTitle {
@@ -49,11 +40,11 @@
 }
 
 .noticeText {
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
-  max-width: 60ch;
-  font-size: var(--font-size-600);
+  max-width: var(--measure-lg);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 .tiles {
@@ -67,22 +58,17 @@
 }
 
 .tilesNote {
+  @include meta-text(var(--font-size-500));
+
   margin: calc(-1 * var(--spacing-400)) 0 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 .sectionHeader {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), space-between, $align: baseline);
 }
 
 .sectionTitle {
@@ -95,37 +81,30 @@
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-700);
   font-variant-numeric: tabular-nums;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
 .sectionLead {
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-  max-width: 60ch;
-  font-size: var(--font-size-500);
+  max-width: var(--measure-lg);
   line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
 }
 
 .orderList {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-100);
+  @include list-reset;
+  @include stack(null);
+  @include surface-card($padding: null, $elevation: var(--shadow-100));
 
   > li + li {
-    border-top: 1px solid var(--color-neutral-200);
+    @include hairline(top);
   }
 }
 
 .orderRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
+
   min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-400);
   color: inherit;
@@ -139,30 +118,27 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
 .orderText {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+
   min-width: 0;
 }
 
 .orderTitle {
+  @include truncate;
+
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
 }
 
 .orderMeta {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
 }
 
 .orderAmount {
@@ -170,5 +146,5 @@
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   font-variant-numeric: tabular-nums;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }

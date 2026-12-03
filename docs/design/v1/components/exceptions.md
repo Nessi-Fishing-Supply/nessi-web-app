@@ -29,12 +29,12 @@ without reading it.
 
 Every entry below is one of these. Anything that is not is not an exception, it is a defect.
 
-| #     | Ground                        | Why it outranks the DS                                                                                                                                                                            |
-| ----- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A** | **Accessibility**             | The root `CLAUDE.md` makes WCAG 2.1 AA and a 44x44px minimum touch target hard requirements. Where a DS value fails one, the DS value loses. The program's cross-cutting rules say so explicitly. |
-| **B** | **Owner instruction**         | "The DS is the source of truth for what a component LOOKS like; the owner is the source of truth for what the product DOES."                                                                      |
-| **C** | **Frozen token files**        | `src/styles/variables/*.scss` is frozen to build agents. Where the DS names a value with no token, the nearest existing step is used and recorded, rather than inventing a value or a token.      |
-| **D** | **The DS contradicts itself** | Where two DS statements disagree, the more specific one wins, and the choice is recorded so it is not re-litigated.                                                                               |
+| #     | Ground                        | Why it outranks the DS                                                                                                                                                                                                                              |
+| ----- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A** | **Accessibility**             | The root `CLAUDE.md` makes WCAG 2.1 AA and a 44x44px minimum touch target hard requirements. Where a DS value fails one, the DS value loses. The program's cross-cutting rules say so explicitly.                                                   |
+| **B** | **Owner instruction**         | "The DS is the source of truth for what a component LOOKS like; the owner is the source of truth for what the product DOES."                                                                                                                        |
+| **C** | **Frozen token files**        | The token library (`src/styles/tokens.scss`, formerly `src/styles/variables/*.scss`) is frozen to build agents. Where the DS names a value with no token, the nearest existing step is used and recorded, rather than inventing a value or a token. |
+| **D** | **The DS contradicts itself** | Where two DS statements disagree, the more specific one wins, and the choice is recorded so it is not re-litigated.                                                                                                                                 |
 
 ---
 
@@ -50,7 +50,7 @@ The live DS ships buttons at 40 / 32 / 48px and inputs at 40px. Every one of tho
 its border rules, its weight and its transition; we keep our heights (`--height-btn-md` is exactly
 `--min-touch-target`).
 
-Corollary: do **not** "correct" `src/styles/variables/heights.scss` to the live DS values. Its
+Corollary: do **not** "correct" the button heights in `src/styles/tokens.scss` to the live DS values. Its
 provenance comment was wrong; its numbers are not.
 
 ### 2. Color: **accent-500 fills, accent-800 writes** · ground A
