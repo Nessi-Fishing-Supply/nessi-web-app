@@ -93,4 +93,34 @@ describe('Stepper', () => {
     );
     expect(screen.getByText('Details, step 2 of 2 — done')).toBeInTheDocument();
   });
+
+  it('renders steps beyond `reachable` as static text, not buttons that do nothing (A-M11)', () => {
+    const onStepClick = vi.fn();
+    render(
+      <Stepper
+        steps={[{ label: 'Address' }, { label: 'Review' }, { label: 'Pay' }]}
+        current={1}
+        reachable={1}
+        onStepClick={onStepClick}
+      />,
+    );
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByText('Review, step 2 of 3 — not started')).toBeInTheDocument();
+  });
+
+  it('renders a disabled step as static text even when it is reachable', () => {
+    render(
+      <Stepper
+        steps={[
+          { label: 'Address', skipped: true, disabled: true },
+          { label: 'Review' },
+          { label: 'Pay' },
+        ]}
+        current={2}
+        onStepClick={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: /Address/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pay/ })).toBeInTheDocument();
+  });
 });

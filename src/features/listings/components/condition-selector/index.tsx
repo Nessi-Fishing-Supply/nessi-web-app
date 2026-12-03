@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import CollapsibleCard from '@/components/layout/collapsible-card';
 import { CATEGORY_PHOTO_GUIDANCE, CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { ListingCategory, ListingCondition } from '@/features/listings/types/listing';
@@ -28,13 +29,24 @@ export default function ConditionSelector({
   invalid = false,
   describedBy,
 }: ConditionSelectorProps) {
+  const legendId = useId();
   const guidanceKey = category && CATEGORY_PHOTO_GUIDANCE[category] ? category : '_default';
   const guidanceText = category ? CATEGORY_PHOTO_GUIDANCE[guidanceKey] : null;
   const categoryDisplayName = category ? toCategoryDisplayName(category) : null;
 
   return (
-    <fieldset className={styles.fieldset} aria-required="true" aria-describedby={describedBy}>
-      <legend className="sr-only">Select item condition</legend>
+    // radiogroup, not the fieldset's implicit group: aria-required is not allowed on a group and
+    // was ignored (audit A-N10). It is a single choice, so radiogroup is also the truer role.
+    <fieldset
+      className={styles.fieldset}
+      role="radiogroup"
+      aria-labelledby={legendId}
+      aria-required="true"
+      aria-describedby={describedBy}
+    >
+      <legend id={legendId} className="sr-only">
+        Select item condition
+      </legend>
 
       <div className={styles.tierList}>
         {CONDITION_TIERS.map((tier, index) => {

@@ -234,7 +234,7 @@ export default function OfferSheet({
           fullWidth
           onClick={handleSubmit}
           loading={isPending}
-          disabled={!isValid || isPending}
+          disabled={!isValid}
         >
           {mode === 'create' ? 'Send offer' : 'Send counter-offer'}
         </Button>

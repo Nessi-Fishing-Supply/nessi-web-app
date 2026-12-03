@@ -135,4 +135,10 @@ describe('acceptedOfferMessage', () => {
   it('is worded for both people in the thread: it never calls the reader "the buyer"', () => {
     expect(acceptedOfferMessage(10000)).not.toMatch(/the buyer|the seller/i);
   });
+
+  it('does not imply the item is reserved: it stays for sale until someone checks out', () => {
+    const text = acceptedOfferMessage(10000);
+    expect(text).not.toMatch(/held|reserved|hold/i);
+    expect(text).toMatch(/stays for sale/i);
+  });
 });

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Button from '@/components/controls/button';
 import { useAuth } from '@/features/auth/context';
@@ -47,6 +48,17 @@ export default function AddToCartButton({
   const guestCart = useGuestCart();
   const activeContext = useContextStore.use.activeContext();
 
+  // A successful add swaps this button for the "In your cart" link, which unmounts the button a
+  // keyboard user just pressed. Hand focus to the link that replaces it, rather than <body>.
+  const focusInCartLink = useRef(false);
+  const inCartLinkRef = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (!focusInCartLink.current || !inCartLinkRef.current) return;
+    focusInCartLink.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body) inCartLinkRef.current.focus();
+  });
+
   // Shops cannot purchase — hide button in shop context
   if (activeContext.type === 'shop') {
     return null;
@@ -65,7 +77,7 @@ export default function AddToCartButton({
 
   if (isAlreadyInCart) {
     return (
-      <Link href="/cart" className={styles.inCartLink}>
+      <Link href="/cart" className={styles.inCartLink} ref={inCartLinkRef}>
         In your cart · View cart
       </Link>
     );
@@ -84,6 +96,7 @@ export default function AddToCartButton({
           });
         },
         onError: (error: Error) => {
+          focusInCartLink.current = false;
           showToast({
             message: error.message || 'Something went wrong',
             description: 'Unable to add item to cart. Please try again.',
@@ -110,6 +123,7 @@ export default function AddToCartButton({
         action: VIEW_CART_ACTION,
       });
     } else if (result === 'full') {
+      focusInCartLink.current = false;
       showToast({
         message: 'Cart is full (25 items)',
         description: 'Remove an item before adding more.',
@@ -120,6 +134,7 @@ export default function AddToCartButton({
   }
 
   function handleClick() {
+    focusInCartLink.current = true;
     if (user) {
       handleAuthAdd();
     } else {

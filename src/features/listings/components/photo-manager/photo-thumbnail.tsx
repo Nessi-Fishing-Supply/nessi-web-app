@@ -22,7 +22,10 @@ interface PhotoThumbnailProps {
   isCover: boolean;
   dragAttributes?: Record<string, unknown>;
   dragListeners?: Record<string, unknown>;
+  /** The sortable node: the whole tile, which moves. */
   setNodeRef?: (node: HTMLElement | null) => void;
+  /** The drag handle: the only element that picks the tile up. */
+  setActivatorNodeRef?: (node: HTMLElement | null) => void;
   style?: React.CSSProperties;
 }
 
@@ -39,6 +42,7 @@ const PhotoThumbnail: React.FC<PhotoThumbnailProps> = ({
   dragAttributes,
   dragListeners,
   setNodeRef,
+  setActivatorNodeRef,
   style,
 }) => {
   const imageSrc = photo.thumbnail_url ?? photo.image_url;
@@ -49,10 +53,6 @@ const PhotoThumbnail: React.FC<PhotoThumbnailProps> = ({
       ref={setNodeRef}
       style={style}
       className={`${styles.thumbnail}${hasError ? ` ${styles.thumbnailError}` : ''}`}
-      aria-roledescription="sortable"
-      aria-label={tileAriaLabel}
-      {...(dragAttributes as React.HTMLAttributes<HTMLDivElement>)}
-      {...(dragListeners as React.HTMLAttributes<HTMLDivElement>)}
     >
       <div className={styles.thumbnailImage}>
         <Image
@@ -82,6 +82,19 @@ const PhotoThumbnail: React.FC<PhotoThumbnailProps> = ({
           <div className={styles.progressFill} style={{ width: `${uploadProgress}%` }} />
         </div>
       )}
+
+      {/* The drag handle covers the tile but is a SIBLING of Delete and Retry, not their parent:
+          a tile that was itself the role="button" nested both controls inside it (audit A-S8). */}
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        className={styles.dragHandle}
+        {...(dragAttributes as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+        {...(dragListeners as React.ButtonHTMLAttributes<HTMLButtonElement>)}
+        aria-roledescription="sortable"
+        aria-label={tileAriaLabel}
+        data-drag-handle
+      />
 
       {hasError && (
         <div className={styles.errorOverlay}>

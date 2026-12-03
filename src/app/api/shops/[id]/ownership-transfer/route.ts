@@ -1,5 +1,7 @@
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
+import { resolveNotificationsServer } from '@/features/notifications/services/resolve-notifications';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { NextResponse } from 'next/server';
 import { requireShopPermission } from '@/libs/shop-permissions';
 
@@ -48,7 +50,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   const { data: transfer } = await admin
     .from('shop_ownership_transfers')
-    .select('id')
+    .select('id, token')
     .eq('shop_id', shopId)
     .eq('status', 'pending')
     .gt('expires_at', new Date().toISOString())
@@ -73,6 +75,11 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
+
+  await resolveNotificationsServer(
+    { types: ['shop_ownership_transfer'], link: notificationLinks.shopTransfer(transfer.token) },
+    { body: 'The owner canceled this request. Nothing changed.' },
+  );
 
   return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
 }

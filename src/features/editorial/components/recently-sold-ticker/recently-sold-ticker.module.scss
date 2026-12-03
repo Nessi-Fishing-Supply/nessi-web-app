@@ -40,10 +40,12 @@
   height: var(--size-dot);
   border-radius: var(--radius-circle);
   background-color: var(--color-primary-500);
-  animation: pulse-sale var(--duration-500) var(--easing-out) infinite alternate;
+
+  // Six beats (about 3.6s), then still: an endless loop is motion the user cannot stop (A-N5).
+  animation: pulse-sale var(--duration-500) var(--easing-out) 6 alternate;
 }
 
-/* Ambient loop, tokenized the way Skeleton's breathe is: --duration-500 with `alternate`
+/* Ambient pulse, tokenized the way Skeleton's breathe is: --duration-500 with `alternate`
    gives a calm 1.2s round trip out of the ramp's longest step. The old 2s was raw. */
 
 @keyframes pulse-sale {

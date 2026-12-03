@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Container from '@/components/layout/container';
+import LocalDate from '@/components/indicators/local-date';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getShopBySlugServer, getShopOwnerServer } from '@/features/shops/services/shop-server';
@@ -95,11 +96,6 @@ export default async function Page({
   const query = parseShopListingQuery(rawQuery, stocked);
   const listings = applyShopListingQuery(allListings, query);
 
-  const shopSince = new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(shop.created_at));
-
   const sales = shop.total_transactions ?? 0;
   const followers = shop.follower_count ?? 0;
   const facts = [
@@ -110,7 +106,13 @@ export default async function Page({
       targetId={shop.id}
       initialCount={followers}
     />,
-    `On Nessi since ${shopSince}`,
+    <LocalDate
+      key="since"
+      value={shop.created_at}
+      format="monthYear"
+      style="long"
+      prefix="On Nessi since"
+    />,
   ];
 
   const ownerName =

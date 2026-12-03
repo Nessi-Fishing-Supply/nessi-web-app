@@ -66,6 +66,15 @@ function order(overrides: Partial<OrderWithListing> = {}): OrderWithListing {
 afterEach(cleanup);
 
 describe('OrderDetailPanel (buyer)', () => {
+  it('the Item region has one named link to the listing and no nameless photo link', () => {
+    const { container } = render(<OrderDetailPanel order={order()} onClose={() => {}} />);
+    const item = screen.getByRole('region', { name: 'Item' });
+    for (const a of Array.from(item.querySelectorAll('a'))) {
+      expect(a.textContent?.trim() || a.getAttribute('aria-label')).toBeTruthy();
+    }
+    expect(container.querySelectorAll('a[href="/listing/listing-1"]')).toHaveLength(1);
+  });
+
   it('names and links the shop that sold it, never its owner', () => {
     render(<OrderDetailPanel order={order()} onClose={() => {}} />);
     const link = screen.getByRole('link', { name: 'Gulfside Salt Co.' });

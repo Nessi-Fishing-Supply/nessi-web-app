@@ -374,10 +374,39 @@
   }
 }
 
-// Product specs table
+// The owner's "Edit listing": a link drawn as the primary button (Button has no link mode).
+.editLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--height-btn-md);
+  padding: var(--spacing-200) var(--spacing-500);
+  border-radius: var(--radius-800);
+  background-color: var(--color-primary-500);
+  color: var(--color-white);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  text-decoration: none;
+  transition: var(--transition-basic);
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-primary-600);
+  }
+
+  &:focus-visible {
+    border-radius: var(--radius-800);
+  }
+}
+
+// Product specs, a description list
 .specsTable {
   display: flex;
   flex-direction: column;
+  margin: 0;
 }
 
 .specRow {
@@ -393,12 +422,14 @@
 
 .specLabel {
   flex: 0 0 140px;
+  margin: 0;
   color: var(--color-neutral-700);
   font-weight: var(--font-weight-500);
 }
 
 .specValue {
   flex: 1;
+  margin: 0;
   color: var(--color-neutral-900);
 }
 

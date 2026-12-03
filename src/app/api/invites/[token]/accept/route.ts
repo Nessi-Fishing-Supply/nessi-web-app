@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
+import { resolveNotificationsServer } from '@/features/notifications/services/resolve-notifications';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { MAX_MEMBERS_PER_SHOP } from '@/features/shops/constants/limits';
 import { checkMemberShopLimit } from '@/features/shops/utils/check-member-shop-limit';
 
@@ -55,10 +57,18 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
         accepted: 'This invitation has already been accepted',
       };
       const error = messageMap[invite.status] ?? 'This invitation is no longer valid';
+      await resolveNotificationsServer(
+        { types: ['shop_invite'], userId: user.id, link: notificationLinks.shopInvite(token) },
+        { body: `${error}.` },
+      );
       return NextResponse.json({ error, code }, { status: 400, headers: AUTH_CACHE_HEADERS });
     }
 
     if (new Date(invite.expires_at) < new Date()) {
+      await resolveNotificationsServer(
+        { types: ['shop_invite'], userId: user.id, link: notificationLinks.shopInvite(token) },
+        { body: 'This invite expired. Ask the shop for a new one.' },
+      );
       return NextResponse.json(
         { error: 'Invitation has expired', code: 'INVITE_EXPIRED' },
         { status: 400, headers: AUTH_CACHE_HEADERS },
@@ -155,6 +165,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
     }
 
     const shops = invite.shops as { shop_name: string } | null;
+
+    // The invite is settled: its notification stops asking.
+    await resolveNotificationsServer(
+      { types: ['shop_invite'], link: notificationLinks.shopInvite(token) },
+      { body: `You accepted. You are a member of ${shops?.shop_name ?? 'the shop'}.` },
+    );
 
     return NextResponse.json(
       { success: true, shopId: invite.shop_id, shopName: shops?.shop_name ?? '' },

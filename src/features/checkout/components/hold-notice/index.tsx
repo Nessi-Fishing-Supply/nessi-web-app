@@ -41,6 +41,26 @@ export default function HoldNotice({ expiresAt, onExpired, step }: HoldNoticePro
 
   const urgent = remaining <= 2 * 60_000;
 
+  // The timer is deliberately silent, so the two moments that matter are spoken once each in a
+  // persistent polite region, with how to keep the items (audit A-M8). A new deadline (the pay
+  // step's extension) re-arms both.
+  const [warning, setWarning] = useState('');
+  const spoken = useRef<{ deadline: number; at: Set<number> }>({ deadline, at: new Set() });
+  const keep =
+    step === 'pay' ? 'Pay now to keep them.' : 'Continue to payment to add 10 more minutes.';
+  const threshold =
+    remaining <= 0 ? null : remaining <= 30_000 ? 30 : remaining <= 120_000 ? 120 : null;
+  useEffect(() => {
+    if (spoken.current.deadline !== deadline) spoken.current = { deadline, at: new Set() };
+    if (threshold === null || spoken.current.at.has(threshold)) return;
+    spoken.current.at.add(threshold);
+    setWarning(
+      threshold === 30
+        ? `Your items are held for 30 more seconds. ${keep}`
+        : `Your items are held for 2 more minutes. ${keep}`,
+    );
+  }, [threshold, keep, deadline]);
+
   return (
     <div className={`${styles.notice} ${urgent ? styles.urgent : ''}`}>
       <HiOutlineClock className={styles.icon} aria-hidden="true" />
@@ -52,6 +72,9 @@ export default function HoldNotice({ expiresAt, onExpired, step }: HoldNoticePro
           </span>
         </strong>
         <span>{holdExplanation(step)}</span>
+      </p>
+      <p className="sr-only" aria-live="polite" data-testid="hold-warning">
+        {warning}
       </p>
     </div>
   );

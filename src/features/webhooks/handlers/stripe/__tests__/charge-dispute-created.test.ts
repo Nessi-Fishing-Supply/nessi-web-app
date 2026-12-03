@@ -2,9 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/libs/supabase/admin', () => ({ createAdminClient: vi.fn() }));
 vi.mock('@/features/email/services/send-email', () => ({ sendEmail: vi.fn(async () => {}) }));
+vi.mock('@/features/notifications/utils/dispatch-notification', () => ({
+  dispatchNotification: vi.fn(),
+}));
 
 import type Stripe from 'stripe';
 import { createAdminClient } from '@/libs/supabase/admin';
+import { sendEmail } from '@/features/email/services/send-email';
+import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
 import { createFakeOrdersAdmin } from '@/features/orders/test-utils/fake-orders-admin';
 import { handleChargeDisputeCreated } from '../charge-dispute-created';
 
@@ -58,6 +63,22 @@ describe('charge.dispute.created', () => {
     expect(errors).toHaveBeenCalledWith(
       expect.stringContaining('already released'),
       expect.objectContaining({ orderId: 'released', disputeId: 'dp_1' }),
+    );
+    errors.mockRestore();
+  });
+
+  it('tells both sides in the app even when the email cannot be sent, and logs the failure', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(sendEmail).mockRejectedValue(new Error('RESEND_API_KEY is not set'));
+
+    await handleChargeDisputeCreated(event);
+    await new Promise((r) => setTimeout(r, 0));
+
+    const notified = vi.mocked(dispatchNotification).mock.calls.map(([n]) => n.userId);
+    expect(notified).toEqual(expect.arrayContaining(['seller-held', 'buyer-1']));
+    expect(errors).toHaveBeenCalledWith(
+      expect.stringContaining('dispute email failed'),
+      expect.anything(),
     );
     errors.mockRestore();
   });

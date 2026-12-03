@@ -12,6 +12,7 @@ import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
 import type { TransferAcceptData } from '@/features/shops/types/shop';
 import styles from './transfer-accept.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 interface Props {
   transfer: TransferAcceptData;
@@ -22,7 +23,6 @@ export default function TransferAccept({ transfer }: Props) {
   const { showToast } = useToast();
   const acceptMutation = useAcceptOwnershipTransfer();
   const declineMutation = useDeclineOwnershipTransfer();
-  const busy = acceptMutation.isPending || declineMutation.isPending;
   const [apiError, setApiError] = useState<string | null>(null);
 
   const handleAccept = () => {
@@ -62,11 +62,7 @@ export default function TransferAccept({ transfer }: Props) {
     });
   };
 
-  const expiryDate = new Date(transfer.expiresAt).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const expiryDate = formatDate(transfer.expiresAt, { style: 'long' });
 
   if (transfer.status === 'expired') {
     return (
@@ -116,7 +112,7 @@ export default function TransferAccept({ transfer }: Props) {
           <Button
             onClick={handleAccept}
             loading={acceptMutation.isPending}
-            disabled={busy}
+            disabled={declineMutation.isPending}
             fullWidth
           >
             Accept ownership
@@ -124,7 +120,7 @@ export default function TransferAccept({ transfer }: Props) {
           <Button
             onClick={handleDecline}
             loading={declineMutation.isPending}
-            disabled={busy}
+            disabled={acceptMutation.isPending}
             variant="ghost"
             fullWidth
           >

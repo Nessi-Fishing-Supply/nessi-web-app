@@ -123,7 +123,7 @@ async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo)
     await expect(main).toContainText('You paid $95.00.');
   });
 
-  return { buyerSide, buyerPage, seller, listingPath };
+  return { buyerSide, buyerPage, buyer, seller, listingPath };
 }
 
 test('buyer and seller message and negotiate, and the agreed price is paid once', async ({
@@ -143,19 +143,38 @@ test('buyer and seller message and negotiate, and the agreed price is paid once'
   await buyerSide.context.close();
 });
 
-// PRODUCT DEFECT: after the accepted offer has been paid for, the offer thread still reads
-// "Counter-offer: $85.00 Ready to check out" and "Price held for 3h 59m", and still shows a
-// "Check out at $85.00" button. Tapping it does nothing at all: no navigation, no message. The
-// server refuses the reuse (offer-once.db.test.ts), but the buyer is shown a live offer that
-// silently fails. Expected: the offer reads as used ("Paid" / "Bought") with no checkout action.
-test.fixme('a used offer no longer offers checkout in the thread', async ({
+// Once the accepted offer is paid for, the thread says so on both sides: the buyer reads "Bought at
+// $85" with a link to the order, the seller "Sold at $85" with a link to the sale, and neither sees
+// a countdown or a checkout button (it used to keep "Ready to check out" and a dead button).
+test('a used offer reads as bought and sold, with no checkout left in the thread', async ({
   page,
   browser,
 }, testInfo) => {
-  const { buyerSide, buyerPage, seller } = await negotiateAndBuy(page, browser, testInfo);
-  await openThreadWith(buyerPage, seller.fullName);
-  await expect(buyerPage.getByRole('log')).toContainText('$85.00');
-  await expect(buyerPage.getByRole('button', { name: 'Check out at $85.00' })).toHaveCount(0);
-  await expect(buyerPage.getByRole('main')).not.toContainText('Ready to check out');
+  const { buyerSide, buyerPage, buyer, seller } = await negotiateAndBuy(page, browser, testInfo);
+  const sellerPage = page;
+
+  await test.step('the buyer sees the offer as bought, with the order one tap away', async () => {
+    await openThreadWith(buyerPage, seller.fullName);
+    const thread = log(buyerPage);
+    await expect(thread).toContainText('Bought at $85');
+    await expect(buyerPage.getByRole('button', { name: 'Check out at $85.00' })).toHaveCount(0);
+    const main = buyerPage.getByRole('main');
+    await expect(main).not.toContainText('Ready to check out');
+    await expect(main).not.toContainText(/Price held/);
+    await thread.getByRole('link', { name: 'View your order' }).first().click();
+    await expect(buyerPage).toHaveURL(/\/dashboard\/orders\?orderId=[0-9a-f-]{36}/);
+  });
+
+  await test.step('the seller sees the offer as sold, with the sale one tap away', async () => {
+    await openThreadWith(sellerPage, buyer.fullName);
+    const thread = log(sellerPage);
+    await expect(thread).toContainText('Sold at $85');
+    await expect(sellerPage.getByRole('main')).not.toContainText('Waiting for checkout');
+    await expect(thread.getByRole('link', { name: 'View the sale' }).first()).toHaveAttribute(
+      'href',
+      /\/dashboard\/sales\?orderId=/,
+    );
+  });
+
   await buyerSide.context.close();
 });

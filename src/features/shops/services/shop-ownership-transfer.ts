@@ -4,7 +4,13 @@ import type { OwnershipTransfer, OwnershipTransferWithDetails } from '@/features
 export async function initiateOwnershipTransfer(
   shopId: string,
   newOwnerId: string,
-): Promise<{ success: true; expiresAt: string; emailSent: boolean }> {
+): Promise<{
+  success: true;
+  expiresAt: string;
+  emailSent: boolean;
+  notified: boolean;
+  transferUrl: string;
+}> {
   return post(`/api/shops/${shopId}/ownership`, { newOwnerId });
 }
 

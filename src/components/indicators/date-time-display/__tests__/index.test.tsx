@@ -176,3 +176,20 @@ describe('DateTimeDisplay — hydration safety', () => {
     expect(html).not.toContain('hrs');
   });
 });
+
+describe('DateTimeDisplay — the viewer’s time zone', () => {
+  it('shows an absolute date as the viewer’s day once mounted, after a UTC server paint', () => {
+    const original = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    try {
+      // 02:30 UTC on Dec 3 is the evening of Dec 2 in Chicago.
+      const lateEvening = new Date('2026-12-03T02:30:00Z');
+      const html = renderToStaticMarkup(<DateTimeDisplay date={lateEvening} format="absolute" />);
+      expect(html).toContain('December 3, 2026');
+      render(<DateTimeDisplay date={lateEvening} format="absolute" />);
+      expect(screen.getByText('December 2, 2026')).toBeInTheDocument();
+    } finally {
+      process.env.TZ = original;
+    }
+  });
+});

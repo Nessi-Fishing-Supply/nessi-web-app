@@ -1,4 +1,5 @@
 /// <reference types="@testing-library/jest-dom" />
+import type React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import Toast from '../index';
@@ -52,11 +53,11 @@ describe('Toast', () => {
     );
     expect(screen.getByRole('alert')).toHaveAttribute('aria-live', 'assertive');
 
+    // A polite toast is not its own live region: the provider's persistent region announces it
+    // (a region inserted together with its text is not announced reliably).
     rerender(<Toast visible type="success" message="Uploaded" description="Done." />);
-    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
-
-    rerender(<Toast visible type="info" message="Heads up" description="Prices refresh hourly." />);
-    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('calls onDismiss with its own id when the close button is clicked', () => {
@@ -184,5 +185,67 @@ describe('Toast', () => {
     });
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
+  });
+
+  describe('timing the user can control (A-S4)', () => {
+    const renderTimed = (extra: Partial<React.ComponentProps<typeof Toast>> = {}) => {
+      const onDismiss = vi.fn();
+      render(
+        <Toast
+          visible
+          toastId="t"
+          type="success"
+          message="Saved"
+          description="All done."
+          duration={5000}
+          onDismiss={onDismiss}
+          {...extra}
+        />,
+      );
+      return onDismiss;
+    };
+
+    it('holds the timer while the pointer is over the toast', () => {
+      vi.useFakeTimers();
+      const onDismiss = renderTimed();
+      act(() => vi.advanceTimersByTime(3000));
+      fireEvent.mouseEnter(screen.getByText('Saved').closest('[data-toast]')!);
+      act(() => vi.advanceTimersByTime(20000));
+      expect(onDismiss).not.toHaveBeenCalled();
+
+      fireEvent.mouseLeave(screen.getByText('Saved').closest('[data-toast]')!);
+      act(() => vi.advanceTimersByTime(1999));
+      expect(onDismiss).not.toHaveBeenCalled();
+      act(() => vi.advanceTimersByTime(1));
+      expect(onDismiss).toHaveBeenCalledWith('t');
+    });
+
+    it('holds the timer while focus is inside the toast', () => {
+      vi.useFakeTimers();
+      const onDismiss = renderTimed();
+      const close = screen.getByRole('button', { name: 'Dismiss notification' });
+      act(() => close.focus());
+      act(() => vi.advanceTimersByTime(20000));
+      expect(onDismiss).not.toHaveBeenCalled();
+      act(() => close.blur());
+      act(() => vi.advanceTimersByTime(5000));
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+    });
+
+    it('never times out a toast that carries an action', () => {
+      vi.useFakeTimers();
+      const onDismiss = renderTimed({ action: { label: 'View cart', href: '/cart' } });
+      act(() => vi.advanceTimersByTime(60 * 60 * 1000));
+      expect(onDismiss).not.toHaveBeenCalled();
+      expect(screen.getByRole('link', { name: 'View cart' })).toBeInTheDocument();
+    });
+
+    it('dismisses on Escape from inside the toast', () => {
+      const onDismiss = renderTimed();
+      const close = screen.getByRole('button', { name: 'Dismiss notification' });
+      close.focus();
+      fireEvent.keyDown(close, { key: 'Escape' });
+      expect(onDismiss).toHaveBeenCalledWith('t');
+    });
   });
 });

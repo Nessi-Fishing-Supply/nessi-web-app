@@ -12,9 +12,10 @@ import { formatPriceExact } from '@/features/shared/utils/format';
 import { describeSellerWork } from '@/features/orders/utils/seller-order-status';
 import type { EarningsBucketResponse } from '@/features/orders/types/payout';
 import styles from './payouts-page.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 function shortDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return formatDate(iso, { style: 'short' });
 }
 
 function OrderList({

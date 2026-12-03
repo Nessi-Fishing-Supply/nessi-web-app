@@ -85,8 +85,9 @@
   min-width: 0;
   line-height: 1;
 
+  // neutral-400 measured under 2:1 here; placeholders use the secondary text ink (A-S6).
   &::placeholder {
-    color: var(--color-neutral-400);
+    color: var(--text-secondary);
   }
 }
 

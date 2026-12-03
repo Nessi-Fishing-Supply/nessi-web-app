@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { createRef, type MouseEvent } from 'react';
+import { createRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import Button from '../index';
 
@@ -116,12 +116,62 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Continue' }).className).toMatch(/(^|\s)_base_/);
   });
 
-  it('marks a loading button busy and disabled, and renders the loader', () => {
+  it('marks a loading button busy and aria-disabled, and renders the loader', () => {
     const { container } = render(<Button loading>Saving</Button>);
     const button = screen.getByRole('button', { name: 'Saving' });
     expect(button).toHaveAttribute('aria-busy', 'true');
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     expect(container.querySelector('[class*="_loader_"]')).not.toBeNull();
+  });
+
+  describe('loading keeps keyboard focus (A-S1)', () => {
+    it('stays the focused element when it turns busy', () => {
+      function Harness() {
+        const [loading, setLoading] = useState(false);
+        return (
+          <Button onClick={() => setLoading(true)} loading={loading}>
+            Add to cart
+          </Button>
+        );
+      }
+      render(<Harness />);
+      const button = screen.getByRole('button', { name: 'Add to cart' });
+      button.focus();
+      fireEvent.click(button);
+      expect(button).toHaveAttribute('aria-busy', 'true');
+      expect(button).not.toBeDisabled();
+      expect(document.activeElement).toBe(button);
+    });
+
+    it('ignores clicks while busy', () => {
+      const onClick = vi.fn();
+      render(
+        <Button loading onClick={onClick}>
+          Save
+        </Button>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(onClick).not.toHaveBeenCalled();
+    });
+
+    it('does not submit its form a second time while busy', () => {
+      const onSubmit = vi.fn((event: FormEvent) => event.preventDefault());
+      render(
+        <form onSubmit={onSubmit}>
+          <input aria-label="Email" />
+          <Button type="submit" loading>
+            Sign in
+          </Button>
+        </form>,
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('still renders a truly disabled button as disabled', () => {
+      render(<Button disabled>Publish</Button>);
+      expect(screen.getByRole('button', { name: 'Publish' })).toBeDisabled();
+    });
   });
 
   it('renders an icon in the requested position without a loader', () => {
@@ -263,7 +313,7 @@ describe('Button', () => {
       const button = screen.getByRole('button', { name: 'Saving' });
       expect(button).toHaveAttribute('id', 'save-button');
       expect(button).toHaveAttribute('aria-busy', 'true');
-      expect(button).toBeDisabled();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
     });
   });
 

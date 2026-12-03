@@ -73,7 +73,8 @@ const OtpInput: React.FC<OtpInputProps> = ({
             : 'Invalid code. Please try again.';
         setError(message);
         setDigits(Array(OTP_LENGTH).fill(''));
-        setTimeout(() => inputRefs.current[0]?.focus(), 0);
+        // The boxes never unmounted, so the first one can take focus straight away.
+        inputRefs.current[0]?.focus();
       } finally {
         setIsVerifying(false);
       }
@@ -159,39 +160,42 @@ const OtpInput: React.FC<OtpInputProps> = ({
         {mentionLink && ' You can also open the link in that email.'}
       </p>
 
-      {isVerifying ? (
-        <div className={styles.spinner} role="status" aria-live="polite">
-          Verifying code...
-        </div>
-      ) : (
-        <div
-          role="group"
-          aria-label="Verification code"
-          aria-describedby="otp-instructions"
-          className={styles.digitGroup}
-        >
-          {digits.map((digit, index) => (
-            <input
-              key={index}
-              ref={(el) => {
-                inputRefs.current[index] = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]"
-              maxLength={1}
-              value={digit}
-              aria-label={`Verification code digit ${index + 1} of ${OTP_LENGTH}`}
-              aria-invalid={hasError ? 'true' : 'false'}
-              className={`${styles.digitInput}${hasError ? ` ${styles.digitInputError}` : ''}`}
-              onChange={(e) => handleChange(index, e.target.value)}
-              onKeyDown={(e) => handleKeyDown(index, e)}
-              onPaste={handlePaste}
-              autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            />
-          ))}
-        </div>
-      )}
+      {/* The digit group stays mounted while the code is checked: swapping it for a status line
+          destroyed the focused box and dropped focus to <body> (audit A-M15a). The boxes go
+          read-only and the group busy; the status line is a persistent live region beside it. */}
+      <div
+        role="group"
+        aria-label="Verification code"
+        aria-describedby="otp-instructions"
+        aria-busy={isVerifying}
+        className={styles.digitGroup}
+      >
+        {digits.map((digit, index) => (
+          <input
+            key={index}
+            ref={(el) => {
+              inputRefs.current[index] = el;
+            }}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]"
+            maxLength={1}
+            value={digit}
+            readOnly={isVerifying}
+            aria-label={`Verification code digit ${index + 1} of ${OTP_LENGTH}`}
+            aria-invalid={hasError ? 'true' : 'false'}
+            className={`${styles.digitInput}${hasError ? ` ${styles.digitInputError}` : ''}`}
+            onChange={(e) => handleChange(index, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(index, e)}
+            onPaste={handlePaste}
+            autoComplete={index === 0 ? 'one-time-code' : 'off'}
+          />
+        ))}
+      </div>
+
+      <div className={styles.spinner} role="status" aria-live="polite">
+        {isVerifying ? 'Verifying code...' : ''}
+      </div>
 
       <input
         ref={hiddenInputRef}

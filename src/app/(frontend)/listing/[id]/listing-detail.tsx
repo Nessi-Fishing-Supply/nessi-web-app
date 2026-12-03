@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import LocalDate from '@/components/indicators/local-date';
+import ReadyGate from '@/components/controls/ready-gate';
 import { HiOutlineLocationMarker, HiOutlineTruck } from 'react-icons/hi';
 import { FlagTrigger } from '@/features/flags';
 import PhotoGallery from '@/features/listings/components/photo-gallery';
@@ -48,19 +50,6 @@ type Props = {
 
 /** Past this many characters the display serif steps down so a long title does not run five lines. */
 const LONG_TITLE_CHARS = 60;
-
-function formatDate(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  // UTC so the server render and the browser agree on the day.
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
 
 export default function ListingDetail({ listing, seller, currentUserId }: Props) {
   const router = useRouter();
@@ -194,19 +183,9 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
   const pickupPlace = pickupLocationLabel(listing);
   const attributeRows = formatListingAttributes(listing.category, listing.attributes);
 
-  const listedDate = formatDate(listing.published_at ?? listing.created_at);
-  const soldDate = listing.sold_at ? formatDate(listing.sold_at) : null;
+  // In the viewer's own time zone, after a stable server paint (LocalDate), like every other date.
+  const listedAt = listing.published_at ?? listing.created_at;
   const watcherCount = listing.watcher_count ?? 0;
-  const metaLine = useMemo(
-    () =>
-      [
-        listedDate ? `Listed ${listedDate}` : null,
-        watcherCount > 0 ? `${watcherCount} watching` : null,
-      ]
-        .filter(Boolean)
-        .join(' · '),
-    [listedDate, watcherCount],
-  );
   const isLongTitle = listing.title.length > LONG_TITLE_CHARS;
 
   return (
@@ -239,9 +218,9 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
               isSold={isSold}
             />
             {!isOwnListing && (
-              <div className={styles.watchButtonOverlay}>
+              <ReadyGate className={styles.watchButtonOverlay}>
                 <WatchButton listingId={listing.id} listingTitle={listing.title} />
-              </div>
+              </ReadyGate>
             )}
           </div>
         </div>
@@ -265,7 +244,15 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
           {isSold ? (
             /* A sold listing is not for sale, so it shows no live price and no shipping promise. */
             <div className={styles.priceRow}>
-              <span className={styles.soldLine}>Sold{soldDate ? ` · ${soldDate}` : ''}</span>
+              <span className={styles.soldLine}>
+                Sold
+                {listing.sold_at && (
+                  <>
+                    {' · '}
+                    <LocalDate value={listing.sold_at} />
+                  </>
+                )}
+              </span>
             </div>
           ) : (
             <>
@@ -290,7 +277,13 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   </span>
                 </div>
               )}
-              {metaLine && <p className={styles.metaLine}>{metaLine}</p>}
+              {(listedAt || watcherCount > 0) && (
+                <p className={styles.metaLine}>
+                  {listedAt && <LocalDate value={listedAt} prefix="Listed" />}
+                  {listedAt && watcherCount > 0 && ' · '}
+                  {watcherCount > 0 && `${watcherCount} watching`}
+                </p>
+              )}
             </>
           )}
 
@@ -307,7 +300,6 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                     outline
                     fullWidth
                     onClick={handleDuplicate}
-                    disabled={duplicateMutation.isPending}
                     loading={duplicateMutation.isPending}
                   >
                     {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as draft'}
@@ -317,17 +309,16 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
             </>
           ) : isOwnListing ? (
             <div className={styles.actionButtons}>
-              <Link href={`/dashboard/listings/${listing.id}/edit`}>
-                <Button variant="primary" fullWidth>
-                  Edit listing
-                </Button>
+              {/* One interactive element: a link styled as the primary button. It used to be a
+                  link wrapping a <Button> of the same name — two tab stops, one action. */}
+              <Link href={`/dashboard/listings/${listing.id}/edit`} className={styles.editLink}>
+                Edit listing
               </Link>
               <Button
                 variant="secondary"
                 outline
                 fullWidth
                 onClick={handleDuplicate}
-                disabled={duplicateMutation.isPending}
                 loading={duplicateMutation.isPending}
               >
                 {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as draft'}
@@ -348,7 +339,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                   Switch
                 </Button>
               </div>
-              <div className={styles.actionButtons} ref={setBuyEl}>
+              <ReadyGate className={styles.actionButtons} ref={setBuyEl}>
                 <AddToCartButton
                   listingId={listing.id}
                   priceCents={listing.price_cents}
@@ -361,7 +352,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 <Button variant="secondary" fullWidth outline onClick={handleMakeOffer}>
                   Make an offer
                 </Button>
-              </div>
+              </ReadyGate>
               <div className={styles.protection}>
                 <BuyerProtection />
               </div>
@@ -382,7 +373,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
             </div>
           ) : (
             <>
-              <div className={styles.actionButtons} ref={setBuyEl}>
+              <ReadyGate className={styles.actionButtons} ref={setBuyEl}>
                 {/* No "Buy Now". There was one, `disabled` on every listing in the app with
                   aria-label "Buy Now — Coming Soon", drawn as the filled primary directly above a
                   working Add to Cart that was drawn as the outlined alternative. The loudest
@@ -409,7 +400,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
                 >
                   {isThreadPending ? 'Opening chat...' : 'Message seller'}
                 </button>
-              </div>
+              </ReadyGate>
               <div className={styles.protection}>
                 <BuyerProtection />
               </div>
@@ -454,58 +445,58 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
           )}
 
           {/* Product specs */}
-          <section className={styles.contentSection}>
-            <h2 className={styles.sectionTitle}>Product specs</h2>
-            <div className={styles.specsTable}>
+          <section className={styles.contentSection} aria-labelledby="listing-specs-title">
+            <h2 id="listing-specs-title" className={styles.sectionTitle}>
+              Product specs
+            </h2>
+            <dl className={styles.specsTable}>
               <div className={styles.specRow}>
-                <span className={styles.specLabel}>Condition</span>
-                <span className={styles.specValue}>
-                  {conditionTier?.label ?? listing.condition}
-                </span>
+                <dt className={styles.specLabel}>Condition</dt>
+                <dd className={styles.specValue}>{conditionTier?.label ?? listing.condition}</dd>
               </div>
               {listing.brand && (
                 <div className={styles.specRow}>
-                  <span className={styles.specLabel}>Brand</span>
-                  <span className={styles.specValue}>{listing.brand}</span>
+                  <dt className={styles.specLabel}>Brand</dt>
+                  <dd className={styles.specValue}>{listing.brand}</dd>
                 </div>
               )}
               {listing.model && (
                 <div className={styles.specRow}>
-                  <span className={styles.specLabel}>Model</span>
-                  <span className={styles.specValue}>{listing.model}</span>
+                  <dt className={styles.specLabel}>Model</dt>
+                  <dd className={styles.specValue}>{listing.model}</dd>
                 </div>
               )}
               {listing.category && (
                 <div className={styles.specRow}>
-                  <span className={styles.specLabel}>Category</span>
-                  <span className={styles.specValue}>{getCategoryLabel(listing.category)}</span>
+                  <dt className={styles.specLabel}>Category</dt>
+                  <dd className={styles.specValue}>{getCategoryLabel(listing.category)}</dd>
                 </div>
               )}
               {/* Gear attributes for the category, after the fixed rows; empty ones are omitted. */}
               {attributeRows.map((row) => (
                 <div key={row.key} className={styles.specRow}>
-                  <span className={styles.specLabel}>{row.label}</span>
-                  <span className={styles.specValue}>{row.value}</span>
+                  <dt className={styles.specLabel}>{row.label}</dt>
+                  <dd className={styles.specValue}>{row.value}</dd>
                 </div>
               ))}
               {fulfillment.pickup && (
                 <div className={styles.specRow}>
-                  <span className={styles.specLabel}>Local pickup</span>
-                  <span className={styles.specValue}>
+                  <dt className={styles.specLabel}>Local pickup</dt>
+                  <dd className={styles.specValue}>
                     {pickupPlace ? `Yes, in ${pickupPlace}` : 'Yes'}
-                  </span>
+                  </dd>
                 </div>
               )}
               {listing.location_state && (
                 <div className={styles.specRow}>
-                  <span className={styles.specLabel}>Location</span>
-                  <span className={styles.specValue}>
+                  <dt className={styles.specLabel}>Location</dt>
+                  <dd className={styles.specValue}>
                     {listing.location_city ? `${listing.location_city}, ` : ''}
                     {listing.location_state}
-                  </span>
+                  </dd>
                 </div>
               )}
-            </div>
+            </dl>
           </section>
 
           {/* Condition details accordion */}
@@ -546,7 +537,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
 
       {/* Sticky purchase bar — mobile only, hidden for own member listings and shop context */}
       {!isSold && !isOwnListing && !isShopContext && buyScrolledAway && (
-        <div className={styles.stickyBar}>
+        <ReadyGate className={styles.stickyBar}>
           <div className={styles.stickyPrice}>{formatPrice(listing.price_cents)}</div>
           <AddToCartButton
             listingId={listing.id}
@@ -557,7 +548,7 @@ export default function ListingDetail({ listing, seller, currentUserId }: Props)
             fullWidth={false}
             emphasis="primary"
           />
-        </div>
+        </ReadyGate>
       )}
 
       <OfferSheet

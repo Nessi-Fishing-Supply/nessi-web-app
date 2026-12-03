@@ -45,8 +45,9 @@ export default function ImageCropper({
     onCrop(blob);
   };
 
+  // A plain container: the Modal around it is already the named dialog (audit A-N8).
   return (
-    <div className={styles.container} role="dialog" aria-label="Crop image">
+    <div className={styles.container}>
       <div className={styles.cropArea}>
         <Cropper
           image={imageSrc}
@@ -82,7 +83,7 @@ export default function ImageCropper({
         <Button variant="light" outline onClick={onCancel} disabled={loading}>
           Cancel
         </Button>
-        <Button variant="primary" onClick={handleConfirm} loading={loading} disabled={loading}>
+        <Button variant="primary" onClick={handleConfirm} loading={loading}>
           Apply
         </Button>
       </div>

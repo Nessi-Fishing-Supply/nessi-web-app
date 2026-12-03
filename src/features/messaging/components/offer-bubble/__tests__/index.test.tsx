@@ -167,4 +167,54 @@ describe('OfferBubble aria-busy propagation', () => {
     expect(screen.getByText('Price held for 3h 59m')).toBeInTheDocument();
     expect(screen.queryByText(/23h/)).not.toBeInTheDocument();
   });
+
+  it('a used offer reads as bought, links to the order, and offers no countdown or checkout', () => {
+    const onCheckout = vi.fn();
+    render(
+      <OfferBubble
+        {...baseProps}
+        status="accepted"
+        onCheckout={onCheckout}
+        resolution={{
+          kind: 'bought',
+          title: 'Bought at $45',
+          link: { href: '/dashboard/orders?orderId=o1', label: 'View your order' },
+        }}
+      />,
+    );
+    expect(screen.getByText('Bought at $45')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View your order' })).toHaveAttribute(
+      'href',
+      '/dashboard/orders?orderId=o1',
+    );
+    expect(screen.queryByText(/Price held/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Accepted')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('an expired accepted offer lets the buyer make another', () => {
+    const onOfferAgain = vi.fn();
+    render(
+      <OfferBubble
+        {...baseProps}
+        status="accepted"
+        resolution={{ kind: 'checkout_expired', title: 'Offer expired', canOfferAgain: true }}
+        onOfferAgain={onOfferAgain}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Make another offer' }));
+    expect(onOfferAgain).toHaveBeenCalled();
+  });
+
+  it('a checkout that cannot proceed says why next to the button', () => {
+    render(
+      <OfferBubble
+        {...baseProps}
+        status="accepted"
+        onCheckout={vi.fn()}
+        checkoutProblem="This item is no longer available."
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('This item is no longer available.');
+  });
 });

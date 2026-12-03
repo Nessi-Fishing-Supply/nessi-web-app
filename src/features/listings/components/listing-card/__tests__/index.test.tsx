@@ -112,6 +112,39 @@ describe('ListingCard', () => {
     expect(screen.getAllByRole('link', { name: 'Shimano Curado DC' })).toHaveLength(1);
   });
 
+  it('keeps a multi-photo strip out of the Tab order and says how many photos there are (A-S3)', () => {
+    const { container } = render(
+      <ListingCard
+        listing={makeListing({
+          listing_photos: [
+            { id: 'p1', image_url: 'https://example.test/a.webp' },
+            { id: 'p2', image_url: 'https://example.test/b.webp' },
+            { id: 'p3', image_url: 'https://example.test/c.webp' },
+          ] as ListingWithPhotos['listing_photos'],
+        })}
+      />,
+    );
+    // Chrome makes a scroll container with no focusable child a nameless tab stop; tabindex=-1
+    // keeps it out. The photos themselves are one link away, on the listing page.
+    expect(container.querySelector('[data-photos]')).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByText('3 photos')).toBeInTheDocument();
+    // The listing link's name is unchanged.
+    expect(screen.getByRole('link', { name: 'Shimano Curado DC' })).toBeInTheDocument();
+  });
+
+  it('says nothing about photos when there is only one', () => {
+    render(
+      <ListingCard
+        listing={makeListing({
+          listing_photos: [
+            { id: 'p1', image_url: 'https://example.test/a.webp' },
+          ] as ListingWithPhotos['listing_photos'],
+        })}
+      />,
+    );
+    expect(screen.queryByText(/photos$/)).not.toBeInTheDocument();
+  });
+
   it('is an article, not an anchor, so the seller link is valid HTML', () => {
     const { container } = render(<ListingCard listing={makeListing()} />);
 

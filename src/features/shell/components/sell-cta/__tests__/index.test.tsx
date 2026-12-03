@@ -76,18 +76,23 @@ describe('SellCta', () => {
     authState.user = { id: 'u1' };
     getMember.mockResolvedValue({ id: 'u1', is_seller: true });
     renderCta();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Get started' })).toBeEnabled());
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Get started' })).toHaveAttribute(
+        'aria-busy',
+        'false',
+      ),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
     expect(nav.push).toHaveBeenCalledWith('/dashboard/listings/new');
     expect(useAuthModalStore.getState().modal).toBeNull();
   });
 
-  it('is aria-busy and disabled while auth is loading', () => {
+  it('is aria-busy and inert (but still focusable) while auth is loading', () => {
     authState.isLoading = true;
     renderCta();
     const button = screen.getByRole('button', { name: 'Get started' });
     expect(button).toHaveAttribute('aria-busy', 'true');
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(button);
     expect(useAuthModalStore.getState().modal).toBeNull();
     expect(nav.push).not.toHaveBeenCalled();

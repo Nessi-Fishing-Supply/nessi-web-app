@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import Image from 'next/image';
 import { HiOutlinePhotograph } from 'react-icons/hi';
 
@@ -15,6 +16,7 @@ import type { OrderWithListing } from '@/features/orders/types/order';
 
 import MetaLine from '@/components/indicators/meta-line';
 import styles from './order-card.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 interface OrderCardProps {
   order: OrderWithListing;
@@ -28,28 +30,16 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
   // The same words the order page uses (utils/buyer-order-status.ts).
   const view = describeBuyerOrder(toBuyerOrderInput(order));
   const statusLabel = view.label;
+  const statusId = useId();
   const sellerName = orderSellerDisplay(order).name;
-  const date = new Date(order.created_at).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const date = formatDate(order.created_at);
 
   return (
-    <article
-      role="button"
-      tabIndex={0}
-      className={`${styles.card} ${isSelected ? styles.selected : ''}`}
-      aria-pressed={isSelected}
-      aria-label={`Order: ${title}, ${statusLabel}, ${price}`}
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect?.();
-        }
-      }}
-    >
+    // A plain article with a real button inside: the whole card used to be
+    // <article role="button" aria-pressed>, whose label replaced its content and whose pressed
+    // state read "toggle button, pressed" for "this order is open" (audit A-N2). The button's
+    // ::after still makes the whole card the click target.
+    <article className={`${styles.card} ${isSelected ? styles.selected : ''}`}>
       <div className={styles.thumbnail}>
         {order.listing?.cover_photo_url ? (
           <Image
@@ -66,12 +56,24 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
         )}
       </div>
       <div className={styles.details}>
-        <p className={styles.title}>{title}</p>
+        <p className={styles.title}>
+          <button
+            type="button"
+            className={styles.select}
+            onClick={onSelect}
+            aria-current={isSelected ? 'true' : undefined}
+            aria-describedby={statusId}
+          >
+            {title}
+          </button>
+        </p>
         <p className={styles.seller}>{sellerName}</p>
         <MetaLine className={styles.meta} parts={[date, price]} />
       </div>
       <div className={styles.status}>
-        <Pill color={BUYER_TONE_PILL[view.tone]}>{statusLabel}</Pill>
+        <span id={statusId}>
+          <Pill color={BUYER_TONE_PILL[view.tone]}>{statusLabel}</Pill>
+        </span>
       </div>
     </article>
   );

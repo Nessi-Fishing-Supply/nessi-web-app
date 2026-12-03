@@ -153,11 +153,11 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
             <>
               I agree to the{' '}
               <Link href="/terms" target="_blank" rel="noopener" className={styles.termsLink}>
-                terms of service
+                terms of service<span className="sr-only"> (opens in a new tab)</span>
               </Link>{' '}
               and have read the{' '}
               <Link href="/privacy" target="_blank" rel="noopener" className={styles.termsLink}>
-                privacy notice
+                privacy notice<span className="sr-only"> (opens in a new tab)</span>
               </Link>
             </>
           }

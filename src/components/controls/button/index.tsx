@@ -62,7 +62,19 @@ export default function Button({
   ariaLabel,
   ...rest
 }: ButtonProps) {
-  const isDisabled = disabled || loading;
+  // A loading button is NOT natively disabled. `disabled` makes the element unfocusable, so the
+  // button a keyboard user just pressed would drop focus to <body> the moment its request started
+  // (audit A-S1). Busy instead means aria-disabled + aria-busy, with the click swallowed below:
+  // preventDefault on a submit button's click also cancels the form submission, including the
+  // implicit one Enter in a text field triggers, so double-submit protection is unchanged.
+  const isBusy = loading && !disabled;
+  const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (isBusy) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  };
 
   // An icon-only button has no accessible name of its own: whatever it renders is a glyph, and
   // react-icons emits `aria-hidden` SVGs. Without `ariaLabel` a screen reader announces it as
@@ -117,9 +129,10 @@ export default function Button({
       {...rest}
       ref={ref}
       type={type}
-      onClick={onClick}
+      onClick={handleClick}
       className={className}
-      disabled={isDisabled}
+      disabled={disabled}
+      aria-disabled={isBusy || undefined}
       aria-busy={loading}
       aria-label={ariaLabel || undefined}
     >

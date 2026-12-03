@@ -6,8 +6,10 @@ import { sendEmail } from '@/features/email/services/send-email';
 import { ownershipTransferRequest } from '@/features/email/templates/ownership-transfer';
 import { createNotificationServer } from '@/features/notifications/services/notifications-server';
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
+import { deliverEmail } from '@/features/shops/utils/deliver-email';
+import { transferUrl } from '@/features/shops/utils/invite-url';
 
-// Initiates a shop ownership transfer by sending a confirmation email to the new owner.
+// Ask a shop member to take over the shop, by notification, email and a shareable link
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id: shopId } = await params;
 
@@ -109,46 +111,56 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     .single();
 
   if (insertError || !created) {
-    console.error('[api/shops/ownership] insert failed', insertError.message);
+    console.error('[api/shops/ownership] insert failed', insertError?.message);
     return NextResponse.json(
       { error: "We couldn't create the transfer request. Please try again." },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
 
-  // Look up transferee email, owner name, and shop name for the email
+  // Look up transferee email, owner name, and shop name. The in-app notification and the email
+  // are independent: a missing email provider never keeps the new owner from hearing about it,
+  // and the owner is always handed the accept link to pass on themselves.
+  const [userResult, ownerResult, shopResult] = await Promise.all([
+    admin.auth.admin.getUserById(newOwnerId).catch(() => ({ data: { user: null } })),
+    admin.from('members').select('first_name, last_name').eq('id', result.user.id).single(),
+    admin.from('shops').select('shop_name').eq('id', shopId).single(),
+  ]);
+
+  const transfereeEmail = userResult.data.user?.email;
+  const ownerName = ownerResult.data
+    ? `${ownerResult.data.first_name} ${ownerResult.data.last_name}`.trim()
+    : 'Shop Owner';
+  const shopName = shopResult.data?.shop_name ?? 'your shop';
+
   let emailSent = false;
-  try {
-    const [userResult, ownerResult, shopResult] = await Promise.all([
-      admin.auth.admin.getUserById(newOwnerId),
-      admin.from('members').select('first_name, last_name').eq('id', result.user.id).single(),
-      admin.from('shops').select('shop_name').eq('id', shopId).single(),
-    ]);
-
-    const transfereeEmail = userResult.data.user?.email;
-    const ownerName = ownerResult.data
-      ? `${ownerResult.data.first_name} ${ownerResult.data.last_name}`.trim()
-      : 'Shop Owner';
-    const shopName = shopResult.data?.shop_name ?? 'your shop';
-
-    if (transfereeEmail) {
-      const { subject, html } = ownershipTransferRequest({ shopName, ownerName, token });
-      const sent = await sendEmail({ to: transfereeEmail, subject, html });
-      emailSent = !(sent as { error?: unknown } | undefined)?.error;
-    }
-
-    // The recipient also hears about it in the app, where it does not depend on email.
-    await createNotificationServer(newOwnerId, 'shop_ownership_transfer', {
-      title: `${ownerName} wants to make you the owner of ${shopName}`,
-      body: 'Nothing changes until you accept.',
-      link: notificationLinks.shopTransfer(token),
-    }).catch((e) => console.error('Failed to notify ownership transfer recipient:', e));
-  } catch (emailError) {
-    console.error('Failed to send ownership transfer email:', emailError);
+  if (transfereeEmail) {
+    const { subject, html } = ownershipTransferRequest({ shopName, ownerName, token });
+    emailSent = await deliverEmail(
+      () => sendEmail({ to: transfereeEmail, subject, html }),
+      'api/shops/ownership',
+    );
   }
 
+  const notified = await createNotificationServer(newOwnerId, 'shop_ownership_transfer', {
+    title: `${ownerName} wants to make you the owner of ${shopName}`,
+    body: 'Nothing changes until you accept.',
+    link: notificationLinks.shopTransfer(token),
+  })
+    .then(() => true)
+    .catch((e) => {
+      console.error('[api/shops/ownership] in-app notification failed', String(e));
+      return false;
+    });
+
   return NextResponse.json(
-    { success: true, expiresAt, emailSent },
+    {
+      success: true,
+      expiresAt,
+      emailSent,
+      notified,
+      transferUrl: transferUrl(request, token),
+    },
     { headers: AUTH_CACHE_HEADERS },
   );
 }

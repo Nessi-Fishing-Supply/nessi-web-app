@@ -20,9 +20,12 @@ import { useOfferActions } from '@/features/messaging/hooks/use-offer-actions';
 import { addToCart } from '@/features/cart/services/cart';
 import { useToast } from '@/components/indicators/toast/context';
 import {
+  acceptedOfferResolution,
   effectiveOfferStatus,
+  listingAvailability as readListingAvailability,
   offerRoleFor,
   pickLiveOffer,
+  type ListingAvailability,
 } from '@/features/messaging/utils/offer-state';
 import { inboxTabs } from '@/features/messaging/utils/inbox-tabs';
 import { formatPriceExact } from '@/features/shared/utils/format';
@@ -119,13 +122,27 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         ? user.id
         : liveOffer.seller_id
       : user?.id;
-  const liveOfferRole = liveOffer && offerActorId ? offerRoleFor(liveOffer, offerActorId) : 'none';
+  // Accepting an offer does not hold the item: it can sell to someone else, or be taken down,
+  // while the price is held. Until the thread has loaded, assume it is still for sale.
+  const listingAvailability: ListingAvailability = thread
+    ? readListingAvailability(thread.listing)
+    : 'available';
+  const liveOfferRole =
+    liveOffer && offerActorId
+      ? offerRoleFor(liveOffer, offerActorId, undefined, listingAvailability)
+      : 'none';
+  const liveOfferResolution =
+    liveOffer && offerActorId
+      ? acceptedOfferResolution(liveOffer, offerActorId, listingAvailability)
+      : null;
   const offerActions = useOfferActions({
     offerId: liveOffer?.id ?? '',
     onError: (error) =>
       showToast({ type: 'error', message: 'That did not go through', description: error.message }),
   });
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  // Why "Check out at $X" could not go ahead, said beside the button instead of doing nothing.
+  const [checkoutProblem, setCheckoutProblem] = useState<string | null>(null);
   const isOfferActionPending =
     offerActions.accept.isPending ||
     offerActions.decline.isPending ||
@@ -135,6 +152,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   // Accepted: the buyer checks out at the agreed price, which checkout reads from the offer.
   const handleCheckoutOffer = async () => {
     if (!liveOffer) return;
+    setCheckoutProblem(null);
     setIsCheckingOut(true);
     try {
       await addToCart(liveOffer.listing_id, 'offer');
@@ -143,11 +161,15 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
       const status = (error as { status?: number }).status;
       if (status !== 409) {
         setIsCheckingOut(false);
-        showToast({
-          type: 'error',
-          message: 'We could not start checkout',
-          description: error instanceof Error ? error.message : 'Please try again.',
-        });
+        setCheckoutProblem(
+          status === 404
+            ? 'This item is no longer for sale, so checkout cannot go ahead.'
+            : error instanceof Error && error.message
+              ? `Checkout could not start: ${error.message}`
+              : 'Checkout could not start. Please try again.',
+        );
+        // The item may have sold or been taken down: refresh what the thread knows.
+        refetchThread();
         return;
       }
     }
@@ -241,6 +263,13 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         ? `${otherParticipant.member.first_name} ${otherParticipant.member.last_name}`
         : 'Unknown';
 
+  // The route's metadata can only say "Messages"; name the conversation once we know who it is
+  // with, so a tab switch or a screen reader's window list says more than that (audit A-M1).
+  useEffect(() => {
+    if (!otherParticipant) return;
+    document.title = `${otherDisplayName} · Messages | Nessi`;
+  }, [otherParticipant, otherDisplayName]);
+
   const otherDisplayAvatar =
     otherParticipant?.context_type === 'shop' && otherParticipant.shop
       ? (otherParticipant.shop.avatar_url ?? undefined)
@@ -290,6 +319,13 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   const sellerId =
     liveOffer?.seller_id ?? thread?.participants.find((p) => p.role === 'seller')?.member.id ?? '';
   const liveOfferStatus = liveOffer ? effectiveOfferStatus(liveOffer) : null;
+  // A resolved accepted offer is no longer "accepted" in tone: bought/sold reads as done, the rest
+  // as over.
+  const liveOfferBadge = liveOfferResolution
+    ? liveOfferResolution.kind === 'bought' || liveOfferResolution.kind === 'sold'
+      ? 'accepted'
+      : 'expired'
+    : liveOfferStatus;
   const liveOfferHint =
     liveOfferRole === 'respond'
       ? 'Waiting for you'
@@ -317,7 +353,9 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
       {/* ─── Left: Thread list (desktop only) ─── */}
       <div className={styles.listPanel}>
         <div className={styles.listHeader}>
-          <h1 className={styles.heading}>Messages</h1>
+          {/* An <h2>: the page's one <h1> names the conversation, in the chat panel, which is
+              the only panel shown on a phone (audit A-M2). */}
+          <h2 className={styles.heading}>Messages</h2>
         </div>
         <div className={styles.tabsWrap}>
           <Tabs
@@ -354,6 +392,9 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
 
       {/* ─── Center: Chat area ─── */}
       <div className={styles.chatPanel}>
+        <h1 className="sr-only">
+          {otherParticipant ? `Conversation with ${otherDisplayName}` : 'Conversation'}
+        </h1>
         {/* Mobile back header */}
         <div className={styles.mobileHeader}>
           <button
@@ -367,13 +408,18 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
           {otherParticipant &&
             (otherProfileHref ? (
               <Link href={otherProfileHref} className={styles.mobileHeaderInfo}>
+                {/* Decorative: the name is printed beside it (audit A-N3). */}
                 <Avatar
                   size="sm"
                   name={otherDisplayName}
                   imageUrl={otherDisplayAvatar}
                   isOnline={isOnline(otherParticipant.member.last_seen_at ?? null)}
+                  decorative
                 />
                 <span className={styles.mobileHeaderName}>{otherDisplayName}</span>
+                {isOnline(otherParticipant.member.last_seen_at ?? null) && (
+                  <span className="sr-only">, online</span>
+                )}
               </Link>
             ) : (
               <div className={styles.mobileHeaderInfo}>
@@ -382,8 +428,12 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   name={otherDisplayName}
                   imageUrl={otherDisplayAvatar}
                   isOnline={isOnline(otherParticipant.member.last_seen_at ?? null)}
+                  decorative
                 />
                 <span className={styles.mobileHeaderName}>{otherDisplayName}</span>
+                {isOnline(otherParticipant.member.last_seen_at ?? null) && (
+                  <span className="sr-only">, online</span>
+                )}
               </div>
             ))}
           {otherParticipant && (
@@ -407,6 +457,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   name={otherDisplayName}
                   imageUrl={otherDisplayAvatar}
                   isOnline={isOnline(otherParticipant.member.last_seen_at ?? null)}
+                  decorative
                 />
                 <div className={styles.chatHeaderMeta}>
                   <span className={styles.chatHeaderName}>{otherDisplayName}</span>
@@ -463,10 +514,17 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   {liveOffer.parent_offer_id ? 'Counter-offer' : 'Offer'}:{' '}
                   {formatPriceExact(liveOffer.amount_cents)}
                 </span>
+                {liveOfferResolution?.link && (
+                  <Link href={liveOfferResolution.link.href} className={styles.contextBarOfferLink}>
+                    {liveOfferResolution.link.label}
+                  </Link>
+                )}
                 <span
-                  className={`${styles.contextBarOfferStatus} ${styles[`offerStatus_${liveOfferStatus}`] ?? ''}`}
+                  className={`${styles.contextBarOfferStatus} ${styles[`offerStatus_${liveOfferBadge}`] ?? ''}`}
                 >
-                  {liveOfferHint ?? OFFER_STATUS_LABEL[liveOfferStatus]}
+                  {liveOfferResolution?.title ??
+                    liveOfferHint ??
+                    OFFER_STATUS_LABEL[liveOfferStatus]}
                 </span>
               </div>
             )}
@@ -525,6 +583,9 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                 onCounterOffer={handleCounterOffer}
                 onCheckoutOffer={handleCheckoutOffer}
                 isOfferActionPending={isOfferActionPending}
+                listingAvailability={listingAvailability}
+                onOfferAgain={handleMakeOffer}
+                checkoutProblem={checkoutProblem}
               />
             )}
             {showNewMessagePill && (

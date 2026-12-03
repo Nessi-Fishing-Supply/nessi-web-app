@@ -1,4 +1,5 @@
 import type { Database } from '@/types/database';
+import { formatDate } from '@/features/shared/utils/dates';
 
 // Base types from database
 export type Order = Database['public']['Tables']['orders']['Row'];
@@ -66,18 +67,14 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
     key: 'paid',
     label: 'Payment confirmed',
     getDescription: (order) =>
-      order.created_at
-        ? `Paid on ${new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
-        : undefined,
+      order.created_at ? `Paid on ${formatDate(order.created_at)}` : undefined,
   },
   {
     key: 'shipped',
     label: 'Shipped',
     getDescription: (order) => {
       if (!order.shipped_at) return undefined;
-      const parts = [
-        `Shipped on ${new Date(order.shipped_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
-      ];
+      const parts = [`Shipped on ${formatDate(order.shipped_at)}`];
       if (order.carrier) parts.push(`via ${order.carrier}`);
       return parts.join(' ');
     },
@@ -86,9 +83,7 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
     key: 'delivered',
     label: 'Delivered',
     getDescription: (order) =>
-      order.delivered_at
-        ? `Delivered on ${new Date(order.delivered_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
-        : undefined,
+      order.delivered_at ? `Delivered on ${formatDate(order.delivered_at)}` : undefined,
   },
   {
     key: 'verification',
@@ -110,9 +105,7 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
     key: 'released',
     label: 'Funds released',
     getDescription: (order) =>
-      order.released_at
-        ? `Released on ${new Date(order.released_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
-        : undefined,
+      order.released_at ? `Released on ${formatDate(order.released_at)}` : undefined,
   },
 ];
 

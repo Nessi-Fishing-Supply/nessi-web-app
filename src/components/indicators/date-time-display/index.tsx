@@ -2,6 +2,7 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { HiClock, HiCalendar } from 'react-icons/hi';
+import { formatDate } from '@/features/shared/utils/dates';
 
 import styles from './date-time-display.module.scss';
 
@@ -68,20 +69,14 @@ function formatRelative(date: Date, now: Date): string {
 }
 
 /**
- * Formatted in UTC on purpose. The server renders in UTC and the browser renders in the viewer's
- * zone, so a locale-local date is a hydration mismatch waiting for a timestamp near midnight.
- * Pinning UTC makes both paints agree; the cost is that a viewer far from UTC can see the previous
- * or next calendar day on an edge-of-day timestamp.
+ * The server cannot know the viewer's zone, so the server (and the hydrating first paint) render in
+ * UTC, and the mounted component re-renders in the viewer's own zone. The day therefore always
+ * matches the one orders and messages show (`@/features/shared/utils/dates`).
  */
-function formatAbsolute(date: Date, precision: 'full' | 'year'): string {
+function formatAbsolute(date: Date, precision: 'full' | 'year', timeZone?: string): string {
   return precision === 'year'
-    ? date.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'UTC' })
-    : date.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-        timeZone: 'UTC',
-      });
+    ? date.toLocaleDateString('en-US', { year: 'numeric', timeZone })
+    : formatDate(date, { style: 'long', timeZone });
 }
 
 /** "4 hrs", "12 mins" — a bare duration, or `EXPIRED_LABEL` once it has elapsed. */
@@ -150,7 +145,7 @@ const DateTimeDisplay: React.FC<DateTimeDisplayProps> = (props) => {
   if (Number.isNaN(parsed.getTime())) return null;
 
   const precision = props.format === 'absolute' ? (props.precision ?? 'full') : 'full';
-  const absolute = formatAbsolute(parsed, precision);
+  const absolute = formatAbsolute(parsed, precision, mounted ? undefined : 'UTC');
 
   let core = absolute;
   if (mounted && format === 'relative') core = formatRelative(parsed, new Date());

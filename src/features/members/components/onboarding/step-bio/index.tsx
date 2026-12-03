@@ -122,7 +122,7 @@ export default function StepBio() {
           type="button"
           fullWidth
           loading={isPending}
-          disabled={isPending || isOverLimit}
+          disabled={isOverLimit}
           onClick={() => handleFinish(false)}
         >
           Finish

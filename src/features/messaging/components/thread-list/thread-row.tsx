@@ -8,6 +8,7 @@ import { isOnline } from '@/features/messaging/hooks/use-online-status';
 import { IMAGE_MESSAGE_PREVIEW } from '@/features/messaging/utils/constants';
 import type { ThreadWithParticipants } from '@/features/messaging/types/thread';
 import styles from './thread-row.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 interface ThreadRowProps {
   thread: ThreadWithParticipants;
@@ -29,7 +30,7 @@ function formatRelativeTime(dateStr: string | null): string {
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffHours < 48) return 'Yesterday';
 
-  return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return formatDate(dateStr, { style: 'short' });
 }
 
 export default function ThreadRow({ thread, currentUserId, isActive, basePath }: ThreadRowProps) {

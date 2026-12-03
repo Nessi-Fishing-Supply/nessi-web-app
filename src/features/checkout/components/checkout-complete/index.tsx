@@ -58,6 +58,8 @@ export default function CheckoutComplete() {
     queryClient.invalidateQueries({ queryKey: ['cart-count', user?.id] });
     queryClient.invalidateQueries({ queryKey: ['orders'] });
     queryClient.invalidateQueries({ queryKey: ['checkout', user?.id] });
+    // An offer the order used now reads "Bought at", and the listing may be sold.
+    queryClient.invalidateQueries({ queryKey: ['messages'] });
   }, [done, queryClient, user?.id]);
 
   if (!checkoutId || status.isError) {

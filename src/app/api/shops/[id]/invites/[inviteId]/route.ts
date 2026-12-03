@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { requireShopPermission } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
+import { resolveNotificationsServer } from '@/features/notifications/services/resolve-notifications';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 
 // Revokes a pending shop invite so it can no longer be accepted.
 export async function DELETE(
@@ -20,7 +22,7 @@ export async function DELETE(
   try {
     const { data: invite, error: fetchError } = await admin
       .from('shop_invites')
-      .select('id, status')
+      .select('id, status, token')
       .eq('id', inviteId)
       .eq('shop_id', shopId)
       .maybeSingle();
@@ -57,6 +59,11 @@ export async function DELETE(
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
+
+    await resolveNotificationsServer(
+      { types: ['shop_invite'], link: notificationLinks.shopInvite(invite.token) },
+      { body: 'The shop withdrew this invite.' },
+    );
 
     return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {

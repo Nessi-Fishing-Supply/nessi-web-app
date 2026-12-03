@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import PhotoGallery from '../index';
 import type { ListingPhoto } from '@/features/listings/types/listing-photo';
 
@@ -71,5 +71,40 @@ describe('PhotoGallery', () => {
     expect(screen.getByLabelText('Photo 1 of 3')).toBeInTheDocument();
     expect(screen.getByLabelText('Photo 3 of 3')).toBeInTheDocument();
     expect(screen.getByText('1 / 3')).toBeInTheDocument();
+  });
+
+  it('opens the full-screen viewer from the keyboard on a multi-photo listing (A-S2)', () => {
+    render(
+      <PhotoGallery
+        photos={[photo('a'), photo('b'), photo('c')]}
+        title="Shimano reel"
+        onPhotoTap={onPhotoTap}
+      />,
+    );
+
+    const open = screen.getByRole('button', { name: 'View photo 1 of 3 full screen' });
+    // A real <button>: Enter and Space activate it natively, so a click stands in for both.
+    expect(open.tagName).toBe('BUTTON');
+    open.focus();
+    expect(open).toHaveFocus();
+    fireEvent.click(open);
+    expect(onPhotoTap).toHaveBeenCalledWith(0);
+  });
+
+  it('keeps the off-screen slides out of the Tab order', () => {
+    render(
+      <PhotoGallery
+        photos={[photo('a'), photo('b'), photo('c')]}
+        title="Shimano reel"
+        onPhotoTap={onPhotoTap}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: 'View photo 1 of 3 full screen' }),
+    ).not.toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('button', { name: 'View photo 2 of 3 full screen' })).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
   });
 });

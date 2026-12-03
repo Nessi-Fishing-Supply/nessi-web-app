@@ -77,7 +77,10 @@ describe('ListingRow', () => {
     const listing = makeListing();
     render(<ListingRow listing={listing} onPriceClick={onPriceClick} />);
 
-    const button = screen.getByRole('button', { name: 'Edit price: $140' });
+    // Names the item, not just the amount (audit A-N4).
+    const button = screen.getByRole('button', {
+      name: 'Edit price of St. Croix Mojo Bass 7′2" MH, now $140',
+    });
     fireEvent.click(button);
     expect(onPriceClick).toHaveBeenCalledWith(listing);
   });

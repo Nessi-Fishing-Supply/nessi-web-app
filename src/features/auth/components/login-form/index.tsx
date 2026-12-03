@@ -54,7 +54,9 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError, onClose }) =>
 
   return (
     <FormProvider {...methods}>
-      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm">
+      {/* noValidate: errors come from the schema through Input's inline, described, aria-invalid
+          message, like every other form, not the browser's bubble that vanishes on blur (A-M13). */}
+      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error && !isUnverifiedError && (
           <div className="errorMessage" role="alert">
             {error}

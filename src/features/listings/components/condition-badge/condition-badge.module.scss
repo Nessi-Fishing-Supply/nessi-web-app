@@ -183,10 +183,14 @@
 /// grounds, so it takes `--surface-overlay`. neutral-700 body text goes 8.15:1 -> 7.63:1 on it.
 ////////////////////
 
+// `--popover-shift` is set inline when the centered panel would overflow the viewport; the arrow
+// moves back by the same amount so it still points at the badge.
 .popover {
+  --popover-shift: 0%;
+
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--popover-shift)));
   z-index: var(--z-200);
   width: max-content;
   max-width: 280px;
@@ -198,7 +202,6 @@
   font-size: var(--font-size-500);
   line-height: var(--line-height-300);
   color: var(--color-neutral-700);
-  pointer-events: none;
 }
 
 .top {
@@ -218,7 +221,7 @@
 
 .arrow {
   position: absolute;
-  left: 50%;
+  left: calc(50% - var(--popover-shift));
   transform: translateX(-50%);
   width: 0;
   height: 0;

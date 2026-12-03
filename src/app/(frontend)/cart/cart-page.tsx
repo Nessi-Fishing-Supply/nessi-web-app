@@ -69,7 +69,7 @@ function SellerHeader({ seller }: { seller: SellerIdentity | null }) {
           {seller.avatar_url ? (
             <Image
               src={seller.avatar_url}
-              alt={displayName}
+              alt=""
               width={32}
               height={32}
               sizes="32px"

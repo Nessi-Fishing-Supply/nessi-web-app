@@ -108,10 +108,7 @@ export default function FlagBottomSheet({
   const isNearLimit = descriptionLength > MAX_DESCRIPTION_LENGTH * 0.9;
   const isOverLimit = descriptionLength > MAX_DESCRIPTION_LENGTH;
   const isSubmitDisabled =
-    selectedReason === null ||
-    (isOther && descriptionLength === 0) ||
-    isOverLimit ||
-    submitFlag.isPending;
+    selectedReason === null || (isOther && descriptionLength === 0) || isOverLimit;
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title={`Report ${displayType}`}>

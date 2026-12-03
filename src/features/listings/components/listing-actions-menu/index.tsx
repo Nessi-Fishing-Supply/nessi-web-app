@@ -198,6 +198,19 @@ function ActionsPopover({
     };
   }, [isOpen, onClose, anchor]);
 
+  // The page unmounts this popover rather than flipping isOpen, so the focused item disappears
+  // with it. Hand focus back to the ⋮ button when it was lost with the panel; a dialog the chosen
+  // action opens then captures the ⋮ button as its own opener and returns focus there too.
+  useEffect(() => {
+    if (!isOpen) return;
+    const panel = panelRef;
+    return () => {
+      const active = document.activeElement;
+      const lost = !active || active === document.body || !active.isConnected;
+      if ((lost || panel.current?.contains(active)) && anchor?.isConnected) anchor.focus();
+    };
+  }, [isOpen, anchor]);
+
   if (!isOpen || !portalTarget) return null;
 
   return ReactDOM.createPortal(

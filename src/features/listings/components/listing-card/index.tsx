@@ -46,6 +46,7 @@ export default function ListingCard({
   previousPriceCents,
 }: ListingCardProps) {
   const photos = listing.listing_photos ?? [];
+  const photoCount = photos.filter((photo) => photo.thumbnail_url || photo.image_url).length;
   const seller = listing.seller;
   const isDrop = previousPriceCents !== undefined && previousPriceCents > listing.price_cents;
   const sellerHref = seller
@@ -63,7 +64,10 @@ export default function ListingCard({
           listingTitle={listing.title}
           className={styles.watchButton}
         />
-        <div className={styles.photos} data-photos>
+        {/* tabIndex -1: Chrome makes a scroll container with no focusable child a nameless tab
+            stop, once per multi-photo card (audit A-S3). The strip is a preview; the title link
+            leads to the listing page, which shows every photo with a keyboard-operable viewer. */}
+        <div className={styles.photos} data-photos tabIndex={-1}>
           {photos.map((photo, index) =>
             photo.thumbnail_url || photo.image_url ? (
               /* Decorative by composition: the title link already names the destination, so these
@@ -107,6 +111,9 @@ export default function ListingCard({
             {listing.title}
           </Link>
         </h3>
+        {/* The swipeable strip is touch-only; say what is in it, outside the link so its name stays
+            the title alone. */}
+        {photoCount > 1 ? <span className="sr-only">{photoCount} photos</span> : null}
         {seller && sellerHref ? (
           <Link href={sellerHref} className={styles.sellerLink}>
             <SellerLine seller={seller} className={styles.seller} />

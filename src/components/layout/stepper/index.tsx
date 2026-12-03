@@ -14,6 +14,8 @@ export interface StepperStep {
    * opened in the edit wizard. Without it a step after `current` reads "not started".
    */
   completed?: boolean;
+  /** Never a link back, even when `onStepClick` is set (a skipped step the flow cannot return to). */
+  disabled?: boolean;
 }
 
 interface StepperProps {
@@ -22,6 +24,11 @@ interface StepperProps {
   current: number;
   /** Makes reached steps clickable. Receives the 1-indexed step number. */
   onStepClick?: (step: number) => void;
+  /**
+   * The furthest step `onStepClick` will act on (1-indexed). Steps past it render as static text
+   * rather than as buttons that silently do nothing (audit A-M11). Defaults to every step.
+   */
+  reachable?: number;
   /** Accessible name for the surrounding nav landmark. */
   ariaLabel?: string;
   className?: string;
@@ -48,6 +55,7 @@ export default function Stepper({
   steps,
   current,
   onStepClick,
+  reachable,
   ariaLabel = 'Progress',
   className,
 }: StepperProps) {
@@ -60,9 +68,14 @@ export default function Stepper({
           const number = index + 1;
           const state = stateOf(index, current, step);
           const isCurrent = state === 'current';
+          const isClickable =
+            !!onStepClick &&
+            !isCurrent &&
+            !step.disabled &&
+            (reachable === undefined || number <= reachable);
 
           const itemClass = `${styles.item} ${styles[state]}${
-            onStepClick ? ` ${styles.clickable}` : ''
+            isClickable ? ` ${styles.clickable}` : ''
           }`;
 
           const name = step.label ? `${step.label}, step` : 'Step';
@@ -81,11 +94,11 @@ export default function Stepper({
             <li key={number} className={itemClass} aria-current={isCurrent ? 'step' : undefined}>
               {index > 0 && <span className={styles.connector} aria-hidden="true" />}
 
-              {onStepClick && !isCurrent ? (
+              {isClickable ? (
                 <button
                   type="button"
                   className={styles.circleButton}
-                  onClick={() => onStepClick(number)}
+                  onClick={() => onStepClick?.(number)}
                   aria-label={`Go to ${status}`}
                 >
                   {circleContent}

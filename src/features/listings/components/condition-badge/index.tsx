@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { ListingCondition } from '@/features/listings/types/listing';
@@ -61,39 +61,89 @@ export default function ConditionBadge({ condition, size = 'sm' }: ConditionBadg
     setPlacement(rect.top < 120 ? 'bottom' : 'top');
   }
 
+  // WCAG 1.4.13: content shown on hover must be hoverable and dismissible. The pointer handlers sit
+  // on the wrapper, which contains the popover, and closing waits a beat so the pointer can cross
+  // the gap between the badge and the panel (audit A-M6).
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const popoverRef = useRef<HTMLSpanElement>(null);
+
+  function cancelClose() {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  }
+
+  useEffect(() => cancelClose, []);
+
   function handleMouseEnter() {
-    determinePlacement();
+    cancelClose();
+    if (!isOpen) determinePlacement();
     setIsOpen(true);
   }
 
   function handleMouseLeave() {
-    setIsOpen(false);
+    cancelClose();
+    closeTimer.current = setTimeout(() => setIsOpen(false), 200);
   }
 
   function handleClick() {
+    cancelClose();
     determinePlacement();
     setIsOpen((prev) => !prev);
   }
 
+  function handleKeyDown(event: React.KeyboardEvent) {
+    if (event.key !== 'Escape' || !isOpen) return;
+    // Handled here so an enclosing dialog does not close too.
+    event.stopPropagation();
+    cancelClose();
+    setIsOpen(false);
+    badgeRef.current?.focus();
+  }
+
+  // Keep the panel inside the viewport: on a phone a badge near the left edge used to push half
+  // the description off-screen (1.4.10). Measured centered, then nudged by the overflow; written
+  // straight to the panel's style, since it is layout, not state.
+  useLayoutEffect(() => {
+    const panel = popoverRef.current;
+    if (!isOpen || !panel) return;
+    panel.style.setProperty('--popover-shift', '0px');
+    const rect = panel.getBoundingClientRect();
+    const margin = 8;
+    let shift = 0;
+    if (rect.left < margin) shift = margin - rect.left;
+    else if (rect.right > window.innerWidth - margin)
+      shift = window.innerWidth - margin - rect.right;
+    panel.style.setProperty('--popover-shift', `${shift}px`);
+  }, [isOpen, placement]);
+
   if (!tier) return null;
 
   return (
-    <span ref={wrapperRef} className={styles.wrapper}>
+    <span
+      ref={wrapperRef}
+      className={styles.wrapper}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onKeyDown={handleKeyDown}
+    >
       <button
         ref={badgeRef}
         type="button"
         className={`${styles.badge} ${styles[size]} ${TIER_VARIANT[tier.value]}`}
         aria-label={tier.label}
         aria-describedby={isOpen ? popoverId : undefined}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
         onClick={handleClick}
       >
         {tier.shortLabel}
       </button>
 
       {isOpen && (
-        <span id={popoverId} role="tooltip" className={`${styles.popover} ${styles[placement]}`}>
+        <span
+          ref={popoverRef}
+          id={popoverId}
+          role="tooltip"
+          className={`${styles.popover} ${styles[placement]}`}
+        >
           <span className={styles.arrow} aria-hidden="true" />
           {tier.description}
         </span>

@@ -1,6 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 
 .card {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-300);
@@ -22,7 +23,8 @@
     background-color: var(--surface-raised);
   }
 
-  &:focus-visible {
+  // The ring belongs to the whole card, which is what the button's ::after makes clickable.
+  &:has(.select:focus-visible) {
     outline: 2px solid var(--color-primary-500);
     outline-offset: 2px;
   }
@@ -87,6 +89,28 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.select {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  // Stretched over the card: the article is the positioned ancestor.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
 }
 
 .seller {

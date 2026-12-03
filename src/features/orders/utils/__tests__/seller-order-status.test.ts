@@ -6,6 +6,8 @@ import {
   describeSellerMoney,
   describeSellerOrder,
   firstSalesTabWithOrders,
+  SALES_TABS,
+  sellerPickupNote,
   salesTabFor,
   summarizeSellerEarnings,
   type SellerOrderInput,
@@ -190,6 +192,28 @@ describe('sales tabs', () => {
     expect(salesTabFor('delivered')).toBe('shipped');
     expect(salesTabFor('disputed')).toBe('under_review');
     expect(salesTabFor('refunded')).toBe('completed');
+  });
+
+  it('names the tabs so a collected pickup fits as well as a shipped parcel', () => {
+    const labels = SALES_TABS.map((t) => t.label);
+    expect(labels).not.toContain('Shipped');
+    expect(SALES_TABS.find((t) => t.key === salesTabFor('delivered'))?.label).toBe('With buyer');
+    for (const tab of SALES_TABS) expect(tab.label.length).toBeLessThanOrEqual(12);
+  });
+
+  it('a collected pickup reads as collected, never as a handover still to arrange', () => {
+    const collected = order({
+      fulfillment_method: 'pickup',
+      status: 'delivered',
+      delivered_at: at('2026-12-01'),
+      verification_deadline: at('2026-12-04'),
+    });
+    const view = describeSellerOrder(collected, { payoutsReady: false }, NOW);
+    expect(view.label).toBe('Collected');
+    expect(view.nextStep).not.toMatch(/time and place/i);
+    const note = sellerPickupNote(collected);
+    expect(note?.summary).toMatch(/^Collected in person/);
+    expect(note?.hint ?? '').not.toMatch(/time and place/i);
   });
 
   it('opens on the first tab that has orders', () => {

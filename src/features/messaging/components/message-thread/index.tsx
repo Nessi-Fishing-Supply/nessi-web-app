@@ -11,10 +11,16 @@ import type { MessageWithSender } from '@/features/messaging/types/message';
 import type { ImageAttachment } from '@/features/messaging/types/message';
 import type { Offer, OfferStatus } from '@/features/messaging/types/offer';
 import type { RedactedKind } from '@/libs/moderation';
-import { effectiveOfferStatus, offerRoleFor } from '@/features/messaging/utils/offer-state';
+import {
+  acceptedOfferResolution,
+  effectiveOfferStatus,
+  offerRoleFor,
+  type ListingAvailability,
+} from '@/features/messaging/utils/offer-state';
 import { formatMessageTime } from '@/features/messaging/utils/format-message-time';
 import { redactionNote } from '@/features/messaging/utils/redaction-note';
 import styles from './message-thread.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 export type { MessageWithSender };
 
@@ -40,6 +46,12 @@ interface MessageThreadProps {
    * its seller; defaults to `currentUserId`.
    */
   offerActorId?: string;
+  /** Whether the thread's item can still be bought; an accepted offer on a sold item is over. */
+  listingAvailability?: ListingAvailability;
+  /** The buyer's "Make another offer" on an accepted offer whose window closed. */
+  onOfferAgain?: () => void;
+  /** Why the last "Check out at $X" could not go ahead. */
+  checkoutProblem?: string | null;
 }
 
 function formatDateSeparator(dateStr: string): string {
@@ -52,7 +64,7 @@ function formatDateSeparator(dateStr: string): string {
   if (msgDay.getTime() === today.getTime()) return 'Today';
   if (msgDay.getTime() === yesterday.getTime()) return 'Yesterday';
 
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return formatDate(date);
 }
 
 function isSameDay(a: string, b: string): boolean {
@@ -85,6 +97,9 @@ export default function MessageThread({
   onDeclineOffer,
   onCheckoutOffer,
   isOfferActionPending,
+  listingAvailability = 'available',
+  onOfferAgain,
+  checkoutProblem,
 }: MessageThreadProps) {
   const offersById = new Map((offers ?? []).map((o) => [o.id, o]));
   const [lightboxImages, setLightboxImages] = useState<ImageAttachment[]>([]);
@@ -188,7 +203,11 @@ export default function MessageThread({
           const snapshotStatus = ((meta?.status as string | undefined) ?? 'expired') as OfferStatus;
           const status = row ? effectiveOfferStatus(row) : snapshotStatus;
           const expiresAt = row?.expires_at ?? (meta?.expires_at as string | undefined);
-          const role = row ? offerRoleFor(row, offerActorId ?? currentUserId) : 'none';
+          const viewerId = offerActorId ?? currentUserId;
+          const role = row ? offerRoleFor(row, viewerId, undefined, listingAvailability) : 'none';
+          const resolution = row
+            ? acceptedOfferResolution(row, viewerId, listingAvailability)
+            : null;
           const isSent = message.sender_id === currentUserId;
           const senderName = `${message.sender.first_name} ${message.sender.last_name}`;
           const hint =
@@ -227,6 +246,8 @@ export default function MessageThread({
                     status={status}
                     isCounter={!!(row?.parent_offer_id ?? meta?.parent_offer_id)}
                     hint={hint}
+                    resolution={resolution}
+                    onOfferAgain={onOfferAgain}
                     {...(role === 'respond' && offerId
                       ? {
                           onAccept: onAcceptOffer && (() => onAcceptOffer(offerId)),
@@ -239,6 +260,7 @@ export default function MessageThread({
                       ? {
                           onCheckout: () => onCheckoutOffer(offerId),
                           isPending: isOfferActionPending,
+                          checkoutProblem,
                         }
                       : {})}
                   />

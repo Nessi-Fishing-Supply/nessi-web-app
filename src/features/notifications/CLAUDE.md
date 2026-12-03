@@ -108,6 +108,11 @@ transfers and the chargeback notice — transactional or account mail, not prefe
 - `markAsReadServer(notificationId, userId)` — single mark-read with an ownership check
 - `markAllAsReadServer(userId)` — bulk mark-read
 - `getUnreadCountServer(userId)` — returns a bare `number`; the route wraps it as `{ count }`
+- `resolveNotificationsServer({ types, link? | offerId?, userId? }, { title?, body?, link? })`
+  (`services/resolve-notifications.ts`) — once a notification's subject is settled (invite
+  accepted, withdrawn or expired; transfer accepted, declined, canceled or expired; offer accepted,
+  declined, countered, expired; accepted offer's checkout lapsed) it is marked read and its body says
+  how it ended. Never throws.
 
 ### Client Services (`services/notifications.ts`)
 

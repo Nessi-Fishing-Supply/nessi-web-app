@@ -64,6 +64,46 @@
   color: var(--color-neutral-700);
 }
 
+.resolution {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+}
+
+.resolution_bought,
+.resolution_sold {
+  color: var(--color-success-700);
+}
+
+.resolution_sold_elsewhere,
+.resolution_unavailable,
+.resolution_checkout_expired {
+  color: var(--color-neutral-700);
+}
+
+.resolutionLink {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-accent-800);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-500);
+    outline-offset: 2px;
+  }
+}
+
+.problem {
+  font-size: var(--font-size-400);
+  color: var(--color-error-700);
+  margin: 0;
+}
+
 .actions {
   display: flex;
   align-items: center;

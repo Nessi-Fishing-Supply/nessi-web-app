@@ -135,6 +135,11 @@ describe('SlidePanel at lg and up', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('is a region named like the dialog it is on a phone', () => {
+    renderPanel(true);
+    expect(screen.getByRole('region', { name: 'Filters' })).toHaveTextContent('Body');
+  });
+
   it('renders nothing when closed', () => {
     const { container } = renderPanel(false);
     expect(container).toBeEmptyDOMElement();

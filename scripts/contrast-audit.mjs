@@ -27,12 +27,113 @@
  * Usage: node contrast-audit.mjs [baseUrl]
  * Exit code 1 if any route fails, so it can gate CI.
  */
-import { chromium } from 'playwright';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const BASE = process.argv[2] ?? 'http://localhost:3000';
+/**
+ * `--tokens`: a static check of the semantic text tokens against every sand surface, read straight
+ * from `src/styles/variables/colors.scss`. No browser and no server needed. It covers the pairs the
+ * 2026-12-02 accessibility audit measured (A-S6): secondary text, accent text and placeholders on
+ * the page, raised, overlay and sunken grounds, plus the sold row's dimmed composite.
+ */
+if (process.argv.includes('--tokens')) {
+  const scss = readFileSync(
+    fileURLToPath(new URL('../src/styles/variables/colors.scss', import.meta.url)),
+    'utf8',
+  );
+  const declared = Object.fromEntries(
+    [...scss.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+  );
+  const resolve = (name, depth = 0) => {
+    const value = declared[name];
+    if (!value || depth > 5) throw new Error(`Cannot resolve --${name}`);
+    const alias = value.match(/^var\(--([\w-]+)\)$/);
+    return alias ? resolve(alias[1], depth + 1) : value;
+  };
+  const rgb = (hex) => {
+    const raw = hex.replace('#', '');
+    const full = raw.length === 3 ? [...raw].map((c) => c + c).join('') : raw;
+    return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+  };
+  const lum = (c) => {
+    const s = c.map((v) => {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const over = (ink, ground, alpha) => ink.map((v, i) => alpha * v + (1 - alpha) * ground[i]);
 
-// Routes that render without a session or seeded data.
-const ROUTES = ['/', '/search', '/sell', '/cart', '/dev/components', '/this-route-does-not-exist'];
+  const GROUNDS = [
+    'surface-page',
+    'surface-raised',
+    'surface-overlay',
+    'surface-sunken',
+    'color-white',
+  ];
+  const INKS = ['text-primary', 'text-secondary', 'text-accent'];
+  const rows = [];
+  for (const ink of INKS) {
+    for (const ground of GROUNDS) {
+      rows.push({
+        pair: `--${ink} on --${ground}`,
+        r: ratio(rgb(resolve(ink)), rgb(resolve(ground))),
+        need: 4.5,
+      });
+    }
+  }
+  // The sold Listings row: primary text at the row's 0.7 opacity, on the page and raised grounds.
+  for (const ground of ['surface-page', 'surface-raised']) {
+    const g = rgb(resolve(ground));
+    rows.push({
+      pair: `--text-primary @ 0.7 (sold row) on --${ground}`,
+      r: ratio(over(rgb(resolve('text-primary')), g, 0.7), g),
+      need: 4.5,
+    });
+  }
+  // For the record: the raw steps the semantic tokens replaced. Reported, never gating.
+  const reference = ['color-neutral-600', 'color-accent-700'].flatMap((ink) =>
+    GROUNDS.map((ground) => ({
+      pair: `--${ink} on --${ground} (replaced; reference only)`,
+      r: ratio(rgb(resolve(ink)), rgb(resolve(ground))),
+      need: null,
+    })),
+  );
+
+  let failed = 0;
+  for (const row of [...rows, ...reference]) {
+    const pass = row.need === null ? null : row.r >= row.need;
+    if (pass === false) failed += 1;
+    const tag = pass === null ? '  ref ' : pass ? '  PASS' : '  FAIL';
+    console.log(`${tag}  ${row.r.toFixed(2).padStart(5)}:1  ${row.pair}`);
+  }
+  console.log(`\n${failed === 0 ? 'PASS' : 'FAIL'} — ${failed} token pair(s) under 4.5:1`);
+  process.exit(failed === 0 ? 0 : 1);
+}
+
+const { chromium } = await import('playwright');
+
+const BASE =
+  process.argv.find((arg, i) => i >= 2 && !arg.startsWith('--')) ?? 'http://localhost:3000';
+
+// Routes that render without a session or seeded data. The last four carry the text the
+// 2026-12-02 accessibility audit measured failing on sand (Home eyebrows, Terms/Privacy meta lines
+// and notice label, the 404 kicker); sign-up's password rules and sold Listings rows need a dialog
+// or a session and are covered by `--tokens`.
+const ROUTES = [
+  '/',
+  '/search',
+  '/sell',
+  '/cart',
+  '/dev/components',
+  '/this-route-does-not-exist',
+  '/terms',
+  '/privacy',
+];
 
 const SIZES = [
   { w: 390, h: 844, name: 'mobile 390' },

@@ -1,6 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/touch-target' as *;
 
 .page {
   @include dashboard-form-page;
@@ -11,6 +12,8 @@
 }
 
 .viewShop {
+  @include touch-target;
+
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-50);

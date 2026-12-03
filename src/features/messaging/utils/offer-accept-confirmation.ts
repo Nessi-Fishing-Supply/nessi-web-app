@@ -22,6 +22,6 @@ export function acceptOfferConfirmation({
   const buyer = buyerName?.trim() || 'The buyer';
   return {
     title: `Accept ${formatPriceExact(amountCents)} for ${item}?`,
-    message: `${buyer} gets ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price.`,
+    message: `${buyer} gets ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price. The item stays for sale until someone checks out, so another buyer can still get it first.`,
   };
 }

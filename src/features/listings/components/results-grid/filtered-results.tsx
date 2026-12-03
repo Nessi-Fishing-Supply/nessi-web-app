@@ -118,6 +118,9 @@ export default function FilteredResults({ category, describeCount, empty }: Filt
           hideCategory={!!category}
         />
         <div className={styles.results}>
+          {/* Cards title themselves with <h3>; this keeps the outline from skipping from the
+              page's <h1> straight to them (audit A-M3). */}
+          <h2 className="sr-only">Results</h2>
           <ResultsGrid
             listings={listings}
             isLoading={isLoading}

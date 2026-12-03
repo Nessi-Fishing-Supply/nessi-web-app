@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import styles from './toast.module.scss';
 import { HiCheckCircle, HiExclamationCircle, HiInformationCircle, HiX } from 'react-icons/hi';
@@ -12,8 +12,12 @@ interface ToastProps {
   description: string;
   subtitle?: string;
   type: ToastType;
+  /** How long a toast WITHOUT an action stays up. Hover and focus hold the timer. */
   duration?: number;
-  /** An optional link under the text, for the one obvious next step ("View cart"). */
+  /**
+   * An optional link under the text, for the one obvious next step ("View cart"). A toast with
+   * an action never times out: it stays until used or dismissed (Escape, the close button).
+   */
   action?: { label: string; href: string };
   /**
    * Identity of this toast within a stack. The auto-dismiss timer is keyed on it, so a
@@ -53,28 +57,64 @@ const Toast: React.FC<ToastProps> = ({
 }) => {
   const onDismissRef = useRef(onDismiss);
   const hasDismiss = Boolean(onDismiss);
+  // A toast with an action is a next step, not a passing remark: it stays until the user acts on
+  // it or dismisses it, because a timer would take the action away before many keyboard, switch
+  // or screen-reader users reach it (audit A-S4, WCAG 2.2.1).
+  const timed = hasDismiss && !action;
+  // Hover and focus both hold the timer. Tracked separately, so leaving with the pointer while a
+  // control inside still has focus does not restart it.
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
+  const remainingRef = useRef(duration);
 
   useEffect(() => {
     onDismissRef.current = onDismiss;
   }, [onDismiss]);
 
+  // A different toast in this slot gets its own full duration.
   useEffect(() => {
-    if (!visible || !hasDismiss) return;
+    remainingRef.current = duration;
+  }, [toastId, duration]);
 
-    const timer = setTimeout(() => onDismissRef.current?.(toastId), duration);
-    return () => clearTimeout(timer);
-  }, [visible, duration, toastId, hasDismiss]);
+  useEffect(() => {
+    if (!visible || !timed || paused) return;
+    const startedAt = Date.now();
+    const timer = setTimeout(() => onDismissRef.current?.(toastId), remainingRef.current);
+    return () => {
+      clearTimeout(timer);
+      // Paused or replaced: keep only what was left, so hovering never extends the total.
+      remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - startedAt));
+    };
+  }, [visible, timed, paused, toastId]);
 
   if (!visible) return null;
 
   const Icon = icons[type];
+  const isError = type === 'error';
 
   return (
     <div
       className={`${styles.toast} ${styles[type]}`}
-      role={type === 'error' ? 'alert' : 'status'}
-      aria-live={type === 'error' ? 'assertive' : 'polite'}
-      aria-atomic="true"
+      data-toast={toastId ?? ''}
+      // Errors interrupt on their own. Everything else is announced by the provider's persistent
+      // polite region it is inserted into: a status region created together with its text is
+      // not announced reliably.
+      role={isError ? 'alert' : undefined}
+      aria-live={isError ? 'assertive' : undefined}
+      aria-atomic={isError ? 'true' : undefined}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && onDismiss) {
+          event.stopPropagation();
+          onDismiss(toastId);
+        }
+      }}
     >
       <Icon className={styles.icon} aria-hidden="true" />
       <div className={styles.body}>
@@ -82,9 +122,12 @@ const Toast: React.FC<ToastProps> = ({
         <p className={styles.description}>{description}</p>
         {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
         {action && (
-          <Link href={action.href} className={styles.action} onClick={() => onDismiss?.(toastId)}>
-            {action.label}
-          </Link>
+          <>
+            <Link href={action.href} className={styles.action} onClick={() => onDismiss?.(toastId)}>
+              {action.label}
+            </Link>
+            {hasDismiss && <span className="sr-only"> Press Alt+T to go to it.</span>}
+          </>
         )}
       </div>
       {onDismiss && (

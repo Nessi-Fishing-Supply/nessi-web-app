@@ -79,12 +79,13 @@ export default function CollapsibleHeader({
   const countdown = offer?.status === 'pending' ? getCountdown(offer.expires_at) : '';
 
   return (
-    <header className={styles.header} aria-expanded={!isCollapsed}>
+    // No aria-expanded on <header>: it means nothing there. The button carries it, and its name is
+    // its visible text plus what it opens, so a voice user can say what they see (A-M14, 2.5.3).
+    <header className={styles.header}>
       <button
         type="button"
         className={`${styles.toggle} ${isCollapsed ? styles.collapsed : styles.expanded}`}
         onClick={onToggle}
-        aria-label={isCollapsed ? 'Expand thread details' : 'Collapse thread details'}
         aria-expanded={!isCollapsed}
       >
         <div className={styles.toggleInner}>
@@ -97,6 +98,7 @@ export default function CollapsibleHeader({
           <span className={styles.toggleName}>
             {otherParticipant?.member.first_name ?? 'Unknown'}
           </span>
+          <span className="sr-only">, thread details</span>
         </div>
         {/* One glyph that rotates, not two that swap. `.chevron` has always carried
             `transition: transform`, and nothing ever changed its transform — the animation the

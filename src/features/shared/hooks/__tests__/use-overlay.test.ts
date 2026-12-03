@@ -2,7 +2,7 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, act, cleanup, fireEvent } from '@testing-library/react';
-import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
+import { MAIN_CONTENT_ID, MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
 import { useOverlay, type UseOverlayOptions } from '../use-overlay';
 
 // A stand-in dialog surface. The hook is rendered exactly as a real overlay renders it: the
@@ -125,6 +125,77 @@ describe('useOverlay — focus management', () => {
 
     expect(target).toHaveFocus();
     target.remove();
+  });
+
+  it('restores focus to the opener when the parent unmounts it while open (A-S5)', async () => {
+    opener.focus();
+    const view = renderOverlay({ isOpen: true });
+    await flushFrame();
+    expect(screen.getByRole('dialog', { name: 'Overlay' })).toHaveFocus();
+
+    act(() => view.unmount());
+
+    expect(opener).toHaveFocus();
+  });
+
+  it('falls back to the page heading when the opener is gone after an unmount', async () => {
+    const main = document.createElement('div');
+    main.id = MAIN_CONTENT_ID;
+    main.tabIndex = -1;
+    const heading = document.createElement('h1');
+    heading.textContent = 'Listings';
+    main.appendChild(heading);
+    document.body.appendChild(main);
+
+    opener.focus();
+    const view = renderOverlay({ isOpen: true });
+    await flushFrame();
+    opener.remove(); // the row that held the trigger was deleted
+
+    act(() => view.unmount());
+
+    expect(heading).toHaveFocus();
+    main.remove();
+  });
+
+  it('falls back to the main landmark when there is no heading', () => {
+    const main = document.createElement('div');
+    main.id = MAIN_CONTENT_ID;
+    main.tabIndex = -1;
+    document.body.appendChild(main);
+
+    opener.focus();
+    const { setProps } = renderOverlay({ isOpen: true });
+    opener.remove();
+    act(() => setProps({ isOpen: false }));
+
+    expect(main).toHaveFocus();
+    main.remove();
+  });
+
+  it('does not take focus back on unmount when the page already moved it elsewhere', async () => {
+    const elsewhere = document.createElement('input');
+    document.body.appendChild(elsewhere);
+    opener.focus();
+    const view = renderOverlay({ isOpen: true });
+    await flushFrame();
+    elsewhere.focus();
+
+    act(() => view.unmount());
+
+    expect(elsewhere).toHaveFocus();
+    elsewhere.remove();
+  });
+
+  it('does nothing on unmount when it was never open', () => {
+    opener.focus();
+    const view = renderOverlay({ isOpen: false });
+    const other = document.createElement('button');
+    document.body.appendChild(other);
+    other.focus();
+    act(() => view.unmount());
+    expect(other).toHaveFocus();
+    other.remove();
   });
 
   it('does not steal focus when it was never opened', () => {

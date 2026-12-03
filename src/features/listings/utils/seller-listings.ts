@@ -1,5 +1,6 @@
 import type { DashboardStatusTab } from '@/features/listings/constants/status';
 import type { ListingWithPhotos, SellerListing } from '@/features/listings/types/listing';
+import { formatTime } from '@/features/shared/utils/dates';
 
 /**
  * The seller's listings manager, as logic: which tab a row belongs to, search, sort, what a row
@@ -35,11 +36,7 @@ export function isOnHold(listing: SellerListing, now: Date = new Date()): boolea
 
 /** "3:42 PM" — when a hold ends, in the viewer's own clock unless a zone is given (tests). */
 export function formatHoldTime(iso: string, timeZone?: string): string {
-  return new Date(iso).toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone,
-  });
+  return formatTime(iso, { timeZone });
 }
 
 /**

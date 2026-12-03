@@ -193,7 +193,9 @@ export default function PendingInvitesList({
                       variant="ghost"
                       size="sm"
                       onClick={() => handleResend(invite)}
-                      disabled={resendInvite.isPending}
+                      disabled={
+                        resendInvite.isPending && resendInvite.variables?.inviteId !== invite.id
+                      }
                       loading={
                         resendInvite.isPending && resendInvite.variables?.inviteId === invite.id
                       }
@@ -226,7 +228,7 @@ export default function PendingInvitesList({
       >
         {revokeTarget !== null && (
           <div className={styles.confirmModal}>
-            <h3 className={styles.confirmTitle}>Revoke invitation?</h3>
+            <h2 className={styles.confirmTitle}>Revoke invitation?</h2>
             <p className={styles.confirmMessage}>
               Are you sure you want to revoke the invitation to{' '}
               <strong>{revokeTarget.email}</strong>? They will no longer be able to join this shop

@@ -17,12 +17,15 @@ beforeEach(() => {
 });
 
 describe('ConditionSelector', () => {
-  it('renders one radio per condition tier inside a labelled group', () => {
+  it('renders one radio per condition tier inside a labelled radiogroup (A-N10)', () => {
     render(<ConditionSelector value={null} onChange={() => {}} />);
 
     const radios = screen.getAllByRole('radio');
     expect(radios).toHaveLength(CONDITION_TIERS.length);
-    expect(screen.getByRole('group', { name: 'Select item condition' })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Select item condition' })).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
 
     CONDITION_TIERS.forEach((tier) => {
       expect(screen.getByRole('radio', { name: new RegExp(tier.label) })).toBeInTheDocument();

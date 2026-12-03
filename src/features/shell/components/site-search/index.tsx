@@ -158,7 +158,10 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     // the popup; stage 2 needs it too, since the field still holds a value.
     e.preventDefault();
     if (open) {
-      // Stage 1: dismiss the suggestions, keep the row open, focused and populated.
+      // Stage 1: dismiss the suggestions, keep the row open, focused and populated. Focus moves
+      // to the input FIRST: from a chip inside the dropdown, closing it unmounted the focused
+      // chip and dropped focus to <body> (audit A-N7).
+      inputRef.current?.focus();
       setOpen(false);
       setActiveIndex(-1);
       return;

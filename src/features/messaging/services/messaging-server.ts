@@ -88,7 +88,7 @@ async function buildThreadsWithParticipants(
   if (listingIds.length > 0) {
     const { data: listings } = await supabase
       .from('listings')
-      .select('id, title, price_cents, condition, cover_photo_url')
+      .select('id, title, price_cents, condition, cover_photo_url, status, deleted_at')
       .in('id', listingIds);
 
     for (const l of listings ?? []) {
@@ -98,6 +98,8 @@ async function buildThreadsWithParticipants(
         price_cents: l.price_cents,
         image_url: l.cover_photo_url ?? null,
         condition: l.condition ?? null,
+        status: l.status ?? null,
+        deleted_at: l.deleted_at ?? null,
       });
     }
   }

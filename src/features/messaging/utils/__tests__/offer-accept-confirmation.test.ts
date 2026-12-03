@@ -12,7 +12,7 @@ describe('acceptOfferConfirmation (verify-seller #8)', () => {
       }),
     ).toEqual({
       title: 'Accept $18.00 for Rapala spoon lot?',
-      message: `Bo gets ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price.`,
+      message: `Bo gets ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price. The item stays for sale until someone checks out, so another buyer can still get it first.`,
     });
   });
 
@@ -28,7 +28,7 @@ describe('acceptOfferConfirmation (verify-seller #8)', () => {
   it('still reads as a sentence without a title or a name', () => {
     expect(acceptOfferConfirmation({ amountCents: 1800, itemTitle: '', buyerName: null })).toEqual({
       title: 'Accept $18.00 for this item?',
-      message: `The buyer gets ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price.`,
+      message: `The buyer gets ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price. The item stays for sale until someone checks out, so another buyer can still get it first.`,
     });
   });
 });

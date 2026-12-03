@@ -9,6 +9,7 @@ import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions'
 import RoleCard from '@/features/shops/components/role-card';
 import ShopMembersSection from '@/features/shops/components/shop-settings/shop-members-section';
 import Button from '@/components/controls/button';
+import Tabs from '@/components/controls/tabs';
 import type { ShopRole } from '@/features/shops/types/permissions';
 import styles from './roles-permissions-page.module.scss';
 
@@ -86,27 +87,24 @@ export default function RolesPermissionsPage() {
           <h2 id="shop-roles-heading" className={styles.sectionTitle}>
             What each role can do
           </h2>
-          <div className={styles.tabList} role="tablist" aria-label="Shop roles">
-            {sortedRoles.map((r) => (
-              <button
-                key={r.id}
-                role="tab"
-                aria-selected={r.id === selectedRoleId}
-                aria-controls={`role-panel-${r.id}`}
-                id={`role-tab-${r.id}`}
-                className={`${styles.tab} ${r.id === selectedRoleId ? styles.tabActive : ''}`}
-                onClick={() => setActiveRoleId(r.id)}
-              >
-                {r.name}
-              </button>
-            ))}
-          </div>
+          {/* The shared Tabs: roving tabIndex and Left / Right / Home / End (audit A-M4). */}
+          <Tabs
+            items={sortedRoles.map((r) => ({ label: r.name }))}
+            activeIndex={Math.max(
+              0,
+              sortedRoles.findIndex((r) => r.id === selectedRoleId),
+            )}
+            onChange={(index) => setActiveRoleId(sortedRoles[index].id)}
+            ariaLabel="Shop roles"
+            idPrefix="role"
+          />
 
           {selectedRole && (
             <div
               role="tabpanel"
-              id={`role-panel-${selectedRole.id}`}
-              aria-labelledby={`role-tab-${selectedRole.id}`}
+              id={`role-panel-${sortedRoles.indexOf(selectedRole)}`}
+              aria-labelledby={`role-tab-${sortedRoles.indexOf(selectedRole)}`}
+              tabIndex={0}
               className={styles.tabPanel}
             >
               <RoleCard role={selectedRole} />

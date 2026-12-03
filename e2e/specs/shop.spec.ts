@@ -167,14 +167,10 @@ test('a member opens a shop, lists as it, adds a contributor, and a shop sale st
   await teammate.context.close();
 });
 
-// PRODUCT DEFECT: the person asked to take over a shop is never told. POST /api/shops/[id]/ownership
-// creates the pending transfer, then sends the email and creates the in-app notification inside
-// one try block. When the email cannot be sent (locally there is no RESEND_API_KEY, and
-// getResendClient() throws), the catch swallows it and the notification is never written, so the
-// transferee has no link to /shop/transfer/[token] and the owner's screen gives no link to share
-// either. The route's own comment says the notification "does not depend on email". Seen: the
-// transferee's Notifications list only the shop invite; the transfer sits pending.
-test.fixme('the owner hands over the shop and it lands with exactly one owner', async ({
+// The person asked to take over a shop hears about it in the app whether or not email is
+// configured (locally there is no RESEND_API_KEY), and the owner always has the accept link to
+// pass on. It used to sit pending: the email threw and the notification was never written.
+test('the owner hands over the shop and it lands with exactly one owner', async ({
   page,
   browser,
 }, testInfo) => {
@@ -194,6 +190,8 @@ test.fixme('the owner hands over the shop and it lands with exactly one owner', 
       .fill(`Transfer Ownership to ${mate.fullName}`);
     await confirm.getByRole('button', { name: 'Send request' }).click();
     await expect(confirm).toBeHidden();
+    // No email provider locally: the owner is told, and is handed the link to send themselves.
+    await expect(main.getByRole('button', { name: 'Copy accept link' })).toBeVisible();
 
     await teammate.page.goto('/dashboard/notifications');
     await teammate.page

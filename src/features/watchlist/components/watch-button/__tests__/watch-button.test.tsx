@@ -61,12 +61,18 @@ describe('WatchButton', () => {
     expect(button).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('reports the on toggle state and swaps the label once the listing is watched', () => {
+  it('names the listing and keeps one name; aria-pressed carries the state (A-M9)', () => {
+    statusState.is_watching = true;
+    render(<WatchButton listingId="listing-1" listingTitle="Shimano Stella" />);
+
+    const button = screen.getByRole('button', { name: 'Save Shimano Stella' });
+    expect(button).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('says only "Save" when it has no title to name', () => {
     statusState.is_watching = true;
     render(<WatchButton listingId="listing-1" />);
-
-    const button = screen.getByRole('button', { name: 'Remove from Saved' });
-    expect(button).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   it('toggles the watch on click and confirms it with a toast', () => {
@@ -132,19 +138,27 @@ describe('WatchButton', () => {
     expect(mutate).not.toHaveBeenCalled();
   });
 
-  it('marks itself busy and disabled while the toggle is in flight', () => {
+  it('stays focusable while the toggle is in flight, busy and ignoring presses (A-S1)', () => {
     toggleState.isPending = true;
     render(<WatchButton listingId="listing-1" />);
 
     const button = screen.getByRole('button');
+    button.focus();
     expect(button).toHaveAttribute('aria-busy', 'true');
-    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    expect(button).not.toBeDisabled();
+    expect(button).toHaveFocus();
+    fireEvent.click(button);
+    expect(mutate).not.toHaveBeenCalled();
   });
 
-  it('disables itself while the watch status is still loading', () => {
+  it('ignores presses while the watch status is still loading', () => {
     statusState.isLoading = true;
     render(<WatchButton listingId="listing-1" />);
 
-    expect(screen.getByRole('button')).toBeDisabled();
+    const button = screen.getByRole('button');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(button);
+    expect(mutate).not.toHaveBeenCalled();
   });
 });

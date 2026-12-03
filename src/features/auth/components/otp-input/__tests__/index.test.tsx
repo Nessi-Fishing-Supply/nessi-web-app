@@ -148,6 +148,28 @@ describe('OtpInput', () => {
     });
   });
 
+  it('keeps the digit boxes mounted and the focused box focused while verifying (A-M15a)', async () => {
+    let reject: (error: Error) => void = () => {};
+    vi.mocked(verifyOtp).mockImplementationOnce(
+      () => new Promise((_, r) => (reject = r as (error: Error) => void)),
+    );
+    render(<OtpInput {...defaultProps} />);
+    const inputs = getDigitInputs();
+    await enterDigits(VALID_CODE);
+
+    // Verifying: the group is busy, the boxes are still there, and focus stayed in them.
+    expect(screen.getByRole('group', { name: 'Verification code' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    expect(screen.getByRole('status')).toHaveTextContent('Verifying code');
+    expect(inputs[CODE_LENGTH - 1]).toHaveFocus();
+
+    await act(async () => reject(new Error('Invalid OTP')));
+    await waitFor(() => expect(getDigitInputs()[0]).toHaveFocus());
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
   it('shows expired error message when error contains "expired"', async () => {
     vi.mocked(verifyOtp).mockRejectedValueOnce(new Error('Token has expired'));
     render(<OtpInput {...defaultProps} />);

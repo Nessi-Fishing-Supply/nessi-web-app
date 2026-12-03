@@ -37,11 +37,10 @@
     cursor: not-allowed;
   }
 
-  // ...but `loading` also renders a disabled button, and dimming the spinner to 38% would gut the
-  // one state that exists to be seen. aria-busy separates the two: a busy button keeps full opacity
-  // and keeps pointer events, so `cursor: wait` below can actually paint. `pointer-events: none`
-  // under a busy button would suppress it. The native `disabled` attribute blocks the click either
-  // way, so dropping it for the busy case costs nothing.
+  // A loading button is aria-disabled, never natively disabled (it must keep keyboard focus), and
+  // keeps full opacity so the spinner stays visible. aria-busy separates the two states: a busy
+  // button keeps pointer events, so `cursor: wait` below can actually paint. The `:not` guard stays
+  // so a button that is both disabled and loading still shows the spinner undimmed.
   &:disabled:not([aria-busy='true']) {
     opacity: 0.38;
     pointer-events: none;

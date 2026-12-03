@@ -46,7 +46,8 @@
     box-shadow: var(--shadow-focus-primary);
   }
 
-  &:disabled {
+  // aria-disabled, not :disabled: the button stays focusable while busy (audit A-S1).
+  &[aria-disabled='true'] {
     cursor: not-allowed;
     opacity: 0.6;
     transform: none;

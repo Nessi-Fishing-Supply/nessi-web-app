@@ -109,12 +109,19 @@ export default function PhotoGallery({
             photo.image_url ? (
               <SwiperSlide
                 key={photo.id || index}
-                onClick={() => onPhotoTap(index)}
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`Photo ${index + 1} of ${photos.length}`}
               >
-                <div className={styles.slide}>
+                {/* A real button, so the viewer opens from the keyboard on a multi-photo listing
+                    too (audit A-S2). Only the slide on screen is in the Tab order. */}
+                <button
+                  type="button"
+                  className={`${styles.slide} ${styles.slideButton}`}
+                  onClick={() => onPhotoTap(index)}
+                  tabIndex={index === currentIndex ? undefined : -1}
+                  aria-label={`View photo ${index + 1} of ${photos.length} full screen`}
+                >
                   <Image
                     src={photo.image_url}
                     alt={`${title} photo ${index + 1}`}
@@ -123,7 +130,7 @@ export default function PhotoGallery({
                     style={{ objectFit: 'cover' }}
                     priority={index === 0}
                   />
-                </div>
+                </button>
               </SwiperSlide>
             ) : null,
           )}

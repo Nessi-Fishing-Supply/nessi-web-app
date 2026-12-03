@@ -1,9 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { HiX } from 'react-icons/hi';
 import type { OfferStatus } from '@/features/messaging/types/offer';
+import type { AcceptedOfferResolution } from '@/features/messaging/utils/offer-state';
 import { formatPrice, formatPriceExact } from '@/features/shared/utils/format';
+import { formatCountdown } from '@/features/shared/utils/dates';
 
 import styles from './offer-bubble.module.scss';
 
@@ -22,16 +25,21 @@ interface OfferBubbleProps {
   onCheckout?: () => void;
   /** A line under the status for the viewer, such as "Waiting for Tom to answer". */
   hint?: string;
+  /**
+   * How an accepted offer ended (bought, sold, sold to someone else, taken down, expired). Replaces
+   * the status, countdown and checkout: nothing about it is live any more.
+   */
+  resolution?: AcceptedOfferResolution | null;
+  /** The buyer's "Make another offer", shown on an expired accepted offer that allows it. */
+  onOfferAgain?: () => void;
+  /** Why the last checkout attempt could not go ahead, said next to the button. */
+  checkoutProblem?: string | null;
   className?: string;
 }
 
 function getCountdown(expiresAt: Date): string {
-  const diff = expiresAt.getTime() - Date.now();
-  if (diff <= 0) return 'Expired';
-  const hours = Math.floor(diff / (1000 * 60 * 60));
-  const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  if (hours > 0) return `Expires in ${hours}h ${minutes}m`;
-  return `Expires in ${minutes}m`;
+  const left = formatCountdown(expiresAt);
+  return left ? `Expires in ${left}` : 'Expired';
 }
 
 export default function OfferBubble({
@@ -46,6 +54,9 @@ export default function OfferBubble({
   isCounter = false,
   onCheckout,
   hint,
+  resolution,
+  onOfferAgain,
+  checkoutProblem,
   className,
 }: OfferBubbleProps) {
   // Derived from the prop on every render; the tick only re-renders it each minute. Kept in state,
@@ -55,10 +66,10 @@ export default function OfferBubble({
   const countdown = getCountdown(expiresAt);
 
   useEffect(() => {
-    if (status !== 'pending' && status !== 'accepted') return;
+    if ((status !== 'pending' && status !== 'accepted') || resolution) return;
     const interval = setInterval(() => setTick((t) => t + 1), 60_000);
     return () => clearInterval(interval);
-  }, [status]);
+  }, [status, resolution]);
 
   const savingsCents = originalPrice - amount;
   const savingsPct = Math.round((savingsCents / originalPrice) * 100);
@@ -72,32 +83,63 @@ export default function OfferBubble({
           ? `${savingsPct}% off the listed price of ${formatPrice(originalPrice)}`
           : `Listed at ${formatPrice(originalPrice)}`}
       </p>
-      {status === 'pending' && <p className={styles.expiry}>{countdown}</p>}
-      {status === 'accepted' && onCheckout && countdown !== 'Expired' && (
-        <p className={styles.expiry}>{countdown.replace('Expires in', 'Price held for')}</p>
-      )}
-      {status === 'accepted' && (
-        <p className={`${styles.statusBadge} ${styles.accepted}`}>Accepted</p>
-      )}
-      {status === 'declined' && (
-        <p className={`${styles.statusBadge} ${styles.declined}`}>Declined</p>
-      )}
-      {status === 'countered' && (
-        <p className={`${styles.statusBadge} ${styles.countered}`}>Countered</p>
-      )}
-      {status === 'expired' && <p className={`${styles.statusBadge} ${styles.expired}`}>Expired</p>}
-      {hint && <p className={styles.note}>{hint}</p>}
-      {status === 'accepted' && onCheckout && (
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.btnAccept}
-            onClick={onCheckout}
-            aria-busy={isPending}
-          >
-            Check out at {formatPriceExact(amount)}
-          </button>
+      {resolution ? (
+        <div className={styles.resolution}>
+          <p className={`${styles.statusBadge} ${styles[`resolution_${resolution.kind}`] ?? ''}`}>
+            {resolution.title}
+          </p>
+          {resolution.detail && <p className={styles.note}>{resolution.detail}</p>}
+          {resolution.link && (
+            <Link href={resolution.link.href} className={styles.resolutionLink}>
+              {resolution.link.label}
+            </Link>
+          )}
+          {resolution.canOfferAgain && onOfferAgain && (
+            <div className={styles.actions}>
+              <button type="button" className={styles.btnCounter} onClick={onOfferAgain}>
+                Make another offer
+              </button>
+            </div>
+          )}
         </div>
+      ) : (
+        <>
+          {status === 'pending' && <p className={styles.expiry}>{countdown}</p>}
+          {status === 'accepted' && onCheckout && countdown !== 'Expired' && (
+            <p className={styles.expiry}>{countdown.replace('Expires in', 'Price held for')}</p>
+          )}
+          {status === 'accepted' && (
+            <p className={`${styles.statusBadge} ${styles.accepted}`}>Accepted</p>
+          )}
+          {status === 'declined' && (
+            <p className={`${styles.statusBadge} ${styles.declined}`}>Declined</p>
+          )}
+          {status === 'countered' && (
+            <p className={`${styles.statusBadge} ${styles.countered}`}>Countered</p>
+          )}
+          {status === 'expired' && (
+            <p className={`${styles.statusBadge} ${styles.expired}`}>Expired</p>
+          )}
+          {hint && <p className={styles.note}>{hint}</p>}
+          {status === 'accepted' && onCheckout && (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={styles.btnAccept}
+                onClick={onCheckout}
+                aria-busy={isPending}
+                aria-describedby={checkoutProblem ? 'offer-checkout-problem' : undefined}
+              >
+                Check out at {formatPriceExact(amount)}
+              </button>
+            </div>
+          )}
+          {status === 'accepted' && onCheckout && checkoutProblem && (
+            <p id="offer-checkout-problem" className={styles.problem} role="alert">
+              {checkoutProblem}
+            </p>
+          )}
+        </>
       )}
       {status === 'pending' && (onAccept || onCounter || onDecline) && (
         <div className={styles.actions}>

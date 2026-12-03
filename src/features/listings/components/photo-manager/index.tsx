@@ -40,6 +40,7 @@ interface PhotoManagerProps {
 
 interface SortableItemRenderProps {
   setNodeRef: (node: HTMLElement | null) => void;
+  setActivatorNodeRef: (node: HTMLElement | null) => void;
   style: React.CSSProperties;
   dragAttributes: Record<string, unknown>;
   dragListeners: Record<string, unknown>;
@@ -69,12 +70,10 @@ function SortableItem({
   return (
     <div role="listitem">
       {children({
-        // The tile is both the sortable node and its only activator, so Space on the tile's own
-        // Delete button deletes rather than picking the tile up.
-        setNodeRef: (node) => {
-          setNodeRef(node);
-          setActivatorNodeRef(node);
-        },
+        // The tile is the sortable node; a handle inside it, beside (not around) Delete, is the
+        // only activator, so Space on Delete deletes rather than picking the tile up.
+        setNodeRef,
+        setActivatorNodeRef,
         style,
         dragAttributes: attributes as unknown as Record<string, unknown>,
         dragListeners: listeners as Record<string, unknown>,
@@ -300,7 +299,7 @@ export default function PhotoManager({
             >
               {photos.map((photo, index) => (
                 <SortableItem key={photo.id} id={photo.id}>
-                  {({ setNodeRef, style, dragAttributes, dragListeners }) => (
+                  {({ setNodeRef, setActivatorNodeRef, style, dragAttributes, dragListeners }) => (
                     <PhotoThumbnail
                       photo={{
                         id: photo.id,
@@ -316,6 +315,7 @@ export default function PhotoManager({
                       onDelete={() => setShowDeleteConfirm(photo.id)}
                       isCover={index === 0}
                       setNodeRef={setNodeRef}
+                      setActivatorNodeRef={setActivatorNodeRef}
                       style={style}
                       dragAttributes={dragAttributes}
                       dragListeners={dragListeners}
@@ -324,17 +324,20 @@ export default function PhotoManager({
                 </SortableItem>
               ))}
 
+              {/* Its own list item: a bare button directly inside role="list" is invalid (A-S8). */}
               {canAddMore && (
-                <button
-                  type="button"
-                  className={styles.addButton}
-                  onClick={handleAddClick}
-                  aria-label="Add more photos"
-                  aria-describedby={describedBy}
-                  data-error-focus={invalid || undefined}
-                >
-                  <HiPlus className={styles.addButtonIcon} aria-hidden="true" />
-                </button>
+                <div role="listitem" className={styles.addItem}>
+                  <button
+                    type="button"
+                    className={styles.addButton}
+                    onClick={handleAddClick}
+                    aria-label="Add more photos"
+                    aria-describedby={describedBy}
+                    data-error-focus={invalid || undefined}
+                  >
+                    <HiPlus className={styles.addButtonIcon} aria-hidden="true" />
+                  </button>
+                </div>
               )}
             </div>
           </SortableContext>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { addressTitle } from '@/features/addresses/utils/format-address';
 import { HiOutlineLocationMarker, HiPlus } from 'react-icons/hi';
 import Button from '@/components/controls/button';
@@ -16,6 +17,13 @@ interface AddressStepProps {
   onAdd: () => void;
   /** The member's name, which every parcel is addressed to. */
   recipientName: string;
+  /**
+   * An address that was just added: its radio takes focus as soon as it renders, so saving the
+   * add-address sheet does not leave focus on the page heading or <body> (audit A-M15c).
+   */
+  focusId?: string | null;
+  /** Called once `focusId`'s radio has taken focus. */
+  onFocused?: () => void;
 }
 
 /**
@@ -29,7 +37,21 @@ export default function AddressStep({
   onSelect,
   onAdd,
   recipientName,
+  focusId = null,
+  onFocused,
 }: AddressStepProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!focusId) return;
+    const radio = listRef.current?.querySelector<HTMLInputElement>(
+      `input[type="radio"][value="${CSS.escape(focusId)}"]`,
+    );
+    if (!radio) return;
+    radio.focus();
+    onFocused?.();
+  }, [focusId, addresses, onFocused]);
+
   if (isLoading) {
     return (
       <SkeletonGroup label="Loading your addresses" className={styles.list}>
@@ -63,7 +85,7 @@ export default function AddressStep({
     <fieldset className={styles.fieldset}>
       <legend className={styles.legend}>Ship to</legend>
 
-      <div className={styles.list}>
+      <div className={styles.list} ref={listRef}>
         {addresses.map((address) => {
           const checked = address.id === selectedId;
           return (

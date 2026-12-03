@@ -46,11 +46,18 @@ import PayStep, {
 import OrderSummary from '@/features/checkout/components/order-summary';
 import HoldNotice from '@/features/checkout/components/hold-notice';
 import ProblemBanner from '@/features/checkout/components/problem-banner';
+import { useFocusOnChange } from '@/features/shared/hooks/use-focus-on-change';
 import styles from './checkout-flow.module.scss';
 
 type Step = 'address' | 'review' | 'pay';
 const STEP_NUMBER: Record<Step, number> = { address: 1, review: 2, pay: 3 };
 const STEP_BY_NUMBER: Step[] = ['address', 'review', 'pay'];
+/** The visually hidden heading each step opens with; focus moves to it on every step change. */
+const STEP_HEADING: Record<Step, string> = {
+  address: 'Step 1 of 3: Shipping address',
+  review: 'Step 2 of 3: Review your order',
+  pay: 'Step 3 of 3: Pay',
+};
 
 type PayState =
   | { for: string; state: 'loading' }
@@ -142,6 +149,15 @@ export default function CheckoutFlow() {
       ? urlStep
       : 'review'
     : 'address';
+
+  // Continue swaps the step body and the button that had focus goes with it. Move focus to the
+  // new step's heading so a keyboard user keeps their place and a screen reader says where they
+  // are (audit A-S9), as the sell wizards do.
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  // A just-saved address: its radio takes focus once the refreshed list renders it (A-M15c).
+  const [focusAddressId, setFocusAddressId] = useState<string | null>(null);
+  const clearFocusAddress = useCallback(() => setFocusAddressId(null), []);
+  useFocusOnChange(stepHeadingRef, step);
 
   const goTo = useCallback(
     (next: Step) => {
@@ -433,6 +449,8 @@ export default function CheckoutFlow() {
         onSelect={setSelectedAddressId}
         onAdd={() => setIsAddOpen(true)}
         recipientName={memberName ?? ''}
+        focusId={focusAddressId}
+        onFocused={clearFocusAddress}
       />
     );
     action = {
@@ -535,11 +553,12 @@ export default function CheckoutFlow() {
         ariaLabel="Checkout steps"
         className={styles.stepper}
         steps={[
-          { label: 'Address', skipped: !needsAddress },
+          { label: 'Address', skipped: !needsAddress, disabled: !needsAddress },
           { label: 'Review' },
           { label: 'Pay' },
         ]}
         current={STEP_NUMBER[step]}
+        reachable={reachable}
         onStepClick={(n) => {
           if (n === 1 && !needsAddress) return;
           if (n <= reachable) goTo(STEP_BY_NUMBER[n - 1]);
@@ -573,7 +592,12 @@ export default function CheckoutFlow() {
       </div>
 
       <div className={styles.layout}>
-        <div className={styles.main}>{main}</div>
+        <div className={styles.main}>
+          <h2 ref={stepHeadingRef} tabIndex={-1} className="sr-only">
+            {STEP_HEADING[step]}
+          </h2>
+          {main}
+        </div>
         <aside className={styles.aside} aria-label="Order summary">
           <OrderSummary
             itemCount={summaryNumbers.itemCount}
@@ -599,7 +623,10 @@ export default function CheckoutFlow() {
       <AddressFormModal
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
-        onSaved={(address) => setSelectedAddressId(address.id)}
+        onSaved={(address) => {
+          setSelectedAddressId(address.id);
+          setFocusAddressId(address.id);
+        }}
       />
     </Container>
   );

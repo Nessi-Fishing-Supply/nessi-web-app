@@ -234,7 +234,7 @@ export default function ListingRow({
               type="button"
               className={`${styles.price} ${styles.priceEditable}`}
               onClick={() => onPriceClick?.(listing)}
-              aria-label={`Edit price: ${price}`}
+              aria-label={`Edit price of ${listing.title}, now ${price}`}
             >
               {price}
               <HiOutlinePencil className={styles.priceIcon} aria-hidden="true" />

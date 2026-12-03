@@ -68,7 +68,6 @@ export default function FollowingCard({ item }: FollowingCardProps) {
           variant="danger"
           outline
           loading={isPending}
-          disabled={isPending}
           onClick={() => mutate(true)}
           ariaLabel={`Unfollow ${item.name}`}
         >

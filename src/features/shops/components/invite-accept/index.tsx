@@ -10,6 +10,7 @@ import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useToast } from '@/components/indicators/toast/context';
 import type { InvitePageData } from '@/features/shops/types/invite';
 import styles from './invite-accept.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 interface Props {
   invite: InvitePageData;
@@ -51,11 +52,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
     });
   };
 
-  const expiryDate = new Date(invite.expiresAt).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const expiryDate = formatDate(invite.expiresAt, { style: 'long' });
 
   // Non-pending states
   if (invite.status === 'expired') {

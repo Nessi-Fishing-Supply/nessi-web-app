@@ -3,6 +3,7 @@ import {
   VERIFICATION_WINDOW_DAYS,
   notShippedReportOpensAt,
 } from '@/features/orders/utils/lifecycle';
+import { formatDate } from '@/features/shared/utils/dates';
 
 /**
  * The seller's words for an order, in one place: the Sales row, the seller's order panel, the
@@ -69,7 +70,7 @@ export type SellerOrderView = {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function shortDate(iso: string | Date): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return formatDate(iso, { style: 'short' });
 }
 
 function addDays(iso: string, days: number): Date {
@@ -337,11 +338,36 @@ export const SELLER_TONE_PILL = {
 
 export type SalesTab = 'action_required' | 'shipped' | 'under_review' | 'completed';
 
-export const SALES_TABS: { key: SalesTab; label: string; statuses: string[] }[] = [
-  { key: 'action_required', label: 'To do', statuses: ['paid'] },
-  { key: 'shipped', label: 'Shipped', statuses: ['shipped', 'delivered', 'verification'] },
-  { key: 'under_review', label: 'Under review', statuses: ['disputed'] },
-  { key: 'completed', label: 'Completed', statuses: ['released', 'refunded'] },
+/**
+ * The tabs read for both fulfillment methods: "To do" is shipping or handing over, and "With buyer"
+ * holds a parcel on its way and a pickup already collected (it was "Shipped", which filed a
+ * collected pickup under a word that does not describe it). `empty` is the line for an empty tab.
+ */
+export const SALES_TABS: { key: SalesTab; label: string; statuses: string[]; empty: string }[] = [
+  {
+    key: 'action_required',
+    label: 'To do',
+    statuses: ['paid'],
+    empty: 'Nothing to ship or hand over right now.',
+  },
+  {
+    key: 'shipped',
+    label: 'With buyer',
+    statuses: ['shipped', 'delivered', 'verification'],
+    empty: 'Nothing on its way or with a buyer right now.',
+  },
+  {
+    key: 'under_review',
+    label: 'Under review',
+    statuses: ['disputed'],
+    empty: 'No sales under review.',
+  },
+  {
+    key: 'completed',
+    label: 'Completed',
+    statuses: ['released', 'refunded'],
+    empty: 'No completed sales yet.',
+  },
 ];
 
 export function salesTabFor(status: string): SalesTab {

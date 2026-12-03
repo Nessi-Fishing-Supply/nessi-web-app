@@ -118,7 +118,7 @@ test('a new seller lists, sells, ships and is paid, and the buyer’s review lan
     await expect(
       main
         .getByRole('navigation', { name: 'Sales status filter' })
-        .getByRole('button', { name: 'Shipped 1' }),
+        .getByRole('button', { name: 'With buyer 1' }),
     ).toBeVisible();
   });
 

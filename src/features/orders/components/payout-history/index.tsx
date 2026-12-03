@@ -5,14 +5,7 @@ import { formatPriceExact } from '@/features/shared/utils/format';
 import { usePayoutHistory } from '@/features/orders/hooks/use-payout-history';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import styles from './payout-history.module.scss';
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
+import { formatDate } from '@/features/shared/utils/dates';
 
 export default function PayoutHistory() {
   const { data, isLoading } = usePayoutHistory();

@@ -45,6 +45,19 @@ describe('LoginForm', () => {
     });
   });
 
+  it('validates an empty submit inline instead of with the browser bubble (A-M13)', async () => {
+    render(<LoginForm />);
+    expect(document.querySelector('form')).toHaveAttribute('novalidate');
+    await act(async () => {
+      fireEvent.submit(document.querySelector('form')!);
+    });
+    await waitFor(() => expect(screen.getByText('Email is required')).toBeInTheDocument());
+    expect(screen.getByText('Password is required')).toBeInTheDocument();
+    expect(document.getElementById('email')).toHaveAttribute('aria-invalid', 'true');
+    expect(document.getElementById('email')).toHaveFocus();
+    expect(loginMock).not.toHaveBeenCalled();
+  });
+
   it('renders reset password link', () => {
     render(<LoginForm />);
     expect(screen.getByText(/reset your password/i)).toBeInTheDocument();

@@ -38,6 +38,9 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
+      // Busy or still loading: the press is ignored rather than the button disabled, so a
+      // keyboard user's focus stays on it (audit A-S1).
+      if (isPending || isStatusLoading) return;
 
       if (!isAuthenticated) {
         // The sign-in dialog is the gate; once signed in the listing is saved, unless it already
@@ -88,18 +91,30 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
         });
       }
     },
-    [isAuthenticated, isWatching, listingId, listingTitle, mutate, showToast],
+    [
+      isAuthenticated,
+      isPending,
+      isStatusLoading,
+      isWatching,
+      listingId,
+      listingTitle,
+      mutate,
+      showToast,
+    ],
   );
 
-  const isDisabled = isPending || isStatusLoading;
-  const ariaLabel = isWatching ? 'Remove from Saved' : 'Save';
+  const isInert = isPending || isStatusLoading;
+  // One constant name that says which listing; `aria-pressed` carries saved / not saved. A grid of
+  // cards used to read as forty identical "Save" buttons, and the saved state renamed itself to
+  // "Remove from Saved, pressed" (audit A-M9).
+  const ariaLabel = listingTitle ? `Save ${listingTitle}` : 'Save';
 
   return (
     <button
       type="button"
       className={[styles.button, isWatching && styles.watched, className].filter(Boolean).join(' ')}
       onClick={handleClick}
-      disabled={isDisabled}
+      aria-disabled={isInert || undefined}
       aria-label={ariaLabel}
       aria-pressed={isWatching}
       aria-busy={isPending}

@@ -8,10 +8,11 @@ export const OFFER_DEFAULT_PREFILL_PERCENTAGE = 0.8;
 /**
  * The thread's line when an offer is accepted. Both people read it, so it names neither: it once
  * told the buyer "The buyer has 4 hours". The hours are the constant that sets the accepted
- * offer's `expires_at`, which the offer bubble counts down, so the two always agree.
+ * offer's `expires_at`, which the offer bubble counts down, so the two always agree. Accepting
+ * does not reserve the item, so the line does not say it is held.
  */
 export function acceptedOfferMessage(amountCents: number): string {
-  return `Offer of ${formatPriceExact(amountCents)} accepted. The price is held for checkout for ${OFFER_CHECKOUT_WINDOW_HOURS} hours.`;
+  return `Offer of ${formatPriceExact(amountCents)} accepted. This price is good for ${OFFER_CHECKOUT_WINDOW_HOURS} hours. The item stays for sale until someone checks out.`;
 }
 
 export function validateOfferAmount(

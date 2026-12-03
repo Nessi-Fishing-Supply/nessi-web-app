@@ -158,11 +158,7 @@ function SalesPageContent() {
             </Link>
           </div>
         ) : filteredOrders.length === 0 ? (
-          <p className={styles.emptyText}>
-            {activeTab === 'action_required'
-              ? 'Nothing to ship or hand over right now.'
-              : `No ${currentTabConfig.label.toLowerCase()} orders.`}
-          </p>
+          <p className={styles.emptyText}>{currentTabConfig.empty}</p>
         ) : (
           <ul className={styles.list}>
             {filteredOrders.map((order) => {

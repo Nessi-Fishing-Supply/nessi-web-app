@@ -64,6 +64,23 @@ afterEach(() => {
 });
 
 describe('SellerOrderPanel', () => {
+  it('the Item region has one named link to the listing and no nameless photo link', () => {
+    const { container } = render(
+      <SellerOrderPanel
+        order={order()}
+        payoutsReady={false}
+        onClose={noop}
+        onShip={noop}
+        onMarkPickedUp={noop}
+      />,
+    );
+    const item = screen.getByRole('region', { name: 'Item' });
+    for (const a of Array.from(item.querySelectorAll('a'))) {
+      expect(a.textContent?.trim() || a.getAttribute('aria-label')).toBeTruthy();
+    }
+    expect(container.querySelectorAll('a[href="/listing/listing-1"]')).toHaveLength(1);
+  });
+
   it('shows the full ship-to address, recipient and phone included', () => {
     render(
       <SellerOrderPanel

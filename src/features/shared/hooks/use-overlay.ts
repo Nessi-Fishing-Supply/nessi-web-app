@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
+import { restoreFocus } from '@/features/shared/utils/focus';
 import { useIsMounted } from './use-is-mounted';
 
 /**
@@ -108,6 +109,16 @@ export function useOverlay<T extends HTMLElement = HTMLDivElement>({
     if (isOpen) returnFocusRef.current = returnFocusTo ?? null;
   }, [isOpen, returnFocusTo]);
 
+  // Tells the restore cleanup below whether it is running because the component is unmounting.
+  // Declared first so that, on unmount, React runs this cleanup before the restore cleanup.
+  const unmountingRef = useRef(false);
+  useEffect(() => {
+    unmountingRef.current = false;
+    return () => {
+      unmountingRef.current = true;
+    };
+  }, []);
+
   // Remember the opener and move focus into the overlay
   useEffect(() => {
     if (!isOpen) return;
@@ -117,14 +128,40 @@ export function useOverlay<T extends HTMLElement = HTMLDivElement>({
     return () => cancelAnimationFrame(frame);
   }, [isOpen]);
 
-  // Restore focus on close — an explicit returnFocusTo wins over the captured opener
+  // Restore focus when the overlay closes: either `isOpen` flips to false while it stays mounted,
+  // or the parent unmounts it while open (`{open && <Sheet isOpen … />}`), which never flips
+  // `isOpen` at all and used to leave focus on <body> (audit A-S5). An explicit returnFocusTo wins
+  // over the captured opener; when the target is gone (its row was deleted) focus goes to the
+  // page heading or the main landmark instead of <body>.
   useEffect(() => {
-    if (isOpen || !wasOpenRef.current) return;
-    wasOpenRef.current = false;
-    const target = returnFocusRef.current ?? triggerRef.current;
-    returnFocusRef.current = null;
-    triggerRef.current = null;
-    target?.focus();
+    if (!isOpen) return;
+    return () => {
+      if (!wasOpenRef.current) return;
+      const unmounting = unmountingRef.current;
+      const active = document.activeElement as HTMLElement | null;
+      // On unmount, only reclaim focus that was lost with the overlay. If the page has already
+      // moved focus somewhere real (a step heading, the next field), leave it there.
+      if (
+        unmounting &&
+        active &&
+        active !== document.body &&
+        active.isConnected &&
+        // Read at cleanup on purpose: the container mounts after `isOpen` flips (portal), so
+        // there is no node to capture when this effect starts.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+        !containerRef.current?.contains(active)
+      ) {
+        wasOpenRef.current = false;
+        returnFocusRef.current = null;
+        triggerRef.current = null;
+        return;
+      }
+      wasOpenRef.current = false;
+      const target = returnFocusRef.current ?? triggerRef.current;
+      returnFocusRef.current = null;
+      triggerRef.current = null;
+      restoreFocus(target);
+    };
   }, [isOpen]);
 
   // Escape key and focus trap

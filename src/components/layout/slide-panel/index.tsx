@@ -23,10 +23,15 @@ const SlidePanel: React.FC<SlidePanelProps> = ({ isOpen, onClose, children, aria
     onClose,
   });
 
-  // Desktop: render inline
+  // Desktop: render inline, as a named region — the same name the phone's dialog carries, so the
+  // panel is a landmark a screen reader can jump to rather than an anonymous column.
   if (isDesktop) {
     if (!isOpen) return null;
-    return <div className={styles.desktopPanel}>{children}</div>;
+    return (
+      <section className={styles.desktopPanel} aria-label={ariaLabel}>
+        {children}
+      </section>
+    );
   }
 
   // Pre-mount, or no #modal-root to portal into

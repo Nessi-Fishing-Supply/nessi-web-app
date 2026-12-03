@@ -167,6 +167,14 @@
   }
 }
 
+/* The title link clips its text (ellipsis), so a ::after hit area would be cut off. Padding paired
+   with an equal negative margin grows the tappable box past 44px without moving anything
+   (audit A-M10: it measured 134x17). */
+a.title {
+  padding-block: var(--spacing-400);
+  margin-block: calc(var(--spacing-400) * -1);
+}
+
 ////////////////////
 /// Metrics — views, watching, age, in the DS's order and rendered unconditionally.
 /// A zero is information: "0 views" is exactly what a seller opens this page to find out.
@@ -262,19 +270,20 @@
 }
 
 ////////////////////
-/// Sold — the DS's 60% opacity state.
+/// Sold — the DS's dimmed state, at 70% rather than the DS's 60%.
 ///
-/// Group opacity composites the whole subtree against the sand page, which costs contrast: at 0.6
-/// the darkest ink available measures 5.96:1 and everything lighter falls under AA. neutral-900
-/// survives at 4.63:1, neutral-700 drops to 3.00:1 and the primary pill drops to 3.05:1. So the
-/// state ships as the DS draws it, and the text inside it is re-weighted to the one ink that still
-/// clears 4.5:1. Accessibility outranks the DS; here they can both be had.
+/// Group opacity composites the whole subtree against the sand ground, which costs contrast. At 0.6
+/// even neutral-900 measured 4.36:1 on the raised row in the accessibility audit (A-S6), under the
+/// 4.5:1 AA bar for the title, price, stats and Sold pill. At 0.7 neutral-900 measures 5.51:1 on
+/// the page and 5.83:1 on the raised row, and the row still reads as dimmed. neutral-700 cannot
+/// survive any dimming (3.23:1 at 0.7), so the text inside is re-weighted to neutral-900.
+/// Accessibility outranks the DS; here they can both be had.
 ////////////////////
 
 /* The CONTENT dims, never the surface: a translucent surface let the swipe panel behind it show
    through, painting Edit and Delete over a sold row's price. The ground stays opaque. */
 .sold .surface > * {
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .sold .metrics,
@@ -282,7 +291,7 @@
   color: var(--color-neutral-900);
 }
 
-/* 4.63:1 after the 0.6 composite — the tinted primary chip measures 3.05:1 and cannot be used. */
+/* Clears 4.5:1 after the 0.7 composite; the tinted primary chip does not and cannot be used. */
 .soldPill {
   background-color: var(--surface-overlay);
   color: var(--color-neutral-900);

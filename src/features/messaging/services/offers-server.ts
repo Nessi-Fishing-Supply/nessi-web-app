@@ -400,7 +400,7 @@ export async function counterOfferServer(
   return counterOffer;
 }
 
-/** The member's offers still in play, as buyer or seller: pending or accepted, and in date. */
+/** The member's offers still in play, as buyer or seller: pending or accepted, in date, unused. */
 export async function getLiveOffersForMemberServer(userId: string): Promise<Offer[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -409,6 +409,8 @@ export async function getLiveOffersForMemberServer(userId: string): Promise<Offe
     .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
     .in('status', ['pending', 'accepted'])
     .gt('expires_at', new Date().toISOString())
+    // An accepted offer an order already used is done, not in play.
+    .is('consumed_at', null)
     .order('created_at', { ascending: false })
     .limit(100);
   if (error) throw new Error(`Failed to list live offers: ${error.message}`);

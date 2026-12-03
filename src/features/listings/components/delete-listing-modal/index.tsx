@@ -39,9 +39,9 @@ export default function DeleteListingModal({
       dismissOnScrim={false}
     >
       <div className={styles.content}>
-        <h3 id={titleId} className={styles.title}>
+        <h2 id={titleId} className={styles.title}>
           {isDraft ? 'Delete this draft?' : 'Delete this listing?'}
-        </h3>
+        </h2>
         <p className={styles.listingTitle}>{listing.title}</p>
         <p className={styles.warning}>
           {isDraft
@@ -55,13 +55,7 @@ export default function DeleteListingModal({
         )}
 
         <div className={styles.actions}>
-          <Button
-            variant="danger"
-            fullWidth
-            onClick={onConfirm}
-            loading={loading}
-            disabled={loading}
-          >
+          <Button variant="danger" fullWidth onClick={onConfirm} loading={loading}>
             {isDraft ? 'Delete draft' : 'Delete listing'}
           </Button>
           <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>

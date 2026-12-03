@@ -22,6 +22,7 @@ import { getShopsOwnedByMemberServer } from '@/features/shops/services/shop-serv
 import ReviewsSection from '@/features/reviews/components/reviews-section';
 import { getReviewsForSubjectServer } from '@/features/reviews/services/review-server';
 import Pill from '@/components/indicators/pill';
+import LocalDate from '@/components/indicators/local-date';
 import { loadMemberPage } from './load-member-page';
 import styles from './member-profile.module.scss';
 
@@ -81,11 +82,6 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       : Promise.resolve({ reviews: [], total: 0, nextOffset: null }),
   ]);
 
-  const memberSince = new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(member.created_at));
-
   const sales = member.total_transactions ?? 0;
   const followers = member.follower_count ?? 0;
   const facts = [
@@ -99,7 +95,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
       initialCount={followers}
     />,
     ...(member.home_state ? [`Based in ${member.home_state}`] : []),
-    `Member since ${memberSince}`,
+    <LocalDate
+      key="since"
+      value={member.created_at}
+      format="monthYear"
+      style="long"
+      prefix="Member since"
+    />,
     ...(member.is_seller && member.response_time_hours != null
       ? [`Replies in about ${member.response_time_hours}h`]
       : []),

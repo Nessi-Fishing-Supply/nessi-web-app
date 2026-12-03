@@ -40,10 +40,13 @@ export default function RecentlySoldTicker({ sales, className }: RecentlySoldTic
         <span className={styles.headerLabel}>Recently sold</span>
         <span className={styles.pulse} aria-hidden="true" />
       </div>
+      {/* Focusable: below md the rows scroll sideways and hold nothing a keyboard can reach, so
+          the list itself takes focus and the arrow keys scroll it (audit A-M7). */}
       <ul
         className={styles.feed}
         aria-label="Recently sold items"
         data-count={Math.min(sales.length, 3)}
+        tabIndex={0}
       >
         {sales.map((sale, index) => (
           <li key={index} className={styles.row}>

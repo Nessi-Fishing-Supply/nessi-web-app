@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Offer } from '@/features/messaging/types/offer';
-import { effectiveOfferStatus, offerAddressee, offerRoleFor, pickLiveOffer } from '../offer-state';
+import {
+  acceptedOfferResolution,
+  effectiveOfferStatus,
+  listingAvailability,
+  offerAddressee,
+  offerRoleFor,
+  pickLiveOffer,
+} from '../offer-state';
 
 const BUYER = 'buyer-id';
 const SELLER = 'seller-id';
@@ -83,5 +90,82 @@ describe('pickLiveOffer', () => {
   });
   it('is undefined without offers', () => {
     expect(pickLiveOffer([], NOW)).toBeUndefined();
+  });
+});
+
+describe('listingAvailability', () => {
+  it('reads active and reserved listings as available', () => {
+    expect(listingAvailability({ status: 'active' })).toBe('available');
+    expect(listingAvailability({ status: 'reserved' })).toBe('available');
+  });
+  it('reads a sold listing as sold', () => {
+    expect(listingAvailability({ status: 'sold' })).toBe('sold');
+  });
+  it('reads a delisted, deleted or unreadable listing as unavailable', () => {
+    expect(listingAvailability({ status: 'archived' })).toBe('unavailable');
+    expect(listingAvailability({ status: 'active', deleted_at: NOW.toISOString() })).toBe(
+      'unavailable',
+    );
+    expect(listingAvailability(null)).toBe('unavailable');
+  });
+});
+
+describe('a used, sold-elsewhere or lapsed accepted offer', () => {
+  const accepted = (o: Partial<Offer> = {}) =>
+    offer({ status: 'accepted', expires_at: later(3), ...o });
+  const used = { consumed_at: NOW.toISOString(), consumed_order_id: 'order-9' };
+
+  it('is no longer a checkout for the buyer once an order used it', () => {
+    expect(offerRoleFor(accepted(used), BUYER, NOW)).toBe('none');
+    expect(offerRoleFor(accepted(used), SELLER, NOW)).toBe('none');
+  });
+
+  it('reads "Bought at" with the order for the buyer and "Sold at" with the sale for the seller', () => {
+    expect(acceptedOfferResolution(accepted(used), BUYER, 'sold', NOW)).toEqual({
+      kind: 'bought',
+      title: 'Bought at $80',
+      link: { href: '/dashboard/orders?orderId=order-9', label: 'View your order' },
+    });
+    expect(acceptedOfferResolution(accepted(used), SELLER, 'sold', NOW)).toEqual({
+      kind: 'sold',
+      title: 'Sold at $80',
+      link: { href: '/dashboard/sales?orderId=order-9', label: 'View the sale' },
+    });
+  });
+
+  it('says plainly when the item sold to someone else, with no checkout', () => {
+    const buyerView = acceptedOfferResolution(accepted(), BUYER, 'sold', NOW);
+    expect(buyerView?.kind).toBe('sold_elsewhere');
+    expect(buyerView?.title).toBe('Sold to another buyer');
+    expect(acceptedOfferResolution(accepted(), SELLER, 'sold', NOW)?.title).toBe(
+      'Sold to another buyer',
+    );
+    expect(offerRoleFor(accepted(), BUYER, NOW, 'sold')).toBe('none');
+    expect(offerRoleFor(accepted(), SELLER, NOW, 'sold')).toBe('none');
+  });
+
+  it('says plainly when the listing was taken down, with no checkout', () => {
+    const r = acceptedOfferResolution(accepted(), BUYER, 'unavailable', NOW);
+    expect(r?.kind).toBe('unavailable');
+    expect(r?.title).toBe('No longer listed');
+    expect(offerRoleFor(accepted(), BUYER, NOW, 'unavailable')).toBe('none');
+  });
+
+  it('says an accepted offer expired, and offers the buyer another while the item is available', () => {
+    const lapsed = accepted({ expires_at: later(-1) });
+    expect(acceptedOfferResolution(lapsed, BUYER, 'available', NOW)).toMatchObject({
+      kind: 'checkout_expired',
+      title: 'Offer expired',
+      canOfferAgain: true,
+    });
+    expect(acceptedOfferResolution(lapsed, SELLER, 'available', NOW)).toMatchObject({
+      canOfferAgain: false,
+    });
+    expect(acceptedOfferResolution(lapsed, BUYER, 'sold', NOW)?.kind).toBe('sold_elsewhere');
+  });
+
+  it('is nothing to resolve while the window is open and the item is available', () => {
+    expect(acceptedOfferResolution(accepted(), BUYER, 'available', NOW)).toBeNull();
+    expect(acceptedOfferResolution(offer(), BUYER, 'sold', NOW)).toBeNull();
   });
 });

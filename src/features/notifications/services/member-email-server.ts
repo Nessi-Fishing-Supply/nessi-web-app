@@ -32,7 +32,12 @@ export async function sendMemberEmail(params: {
     if (!to) return false;
 
     const { sendEmail } = await import('@/features/email/services/send-email');
-    await sendEmail({ to, subject: params.subject, html: params.html });
+    const result = await sendEmail({ to, subject: params.subject, html: params.html });
+    // Resend refuses a message by answering `{ error }`, not by throwing.
+    if ((result as { error?: unknown } | undefined)?.error) {
+      console.error('[sendMemberEmail] refused:', (result as { error: unknown }).error);
+      return false;
+    }
     return true;
   } catch (err) {
     console.error('[sendMemberEmail] failed:', err);

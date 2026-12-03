@@ -3,6 +3,17 @@ import { orderSellerRecipients } from '@/features/orders/services/order-recipien
 import { createAdminClient } from '@/libs/supabase/admin';
 import { sendEmail } from '@/features/email/services/send-email';
 import { orderDisputed } from '@/features/email/templates/order-disputed';
+import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
+
+/** An email that fails is logged; it never stops the dispute from being recorded or told in-app. */
+function logEmailFailure(orderId: string) {
+  return (error: unknown) =>
+    console.error('charge.dispute.created: dispute email failed', {
+      orderId,
+      error: String(error),
+    });
+}
 
 export async function handleChargeDisputeCreated(event: Stripe.Event): Promise<void> {
   const dispute = event.data.object as Stripe.Dispute;
@@ -91,7 +102,31 @@ async function disputeOrder(
   const listingTitle = listing?.title ?? 'your item';
 
   // The seller side: the member, or a shop's Orders staff (the shop is the seller of record).
-  for (const sellerId of await orderSellerRecipients(order)) {
+  const sellerIds = await orderSellerRecipients(order);
+
+  // In-app first: it does not depend on email being configured.
+  for (const sellerId of sellerIds) {
+    dispatchNotification({
+      userId: sellerId,
+      type: 'order_problem_reported',
+      title: "The buyer's bank disputed a payment",
+      body: `${listingTitle}. Your payment is on hold while the dispute is settled.`,
+      data: { order_id: order.id, dispute_id: disputeId },
+      link: notificationLinks.sellerOrder(order.id),
+    });
+  }
+  if (order.buyer_id) {
+    dispatchNotification({
+      userId: order.buyer_id,
+      type: 'order_problem_received',
+      title: 'Your bank disputed a payment',
+      body: `${listingTitle}. The seller's payment is on hold while the dispute is settled.`,
+      data: { order_id: order.id, dispute_id: disputeId },
+      link: notificationLinks.buyerOrder(order.id),
+    });
+  }
+
+  for (const sellerId of sellerIds) {
     const [{ data: seller }, { data: sellerAuthUser }] = await Promise.all([
       admin.from('members').select('id, first_name').eq('id', sellerId).single(),
       admin.auth.admin.getUserById(sellerId),
@@ -103,7 +138,7 @@ async function disputeOrder(
         orderId: order.id,
         role: 'seller',
       });
-      sendEmail({ to: sellerAuthUser.user.email, ...template }).catch(() => {});
+      sendEmail({ to: sellerAuthUser.user.email, ...template }).catch(logEmailFailure(order.id));
     }
   }
 
@@ -124,6 +159,6 @@ async function disputeOrder(
       orderId: order.id,
       role: 'buyer',
     });
-    sendEmail({ to: order.buyer_email, ...template }).catch(() => {});
+    sendEmail({ to: order.buyer_email, ...template }).catch(logEmailFailure(order.id));
   }
 }

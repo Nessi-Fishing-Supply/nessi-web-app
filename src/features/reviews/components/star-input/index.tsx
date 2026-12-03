@@ -31,14 +31,20 @@ export default function StarInput({ value, onChange, error, disabled = false }: 
   const errorId = `${name}-error`;
 
   return (
+    // radiogroup: aria-required and aria-invalid are not allowed on the fieldset's implicit
+    // group role and were ignored (audit A-N10).
     <fieldset
       className={styles.fieldset}
+      role="radiogroup"
+      aria-labelledby={`${name}-legend`}
       aria-required="true"
       aria-invalid={error ? true : undefined}
       aria-describedby={error ? errorId : undefined}
       disabled={disabled}
     >
-      <legend className={styles.legend}>Your rating</legend>
+      <legend id={`${name}-legend`} className={styles.legend}>
+        Your rating
+      </legend>
       <div className={styles.row}>
         {STARS.map((star) => {
           const filled = star <= value;

@@ -369,13 +369,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
               {formError}
             </p>
           )}
-          <Button
-            variant="primary"
-            fullWidth
-            onClick={handleSave}
-            loading={saving}
-            disabled={saving}
-          >
+          <Button variant="primary" fullWidth onClick={handleSave} loading={saving}>
             Save changes
           </Button>
           <Button variant="secondary" fullWidth outline onClick={handleCancel} disabled={saving}>

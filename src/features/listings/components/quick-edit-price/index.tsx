@@ -184,7 +184,7 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
           fullWidth
           onClick={handleSave}
           loading={updateListing.isPending}
-          disabled={updateListing.isPending || !hasValidPrice}
+          disabled={!hasValidPrice}
         >
           Save
         </Button>

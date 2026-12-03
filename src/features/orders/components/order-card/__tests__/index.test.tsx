@@ -120,22 +120,24 @@ describe('OrderCard', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
-  it('has aria-pressed false by default', () => {
-    render(<OrderCard order={createMockOrder()} />);
-    const card = screen.getByRole('button');
-    expect(card).toHaveAttribute('aria-pressed', 'false');
+  it('is an article holding a real button, not an article claiming the button role (A-N2)', () => {
+    const { container } = render(<OrderCard order={createMockOrder()} />);
+    expect(container.querySelector('article')).not.toHaveAttribute('role');
+    const button = screen.getByRole('button', { name: 'Shimano Stradic FL 2500' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button).not.toHaveAttribute('aria-pressed');
+    expect(button).not.toHaveAttribute('aria-current');
   });
 
-  it('has aria-pressed true when isSelected is true', () => {
+  it('marks the open order with aria-current, not a pressed toggle', () => {
     render(<OrderCard order={createMockOrder()} isSelected />);
-    const card = screen.getByRole('button');
-    expect(card).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button')).toHaveAttribute('aria-current', 'true');
   });
 
-  it('aria-label contains the listing title', () => {
+  it('describes the button with the order status, keeping its content readable', () => {
     render(<OrderCard order={createMockOrder()} />);
-    const card = screen.getByRole('button');
-    expect(card.getAttribute('aria-label')).toContain('Shimano Stradic FL 2500');
+    const button = screen.getByRole('button');
+    expect(button).toHaveAccessibleDescription(/.+/);
   });
 
   it('calls onSelect callback when clicked', () => {

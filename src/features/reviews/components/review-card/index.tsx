@@ -1,15 +1,16 @@
 import Avatar from '@/components/controls/avatar';
 import ReviewStars from '@/features/reviews/components/review-stars';
+import LocalDate from '@/components/indicators/local-date';
+import { formatMonthYear } from '@/features/shared/utils/dates';
 import type { PublicReview } from '@/features/reviews/types/review';
 import styles from './review-card.module.scss';
 
 /** Shown when the buyer has since deleted their account. The review and its rating stand. */
 export const FORMER_MEMBER = 'Former member';
 
+/** "Dec 2026", in the viewer's zone once mounted. */
 export function formatReviewDate(iso: string): string {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric' }).format(
-    new Date(iso),
-  );
+  return formatMonthYear(iso);
 }
 
 export default function ReviewCard({ review }: { review: PublicReview }) {
@@ -28,9 +29,7 @@ export default function ReviewCard({ review }: { review: PublicReview }) {
         />
         <div className={styles.byline}>
           <span className={styles.name}>{name}</span>
-          <time className={styles.date} dateTime={date.toISOString()}>
-            {formatReviewDate(review.created_at)}
-          </time>
+          <LocalDate className={styles.date} value={date} format="monthYear" />
         </div>
         <ReviewStars rating={review.rating} />
       </header>

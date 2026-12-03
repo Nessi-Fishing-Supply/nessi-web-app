@@ -1,6 +1,7 @@
 import type { TimelineStep } from '@/features/orders/components/order-timeline';
 import type { OrderWithListing, OrderStatus } from '@/features/orders/types/order';
 import { TIMELINE_STEPS } from '@/features/orders/types/order';
+import { formatDate } from '@/features/shared/utils/dates';
 
 const STATUS_TO_STEP_INDEX: Record<string, number> = {
   paid: 0,
@@ -25,7 +26,7 @@ export function getTimelineSteps(order: OrderWithListing): {
     description:
       isPickup && stepDef.key === 'delivered'
         ? order.delivered_at
-          ? `Picked up on ${new Date(order.delivered_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
+          ? `Picked up on ${formatDate(order.delivered_at)}`
           : undefined
         : stepDef.getDescription(order),
     timestamp: getTimestampForStep(stepDef.key, order),

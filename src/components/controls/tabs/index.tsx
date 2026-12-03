@@ -20,6 +20,12 @@ interface TabsProps {
    * ("Pe…") with the md padding. A row that still cannot fit keeps scrolling.
    */
   fit?: boolean;
+  /**
+   * Link each tab to a panel: tab `i` gets id `{idPrefix}-tab-{i}` and `aria-controls`
+   * `{idPrefix}-panel-{i}`. The caller renders the `role="tabpanel"` with the matching id and
+   * `aria-labelledby`.
+   */
+  idPrefix?: string;
 }
 
 export default function Tabs({
@@ -28,6 +34,7 @@ export default function Tabs({
   onChange,
   ariaLabel = 'Tabs',
   fit = false,
+  idPrefix,
 }: TabsProps) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -78,6 +85,8 @@ export default function Tabs({
                   tabRefs.current[index] = el;
                 }}
                 aria-selected={isActive}
+                id={idPrefix ? `${idPrefix}-tab-${index}` : undefined}
+                aria-controls={idPrefix ? `${idPrefix}-panel-${index}` : undefined}
                 tabIndex={isActive ? 0 : -1}
                 className={`${styles.tab} ${isActive ? styles.active : ''}`}
                 onClick={() => onChange(index)}

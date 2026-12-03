@@ -84,6 +84,15 @@
   --color-info-500: #1e4a40;
   --color-info-700: #0e2822;
 
+  // Text — the semantic ink for each role, valid on EVERY sand surface (page, raised, overlay,
+  // sunken) and on white. Consume these, not the raw ramp. neutral-600 is for white grounds only:
+  // it measures 3.53:1 on the page and 3.95:1 on raised cards (audit A-S6); neutral-700 measures
+  // 6.26 / 7.01 / 7.63 / 5.45. accent-700 as small text fails the same way (3.62 on the page);
+  // accent-800 clears 4.97:1 even on sunken. Checked by `pnpm audit:contrast --tokens`.
+  --text-primary: var(--color-neutral-900);
+  --text-secondary: var(--color-neutral-700); // meta lines, eyebrows, helper text, placeholders
+  --text-accent: var(--color-accent-800); // orange kickers and labels set as small text
+
   // Surfaces
   --surface-page: var(--color-surface-300);
   --surface-raised: var(--color-surface-200);

@@ -3,7 +3,8 @@ import RootDocument from './(frontend)/root-document';
 import NotFoundPage from '@/features/shell/components/not-found-page';
 
 export const metadata: Metadata = {
-  title: 'Page not found',
+  // Absolute: no layout wraps this file, so the `%s | Nessi` template never applies (A-M1).
+  title: { absolute: 'Page not found | Nessi' },
   description: 'That page does not exist. Search Nessi or browse used fishing gear.',
 };
 

@@ -19,7 +19,7 @@
   @include micro-label;
 
   margin: var(--spacing-400) 0 0;
-  color: var(--color-neutral-600);
+  color: var(--text-secondary);
 }
 
 .intro {
@@ -111,7 +111,7 @@
   @include micro-label;
 
   margin: 0 0 var(--spacing-200);
-  color: var(--color-accent-700);
+  color: var(--text-accent);
 }
 
 .noticeText {
@@ -132,7 +132,7 @@
   @include micro-label;
 
   margin: 0 0 var(--spacing-300);
-  color: var(--color-neutral-600);
+  color: var(--text-secondary);
 }
 
 .body .contentsList {

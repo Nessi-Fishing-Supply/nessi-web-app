@@ -1,7 +1,7 @@
 'use client';
 
 import { periodAfter } from '@/features/shared/utils/sentence';
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import {
   HiDotsVertical,
   HiSwitchHorizontal,
@@ -24,6 +24,7 @@ import {
   useCancelOwnershipTransfer,
 } from '@/features/shops/hooks/use-ownership-transfer';
 import InlineBanner from '@/components/indicators/inline-banner';
+import { useMenu } from '@/components/controls/menu';
 import useContextStore from '@/features/context/stores/context-store';
 import { useShopRoles } from '@/features/shops/hooks/use-shop-roles';
 import { useShopInvites } from '@/features/shops/hooks/use-shop-invites';
@@ -37,7 +38,9 @@ import type { Shop, ShopMember } from '@/features/shops/types/shop';
 import type { ShopRole } from '@/features/shops/types/permissions';
 import { SYSTEM_ROLE_IDS } from '@/features/shops/constants/roles';
 import { MAX_MEMBERS_PER_SHOP } from '@/features/shops/constants/limits';
+import { copyText } from '@/features/shops/utils/copy-text';
 import styles from './shop-members-section.module.scss';
+import { formatDate as formatDateShared } from '@/features/shared/utils/dates';
 
 interface ShopMembersSectionProps {
   shop: Shop;
@@ -57,7 +60,7 @@ function getMemberDisplayName(member: ShopMember): string {
 }
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  return formatDateShared(iso, { style: 'long' });
 }
 
 function getMemberHandle(member: ShopMember): string | null {
@@ -100,8 +103,16 @@ function MemberRow({
   transferPending,
 }: MemberRowProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
+  // The shared menu-button behavior (audit A-M5): focus moves into the menu, arrows / Home / End /
+  // typeahead move within it, Escape returns to ⋮, and Tab closes it instead of walking on into
+  // the next member's row with the menu still open.
+  const { triggerRef, menuRef, onTriggerKeyDown, onMenuKeyDown, closeAndFocusTrigger } = useMenu<
+    HTMLButtonElement,
+    HTMLDivElement
+  >({
+    isOpen: menuOpen,
+    onOpenChange: setMenuOpen,
+  });
 
   const isOwnerRole = member.role_id === SYSTEM_ROLE_IDS.OWNER;
   const displayName = getMemberDisplayName(member);
@@ -109,31 +120,6 @@ function MemberRow({
   const roleLabel = getRoleLabel(member.role_id, roles);
   const initials = getMemberInitials(member);
   const avatarUrl = member.members?.avatar_url;
-
-  // Close menu on outside click
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [menuOpen]);
-
-  // Close menu on Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
-        buttonRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [menuOpen]);
 
   const showMenu = isOwner && !isOwnerRole && !isCurrentUser;
   const showLeaveButton = isCurrentUser && !isOwnerRole;
@@ -184,11 +170,13 @@ function MemberRow({
       )}
 
       {showMenu && (
-        <div className={styles.menuWrapper} ref={menuRef}>
+        <div className={styles.menuWrapper}>
           <button
-            ref={buttonRef}
+            ref={triggerRef}
+            type="button"
             className={styles.menuButton}
             onClick={() => setMenuOpen(!menuOpen)}
+            onKeyDown={onTriggerKeyDown}
             aria-label={`Actions for ${displayName}`}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
@@ -198,12 +186,19 @@ function MemberRow({
           </button>
 
           {menuOpen && (
-            <div className={styles.menu} role="menu" aria-label="Member actions">
+            <div
+              ref={menuRef}
+              className={styles.menu}
+              role="menu"
+              aria-label="Member actions"
+              onKeyDown={onMenuKeyDown}
+            >
               <button
+                type="button"
                 className={styles.menuItem}
                 role="menuitem"
                 onClick={() => {
-                  setMenuOpen(false);
+                  closeAndFocusTrigger();
                   onAction({ type: 'changeRole', member });
                 }}
               >
@@ -211,6 +206,7 @@ function MemberRow({
                 Change role
               </button>
               <button
+                type="button"
                 className={styles.menuItem}
                 role="menuitem"
                 disabled={transferPending}
@@ -220,7 +216,7 @@ function MemberRow({
                     : undefined
                 }
                 onClick={() => {
-                  setMenuOpen(false);
+                  closeAndFocusTrigger();
                   onAction({ type: 'transfer', member });
                 }}
               >
@@ -229,10 +225,11 @@ function MemberRow({
               </button>
               <div className={styles.menuDivider} role="separator" />
               <button
+                type="button"
                 className={`${styles.menuItem} ${styles.menuItemDanger}`}
                 role="menuitem"
                 onClick={() => {
-                  setMenuOpen(false);
+                  closeAndFocusTrigger();
                   onAction({ type: 'remove', member });
                 }}
               >
@@ -377,7 +374,9 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
       showToast({
         type: 'success',
         message: `We've asked ${name} to accept`,
-        description: `Nothing changes until they do. The request expires ${formatDate(result.expiresAt)}.`,
+        description: result.emailSent
+          ? `Nothing changes until they do. The request expires ${formatDate(result.expiresAt)}.`
+          : `We couldn't email them${result.notified ? ', but they will see it in their notifications' : ''}. Use "Copy accept link" to send it yourself. Nothing changes until they accept.`,
       });
       closeModal();
     } catch (error) {
@@ -410,6 +409,13 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
           }),
       },
     );
+  };
+
+  const [transferLinkCopied, setTransferLinkCopied] = useState(false);
+  const handleCopyTransferLink = async () => {
+    if (!pendingTransfer) return;
+    const url = `${window.location.origin}/shop/transfer/${pendingTransfer.token}`;
+    setTransferLinkCopied(await copyText(url));
   };
 
   const transfereeName = pendingTransfer
@@ -513,6 +519,16 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
             }}
           />
         )}
+        {isOwner && pendingTransfer && (
+          <div className={styles.transferLink}>
+            <Button variant="secondary" size="sm" onClick={handleCopyTransferLink}>
+              {transferLinkCopied ? 'Link copied' : 'Copy accept link'}
+            </Button>
+            <p className="sr-only" role="status" aria-live="polite">
+              {transferLinkCopied ? 'Accept link copied' : ''}
+            </p>
+          </div>
+        )}
 
         {isLoading && (
           <p className={styles.stateMessage} role="status" aria-live="polite">
@@ -555,7 +571,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         >
           {modalAction?.type === 'changeRole' && (
             <div className={styles.confirmModal}>
-              <h3 className={styles.confirmTitle}>Change role</h3>
+              <h2 className={styles.confirmTitle}>Change role</h2>
               <p className={styles.confirmMessage}>
                 Select a new role for <strong>{getMemberDisplayName(modalAction.member)}</strong>.
               </p>
@@ -599,7 +615,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         >
           {modalAction?.type === 'remove' && (
             <div className={styles.confirmModal}>
-              <h3 className={styles.confirmTitle}>Remove member?</h3>
+              <h2 className={styles.confirmTitle}>Remove member?</h2>
               <p className={styles.confirmMessage}>
                 Remove <strong>{getMemberDisplayName(modalAction.member)}</strong> from this shop?
                 They will lose all access immediately. This action cannot be undone.
@@ -624,7 +640,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         >
           {modalAction?.type === 'transfer' && (
             <div className={styles.confirmModal}>
-              <h3 className={styles.confirmTitle}>Transfer shop ownership</h3>
+              <h2 className={styles.confirmTitle}>Transfer shop ownership</h2>
               <p className={styles.confirmMessage}>
                 We&apos;ll ask <strong>{getMemberDisplayName(modalAction.member)}</strong> to accept
                 ownership of <strong>{shop.shop_name}</strong>
@@ -696,7 +712,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         >
           {modalAction?.type === 'leave' && (
             <div className={styles.confirmModal}>
-              <h3 className={styles.confirmTitle}>Leave shop?</h3>
+              <h2 className={styles.confirmTitle}>Leave shop?</h2>
               <p className={styles.confirmMessage}>
                 You are about to leave <strong>{shop.shop_name}</strong>. This will:
               </p>

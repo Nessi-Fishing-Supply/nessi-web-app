@@ -165,6 +165,27 @@
   bottom: var(--spacing-100);
   left: var(--spacing-100);
   z-index: 2;
+
+  // Decorative and above the drag handle: let a press on it reach the handle underneath.
+  pointer-events: none;
+}
+
+// The drag handle: a transparent button over the whole tile, under Delete / Retry (z-index 2-3),
+// so the tile can be picked up anywhere while those controls stay its siblings, not its children.
+.dragHandle {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: -2px;
+  }
 }
 
 // Remove (top-right): a 44px transparent target around a small scrim disc, so the control keeps
@@ -223,6 +244,11 @@
 }
 
 // Add more button (grid item)
+// The add control's own grid cell (a list item); the button fills it.
+.addItem {
+  display: grid;
+}
+
 .addButton {
   display: flex;
   flex-direction: column;

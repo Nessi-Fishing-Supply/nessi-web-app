@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
 import { HiDotsVertical, HiOutlineBan, HiOutlineUserCircle } from 'react-icons/hi';
 import { useBlockToggle } from '@/features/blocks/hooks/use-block-toggle';
+import { useMenu } from '@/components/controls/menu';
 import styles from './thread-actions-menu.module.scss';
 
 interface ThreadActionsMenuProps {
@@ -23,8 +24,8 @@ interface ThreadActionsMenuProps {
 
 /**
  * The ⋮ menu in a conversation's header, at every width: View profile, and Block / Unblock. A
- * non-modal menu hung from its button; Escape and a click elsewhere close it, and focus returns
- * to the button.
+ * non-modal menu hung from its button, with the shared `useMenu` keyboard behavior; Escape and a
+ * click elsewhere close it, and focus returns to the button.
  */
 export default function ThreadActionsMenu({
   memberId,
@@ -34,41 +35,21 @@ export default function ThreadActionsMenu({
   canBlock,
 }: ThreadActionsMenuProps) {
   const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
   const block = useBlockToggle({ memberId, name });
   const showBlock = canBlock && block.canBlock;
-
-  useEffect(() => {
-    if (!open) return;
-    const frame = requestAnimationFrame(() =>
-      wrapRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus(),
-    );
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
-    }
-    function onPointerDown(event: MouseEvent) {
-      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener('keydown', onKeyDown);
-    document.addEventListener('mousedown', onPointerDown);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener('keydown', onKeyDown);
-      document.removeEventListener('mousedown', onPointerDown);
-    };
-  }, [open]);
+  // The shared menu-button behavior (audit A-M5): arrows, Home / End, typeahead, Escape and Tab.
+  const { triggerRef, menuRef, onTriggerKeyDown, onMenuKeyDown, closeAndFocusTrigger } = useMenu<
+    HTMLButtonElement,
+    HTMLDivElement
+  >({ isOpen: open, onOpenChange: setOpen });
 
   if (!profileHref && !showBlock) return null;
 
   return (
-    <div className={styles.wrap} ref={wrapRef}>
+    <div className={styles.wrap}>
       <button
-        ref={buttonRef}
+        ref={triggerRef}
         type="button"
         className={styles.trigger}
         aria-label={`More options for ${name}`}
@@ -76,11 +57,19 @@ export default function ThreadActionsMenu({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={onTriggerKeyDown}
       >
         <HiDotsVertical aria-hidden="true" />
       </button>
       {open && (
-        <div id={menuId} className={styles.menu} role="menu" aria-label={`Options for ${name}`}>
+        <div
+          ref={menuRef}
+          id={menuId}
+          className={styles.menu}
+          role="menu"
+          aria-label={`Options for ${name}`}
+          onKeyDown={onMenuKeyDown}
+        >
           {profileHref && (
             <Link
               href={profileHref}
@@ -100,7 +89,9 @@ export default function ThreadActionsMenu({
               disabled={block.isPending}
               aria-busy={block.isPending}
               onClick={() => {
-                setOpen(false);
+                // Back to the ⋮ button first, so the confirmation dialog captures it as its
+                // opener and returns focus there.
+                closeAndFocusTrigger();
                 block.toggle();
               }}
             >

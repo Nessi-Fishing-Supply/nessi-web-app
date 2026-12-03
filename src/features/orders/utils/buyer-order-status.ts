@@ -5,6 +5,7 @@ import {
   canBuyerReportProblem,
   notShippedReportOpensAt,
 } from '@/features/orders/utils/lifecycle';
+import { formatDate } from '@/features/shared/utils/dates';
 
 /**
  * The buyer's words for an order, in one place: the orders list row and the order page both read
@@ -60,7 +61,7 @@ export type BuyerOrderView = {
 };
 
 function shortDate(iso: string | Date): string {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return formatDate(iso, { style: 'short' });
 }
 
 export function describeBuyerOrder(order: BuyerOrderInput, now: Date = new Date()): BuyerOrderView {

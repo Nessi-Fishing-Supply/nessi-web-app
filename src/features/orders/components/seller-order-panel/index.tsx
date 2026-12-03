@@ -33,6 +33,7 @@ import {
 import { formatPriceExact } from '@/features/shared/utils/format';
 import type { OrderWithListing } from '@/features/orders/types/order';
 import styles from './seller-order-panel.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 type ShippingAddress = {
   name?: string;
@@ -66,11 +67,7 @@ export function addressLines(address: ShippingAddress): string[] {
 }
 
 function longDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  return formatDate(iso);
 }
 
 /**
@@ -198,7 +195,9 @@ export default function SellerOrderPanel({
       {order.status === 'disputed' && <OrderReviewNotice role="seller" dispute={openDispute} />}
 
       <section className={styles.item} aria-label="Item">
-        <Link href={`/listing/${order.listing_id}`} className={styles.itemThumb} tabIndex={-1}>
+        {/* A picture, not a second link: the title beside it is the one link to the listing
+            (audit A-M12; a hidden duplicate link still surfaced as a link with no name). */}
+        <span className={styles.itemThumb} aria-hidden="true">
           {order.listing?.cover_photo_url ? (
             <Image
               src={order.listing.cover_photo_url}
@@ -210,7 +209,7 @@ export default function SellerOrderPanel({
           ) : (
             <span className={styles.placeholder} aria-hidden="true" />
           )}
-        </Link>
+        </span>
         <div className={styles.itemInfo}>
           <Link href={`/listing/${order.listing_id}`} className={styles.itemTitle}>
             {order.listing?.title ?? 'Item'}

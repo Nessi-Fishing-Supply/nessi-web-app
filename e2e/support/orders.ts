@@ -32,7 +32,7 @@ export async function openOrder(page: Page, title: string, status?: string) {
 export async function openSale(
   page: Page,
   title: string,
-  tab?: 'To do' | 'Shipped' | 'Under review' | 'Completed',
+  tab?: 'To do' | 'With buyer' | 'Under review' | 'Completed',
 ) {
   await page.goto('/dashboard/sales');
   await settle(page);

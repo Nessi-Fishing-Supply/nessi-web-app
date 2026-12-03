@@ -58,7 +58,6 @@ export default function BlockedMemberCard({ item }: BlockedMemberCardProps) {
           variant="danger"
           outline
           loading={isPending}
-          disabled={isPending}
           onClick={handleUnblock}
           ariaLabel={`Unblock ${item.name}`}
         >

@@ -2,6 +2,7 @@ import { HiOutlineShieldExclamation } from 'react-icons/hi';
 import { PROBLEM_REASONS } from '@/features/orders/utils/lifecycle';
 import type { OrderDispute } from '@/features/orders/types/order';
 import styles from './order-review-notice.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 interface OrderReviewNoticeProps {
   /** Whose view this is: the copy says what happens next for that party. */
@@ -27,13 +28,7 @@ export default function OrderReviewNotice({
   const reason = dispute
     ? (PROBLEM_REASONS.find((r) => r.value === dispute.reason)?.label ?? dispute.reason)
     : null;
-  const reportedOn = dispute
-    ? new Date(dispute.created_at).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      })
-    : null;
+  const reportedOn = dispute ? formatDate(dispute.created_at) : null;
 
   return (
     <section className={styles.notice} aria-label={reportOnly ? 'Your report' : 'Under review'}>

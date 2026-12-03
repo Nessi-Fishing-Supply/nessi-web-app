@@ -37,6 +37,7 @@ import {
 } from '@/features/orders/utils/order-actions';
 import type { OrderWithListing } from '@/features/orders/types/order';
 import styles from './order-detail-panel.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 interface OrderDetailPanelProps {
   order: OrderWithListing;
@@ -54,11 +55,7 @@ type ShippingAddress = {
 };
 
 function longDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  return formatDate(iso);
 }
 
 /**
@@ -237,7 +234,9 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
 
       {/* The gear */}
       <section className={styles.item} aria-label="Item">
-        <Link href={`/listing/${order.listing_id}`} className={styles.itemThumb} tabIndex={-1}>
+        {/* A picture, not a second link: the title beside it is the one link to the listing
+            (audit A-M12; a hidden duplicate link still surfaced as a link with no name). */}
+        <span className={styles.itemThumb} aria-hidden="true">
           {order.listing?.cover_photo_url ? (
             <Image
               src={order.listing.cover_photo_url}
@@ -249,7 +248,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
           ) : (
             <span className={styles.placeholder} aria-hidden="true" />
           )}
-        </Link>
+        </span>
         <div className={styles.itemInfo}>
           <Link href={`/listing/${order.listing_id}`} className={styles.itemTitle}>
             {order.listing?.title ?? 'Item'}

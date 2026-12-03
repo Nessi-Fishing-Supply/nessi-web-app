@@ -1,3 +1,5 @@
+@use '@/styles/mixins/touch-target' as *;
+
 .block {
   display: flex;
   flex-direction: column;
@@ -41,6 +43,8 @@
 }
 
 .link {
+  @include touch-target;
+
   align-self: flex-start;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);

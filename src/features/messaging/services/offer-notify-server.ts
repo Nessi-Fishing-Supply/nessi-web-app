@@ -5,6 +5,7 @@ import { OFFER_CHECKOUT_WINDOW_HOURS } from '@/features/messaging/utils/offer-va
 import { sendNotificationEmail } from '@/features/messaging/utils/notification-email';
 import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
+import { resolveNotificationsServer } from '@/features/notifications/services/resolve-notifications';
 import type { NotificationType } from '@/features/notifications/types/notification';
 import type { Offer } from '@/features/messaging/types/offer';
 
@@ -84,7 +85,7 @@ export async function notifyOfferEvent(
         title: `${actorName} accepted ${amount}`,
         body:
           offer.offered_by === offer.buyer_id
-            ? `${title}. Check out within ${OFFER_CHECKOUT_WINDOW_HOURS} hours to get this price.`
+            ? `${title}. This price is good for ${OFFER_CHECKOUT_WINDOW_HOURS} hours. The item is not held: if someone else buys it first, the offer ends.`
             : `${title}. The buyer has ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out.`,
         email: 'accepted',
       },
@@ -118,6 +119,37 @@ export async function notifyOfferEvent(
       data: { thread_id: offer.thread_id, offer_id: offer.id, listing_id: offer.listing_id },
       link: notificationLinks.thread(offer.thread_id),
     });
+
+    // The step answers an earlier notification: it stops asking, and says how it ended.
+    const OFFERED = ['offer_received', 'offer_countered'] as const;
+    const settles: Partial<
+      Record<OfferEvent, { offerId: string | null; types: NotificationType[]; body: string }>
+    > = {
+      accepted: {
+        offerId: offer.id,
+        types: [...OFFERED],
+        body: `${title}. Accepted at ${amount}.`,
+      },
+      declined: { offerId: offer.id, types: [...OFFERED], body: `${title}. Declined.` },
+      countered: {
+        offerId: offer.parent_offer_id,
+        types: [...OFFERED],
+        body: `${title}. Countered at ${amount}.`,
+      },
+      expired: { offerId: offer.id, types: [...OFFERED], body: `${title}. It expired unanswered.` },
+      checkout_lapsed: {
+        offerId: offer.id,
+        types: ['offer_accepted'],
+        body: `${title}. The checkout window closed.`,
+      },
+    };
+    const settled = settles[event];
+    if (settled?.offerId) {
+      await resolveNotificationsServer(
+        { types: settled.types, offerId: settled.offerId },
+        { body: settled.body },
+      );
+    }
 
     if (step.email) {
       const { offerNotification } = await import('@/features/email/templates/offer-notification');

@@ -112,15 +112,9 @@ export default function ListingsDashboard() {
     setOpenModal(null);
     setTargetListing(null);
     setActionError(null);
-    // The menu and its dialogs unmount rather than animate shut, so nothing hands focus back.
-    // Return it to the row's ⋮ button unless something else has already taken it.
-    const anchor = menuAnchor;
-    if (anchor) {
-      requestAnimationFrame(() => {
-        const active = document.activeElement;
-        if (anchor.isConnected && (!active || active === document.body)) anchor.focus();
-      });
-    }
+    // The menu and its dialogs unmount rather than animate shut; useOverlay hands focus back to
+    // whatever opened them on unmount (the row's ⋮ or price button), or to the page heading when
+    // that row is gone.
   }
 
   function handleDuplicate() {

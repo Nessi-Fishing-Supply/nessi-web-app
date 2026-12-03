@@ -24,7 +24,7 @@ const subjects: Record<OfferEventType, (title: string) => string> = {
 const bodyCopy: Record<OfferEventType, (sender: string, price: string, title: string) => string> = {
   received: (sender, price, title) => `${sender} made an offer of ${price} on ${title}.`,
   accepted: (sender, price, title) =>
-    `Great news! Your offer of ${price} on ${title} was accepted by ${sender}.`,
+    `Great news! Your offer of ${price} on ${title} was accepted by ${sender}. The price is good for a few hours, but the item is not held for you: if someone else buys it first, the offer ends.`,
   declined: (sender, price, title) => `${sender} declined your offer of ${price} on ${title}.`,
   countered: (sender, price, title) => `${sender} countered with ${price} on ${title}.`,
   expiring: (_sender, price, title) =>

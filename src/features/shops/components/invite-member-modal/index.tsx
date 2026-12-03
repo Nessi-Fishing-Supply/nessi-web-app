@@ -189,12 +189,7 @@ export default function InviteMemberModal({
           <Button variant="ghost" onClick={handleClose} disabled={createInvite.isPending}>
             Cancel
           </Button>
-          <Button
-            variant="primary"
-            onClick={handleSubmit}
-            loading={createInvite.isPending}
-            disabled={createInvite.isPending}
-          >
+          <Button variant="primary" onClick={handleSubmit} loading={createInvite.isPending}>
             Send invite
           </Button>
         </div>

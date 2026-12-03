@@ -223,3 +223,20 @@ describe('Tabs', () => {
     });
   });
 });
+
+describe('Tabs — linked panels', () => {
+  it('gives each tab an id and points it at its panel when idPrefix is set', () => {
+    render(
+      <Tabs
+        items={[{ label: 'Owner' }, { label: 'Manager' }]}
+        activeIndex={1}
+        onChange={() => {}}
+        ariaLabel="Shop roles"
+        idPrefix="role"
+      />,
+    );
+    const manager = screen.getByRole('tab', { name: 'Manager' });
+    expect(manager).toHaveAttribute('id', 'role-tab-1');
+    expect(manager).toHaveAttribute('aria-controls', 'role-panel-1');
+  });
+});

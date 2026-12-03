@@ -138,6 +138,17 @@ All visual values come from CSS custom properties defined in `src/styles/variabl
 
 **Do not hardcode colors, spacing, font sizes, or shadows.** Always use the corresponding token. If a new value is needed, add it to the appropriate variables file first.
 
+### Text on sand
+
+Text uses the semantic inks in `colors.scss`: `--text-primary` (neutral-900), `--text-secondary`
+(neutral-700: meta lines, eyebrows, helper text, placeholders) and `--text-accent` (accent-800:
+orange kickers and labels). Each clears 4.5:1 on every sand surface and on white
+(`pnpm audit:contrast --tokens` checks it). **`--color-neutral-600` and `--color-accent-700` are
+not text colors on sand**: neutral-600 measures 3.53:1 on `--surface-page` and 3.95:1 on
+`--surface-raised`, accent-700 3.62:1 and 4.05:1 (accessibility audit A-S6, 2026-12-02). They
+remain fine for icons, borders, disabled controls (exempt) and text of 24px or more. Group
+opacity costs contrast too: dim a row to 0.7 at most, and only over `--text-primary`.
+
 ### Z-index tiers
 
 **Canonical source: the header comment in `src/styles/variables/z-index.scss`**, which sits next to the

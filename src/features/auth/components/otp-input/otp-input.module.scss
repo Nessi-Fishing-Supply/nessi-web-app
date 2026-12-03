@@ -121,4 +121,10 @@
   gap: var(--spacing-200);
   font-size: var(--font-size-500);
   color: var(--color-neutral-700);
+
+  // The status region is always mounted (a live region must exist before its text changes). While
+  // it is empty it is taken out of the flow so it adds no gap to the column.
+  &:empty {
+    position: absolute;
+  }
 }

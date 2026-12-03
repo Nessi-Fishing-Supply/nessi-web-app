@@ -17,6 +17,9 @@ export type ThreadListingDetails = {
   price_cents: number;
   image_url: string | null;
   condition: string | null;
+  /** `listing_status`; with `deleted_at`, says whether an accepted offer can still be used. */
+  status?: string | null;
+  deleted_at?: string | null;
 };
 
 export type ThreadWithParticipants = MessageThread & {

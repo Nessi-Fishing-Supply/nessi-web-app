@@ -12,7 +12,7 @@ export default function SellCta() {
   const { onSell, busy } = useSellEntry();
 
   const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (busy) return; // Button is already disabled while loading; this guards a programmatic click
+    if (busy) return; // Button already swallows clicks while loading; this guards a direct call
     if (!isAuthenticated) {
       // The marketing page has already made the pitch: straight to registration, then continue
       // into the sell flow without a second tap. `event.currentTarget` is the native <button>

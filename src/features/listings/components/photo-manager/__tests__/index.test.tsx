@@ -21,7 +21,12 @@ const photos: WizardPhoto[] = ['a', 'b', 'c'].map((id, position) => ({
 const originalRect = Element.prototype.getBoundingClientRect;
 beforeEach(() => {
   Element.prototype.getBoundingClientRect = function () {
-    const match = /^Photo (\d+) of/.exec(this.getAttribute?.('aria-label') ?? '');
+    // The tile (the sortable node) carries no label of its own; read it from its drag handle.
+    const label =
+      this.getAttribute?.('aria-label') ??
+      this.querySelector?.('[data-drag-handle]')?.getAttribute('aria-label') ??
+      '';
+    const match = /^Photo (\d+) of/.exec(label);
     const left = match ? (Number(match[1]) - 1) * 100 : 0;
     return {
       x: left,
@@ -91,6 +96,37 @@ describe('PhotoManager keyboard reordering', () => {
     await key(del, 'ArrowRight');
     await key(del, 'Space');
     expect(onPhotosChange).not.toHaveBeenCalled();
+  });
+
+  it('keeps Delete a sibling of the drag handle, never nested in it (A-S8)', () => {
+    render(
+      <PhotoManager
+        photos={photos}
+        onPhotosChange={vi.fn()}
+        onPhotosAdd={vi.fn()}
+        onPhotoRemove={vi.fn()}
+      />,
+    );
+    const del = screen.getByRole('button', { name: 'Delete photo 1' });
+    expect(del.parentElement?.closest('[role="button"], button')).toBeNull();
+    const handle = screen.getByRole('button', { name: /^Photo 1 of 3/ });
+    expect(handle).not.toContainElement(del);
+  });
+
+  it('gives every child of the photo list a list item, the add button included', () => {
+    render(
+      <PhotoManager
+        photos={photos}
+        onPhotosChange={vi.fn()}
+        onPhotosAdd={vi.fn()}
+        onPhotoRemove={vi.fn()}
+      />,
+    );
+    const list = screen.getByRole('list');
+    [...list.children].forEach((child) => expect(child).toHaveAttribute('role', 'listitem'));
+    expect(
+      screen.getByRole('button', { name: 'Add more photos' }).closest('[role="listitem"]'),
+    ).not.toBeNull();
   });
 
   it('shows a rejected file inline instead of in a toast', async () => {

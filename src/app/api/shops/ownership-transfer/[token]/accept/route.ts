@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
+import { resolveNotificationsServer } from '@/features/notifications/services/resolve-notifications';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { SYSTEM_ROLE_IDS } from '@/features/shops/constants/roles';
 
 const TRANSFER_FAILED = "We couldn't complete the transfer. Nothing has changed; please try again.";
@@ -38,7 +40,16 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
     );
   }
 
+  const transferSubject = {
+    types: ['shop_ownership_transfer' as const],
+    link: notificationLinks.shopTransfer(token),
+  };
+
   if (!transfer || transfer.status !== 'pending') {
+    await resolveNotificationsServer(
+      { ...transferSubject, userId: user.id },
+      { body: 'This request was already answered or canceled.' },
+    );
     return NextResponse.json(
       { error: 'This request was already answered or cancelled.' },
       { status: 404, headers: AUTH_CACHE_HEADERS },
@@ -51,6 +62,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
       .update({ status: 'expired' })
       .eq('id', transfer.id)
       .eq('status', 'pending');
+    await resolveNotificationsServer(transferSubject, { body: 'This request expired.' });
     return NextResponse.json(
       { error: 'This transfer request has expired', code: 'TRANSFER_EXPIRED' },
       { status: 410, headers: AUTH_CACHE_HEADERS },
@@ -104,6 +116,10 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
   }
 
   const shops = transfer.shops as { shop_name: string } | null;
+
+  await resolveNotificationsServer(transferSubject, {
+    body: `You accepted. You are now the owner of ${shops?.shop_name ?? 'the shop'}.`,
+  });
 
   return NextResponse.json(
     { success: true, shopId: transfer.shop_id, shopName: shops?.shop_name ?? '' },

@@ -51,9 +51,9 @@ export default function MarkSoldModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} ariaLabelledBy={titleId}>
       <div className={styles.content}>
-        <h3 id={titleId} className={styles.title}>
+        <h2 id={titleId} className={styles.title}>
           Mark as sold
-        </h3>
+        </h2>
         <p className={styles.listingTitle}>{listing.title}</p>
         <p id={`${titleId}-listed-price`} className={styles.listedPrice}>
           Listed at {formatPrice(listing.price_cents)}
@@ -88,13 +88,7 @@ export default function MarkSoldModal({
         )}
 
         <div className={styles.actions}>
-          <Button
-            variant="primary"
-            fullWidth
-            onClick={handleConfirm}
-            loading={loading}
-            disabled={loading}
-          >
+          <Button variant="primary" fullWidth onClick={handleConfirm} loading={loading}>
             Mark as sold
           </Button>
           <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>

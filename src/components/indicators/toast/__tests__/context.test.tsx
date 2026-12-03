@@ -46,14 +46,55 @@ afterEach(() => {
 });
 
 describe('ToastProvider', () => {
-  it('renders nothing until a toast is shown', () => {
+  it('keeps an empty live region mounted before any toast, so the first one is announced', () => {
     const { container } = render(
       <ToastProvider>
         <Trigger label="show first" message="First" />
       </ToastProvider>,
     );
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    expect(container.querySelectorAll('p')).toHaveLength(0);
+    const region = container.querySelector('[aria-live="polite"]');
+    expect(region).not.toBeNull();
+    expect(region).toBeEmptyDOMElement();
+
+    click('show first');
+    expect(region).toHaveTextContent('First');
+  });
+
+  it('jumps to the newest toast with Alt+T and back with Escape (A-S4)', () => {
+    function ActionTrigger() {
+      const { showToast } = useToast();
+      return (
+        <button
+          type="button"
+          onClick={() =>
+            showToast({
+              type: 'success',
+              message: 'Added to cart',
+              description: 'Reel',
+              action: { label: 'View cart', href: '/cart' },
+            })
+          }
+        >
+          add
+        </button>
+      );
+    }
+    render(
+      <ToastProvider>
+        <ActionTrigger />
+      </ToastProvider>,
+    );
+    const add = screen.getByRole('button', { name: 'add' });
+    add.focus();
+    fireEvent.click(add);
+    expect(screen.getByText(/Alt\+T/)).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 't', code: 'KeyT', altKey: true });
+    expect(screen.getByRole('link', { name: 'View cart' })).toHaveFocus();
+
+    fireEvent.keyDown(screen.getByRole('link', { name: 'View cart' }), { key: 'Escape' });
+    expect(screen.queryByText('Added to cart')).not.toBeInTheDocument();
+    expect(add).toHaveFocus();
   });
 
   it('keeps two toasts in flight instead of the second destroying the first', () => {
@@ -65,7 +106,6 @@ describe('ToastProvider', () => {
     click('show second');
     expect(screen.getByText('First')).toBeInTheDocument();
     expect(screen.getByText('Second')).toBeInTheDocument();
-    expect(screen.getAllByRole('status')).toHaveLength(2);
   });
 
   it('stacks the newest toast last, below the ones already on screen', () => {
@@ -74,7 +114,7 @@ describe('ToastProvider', () => {
     click('show first');
     click('show second');
 
-    const shown = screen.getAllByRole('status').map((node) => node.textContent);
+    const shown = [...document.querySelectorAll('[data-toast]')].map((node) => node.textContent);
     expect(shown[0]).toContain('First');
     expect(shown[1]).toContain('Second');
   });
@@ -157,7 +197,8 @@ describe('ToastProvider', () => {
     click('show error');
 
     expect(screen.getByRole('alert')).toHaveAttribute('aria-live', 'assertive');
-    expect(screen.getByRole('status')).toHaveAttribute('aria-live', 'polite');
+    // The polite one is announced by the provider's persistent region it was inserted into.
+    expect(screen.getByText('First').closest('[aria-live="polite"]')).not.toBeNull();
   });
 
   it('throws when useToast is called outside a provider', () => {

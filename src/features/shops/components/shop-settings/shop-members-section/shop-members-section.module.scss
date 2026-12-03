@@ -354,5 +354,11 @@
 }
 
 .transferBanner {
+  margin-bottom: var(--spacing-200);
+}
+
+.transferLink {
+  display: flex;
+  justify-content: flex-end;
   margin-bottom: var(--spacing-400);
 }

@@ -631,13 +631,7 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
         )}
         {isReviewStep ? (
           <div className={styles.reviewActions}>
-            <Button
-              variant="primary"
-              fullWidth
-              onClick={handlePublish}
-              loading={saving}
-              disabled={saving}
-            >
+            <Button variant="primary" fullWidth onClick={handlePublish} loading={saving}>
               Publish listing
             </Button>
             <Button
@@ -645,20 +639,13 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
               fullWidth
               outline
               onClick={handleSaveDraftAndExit}
-              disabled={saving}
               loading={saving}
             >
               Save as draft
             </Button>
           </div>
         ) : (
-          <Button
-            variant="primary"
-            fullWidth
-            onClick={handleNext}
-            loading={validating}
-            disabled={validating || saving}
-          >
+          <Button variant="primary" fullWidth onClick={handleNext} loading={validating || saving}>
             Next
           </Button>
         )}
