@@ -43,7 +43,7 @@ test('a new seller lists, sells, ships and is paid, and the buyer’s review lan
       title,
       priceDollars: '64.00',
       category: 'Reels',
-      condition: /^Like new /,
+      condition: 'Like new',
       attributes: { type: 'Spinning', size: '2500', retrieve: 'Switchable' },
       delivery: { kind: 'ship', shippingDollars: '9.50' },
     });

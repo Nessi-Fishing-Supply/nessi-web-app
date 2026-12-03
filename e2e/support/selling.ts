@@ -5,7 +5,7 @@ export interface ListingInput {
   title: string;
   description?: string;
   category?: string; // radio label in the wizard, e.g. "Reels"
-  condition?: RegExp; // radio label, e.g. /^Good /
+  condition?: string; // the radio's exact name, e.g. 'Good' (its description is separate)
   priceDollars: string; // "64.00"
   /** Ship with the buyer paying `shippingDollars`, or local pickup only from `pickup`. */
   delivery:
@@ -50,7 +50,7 @@ export async function fillWizardAndPublish(page: Page, listing: ListingInput): P
     main.getByRole('heading', { level: 1, name: 'Category and condition' }),
   ).toBeVisible();
   await tick(main.getByRole('radio', { name: listing.category ?? 'Reels', exact: true }));
-  await tick(main.getByRole('radio', { name: listing.condition ?? /^Good / }));
+  await tick(main.getByRole('radio', { name: listing.condition ?? 'Good', exact: true }));
   await main.getByRole('button', { name: 'Next' }).click();
 
   await expect(main.getByRole('heading', { level: 1, name: 'Details' })).toBeVisible();
