@@ -125,6 +125,11 @@
   &::-webkit-scrollbar {
     display: none;
   }
+
+  // The frame clips anything outside it, so the keyboard ring is drawn just inside the edge.
+  &:focus-visible {
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
 }
 
 .slide {

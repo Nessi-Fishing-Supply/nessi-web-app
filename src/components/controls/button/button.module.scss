@@ -46,6 +46,8 @@
     pointer-events: none;
   }
 
+  // Busy does not react to the pointer: every variant's hover fill below excludes it, so a button
+  // that is working does not light up as if it were waiting for a press.
   &[aria-busy='true'] {
     cursor: wait;
   }
@@ -109,7 +111,7 @@
     background-color: transparent;
     border: 1.5px solid currentcolor;
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-busy='true']) {
       background-color: transparent;
     }
   }
@@ -184,7 +186,7 @@
   background-color: var(--color-primary-500);
   color: var(--color-white);
 
-  &:hover:not(:disabled),
+  &:hover:not(:disabled, [aria-busy='true']),
   &:focus-visible:not(:disabled) {
     background-color: var(--color-primary-600);
   }
@@ -192,7 +194,7 @@
   &.outline {
     color: var(--color-primary-500);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-busy='true']) {
       background-color: var(--color-primary-100);
     }
   }
@@ -219,7 +221,7 @@
   background-color: var(--color-accent-500);
   color: var(--color-neutral-900);
 
-  &:hover:not(:disabled),
+  &:hover:not(:disabled, [aria-busy='true']),
   &:focus-visible:not(:disabled) {
     background-color: var(--color-accent-400);
   }
@@ -232,7 +234,7 @@
   &.outline {
     color: var(--color-accent-800);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-busy='true']) {
       background-color: var(--color-accent-100);
     }
   }
@@ -245,7 +247,7 @@
   border: 1.5px solid var(--color-primary-500);
   color: var(--color-primary-500);
 
-  &:hover:not(:disabled),
+  &:hover:not(:disabled, [aria-busy='true']),
   &:focus-visible:not(:disabled) {
     background-color: var(--color-primary-100);
   }
@@ -255,7 +257,7 @@
   background-color: var(--color-neutral-900);
   color: var(--color-white);
 
-  &:hover:not(:disabled),
+  &:hover:not(:disabled, [aria-busy='true']),
   &:focus-visible:not(:disabled) {
     background-color: var(--color-neutral-800);
   }
@@ -263,7 +265,7 @@
   &.outline {
     color: var(--color-neutral-900);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-busy='true']) {
       background-color: var(--color-neutral-200);
     }
   }
@@ -273,7 +275,7 @@
   background-color: var(--color-surface-100);
   color: var(--color-neutral-900);
 
-  &:hover:not(:disabled),
+  &:hover:not(:disabled, [aria-busy='true']),
   &:focus-visible:not(:disabled) {
     background-color: var(--color-neutral-200);
   }
@@ -287,7 +289,7 @@
     color: var(--color-neutral-900);
     border-color: var(--color-neutral-600);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-busy='true']) {
       background-color: var(--color-neutral-200);
     }
   }
@@ -299,7 +301,7 @@
 
   // error-700 is the darkest error step we own, so hover brightens rather than darkens. It used
   // to resolve to the resting color, which meant the button had no hover feedback at all.
-  &:hover:not(:disabled),
+  &:hover:not(:disabled, [aria-busy='true']),
   &:focus-visible:not(:disabled) {
     background-color: var(--color-error-500);
   }
@@ -307,7 +309,7 @@
   &.outline {
     color: var(--color-error-700);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-busy='true']) {
       background-color: var(--color-error-100);
     }
   }

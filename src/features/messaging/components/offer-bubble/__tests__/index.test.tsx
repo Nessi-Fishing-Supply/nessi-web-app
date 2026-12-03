@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import OfferBubble from '../index';
 
 const FUTURE_DATE = new Date(Date.now() + 1000 * 60 * 60 * 24); // 24 hours from now
@@ -216,5 +216,17 @@ describe('OfferBubble aria-busy propagation', () => {
       />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('This item is no longer available.');
+  });
+
+  it('after Accept removes the buttons, focus lands on the new status and it is announced', () => {
+    const { rerender } = render(<OfferBubble {...baseProps} onAccept={() => {}} />);
+    screen.getByRole('button', { name: 'Accept' }).focus();
+    rerender(<OfferBubble {...baseProps} status="accepted" onAccept={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(screen.getByText('Accepted')).toHaveFocus();
+    expect(document.getElementById('nessi-live-announcer')).toHaveTextContent('Offer accepted');
   });
 });

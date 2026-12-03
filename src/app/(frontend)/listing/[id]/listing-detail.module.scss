@@ -15,11 +15,14 @@
   }
 }
 
-// Breadcrumbs: Home / category / title
+// Breadcrumbs: Home / category / title. Hierarchy is carried by more than one shade step, which
+// the darker secondary text made almost invisible: the links are secondary text at regular weight
+// (underlined on hover), and the current page is primary text at semibold.
 .breadcrumbs {
   padding-top: var(--spacing-300);
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  font-weight: var(--font-weight-400);
+  color: var(--text-secondary);
 
   a {
     display: inline-flex;
@@ -29,8 +32,9 @@
     text-decoration: none;
 
     &:hover {
-      color: var(--color-neutral-900);
+      color: var(--text-primary);
       text-decoration: underline;
+      text-underline-offset: var(--spacing-50);
     }
 
     &:focus-visible {
@@ -68,7 +72,8 @@
   flex: 1 1 0 !important;
   min-width: 0;
   overflow: hidden;
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-600);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -306,7 +311,7 @@
   }
 
   &:disabled {
-    color: var(--color-neutral-400);
+    color: var(--color-neutral-500);
     cursor: not-allowed;
   }
 

@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { settleListingOffersServer } from '@/features/messaging/services/settle-listing-offers';
 import { canManageListing } from '@/libs/shop-permissions';
 import type { ListingStatus } from '@/features/listings/types/listing';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
@@ -157,6 +158,11 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
         { error: 'Couldn’t update listing status' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
+    }
+
+    // Off the market: every open offer on it has ended, and its notifications should say so.
+    if (status === 'sold' || status === 'archived' || status === 'deleted') {
+      await settleListingOffersServer(id, status === 'sold' ? 'sold' : 'unavailable');
     }
 
     return NextResponse.json(updated, { headers: AUTH_CACHE_HEADERS });

@@ -7,6 +7,7 @@ import type {
 } from '@/features/checkout/types/checkout';
 import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
 import { resolveNotificationsServer } from '@/features/notifications/services/resolve-notifications';
+import { settleListingOffersServer } from '@/features/messaging/services/settle-listing-offers';
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { soldNextStep } from '@/features/orders/utils/seller-order-status';
@@ -264,6 +265,12 @@ export async function fulfillCheckoutPayment({
           title: line.title,
           amountCents: line.agreedPriceCents,
         });
+      }
+      // Sold out: every other open offer on it (another buyer's accepted price, a pending offer)
+      // can no longer happen, and its notifications stop promising a checkout.
+      const after = await store.getListingState(line.listingId).catch(() => null);
+      if (after?.status === 'sold') {
+        await settleListingOffersServer(line.listingId, 'sold', { buyerId: checkout.buyerId });
       }
       const recipients = store.getSellerRecipients
         ? await store.getSellerRecipients(line.sellerId, line.shopId ?? null)

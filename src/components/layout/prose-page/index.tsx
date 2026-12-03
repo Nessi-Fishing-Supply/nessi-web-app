@@ -42,7 +42,8 @@ export default function ProsePage({
         {meta ? <p className={styles.meta}>{meta}</p> : null}
         {intro ? <p className={styles.intro}>{intro}</p> : null}
         {notice ? (
-          <div className={styles.notice} role="note">
+          // Near the top of the page: the phone toast stack starts below it (ToastProvider).
+          <div className={styles.notice} role="note" data-page-top-banner="">
             {noticeLabel ? <p className={styles.noticeLabel}>{noticeLabel}</p> : null}
             <p className={styles.noticeText}>{notice}</p>
           </div>

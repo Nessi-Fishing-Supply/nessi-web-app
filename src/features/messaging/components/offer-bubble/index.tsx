@@ -1,14 +1,24 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { HiX } from 'react-icons/hi';
 import type { OfferStatus } from '@/features/messaging/types/offer';
 import type { AcceptedOfferResolution } from '@/features/messaging/utils/offer-state';
 import { formatPrice, formatPriceExact } from '@/features/shared/utils/format';
 import { formatCountdown } from '@/features/shared/utils/dates';
+import { useRecoverFocus } from '@/features/shared/hooks/use-recover-focus';
 
 import styles from './offer-bubble.module.scss';
+
+/** What is said when the offer's status changes under the reader's focus. */
+const STATUS_ANNOUNCEMENT: Record<OfferStatus, string | undefined> = {
+  pending: undefined,
+  accepted: 'Offer accepted',
+  declined: 'Offer declined',
+  countered: 'Offer countered',
+  expired: 'Offer expired',
+};
 
 interface OfferBubbleProps {
   amount: number;
@@ -71,11 +81,18 @@ export default function OfferBubble({
     return () => clearInterval(interval);
   }, [status, resolution]);
 
+  // Accept, Counter and Decline are gone once the offer is answered: focus the new status and
+  // say it, rather than dropping the reader to the top of the page.
+  const bubbleRef = useRef<HTMLDivElement>(null);
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const statusText = resolution ? resolution.title : STATUS_ANNOUNCEMENT[status];
+  useRecoverFocus(bubbleRef, statusRef, `${status}:${resolution?.kind ?? ''}`, () => statusText);
+
   const savingsCents = originalPrice - amount;
   const savingsPct = Math.round((savingsCents / originalPrice) * 100);
 
   return (
-    <div className={`${styles.bubble}${className ? ` ${className}` : ''}`}>
+    <div className={`${styles.bubble}${className ? ` ${className}` : ''}`} ref={bubbleRef}>
       <span className={styles.label}>{isCounter ? 'Counter-offer' : 'Offer'}</span>
       <p className={styles.amount}>{formatPriceExact(amount)}</p>
       <p className={styles.note}>
@@ -85,7 +102,10 @@ export default function OfferBubble({
       </p>
       {resolution ? (
         <div className={styles.resolution}>
-          <p className={`${styles.statusBadge} ${styles[`resolution_${resolution.kind}`] ?? ''}`}>
+          <p
+            ref={statusRef}
+            className={`${styles.statusBadge} ${styles[`resolution_${resolution.kind}`] ?? ''}`}
+          >
             {resolution.title}
           </p>
           {resolution.detail && <p className={styles.note}>{resolution.detail}</p>}
@@ -109,16 +129,24 @@ export default function OfferBubble({
             <p className={styles.expiry}>{countdown.replace('Expires in', 'Price held for')}</p>
           )}
           {status === 'accepted' && (
-            <p className={`${styles.statusBadge} ${styles.accepted}`}>Accepted</p>
+            <p ref={statusRef} className={`${styles.statusBadge} ${styles.accepted}`}>
+              Accepted
+            </p>
           )}
           {status === 'declined' && (
-            <p className={`${styles.statusBadge} ${styles.declined}`}>Declined</p>
+            <p ref={statusRef} className={`${styles.statusBadge} ${styles.declined}`}>
+              Declined
+            </p>
           )}
           {status === 'countered' && (
-            <p className={`${styles.statusBadge} ${styles.countered}`}>Countered</p>
+            <p ref={statusRef} className={`${styles.statusBadge} ${styles.countered}`}>
+              Countered
+            </p>
           )}
           {status === 'expired' && (
-            <p className={`${styles.statusBadge} ${styles.expired}`}>Expired</p>
+            <p ref={statusRef} className={`${styles.statusBadge} ${styles.expired}`}>
+              Expired
+            </p>
           )}
           {hint && <p className={styles.note}>{hint}</p>}
           {status === 'accepted' && onCheckout && (

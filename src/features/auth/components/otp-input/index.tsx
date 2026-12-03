@@ -22,6 +22,24 @@ interface OtpInputProps {
 
 const RESEND_COOLDOWN_SECONDS = 60;
 
+/** The connection message `withTimeout` rejects with: shown as it is, never blamed on the code. */
+const CONNECTION_MESSAGE = 'Something went wrong. Check your connection and try again.';
+
+/**
+ * What a failed verification says. Supabase answers a wrong code and an expired one with the same
+ * error ("Token has expired or is invalid"), so only a message that says expired and nothing else
+ * is called expired; anything else is "didn't work", which is true either way.
+ */
+export function otpErrorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : '';
+  if (message === CONNECTION_MESSAGE) return CONNECTION_MESSAGE;
+  const lower = message.toLowerCase();
+  if (lower.includes('expired') && !lower.includes('invalid')) {
+    return 'Code expired. Request a new one.';
+  }
+  return 'That code didn’t work. Check it, or request a new one.';
+}
+
 const OtpInput: React.FC<OtpInputProps> = ({
   email,
   type,
@@ -67,11 +85,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
 
         onSuccess();
       } catch (err) {
-        const message =
-          err instanceof Error && err.message.toLowerCase().includes('expired')
-            ? 'Code expired. Request a new one.'
-            : 'Invalid code. Try again.';
-        setError(message);
+        setError(otpErrorMessage(err));
         setDigits(Array(OTP_LENGTH).fill(''));
         // The boxes never unmounted, so the first one can take focus straight away.
         inputRefs.current[0]?.focus();

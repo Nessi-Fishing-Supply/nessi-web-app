@@ -65,11 +65,12 @@ const variantHead = (name: string) => ruleBlock(name).split(/\n\s*&/)[0];
 
 /**
  * The top-level hover rule, which pairs :hover with :focus-visible. The nested `&.outline` blocks
- * declare a bare `&:hover:not(:disabled)`, so matching the pair targets the variant's own fill.
+ * declare a bare `&:hover:not(…)`, so matching the pair targets the variant's own fill. A busy
+ * button is excluded from hover (`:not(:disabled, [aria-busy='true'])`).
  */
 const variantHover = (name: string) =>
   ruleBlock(name).match(
-    /&:hover:not\(:disabled\),\s*\n\s*&:focus-visible:not\(:disabled\)\s*{[^}]*}/,
+    /&:hover:not\(:disabled, \[aria-busy='true'\]\),\s*\n\s*&:focus-visible:not\(:disabled\)\s*{[^}]*}/,
   )?.[0] ?? '';
 
 /** The `&.outline { … }` rule nested inside a variant. */

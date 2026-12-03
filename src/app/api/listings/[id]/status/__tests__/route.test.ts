@@ -7,7 +7,12 @@ vi.mock('@/features/reservations/services/reservation-server', () => ({
   cleanupExpiredReservationsServer: vi.fn(),
 }));
 
+vi.mock('@/features/messaging/services/settle-listing-offers', () => ({
+  settleListingOffersServer: vi.fn(async () => undefined),
+}));
+
 import { createClient } from '@/libs/supabase/server';
+import { settleListingOffersServer } from '@/features/messaging/services/settle-listing-offers';
 import {
   cleanupExpiredReservationsServer,
   getLiveCheckoutHoldServer,
@@ -122,6 +127,25 @@ describe('PATCH /api/listings/[id]/status during a checkout hold', () => {
     const res = await patchStatus({ status: 'archived' });
     expect(res.status).toBe(200);
     expect(rows[0].status).toBe('archived');
+  });
+
+  it('taking a listing down ends its open offers as no longer listed', async () => {
+    await patchStatus({ status: 'archived' });
+    expect(settleListingOffersServer).toHaveBeenCalledWith('l1', 'unavailable');
+  });
+
+  it('marking it sold elsewhere ends its open offers as sold', async () => {
+    await patchStatus({ status: 'sold' });
+    expect(settleListingOffersServer).toHaveBeenCalledWith('l1', 'sold');
+  });
+
+  it('a refused change settles nothing', async () => {
+    rows[0].status = 'reserved';
+    vi.mocked(getLiveCheckoutHoldServer).mockResolvedValue({
+      reservedUntil: new Date(Date.now() + 5 * 60_000).toISOString(),
+    });
+    await patchStatus({ status: 'archived' });
+    expect(settleListingOffersServer).not.toHaveBeenCalled();
   });
 
   it('refuses when a buyer takes a hold between the check and the write', async () => {

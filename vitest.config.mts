@@ -29,6 +29,10 @@ export default defineConfig({
           name: 'db',
           include: ['src/**/*.db.test.ts'],
           fileParallelism: false,
+          // These walk whole journeys through a real database, which other local work (an
+          // end-to-end run, a second suite) may be using at the same time.
+          testTimeout: 30_000,
+          hookTimeout: 30_000,
         },
       },
     ],

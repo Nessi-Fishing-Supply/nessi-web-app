@@ -1,6 +1,14 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import React, {
+  createContext,
+  startTransition,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { createClient } from '@/libs/supabase/client';
 import type { User } from '@supabase/supabase-js';
 
@@ -18,31 +26,46 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const supabase = createClient();
 
   useEffect(() => {
+    /*
+     * Every auth update is a transition. The session usually resolves while the page is still
+     * hydrating: on a slow connection the shell is interactive long before the route's code and
+     * data arrive, so the route's `loading.tsx` boundary is still dehydrated server HTML. An
+     * urgent context update that reaches a dehydrated boundary makes React give up on hydrating
+     * it and client-render it instead — committing the loading skeleton over the page the
+     * shopper was already reading. A transition waits for that boundary to hydrate first.
+     */
+    function apply(next: User | null) {
+      startTransition(() => {
+        // A new user object for the same session is not a change; keep the context value stable.
+        setUser((current) =>
+          current?.id === next?.id && current?.updated_at === next?.updated_at ? current : next,
+        );
+        setIsLoading(false);
+      });
+    }
+
     // A failed lookup (network error, rejected request) must resolve to signed out. Left unhandled
     // it would leave isLoading true for good and the top bar's account control a placeholder.
     supabase.auth
       .getUser()
-      .then(({ data }) => setUser(data?.user ?? null))
+      .then(({ data }) => apply(data?.user ?? null))
       .catch(() => {
         // user stays as onAuthStateChange last set it (null until then)
-      })
-      .finally(() => setIsLoading(false));
+        startTransition(() => setIsLoading(false));
+      });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-      setIsLoading(false);
+      apply(session?.user ?? null);
     });
 
     return () => subscription.unsubscribe();
   }, [supabase]);
 
-  return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isLoading }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = useMemo(() => ({ user, isAuthenticated: !!user, isLoading }), [user, isLoading]);
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = (): AuthContextType => {

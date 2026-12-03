@@ -28,4 +28,10 @@ describe('CartIcon', () => {
     expect(screen.getByRole('link', { name: 'Cart, 3 items' })).toBeInTheDocument();
     expect(screen.getByText('3')).toHaveAttribute('aria-hidden', 'true');
   });
+
+  it('says "1 item", not "1 items"', () => {
+    badge.count = 1;
+    render(<CartIcon />);
+    expect(screen.getByRole('link', { name: 'Cart, 1 item' })).toBeInTheDocument();
+  });
 });

@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { fireEvent, render, screen, cleanup } from '@testing-library/react';
 
 import ListingCard from '../index';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
@@ -112,7 +112,7 @@ describe('ListingCard', () => {
     expect(screen.getAllByRole('link', { name: 'Shimano Curado DC' })).toHaveLength(1);
   });
 
-  it('keeps a multi-photo strip out of the Tab order and says how many photos there are (A-S3)', () => {
+  it('a multi-photo strip is one named, keyboard-reachable group that arrow keys scroll', () => {
     const { container } = render(
       <ListingCard
         listing={makeListing({
@@ -124,12 +124,22 @@ describe('ListingCard', () => {
         })}
       />,
     );
-    // Chrome makes a scroll container with no focusable child a nameless tab stop; tabindex=-1
-    // keeps it out. The photos themselves are one link away, on the listing page.
-    expect(container.querySelector('[data-photos]')).toHaveAttribute('tabindex', '-1');
-    expect(screen.getByText('3 photos')).toBeInTheDocument();
-    // The listing link's name is unchanged.
-    expect(screen.getByRole('link', { name: 'Shimano Curado DC' })).toBeInTheDocument();
+    // A scroll container must be reachable by keyboard (axe scrollable-region-focusable), and a
+    // tab stop must have a name: one stop, named for what it holds.
+    const strip = screen.getByRole('group', { name: 'Shimano Curado DC: 3 photos' });
+    expect(strip).toHaveAttribute('tabindex', '0');
+    const scrolls: unknown[] = [];
+    strip.scrollBy = ((options: unknown) => scrolls.push(options)) as typeof strip.scrollBy;
+    Object.defineProperty(strip, 'clientWidth', { value: 200 });
+    fireEvent.keyDown(strip, { key: 'ArrowRight' });
+    fireEvent.keyDown(strip, { key: 'ArrowLeft' });
+    expect(scrolls).toEqual([
+      expect.objectContaining({ left: 200 }),
+      expect.objectContaining({ left: -200 }),
+    ]);
+    // The listing link's name is unchanged, and it is still the only link exposed.
+    expect(screen.getAllByRole('link', { name: 'Shimano Curado DC' })).toHaveLength(1);
+    expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
   });
 
   it('says nothing about photos when there is only one', () => {
@@ -143,6 +153,8 @@ describe('ListingCard', () => {
       />,
     );
     expect(screen.queryByText(/photos$/)).not.toBeInTheDocument();
+    // Nothing to scroll, so nothing to reach.
+    expect(screen.queryByRole('group')).toBeNull();
   });
 
   it('is an article, not an anchor, so the seller link is valid HTML', () => {

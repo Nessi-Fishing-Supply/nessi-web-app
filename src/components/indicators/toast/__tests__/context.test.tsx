@@ -397,3 +397,63 @@ describe('ToastProvider', () => {
     spy.mockRestore();
   });
 });
+
+describe('page-top banners', () => {
+  it('the stack drops below a banner that sits under the top bar, so its action stays reachable', () => {
+    function Page() {
+      const { showToast } = useToast();
+      return (
+        <>
+          <div data-page-top-banner="">
+            Finish setting up your profile <button type="button">Continue setup</button>
+          </div>
+          <button
+            type="button"
+            onClick={() => showToast({ type: 'success', message: 'Saved', description: '' })}
+          >
+            save
+          </button>
+        </>
+      );
+    }
+    const { container } = render(
+      <ToastProvider>
+        <Page />
+      </ToastProvider>,
+    );
+    const banner = container.querySelector<HTMLElement>('[data-page-top-banner]')!;
+    banner.getBoundingClientRect = () =>
+      ({ top: 56, bottom: 148, left: 0, right: 390, width: 390, height: 92 }) as DOMRect;
+    fireEvent.click(screen.getByRole('button', { name: 'save' }));
+    const stack = screen.getByText('Saved').closest('[aria-live="polite"]') as HTMLElement;
+    expect(stack.style.getPropertyValue('--toast-banner-clearance')).toBe('148px');
+  });
+
+  it('a banner scrolled out of view no longer pushes the stack down', () => {
+    function Page() {
+      const { showToast } = useToast();
+      return (
+        <>
+          <div data-page-top-banner="">Draft for review</div>
+          <button
+            type="button"
+            onClick={() => showToast({ type: 'success', message: 'Saved', description: '' })}
+          >
+            save
+          </button>
+        </>
+      );
+    }
+    const { container } = render(
+      <ToastProvider>
+        <Page />
+      </ToastProvider>,
+    );
+    const banner = container.querySelector<HTMLElement>('[data-page-top-banner]')!;
+    banner.getBoundingClientRect = () =>
+      ({ top: -200, bottom: -100, left: 0, right: 390, width: 390, height: 100 }) as DOMRect;
+    fireEvent.click(screen.getByRole('button', { name: 'save' }));
+    const stack = screen.getByText('Saved').closest('[aria-live="polite"]') as HTMLElement;
+    expect(stack.style.getPropertyValue('--toast-banner-clearance')).toBe('0px');
+  });
+});

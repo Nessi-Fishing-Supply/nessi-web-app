@@ -5,6 +5,9 @@ import { GET, PUT, DELETE } from '../route';
 vi.mock('@/libs/supabase/server', () => ({
   createClient: vi.fn(),
 }));
+vi.mock('@/features/messaging/services/settle-listing-offers', () => ({
+  settleListingOffersServer: vi.fn(async () => undefined),
+}));
 vi.mock('@/features/reservations/services/reservation-server', () => ({
   getLiveCheckoutHoldServer: vi.fn(),
   cleanupExpiredReservationsServer: vi.fn(),
@@ -514,6 +517,10 @@ describe('DELETE /api/listings/[id]', () => {
 
     expect(response.status).toBe(200);
     expect(body).toEqual({ success: true });
+    const { settleListingOffersServer } =
+      await import('@/features/messaging/services/settle-listing-offers');
+    // Its open offers end as no longer listed.
+    expect(settleListingOffersServer).toHaveBeenCalledWith('test-listing-id', 'unavailable');
   });
 });
 

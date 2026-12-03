@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -34,6 +35,7 @@ import { formatPriceExact } from '@/features/shared/utils/format';
 import type { OrderWithListing } from '@/features/orders/types/order';
 import styles from './seller-order-panel.module.scss';
 import { formatDate } from '@/features/shared/utils/dates';
+import { useRecoverFocus } from '@/features/shared/hooks/use-recover-focus';
 
 type ShippingAddress = {
   name?: string;
@@ -99,6 +101,12 @@ export default function SellerOrderPanel({
       ? getTrackingUrl(order.carrier, order.tracking_number)
       : null;
   const headlineId = `sale-${order.id}-headline`;
+
+  // Mark as shipped / Mark as picked up are gone once the status moves on; focus the new headline
+  // and say it, rather than dropping the reader to the top of the page.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  useRecoverFocus(panelRef, headlineRef, `${order.status}:${view.headline}`, () => view.headline);
 
   const messageBuyer = useCreateThread({
     onSuccess: (thread) => router.push(`/dashboard/messages/${thread.id}`),
@@ -171,7 +179,7 @@ export default function SellerOrderPanel({
   const pickupNote = sellerPickupNote(input);
 
   return (
-    <div className={styles.panel}>
+    <div className={styles.panel} ref={panelRef}>
       <div className={styles.topRow}>
         <Pill color={SELLER_TONE_PILL[view.tone]}>{view.label}</Pill>
         <button
@@ -185,7 +193,7 @@ export default function SellerOrderPanel({
       </div>
 
       <section className={styles.status} aria-labelledby={headlineId}>
-        <h2 id={headlineId} className={styles.headline}>
+        <h2 id={headlineId} className={styles.headline} ref={headlineRef}>
           {view.headline}
         </h2>
         <p className={styles.nextStep}>{view.nextStep}</p>

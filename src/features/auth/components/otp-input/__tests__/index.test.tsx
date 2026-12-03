@@ -144,7 +144,38 @@ describe('OtpInput', () => {
     await enterDigits(VALID_CODE);
 
     await waitFor(() => {
-      expect(screen.getByText('Invalid code. Try again.')).toBeInTheDocument();
+      expect(
+        screen.getByText('That code didn’t work. Check it, or request a new one.'),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it('does not call a wrong code expired: Supabase answers both with "expired or is invalid"', async () => {
+    vi.mocked(verifyOtp).mockRejectedValueOnce(new Error('Token has expired or is invalid'));
+    render(<OtpInput {...defaultProps} />);
+
+    await enterDigits(VALID_CODE);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('That code didn’t work. Check it, or request a new one.'),
+      ).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/Code expired/)).toBeNull();
+  });
+
+  it('says so when the lookup timed out, rather than blaming the code', async () => {
+    vi.mocked(verifyOtp).mockRejectedValueOnce(
+      new Error('Something went wrong. Check your connection and try again.'),
+    );
+    render(<OtpInput {...defaultProps} />);
+
+    await enterDigits(VALID_CODE);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText('Something went wrong. Check your connection and try again.'),
+      ).toBeInTheDocument();
     });
   });
 

@@ -1,5 +1,6 @@
 'use client';
 
+import type React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import styles from './listing-card.module.scss';
@@ -39,6 +40,20 @@ interface ListingCardProps {
  * 4. Photos are a CSS scroll-snap strip, not a carousel library. It swipes natively on touch, ships
  *    no JavaScript, and cannot reproduce the min-content blowout the old Swiper caused.
  */
+/** Left and right arrows move the strip one photo (its own width) at a time. */
+function scrollStripByKey(event: React.KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+  event.preventDefault();
+  const strip = event.currentTarget;
+  const reduceMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  strip.scrollBy({
+    left: event.key === 'ArrowRight' ? strip.clientWidth : -strip.clientWidth,
+    behavior: reduceMotion ? 'auto' : 'smooth',
+  });
+}
+
 export default function ListingCard({
   listing,
   priority = false,
@@ -64,10 +79,21 @@ export default function ListingCard({
           listingTitle={listing.title}
           className={styles.watchButton}
         />
-        {/* tabIndex -1: Chrome makes a scroll container with no focusable child a nameless tab
-            stop, once per multi-photo card (audit A-S3). The strip is a preview; the title link
-            leads to the listing page, which shows every photo with a keyboard-operable viewer. */}
-        <div className={styles.photos} data-photos tabIndex={-1}>
+        {/* A multi-photo strip scrolls, and a scroll container must be reachable by keyboard
+            (axe scrollable-region-focusable): it is one named tab stop, and the arrow keys move
+            a photo at a time. A single photo does not scroll, so it is not a stop at all. */}
+        <div
+          className={styles.photos}
+          data-photos
+          {...(photoCount > 1
+            ? {
+                role: 'group',
+                'aria-label': `${listing.title}: ${photoCount} photos`,
+                tabIndex: 0,
+                onKeyDown: scrollStripByKey,
+              }
+            : { tabIndex: -1 })}
+        >
           {photos.map((photo, index) =>
             photo.thumbnail_url || photo.image_url ? (
               /* Decorative by composition: the title link already names the destination, so these
@@ -111,9 +137,6 @@ export default function ListingCard({
             {listing.title}
           </Link>
         </h3>
-        {/* The swipeable strip is touch-only; say what is in it, outside the link so its name stays
-            the title alone. */}
-        {photoCount > 1 ? <span className="sr-only">{photoCount} photos</span> : null}
         {seller && sellerHref ? (
           <Link href={sellerHref} className={styles.sellerLink}>
             <SellerLine seller={seller} className={styles.seller} />

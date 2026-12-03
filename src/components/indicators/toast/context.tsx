@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -68,6 +69,29 @@ export function chooseOverlayEdge(
   return 'bottom';
 }
 
+/**
+ * Marks a banner that sits directly under the top bar (profile setup, checkout hold, a draft or
+ * no-access notice). Below lg the toast stack hangs from the top bar too, so it drops below any
+ * such banner still on screen rather than covering its text and action.
+ */
+export const PAGE_TOP_BANNER_ATTR = 'data-page-top-banner';
+
+/**
+ * How far down the stack must start to clear the page-top banners still in view: the lowest bottom
+ * edge among those in the upper half of the viewport, 0 when none is. Pure, for the effect below.
+ */
+export function pageTopBannerClearance(
+  rects: { top: number; bottom: number }[],
+  viewportHeight: number,
+): number {
+  let clearance = 0;
+  for (const rect of rects) {
+    if (rect.bottom <= 0 || rect.top >= viewportHeight / 2) continue;
+    clearance = Math.max(clearance, rect.bottom);
+  }
+  return Math.round(clearance);
+}
+
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -121,6 +145,11 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     );
   }, [pathname]);
 
+  // Stable across re-renders. A new value object on every toast or overlay change would reach the
+  // route below while it is still hydrating, and React answers an urgent context change in a
+  // dehydrated boundary by discarding its server HTML for the loading fallback.
+  const contextValue = useMemo(() => ({ showToast }), [showToast]);
+
   const stackRef = useRef<HTMLDivElement>(null);
 
   // When a dialog opens, the toasts already up are held until it closes ("Added to cart" must not
@@ -148,6 +177,36 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       ),
     );
   }, [overlayOpen, toasts]);
+
+  // Below the top bar the stack would sit over a page-top banner and its action ("Continue setup"
+  // on checkout). Publish how far down it must start, kept current while toasts are up and the page
+  // scrolls. The stylesheet only reads it below lg, where the stack hangs from the top.
+  const hasToasts = toasts.length > 0;
+  useLayoutEffect(() => {
+    const stack = stackRef.current;
+    if (!stack || !hasToasts) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const banners = document.querySelectorAll<HTMLElement>(`[${PAGE_TOP_BANNER_ATTR}]`);
+      const clearance = pageTopBannerClearance(
+        Array.from(banners, (banner) => banner.getBoundingClientRect()),
+        window.innerHeight,
+      );
+      stack.style.setProperty('--toast-banner-clearance', `${clearance}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [hasToasts, toasts]);
 
   // A press on a toast is never a press "outside" whatever dialog, sheet or menu is open under it.
   // Every outside-press dismiss in the app listens for mousedown on the document (useOverlay,
@@ -207,7 +266,7 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, []);
 
   return (
-    <ToastContext.Provider value={{ showToast }}>
+    <ToastContext.Provider value={contextValue}>
       {children}
       {/* Always mounted, empty until a toast arrives: a live region must exist before its
           content changes for screen readers to announce the change. Error toasts carry their

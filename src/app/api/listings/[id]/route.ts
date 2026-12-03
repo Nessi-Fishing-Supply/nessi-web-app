@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { settleListingOffersServer } from '@/features/messaging/services/settle-listing-offers';
 import { canManageListing } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { scanText, logModerationFlag } from '@/libs/moderation';
@@ -327,6 +328,9 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
         { status: 409, headers: AUTH_CACHE_HEADERS },
       );
     }
+
+    // Off the market: its open offers have ended, and their notifications should say so.
+    await settleListingOffersServer(id, 'unavailable');
 
     // Clean up listing photos from storage (best-effort)
     try {

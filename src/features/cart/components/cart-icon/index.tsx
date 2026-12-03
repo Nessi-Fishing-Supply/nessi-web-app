@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { HiOutlineShoppingBag } from 'react-icons/hi';
 import { useCartBadgeCount } from '@/features/cart/hooks/use-cart';
+import { countLabel } from '@/features/shared/utils/format';
 
 import styles from './cart-icon.module.scss';
 
@@ -19,7 +20,7 @@ export default function CartIcon({ tone = 'dark', className }: CartIconProps) {
     <Link
       href="/cart"
       className={`${styles.link}${tone === 'light' ? ` ${styles.light}` : ''}${className ? ` ${className}` : ''}`}
-      aria-label={count > 0 ? `Cart, ${count} items` : 'Cart'}
+      aria-label={count > 0 ? `Cart, ${countLabel(count, 'item')}` : 'Cart'}
     >
       <HiOutlineShoppingBag className={styles.icon} aria-hidden="true" />
       {count > 0 && (

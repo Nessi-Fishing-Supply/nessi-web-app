@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Pill from '@/components/indicators/pill';
 import Button from '@/components/controls/button';
 import type { Address } from '@/features/addresses/types/address';
 import { addressTitle } from '@/features/addresses/utils/format-address';
+import { useFocusOnChange } from '@/features/shared/hooks/use-focus-on-change';
+import { useRecoverFocus } from '@/features/shared/hooks/use-recover-focus';
 import styles from './address-card.module.scss';
 
 interface AddressCardProps {
@@ -25,6 +27,14 @@ export default function AddressCard({
   isSettingDefault = false,
 }: AddressCardProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  // Delete and the confirmation replace each other, so the pressed button is always gone: focus
+  // follows to "Keep it" (the safe choice) and back to Delete.
+  const confirmFocusRef = showDeleteConfirm ? keepRef : deleteRef;
+  useFocusOnChange(confirmFocusRef, showDeleteConfirm);
 
   const handleDeleteClick = () => {
     setShowDeleteConfirm(true);
@@ -39,11 +49,17 @@ export default function AddressCard({
   };
 
   const title = addressTitle(address);
+  // "Make default" disappears once this is the default: focus the card's title and say so.
+  useRecoverFocus(cardRef, titleRef, address.is_default, (isDefault) =>
+    isDefault ? `${title} is now your default address` : undefined,
+  );
 
   return (
-    <div className={styles.card}>
+    <div className={styles.card} ref={cardRef}>
       <div className={styles.header}>
-        <h3 className={styles.label}>{title}</h3>
+        <h3 className={styles.label} ref={titleRef}>
+          {title}
+        </h3>
         {address.is_default && <Pill color="primary">Default</Pill>}
       </div>
 
@@ -67,6 +83,7 @@ export default function AddressCard({
             <span className={styles.confirmText}>Delete this address?</span>
             <div className={styles.confirmButtons}>
               <Button
+                ref={keepRef}
                 variant="light"
                 outline
                 size="sm"
@@ -108,6 +125,7 @@ export default function AddressCard({
               </Button>
             )}
             <button
+              ref={deleteRef}
               type="button"
               className={styles.deleteLink}
               onClick={handleDeleteClick}

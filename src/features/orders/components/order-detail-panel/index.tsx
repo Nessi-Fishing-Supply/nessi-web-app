@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -38,6 +38,7 @@ import {
 import type { OrderWithListing } from '@/features/orders/types/order';
 import styles from './order-detail-panel.module.scss';
 import { formatDate } from '@/features/shared/utils/dates';
+import { useRecoverFocus } from '@/features/shared/hooks/use-recover-focus';
 
 interface OrderDetailPanelProps {
   order: OrderWithListing;
@@ -76,6 +77,12 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
   const isPickup = order.fulfillment_method === 'pickup';
   const { pickupPlace, sellerGone } = toBuyerOrderInput(order);
   const openDispute = order.disputes?.find((d) => d.status === 'open') ?? null;
+
+  // The action that changes the status ("It arrived", "It's as described") is gone afterwards; put
+  // focus on the new headline and say it, rather than dropping the reader to the top of the page.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
+  useRecoverFocus(panelRef, headlineRef, `${order.status}:${view.headline}`, () => view.label);
 
   const acceptOrder = useAcceptOrder({
     onSuccess: () => {
@@ -183,7 +190,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
     .filter(Boolean);
 
   return (
-    <div className={styles.panel}>
+    <div className={styles.panel} ref={panelRef}>
       <div className={styles.topRow}>
         <Pill color={BUYER_TONE_PILL[view.tone]}>{view.label}</Pill>
         <button
@@ -198,7 +205,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
 
       {/* Where it stands and what the buyer can do now */}
       <section className={styles.status} aria-labelledby={`order-${order.id}-headline`}>
-        <h2 id={`order-${order.id}-headline`} className={styles.headline}>
+        <h2 id={`order-${order.id}-headline`} className={styles.headline} ref={headlineRef}>
           {view.headline}
         </h2>
         <p className={styles.nextStep}>{view.nextStep}</p>

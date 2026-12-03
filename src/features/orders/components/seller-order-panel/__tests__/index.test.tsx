@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import SellerOrderPanel, { addressLines } from '../index';
 import type { OrderWithListing } from '@/features/orders/types/order';
 
@@ -162,5 +162,29 @@ describe('SellerOrderPanel', () => {
     expect(
       addressLines({ line1: '1 A St', city: 'Austin', state: 'TX', zip: '78701' } as never),
     ).toEqual(['1 A St', 'Austin, TX 78701']);
+  });
+
+  it('once shipping removes "Mark as shipped", focus lands on the new status heading, not the page', async () => {
+    const props = { payoutsReady: false, onClose: noop, onShip: noop, onMarkPickedUp: noop };
+    const { rerender } = render(<SellerOrderPanel order={order()} {...props} />);
+    // Where the ship dialog hands focus back when it closes.
+    screen.getByRole('button', { name: 'Mark as shipped' }).focus();
+    rerender(
+      <SellerOrderPanel
+        order={order({
+          status: 'shipped',
+          carrier: 'usps',
+          tracking_number: '9400',
+          shipped_at: ago(0),
+        })}
+        {...props}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Mark as shipped' })).toBeNull();
+    await act(async () => {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await new Promise<void>((resolve) => setTimeout(resolve, 60));
+    });
+    expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveFocus();
   });
 });

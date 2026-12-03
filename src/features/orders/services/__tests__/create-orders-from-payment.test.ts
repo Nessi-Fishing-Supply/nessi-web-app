@@ -21,6 +21,11 @@ vi.mock('@/features/notifications/services/resolve-notifications', () => ({
   resolveNotificationsServer: resolve,
 }));
 
+const settleListingOffers = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock('@/features/messaging/services/settle-listing-offers', () => ({
+  settleListingOffersServer: settleListingOffers,
+}));
+
 const BUYER = 'buyer-1';
 const PI = 'pi_multi';
 
@@ -477,5 +482,20 @@ describe('an order placed at an accepted offer settles the offer notifications',
     );
     await fulfillCheckoutPayment({ paymentIntent: pi, store, gateway: fakeGateway() });
     expect(resolve).not.toHaveBeenCalled();
+  });
+});
+
+describe('a sale ends every other open offer on the listing', () => {
+  it('settles the offers of a listing that sold out, and not of one with stock left', async () => {
+    settleListingOffers.mockClear();
+    const { store } = fakeStore(checkout, [
+      reservedByBuyer('rod'),
+      reservedByBuyer('reel'),
+      reservedByBuyer('lures', 10),
+    ]);
+    await fulfillCheckoutPayment({ paymentIntent: pi, store, gateway: fakeGateway() });
+    expect(settleListingOffers).toHaveBeenCalledWith('rod', 'sold', { buyerId: BUYER });
+    expect(settleListingOffers).toHaveBeenCalledWith('reel', 'sold', { buyerId: BUYER });
+    expect(settleListingOffers).not.toHaveBeenCalledWith('lures', 'sold', expect.anything());
   });
 });

@@ -62,7 +62,8 @@ export default function HoldNotice({ expiresAt, onExpired, step }: HoldNoticePro
   }, [threshold, keep, deadline]);
 
   return (
-    <div className={`${styles.notice} ${urgent ? styles.urgent : ''}`}>
+    // Top of checkout: the phone toast stack starts below it (ToastProvider, PAGE_TOP_BANNER_ATTR).
+    <div className={`${styles.notice} ${urgent ? styles.urgent : ''}`} data-page-top-banner="">
       <HiOutlineClock className={styles.icon} aria-hidden="true" />
       <p className={styles.text}>
         <strong>

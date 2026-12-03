@@ -15,10 +15,17 @@
    bottom sheet or a short centered dialog, the bottom over a full-height panel whose close button
    and title sit at the top.
 
-   Newest is the last child; older ones sit above it on the --spacing-300 rhythm. */
+   Newest is the last child; older ones sit above it on the --spacing-300 rhythm.
+
+   A banner directly under the top bar (`data-page-top-banner`: profile setup, the checkout hold,
+   a draft or no-access notice) would sit under the stack with its action covered, so below lg the
+   stack starts below the lowest one still on screen. ToastProvider measures it into
+   --toast-banner-clearance (0 when none is in view). */
 .overlay {
+  --toast-banner-clearance: 0px;
+
   position: fixed;
-  top: max(var(--shell-top-inset), env(safe-area-inset-top, 0px));
+  top: max(var(--shell-top-inset), env(safe-area-inset-top, 0px), var(--toast-banner-clearance));
   left: 0;
   right: 0;
   z-index: var(--z-1100);

@@ -79,7 +79,8 @@ export default function OnboardingBanner() {
   if (member?.onboarding_completed_at) return null;
 
   return (
-    <div className={styles.shell}>
+    // Under the top bar: the phone toast stack starts below it (ToastProvider, PAGE_TOP_BANNER_ATTR).
+    <div className={styles.shell} data-page-top-banner="">
       <InlineBanner
         className={styles.banner}
         variant="info"

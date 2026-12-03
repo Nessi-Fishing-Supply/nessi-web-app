@@ -14,10 +14,15 @@ export default function BooleanFilter({ label, checked, onChange }: BooleanFilte
 
   return (
     <div className={styles.row}>
-      <label htmlFor={inputId} className={styles.label}>
+      <label id={`${inputId}-label`} htmlFor={inputId} className={styles.label}>
         {label}
       </label>
-      <Toggle id={inputId} checked={checked} onChange={onChange} />
+      <Toggle
+        id={inputId}
+        checked={checked}
+        onChange={onChange}
+        ariaLabelledBy={`${inputId}-label`}
+      />
     </div>
   );
 }

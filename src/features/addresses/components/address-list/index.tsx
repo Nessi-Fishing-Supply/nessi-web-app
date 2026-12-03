@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import CollapsibleCard from '@/components/layout/collapsible-card';
 import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
@@ -13,6 +13,7 @@ import {
 } from '@/features/addresses/hooks/use-addresses';
 import { MAX_ADDRESSES } from '@/features/addresses/types/address';
 import type { Address } from '@/features/addresses/types/address';
+import { useRecoverFocus } from '@/features/shared/hooks/use-recover-focus';
 
 import styles from './address-list.module.scss';
 
@@ -26,6 +27,12 @@ export default function AddressList() {
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
 
   const atCap = addresses.length >= MAX_ADDRESSES;
+
+  // A deleted address takes its card, and the focused Delete button, with it: hand focus to
+  // "Add address" (the list's one constant control) and say what happened.
+  const listRef = useRef<HTMLDivElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  useRecoverFocus(listRef, addRef, addresses.length, 'Address removed');
 
   const handleAdd = () => {
     setEditingAddress(null);
@@ -80,9 +87,10 @@ export default function AddressList() {
 
   return (
     <CollapsibleCard title="Shipping addresses">
-      <div className={styles.container}>
+      <div className={styles.container} ref={listRef}>
         <div className={styles.toolbar}>
           <Button
+            ref={addRef}
             variant="primary"
             onClick={handleAdd}
             disabled={atCap}

@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import OrderDetailPanel from '../index';
 import type { OrderWithListing } from '@/features/orders/types/order';
 
@@ -146,5 +146,35 @@ describe('OrderDetailPanel (buyer)', () => {
       />,
     );
     expect(screen.getByRole('button', { name: 'Report it' })).toBeInTheDocument();
+  });
+
+  it('after "It arrived" removes the button, focus lands on the new status heading, not the page', async () => {
+    const shipped = order({
+      fulfillment_method: 'shipping',
+      status: 'shipped',
+      carrier: 'usps',
+      tracking_number: '9400',
+      shipped_at: ago(1),
+    });
+    const { rerender } = render(<OrderDetailPanel order={shipped} onClose={() => {}} />);
+    const arrived = screen.getByRole('button', { name: 'It arrived' });
+    arrived.focus();
+    rerender(
+      <OrderDetailPanel
+        order={{
+          ...shipped,
+          status: 'delivered',
+          delivered_at: ago(0),
+          verification_deadline: new Date(Date.now() + 3 * DAY).toISOString(),
+        }}
+        onClose={() => {}}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'It arrived' })).toBeNull();
+    await act(async () => {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      await new Promise<void>((resolve) => setTimeout(resolve, 60));
+    });
+    expect(screen.getAllByRole('heading', { level: 2 })[0]).toHaveFocus();
   });
 });

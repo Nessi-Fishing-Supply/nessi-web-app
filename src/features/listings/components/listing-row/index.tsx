@@ -257,6 +257,7 @@ export default function ListingRow({
               onActionsClick(listing, menuButtonRef.current);
             }}
             aria-label={`Actions for ${listing.title}`}
+            aria-haspopup="dialog"
           >
             <HiOutlineDotsVertical size={20} aria-hidden="true" />
           </button>
