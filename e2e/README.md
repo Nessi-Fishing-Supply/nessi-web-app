@@ -60,6 +60,10 @@ are cleaned up.
 
 ## Cleanup
 
+The suite cleans up after itself: `global-teardown.ts` runs `support/cleanup.sql` when a run ends
+(set `E2E_KEEP_DATA=1` to keep the data while debugging). An interrupted run skips the teardown, so
+the same SQL is below to run by hand.
+
 Run against the **local** database only: save the snippet as `e2e-cleanup.sql` and run
 `docker exec -i supabase_db_nessi-web-app psql -U postgres -v ON_ERROR_STOP=1 < e2e-cleanup.sql`.
 It is one transaction, so it removes all of it or nothing. It deletes every

@@ -8,6 +8,8 @@ const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 
 export default defineConfig({
   testDir: './specs',
+  // Deletes the accounts, listings and orders the run created (local database only).
+  globalTeardown: './global-teardown.ts',
   outputDir: './.results',
   // Each journey walks several screens as two or three people; a step is allowed 15s, a journey 6min.
   timeout: 6 * 60_000,
