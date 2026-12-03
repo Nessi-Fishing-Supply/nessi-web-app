@@ -56,25 +56,27 @@
 /// Micro-label
 ////////////////////////
 ///
-/// The small treatment for a FACT rather than a sentence: a date, a count, a condition, a window
-/// ("3 days", "Within 24 hours", "Step 01"). Monospace, uppercase and tracked out, so a fact reads
-/// as a datum beside the DM Sans prose and the serif headline around it, not as a quieter version
-/// of either.
+/// The one small uppercase label: an eyebrow over a block ("SHIP TO", "YOUR MONEY", "ORDER
+/// SUMMARY") and a fact set as a label ("3 days", "Step 01").
 ///
-/// Built from existing tokens only: the platform mono stack the token layer already names, the
-/// smallest readable size (`--font-size-300`, 11px), and the same tracking the footer's column
-/// titles use. Color is deliberately not set. A label inherits the ink of the ground it sits on,
-/// so the same mixin works on a parchment page and inside a forest band; set `color` at the call
-/// site when a label needs to be quieter than its surroundings.
+/// The design system's eyebrow: DM Sans, semibold, uppercase, tracked out (extraction.md, 12px
+/// "LISTING TITLE" row). It was monospace until 2026-12-03, but the design system names no
+/// monospace face, and the mono labels clashed with the sans eyebrows on every other surface.
+/// `--font-family-mono` stays a token for literal strings a person must copy exactly (a
+/// type-to-confirm phrase), never for labels.
+///
+/// Color is deliberately not set. A label inherits the ink of the ground it sits on, so the same
+/// mixin works on a parchment page and inside a forest band; set `color` at the call site when a
+/// label needs to be quieter than its surroundings.
 ///
 /// Not for headings, buttons or running text. All caps at this size is a label; a sentence in it
 /// is a shout.
 
 @mixin micro-label {
-  font-family: var(--font-family-mono);
+  font-family: var(--font-family-sans);
   font-size: var(--font-size-300);
-  font-weight: var(--font-weight-500);
+  font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
-  letter-spacing: var(--letter-spacing-500);
+  letter-spacing: var(--letter-spacing-400);
   text-transform: uppercase;
 }

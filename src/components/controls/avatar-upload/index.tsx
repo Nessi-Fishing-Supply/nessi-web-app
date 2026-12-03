@@ -141,7 +141,7 @@ export default function AvatarUpload({
         tabIndex={-1}
       />
 
-      <Modal isOpen={!!cropSource} onClose={handleCancelCrop} ariaLabel="Crop avatar image">
+      <Modal isOpen={!!cropSource} onClose={handleCancelCrop} title="Crop your photo">
         {cropSource && (
           <ImageCropper
             imageSrc={cropSource}

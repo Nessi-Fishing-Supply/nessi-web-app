@@ -8,6 +8,7 @@ import type {
 import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { formatPriceExact } from '@/features/shared/utils/format';
+import { soldNextStep } from '@/features/orders/utils/seller-order-status';
 
 /**
  * Turn one succeeded payment into its orders: one order per listing, each with its own amount,
@@ -264,7 +265,7 @@ export async function fulfillCheckoutPayment({
           userId,
           type: 'item_sold',
           title: line.shopId ? `${line.seller.name} made a sale` : 'You made a sale',
-          body: `${line.title} sold for ${formatPriceExact(line.subtotalCents)}. Ship it or arrange the pickup.`,
+          body: `${line.title} sold for ${formatPriceExact(line.subtotalCents)}. ${soldNextStep(line.fulfillmentMethod ?? 'shipping')}`,
           data: { order_id: orderId, listing_id: line.listingId },
           link: notificationLinks.sellerOrder(orderId),
         });

@@ -1,56 +1,30 @@
 'use client';
 
+import { endSentence } from '@/features/shared/utils/sentence';
 import { type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { HiOutlineLockClosed, HiOutlineSwitchHorizontal } from 'react-icons/hi';
 import useContextStore from '@/features/context/stores/context-store';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
-import { meetsLevel } from '@/features/shops/utils/check-permission';
+import {
+  canOpenInShop,
+  noAccessSentence,
+  shopRouteRule,
+} from '@/features/shops/config/shop-route-access';
 import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
 import useShellStore from '@/features/shell/stores/shell-store';
 import EmptyState from '@/components/layout/empty-state';
-import type {
-  ShopPermissionFeature,
-  ShopPermissionLevel,
-} from '@/features/shops/types/permissions';
 import styles from './shop-route-guard.module.scss';
-
-const GUARDED_ROUTES: {
-  pathPrefix: string;
-  title: string;
-  feature: ShopPermissionFeature;
-  level: ShopPermissionLevel;
-  /** What the page needs, in the words the Roles page uses. */
-  needs: string;
-}[] = [
-  {
-    pathPrefix: '/dashboard/shop/settings',
-    title: 'Shop settings',
-    feature: 'shop_settings',
-    level: 'view',
-    needs: 'Shop settings access',
-  },
-  {
-    pathPrefix: '/dashboard/shop/roles',
-    title: 'Roles & permissions',
-    feature: 'members',
-    level: 'view',
-    needs: 'Members access',
-  },
-];
-
-const ROLE_NAMES: Record<string, string> = {
-  owner: 'Owner',
-  manager: 'Manager',
-  contributor: 'Contributor',
-};
 
 interface ShopRouteGuardProps {
   children: ReactNode;
 }
 
 /**
- * Shop-only dashboard pages. It never redirects: a hard load used to bounce the owner to
+ * Every dashboard page a shop role can lack (`SHOP_ROUTE_RULES`): acting as a shop, a page the
+ * role does not include says so in one shared sentence instead of erroring or showing an empty
+ * list. Shop-only pages (settings, roles) ask a member acting as themselves to switch. It never
+ * redirects: a hard load used to bounce the owner to
  * /dashboard because the decision ran before the persisted context and the permission query had
  * answered (audit SS-S4). Until both have, it shows a loading line; then the page, or a page that
  * says why it is closed and what to do about it.
@@ -64,8 +38,12 @@ export default function ShopRouteGuard({ children }: ShopRouteGuardProps) {
   const shopId = activeContext.type === 'shop' ? activeContext.shopId : '';
   const { permissions, role, isPending } = useShopPermissions(shopId);
 
-  const matchedRoute = GUARDED_ROUTES.find((route) => pathname.startsWith(route.pathPrefix));
+  const matchedRoute = shopRouteRule(pathname);
   if (!matchedRoute) return <>{children}</>;
+  // Listings, Inbox, Sales and Payouts are the member's own pages outside shop context.
+  if (isMounted && activeContext.type === 'member' && !matchedRoute.shopOnly) {
+    return <>{children}</>;
+  }
 
   // The context lives in localStorage: nothing is decided from the server render.
   if (!isMounted || (activeContext.type === 'shop' && isPending)) {
@@ -93,8 +71,7 @@ export default function ShopRouteGuard({ children }: ShopRouteGuardProps) {
     );
   }
 
-  if (!meetsLevel(permissions, matchedRoute.feature, matchedRoute.level)) {
-    const roleName = role ? (ROLE_NAMES[role] ?? role) : null;
+  if (!canOpenInShop(pathname, permissions)) {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>{matchedRoute.title}</h1>
@@ -102,11 +79,11 @@ export default function ShopRouteGuard({ children }: ShopRouteGuardProps) {
           icon={<HiOutlineLockClosed />}
           message="Not part of your role"
           description={
-            roleName
-              ? `You're a ${roleName} in ${activeContext.shopName ?? 'this shop'}, and this page needs ${matchedRoute.needs}. Ask the shop owner if you need it.`
-              : `You're no longer a member of ${activeContext.shopName ?? 'this shop'}.`
+            role
+              ? noAccessSentence(activeContext.shopName, matchedRoute.area)
+              : endSentence(`You're no longer a member of ${activeContext.shopName ?? 'this shop'}`)
           }
-          ctaLabel="Back to your dashboard"
+          ctaLabel="Back to the shop dashboard"
           ctaHref="/dashboard"
         />
       </div>

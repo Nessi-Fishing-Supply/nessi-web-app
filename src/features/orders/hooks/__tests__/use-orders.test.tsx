@@ -44,13 +44,14 @@ describe('useOrders', () => {
 });
 
 describe('useSellerOrders', () => {
-  it('fetches by default under ["orders", "seller", status]', async () => {
+  it('fetches by default under ["orders", "seller", context, status]', async () => {
     getSellerOrders.mockResolvedValue([]);
     const { queryClient, Wrapper } = createHarness();
     const { result } = renderHook(() => useSellerOrders('paid'), { wrapper: Wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(getSellerOrders).toHaveBeenCalledWith('paid');
-    expect(queryClient.getQueryData(['orders', 'seller', 'paid'])).toEqual([]);
+    // Keyed by context, so a member's sales never stand in for a shop's (or the reverse).
+    expect(queryClient.getQueryData(['orders', 'seller', 'member', 'paid'])).toEqual([]);
   });
 
   it('does not fetch when enabled is false', () => {

@@ -1,5 +1,6 @@
 'use client';
 
+import { countLabel } from '@/features/shared/utils/format';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { HiOutlineSearch } from 'react-icons/hi';
@@ -266,7 +267,7 @@ export default function ListingsDashboard() {
 
       {/* Announces the result count as the seller types or switches tabs. */}
       <p className="sr-only" role="status" aria-live="polite">
-        {isLoading ? '' : `${visibleListings.length} listings shown`}
+        {isLoading ? '' : `${countLabel(visibleListings.length, 'listing')} shown`}
       </p>
 
       {isLoading ? (

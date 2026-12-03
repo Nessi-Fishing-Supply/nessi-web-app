@@ -7,8 +7,83 @@ import {
   getThreadsServer,
   createThreadServer,
 } from '@/features/messaging/services/messaging-server';
-import { requireShopPermission } from '@/libs/shop-permissions';
+import { canActAsOrderSeller, requireShopPermission } from '@/libs/shop-permissions';
 import { parseMessageContext } from '@/features/messaging/utils/parse-context';
+import { orderThreadPlan } from '@/features/messaging/utils/order-thread';
+
+/**
+ * A conversation about an order: the server decides who it is with from the order (the shop for
+ * a shop sale, never the member who listed it). Answers like the POST below.
+ */
+async function createOrderThread(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  orderId: string,
+) {
+  const { data: order } = await supabase
+    .from('orders')
+    .select('buyer_id, seller_id, shop_id, listing_id')
+    .eq('id', orderId)
+    .maybeSingle();
+  if (!order) {
+    return NextResponse.json(
+      { error: 'Order not found' },
+      { status: 404, headers: AUTH_CACHE_HEADERS },
+    );
+  }
+
+  let shopOwnerId: string | null = null;
+  if (order.shop_id) {
+    const { data: shop } = await supabase
+      .from('shops')
+      .select('owner_id')
+      .eq('id', order.shop_id)
+      .maybeSingle();
+    shopOwnerId = shop?.owner_id ?? null;
+  }
+  const canActForSeller =
+    order.buyer_id !== userId && (await canActAsOrderSeller(userId, order, 'view'));
+
+  const plan = orderThreadPlan(order, userId, { shopOwnerId, canActForSeller });
+  if (!plan.ok) {
+    return NextResponse.json(
+      plan.reason === 'gone'
+        ? { error: 'They deleted their account, so they can’t be messaged.' }
+        : { error: 'Order not found' },
+      { status: plan.reason === 'gone' ? 410 : 404, headers: AUTH_CACHE_HEADERS },
+    );
+  }
+
+  const other = plan.participantIds[1];
+  const { data: blockRow } = await supabase
+    .from('member_blocks')
+    .select('id')
+    .or(
+      `and(blocker_id.eq.${userId},blocked_id.eq.${other}),and(blocker_id.eq.${other},blocked_id.eq.${userId})`,
+    )
+    .limit(1);
+  if (blockRow && blockRow.length > 0) {
+    return NextResponse.json(
+      { error: 'You cannot message this user' },
+      { status: 403, headers: AUTH_CACHE_HEADERS },
+    );
+  }
+
+  const { thread, existing } = await createThreadServer({
+    type: 'direct',
+    createdBy: userId,
+    participantIds: plan.participantIds,
+    roles: plan.roles,
+    listingId: plan.listingId,
+    shopId: plan.shopId,
+    contextTypes: plan.contextTypes,
+    contextIds: plan.contextIds,
+  });
+  return NextResponse.json(thread, {
+    status: existing ? 409 : 201,
+    headers: AUTH_CACHE_HEADERS,
+  });
+}
 
 const VALID_THREAD_TYPES: ThreadType[] = ['inquiry', 'direct', 'offer', 'custom_request'];
 
@@ -71,7 +146,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { type, participantIds, roles, listingId, shopId } = body;
+    const { type, participantIds, roles, listingId, shopId, orderId } = body;
+
+    if (typeof orderId === 'string' && orderId) {
+      return await createOrderThread(supabase, user.id, orderId);
+    }
 
     if (!type || !VALID_THREAD_TYPES.includes(type)) {
       return NextResponse.json(

@@ -18,6 +18,7 @@ import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions'
 import { useShopsByMember } from '@/features/shops/hooks/use-shops';
 import type { ShopPermissionFeature, ShopPermissions } from '@/features/shops/types/permissions';
 import { hasAccess } from '@/features/shops/utils/check-permission';
+import { canOpenInShop } from '@/features/shops/config/shop-route-access';
 import styles from './account-menu.module.scss';
 
 interface MenuLink {
@@ -187,11 +188,18 @@ function AccountMenuPanel() {
     { href: '/dashboard/following', label: 'Following' },
   ];
   const selling: MenuLink[] = [];
-  if ((!isShopCtx && isSeller) || can('listings')) {
-    selling.push({ href: '/dashboard/listings', label: 'Listings' });
-    selling.push({ href: '/dashboard/sales', label: 'Sales' });
+  // In shop context a link shows only when the role can open its page: the same rule the route
+  // guard explains (`canOpenInShop`), so the menu never leads to a closed page.
+  const canOpen = (href: string) =>
+    isShopCtx && !permissionsPending && canOpenInShop(href, permissions);
+  const sellingLinks: MenuLink[] = [
+    { href: '/dashboard/listings', label: 'Listings' },
+    { href: '/dashboard/sales', label: 'Sales' },
+    { href: '/dashboard/payouts', label: 'Payouts' },
+  ];
+  for (const link of sellingLinks) {
+    if (isShopCtx ? canOpen(link.href) : isSeller) selling.push(link);
   }
-  if (!isShopCtx && isSeller) selling.push({ href: '/dashboard/payouts', label: 'Payouts' });
   if (can('shop_settings'))
     // Matches routes.ts: DASHBOARD_TITLES['/dashboard/shop/settings'] = 'Shop settings'
     // (sentence case, matching every other label in this list).

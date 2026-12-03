@@ -6,6 +6,7 @@ import ErrorState from '@/components/indicators/error-state';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import BlockedMemberCard from '@/features/blocks/components/blocked-member-card';
 import { useBlockedMembers } from '@/features/blocks/hooks/use-blocked-members';
+import { BLOCK_EFFECT_GENERAL, HOW_TO_BLOCK } from '@/features/blocks/utils/block-copy';
 
 import styles from './blocked-members.module.scss';
 
@@ -57,9 +58,7 @@ export default function BlockedMembersPage() {
           <HiOutlineShieldCheck className={styles.emptyIcon} aria-hidden="true" />
           <p className={styles.emptyText}>You haven&apos;t blocked anyone</p>
           <p className={styles.emptyHint}>
-            To block someone, open your conversation with them in Messages, tap their name at the
-            top, then choose Block. They can no longer message you, see your profile or listings, or
-            buy from you. Unblock them here any time.
+            {HOW_TO_BLOCK} {BLOCK_EFFECT_GENERAL}
           </p>
         </div>
       ) : (

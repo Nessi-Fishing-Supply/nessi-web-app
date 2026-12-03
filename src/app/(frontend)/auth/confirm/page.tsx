@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import ConfirmLink from './confirm-link';
+import ConfirmLink, { type ConfirmState } from './confirm-link';
 
 export const metadata: Metadata = { title: 'Confirm', robots: { index: false } };
 
@@ -21,6 +21,11 @@ export default async function ConfirmPage({
       tokenHash={one(params.token_hash)}
       type={one(params.type)}
       email={one(params.email).replace(/ /g, '+')}
+      state={
+        one(params.state) === 'mismatch' || one(params.state) === 'expired'
+          ? (one(params.state) as ConfirmState)
+          : null
+      }
     />
   );
 }

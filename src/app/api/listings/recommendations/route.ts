@@ -3,17 +3,32 @@ import { getRecommendationsServer } from '@/features/listings/services/recommend
 import type { RecommendationContext } from '@/features/listings/types/recommendation';
 import { NextResponse } from 'next/server';
 
-const VALID_CONTEXTS: RecommendationContext[] = ['similar', 'seller', 'also_liked'];
+const VALID_CONTEXTS: RecommendationContext[] = [
+  'similar',
+  'seller',
+  'also_liked',
+  'recently_viewed',
+];
 
-// Returns personalized listing recommendations based on context such as similar items or seller listings.
+// Returns listing strips (similar items, more from a seller, you might also like, recently viewed), never the reader's own gear.
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const context = searchParams.get('context');
 
+    // The reader, from the session: their own listings are left out of every strip.
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const viewerId = user?.id ?? null;
+
     if (!context || !VALID_CONTEXTS.includes(context as RecommendationContext)) {
       return NextResponse.json(
-        { error: 'Invalid or missing context. Must be one of: similar, seller, also_liked' },
+        {
+          error:
+            'Invalid or missing context. Must be one of: similar, seller, also_liked, recently_viewed',
+        },
         { status: 400 },
       );
     }
@@ -38,6 +53,7 @@ export async function GET(req: Request) {
         category,
         condition,
         excludeListingId,
+        viewerId,
       });
 
       return NextResponse.json({ listings, context });
@@ -61,12 +77,12 @@ export async function GET(req: Request) {
         sellerId,
         shopId,
         excludeListingId,
+        viewerId,
       });
 
       return NextResponse.json({ listings, context });
     }
 
-    // also_liked
     const listingIdsParam = searchParams.get('listingIds');
     const listingIds = listingIdsParam
       ? listingIdsParam
@@ -75,23 +91,27 @@ export async function GET(req: Request) {
           .filter(Boolean)
       : undefined;
 
+    if (context === 'recently_viewed') {
+      const listings = await getRecommendationsServer({
+        context: 'recently_viewed',
+        listingIds: listingIds ?? [],
+        viewerId,
+      });
+      return NextResponse.json({ listings, context });
+    }
+
+    // also_liked
     const userId = searchParams.get('userId') ?? undefined;
 
-    if (userId) {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-
-      if (!user || user.id !== userId) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
-      }
+    if (userId && viewerId !== userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
     const listings = await getRecommendationsServer({
       context: 'also_liked',
       listingIds,
       userId,
+      viewerId,
     });
 
     return NextResponse.json({ listings, context });

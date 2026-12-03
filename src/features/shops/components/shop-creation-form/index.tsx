@@ -39,6 +39,7 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
     register,
     watch,
     setValue,
+    setError,
     handleSubmit,
     formState: { errors, isValid },
   } = methods;
@@ -64,12 +65,27 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
   const isLoading = createShopMutation.isPending;
 
   const onSubmit = async (data: ShopCreationFormData) => {
-    const shop = await createShopMutation.mutateAsync({
-      shopName: data.shopName,
-      slug: data.slug,
-      description: data.description || null,
-      ownerId,
-    });
+    let shop;
+    try {
+      shop = await createShopMutation.mutateAsync({
+        shopName: data.shopName,
+        slug: data.slug,
+        description: data.description || null,
+        ownerId,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      if ((error as { code?: string } | null)?.code === 'SLUG_TAKEN') {
+        setError('slug', { type: 'server', message }, { shouldFocus: true });
+        return;
+      }
+      showToast({
+        type: 'error',
+        message: "We couldn't create your shop",
+        description: message || 'Please try again.',
+      });
+      return;
+    }
     useContextStore.getState().switchToShop(shop.id, shop.shop_name);
     showToast({
       type: 'success',

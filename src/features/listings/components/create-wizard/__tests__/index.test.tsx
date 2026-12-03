@@ -172,3 +172,74 @@ describe('a new listing never leaves an orphaned draft', () => {
     expect(api.updateListing).toHaveBeenCalledWith('new-1', expect.any(Object));
   });
 });
+
+describe('errors clear as each field becomes valid (verify-seller #2)', () => {
+  const summary = () => screen.queryByRole('alert', { name: /fix/i });
+
+  async function openAt(
+    step: number,
+    state: Partial<ReturnType<typeof useCreateWizardStore.getState>>,
+  ) {
+    render(<CreateWizard initialDraft={draft()} />);
+    await screen.findByRole('heading', { level: 1, name: 'Review' });
+    act(() => {
+      useCreateWizardStore.setState({ step, ...state });
+    });
+  }
+
+  it('Photos: the count error goes once there are enough photos', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:new');
+    render(<CreateWizard initialDraft={draft({ listing_photos: [draft().listing_photos[0]] })} />);
+    await screen.findByRole('heading', { level: 1, name: 'Photos' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText(/you have 1\./i)).toBeInTheDocument();
+
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const file = new File(['x'], 'b.jpg', { type: 'image/jpeg' });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => expect(screen.queryAllByText(/add at least 2 photos/i)).toHaveLength(0));
+    expect(summary()).toBeNull();
+  });
+
+  it('Category: choosing a category clears its error and leaves the condition error', async () => {
+    await openAt(2, { category: null, condition: null });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByRole('alert', { name: /fix/i });
+    act(() => useCreateWizardStore.getState().setField('category', 'reels'));
+    await waitFor(() => expect(summary()).not.toHaveTextContent('Choose a category'));
+    expect(summary()).toHaveTextContent('Choose a condition');
+    act(() => useCreateWizardStore.getState().setField('condition', 'good'));
+    await waitFor(() => expect(summary()).toBeNull());
+  });
+
+  it('Details: a long-enough title clears the title error', async () => {
+    await openAt(3, { title: 'Short' });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(summary()).toHaveTextContent('Title must be at least 10'));
+    act(() => useCreateWizardStore.getState().setField('title', 'Shimano Stradic FL 2500'));
+    await waitFor(() => expect(summary()).toBeNull());
+  });
+
+  it('Pricing: entering $48 clears "Price must be at least $1.00"', async () => {
+    await openAt(4, { priceCents: 50 });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(summary()).toHaveTextContent('Price must be at least $1.00'));
+    fireEvent.change(screen.getByLabelText(/price/i, { selector: 'input' }), {
+      target: { value: '48' },
+    });
+    await waitFor(() => expect(summary()).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/price must be at least/i)).toBeNull());
+  });
+
+  it('Shipping: a filled shipping price clears its error', async () => {
+    await openAt(5, { shippingPaidBy: 'buyer', shippingPriceCents: 0, weightOz: 20 });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() =>
+      expect(summary()).toHaveTextContent('Add what the buyer pays for shipping'),
+    );
+    act(() => useCreateWizardStore.getState().setField('shippingPriceCents', 950));
+    await waitFor(() => expect(summary()).toBeNull());
+    expect(screen.queryByText('Add what the buyer pays for shipping')).toBeNull();
+  });
+});

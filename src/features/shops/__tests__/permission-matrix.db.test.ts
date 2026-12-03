@@ -204,6 +204,18 @@ const PROBES: {
     level: 'view',
     call: async () => (await import('@/app/api/orders/seller/route')).GET(shopReq('GET')),
   },
+  {
+    action: "see the shop's payouts",
+    feature: 'orders',
+    level: 'view',
+    call: async () => (await import('@/app/api/stripe/earnings/route')).GET(shopReq('GET')),
+  },
+  {
+    action: "see the shop's listings",
+    feature: 'listings',
+    level: 'view',
+    call: async () => (await import('@/app/api/listings/seller/route')).GET(shopReq('GET')),
+  },
 ];
 
 describe.skipIf(!reachable)('shop permission matrix (local database)', () => {
@@ -289,6 +301,27 @@ describe.skipIf(!reachable)('shop permission matrix (local database)', () => {
     session.client = people.get('manager')!.client;
     const managerOrders = (await (await GET(shopReq('GET'))).json()) as unknown[];
     expect(managerOrders.length).toBe(shopOrders.length);
+  });
+
+  // ------------------------------------------------------------------ verify-seller #4
+
+  it("every staff member with Listings sees the shop's listings, whoever listed them", async () => {
+    const { GET } = await import('@/app/api/listings/seller/route');
+    const { count } = await admin
+      .from('listings')
+      .select('id', { count: 'exact', head: true })
+      .eq('shop_id', OZARK)
+      .is('deleted_at', null);
+    expect(count).toBeGreaterThan(0);
+
+    for (const slug of ['owner', 'manager', 'contributor'] as const) {
+      session.client = people.get(slug)!.client;
+      const res = await GET(shopReq('GET'));
+      const rows = (await res.json()) as { shop_id: string | null }[];
+      expect(res.status, slug).toBe(200);
+      expect(rows.length, slug).toBe(count);
+      expect(rows.every((l) => l.shop_id === OZARK)).toBe(true);
+    }
   });
 
   // ------------------------------------------------------------------ shop offers

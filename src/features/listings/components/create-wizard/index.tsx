@@ -288,8 +288,8 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
     [updatePhotos],
   );
 
-  function getStepData() {
-    return {
+  const stepData = React.useMemo(
+    () => ({
       photoCount: photos.length,
       category,
       condition,
@@ -304,8 +304,49 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
       locationCity,
       locationState,
       attributes,
-    };
+    }),
+    [
+      photos.length,
+      category,
+      condition,
+      title,
+      description,
+      priceCents,
+      shippingPreference,
+      shippingPaidBy,
+      weightOz,
+      shippingPriceCents,
+      localPickup,
+      locationCity,
+      locationState,
+      attributes,
+    ],
+  );
+
+  function getStepData() {
+    return stepData;
   }
+
+  // Once Next (or Publish) has refused a step, that step is checked again on every change, so
+  // each error and the summary clear the moment the field becomes valid.
+  const [liveStep, setLiveStep] = useState<number | null>(null);
+  useEffect(() => {
+    if (liveStep === null || liveStep !== step) return;
+    const schema = STEP_SCHEMAS[step - 1];
+    if (!schema) return;
+    let cancelled = false;
+    schema
+      .validate(stepData, { abortEarly: false })
+      .then(() => {
+        if (!cancelled) setStepErrors({});
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) setStepErrors(collectErrors(err));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [liveStep, step, stepData]);
 
   /** The fulfillment and attribute columns, shared by publish and draft save. */
   function fulfillmentPayload() {
@@ -325,7 +366,8 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
   }
 
   /** Inline errors on the step, focus on the first, announced through the summary. */
-  function showStepErrors(errors: Record<string, string>) {
+  function showStepErrors(errors: Record<string, string>, onStep: number) {
+    setLiveStep(onStep);
     setStepErrors(errors);
     setErrorFocusTick((n) => n + 1);
   }
@@ -347,7 +389,7 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
       setStepErrors({});
       goForward(skipShipping);
     } catch (err) {
-      showStepErrors(collectErrors(err));
+      showStepErrors(collectErrors(err), step);
     } finally {
       setValidating(false);
     }
@@ -357,6 +399,7 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
     const nextStep = skipShipping ? step + 2 : step + 1;
     window.history.pushState({ step: nextStep }, '');
     setDirection('forward');
+    setLiveStep(null);
     setStepErrors({});
     setStep(nextStep);
   }
@@ -366,6 +409,7 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
     const prevStep = step === 6 && isLocalPickup ? step - 2 : step - 1;
     window.history.pushState({ step: prevStep }, '');
     setDirection('backward');
+    setLiveStep(null);
     setStepErrors({});
     setStep(prevStep);
   }
@@ -398,7 +442,7 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
       } catch (err) {
         setDirection('backward');
         setStep(i + 1);
-        showStepErrors(collectErrors(err));
+        showStepErrors(collectErrors(err), i + 1);
         return;
       }
     }

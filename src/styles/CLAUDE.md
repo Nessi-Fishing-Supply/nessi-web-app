@@ -221,7 +221,7 @@ Rules: in-flow content that must clear the pill uses `padding-bottom: var(--shel
 
 ### Micro-label
 
-`@include micro-label` (`mixins/typography.scss`) is the treatment for a fact rather than a sentence: a date, a count, a condition, a time window ("Step 01", "3 days", "Within 24 hours"). Monospace (`--font-family-mono`), 11px, uppercase, tracked at `--letter-spacing-500`. It sets no color, so it inherits the ink of whatever ground it sits on; set `color` at the call site to quiet it. Not for headings, buttons or running text. First used on `/buying`.
+`@include micro-label` (`mixins/typography.scss`) is the one small uppercase label: a block's eyebrow ("Ship to", "Your money") or a fact set as a label, a date, a count, a condition, a time window ("Step 01", "3 days", "Within 24 hours"). The design system's eyebrow: DM Sans semibold, 11px, uppercase, tracked at `--letter-spacing-400` (it was monospace until 2026-12-03; the DS names no mono face, so `--font-family-mono` is only for a literal a person must copy, never a label). It sets no color, so it inherits the ink of whatever ground it sits on; set `color` at the call site to quiet it. Not for headings, buttons or running text. First used on `/buying`.
 
 ## File Organization
 

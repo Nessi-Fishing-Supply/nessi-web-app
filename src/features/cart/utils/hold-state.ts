@@ -1,3 +1,4 @@
+import { endSentence } from '@/features/shared/utils/sentence';
 import type { CartHold } from '@/features/cart/types/cart';
 
 /**
@@ -32,7 +33,7 @@ export function isOnSaleForCart(status: string): boolean {
 
 /** The words for a line someone else is checking out with. */
 export const heldByOtherMessage = (title: string) =>
-  `Someone is checking out with ${title}. It may come back.`;
+  `${endSentence(`Someone is checking out with ${title}`)} It may come back.`;
 
 /**
  * Another shopper's hold never blocks the rest of the cart: checkout buys the other lines and the

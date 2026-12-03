@@ -4,6 +4,7 @@ import { isStripeConfigured } from '@/libs/stripe/client';
 import { isTestPaymentsEnabled } from '@/libs/stripe/test-mode';
 import { getOrdersBySellerServer } from '@/features/orders/services/order-server';
 import {
+  countSellerWork,
   describeSellerMoney,
   sellerNetCents,
   summarizeSellerEarnings,
@@ -107,6 +108,7 @@ export async function getSellerEarningsServer(
     releasing: bucket(summary.releasing),
     review: bucket(summary.review),
     released: { ...bucket(summary.released), state: summary.released.state },
+    work: countSellerWork(orders),
     transfers,
   };
 }

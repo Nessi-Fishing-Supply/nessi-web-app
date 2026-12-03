@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
 import type {
   Follow,
   FollowTargetType,
@@ -17,6 +18,20 @@ export async function createFollowServer(
   }
 
   const supabase = await createClient();
+
+  // Nobody follows a member they have blocked or who blocked them; a shop counts as its owner.
+  let personId = targetId;
+  if (targetType === 'shop') {
+    const { data: shop } = await supabase
+      .from('shops')
+      .select('owner_id')
+      .eq('id', targetId)
+      .maybeSingle();
+    personId = shop?.owner_id ?? '';
+  }
+  if (personId && (await isBlockedEitherWayServer(followerId, [personId]))) {
+    throw new Error('Cannot follow this member');
+  }
 
   const { data: follow, error } = await supabase
     .from('follows')

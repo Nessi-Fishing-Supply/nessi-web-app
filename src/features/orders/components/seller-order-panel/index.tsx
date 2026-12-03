@@ -15,16 +15,21 @@ import { useToast } from '@/components/indicators/toast/context';
 import OrderTimeline from '@/features/orders/components/order-timeline';
 import OrderReviewNotice from '@/features/orders/components/order-review-notice';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
-import { useAuth } from '@/features/auth/context';
 import { buyerOrderTimeline, toBuyerOrderInput } from '@/features/orders/utils/buyer-order-status';
 import {
   SELLER_TONE_PILL,
   describeSellerOrder,
   sellerNetCents,
+  sellerPickupNote,
   toSellerOrderInput,
   type SellerOrderAction,
 } from '@/features/orders/utils/seller-order-status';
 import { getTrackingUrl } from '@/features/orders/utils/get-tracking-url';
+import {
+  EMPHASIS_VARIANT,
+  orderActionButtons,
+  type ActionEmphasis,
+} from '@/features/orders/utils/order-actions';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import type { OrderWithListing } from '@/features/orders/types/order';
 import styles from './seller-order-panel.module.scss';
@@ -83,7 +88,6 @@ export default function SellerOrderPanel({
 }: SellerOrderPanelProps) {
   const router = useRouter();
   const { showToast } = useToast();
-  const { user } = useAuth();
   const input = toSellerOrderInput(order);
   const view = describeSellerOrder(input, { payoutsReady });
   const { steps, currentStep } = buyerOrderTimeline(toBuyerOrderInput(order));
@@ -126,7 +130,8 @@ export default function SellerOrderPanel({
     }
   }
 
-  function actionButton(action: SellerOrderAction, variant: 'primary' | 'secondary') {
+  function actionButton(action: SellerOrderAction, emphasis: ActionEmphasis) {
+    const variant = EMPHASIS_VARIANT[emphasis];
     switch (action) {
       case 'ship':
         return (
@@ -147,20 +152,15 @@ export default function SellerOrderPanel({
           </Button>
         );
       case 'message_buyer':
-        if (!order.buyer_id || !user) return null;
+        if (!order.buyer_id) return null;
         return (
           <Button
             key={action}
             variant={variant}
             fullWidth
             loading={messageBuyer.isPending}
-            onClick={() =>
-              messageBuyer.mutate({
-                type: 'direct',
-                participantIds: [user.id, order.buyer_id!],
-                roles: ['initiator', 'recipient'],
-              })
-            }
+            // As the shop for a shop sale; the server decides from the order.
+            onClick={() => messageBuyer.mutate({ orderId: order.id })}
           >
             {`Message ${buyerName}`}
           </Button>
@@ -168,10 +168,10 @@ export default function SellerOrderPanel({
     }
   }
 
-  const buttons = [
-    view.primary ? actionButton(view.primary, 'primary') : null,
-    ...view.secondary.map((action) => actionButton(action, 'secondary')),
-  ].filter(Boolean);
+  const buttons = orderActionButtons(view)
+    .map(({ action, emphasis }) => actionButton(action, emphasis))
+    .filter(Boolean);
+  const pickupNote = sellerPickupNote(input);
 
   return (
     <div className={styles.panel}>
@@ -237,11 +237,8 @@ export default function SellerOrderPanel({
         {isPickup ? (
           <p className={styles.blockText}>
             <HiOutlineLocationMarker className={styles.inlineIcon} aria-hidden="true" />
-            The buyer collects it from you.
-            <span className={styles.blockHint}>
-              Agree the time and place with {buyerName} by message. Meet somewhere public, and hand
-              it over once they’ve seen it.
-            </span>
+            {pickupNote?.summary}
+            {pickupNote?.hint && <span className={styles.blockHint}>{pickupNote.hint}</span>}
           </p>
         ) : lines.length > 0 ? (
           <address className={styles.address}>

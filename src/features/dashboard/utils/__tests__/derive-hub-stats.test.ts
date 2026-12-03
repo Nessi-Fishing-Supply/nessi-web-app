@@ -110,6 +110,20 @@ describe('deriveHubStats', () => {
     expect(stats.salesCount).toBe(3);
   });
 
+  it('a paid pickup is to hand over, not to ship (verify-seller #8)', () => {
+    const stats = deriveHubStats({
+      now: NOW,
+      sellerOrders: [
+        makeOrder({ id: '1', status: 'paid', fulfillment_method: 'pickup' }),
+        makeOrder({ id: '2', status: 'paid', fulfillment_method: 'shipping' }),
+        makeOrder({ id: '3', status: 'shipped', fulfillment_method: 'shipping' }),
+      ],
+    });
+    expect(stats.toShip).toBe(1);
+    expect(stats.toHandOver).toBe(1);
+    expect(stats.withBuyer).toBe(1);
+  });
+
   it('derives month-over-month sales trend (up, down, flat) against a meaningful base', () => {
     const thisMonth = new Date(2026, 8, 3).toISOString();
     const lastMonth = new Date(2026, 7, 20).toISOString();

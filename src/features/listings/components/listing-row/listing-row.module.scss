@@ -172,26 +172,12 @@
 /// A zero is information: "0 views" is exactly what a seller opens this page to find out.
 ////////////////////
 
+/* The stats line (MetaLine). neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor;
+   neutral-700 is 7.63:1. The middot inherits it: aria-hidden does not exempt visible text from
+   1.4.3, a sanctioned departure from the DS's lighter separator. */
 .metrics {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-100);
-  margin: 0;
   font-size: var(--font-size-300);
   line-height: var(--line-height-200);
-}
-
-.stat {
-  /* neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; neutral-700 is 7.63:1. */
-  color: var(--color-neutral-700);
-}
-
-/* The middot is decorative — aria-hidden in the markup — but aria-hidden does not exempt it
-   from 1.4.3: it is still visible text. neutral-500 is 2.53:1 on --surface-overlay; neutral-700
-   is 7.63:1. It therefore matches .stat rather than reading as a lighter hairline, which is a
-   sanctioned departure from the DS's lighter separator — accessibility outranks the DS. */
-.separator {
   color: var(--color-neutral-700);
 }
 
@@ -291,8 +277,7 @@
   opacity: 0.6;
 }
 
-.sold .stat,
-.sold .separator,
+.sold .metrics,
 .sold .menuButton {
   color: var(--color-neutral-900);
 }

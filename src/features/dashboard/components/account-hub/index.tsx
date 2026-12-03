@@ -23,6 +23,7 @@ import InlineBanner from '@/components/indicators/inline-banner';
 import SettingsRow from '@/components/indicators/settings-row';
 import { FetchError } from '@/libs/fetch-error';
 import { formatPriceExact } from '@/features/shared/utils/format';
+import { describeSellerWork } from '@/features/orders/utils/seller-order-status';
 import MemberCompleteness from '@/features/members/components/member-completeness';
 import StartSellingCta from '@/features/members/components/start-selling-cta';
 import CreateShopCta from '@/features/shops/components/create-shop-cta';
@@ -45,9 +46,6 @@ import HubBuyerOrders from '@/features/dashboard/components/hub-buyer-orders';
 import { useHubSummary, type HubSummary } from '@/features/dashboard/hooks/use-hub-summary';
 import { snoozeShopUpgrade, type HubStats } from '@/features/dashboard/utils/derive-hub-stats';
 import styles from './account-hub.module.scss';
-
-const SHOP_SALES_NOTE =
-  'Shop sales reporting is coming — your personal sales are under your member profile';
 
 function plural(n: number, singular: string, pluralForm = `${singular}s`): string {
   return `${n} ${n === 1 ? singular : pluralForm}`;
@@ -89,12 +87,7 @@ function memberTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
       value: String(stats.activeListings),
       isLoading: s.listings.isLoading,
     },
-    {
-      id: 'to-ship',
-      label: 'To ship',
-      value: String(stats.toShip),
-      isLoading: s.sellerOrders.isLoading,
-    },
+    toDoTile(s, stats),
     {
       id: 'held',
       label: 'Held for you',
@@ -108,6 +101,44 @@ function memberTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
       trend: stats.salesTrend ?? undefined,
       isLoading: s.sellerOrders.isLoading,
     },
+  ];
+}
+
+/** "To ship", "To hand over", or both: what the seller's paid sales wait on, by method. */
+function toDoTile(s: HubSummary, stats: HubStats): HubKpiTile {
+  const label =
+    stats.toHandOver > 0 && stats.toShip === 0
+      ? 'To hand over'
+      : stats.toHandOver > 0
+        ? 'To ship or hand over'
+        : 'To ship';
+  return {
+    id: 'to-ship',
+    label,
+    value: String(stats.toShip + stats.toHandOver),
+    isLoading: s.sellerOrders.isLoading,
+  };
+}
+
+/** The Sales action's badge: the paid sales waiting on the seller, said by method. */
+function salesBadge(stats: HubStats) {
+  const waiting = stats.toShip + stats.toHandOver;
+  return {
+    badge: waiting,
+    badgeLabel: waiting
+      ? describeSellerWork({ toShip: stats.toShip, toHandOver: stats.toHandOver, withBuyer: 0 })
+      : undefined,
+  };
+}
+
+/** The shop's sales, from the same order functions as the member's: to do, in progress, money. */
+function shopSalesTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
+  const isLoading = s.sellerOrders.isLoading;
+  return [
+    { ...toDoTile(s, stats), isLoading },
+    { id: 'in-progress', label: 'In progress', value: String(stats.withBuyer), isLoading },
+    { id: 'held', label: 'Held', value: formatPriceExact(stats.heldCents), isLoading },
+    { id: 'released', label: 'Released', value: formatPriceExact(stats.releasedCents), isLoading },
   ];
 }
 
@@ -184,8 +215,7 @@ function sellingActions(stats: HubStats): HubQuickAction[] {
       icon: <HiOutlineCurrencyDollar />,
       label: 'Sales',
       href: '/dashboard/sales',
-      badge: stats.toShip,
-      badgeLabel: stats.toShip ? `${stats.toShip} to ship` : undefined,
+      ...salesBadge(stats),
     },
     {
       id: 'listings',
@@ -224,6 +254,22 @@ function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
     href: '/dashboard/notifications',
     ...countBadge(s.unreadNotifications, 'unread'),
   });
+  if (s.can('orders')) {
+    actions.push({
+      id: 'sales',
+      icon: <HiOutlineCurrencyDollar />,
+      label: 'Sales',
+      href: '/dashboard/sales',
+      ...salesBadge(stats),
+    });
+    actions.push({
+      id: 'payouts',
+      icon: <HiOutlineCash />,
+      label: 'Payouts',
+      href: '/dashboard/payouts',
+      subtitle: stats.heldCents > 0 ? `${formatPriceExact(stats.heldCents)} held` : undefined,
+    });
+  }
   if (s.can('listings')) {
     actions.push({
       id: 'listings',
@@ -379,10 +425,21 @@ export default function AccountHub() {
 
       <div className={styles.columns}>
         <div className={styles.main}>
-          {/* A seller sees their selling first and their buying beneath; a member who has never
-              sold sees only their buying, with one calm invitation in the side column. */}
-          {sellingSection}
-          {buyingSection}
+          {/* Whichever half has more waiting on the member comes first (orders to ship and offers
+              to answer, against orders to confirm and counters to answer); a tie goes to selling
+              for a seller. A member who has never sold sees only their buying, with one calm
+              invitation in the side column. */}
+          {summary.sectionOrder.first === 'buying' ? (
+            <>
+              {buyingSection}
+              {sellingSection}
+            </>
+          ) : (
+            <>
+              {sellingSection}
+              {buyingSection}
+            </>
+          )}
 
           {isShopCtx && (
             <>
@@ -393,14 +450,14 @@ export default function AccountHub() {
                 {sellerError ? (
                   <ErrorState
                     variant="banner"
-                    message="Couldn't load your selling stats"
+                    message="Couldn't load the shop's stats"
                     action={errorAction(sellerQueries)}
                   />
                 ) : (
-                  <HubKpiGrid
-                    tiles={showKpis ? shopTiles(summary, stats) : []}
-                    note={SHOP_SALES_NOTE}
-                  />
+                  <>
+                    {summary.can('orders') && <HubKpiGrid tiles={shopSalesTiles(summary, stats)} />}
+                    <HubKpiGrid tiles={showKpis ? shopTiles(summary, stats) : []} />
+                  </>
                 )}
               </section>
               <section className={styles.section} aria-labelledby="hub-actions-title">
@@ -447,7 +504,7 @@ export default function AccountHub() {
         </div>
       </div>
 
-      {isMemberCtx && <RecentlyViewedStrip />}
+      {isMemberCtx && <RecentlyViewedStrip contained />}
 
       <SettingsRow
         type="nav"

@@ -202,17 +202,10 @@
   text-overflow: ellipsis;
 }
 
+// The buyer and what the seller receives (MetaLine); the middot inherits this ink (1.4.3).
 .orderMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--spacing-100);
+  display: block;
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-}
-
-// Decorative separator, but visible text, so 1.4.3 applies.
-.dot {
   color: var(--color-neutral-700);
 }
 

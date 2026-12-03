@@ -161,9 +161,25 @@ export default function EditWizard({ listing }: EditWizardProps) {
   }, [errorFocusTick]);
 
   function goToStep(targetStep: number) {
+    setLiveStep(null);
     setStepErrors({});
     setStep(targetStep);
   }
+
+  // Once Save has refused a step, that step is checked again on every change (store or photos),
+  // so each error and the summary clear the moment the field becomes valid.
+  const [liveStep, setLiveStep] = useState<number | null>(null);
+  useEffect(() => {
+    if (liveStep === null || liveStep !== step) return;
+    const recheck = () => {
+      const problem = findBlockingProblem();
+      setStepErrors(problem && problem.step === step ? problem.errors : {});
+    };
+    recheck();
+    return useEditWizardStore.subscribe(recheck);
+    // findBlockingProblem reads the store directly plus `photos` / `photosChanged`, listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveStep, step, photos, photosChanged]);
 
   /** The checks the API would refuse, caught here so the seller lands on the field to fix. */
   function findBlockingProblem(): BlockingProblem | null {
@@ -212,6 +228,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
     const problem = findBlockingProblem();
     if (problem) {
       setStep(problem.step);
+      setLiveStep(problem.step);
       setStepErrors(problem.errors);
       setErrorFocusTick((n) => n + 1);
       return;

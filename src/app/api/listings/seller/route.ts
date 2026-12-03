@@ -7,10 +7,11 @@ import type {
 } from '@/features/listings/types/listing';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
+import { requireShopPermission } from '@/libs/shop-permissions';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-// Returns the seller's own listings, optionally filtered by status.
+// Returns the seller's own listings, or the shop's, optionally filtered by status.
 export async function GET(req: Request) {
   try {
     const supabase = await createClient();
@@ -30,7 +31,10 @@ export async function GET(req: Request) {
     const isShopContext = contextHeader.startsWith('shop:');
     const shopId = isShopContext ? contextHeader.replace('shop:', '') : null;
 
-    // Validate shop context: must be a valid UUID and user must be a member
+    // Shop context: the shop's listings, whoever on the staff listed them, for anyone whose role
+    // includes Listings (view). Staff may not read another member's drafts under RLS, so the rows
+    // come through the admin client once the permission check has passed.
+    let query;
     if (isShopContext && shopId) {
       if (!UUID_RE.test(shopId)) {
         return NextResponse.json(
@@ -38,32 +42,21 @@ export async function GET(req: Request) {
           { status: 400, headers: AUTH_CACHE_HEADERS },
         );
       }
+      const permitted = await requireShopPermission(req, 'listings', 'view');
+      if (permitted instanceof NextResponse) return permitted;
 
-      const { data: membership } = await supabase
-        .from('shop_members')
-        .select('member_id')
+      query = createAdminClient()
+        .from('listings')
+        .select('*, listing_photos(*)')
         .eq('shop_id', shopId)
-        .eq('member_id', user.id)
-        .single();
-
-      if (!membership) {
-        return NextResponse.json(
-          { error: 'Forbidden: not a member of this shop' },
-          { status: 403, headers: AUTH_CACHE_HEADERS },
-        );
-      }
-    }
-
-    let query = supabase
-      .from('listings')
-      .select('*, listing_photos(*)')
-      .eq('seller_id', user.id)
-      .is('deleted_at', null);
-
-    if (isShopContext && shopId) {
-      query = query.eq('shop_id', shopId);
+        .is('deleted_at', null);
     } else {
-      query = query.is('shop_id', null);
+      query = supabase
+        .from('listings')
+        .select('*, listing_photos(*)')
+        .eq('seller_id', user.id)
+        .is('shop_id', null)
+        .is('deleted_at', null);
     }
 
     if (status) {

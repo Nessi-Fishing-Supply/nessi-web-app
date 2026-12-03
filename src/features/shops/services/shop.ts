@@ -91,8 +91,8 @@ export async function createShop(data: {
   });
 
   if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error || 'Failed to create shop');
+    const body = await response.json().catch(() => ({}));
+    throw Object.assign(new Error(body.error || 'Failed to create shop'), { code: body.code });
   }
 
   const body = await response.json();

@@ -69,3 +69,8 @@ export function calculateNet(priceCents: number): number {
   if (priceCents <= 0) return 0;
   return priceCents - calculateFee(priceCents);
 }
+
+/** "1 listing", "0 listings", "4 sales": a count with its noun in the right number. */
+export function countLabel(count: number, singular: string, plural = `${singular}s`): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}

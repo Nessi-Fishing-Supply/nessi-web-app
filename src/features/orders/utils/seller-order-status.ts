@@ -170,6 +170,62 @@ export function describeSellerOrder(
   readiness: PayoutReadiness,
   now: Date = new Date(),
 ): SellerOrderView {
+  const view = describeSellerOrderStage(order, readiness, now);
+  if (order.buyerName) return view;
+  // The buyer deleted their account ("Former member"): there is no one to message.
+  const secondary = view.secondary.filter((a) => a !== 'message_buyer');
+  const primary = view.primary === 'message_buyer' ? (secondary.shift() ?? null) : view.primary;
+  return {
+    ...view,
+    primary,
+    secondary,
+    nextStep: view.nextStep
+      .replace(/; reply to them by message if you can help\./, '.')
+      .replace(/ by message/g, ''),
+  };
+}
+
+/**
+ * The "Local pickup" block on the seller's order page: an instruction while the handover is to
+ * come, and what happened once it has. A finished pickup used to keep saying "Agree the time and
+ * place with Former member by message". Null for a shipped order.
+ */
+export function sellerPickupNote(
+  order: SellerOrderInput,
+): { summary: string; hint: string | null } | null {
+  if (order.fulfillment_method !== 'pickup') return null;
+  const collected = order.delivered_at ? ` on ${shortDate(order.delivered_at)}` : '';
+  switch (order.status) {
+    case 'paid':
+      return {
+        summary: 'The buyer collects it from you.',
+        hint: order.buyerName
+          ? `Agree the time and place with ${order.buyerName} by message. Meet somewhere public, and hand it over once they’ve seen it.`
+          : 'Meet somewhere public, and hand it over once they’ve seen it.',
+      };
+    case 'delivered':
+    case 'verification':
+    case 'disputed':
+      return { summary: `Collected in person${collected}.`, hint: null };
+    case 'released':
+      return {
+        summary: `Collected in person${collected}.`,
+        hint: order.released_at
+          ? `Complete on ${shortDate(order.released_at)}.`
+          : 'This sale is complete.',
+      };
+    case 'refunded':
+      return { summary: 'Local pickup. This order was refunded.', hint: null };
+    default:
+      return { summary: 'Local pickup.', hint: null };
+  }
+}
+
+function describeSellerOrderStage(
+  order: SellerOrderInput,
+  readiness: PayoutReadiness,
+  now: Date,
+): SellerOrderView {
   const buyer = order.buyerName ?? 'the buyer';
   const isPickup = order.fulfillment_method === 'pickup';
   const money = describeSellerMoney(order, readiness, now);
@@ -382,4 +438,48 @@ export function toSellerOrderInput(order: {
     buyer_accepted_at: order.buyer_accepted_at,
     buyerName: name || null,
   };
+}
+
+// ─── The seller's to-do ─────────────────────────────────────────────────────
+
+/** Sales still in progress, by what they wait on: the seller (ship, hand over) or the buyer. */
+export type SellerWorkCounts = {
+  /** Paid, shipping: waiting for the seller to ship. */
+  toShip: number;
+  /** Paid, pickup: waiting for the seller to hand it over. */
+  toHandOver: number;
+  /** Shipped, or collected and in the buyer's check period. */
+  withBuyer: number;
+};
+
+const WITH_BUYER_STATUSES = new Set(['shipped', 'delivered', 'verification']);
+
+export function countSellerWork(
+  orders: { status: string; fulfillment_method: string | null }[],
+): SellerWorkCounts {
+  const counts: SellerWorkCounts = { toShip: 0, toHandOver: 0, withBuyer: 0 };
+  for (const order of orders) {
+    if (order.status === 'paid') {
+      if (order.fulfillment_method === 'pickup') counts.toHandOver += 1;
+      else counts.toShip += 1;
+    } else if (WITH_BUYER_STATUSES.has(order.status)) {
+      counts.withBuyer += 1;
+    }
+  }
+  return counts;
+}
+
+/** "2 waiting for you to ship, 1 to hand over, 3 sales with the buyer"; empty parts left out. */
+export function describeSellerWork({ toShip, toHandOver, withBuyer }: SellerWorkCounts): string {
+  const parts: string[] = [];
+  if (toShip > 0) parts.push(`${toShip} waiting for you to ship`);
+  if (toHandOver > 0) parts.push(`${toHandOver} to hand over`);
+  if (withBuyer > 0)
+    parts.push(`${withBuyer} ${withBuyer === 1 ? 'sale' : 'sales'} with the buyer`);
+  return parts.join(', ');
+}
+
+/** The one next step a new sale asks of the seller, for its fulfillment method. */
+export function soldNextStep(fulfillmentMethod: string | null): string {
+  return fulfillmentMethod === 'pickup' ? 'Arrange the pickup.' : 'Ship it.';
 }

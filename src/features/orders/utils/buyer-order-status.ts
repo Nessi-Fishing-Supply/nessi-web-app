@@ -28,6 +28,8 @@ export type BuyerOrderInput = {
   sellerName: string;
   /** "City, ST" for a pickup order, as the listing published it. Never a street address. */
   pickupPlace?: string | null;
+  /** The seller deleted their account ("Former member"): there is no one to message. */
+  sellerGone?: boolean;
 };
 
 export type BuyerOrderAction =
@@ -62,6 +64,20 @@ function shortDate(iso: string | Date): string {
 }
 
 export function describeBuyerOrder(order: BuyerOrderInput, now: Date = new Date()): BuyerOrderView {
+  const view = describeBuyerOrderStage(order, now);
+  if (!order.sellerGone) return view;
+  // No one to message: drop the action, and a sentence that asks for one.
+  const secondary = view.secondary.filter((a) => a !== 'message_seller');
+  const primary = view.primary === 'message_seller' ? (secondary.shift() ?? null) : view.primary;
+  return {
+    ...view,
+    primary,
+    secondary,
+    nextStep: view.nextStep.replace(/ by message/g, ''),
+  };
+}
+
+function describeBuyerOrderStage(order: BuyerOrderInput, now: Date): BuyerOrderView {
   const seller = order.sellerName;
   const isPickup = order.fulfillment_method === 'pickup';
   const canReport = canBuyerReportProblem(order, now);
@@ -304,5 +320,6 @@ export function toBuyerOrderInput(order: {
     carrier: order.carrier,
     sellerName: orderSellerDisplay(order).name,
     pickupPlace,
+    sellerGone: !order.seller && !order.listing?.shop,
   };
 }

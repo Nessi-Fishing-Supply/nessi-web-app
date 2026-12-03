@@ -1,7 +1,18 @@
+import { formatPriceExact } from '@/features/shared/utils/format';
+
 export const OFFER_MIN_PERCENTAGE = 0.7;
 export const OFFER_EXPIRY_HOURS = 24;
 export const OFFER_CHECKOUT_WINDOW_HOURS = 4;
 export const OFFER_DEFAULT_PREFILL_PERCENTAGE = 0.8;
+
+/**
+ * The thread's line when an offer is accepted. Both people read it, so it names neither: it once
+ * told the buyer "The buyer has 4 hours". The hours are the constant that sets the accepted
+ * offer's `expires_at`, which the offer bubble counts down, so the two always agree.
+ */
+export function acceptedOfferMessage(amountCents: number): string {
+  return `Offer of ${formatPriceExact(amountCents)} accepted. The price is held for checkout for ${OFFER_CHECKOUT_WINDOW_HOURS} hours.`;
+}
 
 export function validateOfferAmount(
   amountCents: number,

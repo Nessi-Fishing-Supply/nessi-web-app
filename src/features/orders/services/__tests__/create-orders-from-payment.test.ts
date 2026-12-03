@@ -11,6 +11,11 @@ import { buildCheckoutLine } from '@/features/checkout/services/totals';
 import type { PaymentGateway } from '@/libs/stripe/payments';
 import type { CheckoutListingRow } from '@/features/checkout/types/checkout';
 
+const notify = vi.hoisted(() => vi.fn());
+vi.mock('@/features/notifications/utils/dispatch-notification', () => ({
+  dispatchNotification: notify,
+}));
+
 const BUYER = 'buyer-1';
 const PI = 'pi_multi';
 
@@ -396,5 +401,11 @@ describe('fulfillCheckoutPayment', () => {
     expect(orders[0].shippingAddress).toMatchObject({ zip: '55802' });
     expect(orders[1].shippingAddress).toBeNull();
     expect(orders[1].amountCents).toBe(89000);
+
+    // Each sale notification names the one next step for its method (verify-seller #8).
+    const bodies = notify.mock.calls.map(([n]) => (n as { body: string }).body);
+    expect(bodies.some((b) => b.endsWith('Ship it.'))).toBe(true);
+    expect(bodies.some((b) => b.endsWith('Arrange the pickup.'))).toBe(true);
+    expect(bodies.some((b) => b.includes('Ship it or arrange'))).toBe(false);
   });
 });

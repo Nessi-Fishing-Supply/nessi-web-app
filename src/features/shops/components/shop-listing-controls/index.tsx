@@ -1,5 +1,6 @@
 'use client';
 
+import { countLabel } from '@/features/shared/utils/format';
 import { useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import PillSelector from '@/components/controls/pill-selector';
@@ -65,9 +66,7 @@ export default function ShopListingControls({
       )}
       <div className={styles.bar}>
         <p className={styles.count} role="status" aria-live="polite">
-          {filtered
-            ? `${shown} of ${total} listings`
-            : `${total} ${total === 1 ? 'listing' : 'listings'}`}
+          {filtered ? `${shown} of ${countLabel(total, 'listing')}` : countLabel(total, 'listing')}
           {filtered && (
             <button
               type="button"

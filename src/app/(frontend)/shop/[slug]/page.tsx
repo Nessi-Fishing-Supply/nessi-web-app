@@ -1,6 +1,5 @@
 import { notFound } from 'next/navigation';
 import Container from '@/components/layout/container';
-import Image from 'next/image';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getShopBySlugServer, getShopOwnerServer } from '@/features/shops/services/shop-server';
@@ -18,6 +17,7 @@ import ProfileHeader from '@/features/members/components/profile-header';
 import { formatMemberName } from '@/features/members/utils/format-name';
 import ShopListingControls from '@/features/shops/components/shop-listing-controls';
 import EditShopButton from '@/features/shops/components/edit-shop-button';
+import ShopHeroBanner from '@/features/shops/components/shop-hero-banner';
 import {
   applyShopListingQuery,
   getStockedCategories,
@@ -121,16 +121,11 @@ export default async function Page({
   return (
     <Container className={styles.page}>
       {shop.hero_banner_url && (
-        <div className={styles.heroBanner}>
-          <Image
-            src={shop.hero_banner_url}
-            alt={`${shop.shop_name} banner`}
-            fill
-            priority
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            style={{ objectFit: 'cover' }}
-          />
-        </div>
+        <ShopHeroBanner
+          src={shop.hero_banner_url}
+          shopName={shop.shop_name}
+          className={styles.heroBanner}
+        />
       )}
 
       <ProfileHeader

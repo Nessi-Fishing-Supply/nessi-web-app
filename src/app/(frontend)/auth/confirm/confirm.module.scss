@@ -55,3 +55,74 @@
   align-items: center;
   min-height: 44px;
 }
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  margin-bottom: var(--spacing-400);
+}
+
+.label {
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-neutral-900);
+}
+
+// The Input primitive's field, restated for a plain form posted to the server (Input is bound to
+// react-hook-form): sunken ground, hairline, the primary focus ring.
+.input {
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-700);
+  color: var(--color-neutral-900);
+  background: var(--surface-sunken);
+  border: 1px solid var(--color-surface-600);
+  border-radius: var(--radius-200);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-error-700);
+  }
+}
+
+.panel .error {
+  margin: 0 0 var(--spacing-400);
+  font-size: var(--font-size-500);
+  color: var(--color-error-700);
+}
+
+.secondary {
+  padding-top: var(--spacing-500);
+  border-top: 1px solid var(--color-surface-500);
+}
+
+.subtitle {
+  @include section-title;
+
+  margin-bottom: var(--spacing-300);
+}
+
+.textButton {
+  min-height: var(--min-touch-target);
+  padding: 0;
+  font-family: inherit;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--color-primary-500);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
+}

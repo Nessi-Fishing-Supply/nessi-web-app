@@ -5,6 +5,11 @@ import { SYSTEM_ROLE_IDS } from '@/features/shops/constants/roles';
 import { checkMemberShopLimit } from '@/features/shops/utils/check-member-shop-limit';
 import { NextResponse } from 'next/server';
 
+const SLUG_TAKEN = {
+  error: 'That handle is taken. Try another.',
+  code: 'SLUG_TAKEN',
+} as const;
+
 // Creates a new shop and registers the creator as its owner.
 export async function POST(request: Request) {
   const supabase = await createClient();
@@ -59,6 +64,10 @@ export async function POST(request: Request) {
     .single();
 
   if (insertError) {
+    // A live shop already holds this handle (the unique index covers live shops only).
+    if (insertError.code === '23505') {
+      return NextResponse.json(SLUG_TAKEN, { status: 409, headers: AUTH_CACHE_HEADERS });
+    }
     console.error('Shop insert error:', insertError);
     return NextResponse.json(
       { error: 'Failed to create shop' },
@@ -78,10 +87,7 @@ export async function POST(request: Request) {
     await admin.from('shops').delete().eq('id', shop.id);
 
     if (slugError.code === '23505') {
-      return NextResponse.json(
-        { error: 'Slug is already taken' },
-        { status: 409, headers: AUTH_CACHE_HEADERS },
-      );
+      return NextResponse.json(SLUG_TAKEN, { status: 409, headers: AUTH_CACHE_HEADERS });
     }
 
     if (slugError.message?.includes('Invalid slug format')) {

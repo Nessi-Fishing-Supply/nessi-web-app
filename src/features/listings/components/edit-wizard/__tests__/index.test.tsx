@@ -208,3 +208,60 @@ describe('EditWizard — Save', () => {
     expect(updateListing).not.toHaveBeenCalled();
   });
 });
+
+describe('EditWizard — errors clear as each field becomes valid (verify-seller #2)', () => {
+  const summary = () => screen.queryByRole('alert', { name: /fix/i });
+
+  async function refuseSaveWith(fields: Record<string, unknown>) {
+    renderWizard();
+    act(() => {
+      for (const [key, value] of Object.entries(fields)) {
+        useEditWizardStore.getState().setField(key as never, value as never);
+      }
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
+    await screen.findByRole('alert', { name: /fix/i });
+  }
+
+  it('Details: a long-enough title clears the title error', async () => {
+    await refuseSaveWith({ title: 'Short' });
+    expect(summary()).toHaveTextContent('Title must be at least 10');
+    act(() => useEditWizardStore.getState().setField('title', 'Sage X 9ft 5wt fly rod'));
+    await vi.waitFor(() => expect(summary()).toBeNull());
+  });
+
+  it('Pricing: a valid price clears the price error', async () => {
+    await refuseSaveWith({ priceCents: 50 });
+    expect(summary()).toHaveTextContent('Price must be between');
+    act(() => useEditWizardStore.getState().setField('priceCents', 4800));
+    await vi.waitFor(() => expect(summary()).toBeNull());
+  });
+
+  it('Shipping: a filled shipping price clears its error', async () => {
+    await refuseSaveWith({ shippingPaidBy: 'buyer', shippingPriceCents: 0 });
+    act(() => useEditWizardStore.getState().setField('shippingPriceCents', 950));
+    await vi.waitFor(() => expect(summary()).toBeNull());
+  });
+
+  it('Photos: adding back to two photos clears the count error', async () => {
+    if (!document.getElementById('modal-root')) {
+      const el = document.createElement('div');
+      el.id = 'modal-root';
+      document.body.appendChild(el);
+    }
+    URL.createObjectURL = vi.fn(() => 'blob:new');
+    renderWizard();
+    for (const n of [3, 2]) {
+      fireEvent.click(screen.getByRole('button', { name: `Delete photo ${n}` }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    }
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
+    await screen.findByRole('alert', { name: /fix/i });
+
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    fireEvent.change(input, {
+      target: { files: [new File(['x'], 'b.jpg', { type: 'image/jpeg' })] },
+    });
+    await vi.waitFor(() => expect(summary()).toBeNull());
+  });
+});

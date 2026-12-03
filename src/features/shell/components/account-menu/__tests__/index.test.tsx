@@ -242,6 +242,8 @@ describe('AccountMenu', () => {
     );
     expect(screen.getByRole('link', { name: 'Listings' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Roles & permissions' })).not.toBeInTheDocument();
+    // Orders: none — Sales and Payouts are closed to this role, so the menu hides both.
+    expect(screen.queryByRole('link', { name: 'Sales' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Payouts' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
     // The role's permissions gate messaging: 'none', so Inbox must not appear —

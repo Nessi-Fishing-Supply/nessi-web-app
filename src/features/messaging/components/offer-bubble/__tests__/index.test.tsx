@@ -150,4 +150,21 @@ describe('OfferBubble aria-busy propagation', () => {
     expect(screen.queryByRole('button', { name: 'Counter' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Decline offer' })).not.toBeInTheDocument();
   });
+
+  it('shows the new hold time at once when an offer it shows is accepted', () => {
+    // The bubble mounted while the offer was pending (24h). Accepting sets the row's expiry to
+    // the checkout window; the bubble must say that window, not the 24h it had counted down.
+    const now = Date.now();
+    const pending = new Date(now + 24 * 3_600_000 - 60_000);
+    const held = new Date(now + 4 * 3_600_000 - 60_000);
+    const { rerender } = render(
+      <OfferBubble {...baseProps} expiresAt={pending} onCheckout={vi.fn()} />,
+    );
+    expect(screen.getByText('Expires in 23h 59m')).toBeInTheDocument();
+    rerender(
+      <OfferBubble {...baseProps} status="accepted" expiresAt={held} onCheckout={vi.fn()} />,
+    );
+    expect(screen.getByText('Price held for 3h 59m')).toBeInTheDocument();
+    expect(screen.queryByText(/23h/)).not.toBeInTheDocument();
+  });
 });

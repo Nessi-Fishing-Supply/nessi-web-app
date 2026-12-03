@@ -24,8 +24,8 @@ import { useMember } from '@/features/members/hooks/use-member';
 import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import { useShopsByMember } from '@/features/shops/hooks/use-shops';
-import type { ShopPermissionFeature } from '@/features/shops/types/permissions';
-import { hasAccess } from '@/features/shops/utils/check-permission';
+import type { ShopPermissionFeature, ShopPermissions } from '@/features/shops/types/permissions';
+import { canOpenInShop } from '@/features/shops/config/shop-route-access';
 import styles from './side-nav.module.scss';
 
 export interface SideNavItem {
@@ -58,6 +58,12 @@ const SHOP_NAV_ITEMS: readonly SideNavItem[] = [
     requiredFeature: 'orders',
   },
   {
+    href: '/dashboard/payouts',
+    label: 'Payouts',
+    icon: HiOutlineCash,
+    requiredFeature: 'orders',
+  },
+  {
     href: '/dashboard/shop/roles',
     label: 'Roles & permissions',
     icon: HiOutlineShieldCheck,
@@ -70,6 +76,14 @@ const SHOP_NAV_ITEMS: readonly SideNavItem[] = [
     requiredFeature: 'shop_settings',
   },
 ];
+
+/**
+ * The shop nav for a resolved role: only the pages it can open (`canOpenInShop`, the same rule
+ * the route guard explains), so nothing here leads to a closed page.
+ */
+export function getShopNavItems(permissions: Partial<ShopPermissions>): SideNavItem[] {
+  return SHOP_NAV_ITEMS.filter((item) => canOpenInShop(item.href, permissions));
+}
 
 function getMemberNavItems({
   isSeller,
@@ -134,12 +148,9 @@ export default function SideNav() {
   const { permissions, isPending: permissionsPending } = useShopPermissions(shopId);
 
   const items = isShopContext
-    ? SHOP_NAV_ITEMS.filter(
-        (item) =>
-          permissionsPending ||
-          !item.requiredFeature ||
-          hasAccess(permissions, item.requiredFeature),
-      )
+    ? permissionsPending
+      ? [...SHOP_NAV_ITEMS]
+      : getShopNavItems(permissions)
     : getMemberNavItems({ isSeller, hasShops });
 
   const activeHref = getActiveHref(

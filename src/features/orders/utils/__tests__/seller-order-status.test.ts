@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  countSellerWork,
+  describeSellerWork,
+  soldNextStep,
   describeSellerMoney,
   describeSellerOrder,
   firstSalesTabWithOrders,
@@ -233,5 +236,38 @@ describe('summarizeSellerEarnings', () => {
   it('counts released money as paid out only when payouts are set up', () => {
     expect(summarizeSellerEarnings(orders, ready, NOW).released.state).toBe('paid_out');
     expect(summarizeSellerEarnings(orders, notReady, NOW).released.state).toBe('awaiting_payouts');
+  });
+});
+
+describe('the seller’s to-do, by fulfillment method and stage (verify-seller #8)', () => {
+  it('counts a paid shipping order as to ship and a paid pickup as to hand over', () => {
+    const counts = countSellerWork([
+      order(),
+      order({ id: 'o2', fulfillment_method: 'pickup' }),
+      order({ id: 'o3', status: 'shipped', shipped_at: at('2026-11-30') }),
+      order({ id: 'o4', status: 'delivered', fulfillment_method: 'pickup' }),
+      order({ id: 'o5', status: 'released', escrow_status: 'released' }),
+    ]);
+    expect(counts).toEqual({ toShip: 1, toHandOver: 1, withBuyer: 2 });
+  });
+
+  it('says each count in its own words, leaving out the empty ones', () => {
+    expect(describeSellerWork({ toShip: 1, toHandOver: 0, withBuyer: 0 })).toBe(
+      '1 waiting for you to ship',
+    );
+    expect(describeSellerWork({ toShip: 0, toHandOver: 1, withBuyer: 0 })).toBe('1 to hand over');
+    expect(describeSellerWork({ toShip: 2, toHandOver: 1, withBuyer: 3 })).toBe(
+      '2 waiting for you to ship, 1 to hand over, 3 sales with the buyer',
+    );
+    expect(describeSellerWork({ toShip: 0, toHandOver: 0, withBuyer: 1 })).toBe(
+      '1 sale with the buyer',
+    );
+    expect(describeSellerWork({ toShip: 0, toHandOver: 0, withBuyer: 0 })).toBe('');
+  });
+
+  it('a sale notification tells the seller the one next step for its method', () => {
+    expect(soldNextStep('shipping')).toBe('Ship it.');
+    expect(soldNextStep('pickup')).toBe('Arrange the pickup.');
+    expect(soldNextStep(null)).toBe('Ship it.');
   });
 });

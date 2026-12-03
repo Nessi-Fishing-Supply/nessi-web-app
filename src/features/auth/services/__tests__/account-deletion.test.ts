@@ -68,15 +68,15 @@ describe('deleteAccount — refuses before touching anything', () => {
           id: 'o1',
           role: 'buyer',
           title: 'Shimano reel',
-          state: 'On its way to you',
+          state: 'On its way',
           href: '/dashboard/orders?orderId=o1',
         },
         {
           id: 'o2',
           role: 'seller',
           title: 'Fly rod',
-          state: 'Waiting for you to ship',
-          href: '/dashboard/sales',
+          state: 'To ship',
+          href: '/dashboard/sales?orderId=o2',
         },
         {
           id: 'o3',
@@ -87,6 +87,27 @@ describe('deleteAccount — refuses before touching anything', () => {
         },
       ]);
     }
+  });
+
+  it('words every order as its order page does, so a pickup is never "waiting to ship"', async () => {
+    const pickup = {
+      buyer_id: USER,
+      seller_id: 'x',
+      status: 'paid',
+      fulfillment_method: 'pickup',
+      created_at: new Date().toISOString(),
+    };
+    const { repo } = makeRepo({
+      inFlightOrders: vi.fn(async () => [
+        { ...pickup, id: 'p1', title: 'Kayak' },
+        { ...pickup, id: 'p2', title: 'Cooler', buyer_id: 'y', seller_id: USER },
+      ]),
+    });
+    const result = await deleteAccount(repo, USER);
+    if (result.ok || result.reason !== 'BLOCKED') throw new Error('expected BLOCKED');
+    const states = result.blockers.orders.map((o) => o.state);
+    expect(states).toEqual(['Arrange pickup', 'Arrange pickup']);
+    expect(states.join(' ')).not.toMatch(/ship/i);
   });
 
   it('reports shops and orders together, so the member sees everything at once', async () => {

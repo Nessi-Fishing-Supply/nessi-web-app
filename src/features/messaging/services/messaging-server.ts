@@ -12,6 +12,7 @@ import type {
   ParticipantContextType,
 } from '@/features/messaging/types/thread';
 import type { MessageType, MessageWithSender } from '@/features/messaging/types/message';
+import { orderParticipantsForViewer } from '@/features/messaging/utils/thread-counterpart';
 
 /**
  * Reads run as the signed-in member, so row level security decides what they can see
@@ -113,7 +114,8 @@ async function buildThreadsWithParticipants(
 
     return {
       ...thread,
-      participants: threadParticipants.map((p) => {
+      // Counterpart first: in a shop's inbox the buyer, in the buyer's the shop (verify-seller #5).
+      participants: orderParticipantsForViewer(threadParticipants, userId, context).map((p) => {
         const memberData = p.members as {
           id: string;
           first_name: string;

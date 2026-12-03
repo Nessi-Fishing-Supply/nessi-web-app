@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { HiStar } from 'react-icons/hi';
-import { formatPrice } from '@/features/shared/utils/format';
+import { countLabel, formatPrice } from '@/features/shared/utils/format';
 import styles from './shop-highlight.module.scss';
 
 /**
@@ -115,7 +115,7 @@ export default function ShopHighlight({
               <HiStar className={styles.starIcon} aria-hidden="true" />
               {rating.toFixed(1)}
             </span>
-            <span className={styles.sales}>{salesCount} sales</span>
+            <span className={styles.sales}>{countLabel(salesCount, 'sale')}</span>
           </div>
           <Link href={shopUrl} className={styles.cta}>
             Visit shop

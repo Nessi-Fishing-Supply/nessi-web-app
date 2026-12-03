@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   if (rpcError) {
     if (rpcError.code === '23505') {
       return NextResponse.json(
-        { error: 'Slug is already taken' },
+        { error: 'That handle is taken. Try another.', code: 'SLUG_TAKEN' },
         { status: 409, headers: AUTH_CACHE_HEADERS },
       );
     }

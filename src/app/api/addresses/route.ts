@@ -3,6 +3,7 @@ import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import {
   getAddressesServer,
   createAddressServer,
+  AddressConflictError,
 } from '@/features/addresses/services/address-server';
 import { addressSchema } from '@/features/addresses/validations/address';
 import type { AddressFormData } from '@/features/addresses/types/address';
@@ -65,6 +66,15 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: error.errors.join(', ') },
         { status: 400, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    if (error instanceof AddressConflictError) {
+      return NextResponse.json(
+        {
+          error: error.message,
+          code: error.field === 'label' ? 'address_label_taken' : 'address_duplicate',
+        },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
       );
     }
     if (error instanceof Error && error.message.includes('Maximum of')) {

@@ -30,6 +30,11 @@ import {
 import { useToast } from '@/components/indicators/toast/context';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { getTrackingUrl } from '@/features/orders/utils/get-tracking-url';
+import {
+  EMPHASIS_VARIANT,
+  orderActionButtons,
+  type ActionEmphasis,
+} from '@/features/orders/utils/order-actions';
 import type { OrderWithListing } from '@/features/orders/types/order';
 import styles from './order-detail-panel.module.scss';
 
@@ -72,7 +77,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
   const { steps, currentStep } = buyerOrderTimeline(toBuyerOrderInput(order));
   const reasons = availableProblemReasons(order);
   const isPickup = order.fulfillment_method === 'pickup';
-  const pickupPlace = toBuyerOrderInput(order).pickupPlace;
+  const { pickupPlace, sellerGone } = toBuyerOrderInput(order);
   const openDispute = order.disputes?.find((d) => d.status === 'open') ?? null;
 
   const acceptOrder = useAcceptOrder({
@@ -128,7 +133,8 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       : null;
   const address = order.shipping_address as ShippingAddress | null;
 
-  function actionButton(action: BuyerOrderAction, variant: 'primary' | 'secondary') {
+  function actionButton(action: BuyerOrderAction, emphasis: ActionEmphasis) {
+    const variant = EMPHASIS_VARIANT[emphasis];
     switch (action) {
       case 'message_seller':
         if (!order.buyer_id) return null;
@@ -138,14 +144,8 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             variant={variant}
             fullWidth
             loading={messageSeller.isPending}
-            onClick={() =>
-              messageSeller.mutate({
-                type: 'inquiry',
-                participantIds: [order.buyer_id!, order.seller_id],
-                roles: ['buyer', 'seller'],
-                listingId: order.listing_id,
-              })
-            }
+            // The server picks who to talk to from the order: the shop for a shop sale.
+            onClick={() => messageSeller.mutate({ orderId: order.id })}
           >
             {`Message ${seller.name}`}
           </Button>
@@ -172,7 +172,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             loading={acceptOrder.isPending}
             onClick={() => setShowAcceptDialog(true)}
           >
-            {variant === 'primary' ? 'It’s as described' : 'It arrived and it’s as described'}
+            {emphasis === 'primary' ? 'It’s as described' : 'It arrived and it’s as described'}
           </Button>
         );
       // Rendered by LeaveReview below, which knows whether a review is still possible.
@@ -181,10 +181,9 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
     }
   }
 
-  const buttons = [
-    view.primary ? actionButton(view.primary, 'primary') : null,
-    ...view.secondary.map((action) => actionButton(action, 'secondary')),
-  ].filter(Boolean);
+  const buttons = orderActionButtons(view)
+    .map(({ action, emphasis }) => actionButton(action, emphasis))
+    .filter(Boolean);
 
   return (
     <div className={styles.panel}>
@@ -278,7 +277,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
           <p className={styles.blockText}>
             <HiOutlineLocationMarker className={styles.inlineIcon} aria-hidden="true" />
             {pickupPlace ? `Pickup in ${pickupPlace}` : 'Pickup near the seller'}
-            {order.status === 'paid' && (
+            {order.status === 'paid' && !sellerGone && (
               <span className={styles.blockHint}>
                 The exact spot and time are agreed with {seller.name} by message.
               </span>

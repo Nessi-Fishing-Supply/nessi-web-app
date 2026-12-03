@@ -51,13 +51,36 @@ Shared server-side utility that checks whether `ownerId` (the content owner / bl
 - Block checks use `seller_id` (the member identity), not `shop_id`
 - Cart validation uses a single batch query (no N+1)
 
-### Future Enforcement Points
+### Conversation, offers and follows (2026-12-03)
 
-When messaging and offer API routes are created, add block enforcement to:
+`isBlockedEitherWayServer(memberId, otherIds, client?)` — a block **either way** ends trade between
+the two members, so the blocker cannot keep writing to someone who cannot answer:
 
-- `POST /api/messages` — check if sender is blocked by any thread participant; return 403
-- `POST /api/offers` — check if `buyer_id` is blocked by `seller_id`; return 403
-- `PATCH /api/offers/[id]` — check if `buyer_id` is blocked by `seller_id` at acceptance time; return 403
+| Where                                          | Effect                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------- |
+| `POST /api/messaging/threads` (and `orderId`)  | 403, no new conversation                                    |
+| `POST .../threads/[id]/messages`, `.../upload` | 403 in an existing conversation                             |
+| `createOfferServer`                            | 403                                                         |
+| `loadRespondable` (accept / counter / decline) | 403 for an offer made before the block (service-role check) |
+| `createFollowServer` (member, or shop's owner) | 403 "You can’t follow this member."                         |
+
+The confirmation states it in one sentence (`utils/block-copy.ts`, `blockEffectSentence`); the
+Blocked members page uses `HOW_TO_BLOCK` + `BLOCK_EFFECT_GENERAL`. Proven against the local
+database by `__tests__/block-enforcement.db.test.ts`.
+
+### Entry points
+
+- **A conversation's ⋮ menu** (`messaging/components/thread-actions-menu`), at every width: View
+  profile / View shop, and Block / Unblock — member-to-member only (not with a shop, nor when
+  reading as a shop: blocks are between members, and blocking "a shop" would block the person
+  behind it). After blocking, the thread shows "You blocked …" and the compose bar is disabled.
+- **A member's profile** (`member/[slug]`): `BlockMemberButton`, a quiet text button beside
+  Follow and Message. Hidden for guests and on your own profile.
+- **Shop pages offer no Block**: the model has no shop blocks (`member_blocks` is member to
+  member); a shop's page is hidden from a member its owner blocked, via `owner_id`.
+
+Both use `hooks/use-block-toggle.tsx` (`useBlockToggle`): blocking asks first, unblocking is
+immediate with a toast, and `isBlocked` comes from `useBlockedMembers()`.
 
 ## Database Schema
 

@@ -15,6 +15,9 @@
  * `createAccountDeletionRepo` in `account-deletion-repo.ts` is the Supabase implementation.
  */
 
+import { describeBuyerOrder } from '@/features/orders/utils/buyer-order-status';
+import { describeSellerOrder } from '@/features/orders/utils/seller-order-status';
+
 /** Orders that still need both parties: money held, or a problem report under review. */
 export const IN_FLIGHT_ORDER_STATUSES = [
   'paid',
@@ -30,6 +33,16 @@ export interface InFlightOrderRow {
   seller_id: string | null;
   status: string;
   title: string;
+  /** What the order pages read to word its state; older callers may leave these out. */
+  fulfillment_method?: string | null;
+  escrow_status?: string;
+  created_at?: string;
+  shipped_at?: string | null;
+  delivered_at?: string | null;
+  verification_deadline?: string | null;
+  released_at?: string | null;
+  buyer_accepted_at?: string | null;
+  carrier?: string | null;
 }
 
 export interface BlockingOrder {
@@ -72,21 +85,38 @@ export interface AccountDeletionRepo {
   removeObjects(bucket: string, paths: string[]): Promise<void>;
 }
 
-const BUYER_STATE: Record<string, string> = {
-  paid: 'Waiting for the seller to ship',
-  shipped: 'On its way to you',
-  delivered: 'Arrived, still in your check window',
-  verification: 'Arrived, still in your check window',
-  disputed: 'Under review',
-};
-
-const SELLER_STATE: Record<string, string> = {
-  paid: 'Waiting for you to ship',
-  shipped: 'Shipped, not yet confirmed by the buyer',
-  delivered: "Arrived, in the buyer's check window",
-  verification: "Arrived, in the buyer's check window",
-  disputed: 'Under review',
-};
+/**
+ * The pill label each order page shows for it (`describeBuyerOrder` / `describeSellerOrder`), so
+ * the refusal and the page agree: a pickup order is "Arrange pickup", never "waiting to ship".
+ */
+function orderState(row: InFlightOrderRow, role: 'buyer' | 'seller'): string {
+  const base = {
+    status: row.status,
+    escrow_status: row.escrow_status ?? 'held',
+    fulfillment_method: row.fulfillment_method ?? 'shipping',
+    created_at: row.created_at ?? new Date().toISOString(),
+    shipped_at: row.shipped_at ?? null,
+    delivered_at: row.delivered_at ?? null,
+    verification_deadline: row.verification_deadline ?? null,
+    released_at: row.released_at ?? null,
+    buyer_accepted_at: row.buyer_accepted_at ?? null,
+  };
+  if (role === 'buyer') {
+    return describeBuyerOrder({ ...base, carrier: row.carrier ?? null, sellerName: 'the seller' })
+      .label;
+  }
+  return describeSellerOrder(
+    {
+      ...base,
+      id: row.id,
+      amount_cents: 0,
+      nessi_fee_cents: 0,
+      shipping_cost_cents: 0,
+      buyerName: null,
+    },
+    { payoutsReady: false },
+  ).label;
+}
 
 function toBlockingOrder(row: InFlightOrderRow, userId: string): BlockingOrder {
   const role = row.buyer_id === userId ? 'buyer' : 'seller';
@@ -94,8 +124,11 @@ function toBlockingOrder(row: InFlightOrderRow, userId: string): BlockingOrder {
     id: row.id,
     role,
     title: row.title,
-    state: (role === 'buyer' ? BUYER_STATE : SELLER_STATE)[row.status] ?? 'In progress',
-    href: role === 'buyer' ? `/dashboard/orders?orderId=${row.id}` : '/dashboard/sales',
+    state: orderState(row, role),
+    href:
+      role === 'buyer'
+        ? `/dashboard/orders?orderId=${row.id}`
+        : `/dashboard/sales?orderId=${row.id}`,
   };
 }
 

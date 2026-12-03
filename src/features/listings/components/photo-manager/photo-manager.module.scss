@@ -158,36 +158,48 @@
   }
 }
 
-// Cover badge (top-left)
+// Cover badge (bottom-left). It sat top-left, where on a phone's 80px tile the remove button's
+// 44px target covered it; the two corners now never meet.
 .coverBadge {
   position: absolute;
-  top: var(--spacing-100);
+  bottom: var(--spacing-100);
   left: var(--spacing-100);
   z-index: 2;
 }
 
-// Delete button (top-right)
+// Remove (top-right): a 44px transparent target around a small scrim disc, so the control keeps
+// its tap target without a dark block over the photo.
 .deleteButton {
   position: absolute;
   top: 0;
   right: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: flex-start;
+  justify-content: flex-end;
   width: 44px;
   height: 44px;
+  padding: var(--spacing-100);
   border: none;
-  background-color: rgb(0 0 0 / 50%);
+  background: transparent;
   color: var(--color-white);
   cursor: pointer;
-  border-radius: 0 var(--radius-100) 0 var(--radius-100);
-  font-size: var(--font-size-800);
+  font-size: var(--font-size-600);
   opacity: 0;
 
   // `opacity var(--transition-color)` named two properties in one item — see the note on
   // .dropZone. Spelled out at the same duration and easing.
   transition: opacity var(--duration-200) var(--easing-out);
   z-index: 3;
+
+  // The visible disc. A photo is an arbitrary ground, so it carries its own scrim.
+  > svg {
+    box-sizing: content-box;
+    width: var(--spacing-400);
+    height: var(--spacing-400);
+    padding: var(--spacing-100);
+    border-radius: var(--radius-800);
+    background-color: var(--scrim);
+  }
 
   .thumbnail:hover &,
   .thumbnail:focus-within &,
@@ -201,8 +213,12 @@
   }
 
   &:focus-visible {
+    outline: none;
+  }
+
+  &:focus-visible > svg {
     outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
+    outline-offset: 1px;
   }
 }
 

@@ -22,6 +22,8 @@ function buildQueryString(params: RecommendationsParams): string {
   } else if (params.context === 'also_liked') {
     if (params.listingIds?.length) search.set('listingIds', params.listingIds.join(','));
     if (params.userId) search.set('userId', params.userId);
+  } else if (params.context === 'recently_viewed') {
+    search.set('listingIds', params.listingIds.join(','));
   }
 
   return `?${search.toString()}`;

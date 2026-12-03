@@ -32,6 +32,7 @@ import {
 } from '@/features/orders/utils/seller-order-status';
 import type { OrderWithListing } from '@/features/orders/types/order';
 
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './sales-page.module.scss';
 
 type ShippingAddress = Parameters<typeof addressLines>[0];
@@ -105,12 +106,9 @@ function SalesPageContent() {
 
   function startMessage(order: OrderWithListing) {
     if (!order.buyer_id || !user) return;
-    messageBuyer.mutate({
-      type: 'direct',
-      // Whoever is handling the sale (the seller, or shop staff) talks to the buyer.
-      participantIds: [user.id, order.buyer_id],
-      roles: ['initiator', 'recipient'],
-    });
+    // Whoever is handling the sale talks to the buyer, as the shop for a shop sale; the server
+    // decides from the order.
+    messageBuyer.mutate({ orderId: order.id });
   }
 
   const shipOrder = allOrders.find((o) => o.id === shipOrderId);
@@ -200,13 +198,11 @@ function SalesPageContent() {
                     </span>
                     <span className={styles.orderDetails}>
                       <span className={styles.orderTitle}>{title}</span>
-                      <span className={styles.orderMeta}>
-                        {buyer}
-                        <span className={styles.dot} aria-hidden="true">
-                          ·
-                        </span>
-                        You receive {formatPriceExact(sellerNetCents(order))}
-                      </span>
+                      <MetaLine
+                        as="span"
+                        className={styles.orderMeta}
+                        parts={[buyer, `You receive ${formatPriceExact(sellerNetCents(order))}`]}
+                      />
                       <span className={styles.moneyLine}>{view.money.label}</span>
                     </span>
                     <span className={styles.orderPill}>

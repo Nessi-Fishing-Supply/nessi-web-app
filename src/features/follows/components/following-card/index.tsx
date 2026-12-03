@@ -1,5 +1,6 @@
 'use client';
 
+import { endSentence } from '@/features/shared/utils/sentence';
 import Avatar from '@/components/controls/avatar';
 import AppLink from '@/components/controls/app-link';
 import Button from '@/components/controls/button';
@@ -28,7 +29,7 @@ export default function FollowingCard({ item }: FollowingCardProps) {
     onSuccess: () => {
       showToast({
         message: 'Unfollowed',
-        description: `You unfollowed ${item.name}.`,
+        description: endSentence(`You unfollowed ${item.name}`),
         type: 'success',
       });
     },

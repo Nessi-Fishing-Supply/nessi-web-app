@@ -36,11 +36,14 @@ import ErrorState from '@/components/indicators/error-state';
 import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import InlineBanner from '@/components/indicators/inline-banner';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
+import { acceptOfferConfirmation } from '@/features/messaging/utils/offer-accept-confirmation';
 import ThreadList from '@/features/messaging/components/thread-list';
 import MessageThread from '@/features/messaging/components/message-thread';
 import ComposeBar from '@/features/messaging/components/compose-bar';
 import TypingIndicator from '@/features/messaging/components/typing-indicator';
 import OfferSheet from '@/features/messaging/components/offer-sheet';
+import ThreadActionsMenu from '@/features/messaging/components/thread-actions-menu';
+import { useBlockedMembers } from '@/features/blocks/hooks/use-blocked-members';
 import styles from './thread-page.module.scss';
 
 /** The header's word for where the live offer stands, from the reader's side. */
@@ -61,6 +64,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   const { user } = useAuth();
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const [isDeclineDialogOpen, setIsDeclineDialogOpen] = useState(false);
+  const [isAcceptDialogOpen, setIsAcceptDialogOpen] = useState(false);
   const [isOfferSheetOpen, setIsOfferSheetOpen] = useState(false);
   const [offerSheetMode, setOfferSheetMode] = useState<'create' | 'counter'>('create');
   const [showNewMessagePill, setShowNewMessagePill] = useState(false);
@@ -249,7 +253,20 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         ? `/member/${otherParticipant.member.slug}`
         : null;
   const currentUserRole = currentUserParticipant?.role;
-  const isThreadInactive = thread?.status === 'archived' || thread?.status === 'closed';
+  const otherIsShop = otherParticipant?.context_type === 'shop' && !!otherParticipant.shop;
+  const profileLabel = otherIsShop ? 'View shop' : 'View profile';
+  // Blocks are between members: offered only member to member, never with or as a shop.
+  const canBlockOther =
+    !!otherParticipant &&
+    !otherIsShop &&
+    currentUserParticipant?.context_type !== 'shop' &&
+    activeContext.type === 'member';
+  const { data: blockedMembers } = useBlockedMembers();
+  const iBlockedOther =
+    !!otherParticipant &&
+    (blockedMembers ?? []).some((b) => b.blocked_id === otherParticipant.member.id);
+  const isThreadInactive =
+    thread?.status === 'archived' || thread?.status === 'closed' || iBlockedOther;
 
   const handleMakeOffer = () => {
     if (isThreadInactive) return;
@@ -308,6 +325,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
             activeIndex={activeTabIndex}
             onChange={setActiveTabIndex}
             ariaLabel="Conversation types"
+            fit
           />
         </div>
         <div className={styles.listContent}>
@@ -346,9 +364,9 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
           >
             <HiChevronLeft aria-hidden="true" />
           </button>
-          <div className={styles.mobileHeaderInfo}>
-            {otherParticipant && (
-              <>
+          {otherParticipant &&
+            (otherProfileHref ? (
+              <Link href={otherProfileHref} className={styles.mobileHeaderInfo}>
                 <Avatar
                   size="sm"
                   name={otherDisplayName}
@@ -356,9 +374,27 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   isOnline={isOnline(otherParticipant.member.last_seen_at ?? null)}
                 />
                 <span className={styles.mobileHeaderName}>{otherDisplayName}</span>
-              </>
-            )}
-          </div>
+              </Link>
+            ) : (
+              <div className={styles.mobileHeaderInfo}>
+                <Avatar
+                  size="sm"
+                  name={otherDisplayName}
+                  imageUrl={otherDisplayAvatar}
+                  isOnline={isOnline(otherParticipant.member.last_seen_at ?? null)}
+                />
+                <span className={styles.mobileHeaderName}>{otherDisplayName}</span>
+              </div>
+            ))}
+          {otherParticipant && (
+            <ThreadActionsMenu
+              memberId={otherParticipant.member.id}
+              name={otherDisplayName}
+              profileHref={otherProfileHref}
+              profileLabel={profileLabel}
+              canBlock={canBlockOther}
+            />
+          )}
         </div>
 
         {/* Desktop chat header */}
@@ -381,11 +417,20 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   </span>
                 </div>
               </div>
-              {otherProfileHref && (
-                <Link href={otherProfileHref} className={styles.chatHeaderProfileLink}>
-                  View profile
-                </Link>
-              )}
+              <div className={styles.chatHeaderActions}>
+                {otherProfileHref && (
+                  <Link href={otherProfileHref} className={styles.chatHeaderProfileLink}>
+                    {profileLabel}
+                  </Link>
+                )}
+                <ThreadActionsMenu
+                  memberId={otherParticipant.member.id}
+                  name={otherDisplayName}
+                  profileHref={otherProfileHref}
+                  profileLabel={profileLabel}
+                  canBlock={canBlockOther}
+                />
+              </div>
             </>
           )}
         </div>
@@ -475,7 +520,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                 otherParticipantLastReadAt={otherParticipant?.last_read_at}
                 offers={threadOffers}
                 offerActorId={offerActorId}
-                onAcceptOffer={() => offerActions.accept.mutate()}
+                onAcceptOffer={() => setIsAcceptDialogOpen(true)}
                 onDeclineOffer={() => setIsDeclineDialogOpen(true)}
                 onCounterOffer={handleCounterOffer}
                 onCheckoutOffer={handleCheckoutOffer}
@@ -508,9 +553,16 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
             <InlineBanner
               variant="info"
               title={
-                thread?.status === 'archived'
-                  ? 'This conversation is archived'
-                  : 'This conversation is closed'
+                iBlockedOther
+                  ? `You blocked ${otherDisplayName}`
+                  : thread?.status === 'archived'
+                    ? 'This conversation is archived'
+                    : 'This conversation is closed'
+              }
+              description={
+                iBlockedOther
+                  ? 'Neither of you can send messages or offers here. Unblock them from the ⋮ menu to talk again.'
+                  : undefined
               }
             />
           </div>
@@ -526,6 +578,22 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
       </div>
 
       {/* Dialogs */}
+      {liveOffer && (
+        <ConfirmationDialog
+          isOpen={isAcceptDialogOpen}
+          onClose={() => setIsAcceptDialogOpen(false)}
+          onConfirm={() => {
+            offerActions.accept.mutate();
+            setIsAcceptDialogOpen(false);
+          }}
+          confirmLabel="Accept offer"
+          {...acceptOfferConfirmation({
+            amountCents: liveOffer.amount_cents,
+            itemTitle: thread?.listing?.title,
+            buyerName: thread?.participants.find((p) => p.role === 'buyer')?.member.first_name,
+          })}
+        />
+      )}
       <ConfirmationDialog
         isOpen={isDeclineDialogOpen}
         onClose={() => setIsDeclineDialogOpen(false)}

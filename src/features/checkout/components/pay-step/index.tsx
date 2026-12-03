@@ -2,7 +2,11 @@
 
 import { useState } from 'react';
 import { PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { loadStripe, type Appearance, type Stripe } from '@stripe/stripe-js';
+// The `pure` entry. The default entry injects Stripe.js as a side effect of being imported, so
+// /checkout loaded Stripe's script (and its own requests and console errors) with no key set and
+// no payment step open. Here it loads only when `getStripePromise` is called with a key.
+import { loadStripe } from '@stripe/stripe-js/pure';
+import type { Appearance, Stripe } from '@stripe/stripe-js';
 import { HiOutlineLockClosed } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import InlineBanner from '@/components/indicators/inline-banner';

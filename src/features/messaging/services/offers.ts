@@ -13,6 +13,9 @@ export const createOffer = async (params: CreateOfferParams): Promise<Offer> =>
 export const getThreadOffers = async (threadId: string): Promise<Offer[]> =>
   get<Offer[]>(`/api/offers?threadId=${encodeURIComponent(threadId)}`);
 
+/** The member's offers still in play (pending or accepted, in date), either side. */
+export const getMyLiveOffers = async (): Promise<Offer[]> => get<Offer[]>('/api/offers?scope=live');
+
 export const getOffer = async (offerId: string): Promise<OfferWithDetails> =>
   get<OfferWithDetails>(`/api/offers/${offerId}`);
 

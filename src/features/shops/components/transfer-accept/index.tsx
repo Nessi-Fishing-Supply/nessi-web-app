@@ -1,5 +1,6 @@
 'use client';
 
+import { endSentence } from '@/features/shared/utils/sentence';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -51,7 +52,9 @@ export default function TransferAccept({ transfer }: Props) {
         showToast({
           type: 'success',
           message: 'Request declined',
-          description: `Nothing has changed. ${transfer.fromMemberName} still owns ${transfer.shopName}.`,
+          description: endSentence(
+            `Nothing has changed. ${transfer.fromMemberName} still owns ${transfer.shopName}`,
+          ),
         });
         router.push('/dashboard');
       },

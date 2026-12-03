@@ -7,6 +7,7 @@ import {
   type BuyerOrderTone,
 } from '@/features/orders/utils/buyer-order-status';
 import {
+  countSellerWork,
   summarizeSellerEarnings,
   toSellerOrderInput,
 } from '@/features/orders/utils/seller-order-status';
@@ -40,7 +41,12 @@ export interface HubStats {
   draftListings: number;
   totalViews: number;
   totalWatchers: number;
+  /** Paid sales to ship (shipping only). */
   toShip: number;
+  /** Paid pickup sales the seller still hands over. */
+  toHandOver: number;
+  /** Sales shipped or collected, in the buyer's hands. */
+  withBuyer: number;
   pendingEscrowCents: number;
   salesThisMonth: number;
   salesLastMonth: number;
@@ -113,12 +119,10 @@ export function deriveHubStats({
   const weeklyOrders = new Array<number>(HUB_SPARKLINE_WEEKS).fill(0);
   const lastMonthRef = new Date(now.getFullYear(), now.getMonth() - 1, 1);
   const nowMs = now.getTime();
-  let toShip = 0;
   let pendingEscrowCents = 0;
   let salesThisMonth = 0;
   let salesLastMonth = 0;
   for (const order of sellerOrders) {
-    if (order.status === 'paid') toShip += 1;
     if (order.escrow_status === 'held') {
       pendingEscrowCents += order.amount_cents - order.nessi_fee_cents;
     }
@@ -160,6 +164,8 @@ export function deriveHubStats({
     .slice(0, BUYER_NEXT_UP_LIMIT)
     .map(({ rank: _rank, ...order }) => order);
 
+  const work = countSellerWork(sellerOrders);
+
   const earnings = summarizeSellerEarnings(
     sellerOrders.map(toSellerOrderInput),
     { payoutsReady },
@@ -171,7 +177,9 @@ export function deriveHubStats({
     draftListings,
     totalViews,
     totalWatchers,
-    toShip,
+    toShip: work.toShip,
+    toHandOver: work.toHandOver,
+    withBuyer: work.withBuyer,
     pendingEscrowCents,
     salesThisMonth,
     salesLastMonth,

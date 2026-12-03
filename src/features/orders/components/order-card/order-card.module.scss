@@ -101,17 +101,8 @@
   margin: 0;
   font-size: var(--font-size-400);
 
-  // The buyer's own order number, date and total — 2.08:1 at neutral-500. neutral-700 is 6.26:1.
-  color: var(--color-neutral-700);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
-}
-
-// Same hairline-separator trap as the metric rows: decorative, but visible text, so 1.4.3
-// applies. neutral-300 is 1.02:1 on the sand page ground the transparent card sits on;
-// neutral-700 is 6.26:1 there and 7.01:1 on the --surface-raised hover wash.
-.dot {
+  // The buyer's own order date and total (MetaLine) — 2.08:1 at neutral-500, 6.26:1 at
+  // neutral-700. The middot inherits it: decorative, but visible text, so 1.4.3 applies.
   color: var(--color-neutral-700);
 }
 

@@ -1,6 +1,7 @@
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
+import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
 import type { NextRequest } from 'next/server';
 import {
   getMessagesServer,
@@ -130,29 +131,16 @@ export async function POST(
       );
     }
 
-    // Check if any other participant has blocked the sender
     const otherMemberIds = participants
       .filter((p) => p.member_id !== user.id)
       .map((p) => p.member_id);
 
-    if (otherMemberIds.length > 0) {
-      const { data: blocks, error: blockError } = await supabase
-        .from('member_blocks')
-        .select('id')
-        .eq('blocked_id', user.id)
-        .in('blocker_id', otherMemberIds)
-        .limit(1);
-
-      if (blockError) {
-        throw new Error(`Failed to check blocks: ${blockError.message}`);
-      }
-
-      if (blocks && blocks.length > 0) {
-        return NextResponse.json(
-          { error: 'You cannot send messages to this user.' },
-          { status: 403, headers: AUTH_CACHE_HEADERS },
-        );
-      }
+    // A block either way ends the conversation for both of them.
+    if (await isBlockedEitherWayServer(user.id, otherMemberIds)) {
+      return NextResponse.json(
+        { error: 'You cannot send messages to this user.' },
+        { status: 403, headers: AUTH_CACHE_HEADERS },
+      );
     }
 
     // Run safety filter

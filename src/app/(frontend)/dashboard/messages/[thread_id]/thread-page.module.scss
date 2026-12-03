@@ -45,7 +45,9 @@
 }
 
 .tabsWrap {
-  padding: 0 var(--spacing-400);
+  // The tabs pad themselves (`fit`), so the wrap's inset is the small step: four tabs fit the
+  // 280/320px column instead of clipping the last one.
+  padding: 0 var(--spacing-200);
   border-bottom: 1px solid var(--color-neutral-200);
 }
 
@@ -113,6 +115,15 @@
   gap: var(--spacing-200);
   flex: 1;
   min-width: 0;
+  min-height: var(--min-touch-target);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-200);
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+  }
 }
 
 .mobileHeaderName {
@@ -164,6 +175,12 @@
   line-height: 1.3;
 }
 
+.chatHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-200);
+}
+
 .chatHeaderProfileLink {
   font-size: var(--font-size-400);
   color: var(--color-primary-600);
@@ -182,10 +199,13 @@
 }
 
 // Context bar — listing + offer inline below header
+// Below md the listing takes the whole first row and the offer the second. Side by side at 390,
+// the offer (amount + status pill, never shrinking) left the listing title about 3px: one letter.
 .contextBar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-300);
+  gap: var(--spacing-100) var(--spacing-300);
   padding: var(--spacing-200) var(--spacing-400);
   background-color: var(--surface-overlay);
   border-bottom: 1px solid var(--color-neutral-200);
@@ -199,7 +219,11 @@
   text-decoration: none;
   color: inherit;
   min-width: 0;
-  flex: 1;
+  flex: 1 1 100%;
+
+  @include breakpoint(md) {
+    flex: 1 1 0;
+  }
 
   &:hover {
     text-decoration: underline;
@@ -227,6 +251,8 @@
 }
 
 .contextBarListingTitle {
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-500);
   color: var(--color-neutral-700);
@@ -245,9 +271,14 @@
 .contextBarOffer {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--spacing-200);
-  flex-shrink: 0;
-  margin-left: auto;
+  flex: 1 1 100%;
+
+  @include breakpoint(md) {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
 }
 
 .contextBarOfferAmount {

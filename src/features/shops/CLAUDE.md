@@ -357,6 +357,20 @@ When an unauthenticated user lands on `/invite/[token]`, the `InviteAccept` comp
   `__tests__/permission-matrix.db.test.ts` (every route × Owner/Manager/Contributor of Ozark, Sales
   scoping, shop offers). Seeded: hank Owner, earl Manager, sam Contributor of Ozark Bait & Barrel.
 
+## Handles and role access (2026-12-03, verify-seller #1/#3)
+
+- **A deleted shop's handle is released.** Migration `20261203001000`: `shops.slug` is unique
+  among live shops only (`shops_slug_live_key`), and soft-deleting a shop deletes its `slugs` row
+  in a trigger, so the availability check (`check_slug_available`, the `slugs` table) and the
+  insert can never disagree. A real conflict is `409 { code: 'SLUG_TAKEN' }`, shown on the
+  handle field. `checkMemberShopLimit` counts live shops only. Members are hard-deleted, so their
+  slugs cannot disagree.
+- **`config/shop-route-access.ts`** is the one table of what each dashboard page needs from a
+  shop role (`SHOP_ROUTE_RULES`, `canOpenInShop`, `noAccessSentence`). `ShopRouteGuard` explains
+  any closed page with "Your role in <shop> doesn't include <area>. Ask the owner if you need
+  it."; SideNav (`getShopNavItems`) and the account menu hide the same pages; the tab bar's Inbox
+  gates; hub tiles use `can()`. Test: `config/__tests__/shop-route-access.test.ts`.
+
 ## Shop Roles
 
 Shop member roles are stored in the `shop_roles` table with a FK from `shop_members.role_id`. Three system roles are seeded with deterministic UUIDs:

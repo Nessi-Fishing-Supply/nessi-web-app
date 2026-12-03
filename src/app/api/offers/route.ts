@@ -6,9 +6,10 @@ import {
   OfferError,
   createOfferServer,
   getOffersForThreadServer,
+  getLiveOffersForMemberServer,
 } from '@/features/messaging/services/offers-server';
 
-// List every offer in a conversation, so each offer shows its current status
+// List every offer in a conversation, or (scope=live) the member's offers still waiting on someone
 export async function GET(request: NextRequest) {
   try {
     const supabase = await createClient();
@@ -21,6 +22,11 @@ export async function GET(request: NextRequest) {
         { error: 'Unauthorized' },
         { status: 401, headers: AUTH_CACHE_HEADERS },
       );
+    }
+
+    if (request.nextUrl.searchParams.get('scope') === 'live') {
+      const offers = await getLiveOffersForMemberServer(user.id);
+      return NextResponse.json(offers, { headers: AUTH_CACHE_HEADERS });
     }
 
     const threadId = request.nextUrl.searchParams.get('threadId');

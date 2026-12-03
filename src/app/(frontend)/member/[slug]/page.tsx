@@ -12,6 +12,7 @@ import { isBlockedByServer } from '@/features/blocks';
 import { FlagTrigger } from '@/features/flags';
 import { FollowButton, FollowerCountLabel } from '@/features/follows';
 import MessageButton from '@/features/messaging/components/message-button';
+import BlockMemberButton from '@/features/blocks/components/block-member-button';
 import ListingCard from '@/features/listings/components/listing-card';
 import ListingGrid from '@/features/listings/components/listing-grid';
 import Avatar from '@/components/controls/avatar';
@@ -140,6 +141,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                 showCount={false}
               />
               <MessageButton participantId={member.id} participantName={memberName} />
+              <BlockMemberButton memberId={member.id} name={memberName} />
             </>
           )
         }

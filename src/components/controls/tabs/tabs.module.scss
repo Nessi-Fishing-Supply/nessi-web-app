@@ -143,6 +143,20 @@
   font-weight: inherit;
 }
 
+// `fit`: the tabs split a narrow column. Each grows to an equal share and keeps the phone padding
+// (--spacing-300 a side) at every width, so four inbox tabs fit a 288px column.
+.fit {
+  .item {
+    flex: 1 0 auto;
+  }
+
+  .tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: var(--spacing-300);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tab {
     transition: none;

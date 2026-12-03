@@ -27,6 +27,11 @@ import { useWatchlist } from '@/features/watchlist/hooks/use-watchlist';
 import type { WatchedListing } from '@/features/watchlist/types/watcher';
 import { useFollowing } from '@/features/follows/hooks/use-following';
 import type { FollowingItem } from '@/features/follows/types/follow';
+import { useMyLiveOffers } from '@/features/messaging/hooks/use-my-live-offers';
+import {
+  hubSectionOrder,
+  type HubSectionOrder,
+} from '@/features/dashboard/utils/hub-section-order';
 import { useUnreadCount } from '@/features/messaging/hooks/use-unread-count';
 import { useUnreadNotificationCount } from '@/features/notifications/hooks/use-unread-notification-count';
 import { useNotifications } from '@/features/notifications/hooks/use-notifications';
@@ -72,6 +77,8 @@ export interface HubSummary {
   ownershipTransfer: UseQueryResult<OwnershipTransfer | null>;
   shopMembers: UseQueryResult<ShopMember[]>;
   stats: HubStats;
+  /** Which half comes first in member context: whichever has more waiting on the member. */
+  sectionOrder: HubSectionOrder;
   showShopUpgrade: boolean;
 }
 
@@ -107,7 +114,8 @@ export function useHubSummary(): HubSummary {
   const hasShops = shopsQuery.isLoading || shops.length > 0;
 
   const listings = useSellerListings(undefined, isMemberCtx ? isSeller : can('listings'));
-  const sellerOrders = useSellerOrders(undefined, isMemberCtx && isSeller); // context-blind — never in shop ctx
+  // Context-keyed: the member's own sales, or the shop's for staff with Orders (403 without it).
+  const sellerOrders = useSellerOrders(undefined, isMemberCtx ? isSeller : can('orders'));
   const orders = useOrders(isMemberCtx);
   const watchlist = useWatchlist(isMemberCtx);
   const following = useFollowing(undefined, isMemberCtx);
@@ -119,6 +127,7 @@ export function useHubSummary(): HubSummary {
   const invites = useShopInvites(membersScopedShopId);
   const ownershipTransfer = useOwnershipTransfer(membersScopedShopId);
   const shopMembers = useShopMembers(shopId, can('members'));
+  const liveOffers = useMyLiveOffers(isMemberCtx); // member-scoped, never 403s
 
   const stats = useMemo(
     () =>
@@ -126,9 +135,30 @@ export function useHubSummary(): HubSummary {
         listings: listings.data,
         sellerOrders: sellerOrders.data,
         buyerOrders: orders.data,
-        payoutsReady: !!member?.is_stripe_connected,
+        payoutsReady: isShopCtx
+          ? !!shopQuery.data?.is_stripe_connected
+          : !!member?.is_stripe_connected,
       }),
-    [listings.data, sellerOrders.data, orders.data, member?.is_stripe_connected],
+    [
+      listings.data,
+      sellerOrders.data,
+      orders.data,
+      isShopCtx,
+      shopQuery.data?.is_stripe_connected,
+      member?.is_stripe_connected,
+    ],
+  );
+
+  const sectionOrder = useMemo(
+    () =>
+      hubSectionOrder({
+        userId: user?.id ?? '',
+        isSeller,
+        sellerOrders: isMemberCtx ? (sellerOrders.data ?? []) : [],
+        buyerOrders: orders.data ?? [],
+        offers: liveOffers.data ?? [],
+      }),
+    [user?.id, isSeller, isMemberCtx, sellerOrders.data, orders.data, liveOffers.data],
   );
 
   const showShopUpgrade =
@@ -169,6 +199,7 @@ export function useHubSummary(): HubSummary {
     ownershipTransfer,
     shopMembers,
     stats,
+    sectionOrder,
     showShopUpgrade,
   };
 }

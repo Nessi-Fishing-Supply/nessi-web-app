@@ -1,5 +1,6 @@
 'use client';
 
+import { endSentence } from '@/features/shared/utils/sentence';
 import { useCallback, useState } from 'react';
 import { useAuth } from '@/features/auth/context';
 import { useToast } from '@/components/indicators/toast/context';
@@ -60,7 +61,7 @@ export default function FollowButton({
                 mutate(false);
                 showToast({
                   message: 'Following',
-                  description: `You are now following ${targetName}.`,
+                  description: endSentence(`You are now following ${targetName}`),
                   type: 'success',
                 });
               })
@@ -81,13 +82,13 @@ export default function FollowButton({
     if (wasFollowing) {
       showToast({
         message: 'Unfollowed',
-        description: `You unfollowed ${targetName}.`,
+        description: endSentence(`You unfollowed ${targetName}`),
         type: 'success',
       });
     } else {
       showToast({
         message: 'Following',
-        description: `You are now following ${targetName}.`,
+        description: endSentence(`You are now following ${targetName}`),
         type: 'success',
       });
     }

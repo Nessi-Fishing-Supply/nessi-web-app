@@ -1,5 +1,6 @@
 'use client';
 
+import { periodAfter } from '@/features/shared/utils/sentence';
 import { useState, useRef, useEffect } from 'react';
 import {
   HiDotsVertical,
@@ -626,7 +627,8 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
               <h3 className={styles.confirmTitle}>Transfer shop ownership</h3>
               <p className={styles.confirmMessage}>
                 We&apos;ll ask <strong>{getMemberDisplayName(modalAction.member)}</strong> to accept
-                ownership of <strong>{shop.shop_name}</strong>.
+                ownership of <strong>{shop.shop_name}</strong>
+                {periodAfter(shop.shop_name)}
               </p>
               <ul className={styles.confirmList}>
                 <li>Nothing changes until they accept. They have 7 days.</li>

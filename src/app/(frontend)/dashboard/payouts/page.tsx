@@ -9,12 +9,9 @@ import AvailableBalance from '@/features/orders/components/available-balance';
 import PayoutHistory from '@/features/orders/components/payout-history';
 import { useSellerEarnings } from '@/features/orders/hooks/use-seller-earnings';
 import { formatPriceExact } from '@/features/shared/utils/format';
+import { describeSellerWork } from '@/features/orders/utils/seller-order-status';
 import type { EarningsBucketResponse } from '@/features/orders/types/payout';
 import styles from './payouts-page.module.scss';
-
-function count(n: number): string {
-  return `${n} ${n === 1 ? 'sale' : 'sales'}`;
-}
 
 function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
@@ -96,6 +93,8 @@ export default function PayoutsPage() {
 
   const { held, releasing, review, released, payoutsReady, mode } = data;
   const releasedLabel = payoutsReady ? 'Paid out' : 'Released, waiting for payouts';
+  // What each sale in progress waits on, by its method and stage: "1 waiting for you to ship".
+  const workLine = data.work ? describeSellerWork(data.work) : '';
   const hasSales =
     held.orders.length + releasing.orders.length + review.orders.length + released.orders.length >
     0;
@@ -130,9 +129,7 @@ export default function PayoutsPage() {
       </div>
       <p className={styles.tilesNote}>
         Amounts are what you receive, after Nessi’s fee.
-        {hasSales
-          ? ` ${count(held.orders.length + releasing.orders.length)} still with the buyer.`
-          : ''}
+        {workLine ? ` ${workLine.charAt(0).toUpperCase()}${workLine.slice(1)}.` : ''}
       </p>
 
       {!hasSales && (

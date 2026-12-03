@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import {
   updateAddressServer,
   deleteAddressServer,
+  AddressConflictError,
 } from '@/features/addresses/services/address-server';
 import { addressSchema } from '@/features/addresses/validations/address';
 
@@ -38,6 +39,15 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 
     return NextResponse.json(updated, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
+    if (error instanceof AddressConflictError) {
+      return NextResponse.json(
+        {
+          error: error.message,
+          code: error.field === 'label' ? 'address_label_taken' : 'address_duplicate',
+        },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
+      );
+    }
     if (error instanceof Error && error.message.includes('Address not found')) {
       return NextResponse.json(
         { error: 'Address not found' },

@@ -46,6 +46,12 @@ export async function POST(req: Request) {
         { status: 400, headers: AUTH_CACHE_HEADERS },
       );
     }
+    if (error instanceof Error && error.message.includes('Cannot follow this member')) {
+      return NextResponse.json(
+        { error: 'You can’t follow this member.' },
+        { status: 403, headers: AUTH_CACHE_HEADERS },
+      );
+    }
     if (error instanceof Error && error.message.includes('Already following')) {
       return NextResponse.json(
         { error: error.message },

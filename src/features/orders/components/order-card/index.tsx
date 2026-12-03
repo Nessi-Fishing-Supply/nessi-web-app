@@ -13,6 +13,7 @@ import {
 } from '@/features/orders/utils/buyer-order-status';
 import type { OrderWithListing } from '@/features/orders/types/order';
 
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './order-card.module.scss';
 
 interface OrderCardProps {
@@ -67,13 +68,7 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
       <div className={styles.details}>
         <p className={styles.title}>{title}</p>
         <p className={styles.seller}>{sellerName}</p>
-        <p className={styles.meta}>
-          <span>{date}</span>
-          <span className={styles.dot} aria-hidden="true">
-            ·
-          </span>
-          <span>{price}</span>
-        </p>
+        <MetaLine className={styles.meta} parts={[date, price]} />
       </div>
       <div className={styles.status}>
         <Pill color={BUYER_TONE_PILL[view.tone]}>{statusLabel}</Pill>

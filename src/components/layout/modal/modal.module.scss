@@ -115,9 +115,12 @@
 // hit the close button, which is positioned, but the Register pill painted behind the
 // transparent X and made it look broken.
 
-// Applied to the element immediately after the button — the modal's own first child — so only
-// the title row is indented and the form below it keeps the full width. When `title` is passed
-// instead, `.modalTitle` reserves that space itself and this rule does not apply.
-.untitled .closeButton + * {
+// Only the title row is indented: the modal's first child when it is the heading, or the first
+// child of the wrapper most bodies open with. Indenting the whole wrapper (as this rule once did)
+// pushed every line and button of the body in from the right, so the content sat off-center in
+// the panel at phone width. When `title` is passed instead, `.modalTitle` reserves that space
+// itself and this rule does not apply.
+.untitled .closeButton + :is(h1, h2, h3, h4, header),
+.untitled .closeButton + :not(h1, h2, h3, h4, header) > :first-child {
   padding-right: var(--spacing-800);
 }

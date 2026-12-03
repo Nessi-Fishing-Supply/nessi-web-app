@@ -113,7 +113,7 @@ export default function HeroBannerUpload({
         tabIndex={-1}
       />
 
-      <Modal isOpen={!!cropSource} onClose={handleCancelCrop} ariaLabel="Crop hero banner image">
+      <Modal isOpen={!!cropSource} onClose={handleCancelCrop} title="Crop your banner">
         {cropSource && (
           <ImageCropper
             imageSrc={cropSource}

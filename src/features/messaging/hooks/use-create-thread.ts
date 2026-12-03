@@ -6,13 +6,16 @@ import type {
   ParticipantRole,
 } from '@/features/messaging/types/thread';
 
-type CreateThreadParams = {
-  type: ThreadType;
-  participantIds: string[];
-  roles: ParticipantRole[];
-  listingId?: string;
-  shopId?: string;
-};
+type CreateThreadParams =
+  | {
+      type: ThreadType;
+      participantIds: string[];
+      roles: ParticipantRole[];
+      listingId?: string;
+      shopId?: string;
+    }
+  /** A conversation about an order; the server decides who it is with. */
+  | { orderId: string };
 
 type UseCreateThreadOptions = {
   onSuccess?: (thread: ThreadWithParticipants) => void;

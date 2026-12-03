@@ -593,3 +593,18 @@ applies `deliveredUpdate()`: the buyer gets the 3-day window and the "delivered"
 auto-release pays the seller. If neither party acts, the auto-deliver cron treats a pickup order
 still `paid` 30 days after payment as collected (`isAutoDeliverable`), so it is never held
 forever.
+
+## Order page actions (2026-12-03)
+
+- **One primary per stage.** `utils/order-actions.ts` (`orderActionButtons`) turns a view's
+  `primary` / `secondary` into buttons: exactly one filled DS Primary when the member has a move,
+  every other action the DS Ghost (`EMPHASIS_VARIANT`). Both the buyer's `OrderDetailPanel` and the
+  `SellerOrderPanel` use it; `__tests__/order-actions.test.ts` checks every status × method, both
+  sides.
+- **A deleted counterpart is never messaged.** `BuyerOrderInput.sellerGone` (no seller and no
+  shop) and a null `buyerName` drop `message_*` actions and "by message" from the next step.
+- **Pickup block on the seller's page** reads `sellerPickupNote`: an instruction while the handover
+  is to come, "Collected in person on …" after it.
+- **Message seller / buyer** posts `{ orderId }` to `/api/messaging/threads`; the server
+  (`messaging/utils/order-thread.ts`) picks the shop's conversation for a shop sale (through its
+  owner, shop context) and the member's for a member sale, never the member who listed a shop item.

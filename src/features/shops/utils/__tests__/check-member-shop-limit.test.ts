@@ -8,7 +8,7 @@ vi.mock('@/libs/supabase/admin', () => ({
   createAdminClient: () => ({
     from: () => ({
       select: () => ({
-        eq: mockSelect,
+        eq: () => ({ is: mockSelect }),
       }),
     }),
   }),

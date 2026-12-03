@@ -21,6 +21,7 @@ import {
 import { formatPrice } from '@/features/shared/utils/format';
 import type { ListingStatus, SellerListing } from '@/features/listings/types/listing';
 
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './listing-row.module.scss';
 
 interface ListingRowProps {
@@ -198,35 +199,26 @@ export default function ListingRow({
           )}
           {draft ? (
             // A draft has no price, views or age on sale yet: it has what it still needs.
-            <p className={styles.metrics}>
-              <span className={styles.stat}>
-                {draft.isComplete ? 'Ready to publish' : `Needs ${joinGaps(draft.missing)}`}
-              </span>
-              <span className={styles.separator} aria-hidden="true">
-                ·
-              </span>
-              <span className={styles.stat}>
-                {formatAge(daysSince(listing.updated_at ?? listing.created_at), 'Saved')}
-              </span>
-            </p>
+            <MetaLine
+              className={styles.metrics}
+              parts={[
+                draft.isComplete ? 'Ready to publish' : `Needs ${joinGaps(draft.missing)}`,
+                formatAge(daysSince(listing.updated_at ?? listing.created_at), 'Saved'),
+              ]}
+            />
           ) : onHold && listing.hold_until ? (
             <p className={styles.holdLine}>
               A buyer is checking out. Held until {formatHoldTime(listing.hold_until)}.
             </p>
           ) : (
-            <p className={styles.metrics}>
-              <span className={styles.stat}>
-                {formatCount(listing.view_count, 'view', 'views')}
-              </span>
-              <span className={styles.separator} aria-hidden="true">
-                ·
-              </span>
-              <span className={styles.stat}>{listing.watcher_count} watching</span>
-              <span className={styles.separator} aria-hidden="true">
-                ·
-              </span>
-              <span className={styles.stat}>{formatAge(daysListed)}</span>
-            </p>
+            <MetaLine
+              className={styles.metrics}
+              parts={[
+                formatCount(listing.view_count, 'view', 'views'),
+                `${listing.watcher_count} watching`,
+                formatAge(daysListed),
+              ]}
+            />
           )}
           {note && <p className={styles.note}>{note}</p>}
         </div>

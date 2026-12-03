@@ -13,6 +13,24 @@
 > sales last month and states the count ("2 last month") under a base of 5. `/dashboard` has its own
 > title ("Your account"). The section list below predates this.
 
+> **2026-12-03 (verify-seller #4/#8).** Shop context: staff with Orders get the shop's sales
+> tiles (to ship / to hand over, in progress, held, released) from `deriveHubStats` over the
+> shop's orders (`useSellerOrders` is now context-keyed, `['orders', 'seller', contextKey, status]`,
+> enabled `can('orders')`) plus Sales and Payouts actions; the "Shop sales reporting is coming"
+> note is gone. `/api/listings/seller` returns the shop's listings to every role with Listings,
+> so a Manager's tiles match the owner's. `HubStats` gained `toHandOver` and `withBuyer`
+> (`countSellerWork`); "To ship" counts shipping orders only.
+
+> **2026-12-03 (verify-buyer #9).** Member context orders the two halves by what waits on the
+> member: `utils/hub-section-order.ts` (`hubSectionOrder`) counts selling (paid orders to ship or
+> hand over, offers addressed to them as seller) against buying (orders whose buyer view is an
+> action, counters addressed to them, accepted offers to pay); the larger goes first, a tie goes
+> to selling for a seller and buying for a member who never sold. Offers come from
+> `useMyLiveOffers(isMemberCtx)` (`GET /api/offers?scope=live`, never 403s). "Recently viewed"
+> renders `contained` (no gutter of its own inside the hub) and, like every strip, leaves out the
+> member's own listings and gear they bought (`context: 'recently_viewed'` on
+> `/api/listings/recommendations`).
+
 The **Account Hub** at `/dashboard` — a single-column page (max-width `var(--width-column)`) built from
 the finished DS dashboard components with **zero new endpoints**. It composes existing feature queries
 through one hook rather than adding an API surface of its own.

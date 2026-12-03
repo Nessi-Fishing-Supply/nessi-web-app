@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
@@ -10,6 +10,8 @@ import Select from '@/components/controls/select';
 import Checkbox from '@/components/controls/checkbox';
 import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
+import InlineBanner from '@/components/indicators/inline-banner';
+import { FetchError } from '@/libs/fetch-error';
 import { useAuth } from '@/features/auth/context';
 import { useMember } from '@/features/members/hooks/use-member';
 import { useCreateAddress, useUpdateAddress } from '@/features/addresses/hooks/use-addresses';
@@ -71,11 +73,40 @@ export default function AddressFormModal({
     defaultValues: toFormValues(address, holderName),
   });
 
+  // A refusal the member can fix (a name or address already saved, the five-address cap) is
+  // shown in the sheet beside what to change; only an unexpected failure is a toast.
+  const [formError, setFormError] = useState<string | null>(null);
+
   useEffect(() => {
-    if (isOpen) methods.reset(toFormValues(address, holderName));
+    if (!isOpen) return;
+    methods.reset(toFormValues(address, holderName));
   }, [isOpen, address, holderName, methods]);
 
+  const close = () => {
+    setFormError(null);
+    onClose();
+  };
+
+  /** True when the error was shown in the form. */
+  const showInForm = (error: unknown): boolean => {
+    if (!(error instanceof FetchError)) return false;
+    if (error.code === 'address_label_taken') {
+      methods.setError('label', { type: 'server', message: error.message }, { shouldFocus: true });
+      return true;
+    }
+    if (error.code === 'address_duplicate') {
+      methods.setError('line1', { type: 'server', message: error.message }, { shouldFocus: true });
+      return true;
+    }
+    if (error.status === 422 || error.status === 409) {
+      setFormError(error.message);
+      return true;
+    }
+    return false;
+  };
+
   const onSubmit = (data: AddressFormData) => {
+    setFormError(null);
     if (isEditMode && address) {
       updateAddress.mutate(
         { addressId: address.id, data },
@@ -88,7 +119,8 @@ export default function AddressFormModal({
             });
             onClose();
           },
-          onError: () => {
+          onError: (error) => {
+            if (showInForm(error)) return;
             showToast({
               message: 'Could not save the address',
               description: 'Try again in a moment.',
@@ -109,12 +141,10 @@ export default function AddressFormModal({
           onClose();
         },
         onError: (error) => {
+          if (showInForm(error)) return;
           showToast({
             message: 'Could not add the address',
-            description:
-              error instanceof Error && error.message.includes('Maximum of')
-                ? error.message
-                : 'Try again in a moment.',
+            description: 'Try again in a moment.',
             type: 'error',
           });
         },
@@ -128,11 +158,18 @@ export default function AddressFormModal({
     <BottomSheet
       title={isEditMode ? 'Edit address' : 'Add an address'}
       isOpen={isOpen}
-      onClose={onClose}
+      onClose={close}
     >
       {isOpen && (
         <FormProvider {...methods}>
           <form className={styles.form} onSubmit={methods.handleSubmit(onSubmit)} noValidate>
+            {formError && (
+              <InlineBanner
+                variant="error"
+                title="This address wasn’t saved"
+                description={formError}
+              />
+            )}
             <Input
               name="recipient_name"
               label="Full name"
@@ -185,7 +222,7 @@ export default function AddressFormModal({
             <Checkbox name="is_default" label="Use as my default address" />
 
             <div className={styles.actions}>
-              <Button type="button" variant="light" outline onClick={onClose} disabled={isPending}>
+              <Button type="button" variant="light" outline onClick={close} disabled={isPending}>
                 Cancel
               </Button>
               <Button type="submit" variant="primary" loading={isPending}>

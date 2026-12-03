@@ -102,7 +102,9 @@
 
   @include breakpoint(md) {
     padding: var(--spacing-700);
-    padding-bottom: calc(48px + 48px + var(--spacing-800));
+
+    // The footer is in flow from md, so only the gap above its hairline is reserved.
+    padding-bottom: var(--spacing-600);
     max-width: 680px;
     margin: 0 auto;
     width: 100%;
@@ -129,14 +131,38 @@
   border-top: 1px solid var(--color-neutral-200);
   z-index: 10;
 
+  // Desktop: the same foot as the create wizard — on the form column's measure and padding,
+  // under a hairline, Save on the right and Cancel beside it.
   @include breakpoint(md) {
     position: static;
-    flex-direction: row-reverse;
+    flex-flow: row-reverse wrap;
+    align-items: center;
+    justify-content: flex-start;
     gap: var(--spacing-300);
-    padding: var(--spacing-300) var(--spacing-700);
+    width: 100%;
     max-width: 680px;
-    margin: 0 auto var(--spacing-600);
+    margin: 0 auto var(--spacing-800);
+    padding: 0 var(--spacing-700);
+    background-color: transparent;
     border-top: none;
+
+    &::before {
+      content: '';
+      flex-basis: 100%;
+      height: 1px;
+      margin-bottom: var(--spacing-300);
+      background-color: var(--color-neutral-200);
+    }
+
+    > * {
+      width: auto;
+      min-width: calc(var(--spacing-800) * 4);
+    }
+
+    > .formError {
+      flex-basis: 100%;
+      min-width: 0;
+    }
   }
 }
 

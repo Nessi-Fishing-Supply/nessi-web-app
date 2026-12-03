@@ -48,15 +48,17 @@ export default function OfferBubble({
   hint,
   className,
 }: OfferBubbleProps) {
-  const [countdown, setCountdown] = useState(() => getCountdown(expiresAt));
+  // Derived from the prop on every render; the tick only re-renders it each minute. Kept in state,
+  // it held the pending offer's 24h after the offer was accepted ("Price held for 23h 59m" beside a
+  // system line saying 4 hours) until the next tick.
+  const [, setTick] = useState(0);
+  const countdown = getCountdown(expiresAt);
 
   useEffect(() => {
     if (status !== 'pending' && status !== 'accepted') return;
-    const interval = setInterval(() => {
-      setCountdown(getCountdown(expiresAt));
-    }, 60_000);
+    const interval = setInterval(() => setTick((t) => t + 1), 60_000);
     return () => clearInterval(interval);
-  }, [expiresAt, status]);
+  }, [status]);
 
   const savingsCents = originalPrice - amount;
   const savingsPct = Math.round((savingsCents / originalPrice) * 100);

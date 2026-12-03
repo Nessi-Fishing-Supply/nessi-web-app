@@ -98,6 +98,7 @@ export default function MessagesPage() {
             activeIndex={activeTabIndex}
             onChange={setActiveTabIndex}
             ariaLabel="Conversation types"
+            fit
           />
         </div>
         <div className={styles.listContent}>{renderThreadList()}</div>

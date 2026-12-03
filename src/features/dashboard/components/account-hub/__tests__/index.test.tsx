@@ -276,7 +276,50 @@ describe('AccountHub', () => {
     expect(useShellStore.getState().contextSheetOpen).toBe(true);
   });
 
-  it('shop ctx (listings-only role): shop h1, note, no Sales/Payouts, gated services never called', async () => {
+  it('shop ctx with Orders: the shop’s real sales summary, Sales and Payouts (verify-seller #4)', async () => {
+    useContextStore.getState().switchToShop('shop-1', 'Reel Deals');
+    svc.getShopsByMember.mockResolvedValue([
+      { id: 'shop-1', shop_name: 'Reel Deals', avatar_url: null },
+    ]);
+    svc.getMyShopRole.mockResolvedValue(role({ ...NONE, listings: 'full', orders: 'full' }));
+    svc.getSellerOrders.mockResolvedValue([
+      {
+        id: 'o1',
+        status: 'paid',
+        escrow_status: 'held',
+        fulfillment_method: 'pickup',
+        amount_cents: 10000,
+        nessi_fee_cents: 600,
+        created_at: new Date().toISOString(),
+        buyer_accepted_at: null,
+      },
+      {
+        id: 'o2',
+        status: 'shipped',
+        escrow_status: 'held',
+        fulfillment_method: 'shipping',
+        amount_cents: 5000,
+        nessi_fee_cents: 300,
+        created_at: new Date().toISOString(),
+        buyer_accepted_at: null,
+      },
+    ]);
+    renderHub();
+    await waitFor(() => expect(svc.getSellerOrders).toHaveBeenCalled());
+    expect(screen.queryByText(/shop sales reporting is coming/i)).not.toBeInTheDocument();
+    expect(await screen.findByText('To hand over')).toBeInTheDocument();
+    expect(screen.getByText('In progress')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^sales/i })).toHaveAttribute(
+      'href',
+      '/dashboard/sales',
+    );
+    expect(screen.getByRole('link', { name: /^payouts/i })).toHaveAttribute(
+      'href',
+      '/dashboard/payouts',
+    );
+  });
+
+  it('shop ctx (listings-only role): shop h1, no sales, no Sales/Payouts, gated services never called', async () => {
     useContextStore.getState().switchToShop('shop-1', 'Reel Deals');
     svc.getShopsByMember.mockResolvedValue([
       { id: 'shop-1', shop_name: 'Reel Deals', avatar_url: null },
@@ -287,7 +330,7 @@ describe('AccountHub', () => {
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Reel Deals'),
     );
     await waitFor(() => expect(screen.getByText('Total views')).toBeInTheDocument());
-    expect(screen.getByText(/shop sales reporting is coming/i)).toBeInTheDocument();
+    expect(screen.queryByText(/shop sales reporting is coming/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^sales/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /payouts/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^messages/i })).not.toBeInTheDocument();

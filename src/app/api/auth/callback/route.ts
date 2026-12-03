@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { createAdminClient } from '@/libs/supabase/admin';
 import { NextResponse } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
 
@@ -51,6 +52,46 @@ export async function GET(request: Request) {
   return NextResponse.redirect(confirm, { headers });
 }
 
+/** Back to the confirm page in one of its states, keeping the token only when it is unspent. */
+function toConfirm(
+  origin: string,
+  state: 'mismatch' | 'expired' | 'ask',
+  type: LinkType,
+  { tokenHash, email }: { tokenHash?: string; email?: string },
+) {
+  const url = new URL('/auth/confirm', origin);
+  if (tokenHash) url.searchParams.set('token_hash', tokenHash);
+  url.searchParams.set('type', type);
+  if (email) url.searchParams.set('email', email);
+  if (state !== 'ask') url.searchParams.set('state', state);
+  return NextResponse.redirect(url, { status: 303, headers });
+}
+
+/**
+ * Whether `email` is the account an unspent token belongs to, asked before the token is spent:
+ * 'match', 'mismatch', 'unknown' (expired, used or never issued), or 'unavailable' when the check
+ * itself cannot run (the check after verifying still guards that case).
+ */
+async function linkEmailCheck(tokenHash: string, email: string) {
+  try {
+    const { data, error } = await createAdminClient().rpc('auth_link_email_matches', {
+      p_token_hash: tokenHash,
+      p_email: email,
+    });
+    if (error || typeof data !== 'string') return 'unavailable';
+    return data as 'match' | 'mismatch' | 'unknown';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+/** A `+` in an address can reach us as a space when a mail client re-encodes the link. */
+const cleanEmail = (value: FormDataEntryValue | null | undefined) =>
+  String(value ?? '')
+    .trim()
+    .replace(/ /g, '+')
+    .toLowerCase();
+
 // Confirm an emailed account link once the member chooses to continue
 export async function POST(request: Request) {
   const { origin } = new URL(request.url);
@@ -63,11 +104,12 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const tokenHash = form?.get('token_hash');
   const type = form?.get('type');
-  // A `+` in an address can reach us as a space when a mail client re-encodes the link.
-  const email = String(form?.get('email') ?? '')
-    .trim()
-    .replace(/ /g, '+')
-    .toLowerCase();
+  // `email` is the address the link named; `entered_email` the one a member typed because the
+  // link named none (links sent before the templates carried it). Either way the token must be
+  // that account's before it is spent.
+  const linkEmail = cleanEmail(form?.get('email'));
+  const enteredEmail = cleanEmail(form?.get('entered_email'));
+  const email = linkEmail || enteredEmail;
   if (
     typeof tokenHash !== 'string' ||
     !tokenHash ||
@@ -85,6 +127,21 @@ export async function POST(request: Request) {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user?.email || !email || user.email.toLowerCase() !== email) return fail(origin);
+  } else {
+    // No address yet: ask for it. Nothing is verified without one.
+    if (!email) return toConfirm(origin, 'ask', type, { tokenHash });
+
+    const check = await linkEmailCheck(tokenHash, email);
+    if (check === 'mismatch') {
+      // Not this account's link. The token is untouched, so the member can correct a typo.
+      return toConfirm(origin, 'mismatch', type, {
+        tokenHash,
+        email: linkEmail || undefined,
+      });
+    }
+    if (check === 'unknown') {
+      return toConfirm(origin, 'expired', type, { email });
+    }
   }
 
   const { data, error } = await supabase.auth.verifyOtp({
@@ -93,16 +150,18 @@ export async function POST(request: Request) {
   });
   if (error) {
     console.error('Auth callback error (verifyOtp):', { type, error: error.message });
-    return fail(origin);
+    return type === 'email_change'
+      ? fail(origin)
+      : toConfirm(origin, 'expired', type, { email: email || undefined });
   }
 
-  // The page named an account; the session must be that account. A link for some other account
-  // (the page was reached with a mismatched email) is undone rather than left signed in.
+  // The session must be the account the page named. A link for some other account that got past
+  // the check above is undone rather than left signed in.
   if (type !== 'email_change') {
     const verified = data.user?.email?.toLowerCase() ?? '';
     if (!email || verified !== email) {
       await supabase.auth.signOut();
-      return fail(origin);
+      return toConfirm(origin, 'expired', type, {});
     }
   }
 

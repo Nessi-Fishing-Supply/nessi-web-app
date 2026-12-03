@@ -297,8 +297,30 @@ Found while implementing and reviewing the audit's recommendations. None of thes
       longer signs anyone in on GET: it opens `/auth/confirm`, which names the account and asks to
       continue, and the POST checks the verified account matches. The links in
       `supabase/templates/*.html` now carry `&email={{ .Email }}`; paste the same templates into
-      the hosted project's Auth email settings, or links from hosted emails will show "This link
-      doesn't work" (the code in the email still works).
+      the hosted project's Auth email settings. A link without the address no longer dead-ends
+      (2026-12-03): `/auth/confirm` asks for the address it was sent to and the callback checks it
+      against the token with `auth_link_email_matches()` before spending it; an expired or used
+      link offers "Send me a new link" and the code. Still paste the templates, so members are not
+      asked for an address the link could have carried.
+  - **Local: make the auth container pick up `supabase/templates/*`.** The auth container does
+    not read the files: it fetches them from Kong (`GOTRUE_MAILER_TEMPLATES_CONFIRMATION=
+http://supabase_kong_nessi-web-app:8088/email/confirmation.html`, and the same for recovery
+    and email change), and Kong is handed the files' contents when the stack starts. So an edit to
+    a template or to `[auth.email.template.*]` needs the stack restarted. On 2026-12-03 Kong was
+    still serving the old confirmation template (its link ends `type=signup`, no `&email=`).
+    Data is kept by a plain stop/start; `supabase db reset` is not needed and would wipe the
+    hand-applied seeds: 1. `supabase stop` (without `--no-backup`, which would drop the local database volume). 2. `supabase start`. 3. Check what Kong serves:
+    `docker exec supabase_auth_nessi-web-app sh -c 'wget -qO- http://supabase_kong_nessi-web-app:8088/email/confirmation.html | grep -o "type=signup[^\"]*"'`
+    must print `type=signup&amp;email={{ .Email }}`. Then sign up a throwaway address and open
+    the mail in Mailpit (`supabase status` prints its URL): the link ends in `&email=<address>`.
+  - **Hosted:** Dashboard → Authentication → Email Templates. For "Confirm signup", "Reset
+    password" and "Change email address", paste the body of `confirmation.html`, `recovery.html`
+    and `email_change.html` and set the subjects from `[auth.email.template.*]` in
+    `supabase/config.toml`; save each. Then Authentication → URL Configuration: the production
+    `NEXT_PUBLIC_APP_URL` + `/api/auth/callback` must be in the redirect allow list. Check by
+    requesting a password reset for a test account and confirming the link carries `&email=`.
+    (`supabase config push` can push the same `[auth]` settings from the CLI if the project is
+    linked; review its diff first, since it pushes every `[auth]` value in the file.)
 - [ ] **Order detail actions for shop staff** — ship and picked-up accept staff with Orders: full
       (`canActAsOrderSeller` in `src/libs/shop-permissions.ts`); any other seller-side order
       action added later must use the same helper rather than `seller_id === user.id`.

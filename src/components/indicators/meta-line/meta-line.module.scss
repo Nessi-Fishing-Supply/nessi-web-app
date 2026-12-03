@@ -1,0 +1,11 @@
+// A row of facts joined by middots, in ordinary inline flow so a long part can wrap inside
+// itself. The markup glues each middot to the part after it (a non-breaking space), so a wrap
+// carries the dot down to the next line rather than stranding it at the end of this one.
+.line {
+  margin: 0;
+}
+
+// Inherits the line's ink: a middot is visible text and must meet the same contrast (1.4.3).
+.separator {
+  color: inherit;
+}

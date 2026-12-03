@@ -8,11 +8,13 @@ import {
   validateOfferAmount,
   OFFER_EXPIRY_HOURS,
   OFFER_CHECKOUT_WINDOW_HOURS,
+  acceptedOfferMessage,
 } from '@/features/messaging/utils/offer-validation';
 import { offerAddressee } from '@/features/messaging/utils/offer-state';
 import { notifyOfferEvent } from '@/features/messaging/services/offer-notify-server';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { hasShopPermission } from '@/libs/shop-permissions';
+import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
 import type {
   Offer,
   OfferStatus,
@@ -74,19 +76,6 @@ async function transitionPending(
   return data ?? null;
 }
 
-async function blockedEitherWay(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  a: string,
-  b: string,
-) {
-  const { data } = await supabase
-    .from('member_blocks')
-    .select('id')
-    .or(`and(blocker_id.eq.${a},blocked_id.eq.${b}),and(blocker_id.eq.${b},blocked_id.eq.${a})`)
-    .limit(1);
-  return (data ?? []).length > 0;
-}
-
 /** The buyer's existing offer thread for this listing, if they have one. */
 async function findOfferThread(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -127,7 +116,7 @@ export async function createOfferServer(userId: string, params: CreateOfferParam
   const validation = validateOfferAmount(amountCents, listing.price_cents);
   if (!validation.valid) throw new OfferError(validation.error!, 400);
 
-  if (await blockedEitherWay(supabase, userId, listing.seller_id)) {
+  if (await isBlockedEitherWayServer(userId, [listing.seller_id])) {
     throw new OfferError('You cannot make an offer to this seller', 403);
   }
 
@@ -293,6 +282,11 @@ async function loadRespondable(userId: string, offerId: string): Promise<Offer> 
       throw new OfferError('Only the person this offer was sent to can answer it', 403);
     }
   }
+  // A block between buyer and seller, made after the offer, stops it being answered. Read with
+  // the service role: shop staff answering for the shop are neither party.
+  if (await isBlockedEitherWayServer(offer.buyer_id, [offer.seller_id], createAdminClient())) {
+    throw new OfferError('You can no longer trade with this member', 403);
+  }
   if (offer.status !== 'pending') {
     throw new OfferError('This offer has already been answered', 409);
   }
@@ -315,7 +309,7 @@ export async function acceptOfferServer(userId: string, offerId: string): Promis
   await createMessageServer({
     threadId: offer.thread_id,
     senderId: userId,
-    content: `Offer of ${formatPriceExact(offer.amount_cents)} accepted. The buyer has ${OFFER_CHECKOUT_WINDOW_HOURS} hours to check out at this price.`,
+    content: acceptedOfferMessage(offer.amount_cents),
     type: 'system',
   });
 
@@ -404,6 +398,21 @@ export async function counterOfferServer(
 
   void notifyOfferEvent('countered', counterOffer, userId);
   return counterOffer;
+}
+
+/** The member's offers still in play, as buyer or seller: pending or accepted, and in date. */
+export async function getLiveOffersForMemberServer(userId: string): Promise<Offer[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('offers')
+    .select('*')
+    .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
+    .in('status', ['pending', 'accepted'])
+    .gt('expires_at', new Date().toISOString())
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) throw new Error(`Failed to list live offers: ${error.message}`);
+  return data ?? [];
 }
 
 export async function getOffersForListingServer(

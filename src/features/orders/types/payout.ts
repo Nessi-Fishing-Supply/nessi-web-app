@@ -1,3 +1,4 @@
+import type { SellerWorkCounts } from '@/features/orders/utils/seller-order-status';
 export type SellerBalance = {
   available: number;
   pending: number;
@@ -44,6 +45,8 @@ export type SellerEarningsResponse = {
   releasing: EarningsBucketResponse;
   review: EarningsBucketResponse;
   released: EarningsBucketResponse & { state: 'paid_out' | 'awaiting_payouts' };
+  /** Sales in progress by what they wait on (ship, hand over, the buyer). */
+  work?: SellerWorkCounts;
   /** Recorded test transfers (test payments only), newest first. */
   transfers: TransferItem[];
 };

@@ -22,7 +22,9 @@ export function createAccountDeletionRepo(admin: Admin): AccountDeletionRepo {
     async inFlightOrders(userId) {
       const { data, error } = await admin
         .from('orders')
-        .select('id, buyer_id, seller_id, status, listing:listings(title)')
+        .select(
+          'id, buyer_id, seller_id, status, escrow_status, fulfillment_method, created_at, shipped_at, delivered_at, verification_deadline, released_at, buyer_accepted_at, carrier, listing:listings(title)',
+        )
         // A shop's sale is the shop's: the member who listed it is not a party to it.
         .or(`buyer_id.eq.${userId},and(seller_id.eq.${userId},shop_id.is.null)`)
         .in('status', [...IN_FLIGHT_ORDER_STATUSES])
@@ -35,6 +37,15 @@ export function createAccountDeletionRepo(admin: Admin): AccountDeletionRepo {
           buyer_id: row.buyer_id,
           seller_id: row.seller_id,
           status: row.status,
+          escrow_status: row.escrow_status,
+          fulfillment_method: row.fulfillment_method,
+          created_at: row.created_at,
+          shipped_at: row.shipped_at,
+          delivered_at: row.delivered_at,
+          verification_deadline: row.verification_deadline,
+          released_at: row.released_at,
+          buyer_accepted_at: row.buyer_accepted_at,
+          carrier: row.carrier,
           title: (listing as { title?: string } | null)?.title ?? 'An order',
         };
       });

@@ -14,9 +14,21 @@ interface TabsProps {
   onChange: (index: number) => void;
   /** Accessible name for the tab list. Name it after what the tabs switch between. */
   ariaLabel?: string;
+  /**
+   * Share a narrow column's width between the tabs instead of scrolling: the tabs split the row
+   * and pad at the phone step at every width. The inbox's 288px list column clipped its last tab
+   * ("Pe…") with the md padding. A row that still cannot fit keeps scrolling.
+   */
+  fit?: boolean;
 }
 
-export default function Tabs({ items, activeIndex, onChange, ariaLabel = 'Tabs' }: TabsProps) {
+export default function Tabs({
+  items,
+  activeIndex,
+  onChange,
+  ariaLabel = 'Tabs',
+  fit = false,
+}: TabsProps) {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -53,7 +65,7 @@ export default function Tabs({ items, activeIndex, onChange, ariaLabel = 'Tabs' 
   };
 
   return (
-    <div className={styles.tabs}>
+    <div className={`${styles.tabs}${fit ? ` ${styles.fit}` : ''}`}>
       <ul role="tablist" aria-label={ariaLabel} className={styles.list}>
         {items.map((item, index) => {
           const isActive = index === activeIndex;

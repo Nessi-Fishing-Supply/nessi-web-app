@@ -15,13 +15,18 @@ export const getThreads = async (type?: ThreadType): Promise<ThreadWithParticipa
 export const getThread = async (threadId: string): Promise<ThreadWithParticipants> =>
   get<ThreadWithParticipants>(`/api/messaging/threads/${threadId}`);
 
-export const createThread = async (data: {
-  type: ThreadType;
-  participantIds: string[];
-  roles: ParticipantRole[];
-  listingId?: string;
-  shopId?: string;
-}): Promise<ThreadWithParticipants> => {
+export const createThread = async (
+  data:
+    | {
+        type: ThreadType;
+        participantIds: string[];
+        roles: ParticipantRole[];
+        listingId?: string;
+        shopId?: string;
+      }
+    /** A conversation about an order: the server decides who it is with. */
+    | { orderId: string },
+): Promise<ThreadWithParticipants> => {
   const { activeContext } = useContextStore.getState();
   const contextHeader = activeContext.type === 'member' ? 'member' : `shop:${activeContext.shopId}`;
 

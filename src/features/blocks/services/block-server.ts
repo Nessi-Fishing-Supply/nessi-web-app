@@ -25,6 +25,33 @@ export async function isBlockedByServer(
   return data !== null;
 }
 
+/**
+ * True when `memberId` and any of `otherIds` have blocked each other, either way. A block stops
+ * conversation in both directions: the blocked member cannot reach the blocker, and the blocker
+ * cannot keep writing to someone who cannot answer. Reads as the caller (RLS lets a member see
+ * blocks they made or received), unless a service-role client is passed for a check made on
+ * someone else's behalf (shop staff answering an offer).
+ */
+export async function isBlockedEitherWayServer(
+  memberId: string,
+  otherIds: string[],
+  client?: { from: Awaited<ReturnType<typeof createClient>>['from'] },
+): Promise<boolean> {
+  const others = otherIds.filter((id) => id && id !== memberId);
+  if (others.length === 0) return false;
+  const supabase = client ?? (await createClient());
+  const list = others.join(',');
+  const { data, error } = await supabase
+    .from('member_blocks')
+    .select('id')
+    .or(
+      `and(blocker_id.eq.${memberId},blocked_id.in.(${list})),and(blocked_id.eq.${memberId},blocker_id.in.(${list}))`,
+    )
+    .limit(1);
+  if (error) throw new Error(`Failed to check blocks: ${error.message}`);
+  return (data ?? []).length > 0;
+}
+
 export async function getBlockedMembersServer(blockerId: string): Promise<BlockedMemberItem[]> {
   const supabase = await createClient();
 

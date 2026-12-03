@@ -1875,6 +1875,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      auth_link_email_matches: {
+        Args: { p_email: string; p_token_hash: string }
+        Returns: string
+      }
       check_slug_available: { Args: { p_slug: string }; Returns: boolean }
       create_checkout_order: {
         Args: {

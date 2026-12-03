@@ -102,6 +102,10 @@ describe.skipIf(!reachable)('shops (local database)', () => {
   let priya: Who;
   const tempShops: string[] = [];
   const storagePaths: string[] = [];
+  // The upload tests write Ozark's avatar/banner URLs and afterAll removes the objects, so the
+  // seeded URLs are put back: leaving the row pointing at a deleted object broke Ozark's public
+  // page (a 400 banner) after every run.
+  let ozarkImages: { avatar_url: string | null; hero_banner_url: string | null } | null = null;
 
   beforeAll(async () => {
     vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', env!.url);
@@ -116,6 +120,12 @@ describe.skipIf(!reachable)('shops (local database)', () => {
       signIn(DEV),
       signIn(PRIYA),
     ]);
+    const { data } = await admin
+      .from('shops')
+      .select('avatar_url, hero_banner_url')
+      .eq('id', OZARK)
+      .single();
+    ozarkImages = data;
   });
 
   afterAll(async () => {
@@ -123,9 +133,11 @@ describe.skipIf(!reachable)('shops (local database)', () => {
     await admin.from('shop_members').delete().eq('shop_id', OZARK).eq('member_id', priya?.id);
     for (const id of tempShops) {
       await admin.from('shop_ownership_transfers').delete().eq('shop_id', id);
+      await admin.from('slugs').delete().eq('entity_type', 'shop').eq('entity_id', id);
       await admin.from('shops').delete().eq('id', id);
     }
     if (storagePaths.length) await admin.storage.from('profile-assets').remove(storagePaths);
+    if (ozarkImages) await admin.from('shops').update(ozarkImages).eq('id', OZARK);
   });
 
   async function roleOf(shopId: string, memberId: string) {
@@ -335,5 +347,74 @@ describe.skipIf(!reachable)('shops (local database)', () => {
     });
     expect(res.status).toBe(200);
     expect(await res.json()).toBeNull();
+  });
+
+  // ---------------------------------------------------------------- handle reuse (verify-seller #1)
+
+  async function createShopAs(who: Who, slug: string) {
+    const { POST } = await import('@/app/api/shops/route');
+    as(who);
+    const res = await POST(
+      new Request('http://localhost/api/shops', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ shopName: `Reuse ${slug}`, slug, ownerId: who.id }),
+      }),
+    );
+    const body = await res.json();
+    if (res.status === 201) tempShops.push(body.shop.id);
+    return { status: res.status, body };
+  }
+
+  async function handleAvailable(slug: string) {
+    const { data } = await admin.rpc('check_slug_available', { p_slug: slug });
+    return data as boolean;
+  }
+
+  it("a deleted shop's handle can be created again, and availability agrees", async () => {
+    const slug = `t-reuse-${crypto.randomUUID().slice(0, 8)}`;
+    const { checkMemberShopLimit } = await import('@/features/shops/utils/check-member-shop-limit');
+    const before = (await checkMemberShopLimit(hank.id)).currentCount;
+    const first = await createShopAs(hank, slug);
+    expect(first.status).toBe(201);
+    expect(await handleAvailable(slug)).toBe(false);
+
+    const { DELETE } = await import('@/app/api/shops/[id]/route');
+    as(hank);
+    const deleted = await DELETE(shopRequest(first.body.shop.id, { method: 'DELETE' }), {
+      params: Promise.resolve({ id: first.body.shop.id }),
+    });
+    expect(deleted.status).toBe(200);
+    expect(await handleAvailable(slug)).toBe(true);
+    // A deleted shop no longer counts toward the five-shop limit.
+    expect((await checkMemberShopLimit(hank.id)).currentCount).toBe(before);
+
+    const second = await createShopAs(hank, slug);
+    expect(second.status).toBe(201);
+    expect(second.body.shop.slug).toBe(slug);
+    expect(await handleAvailable(slug)).toBe(false);
+  });
+
+  it('a handle a live shop or member holds is a 409 with a plain reason, never a 500', async () => {
+    const shopTaken = await createShopAs(hank, 'osprey-tackle');
+    expect(shopTaken.status).toBe(409);
+    expect(shopTaken.body.code).toBe('SLUG_TAKEN');
+    expect(shopTaken.body.error).toMatch(/taken/i);
+
+    const memberTaken = await createShopAs(hank, 'hank-brewer');
+    expect(memberTaken.status).toBe(409);
+    expect(memberTaken.body.code).toBe('SLUG_TAKEN');
+  });
+
+  it('no deleted shop still holds a handle in the shared namespace', async () => {
+    const { data: deleted } = await admin.from('shops').select('id').not('deleted_at', 'is', null);
+    const ids = (deleted ?? []).map((s) => s.id);
+    if (ids.length === 0) return;
+    const { data: held } = await admin
+      .from('slugs')
+      .select('slug')
+      .eq('entity_type', 'shop')
+      .in('entity_id', ids);
+    expect(held ?? []).toEqual([]);
   });
 });

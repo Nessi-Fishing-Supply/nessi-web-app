@@ -77,15 +77,97 @@ describe('More from this seller', () => {
 });
 
 describe('You might also like', () => {
-  it("never recommends the member's own listings", async () => {
+  it('reads the categories of what the member viewed', async () => {
     const { getRecentlyViewedIds } =
       await import('@/features/recently-viewed/services/recently-viewed-server');
     vi.mocked(getRecentlyViewedIds).mockResolvedValueOnce([LISTING]);
     db.rows = [{ category: 'reels' }];
-
     await getRecommendationsServer({ context: 'also_liked', userId: MEMBER });
+    expect(has(db.queries[0], 'in', 'id', [LISTING])).toBe(true);
+  });
+});
 
-    const final = db.queries.at(-1)!;
-    expect(has(final, 'neq', 'seller_id', MEMBER)).toBe(true);
+describe("a viewer's own listings appear in no strip", () => {
+  const OWN = {
+    id: 'aaaaaaaa-0000-4000-8000-000000000001',
+    seller_id: MEMBER,
+    shop_id: null,
+    category: 'reels',
+  };
+  const OWN_SHOP = {
+    id: 'aaaaaaaa-0000-4000-8000-000000000002',
+    seller_id: 'teammate',
+    shop_id: 'my-shop',
+    category: 'reels',
+  };
+  const OTHER = {
+    id: 'aaaaaaaa-0000-4000-8000-000000000003',
+    seller_id: 'someone',
+    shop_id: null,
+    category: 'reels',
+  };
+
+  beforeEach(() => {
+    // Every query in these tests answers with the same rows: the viewer's shop memberships are
+    // read from them too ({ shop_id: 'my-shop' } is the viewer's shop).
+    db.rows = [OWN, OWN_SHOP, OTHER];
+  });
+
+  const NAMES: Record<string, string> = {
+    [OWN.id]: 'own',
+    [OWN_SHOP.id]: 'own-shop',
+    [OTHER.id]: 'other',
+  };
+  const ids = (rows: unknown[]) => (rows as { id: string }[]).map((r) => NAMES[r.id]);
+
+  it('similar items', async () => {
+    const rows = await getRecommendationsServer({
+      context: 'similar',
+      listingId: LISTING,
+      category: 'reels',
+      condition: 'good',
+      viewerId: MEMBER,
+    });
+    expect(ids(rows)).toEqual(['other']);
+  });
+
+  it('more from this seller', async () => {
+    const rows = await getRecommendationsServer({
+      context: 'seller',
+      sellerId: MEMBER,
+      viewerId: MEMBER,
+    });
+    expect(ids(rows)).toEqual(['other']);
+  });
+
+  it('you might also like', async () => {
+    const { getRecentlyViewedIds } =
+      await import('@/features/recently-viewed/services/recently-viewed-server');
+    vi.mocked(getRecentlyViewedIds).mockResolvedValueOnce([LISTING]);
+    const rows = await getRecommendationsServer({
+      context: 'also_liked',
+      userId: MEMBER,
+      viewerId: MEMBER,
+    });
+    expect(ids(rows)).toEqual(['other']);
+  });
+
+  it('recently viewed leaves out own listings and ones the viewer bought, in viewed order', async () => {
+    // The viewer's orders are read from the same rows: none of them is a purchase here.
+    const rows = await getRecommendationsServer({
+      context: 'recently_viewed',
+      listingIds: [OTHER.id, OWN.id, OWN_SHOP.id],
+      viewerId: MEMBER,
+    });
+    expect(ids(rows)).toEqual(['other']);
+  });
+
+  it('a guest sees everything', async () => {
+    const rows = await getRecommendationsServer({
+      context: 'recently_viewed',
+      listingIds: [OWN.id, OTHER.id],
+    });
+    // (The mock answers every row; the ones asked for come first, in the order asked.)
+    expect(ids(rows).slice(0, 2)).toEqual(['own', 'other']);
   });
 });

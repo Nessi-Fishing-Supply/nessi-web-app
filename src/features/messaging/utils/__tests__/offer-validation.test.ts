@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   validateOfferAmount,
+  acceptedOfferMessage,
   calculateMinOffer,
   calculateMaxOffer,
   calculateDefaultOffer,
@@ -121,5 +122,17 @@ describe('validateOfferAmount ceiling (audit SB-S5)', () => {
 describe('calculateMaxOffer', () => {
   it('is one cent under the asking price', () => {
     expect(calculateMaxOffer(9500)).toBe(9499);
+  });
+});
+
+describe('acceptedOfferMessage', () => {
+  it('states the checkout window from the same constant the offer row is given', () => {
+    const text = acceptedOfferMessage(10000);
+    expect(text).toContain('$100.00');
+    expect(text).toContain(`${OFFER_CHECKOUT_WINDOW_HOURS} hours`);
+  });
+
+  it('is worded for both people in the thread: it never calls the reader "the buyer"', () => {
+    expect(acceptedOfferMessage(10000)).not.toMatch(/the buyer|the seller/i);
   });
 });
