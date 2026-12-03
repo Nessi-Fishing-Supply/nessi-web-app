@@ -19,6 +19,9 @@ const eslintConfig = defineConfig([
     'supabase/.branches/**',
     // Git-ignored audit evidence: screenshots and the throwaway scripts that produced them.
     'audit-captures/**',
+    // Playwright output: bundled report and trace viewers.
+    'e2e/.results/**',
+    'e2e/.report/**',
   ]),
   {
     rules: {
