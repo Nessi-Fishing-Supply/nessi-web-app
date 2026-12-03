@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .wrapper {
   display: flex;
@@ -28,11 +29,9 @@
   background-repeat: no-repeat;
   background-position: right var(--spacing-300) center;
   padding-right: var(--spacing-800);
-  transition: border-color var(--transition-color);
 
-  &:hover {
-    border-color: var(--color-neutral-500);
-  }
+  // Hover darkens the border one step (it used to lighten to neutral-500).
+  @include field-border;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

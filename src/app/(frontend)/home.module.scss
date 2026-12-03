@@ -1,6 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/touch-target' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .page {
   display: grid;
@@ -84,6 +85,9 @@
   font-weight: var(--font-weight-500);
   color: var(--color-primary-500);
   white-space: nowrap;
+
+  /* "See all": underline on hover and focus, like every standalone link. It had no hover. */
+  @include link-underline;
 }
 
 /* ── Hero ────────────────────────────────────────────────────────

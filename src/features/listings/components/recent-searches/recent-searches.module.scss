@@ -1,4 +1,5 @@
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .container {
   padding: var(--spacing-300) var(--spacing-400);
@@ -29,9 +30,7 @@
   font-weight: var(--font-weight-600);
   padding: 0;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -67,12 +66,9 @@
   color: var(--color-neutral-800);
   text-align: left;
 
-  // neutral-100 is 1.006:1 against the --surface-overlay search panel, so this hover painted
-  // nothing at all. --surface-raised is the app's list-row press.
-  &:hover {
-    background-color: var(--surface-raised);
-    color: var(--color-primary-500);
-  }
+  // The warm state layer, the step every row takes; the term keeps its ink (it used to turn
+  // green).
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -104,11 +100,7 @@
     height: var(--spacing-400);
   }
 
-  // Same invisible hover as .termButton — see the note there.
-  &:hover {
-    color: var(--color-neutral-700);
-    background-color: var(--surface-raised);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

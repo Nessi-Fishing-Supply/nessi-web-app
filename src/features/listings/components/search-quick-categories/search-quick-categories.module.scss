@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .container {
   padding: var(--spacing-200) var(--spacing-400) var(--spacing-300);
@@ -45,14 +46,10 @@
   color: var(--color-neutral-700);
   white-space: nowrap;
   min-height: 44px;
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    color var(--duration-200) var(--easing-out);
 
-  &:hover {
-    border-color: var(--color-primary-500);
-    color: var(--color-primary-500);
-  }
+  // A chip: the warm state layer over its raised ground; border and ink stay put (they used to
+  // turn green).
+  @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

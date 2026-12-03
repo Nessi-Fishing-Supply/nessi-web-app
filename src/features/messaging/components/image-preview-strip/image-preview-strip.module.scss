@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .strip {
   display: flex;
@@ -73,8 +74,11 @@
     outline-offset: 2px;
   }
 
-  &:hover {
-    background-color: rgb(0 0 0 / 80%);
+  // A control on a photo: the film deepens on hover, from a token rather than a raw color.
+  @include motion(control);
+
+  @include hover {
+    background-color: var(--scrim-strong);
   }
 }
 
@@ -104,14 +108,10 @@
   height: 44px;
   border: none;
   border-radius: var(--radius-circle);
-  background-color: var(--color-primary-500);
   color: var(--color-white);
   cursor: pointer;
-  transition: var(--transition-basic);
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-primary-600);
-  }
+  @include interactive-fill(primary);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 // The sheet supplies the heading, the top gutter and the side gutters. Everything here sits on
 // BottomSheet's --surface-raised ground, one step darker than the centered Modal panel this used
 // to open on, so every fill below is re-seated one step to keep the same separation it had.
@@ -67,7 +69,10 @@
   color: var(--color-neutral-900);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  transition: border-color var(--transition-basic);
+
+  // Hover darkens the border one step. (The old transition named a property in front of a
+  // composite token, so the browser dropped it.)
+  @include field-border;
 
   &::placeholder {
     color: var(--color-neutral-700);

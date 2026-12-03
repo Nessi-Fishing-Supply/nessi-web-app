@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .container {
   display: flex;
@@ -27,10 +28,8 @@
   display: inline-flex;
   align-items: center;
 
-  &:hover {
-    color: var(--color-primary-700);
-    text-decoration: underline;
-  }
+  // Underline on hover and focus; the color stays put (it used to darken to primary-700).
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -78,16 +77,13 @@
   border-radius: var(--radius-600);
   background: var(--surface-raised);
   cursor: pointer;
-  transition:
-    border-color var(--duration-200) ease,
-    box-shadow var(--duration-200) ease;
   text-align: center;
   min-height: 44px;
   flex: 1;
 
-  &:hover {
-    border-color: var(--color-neutral-500);
-  }
+  // An option card: the warm state layer over its raised ground; the border stays put. The
+  // selected card absorbs hover.
+  @include interactive-surface(var(--surface-raised), '.cardSelected');
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

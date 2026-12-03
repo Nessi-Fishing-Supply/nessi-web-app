@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 // The conversation header's ⋮ menu: the shop-members row menu's construction (raised panel,
 // hairline, shadow-300) with the DS's 44px tap floor on every row.
 
@@ -24,9 +26,7 @@
     height: 20px;
   }
 
-  &:hover {
-    background-color: var(--surface-raised);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -73,9 +73,8 @@
     height: 18px;
   }
 
-  &:hover:not(:disabled) {
-    background-color: var(--surface-raised);
-  }
+  // A menu item: the warm state layer over the menu's ground.
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -83,7 +82,7 @@
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 }

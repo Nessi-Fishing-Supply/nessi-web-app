@@ -1,6 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Notifications page — single column on the page surface
@@ -35,10 +36,8 @@
   font-weight: var(--font-weight-600);
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-primary-700);
-    background: var(--surface-raised);
-  }
+  // A text button: the quiet wash in its own green ink; the color stays put.
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -46,7 +45,7 @@
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 }

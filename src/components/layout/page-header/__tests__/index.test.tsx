@@ -70,13 +70,14 @@ describe('PageHeader', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('gives .backButton a hover fill that is not identical to --surface-page (invisible on the TopBar detail bar, which resolves to exactly that token)', () => {
+  it('gives .backButton a hover that shows on the TopBar detail bar, whose ground is --surface-page', () => {
     const backButtonBlock = scss.match(/\.backButton\s*{[\s\S]*?\n}/)?.[0] ?? '';
-    const hoverBackground = backButtonBlock.match(
-      /&:hover\s*{\s*background:\s*(var\(--[\w-]+\))/,
-    )?.[1];
-    expect(hoverBackground).toBeDefined();
-    expect(hoverBackground).not.toBe('var(--surface-page)');
-    expect(hoverBackground).not.toBe('var(--color-surface-300)'); // --surface-page's resolved value
+    // A wash in the icon's own ink composites over whatever ground the button sits on, so it can
+    // never resolve to the ground itself (a --surface-page fill was invisible on that bar).
+    expect(backButtonBlock).toMatch(/@include interactive-tint;/);
+    expect(backButtonBlock).not.toMatch(
+      /background(-color)?:\s*var\(--(surface-page|color-surface-300)\)/,
+    );
+    expect(backButtonBlock).toMatch(/border-radius:\s*var\(--radius-circle\)/);
   });
 });

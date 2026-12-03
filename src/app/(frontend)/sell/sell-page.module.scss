@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* ── Hero ───────────────────────────────────────────────────────── */
 
@@ -136,9 +137,11 @@
   color: var(--color-surface-100);
   text-decoration: none;
 
-  &:hover {
-    background: color-mix(in srgb, var(--color-surface-100) 18%, transparent);
-  }
+  // The white state layer over the row's own 10% film, like every control on a green ground.
+  @include interactive-surface(
+    color-mix(in srgb, var(--color-surface-100) 10%, transparent),
+    $inverse: true
+  );
 
   &:focus-visible {
     outline: 2px solid var(--color-surface-100);
@@ -160,8 +163,8 @@
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   color: var(--color-surface-100);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-surface-100);

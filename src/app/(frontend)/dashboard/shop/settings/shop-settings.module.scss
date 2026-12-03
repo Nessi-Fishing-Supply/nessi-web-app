@@ -2,6 +2,7 @@
 @use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
 @use '@/styles/mixins/touch-target' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .page {
   @include dashboard-form-page;
@@ -19,12 +20,9 @@
   gap: var(--spacing-50);
   color: var(--color-primary-600);
   font-size: var(--font-size-500);
-  text-decoration: none;
   margin-bottom: var(--spacing-400);
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 }
 
 .sections {

@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* The stack container, owned by ToastProvider rather than by a Toast.
 
@@ -158,11 +159,10 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-white);
-  text-decoration: underline;
 
-  &:hover {
-    color: var(--color-neutral-300);
-  }
+  // Always underlined; the line firms on hover. It used to dim to neutral-300, which read as
+  // "less available".
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-white);
@@ -186,9 +186,7 @@
   font-size: var(--font-size-800);
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-neutral-300);
-  }
+  @include interactive-tint(inverse);
 
   &:focus-visible {
     outline: 2px solid var(--color-white);

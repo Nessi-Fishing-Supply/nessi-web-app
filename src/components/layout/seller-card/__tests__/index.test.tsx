@@ -161,9 +161,8 @@ describe('SellerCard styles', () => {
     expect(block('identityLink')).toMatch(/min-height: var\(--min-touch-target\)/);
   });
 
-  it('guards the seller name transition behind prefers-reduced-motion', () => {
-    expect(block('name')).toMatch(
-      /@media \(prefers-reduced-motion: reduce\)\s*{\s*transition: none/,
-    );
+  it('underlines the seller name from the identity link without changing its color', () => {
+    expect(block('name')).toMatch(/@include link-underline\(\$from: '\.identityLink'\)/);
+    expect(block('name')).not.toMatch(/--color-primary-500/);
   });
 });

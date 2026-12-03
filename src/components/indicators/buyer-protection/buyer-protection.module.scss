@@ -1,5 +1,6 @@
 @use '@/styles/mixins/touch-target' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .block {
   display: flex;
@@ -46,11 +47,8 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-primary-600);
-  text-decoration: none;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

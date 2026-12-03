@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .strip {
   padding-block: var(--spacing-600);
@@ -71,8 +72,8 @@
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
   color: var(--color-primary-500);
-  text-decoration: underline;
-  text-underline-offset: var(--spacing-100);
+
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

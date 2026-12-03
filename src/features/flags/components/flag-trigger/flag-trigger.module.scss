@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .triggerButton {
   display: inline-flex;
   align-items: center;
@@ -11,11 +13,8 @@
   background: none;
   border: none;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-neutral-800);
-    text-decoration: underline;
-  }
+  // Underline on hover and focus; the color stays put.
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

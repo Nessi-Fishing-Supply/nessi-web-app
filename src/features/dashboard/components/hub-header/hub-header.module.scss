@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .root {
   display: flex;
@@ -43,11 +44,8 @@
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
   color: var(--color-primary-500);
-  text-decoration: none;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

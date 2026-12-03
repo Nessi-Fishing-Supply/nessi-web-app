@@ -207,8 +207,10 @@ describe('Tabs', () => {
     });
 
     it('clears 4.5:1 on hover and while active, on every ground', () => {
+      // Hover steps the ink to --text-primary (neutral-900) through the pointer-gated mixin; the
+      // active tab absorbs it.
       expect(ruleBlock('tab')).toMatch(
-        /&:hover:not\(\.active\)\s*{\s*color:\s*var\(--color-neutral-900\)/,
+        /@include hover\(\$not: '\.active'\)\s*{\s*color:\s*var\(--text-primary\)/,
       );
       expect(head('active')).toMatch(/color:\s*var\(--color-primary-500\)/);
       GROUNDS.forEach((ground) => {

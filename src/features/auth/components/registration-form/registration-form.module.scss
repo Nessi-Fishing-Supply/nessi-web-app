@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .errorMessage {
   // Inherits base error styling from global authForm utilities
 }
@@ -7,28 +9,20 @@
   border: none;
   padding: 0;
   color: var(--color-primary-500);
-  text-decoration: underline;
   cursor: pointer;
   font-size: inherit;
   font-family: inherit;
   display: inline;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-700);
-  }
+  @include link-underline(prose);
 }
 
 /* The terms and privacy links sit inside the checkbox's label: ink, underlined, so they read as
    links without pulling the eye off the button below. */
 .termsLink {
   color: var(--color-primary-600);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 
-  &:hover {
-    color: var(--color-primary-700);
-  }
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

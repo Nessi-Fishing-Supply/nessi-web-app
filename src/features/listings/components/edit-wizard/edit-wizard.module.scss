@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .wizard {
   display: flex;
@@ -69,11 +70,8 @@
   min-width: 44px;
   white-space: nowrap;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-500);
-    text-decoration: underline;
-  }
+  // A text button: underline on hover and focus, the color never changes (it used to turn green).
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

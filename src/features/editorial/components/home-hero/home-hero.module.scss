@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .hero {
   position: relative;
@@ -147,13 +148,11 @@
   min-height: var(--min-touch-target);
   padding-inline: var(--spacing-600);
   border-radius: var(--radius-800);
-  background: var(--color-accent-500);
   color: var(--color-neutral-900);
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-700);
   text-decoration: none;
 
-  &:hover {
-    background: var(--color-accent-300);
-  }
+  // The one orange treatment: accent-500 / 400 / 600 (it used to snap to pale peach).
+  @include interactive-fill(accent);
 }

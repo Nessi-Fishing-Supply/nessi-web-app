@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // ─── Shell: 3-panel layout ──────────────────────────
 
@@ -97,9 +98,7 @@
     height: 24px;
   }
 
-  &:hover {
-    background-color: var(--surface-raised);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -182,12 +181,9 @@
 .chatHeaderProfileLink {
   font-size: var(--font-size-400);
   color: var(--color-primary-600);
-  text-decoration: none;
   white-space: nowrap;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -223,9 +219,7 @@
     flex: 1 1 0;
   }
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -292,8 +286,8 @@
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
   color: var(--color-accent-800);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-accent-500);
@@ -368,8 +362,16 @@
   box-shadow: var(--shadow-300);
   z-index: 10;
 
-  &:hover {
-    background-color: var(--color-primary-600);
+  // The primary fill steps (500 / 600 / 700). No press scale: the translateX that centers the
+  // pill would be replaced by it.
+  @include motion(control);
+
+  @include hover {
+    background-color: var(--fill-primary-hover);
+  }
+
+  @include pressed(null) {
+    background-color: var(--fill-primary-pressed);
   }
 
   &:focus-visible {

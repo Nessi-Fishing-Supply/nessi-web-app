@@ -1,7 +1,7 @@
 'use client';
 
 import { endSentence } from '@/features/shared/utils/sentence';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useMemberAction } from '@/features/auth/hooks/use-member-action';
 import { useToast } from '@/components/indicators/toast/context';
 import { getFollowStatus } from '@/features/follows/services/follow';
@@ -24,7 +24,6 @@ export default function FollowButton({
 }: FollowButtonProps) {
   const memberAction = useMemberAction();
   const { showToast } = useToast();
-  const [isHovered, setIsHovered] = useState(false);
 
   const { data: statusData, isLoading: isStatusLoading } = useFollowStatus(targetType, targetId);
   const { data: countData } = useFollowerCount(targetType, targetId);
@@ -105,21 +104,17 @@ export default function FollowButton({
   // session resolves it stays live too: useMemberAction holds the tap until the session is known.
   const isDisabled = isPending || isStatusLoading;
 
-  let buttonText = 'Follow';
-  if (isFollowing) {
-    buttonText = isHovered ? 'Unfollow' : 'Following';
-  }
+  // The label never changes under the pointer or on focus. It used to read "Unfollow" in red on
+  // hover AND focus, so a member who had just followed (the button keeps focus after the click)
+  // was shown a destructive warning for the opposite of what they did. The accessible name says
+  // what a second activation does; the hover is pure CSS, pointer-only.
+  const buttonText = isFollowing ? 'Following' : 'Follow';
 
   const ariaLabel = isFollowing
     ? `Following ${targetName}, activate to unfollow`
     : `Follow ${targetName}`;
 
-  const buttonClassName = [
-    styles.button,
-    styles[size],
-    isFollowing ? styles.following : '',
-    isFollowing && isHovered ? styles.hovering : '',
-  ]
+  const buttonClassName = [styles.button, styles[size], isFollowing ? styles.following : '']
     .filter(Boolean)
     .join(' ');
 
@@ -129,10 +124,6 @@ export default function FollowButton({
         type="button"
         className={buttonClassName}
         onClick={handleClick}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onFocus={() => setIsHovered(true)}
-        onBlur={() => setIsHovered(false)}
         disabled={isDisabled}
         aria-pressed={isFollowing}
         aria-label={ariaLabel}

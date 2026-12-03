@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .root {
   position: relative; /* anchors the AccountMenu popover */
@@ -26,16 +27,9 @@
   border-radius: var(--radius-circle);
   background: none;
   cursor: pointer;
-  transition: var(--transition-color);
 
-  /* Same white-mix idiom SearchPill's light tone uses on this bar. */
-  &:hover {
-    background: color-mix(in srgb, var(--color-white) 13%, transparent);
-  }
-
-  &:active {
-    background: color-mix(in srgb, var(--color-white) 20%, transparent);
-  }
+  /* The one white wash on the green bar: 10% hover, 16% pressed. */
+  @include interactive-tint(inverse);
 
   &:focus-visible {
     outline: 2px solid var(--surface-page);
@@ -74,9 +68,7 @@
   border-radius: var(--radius-circle);
   background: none;
   cursor: pointer;
-  transition:
-    var(--transition-color),
-    box-shadow var(--duration-200) var(--easing-out);
+  transition: var(--transition-control);
 
   /* NOT a background: the child avatar's own box (the .ring below, flush with
      this 44px button's edge; Avatar's .shop outline, 1px beyond it for shops)
@@ -87,12 +79,12 @@
      so it is never occluded by anything inside it. --spacing-100 (4px) of
      spread clears the shop outline's 1px overshoot with 3px of visible band
      to spare. (.guest below has no ring to clear, so it keeps the plain fill.) */
-  &:hover {
-    box-shadow: 0 0 0 var(--spacing-100) color-mix(in srgb, var(--color-white) 13%, transparent);
+  @include hover {
+    box-shadow: 0 0 0 var(--spacing-100) var(--state-hover-inverse);
   }
 
-  &:active {
-    box-shadow: 0 0 0 var(--spacing-100) color-mix(in srgb, var(--color-white) 20%, transparent);
+  @include pressed(null) {
+    box-shadow: 0 0 0 var(--spacing-100) var(--state-pressed-inverse);
   }
 
   &:focus-visible {

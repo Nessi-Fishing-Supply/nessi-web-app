@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .container {
   display: flex;
@@ -59,11 +60,8 @@
 .orderLink {
   color: var(--color-primary-500);
   font-weight: var(--font-weight-500);
-  text-decoration: none;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // A clamp, not an accordion. The accordion half of this file duplicated CollapsibleCard and has
 // been removed; CollapsibleCard's `flat` variant is the app's one accordion.
@@ -39,14 +40,11 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-primary-500);
-  transition: color var(--duration-200) var(--easing-out);
 
   // The chevron carries the affordance, so the underline is a hover and focus cue rather than a
-  // permanent decoration — this is a standalone control, not a link inside a run of text.
-  &:hover {
-    color: var(--color-primary-600);
-    text-decoration: underline;
-  }
+  // permanent decoration — this is a standalone control, not a link inside a run of text. The
+  // color stays put.
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

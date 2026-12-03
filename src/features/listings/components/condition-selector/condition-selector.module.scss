@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .fieldset {
   width: 100%;
@@ -24,7 +25,6 @@
   min-height: var(--min-touch-target);
   border-bottom: 1px solid var(--color-neutral-200);
   cursor: pointer;
-  transition: background-color var(--transition-color);
 
   // The wizard body is already --surface-overlay, so an overlay row would dissolve into it.
   // --surface-raised keeps the tier list a distinct plane (1.088:1 against the body, up from
@@ -35,21 +35,14 @@
     border-bottom: none;
   }
 
-  // One step further down the sand ramp. neutral-100 is lighter than this row's new ground and
-  // would invert the hover.
-  &:hover {
-    background-color: var(--surface-page);
-  }
+  // The warm state layer over the row's raised ground; a selected tier absorbs hover.
+  @include interactive-surface(var(--surface-raised), '.tierRowSelected');
 }
 
 .tierRowSelected {
   border-left: 4px solid var(--color-primary-500);
   background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
   padding-left: calc(var(--spacing-300) - 4px);
-
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
-  }
 }
 
 // Visually hidden native radio input — still focusable for keyboard nav
@@ -86,9 +79,7 @@
   border: 2px solid var(--color-neutral-400);
   background-color: var(--surface-overlay);
   margin-top: 2px;
-  transition:
-    border-color var(--transition-color),
-    background-color var(--transition-color);
+  transition: var(--transition-control);
 }
 
 // Text content wrapper

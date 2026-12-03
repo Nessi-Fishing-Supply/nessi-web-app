@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* Same measure and rhythm as the cart. The bottom padding is clearance for the fixed action bar
    below lg, which is why it shrinks where that bar stops rendering. */
@@ -39,9 +40,7 @@
   color: var(--color-neutral-700);
   cursor: pointer;
 
-  &:hover:not(:disabled) {
-    color: var(--color-neutral-900);
-  }
+  @include ink-step;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

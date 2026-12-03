@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .card {
   position: relative;
@@ -13,15 +14,9 @@
   color: inherit;
   min-height: 44px;
   cursor: pointer;
-  transition:
-    background-color var(--transition-color),
-    border-color var(--transition-color);
 
-  &:hover {
-    // Warm wash: neutral-100 is a cold near-white and reads as a gray smear on the
-    // sand page ground. --surface-raised holds the same 1.21:1 lift, in the palette.
-    background-color: var(--surface-raised);
-  }
+  // The warm state layer over whatever ground the list sits on; the selected card absorbs it.
+  @include interactive-surface($not: '.selected');
 
   // The ring belongs to the whole card, which is what the button's ::after makes clickable.
   &:has(.select:focus-visible) {
@@ -38,10 +33,6 @@
 .selected {
   border-left-color: var(--color-primary-500);
   background-color: var(--color-primary-100);
-
-  &:hover {
-    background-color: var(--color-primary-100);
-  }
 }
 
 .thumbnail {

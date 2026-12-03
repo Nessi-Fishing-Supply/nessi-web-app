@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .title {
   @include display-title;
@@ -71,13 +72,10 @@
      size, so color alone would be the only thing marking a link in running text — which is WCAG
      1.4.1, and is unreadable for anyone who cannot tell the two apart. */
   a {
-    color: var(--color-primary-500);
-    text-decoration: underline;
-    text-underline-offset: var(--spacing-50);
+    @include link-underline(prose);
 
-    &:hover {
-      color: var(--color-primary-400);
-    }
+    /* The color never changes on hover: it used to lighten to primary-400, 3.10:1 on the page. */
+    color: var(--color-primary-500);
   }
 }
 
@@ -93,9 +91,9 @@
   color: var(--color-neutral-800);
 
   a {
+    @include link-underline(prose);
+
     color: var(--color-primary-500);
-    text-decoration: underline;
-    text-underline-offset: var(--spacing-50);
   }
 }
 
@@ -140,11 +138,8 @@
     display: inline-flex;
     align-items: center;
     min-height: var(--min-touch-target);
-    text-decoration: none;
 
-    &:hover {
-      text-decoration: underline;
-    }
+    @include link-underline;
   }
 
   @include breakpoint(md) {

@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .root {
   display: grid;
@@ -181,9 +182,7 @@
   font-weight: var(--font-weight-500);
   cursor: pointer;
 
-  &:hover {
-    background: var(--surface-overlay);
-  }
+  @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
     outline: var(--spacing-50) solid var(--color-primary-500);

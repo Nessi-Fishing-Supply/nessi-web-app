@@ -1,4 +1,5 @@
 @use '../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // The full-screen ground. `--scrim-strong` is true black at 95% — the one sanctioned deviation
 // from the DS's "never pure black" scrim, because a warm tint casts onto every photo shown here.
@@ -62,11 +63,9 @@
   background: transparent;
   color: var(--color-white);
   cursor: pointer;
-  transition: var(--transition-color);
 
-  &:hover {
-    background: var(--color-neutral-800);
-  }
+  // A white wash on the black lightbox.
+  @include interactive-tint(inverse);
 
   &:focus-visible {
     outline: 2px solid var(--color-white);
@@ -109,10 +108,13 @@
   background: var(--scrim);
   color: var(--color-white);
   cursor: pointer;
-  transition: var(--transition-color);
 
-  &:hover {
-    background: var(--scrim-strong);
+  // The photo-control treatment: the scrim deepens one step. No press scale: the translateY that
+  // centers the button would be replaced by it.
+  @include motion(control);
+
+  @include hover {
+    background: var(--scrim-hover);
   }
 
   &:focus-visible {

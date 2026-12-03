@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 ////////////////////
 /// Condition Badge
@@ -36,6 +37,26 @@
   background-color: var(--condition-badge-bg);
   color: var(--condition-badge-text);
   cursor: pointer;
+
+  /* It opens a popover, so it answers the pointer: a wash in its own ink over its own fill, 6% on
+     hover and 10% pressed (worst label, "Good": 5.23 at rest, 4.84 hover, 4.57 pressed). */
+  @include motion(control);
+
+  @include hover {
+    background-color: color-mix(
+      in srgb,
+      var(--condition-badge-text) var(--state-hover-mix),
+      var(--condition-badge-bg)
+    );
+  }
+
+  @include pressed(null) {
+    background-color: color-mix(
+      in srgb,
+      var(--condition-badge-text) var(--state-pressed-mix),
+      var(--condition-badge-bg)
+    );
+  }
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .checkboxWrapper {
   display: flex;
   align-items: center;
@@ -47,11 +49,15 @@
   border: 1.5px solid var(--color-surface-800);
   border-radius: var(--radius-100);
   background-color: var(--surface-overlay);
-  transition: var(--transition-color);
+  transition: var(--transition-surface);
 }
 
-.checkboxLabel:hover .customCheckbox {
-  border-color: var(--color-primary-400);
+/* Hover darkens the border one step (the DS: "border darkens"). It used to turn it green, which is
+   the focus color; a checked box keeps its green border. */
+.customCheckbox:not(.checked) {
+  @include hover-from('.checkboxLabel') {
+    border-color: var(--border-field-hover);
+  }
 }
 
 .customCheckbox.checked {

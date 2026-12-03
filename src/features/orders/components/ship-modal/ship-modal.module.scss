@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .form {
   display: flex;
@@ -40,7 +41,10 @@
   font-size: var(--font-size-600);
   color: var(--color-neutral-900);
   background-color: var(--surface-overlay);
-  transition: border-color var(--transition-color);
+
+  // Hover darkens the border one step. (The old transition named a property in front of a
+  // composite token, so the browser dropped it.)
+  @include field-border;
 
   &:focus {
     outline: none;

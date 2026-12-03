@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 ////////////////////
 /// Listing Performance Row — Design System v1 (Dashboard)
@@ -156,9 +157,9 @@
   text-overflow: ellipsis;
   display: block;
 
-  &:hover {
-    color: var(--color-primary-500);
-  }
+  // Underline on hover and focus; the color stays near-black (it used to turn green, 15.95 to
+  // 9.32:1).
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -218,7 +219,6 @@ a.title {
   gap: var(--spacing-100);
   position: relative;
   cursor: pointer;
-  transition: var(--transition-color);
 
   /* The visible control is one line tall; this widens what a thumb can hit to 44px without
      making the row taller. */
@@ -228,10 +228,8 @@ a.title {
     inset: calc(var(--spacing-300) * -1) calc(var(--spacing-200) * -1);
   }
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-500);
-  }
+  // The price underlines; the color never changes.
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -252,16 +250,12 @@ a.title {
   border: none;
   border-radius: var(--radius-200);
   cursor: pointer;
-  transition: var(--transition-color);
 
   /* The glyph is the button's only affordance, so it clears the 3:1 non-text floor:
      neutral-500 is 2.53:1 on the row, neutral-700 is 7.63:1. */
   color: var(--color-neutral-700);
 
-  &:hover {
-    background-color: var(--surface-raised);
-    color: var(--color-neutral-900);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -303,11 +297,16 @@ a.title {
   width: var(--spacing-400);
   height: var(--spacing-400);
   color: var(--color-neutral-700);
-}
+  transition: color var(--motion-quick) var(--ease-standard);
 
-.priceEditable:hover .priceIcon,
-.priceEditable:focus-visible .priceIcon {
-  color: var(--color-primary-500);
+  // The pencil steps one ink up (it used to turn green).
+  @include hover-from('.priceEditable') {
+    color: var(--text-primary);
+  }
+
+  @include focus-from('.priceEditable') {
+    color: var(--text-primary);
+  }
 }
 
 /* A draft's one action, where a live listing shows its price. */
@@ -331,10 +330,8 @@ a.title {
     inset: calc(var(--spacing-200) * -1) 0;
   }
 
-  &:hover {
-    background-color: var(--color-primary-500);
-    color: var(--color-white);
-  }
+  // Button's ghost: a wash in its own green ink (it used to flip to a solid green fill).
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

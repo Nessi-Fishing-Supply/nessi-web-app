@@ -12,11 +12,9 @@
   gap: var(--spacing-300);
   padding: var(--spacing-200);
   border-radius: var(--radius-300);
-  transition: var(--transition-color);
 
-  &:hover {
-    background: var(--surface-raised);
-  }
+  /* No hover: this row is not a control (it holds a status, not a link), and a hover on
+     something that cannot be clicked reads as a broken affordance. */
 }
 
 .provider {

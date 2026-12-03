@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* Scrolls on a phone, settles into a row once there is room. `scroll-snap` rather than a carousel
    library: native momentum, no JavaScript. */
@@ -69,10 +70,6 @@
     }
   }
 
-  &:hover .photo {
-    transform: scale(1.04);
-  }
-
   &:focus-visible {
     outline: var(--spacing-50) solid var(--color-primary-500);
     outline-offset: var(--focus-ring-offset);
@@ -81,7 +78,9 @@
 
 .photo {
   z-index: -2;
-  transition: transform var(--duration-300) var(--easing-out);
+
+  // The photograph zooms inside its clipped frame on hover AND keyboard focus (it was hover-only).
+  @include media-zoom('.tile');
 }
 
 /* A translucent black film over photography — the sanctioned exception to the raw-value gate: a

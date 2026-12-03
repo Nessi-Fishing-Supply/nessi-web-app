@@ -1,4 +1,5 @@
 @use '../mixins/breakpoints' as *;
+@use '../mixins/interaction' as *;
 
 ////////////////////////
 /// Swiper Styles
@@ -26,7 +27,7 @@
       opacity: 1;
 
       &.swiper-button-disabled {
-        opacity: 0.35;
+        opacity: var(--opacity-disabled);
       }
     }
 
@@ -57,11 +58,15 @@
     transform: translateY(43%);
     width: var(--spacing-600);
     height: var(--spacing-600);
-    background-color: var(--color-white);
+    background-color: var(--surface-overlay);
     border-radius: var(--radius-800);
-    box-shadow: var(--shadow-500);
+    box-shadow: var(--shadow-200);
     opacity: 0;
-    transition: var(--transition-basic);
+
+    // Overlay rather than white (white is the toggle knob's alone) and the card elevation, not
+    // the modal one. The disc takes the warm state layer under the pointer.
+    @include interactive-surface(var(--surface-overlay));
+    @include motion(surface, opacity);
 
     &.swiper-button-disabled {
       opacity: 0;
@@ -111,7 +116,7 @@
     padding: var(--spacing-100) var(--spacing-200);
     border-radius: var(--radius-800);
     opacity: 0;
-    transition: var(--transition-basic);
+    transition: opacity var(--motion-settle) var(--ease-standard);
 
     .swiper-pagination-bullet {
       width: var(--spacing-100);
@@ -182,15 +187,21 @@
     transform: translateY(43%);
     width: var(--spacing-600);
     height: var(--spacing-600);
-    background-color: var(--color-white);
+    background-color: var(--surface-overlay);
     border-radius: var(--radius-800);
-    box-shadow: var(--shadow-500);
-    opacity: 0;
-    transition: var(--transition-basic);
+    box-shadow: var(--shadow-200);
     display: none;
 
+    // Shown while the carousel is hovered or holds focus (it used to be hover-only, with no
+    // keyboard path), and always where there is no hover. The disc takes the warm state layer.
+    // Overlay rather than white (white is the toggle knob's alone) and the card elevation, not
+    // the modal one.
+    @include reveal('.swiper__listing-detail');
+    @include interactive-surface(var(--surface-overlay));
+    @include motion(surface, opacity);
+
     &.swiper-button-disabled {
-      opacity: 0.35;
+      opacity: var(--opacity-disabled);
     }
 
     &::after {
@@ -220,19 +231,6 @@
     }
   }
 
-  &:hover {
-    .swiper-button-prev,
-    .swiper-button-next {
-      @include breakpoint(lg) {
-        opacity: 1;
-
-        &.swiper-button-disabled {
-          opacity: 0.35;
-        }
-      }
-    }
-  }
-
   .swiper-pagination {
     display: flex;
     align-items: center;
@@ -254,7 +252,7 @@
     padding: var(--spacing-100) var(--spacing-200);
     border-radius: var(--radius-800);
     opacity: 1;
-    transition: var(--transition-basic);
+    transition: opacity var(--motion-settle) var(--ease-standard);
 
     .swiper-pagination-bullet {
       width: var(--spacing-100);

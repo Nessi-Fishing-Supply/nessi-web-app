@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* Below lg: icon-then-row disclosure on the green bar. The <form> itself carries no visual
    chrome and no layout weight beyond the 44px toggle — the expanded row is an overlay (see .row
@@ -35,7 +36,6 @@
   background: none;
   color: var(--color-white); /* 9.96:1 on --surface-nav */
   cursor: pointer;
-  transition: background-color var(--duration-200) var(--easing-out);
 
   > svg {
     /* No 20px --size-icon-* token exists (16/22/24) — --spacing-500 is the DS's
@@ -44,13 +44,8 @@
     height: var(--spacing-500);
   }
 
-  &:hover {
-    background: color-mix(in srgb, var(--color-white) 13%, transparent);
-  }
-
-  &:active {
-    background: color-mix(in srgb, var(--color-white) 20%, transparent);
-  }
+  // The one white wash on the green bar: 10% hover, 16% pressed.
+  @include interactive-tint(inverse);
 
   &:focus-visible {
     /* The global :focus-visible ring (globals.scss) is --color-primary-500, which
@@ -214,9 +209,7 @@
     height: var(--size-icon-sm);
   }
 
-  &:hover {
-    color: var(--color-neutral-900);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

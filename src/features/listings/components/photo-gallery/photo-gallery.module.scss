@@ -1,5 +1,6 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* A square on phone and tablet, a fixed-height well at lg. The height comes from `padding-bottom`,
    so everything that fills the well must be absolutely positioned: a child in normal flow has a
@@ -45,10 +46,12 @@
   background-color: var(--surface-sunken);
   border: 2px solid transparent;
   border-radius: var(--radius-200);
-  transition: border-color var(--duration-200) var(--easing-out);
+  transition: border-color var(--motion-settle) var(--ease-standard);
 
-  &:hover {
-    border-color: var(--color-neutral-400);
+  // The border warms to the sand ink on hover (it used to go cool gray); the active thumb keeps
+  // its green.
+  @include hover($not: '.thumbActive') {
+    border-color: var(--color-surface-800);
   }
 
   &:focus-visible {
@@ -57,8 +60,7 @@
   }
 }
 
-.thumbActive,
-.thumbActive:hover {
+.thumbActive {
   border-color: var(--color-primary-500);
 }
 
@@ -204,16 +206,16 @@
   font-size: var(--font-size-900);
   color: var(--color-neutral-900);
   cursor: pointer;
-  background-color: var(--surface-raised);
+  background-color: var(--surface-overlay);
   border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-800);
-  box-shadow: var(--shadow-500);
-  transform: translateY(-50%);
-  transition: background-color var(--duration-200) var(--easing-out);
 
-  &:hover {
-    background-color: var(--color-white);
-  }
+  // The card elevation, not the modal one; the hover is the warm state layer over the disc (it
+  // used to flash white, which is the toggle knob's alone).
+  box-shadow: var(--shadow-200);
+  transform: translateY(-50%);
+
+  @include interactive-surface(var(--surface-overlay));
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

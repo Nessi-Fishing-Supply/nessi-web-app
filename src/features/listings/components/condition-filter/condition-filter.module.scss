@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .fieldset {
   width: 100%;
@@ -20,18 +21,13 @@
   border-bottom: 1px solid var(--color-neutral-200);
   cursor: pointer;
   background-color: var(--surface-overlay);
-  transition: background-color var(--transition-color);
 
   &:last-child {
     border-bottom: none;
   }
 
-  // Hover was --color-neutral-100 (#f8f8f7), which is both cooler and LIGHTER than this row's
-  // warm ground — it read as a highlight rather than a press. --surface-raised is the same step
-  // down the sand ramp the account menu uses for its own hover fill.
-  &:hover {
-    background-color: var(--surface-raised);
-  }
+  // The warm state layer over the row's overlay ground, the step every row in the app takes.
+  @include interactive-surface(var(--surface-overlay));
 }
 
 // Visually hidden native checkbox — still focusable for keyboard nav
@@ -70,9 +66,7 @@
   border: 2px solid var(--color-neutral-400);
   border-radius: var(--radius-100);
   background-color: var(--surface-overlay);
-  transition:
-    background-color var(--transition-color),
-    border-color var(--transition-color);
+  transition: var(--transition-control);
 
   // Checkmark via border trick
   &::after {

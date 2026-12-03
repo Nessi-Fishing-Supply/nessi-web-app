@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // Container
 .photoManager {
@@ -28,23 +29,19 @@
   border: 2px dashed var(--color-neutral-400);
   border-radius: var(--radius-300);
   cursor: pointer;
-
-  // --transition-color is a COMPOSITE that already names its own properties, so
-  // `border-color var(--transition-color)` expanded to two property names in one item and the
-  // browser dropped the whole declaration. Spelled out against the same duration and easing.
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    background-color var(--duration-200) var(--easing-out);
   min-height: 120px;
 
   // The drop zone sits on the --surface-overlay wizard body, where neutral-500 is 2.53:1 — below
   // even the 3:1 non-text floor for the dashed border's own icon. neutral-700 is 7.63:1.
   color: var(--color-neutral-700);
 
-  &:hover,
+  // The warm state layer on hover. A file dragged over it is a real state, not a hover: it
+  // also turns the dashed border green to say "drop here".
+  @include interactive-surface;
+
   &.dragOver {
     border-color: var(--color-primary-500);
-    background-color: rgb(0 0 0 / 2%);
+    background-color: var(--state-hover);
   }
 
   &:focus-visible {
@@ -205,12 +202,11 @@
   color: var(--color-white);
   cursor: pointer;
   font-size: var(--font-size-600);
-  opacity: 0;
-
-  // `opacity var(--transition-color)` named two properties in one item — see the note on
-  // .dropZone. Spelled out at the same duration and easing.
-  transition: opacity var(--duration-200) var(--easing-out);
   z-index: 3;
+
+  // Shown while the thumbnail is hovered or holds focus, and always where there is no hover.
+  @include reveal('.thumbnail');
+  @include motion(control, opacity);
 
   // The visible disc. A photo is an arbitrary ground, so it carries its own scrim.
   > svg {
@@ -220,17 +216,13 @@
     padding: var(--spacing-100);
     border-radius: var(--radius-800);
     background-color: var(--scrim);
+    transition: background-color var(--motion-quick) var(--ease-standard);
   }
 
-  .thumbnail:hover &,
-  .thumbnail:focus-within &,
-  &:focus-visible {
-    opacity: 1;
-  }
-
-  // Always visible on touch devices
-  @media (hover: none) {
-    opacity: 1;
+  @include hover {
+    > svg {
+      background-color: var(--scrim-hover);
+    }
   }
 
   &:focus-visible {
@@ -265,15 +257,8 @@
   color: var(--color-neutral-700);
   font-size: var(--font-size-200);
 
-  // Two property names in one item again — see the note on .dropZone.
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    color var(--duration-200) var(--easing-out);
-
-  &:hover {
-    border-color: var(--color-primary-500);
-    color: var(--color-primary-500);
-  }
+  // The warm state layer; border and ink stay put (they used to turn green).
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -309,20 +294,14 @@
   cursor: pointer;
   font-size: var(--font-size-700);
   color: var(--color-neutral-900);
-
-  // Two property names in one item again — see the note on .dropZone.
-  transition: background-color var(--duration-200) var(--easing-out);
   min-height: 44px;
 
   & + & {
     margin-top: var(--spacing-200);
   }
 
-  // The sheet panel is --surface-raised and neutral-100 is 1.09:1 above it — a hover that
-  // LIGHTENED. One step down the sand ramp reads as the press it is.
-  &:hover {
-    background-color: var(--surface-page);
-  }
+  // The warm state layer over the sheet's ground.
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

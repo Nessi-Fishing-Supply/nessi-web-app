@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 ////////////////////
 /// Notification Row — DS anatomy: icon circle + title + description + right-aligned timestamp
 /// + unread dot. Rendered on the --surface-raised activity list, and on --surface-page in the
@@ -16,13 +18,10 @@
   border-radius: var(--radius-300);
   cursor: pointer;
   text-align: left;
-  transition: var(--transition-color);
 
-  // The list ground is --surface-raised, so the old --color-neutral-100 hover was both off-palette
-  // and near-invisible against it. --surface-overlay lifts on every ground we ship the row on.
-  &:hover {
-    background-color: var(--surface-overlay);
-  }
+  // The warm state layer, composited over whichever ground the list sits on, so the row darkens
+  // by the same step as every other row in the app (it used to LIGHTEN to --surface-overlay).
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

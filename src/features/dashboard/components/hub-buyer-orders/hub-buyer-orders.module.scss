@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .wrap {
   display: flex;
   flex-direction: column;
@@ -27,10 +29,8 @@
   color: inherit;
   text-decoration: none;
 
-  &:hover .title {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
+  // A row: the warm state layer over the panel's ground, and the title underlines (below).
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -53,6 +53,8 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+
+  @include link-underline($from: '.row');
 }
 
 .next {
@@ -74,8 +76,8 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-primary-500);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .banner {
   display: flex;
   align-items: flex-start;
@@ -47,12 +49,8 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
-  text-decoration: none;
 
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

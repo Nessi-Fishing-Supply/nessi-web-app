@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .card {
   background: var(--surface-overlay);
@@ -181,12 +182,8 @@
   border-radius: var(--radius-200);
   color: var(--color-neutral-700);
   cursor: pointer;
-  transition: background var(--duration-200) var(--easing-out);
 
-  &:hover {
-    background: var(--surface-raised);
-    color: var(--color-neutral-900);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -194,7 +191,7 @@
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 
@@ -243,9 +240,8 @@
   cursor: pointer;
   text-align: left;
 
-  &:hover {
-    background: var(--surface-raised);
-  }
+  // A menu item: the warm state layer over the menu's ground.
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -267,9 +263,8 @@
 .menuItemDanger {
   color: var(--color-error-500);
 
-  &:hover {
-    background: var(--color-destructive-100);
-  }
+  // The danger item washes in its own ink.
+  @include interactive-tint($scale: null);
 }
 
 // Modals

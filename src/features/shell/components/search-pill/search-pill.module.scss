@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .icon {
   flex-shrink: 0;
@@ -31,13 +32,10 @@
   line-height: var(--line-height-200);
   text-align: left;
   cursor: pointer;
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    background-color var(--duration-200) var(--easing-out);
 
-  &:hover {
-    border-color: var(--color-primary-400);
-  }
+  // A field: the border darkens one step on hover (green is focus). The light tone on the green
+  // bar has no border and takes the white layer below instead.
+  @include field-border("[data-tone='light']");
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -47,12 +45,29 @@
   // On the forest-green TopBar (step 7): the DS site-search field — 13% white surface,
   // 80% white text (5.1:1 measured over primary-500), 60% white glyph (3.64:1, non-text).
   &[data-tone='light'] {
-    background: color-mix(in srgb, var(--color-white) 13%, transparent);
+    background: var(--surface-nav-field);
     border-color: transparent;
     color: color-mix(in srgb, var(--color-white) 80%, transparent);
 
-    &:hover {
-      background: color-mix(in srgb, var(--color-white) 20%, transparent);
+    // The white state layer over the 13% field, 10% hover and 16% pressed, like every other
+    // control on the bar. The ink steps up to full white with it: 80% white text would drop to
+    // 4.08:1 on the hover layer; full white holds 5.32 on hover and 4.65 pressed.
+    @include interactive-surface(var(--surface-nav-field), $inverse: true);
+
+    @include hover {
+      color: var(--color-white);
+
+      .icon {
+        color: var(--color-white);
+      }
+    }
+
+    @include pressed(null) {
+      color: var(--color-white);
+
+      .icon {
+        color: var(--color-white);
+      }
     }
 
     &:focus-visible {

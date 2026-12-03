@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // Listing actions — a bottom sheet below `lg` (the sheet owns the title) and, at `lg`, a popover
 // hung from the row's ⋮ button: the account menu's surface, radius and shadow.
@@ -27,9 +28,8 @@
   cursor: pointer;
   text-align: left;
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-surface-300);
-  }
+  // A menu item: the warm state layer over the menu's ground.
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -53,9 +53,8 @@
 .actionDanger:not(:disabled) {
   color: var(--color-error-500);
 
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-error-500) 6%, transparent);
-  }
+  // The danger item washes in its own ink.
+  @include interactive-tint($scale: null);
 }
 
 .holdNote {

@@ -63,15 +63,45 @@ const contrast = (inkToken: string, groundToken: string) => {
 /** A variant block's own declarations, with the nested `&…` rules stripped off. */
 const variantHead = (name: string) => ruleBlock(name).split(/\n\s*&/)[0];
 
+/** Resolve a `--x: var(--y)` alias in colors.scss to the palette token it points at. */
+const alias = (name: string) => {
+  const match = colorsScss.match(new RegExp(`--${name}:\\s*var\\(--([\\w-]+)\\)\\s*;`));
+  if (!match) throw new Error(`No alias declaration for --${name} in colors.scss`);
+  return match[1];
+};
+
 /**
- * The top-level hover rule, which pairs :hover with :focus-visible. The nested `&.outline` blocks
- * declare a bare `&:hover:not(…)`, so matching the pair targets the variant's own fill. A busy
- * button is excluded from hover (`:not(:disabled, [aria-busy='true'])`).
+ * The fill a variant takes from `@include interactive-fill(<tone>)` — its rest, hover and pressed
+ * steps resolved to palette tokens through the `--fill-<tone>*` aliases. Hover and press are
+ * written by the mixin (pointer-gated, excluding disabled and busy), never by hand in the module.
  */
-const variantHover = (name: string) =>
-  ruleBlock(name).match(
-    /&:hover:not\(:disabled, \[aria-busy='true'\]\),\s*\n\s*&:focus-visible:not\(:disabled\)\s*{[^}]*}/,
-  )?.[0] ?? '';
+const variantFill = (name: string) => {
+  const tone = variantHead(name).match(/@include interactive-fill\(([\w-]+)/)?.[1];
+  if (!tone) return { rest: '', hover: '', pressed: '' };
+  return {
+    rest: alias(`fill-${tone}`),
+    hover: alias(`fill-${tone}-hover`),
+    pressed: alias(`fill-${tone}-pressed`),
+  };
+};
+
+/** Mix `ink` into `ground` at `percent` (sRGB), as `color-mix(in srgb, ink N%, ground)` does. */
+const mixHex = (inkHex: string, groundHex: string, percent: number) => {
+  const channels = (hex: string) =>
+    [0, 2, 4].map((i) => parseInt(hex.replace('#', '').slice(i, i + 2), 16));
+  const a = channels(inkHex);
+  const b = channels(groundHex);
+  return `#${a
+    .map((value, i) => Math.round((value * percent) / 100 + (b[i] * (100 - percent)) / 100))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('')}`;
+};
+
+const contrastHex = (aHex: string, bHex: string) => {
+  const a = relativeLuminance(aHex);
+  const b = relativeLuminance(bHex);
+  return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+};
 
 /** The `&.outline { … }` rule nested inside a variant. */
 const variantOutline = (name: string) =>
@@ -196,7 +226,11 @@ describe('Button', () => {
   });
 
   it('dims a disabled button but never the loading spinner', () => {
-    expect(baseBlock).toMatch(/&:disabled:not\(\[aria-busy='true'\]\)\s*{\s*opacity:\s*0\.38/);
+    expect(baseBlock).toMatch(
+      /&:disabled:not\(\[aria-busy='true'\]\)\s*{\s*opacity:\s*var\(--opacity-disabled\)/,
+    );
+    // The DS value: "never change color, use opacity" at 0.38.
+    expect(colorsScss).toMatch(/--opacity-disabled:\s*0\.38;/);
   });
 
   // --- regressions caught in review ---
@@ -230,7 +264,7 @@ describe('Button', () => {
     expect(outline).not.toMatch(/color:\s*var\(--color-accent-500\)/);
     expect(outline).toMatch(/color:\s*var\(--color-accent-800\)/);
     // ...but the filled variant keeps accent-500. As a background it is correct.
-    expect(secondary).toMatch(/background-color:\s*var\(--color-accent-500\)/);
+    expect(variantFill('secondary').rest).toBe('color-accent-500');
   });
 
   // --- icon-only ---
@@ -339,43 +373,54 @@ describe('Button', () => {
         ink: 'color-white',
         rest: 'color-primary-500',
         hover: 'color-primary-600',
+        pressed: 'color-primary-700',
       },
       {
         variant: 'secondary',
         ink: 'color-neutral-900',
         rest: 'color-accent-500',
         hover: 'color-accent-400',
+        pressed: 'color-accent-600',
       },
       {
         variant: 'dark',
         ink: 'color-white',
         rest: 'color-neutral-900',
         hover: 'color-neutral-800',
+        pressed: 'color-neutral-700',
       },
       {
         variant: 'light',
         ink: 'color-neutral-900',
         rest: 'color-surface-100',
-        hover: 'color-neutral-200',
+        hover: 'color-surface-200',
+        pressed: 'color-surface-300',
       },
-      { variant: 'danger', ink: 'color-white', rest: 'color-error-700', hover: 'color-error-500' },
+      {
+        variant: 'danger',
+        ink: 'color-white',
+        rest: 'color-destructive-500',
+        hover: 'color-destructive-600',
+        pressed: 'color-destructive-700',
+      },
     ];
 
     it.each(filled)(
       '$variant declares the ink and fill this test measures',
-      ({ variant, ink, rest, hover }) => {
+      ({ variant, ink, rest, hover, pressed }) => {
         expect(variantHead(variant)).toMatch(new RegExp(`color:\\s*var\\(--${ink}\\)`));
-        expect(variantHead(variant)).toMatch(new RegExp(`background-color:\\s*var\\(--${rest}\\)`));
-        expect(variantHover(variant)).toMatch(
-          new RegExp(`background-color:\\s*var\\(--${hover}\\)`),
-        );
+        expect(variantFill(variant)).toEqual({ rest, hover, pressed });
       },
     );
 
-    it.each(filled)('$variant clears 4.5:1 at rest and on hover', ({ ink, rest, hover }) => {
-      expect(contrast(ink, rest)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
-      expect(contrast(ink, hover)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
-    });
+    it.each(filled)(
+      '$variant clears 4.5:1 at rest, on hover and while pressed',
+      ({ ink, rest, hover, pressed }) => {
+        expect(contrast(ink, rest)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
+        expect(contrast(ink, hover)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
+        expect(contrast(ink, pressed)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
+      },
+    );
 
     it('never puts white on the brand orange — 3.03:1, and this label is not large text', () => {
       // The whole point of the fix: #fff on #e27739 is 3.03:1, and the 3:1 bar is for >=24px (or
@@ -383,7 +428,7 @@ describe('Button', () => {
       expect(contrast('color-white', 'color-accent-500')).toBeLessThan(TEXT_CONTRAST_MIN);
       expect(variantHead('secondary')).not.toMatch(/color:\s*var\(--color-white\)/);
       // ...while the fill itself is untouched. accent-500 fills, accent-800 writes.
-      expect(variantHead('secondary')).toMatch(/background-color:\s*var\(--color-accent-500\)/);
+      expect(variantFill('secondary').rest).toBe('color-accent-500');
     });
 
     it('keeps secondary hovering to a lighter fill, because dark ink loses contrast on a darker one', () => {
@@ -392,33 +437,72 @@ describe('Button', () => {
       expect(contrast('color-neutral-900', 'color-accent-400')).toBeGreaterThan(
         contrast('color-neutral-900', 'color-accent-500'),
       );
-      expect(variantHover('secondary')).not.toMatch(/--color-accent-600/);
+      expect(variantFill('secondary').hover).toBe('color-accent-400');
     });
 
-    it('gives ghost a green that clears 4.5:1 on every surface, including its own hover ground', () => {
+    // Quiet forms wash in their own ink: 8% on hover, 14% pressed (`--tint-*`). The ink is checked
+    // against that wash composited over every surface, the darkest being the binding case.
+    const tintPercents = () => {
+      const pct = (name: string) =>
+        Number(colorsScss.match(new RegExp(`--${name}:[^;]*currentcolor (\\d+)%`))?.[1]);
+      return [pct('tint-hover'), pct('tint-pressed')];
+    };
+
+    it('reads the hover and pressed tint strengths from colors.scss', () => {
+      expect(tintPercents()).toEqual([8, 14]);
+    });
+
+    it('gives ghost a green that clears 4.5:1 on every surface, including its hover and pressed wash', () => {
       expect(variantHead('ghost')).toMatch(/color:\s*var\(--color-primary-500\)/);
+      expect(variantHead('ghost')).toMatch(/@include interactive-tint/);
+      SURFACES.forEach((surface) => {
+        expect(contrast('color-primary-500', surface)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
+        tintPercents().forEach((percent) =>
+          expect(
+            contrastHex(
+              token('color-primary-500'),
+              mixHex(token('color-primary-500'), token(surface), percent),
+            ),
+          ).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN),
+        );
+      });
+    });
+
+    it('steps the secondary outline along the orange ramp, which a wash in its own ink cannot', () => {
+      // accent-800 at an 8% wash over sunken is 4.45:1; the ramp's light end keeps the label legible.
+      const outline = variantOutline('secondary');
+      expect(outline).toMatch(/color:\s*var\(--color-accent-800\)/);
+      expect(outline).toMatch(/background-color:\s*var\(--color-accent-100\)/);
+      expect(outline).toMatch(/background-color:\s*var\(--color-accent-200\)/);
       SURFACES.forEach((surface) =>
-        expect(contrast('color-primary-500', surface)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN),
+        expect(contrast('color-accent-800', surface)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN),
       );
-      expect(contrast('color-primary-500', 'color-primary-100')).toBeGreaterThanOrEqual(
+      expect(contrast('color-accent-800', 'color-accent-100')).toBeGreaterThanOrEqual(
+        TEXT_CONTRAST_MIN,
+      );
+      expect(contrast('color-accent-800', 'color-accent-200')).toBeGreaterThanOrEqual(
         TEXT_CONTRAST_MIN,
       );
     });
 
     it.each([
-      { variant: 'primary', ink: 'color-primary-500', hoverGround: 'color-primary-100' },
-      { variant: 'secondary', ink: 'color-accent-800', hoverGround: 'color-accent-100' },
-      { variant: 'dark', ink: 'color-neutral-900', hoverGround: 'color-neutral-200' },
-      { variant: 'light', ink: 'color-neutral-900', hoverGround: 'color-neutral-200' },
-      { variant: 'danger', ink: 'color-error-700', hoverGround: 'color-error-100' },
+      { variant: 'primary', ink: 'color-primary-500' },
+      { variant: 'dark', ink: 'color-neutral-900' },
+      { variant: 'light', ink: 'color-neutral-900' },
+      { variant: 'danger', ink: 'color-destructive-500' },
     ])(
-      '$variant + outline clears 4.5:1 on every surface and on its hover tint',
-      ({ variant, ink, hoverGround }) => {
+      '$variant + outline clears 4.5:1 on every surface, at rest and under its hover and pressed wash',
+      ({ variant, ink }) => {
         expect(variantOutline(variant)).toMatch(new RegExp(`color:\\s*var\\(--${ink}\\)`));
-        SURFACES.forEach((surface) =>
-          expect(contrast(ink, surface)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN),
-        );
-        expect(contrast(ink, hoverGround)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
+        expect(variantOutline(variant)).toMatch(/@include interactive-tint/);
+        SURFACES.forEach((surface) => {
+          expect(contrast(ink, surface)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
+          tintPercents().forEach((percent) =>
+            expect(
+              contrastHex(token(ink), mixHex(token(ink), token(surface), percent)),
+            ).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN),
+          );
+        });
       },
     );
   });

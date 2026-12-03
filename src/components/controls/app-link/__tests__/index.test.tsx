@@ -66,7 +66,8 @@ describe('AppLink', () => {
     it('lets inline links inherit body copy color and keep a permanent underline', () => {
       const block = variantBlock('inline');
       expect(block).toContain('color: inherit');
-      expect(block).toContain('text-decoration: underline');
+      // The prose underline: always drawn, firming to full ink on hover; never a color change.
+      expect(block).toContain('@include link-underline(prose)');
     });
   });
   describe('disabled', () => {

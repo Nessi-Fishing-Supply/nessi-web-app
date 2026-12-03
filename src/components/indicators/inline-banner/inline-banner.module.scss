@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 /* DS `.n-banner` — a PASTEL-TINTED RECTANGLE: 10px radius, a 1px border, colored text
    on a light ground. Ambient, and the deliberate visual opposite of Toast, which is a
    solid-filled 999px pill. Keep the two apart: no solid fill and no pill radius on the
@@ -76,11 +78,9 @@
   font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
   white-space: nowrap;
-  transition: background-color var(--duration-200) var(--easing-out);
 
-  &:hover {
-    background-color: var(--banner-edge);
-  }
+  // A wash in the banner's own ink, the quiet-button treatment.
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid currentcolor;

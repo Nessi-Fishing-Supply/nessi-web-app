@@ -1,5 +1,6 @@
 @use '../../../styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* Container owns the width and the inline gutters. The generous bottom padding is clearance for
    the sticky checkout bar below lg, which is why it shrinks where that bar stops rendering. */
@@ -69,9 +70,8 @@
   gap: var(--spacing-200);
   text-decoration: none;
 
-  &:hover .sellerName,
-  &:focus-visible .sellerName {
-    text-decoration: underline;
+  .sellerName {
+    @include link-underline($from: '.sellerLink');
   }
 
   &:focus-visible {
@@ -155,12 +155,8 @@
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
   color: var(--color-primary-600);
-  text-decoration: none;
 
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -212,10 +208,7 @@
   color: var(--color-warning-700);
   flex-shrink: 0;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-warning-700);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-warning-500);

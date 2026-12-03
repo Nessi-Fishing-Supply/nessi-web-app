@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .link {
   position: relative;
   display: inline-flex;
@@ -5,8 +7,13 @@
   justify-content: center;
   min-width: var(--min-touch-target);
   min-height: var(--min-touch-target);
+  border-radius: var(--radius-circle);
   color: var(--color-neutral-900);
   text-decoration: none;
+
+  // An icon-only control: the quiet wash in its own ink, a white wash on the green bar (below).
+  // It had no hover at all.
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -41,6 +48,8 @@
 // White-on-green treatment for the TopBar; badge keeps accent-500 with neutral-900 text (5.6:1)
 .light {
   color: var(--color-white);
+
+  @include interactive-tint(inverse);
 
   .icon {
     opacity: 0.85;

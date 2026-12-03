@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Personal Info — sand profile card
@@ -187,13 +188,10 @@
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
   font-family: inherit;
-  text-decoration: underline;
   cursor: pointer;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-700);
-  }
+  // Always underlined; the line firms on hover and the color stays put.
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

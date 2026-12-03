@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .header {
   display: flex;
@@ -20,27 +21,22 @@
   background: transparent;
   border: none;
   cursor: pointer;
-  border-radius: var(--radius-200);
+
+  // A circle, matching the TopBar's own back button and every icon-only control.
+  border-radius: var(--radius-circle);
   color: var(--color-neutral-800);
   padding: 0;
   text-decoration: none;
 
   > svg {
-    width: 24px;
-    height: 24px;
+    width: var(--size-icon-lg);
+    height: var(--size-icon-lg);
   }
 
-  /* PageHeader renders in two places: the /dev/components showcase (own
-     --surface-overlay background) and the TopBar detail row, where PageHeader
-     is mounted as="div" with a transparent background so the row's actual
-     --surface-page (--color-surface-300) parchment shows through. A hover of
-     --color-surface-300 is that exact token — invisible on the detail bar.
-     --color-surface-600 reads against both: ~1.9:1 on --surface-overlay,
-     ~1.56:1 on --surface-page (checked both contexts; computed via WCAG
-     relative luminance). */
-  &:hover {
-    background: var(--color-surface-600);
-  }
+  /* PageHeader renders on two grounds (the /dev/components showcase on
+     --surface-overlay, the TopBar detail row on --surface-page). A wash in the
+     icon's own ink reads on both; the old tan block looked like a selection. */
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* Chrome shell only. The banner's own anatomy — 16px warning icon, 13px semibold title,
    44px pill action, live region — belongs to InlineBanner and is not restated here.
@@ -62,9 +63,7 @@
     height: var(--size-icon-sm);
   }
 
-  &:hover {
-    color: var(--color-neutral-900);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid currentcolor;

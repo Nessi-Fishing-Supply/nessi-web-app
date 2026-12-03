@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .composeBar {
   display: flex;
@@ -33,7 +34,7 @@
   background-color: transparent;
   color: var(--color-neutral-400);
   cursor: not-allowed;
-  transition: var(--transition-basic);
+  transition: var(--transition-control);
   font-size: var(--font-size-700);
 
   &:focus-visible {
@@ -46,10 +47,8 @@
   color: var(--color-primary-500);
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-primary-600);
-    background-color: var(--color-primary-100);
-  }
+  // A quiet icon button: a wash in its own green ink.
+  @include interactive-tint;
 }
 
 // Sunk one step BELOW the bar (--surface-overlay) so the field still reads as a well,
@@ -101,19 +100,12 @@
   height: 44px;
   border: none;
   border-radius: var(--radius-circle);
-  background-color: var(--color-primary-500);
   color: var(--color-white);
   cursor: pointer;
-  transition: var(--transition-basic);
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-primary-600);
-    transform: scale(1.04);
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.96);
-  }
+  // Button's primary fill: 500 / 600 / 700, pressed at the DS's scale(0.98). It used to grow to
+  // 1.04 on hover.
+  @include interactive-fill(primary);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -164,11 +156,8 @@
   color: var(--color-neutral-900);
   cursor: pointer;
   text-align: left;
-  transition: background-color var(--duration-200) var(--easing-out);
 
-  &:hover:not(:disabled) {
-    background-color: var(--surface-raised);
-  }
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .link {
   // Focus ring defaults. Each variant re-points these so the ring reads as part of the link it
   // belongs to rather than a stray green halo on a red or muted link.
@@ -7,8 +9,11 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
-  text-decoration: none;
-  transition: var(--transition-color);
+
+  // Standalone links (a card title, a CTA on its own line) are not competing with surrounding
+  // text, so they carry no resting underline — but the interaction still needs a non-color cue:
+  // the underline appears on hover and keyboard focus. The color never changes.
+  @include link-underline(standalone);
 
   // Underline for links that sit inside a run of text.
 
@@ -17,16 +22,7 @@
   // no color clears both 4.5:1 on the sand page background and 3:1 against near-black body text,
   // so in prose the underline is the only compliant option.
   &.underline {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  // Standalone links (a card title, a CTA on its own line) are not competing with surrounding
-  // text, so they carry no resting underline — but the interaction still needs a non-color cue.
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    @include link-underline(prose);
   }
 
   // The DS draws focus as a box-shadow ring with `outline: none`. We keep the outline as well.
@@ -62,17 +58,13 @@
   // Disabled — the DS's own value. Paired with `role="link"` + `aria-disabled` in the component,
   // which is what actually makes it inert; this is the visual half.
   &.disabled {
-    opacity: 0.38;
+    opacity: var(--opacity-disabled);
     pointer-events: none;
   }
 
   // Styles
   &.primary {
     color: var(--color-primary-500);
-
-    &:hover {
-      color: var(--color-primary-700);
-    }
   }
 
   // accent-500 is the brand orange and is correct as a FILL, but as text it measures 2.33:1 on
@@ -83,10 +75,6 @@
     --app-link-focus-ring: var(--shadow-focus-accent);
 
     color: var(--color-accent-800);
-
-    &:hover {
-      color: var(--color-accent-900);
-    }
   }
 
   // The DS's "secondary muted" link — a de-emphasized neutral for a link that must not compete
@@ -95,42 +83,27 @@
   // 4.30 / 3.95 / 3.53 and neutral-500 is worse, so neither may carry text on this palette.
   &.muted {
     color: var(--color-neutral-700);
-
-    &:hover {
-      color: var(--color-neutral-900);
-    }
   }
 
   // Destructive — "remove this", "delete my account". error-700 measures 10.29 on
   // --surface-overlay, 9.46 on --surface-raised and 8.45 on --surface-page.
-  // It is also the darkest error step in the palette, so hover brightens to error-500
-  // (6.05 / 5.56 / 4.97, still AA) rather than darkening — the same trade Button's danger
-  // variant already makes.
+  // A link never changes color on hover; it underlines like every other link.
   &.destructive {
     --app-link-focus-outline: var(--color-error-700);
     --app-link-focus-ring: var(--shadow-focus-error);
 
     color: var(--color-error-700);
-
-    &:hover {
-      color: var(--color-error-500);
-    }
   }
 
   // Inline body copy — a link inside a paragraph. It inherits the prose color instead of being
   // forced to forest green, so the sentence reads as one voice, and it always carries the
   // underline: with no color difference at all, the underline is the ONLY thing distinguishing
-  // it from the text around it (WCAG 1.4.1). Hover thickens that underline, since color cannot
-  // change here.
+  // it from the text around it (WCAG 1.4.1). Hover firms the underline from 40% to full ink; the
+  // thickness never changes, because a thicker line shifts the glyph ink.
   &.inline {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 2px;
+    @include link-underline(prose);
 
-    &:hover,
-    &:focus-visible {
-      text-decoration-thickness: 2px;
-    }
+    color: inherit;
   }
 }
 

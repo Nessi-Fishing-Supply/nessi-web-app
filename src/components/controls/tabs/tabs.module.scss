@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .tabs {
   width: 100%;
@@ -84,12 +85,14 @@
   // underline, which is what satisfies 1.4.1 on a phone where there is no hover at all.
   color: var(--color-neutral-700);
   cursor: pointer;
-  transition: var(--transition-color);
   white-space: nowrap;
   min-height: var(--min-touch-target);
 
-  &:hover:not(.active) {
-    color: var(--color-neutral-900);
+  // Hover steps the ink up (neutral-700 to neutral-900); the active tab absorbs it.
+  @include motion(control);
+
+  @include hover($not: '.active') {
+    color: var(--text-primary);
   }
 
   // An inset ring, unlike the outward global one: this row is an overflow-x scroller, so an

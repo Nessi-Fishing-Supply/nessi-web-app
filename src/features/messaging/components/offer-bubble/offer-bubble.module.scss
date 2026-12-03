@@ -1,5 +1,6 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .bubble {
   display: flex;
@@ -88,8 +89,8 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-accent-800);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-accent-500);
@@ -123,10 +124,16 @@
   border: none;
   border-radius: var(--radius-300);
   cursor: pointer;
-  transition: var(--transition-basic);
   min-height: 44px;
 
-  &:hover {
+  // A fill on the success ramp: hover and press take its one darker step (white 11.6:1).
+  @include motion(control);
+
+  @include hover {
+    background-color: var(--color-success-700);
+  }
+
+  @include pressed {
     background-color: var(--color-success-700);
   }
 
@@ -148,13 +155,10 @@
   border: 1.5px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
   cursor: pointer;
-  transition: var(--transition-basic);
   min-height: 44px;
 
-  &:hover {
-    border-color: var(--color-neutral-500);
-    background-color: var(--surface-raised);
-  }
+  // Button's outline: a wash in its own ink; the border stays put.
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -175,17 +179,14 @@
   border: 1.5px solid var(--color-destructive-300);
   border-radius: var(--radius-300);
   cursor: pointer;
-  transition: var(--transition-basic);
   min-height: 44px;
+
+  // Danger outline: a wash in its own maroon ink; the border stays put.
+  @include interactive-tint;
 
   svg {
     width: 14px;
     height: 14px;
-  }
-
-  &:hover {
-    background-color: var(--color-destructive-100);
-    border-color: var(--color-destructive-500);
   }
 
   &:focus-visible {

@@ -1,6 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Account settings — on the dashboard's own page surface, with the same gutter, title and
@@ -36,11 +37,8 @@
   color: var(--color-primary-600);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  text-decoration: none;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -94,7 +92,6 @@
   background: var(--surface-raised);
   border: 1px solid var(--color-surface-500);
   border-radius: var(--radius-500);
-  transition: var(--transition-basic);
 
   > span {
     flex: 1;
@@ -106,9 +103,8 @@
     color: var(--color-neutral-700);
   }
 
-  &:hover {
-    background: var(--surface-overlay);
-  }
+  // The warm state layer over the link's raised ground (it used to LIGHTEN to overlay).
+  @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -199,9 +195,7 @@
     margin-inline-start: 0;
   }
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-error-700);
@@ -296,9 +290,7 @@
     color: var(--color-neutral-700);
   }
 
-  &:hover {
-    background: var(--surface-overlay);
-  }
+  @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .wrapper {
   margin-bottom: var(--spacing-400);
   display: flex;
@@ -41,13 +43,9 @@
   border: 1.5px solid var(--color-surface-800);
   border-radius: var(--radius-400);
   background-color: var(--surface-overlay);
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    box-shadow var(--duration-200) var(--easing-out);
 
-  &:hover {
-    border-color: var(--color-primary-400);
-  }
+  // Hover darkens the border one step; green is reserved for focus.
+  @include field-border('.error, .success');
 
   &.error {
     border-color: var(--color-error-500);
@@ -129,9 +127,7 @@
   color: var(--color-neutral-900);
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-primary-500);
-  }
+  @include interactive-tint;
 
   &:disabled {
     cursor: not-allowed;

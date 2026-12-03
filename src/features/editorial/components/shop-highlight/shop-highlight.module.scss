@@ -1,5 +1,6 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 ////////////////////
 /// Shop Highlight
@@ -280,15 +281,11 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-white);
-  background-color: var(--color-primary-500);
   text-decoration: none;
   border-radius: var(--radius-800);
-  transition: var(--transition-basic);
   min-height: var(--min-touch-target);
 
-  &:hover {
-    background-color: var(--color-primary-600);
-  }
+  @include interactive-fill(primary);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // The seller's order page, built on the buyer's so the two read as one product. Top to bottom as
 // the seller asks: what do I do now (status), what sold to whom (item), where does it go
@@ -37,11 +38,9 @@
   font-size: var(--font-size-800);
   cursor: pointer;
   flex-shrink: 0;
-  transition: color var(--transition-color);
 
-  &:hover {
-    color: var(--color-neutral-900);
-  }
+  // An icon-only close: the quiet wash in its own ink.
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -128,13 +127,9 @@
   font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
   color: var(--color-neutral-900);
-  text-decoration: none;
   overflow-wrap: anywhere;
 
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -222,8 +217,8 @@
   gap: var(--spacing-100);
   min-height: var(--min-touch-target);
   color: var(--color-primary-500);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -290,11 +285,8 @@
   font-weight: var(--font-weight-600);
   color: var(--color-primary-500);
   cursor: pointer;
-  transition: background-color var(--transition-color);
 
-  &:hover {
-    background-color: var(--surface-overlay);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

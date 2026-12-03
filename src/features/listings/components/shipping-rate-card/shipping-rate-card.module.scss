@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .card {
   display: flex;
   align-items: center;
@@ -10,7 +12,6 @@
   background-color: var(--surface-overlay);
   cursor: pointer;
   text-align: left;
-  transition: var(--transition-basic);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -23,11 +24,10 @@
   box-shadow: var(--shadow-focus-primary);
 }
 
+// An option card: the warm state layer over its overlay ground. No shadow and no border change
+// on hover — on an option those read as focus.
 .unselected {
-  &:hover {
-    border-color: var(--color-surface-600);
-    box-shadow: var(--shadow-100);
-  }
+  @include interactive-surface(var(--surface-overlay));
 }
 
 .left {

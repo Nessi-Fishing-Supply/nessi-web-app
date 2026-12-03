@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .stepper {
   display: inline-flex;
   align-items: center;
@@ -18,21 +20,12 @@
   font-size: var(--font-size-800);
   line-height: 1;
   cursor: pointer;
-
-  /* --transition-basic already carries its own property (`all`), so naming a property in front
-     of it produced `background-color all 180ms …` — an invalid declaration the browser dropped,
-     leaving the hover un-animated. --transition-color is the composite token for exactly this
-     pair. */
-  transition: var(--transition-color);
   min-width: 44px;
   min-height: 44px;
   flex-shrink: 0;
 
-  // A cool gray wash on a warm parchment control, and only 1.077:1 against the stepper
-  // fill. --surface-page is 1.219:1 and stays on the sand ramp.
-  &:hover:not(:disabled) {
-    background-color: var(--surface-page);
-  }
+  // The warm state layer over the stepper's overlay fill, darker again on press.
+  @include interactive-surface(var(--surface-overlay));
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

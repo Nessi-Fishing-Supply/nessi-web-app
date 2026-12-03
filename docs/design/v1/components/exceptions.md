@@ -252,6 +252,29 @@ in the register — and this recurs on **every** DS state that reduces opacity.
 
 ---
 
+### 11. Interaction states: one language, encoded in mixins · grounds A, B, D (2026-12-03)
+
+Source: `docs/audits/2026-12-03-hover-interaction-audit.md`; implementation
+`src/styles/mixins/interaction.scss`; tokens in `variables/colors.scss` and `variables/animations.scss`.
+The DS names a hover and an active step per color (green 600 / 700, orange 600 / 700), Active
+`scale(0.98)`, Disabled `opacity: 0.38`, field hover "border darkens", and 100ms / 180ms durations.
+Those values are used as given. Where it is silent, the additions below stay on its ramps and
+introduce no hue. Where it conflicts with accessibility or the owner's brief, this records the
+departure.
+
+| Departure or addition                                                                                                                                                                                                                                                                                          | Ground | Recorded at                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------- |
+| The orange fill with a dark label hovers LIGHTER (accent-400) and presses to accent-600, not the DS's 600 / 700: `#1c1c1c` on accent-700 is 3.62:1. The DS mapping (500 / 600 / 700) is kept for orange controls with a WHITE glyph (`--fill-accent-glyph-*`), where accent-400 would drop the glyph to 2.47:1 | A      | `variables/colors.scss` (`--fill-accent*`), `button.module.scss` |
+| No scale on hover anywhere. The DS's Sell FAB `scale(1.08)` and watch toggle `scale(1.025)` + `opacity: 0.92` on hover are not implemented; the press (`--scale-press`, the DS's 0.98) is the one physical cue                                                                                                 | B      | `sell-fab.module.scss`, `watch-button.module.scss`               |
+| Photo controls press deeper (`--scale-press-photo`, 0.94) so the cue reads over a busy photograph                                                                                                                                                                                                              | D      | `variables/animations.scss`                                      |
+| Rows, menu items, option cards and chips (DS silent) take a warm state layer: `--state-ink` (surface-900) mixed 6% / 10% into the row's own ground; on dark grounds white 10% / 16%                                                                                                                            | —      | `variables/colors.scss` (`--state-*`), `interactive-surface`     |
+| Quiet buttons (ghost, outline, icon-only; DS silent) wash in their own ink, 8% / 14% (`--tint-*`)                                                                                                                                                                                                              | —      | `variables/colors.scss`, `interactive-tint`                      |
+| Field hover darkens to surface-900, not the DS's `#C0B3A0`: our resting border is already surface-800 (ruling A on field borders), so "darkens" means the next step                                                                                                                                            | A, D   | `--border-field-hover`, `field-border`                           |
+| Focus stays the 2px outline ring (DS: box-shadow ring, `outline: none`), and no longer paints the hover fill                                                                                                                                                                                                   | A      | `globals.scss`, `focus-ring`                                     |
+| Links never change color on hover; they underline (`--link-underline-offset` 0.2em, 1px, prose links resting at 40% of the ink)                                                                                                                                                                                | A      | `link-underline`                                                 |
+| The only hover lift is `--shadow-100` → `--shadow-200` on a raised card that is the whole click target (hub quick actions). The listing card takes no shadow (DS: "No shadow"); its photo zooms 1.03 inside its frame                                                                                          | D      | `interactive-lift`, `media-zoom`, `listing-card.module.scss`     |
+| `--transition-basic` / `-smooth` / `-bounce` are no longer `all` (now explicit property lists) and are deprecated; stylelint rejects them                                                                                                                                                                      | —      | `variables/animations.scss`, `stylelint/interaction-states.mjs`  |
+
 ## Register — by component
 
 ### Overlays

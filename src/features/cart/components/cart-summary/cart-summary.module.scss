@@ -1,6 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/touch-target' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .summary {
   display: flex;
@@ -93,13 +94,9 @@
   font-size: var(--font-size-500);
   color: var(--color-neutral-700);
   cursor: pointer;
-  text-decoration: underline;
-  transition: var(--transition-basic);
 
-  &:hover:not(:disabled),
-  &:focus-visible:not(:disabled) {
-    color: var(--color-neutral-900);
-  }
+  // Always underlined; the line firms on hover and the color stays put.
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

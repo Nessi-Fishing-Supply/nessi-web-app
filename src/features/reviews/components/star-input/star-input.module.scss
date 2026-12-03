@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 /* The fill is `--color-accent-700`, the first accent step that clears 3:1 on every warm surface
    (see rating-display.module.scss for the measurements). Filled and empty differ by glyph form,
    solid against outline, so the choice survives grayscale. */
@@ -45,7 +47,11 @@
   font-size: var(--font-size-1000);
   color: var(--color-surface-800);
   cursor: pointer;
-  transition: transform var(--duration-100) ease;
+  transition:
+    color var(--motion-quick) var(--ease-standard),
+    transform var(--motion-quick) var(--ease-standard);
+
+  @include pressed;
 }
 
 .filled {
@@ -57,13 +63,17 @@
   outline-offset: 2px;
 }
 
-.star:hover {
-  transform: scale(1.08);
+// An empty star steps one tone darker along its own sand ramp on hover. No scale (it used to grow
+// to 1.08, which nudged its neighbors).
+.star:not(.filled) {
+  @include hover {
+    color: var(--color-surface-900);
+  }
 }
 
 .fieldset:disabled .star {
   cursor: default;
-  opacity: 0.6;
+  opacity: var(--opacity-disabled);
 }
 
 .caption {

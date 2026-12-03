@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* Non-modal popover anchored under the AccountTrigger inside the sticky header.
    Sheet tier (--z-800) within the header's own stacking context. lg-only. */
@@ -77,25 +78,18 @@
   font-weight: var(--font-weight-500);
   text-decoration: none;
 
-  // Matches SideNav's own hover fill exactly (--surface-raised on --surface-overlay
-  // is ~1.09:1 — not a text/UI-boundary contrast claim, just a subtle wash). It used
-  // to be --surface-sunken (~1.40:1 on this panel), which read as MORE selected than
-  // the current-page row below (~1.09:1) — a hovered, non-active row must never look
-  // more "on" than the actual current page.
-  &:hover {
-    background: var(--surface-raised);
-  }
+  // The warm state layer over the popover's overlay ground (#efece7). The current-page row
+  // absorbs hover, so a hovered row can never look more "on" than the current page.
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
     outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 
-  // Matches SideNav's own `&[aria-current='page']` background (~1.09:1 on this
-  // panel — same weak wash as :hover above, by design, so hovering the active row
-  // doesn't visibly change it). What SideNav doesn't need but this popover does is a
-  // cue that survives a hover on an INACTIVE row painting the identical background:
-  // an inset accent bar in --color-primary-500, the same colour already used for
+  // Matches SideNav's own `&[aria-current='page']` background. The current row does not
+  // hover. What SideNav doesn't need but this popover does is a second cue beside the
+  // wash: an inset accent bar in --color-primary-500, the same colour already used for
   // this row's text and for :focus-visible above (~8.6:1 on --surface-raised, well
   // past the 3:1 WCAG 1.4.11 floor for a non-text UI indicator).
   &[aria-current='page'] {

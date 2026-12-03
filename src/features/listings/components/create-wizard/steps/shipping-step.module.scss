@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .step {
   display: flex;
@@ -89,9 +90,6 @@
   background: var(--surface-overlay);
   appearance: textfield;
   min-height: 44px;
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    box-shadow var(--duration-200) var(--easing-out);
 
   &::-webkit-inner-spin-button,
   &::-webkit-outer-spin-button {
@@ -104,9 +102,8 @@
     border-color: var(--color-primary-500);
   }
 
-  &:hover {
-    border-color: var(--color-neutral-500);
-  }
+  // Hover darkens the border one step; focus stays green.
+  @include field-border;
 }
 
 .suffix {
@@ -145,17 +142,10 @@
   border-radius: var(--radius-300);
   cursor: pointer;
   min-height: 44px;
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    background-color var(--duration-200) var(--easing-out);
 
-  // This option has no fill of its own, so it shows the wizard body — which IS --color-surface-100.
-  // The old hover therefore painted the body's own color back onto it and changed nothing.
-  // --surface-raised is the step the sell flow's other lists use for a press.
-  &:hover {
-    border-color: var(--color-primary-500);
-    background-color: var(--surface-raised);
-  }
+  // This option has no fill of its own, so it shows the wizard body. The warm state layer
+  // composites over it; the border stays put (green is the selected and focus color).
+  @include interactive-surface($not: '.radioOptionSelected');
 
   &:has(.radioInput:focus-visible) {
     outline: 2px solid var(--color-primary-500);
@@ -166,14 +156,10 @@
   // border as the ONLY selected cue. This is the wash CategorySelector.tileSelected and
   // PricingStep.shippingOptionSelected already use, so the three selectors in the sell flow read
   // as one control. It lands on the body at #e8e9e4 — neutral-900 label 13.96:1.
-  // The nested :hover re-asserts it so a hover cannot lighten the selected option back out.
+  // The selected option absorbs hover.
   &.radioOptionSelected {
     border-color: var(--color-primary-500);
     background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
-
-    &:hover {
-      background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
-    }
   }
 }
 

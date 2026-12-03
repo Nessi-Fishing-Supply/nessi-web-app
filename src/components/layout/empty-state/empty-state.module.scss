@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 ////////////////////
 /// Empty State — Design System v1
@@ -71,24 +72,19 @@
   margin-top: var(--spacing-200);
   padding: var(--spacing-200) var(--spacing-500);
   border-radius: var(--radius-800);
-  background-color: var(--color-primary-500);
   color: var(--color-white);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
   line-height: var(--line-height-200);
   text-decoration: none;
-  transition: var(--transition-basic);
 
-  &:hover {
-    background-color: var(--color-primary-600);
-  }
+  @include interactive-fill(primary);
 
   /// The global :focus-visible rule squares the radius off, so the pill is re-asserted — the same
   /// workaround Button carries.
   &:focus-visible {
     border-radius: var(--radius-800);
-    background-color: var(--color-primary-600);
     outline: 2px solid var(--color-primary-500);
     outline-offset: var(--focus-ring-offset);
   }

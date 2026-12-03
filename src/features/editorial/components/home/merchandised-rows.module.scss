@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .row {
   padding-block: var(--spacing-600);
@@ -38,6 +39,9 @@
   font-weight: var(--font-weight-500);
   color: var(--color-primary-500);
   white-space: nowrap;
+
+  // "See all": underline on hover and focus, like every standalone link. It had no hover.
+  @include link-underline;
 }
 
 // Two cards and a peek of the third on a phone: 2.4 across, the gap already taken off. From md the

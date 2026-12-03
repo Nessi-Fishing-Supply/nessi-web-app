@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/libs/supabase/server', () => ({ createClient: vi.fn() }));
 vi.mock('@/libs/supabase/admin', () => ({ createAdminClient: vi.fn() }));
@@ -41,6 +41,13 @@ const accept = () =>
   });
 
 describe('POST /api/orders/[id]/accept', () => {
+  // The route sends its emails after responding, on purpose (`void (async () => …)`), and logs if
+  // one fails. Let that settle before the worker closes, or Vitest reports the late log as an
+  // unhandled error and fails a run in which every test passed.
+  afterAll(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  });
+
   let rows: ReturnType<typeof heldOrder>[];
 
   beforeEach(() => {

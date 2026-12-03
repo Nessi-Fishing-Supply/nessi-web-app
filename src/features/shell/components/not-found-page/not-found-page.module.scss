@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .page {
   padding-block: var(--spacing-1000);
@@ -110,16 +111,12 @@
   padding-inline: var(--spacing-500);
   border: none;
   border-radius: var(--radius-800);
-  background: var(--color-primary-500);
   color: var(--color-white);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
   cursor: pointer;
-  transition: background var(--duration-100) var(--easing-out);
 
-  &:hover {
-    background: var(--color-primary-600);
-  }
+  @include interactive-fill(primary);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -149,9 +146,6 @@
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-500);
   text-decoration: none;
-  transition:
-    background var(--duration-100) var(--easing-out),
-    color var(--duration-100) var(--easing-out);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -160,21 +154,17 @@
 }
 
 .primary {
-  background: var(--color-accent-500);
+  /* The one orange treatment: accent-500 / 400 / 600 (it used to go pale peach). */
+  @include interactive-fill(accent);
 
   /* Near-black on the brand orange; white is 3.03:1 there. */
   color: var(--color-neutral-900);
-
-  &:hover {
-    background: var(--color-accent-300);
-  }
 }
 
 .secondary {
   border: 1px solid var(--color-primary-500);
   color: var(--color-primary-500);
 
-  &:hover {
-    background: var(--surface-sunken);
-  }
+  /* Button's ghost: a wash in its own green ink. */
+  @include interactive-tint;
 }

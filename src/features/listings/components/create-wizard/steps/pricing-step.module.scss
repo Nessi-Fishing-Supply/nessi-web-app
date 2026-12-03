@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .step {
   display: flex;
@@ -194,14 +195,11 @@
   border-radius: var(--radius-300);
   cursor: pointer;
   text-align: left;
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    background-color var(--duration-200) var(--easing-out);
   min-height: 44px;
 
-  &:hover {
-    border-color: var(--color-primary-400);
-  }
+  // An option card: the warm state layer over its raised ground; the border stays put (it used
+  // to turn green, the focus color). A selected option absorbs hover.
+  @include interactive-surface(var(--surface-raised), '.shippingOptionSelected');
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

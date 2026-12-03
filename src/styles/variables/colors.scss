@@ -99,6 +99,7 @@
   --surface-overlay: var(--color-surface-100);
   --surface-sunken: var(--color-surface-400);
   --surface-nav: var(--color-primary-500);
+  --surface-nav-field: color-mix(in srgb, var(--color-white) 13%, transparent); // search on the bar
   --surface-nav-pill: rgb(
     237 224 203 / 82%
   ); // glass pill: surface-300 at 82%; backdrop-filter adds the blur
@@ -108,4 +109,82 @@
   --scrim-strong: rgb(
     0 0 0 / 95%
   ); // true black — lightboxes want it for photo viewing, not the warm neutral
+
+  // Interaction states — consumed through src/styles/mixins/interaction.scss, never by hand.
+  // Every value is built from the palette above; none introduces a hue. A hover moves one step
+  // along its own ramp or adds a warm ink layer; it never switches hue.
+
+  // State layers. The warm ink (surface-900) composited over whatever ground a row has, so every
+  // row darkens by the same perceptual step. Over overlay / raised / page: #efece7 / #ebe3d5 /
+  // #e3d6c2 at hover; --text-secondary stays at or above 5.37:1 on all three, pressed included.
+  --state-ink: var(--color-surface-900);
+  --state-hover-mix: 6%;
+  --state-pressed-mix: 10%;
+  --state-hover: color-mix(in srgb, var(--state-ink) var(--state-hover-mix), transparent);
+  --state-pressed: color-mix(in srgb, var(--state-ink) var(--state-pressed-mix), transparent);
+
+  // Quiet controls (ghost, outline, icon-only, text buttons) wash in their own ink.
+  --tint-hover: color-mix(in srgb, currentcolor 8%, transparent);
+  --tint-pressed: color-mix(in srgb, currentcolor 14%, transparent);
+
+  // On dark grounds (--surface-nav, the toast, dark bands): a white wash.
+  --state-ink-inverse: var(--color-white);
+  --state-hover-inverse-mix: 10%;
+  --state-pressed-inverse-mix: 16%;
+  --state-hover-inverse: color-mix(
+    in srgb,
+    var(--state-ink-inverse) var(--state-hover-inverse-mix),
+    transparent
+  );
+  --state-pressed-inverse: color-mix(
+    in srgb,
+    var(--state-ink-inverse) var(--state-pressed-inverse-mix),
+    transparent
+  );
+
+  // Controls floating on photographs (the save heart, gallery buttons): --scrim at rest.
+  --scrim-hover: color-mix(in srgb, var(--color-neutral-900) 65%, transparent);
+
+  // Filled controls: rest / hover / pressed on each fill's own ramp. Labels (WCAG 1.4.3):
+  //   primary  white  9.96 / 12.77 / 15.61      the DS mapping (500 / 600 / 700)
+  //   accent   ink    5.63 / 6.91 / 4.54        dark label, so hover brightens (Button ruling)
+  //   accent-glyph white glyph 3.03 / 3.76 / 4.71 (graphic, 3:1) the DS mapping, see below
+  //   danger   white 12.00 / 14.03 / 16.15      the DS maroon ramp
+  //   dark     white 17.04 / 13.93 / 8.15
+  //   light    ink   15.95 / 14.66 / 13.09      warm steps, not the cool neutral-200
+  --fill-primary: var(--color-primary-500);
+  --fill-primary-hover: var(--color-primary-600);
+  --fill-primary-pressed: var(--color-primary-700);
+  --fill-accent: var(--color-accent-500);
+  --fill-accent-hover: var(--color-accent-400);
+  --fill-accent-pressed: var(--color-accent-600);
+
+  // An orange control that carries a WHITE GLYPH (Sell FAB, saved heart, avatar camera disc)
+  // cannot brighten: white on accent-400 is 2.46:1, under 1.4.11's 3:1 for a graphic. It takes
+  // the DS's own orange mapping instead (500 / 600 / 700): white glyph 3.03 / 3.76 / 4.71.
+  --fill-accent-glyph: var(--color-accent-500);
+  --fill-accent-glyph-hover: var(--color-accent-600);
+  --fill-accent-glyph-pressed: var(--color-accent-700);
+  --fill-danger: var(--color-destructive-500);
+  --fill-danger-hover: var(--color-destructive-600);
+  --fill-danger-pressed: var(--color-destructive-700);
+  --fill-dark: var(--color-neutral-900);
+  --fill-dark-hover: var(--color-neutral-800);
+  --fill-dark-pressed: var(--color-neutral-700);
+  --fill-light: var(--color-surface-100);
+  --fill-light-hover: var(--color-surface-200);
+  --fill-light-pressed: var(--color-surface-300);
+
+  // Field borders. The DS: "Hover (border darkens)". Focus stays primary-500 + --shadow-focus-primary;
+  // green is focus, so a hover never turns a border green.
+  --border-field: var(--color-surface-800);
+  --border-field-hover: var(--color-surface-900);
+
+  // Links: one underline family. Thickness never changes on hover (it shifts glyph ink).
+  --link-underline-offset: 0.2em;
+  --link-underline-thickness: 1px;
+  --link-underline-rest: color-mix(in srgb, currentcolor 40%, transparent);
+
+  // The DS disabled treatment: "never change color, use opacity".
+  --opacity-disabled: 0.38;
 }

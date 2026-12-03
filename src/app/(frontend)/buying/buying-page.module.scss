@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* ── Hero: a forest band, headline in the brand's serif with its italic tail ── */
 
@@ -60,7 +61,6 @@
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-700);
   text-decoration: none;
-  transition: background var(--duration-100) var(--easing-out);
 
   &:focus-visible {
     outline: 2px solid var(--color-surface-100);
@@ -69,21 +69,19 @@
 }
 
 .primary {
-  background: var(--color-accent-500);
-  color: var(--color-neutral-900);
+  // The one orange treatment: accent-500 / 400 / 600 (it used to snap to pale peach).
+  @include interactive-fill(accent);
 
-  &:hover {
-    background: var(--color-accent-300);
-  }
+  color: var(--color-neutral-900);
 }
 
 .secondary {
   border: 1px solid var(--color-surface-400);
   color: var(--color-surface-100);
 
-  &:hover {
-    background: var(--color-primary-400);
-  }
+  // A white wash on the green band (cream label 7.0:1). It used to fill with primary-400, which
+  // dropped the label to 3.77:1.
+  @include interactive-tint(inverse);
 }
 
 /* ── Sections ── */
@@ -189,8 +187,8 @@
 
   a {
     color: var(--color-primary-500);
-    text-decoration: underline;
-    text-underline-offset: var(--spacing-50);
+
+    @include link-underline(prose);
   }
 }
 
@@ -204,7 +202,7 @@
 
   a {
     color: var(--color-primary-500);
-    text-decoration: underline;
-    text-underline-offset: var(--spacing-50);
+
+    @include link-underline(prose);
   }
 }

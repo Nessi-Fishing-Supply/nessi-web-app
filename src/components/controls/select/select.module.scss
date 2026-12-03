@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .wrapper {
   margin-bottom: var(--spacing-400);
   display: flex;
@@ -43,9 +45,6 @@
   font-size: var(--font-size-700);
   cursor: pointer;
   outline: none;
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    box-shadow var(--duration-200) var(--easing-out);
 
   /* The native dropdown list stays full-strength even while the closed
      control is showing dimmed placeholder text. */
@@ -61,9 +60,8 @@
     color: var(--color-neutral-700);
   }
 
-  &:hover:not(:disabled) {
-    border-color: var(--color-primary-400);
-  }
+  // Hover darkens the border one step; green is reserved for focus.
+  @include field-border('.error');
 
   &:disabled {
     background-color: var(--surface-sunken);

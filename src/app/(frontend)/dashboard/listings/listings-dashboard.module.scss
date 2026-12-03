@@ -1,6 +1,7 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/layout' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .page {
   @include dashboard-page;
@@ -50,15 +51,9 @@
   cursor: pointer;
   white-space: nowrap;
   scroll-snap-align: start;
-  transition:
-    background-color var(--transition-color),
-    border-color var(--transition-color),
-    color var(--transition-color);
 
-  &:hover {
-    background-color: var(--surface-overlay);
-    border-color: var(--color-neutral-400);
-  }
+  // A chip: the warm state layer, border unchanged; the active tab absorbs hover.
+  @include interactive-surface($not: '.tabActive');
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -70,11 +65,7 @@
   background-color: var(--color-primary-500);
   border-color: var(--color-primary-500);
   color: var(--color-white);
-
-  &:hover {
-    background-color: var(--color-primary-500);
-    border-color: var(--color-primary-500);
-  }
+  cursor: default;
 
   .tabCount {
     background-color: color-mix(in srgb, var(--color-white) 20%, transparent);

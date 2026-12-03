@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .card {
   position: relative;
@@ -8,21 +9,16 @@
   width: 100%;
   padding: var(--spacing-200);
   border-radius: var(--radius-600);
-  box-shadow: 0 0 0 0 transparent;
-  transition: var(--transition-basic);
 
   @include breakpoint(md) {
     gap: var(--spacing-400);
     padding: var(--spacing-300);
   }
 
-  // :hover, not React state. The card previously held a useState per instance purely to toggle
-  // this, which is one state update per card per pointer traverse on a 32-card grid.
-
-  &:hover,
-  &:focus-within {
-    box-shadow: var(--shadow-500);
-  }
+  // No shadow and no lift: the DS card has "No white background. No border. No shadow." It used
+  // to take --shadow-500 (the MODAL elevation) on hover and whenever anything inside had focus,
+  // drawing a phantom box around a card with no surface. Hover now zooms the photo inside its
+  // frame and underlines the title (both below), pure CSS and pointer-only.
 }
 
 .carousel {
@@ -110,6 +106,8 @@
 
 .photo {
   object-fit: cover;
+
+  @include media-zoom('.card', '.titleLink');
 }
 
 .photos {
@@ -134,6 +132,9 @@
 
 .slide {
   position: relative;
+
+  // Clips the zoomed photo, so the scale never adds scrollable overflow to the strip.
+  overflow: hidden;
   flex: 0 0 100%;
   height: 100%;
   scroll-snap-align: center;
@@ -178,7 +179,8 @@
 
   .titleLink {
     color: inherit;
-    text-decoration: none;
+
+    @include link-underline($from: '.card');
 
     &::after {
       content: '';
@@ -202,11 +204,8 @@
     max-width: 100%;
     min-width: 0;
     color: inherit;
-    text-decoration: none;
 
-    &:hover {
-      text-decoration: underline;
-    }
+    @include link-underline;
 
     /* A 32px band over the name — 4px up into the 8px gap, 12px down through the card's own
        padding — where the rest of the app's floor is 44. Measured, the bare link was 93x17.

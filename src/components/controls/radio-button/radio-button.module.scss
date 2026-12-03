@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 /* Fieldset carries the group semantics, so the UA chrome has to be reset. */
 .wrapper {
   display: block;
@@ -48,13 +50,9 @@
   border-radius: var(--radius-circle);
   background-color: var(--surface-overlay);
   cursor: pointer;
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    background-color var(--duration-200) var(--easing-out);
 
-  &:hover:not(:disabled) {
-    border-color: var(--color-primary-400);
-  }
+  // Hover darkens the border one step; a checked radio keeps its green.
+  @include field-border;
 
   &:disabled {
     background-color: var(--surface-sunken);

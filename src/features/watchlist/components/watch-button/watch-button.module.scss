@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 // Watchlist Toggle — the DS's "on photo" variant (extraction.md, Watchlist Toggle).
 
 // The DS ships a frosted-glass circle at 32px with a white stroke when unsaved and an orange
@@ -26,17 +28,21 @@
   backdrop-filter: blur(var(--blur-glass)) saturate(1.2);
   box-shadow: var(--shadow-200);
   cursor: pointer;
-  transition: var(--transition-basic);
+  transition: var(--transition-control);
 
   // Without the blur the scrim alone is thin over a busy photo — go opaque instead.
   @supports not (backdrop-filter: blur(1px)) {
     background-color: var(--color-neutral-900);
   }
 
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-neutral-900) 72%, transparent);
-    transform: scale(1.06);
+  // One property on hover: the scrim deepens. No scale — growth on hover nudged the circle over
+  // the photo's edge. The press is the one physical cue, deeper than a button's because it sits
+  // on a busy photo.
+  @include hover($held: false) {
+    background-color: var(--scrim-hover);
   }
+
+  @include pressed(var(--scale-press-photo));
 
   // A white ring plus the green glow so the focus indicator survives on both a dark and a
   // bright photo — neither ring alone is guaranteed to be visible over arbitrary imagery.
@@ -49,16 +55,22 @@
   // aria-disabled, not :disabled: the button stays focusable while busy (audit A-S1).
   &[aria-disabled='true'] {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
     transform: none;
   }
 }
 
+// Saved: the orange with a white glyph (accent-500 / 600 / 700). `aria-pressed='true'` would
+// normally absorb hover; the heart stays responsive so un-saving reads as reachable.
 .watched {
-  background-color: var(--color-accent-500);
+  background-color: var(--fill-accent-glyph);
 
-  &:hover {
-    background-color: var(--color-accent-600);
+  @include hover($held: false) {
+    background-color: var(--fill-accent-glyph-hover);
+  }
+
+  @include pressed(var(--scale-press-photo)) {
+    background-color: var(--fill-accent-glyph-pressed);
   }
 }
 

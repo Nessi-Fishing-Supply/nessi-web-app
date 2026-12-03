@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .card {
   position: relative;
@@ -58,10 +59,7 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -152,17 +150,13 @@
   background-color: transparent;
   color: var(--color-neutral-700);
   cursor: pointer;
-  transition: var(--transition-basic);
 
   svg {
     width: 16px;
     height: 16px;
   }
 
-  &:hover:not(:disabled) {
-    background-color: var(--surface-page);
-    color: var(--color-neutral-900);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -170,7 +164,7 @@
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 
@@ -207,11 +201,9 @@
   font-weight: var(--font-weight-500);
   color: var(--color-neutral-900);
   cursor: pointer;
-  transition: var(--transition-basic);
 
-  &:hover {
-    border-color: var(--color-primary-500);
-  }
+  // An option: the warm state layer; the border stays put (green means selected).
+  @include interactive-surface($not: '.fulfillmentOptionSelected');
 
   &:has(.fulfillmentInput:focus-visible) {
     outline: 2px solid var(--color-primary-500);

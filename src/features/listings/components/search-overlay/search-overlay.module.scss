@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .overlay {
   position: fixed;
@@ -50,11 +51,7 @@
   color: var(--color-neutral-700);
   font-size: var(--font-size-900);
 
-  // neutral-100 is 1.006:1 against this --surface-overlay panel, so the hover painted nothing.
-  &:hover {
-    background-color: var(--surface-raised);
-    color: var(--color-neutral-900);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -140,11 +137,7 @@
   color: var(--color-neutral-700);
   font-size: var(--font-size-750);
 
-  // A press on the well, so one step DOWN the sand ramp from the input's own fill.
-  &:hover {
-    color: var(--color-neutral-900);
-    background-color: var(--surface-page);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

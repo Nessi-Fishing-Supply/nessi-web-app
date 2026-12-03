@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .displayValue {
   display: inline-flex;
@@ -14,18 +15,9 @@
   font-size: var(--font-size-700);
   color: inherit;
   text-align: left;
-  transition: var(--transition-basic);
 
-  &:hover,
-  &:focus-visible {
-    // --color-neutral-100 is 1.006:1 on the warm card the display value now sits in.
-    // --surface-raised matches the fill the field takes once it flips to edit mode.
-    background-color: var(--surface-raised);
-
-    .editIcon {
-      opacity: 1;
-    }
-  }
+  // The warm state layer, the same step every row in the app takes. Focus is the ring alone.
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -54,12 +46,10 @@
   // measures 7.63 / 7.01 / 6.26 across overlay, raised and page.
   color: var(--color-neutral-700);
   font-size: var(--font-size-500);
-  opacity: 0;
-  transition: var(--transition-basic);
 
-  @media (hover: none) {
-    opacity: 1;
-  }
+  // Hidden until the value is hovered or focused, and always shown where there is no hover.
+  @include motion(control, opacity);
+  @include reveal('.displayValue');
 }
 
 .editContainer {
@@ -78,9 +68,10 @@
   background-color: var(--surface-raised);
   border: 1px solid var(--color-neutral-400);
   border-radius: var(--radius-100);
-  transition: var(--transition-basic);
   box-sizing: border-box;
   min-height: 44px;
+
+  @include field-border;
 
   &:focus {
     outline: none;
@@ -89,7 +80,7 @@
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 }
@@ -141,11 +132,8 @@
   color: var(--color-white);
   font-size: var(--font-size-700);
   cursor: pointer;
-  transition: var(--transition-basic);
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-primary-700);
-  }
+  @include interactive-fill(primary);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -154,22 +142,20 @@
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--opacity-disabled);
   }
 }
 
 // neutral-200 is a COLD near-white and measures 1.010:1 against --surface-raised, so once the
 // card behind it stopped being white the cancel button stopped having an edge at all. The sand
 // ramp gives it one: --surface-sunken is 1.286:1 on raised and 1.399:1 on overlay, and
-// --color-surface-500 keeps the hover darker than the rest state, as it was. Ink stays
-// neutral-700: 5.45:1 on sunken, 5.16:1 on surface-500.
+// the warm state layer darkens it on hover (#dac8ac) and press. Ink stays neutral-700: 5.45:1 on
+// sunken, 4.98:1 on hover, 4.69:1 pressed.
 .cancelBtn {
   background-color: var(--surface-sunken);
   color: var(--color-neutral-700);
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-surface-500);
-  }
+  @include interactive-surface(var(--surface-sunken));
 
   /* The ring moves with the fill: neutral-600 measured 3.90:1 on the old cold-gray button but
      only 3.07:1 on --surface-sunken. neutral-700 is 5.45:1 and keeps the ring neutral, so the
@@ -204,9 +190,10 @@
   background-color: var(--surface-raised);
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-300);
-  transition: var(--transition-basic);
   box-sizing: border-box;
   min-height: 44px;
+
+  @include field-border;
 
   &::placeholder {
     color: var(--color-neutral-700);
@@ -219,7 +206,7 @@
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 }

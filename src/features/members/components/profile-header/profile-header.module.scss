@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* The shop page's composition, now both profiles': stacked and centered on a phone, where a
    left-aligned name beside a 112px avatar leaves a ragged half-empty row; avatar beside the text
@@ -83,13 +84,9 @@
   align-items: center;
   min-height: var(--min-touch-target);
   color: inherit;
-  text-decoration: none;
   border-radius: var(--radius-200);
 
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

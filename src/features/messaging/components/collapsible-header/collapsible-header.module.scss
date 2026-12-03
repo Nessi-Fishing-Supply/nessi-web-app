@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .header {
   position: sticky;
@@ -20,11 +21,8 @@
   min-height: 44px;
   text-align: left;
   color: inherit;
-  transition: background-color var(--duration-200) var(--easing-out);
 
-  &:hover {
-    background-color: var(--surface-raised);
-  }
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -112,12 +110,9 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
-  text-decoration: none;
 
-  &:hover {
-    text-decoration: underline;
-    color: var(--color-primary-600);
-  }
+  // Underline on hover and focus; the title keeps its ink (it used to turn green).
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -138,14 +133,9 @@
   border-radius: var(--radius-200);
   text-decoration: none;
   color: inherit;
-  transition:
-    background-color var(--duration-200) var(--easing-out),
-    border-color var(--duration-200) var(--easing-out);
 
-  &:hover {
-    background-color: var(--surface-page);
-    border-color: var(--color-surface-600);
-  }
+  // The warm state layer over the mini-card's raised ground; the border stays put.
+  @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -196,11 +186,8 @@
 
 .listingLink {
   color: var(--color-primary-600);
-  text-decoration: none;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

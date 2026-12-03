@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -29,18 +31,16 @@
   cursor: pointer;
 
   // Icon-only remove control on the chip's --color-surface-200 fill: neutral-500 is 2.33:1, which
-  // misses even the 3:1 non-text floor. neutral-700 is 7.01:1, and :hover still darkens to 900.
+  // misses even the 3:1 non-text floor. neutral-700 is 7.01:1; hover steps the ink to 900.
   color: var(--color-neutral-700);
-  transition: color var(--duration-200) var(--easing-out);
 
   > svg {
     width: 14px;
     height: 14px;
   }
 
-  &:hover {
-    color: var(--color-neutral-900);
-  }
+  @include ink-step;
+  @include pressed;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

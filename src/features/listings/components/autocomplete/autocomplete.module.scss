@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .list {
   list-style: none;
   margin: 0;
@@ -17,11 +19,12 @@
 
   // neutral-100 is 1.006:1 against the --surface-overlay search panel and dropdown, so the
   // keyboard-active row had NO fill — arrowing through the list moved nothing visible.
-  // --surface-raised is the app's list-row press.
-  &:hover,
+  // The keyboard-active row carries the selected treatment; the pointer gets the warm state
+  // layer. Neither recolors the text (it used to turn green).
+  @include interactive-surface($not: '.active');
+
   &.active {
     background-color: var(--surface-raised);
-    color: var(--color-primary-500);
   }
 }
 

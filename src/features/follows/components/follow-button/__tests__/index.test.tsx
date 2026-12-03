@@ -110,6 +110,27 @@ describe('FollowButton', () => {
   });
 });
 
+describe('FollowButton — label', () => {
+  // Hover used to be React state set on mouse-enter AND focus, so right after a click (the button
+  // keeps focus) a new follower saw the button turn red and read "Unfollow". The label is stable.
+  it('keeps the label "Following" when pointed at or focused', async () => {
+    authState.user = { id: 'member-1' };
+    followService.getFollowStatus.mockResolvedValue({ is_following: true });
+    render(<FollowButton targetType="shop" targetId="shop-1" targetName="Reel Deals" />, {
+      wrapper: createWrapper(),
+    });
+    const button = await screen.findByRole('button', {
+      name: 'Following Reel Deals, activate to unfollow',
+    });
+
+    fireEvent.mouseEnter(button);
+    fireEvent.focus(button);
+
+    expect(button).toHaveTextContent('Following');
+    expect(button).not.toHaveTextContent('Unfollow');
+  });
+});
+
 describe('FollowButton — count display', () => {
   it('shows the bare count by default', async () => {
     render(<FollowButton targetType="shop" targetId="s-1" targetName="Reel Deals" />, {

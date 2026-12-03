@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .item {
   // Tab bar-specific aliases, built from tokens.
@@ -21,12 +22,15 @@
   font-family: var(--font-family-sans);
   text-decoration: none;
   cursor: pointer;
-  transition: color var(--duration-100) var(--easing-out);
+  transition: color var(--motion-quick) var(--ease-standard);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
     outline-offset: var(--focus-ring-offset);
   }
+
+  // The press acknowledges a tap; there is no hover on the bottom bar (it is a touch surface).
+  @include pressed;
 }
 
 .active {
@@ -86,15 +90,19 @@
   // Pill geometry so the hover wash matches the bar's other controls (SearchPill,
   // AccountTrigger) rather than the 8px rect inherited from the bottom-bar variant.
   border-radius: var(--radius-800);
-  transition:
-    opacity var(--duration-100) var(--easing-out),
-    background-color var(--duration-100) var(--easing-out);
 
-  // The bar had no hover affordance at all, unlike SearchPill and ContextSwitcher on the
-  // same surface. Same white-wash idiom, one step below SearchPill's 13% resting fill.
-  &:hover {
+  @include motion(control, opacity);
+
+  // On the green bar the label steps from its resting 0.7 to full strength under the pointer:
+  // one property, and the active item (already at full strength) absorbs it. The press adds the
+  // inverse white wash.
+  @include hover($not: '.active') {
     opacity: 1;
-    background: color-mix(in srgb, var(--color-white) 10%, transparent);
+  }
+
+  @include pressed {
+    opacity: 1;
+    background-color: var(--state-pressed-inverse);
   }
 
   // Active is carried by the item itself, never by a shape drawn around it. Three

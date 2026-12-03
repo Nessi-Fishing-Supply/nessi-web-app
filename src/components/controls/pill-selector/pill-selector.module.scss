@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .container {
   display: flex;
@@ -37,13 +38,11 @@
   color: var(--color-neutral-700);
   font-size: var(--font-size-500);
   cursor: pointer;
-  transition: var(--transition-basic);
   white-space: nowrap;
 
-  &:hover {
-    border-color: var(--color-primary-400);
-    background: var(--surface-overlay);
-  }
+  // The warm state layer over the raised ground; the border stays put. A selected pill absorbs
+  // hover (it used to darken to primary-700 and look pressed).
+  @include interactive-surface(var(--surface-raised), '.selected');
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -55,9 +54,5 @@
   background: var(--color-primary-500);
   color: var(--color-white);
   border-color: var(--color-primary-500);
-
-  &:hover {
-    background: var(--color-primary-700);
-    border-color: var(--color-primary-700);
-  }
+  cursor: default;
 }

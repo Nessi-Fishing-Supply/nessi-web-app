@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .wrapper {
   margin-bottom: var(--spacing-400);
   display: flex;
@@ -34,9 +36,6 @@
   line-height: var(--line-height-300);
   outline: none;
   resize: vertical;
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    box-shadow var(--duration-200) var(--easing-out);
 
   &::placeholder {
     color: var(--color-neutral-700);
@@ -46,9 +45,8 @@
     border-color: var(--color-error-500);
   }
 
-  &:hover:not(:disabled) {
-    border-color: var(--color-primary-400);
-  }
+  // Hover darkens the border one step; green is reserved for focus.
+  @include field-border('.error');
 
   &:disabled {
     background-color: var(--surface-sunken);

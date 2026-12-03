@@ -1,5 +1,6 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/touch-target' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .strip {
   display: flex;
@@ -136,9 +137,7 @@
   white-space: nowrap;
   margin-left: var(--spacing-300);
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

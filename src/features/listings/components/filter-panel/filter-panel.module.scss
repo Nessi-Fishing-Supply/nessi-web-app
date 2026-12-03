@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // Desktop sidebar — hidden by default, shown when isOpen=true (parent-controlled)
 .sidebar {
@@ -37,9 +38,7 @@
   text-align: left;
   font-weight: var(--font-weight-600);
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 }
 
 // Collapsible filter group

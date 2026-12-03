@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .shareButton {
   display: inline-flex;
   align-items: center;
@@ -10,17 +12,13 @@
   border: none;
 
   // Icon-only control on the listing detail ground, where neutral-500 is 2.08:1 — below even the
-  // 3:1 non-text floor. neutral-700 is 6.26:1, and :hover darkens a further step so the state
-  // change survives the move.
+  // 3:1 non-text floor. neutral-700 is 6.26:1. Hover is the quiet wash in that ink.
   color: var(--color-neutral-700);
   font-size: var(--font-size-900);
   cursor: pointer;
   border-radius: var(--radius-200);
-  transition: color var(--duration-200) var(--easing-out);
 
-  &:hover {
-    color: var(--color-neutral-900);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

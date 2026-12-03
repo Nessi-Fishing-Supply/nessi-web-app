@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // BottomSheet — Design System v1
 // Handle 36x4px in the sand border color, 17px semibold title, max 85vh, slide up 300ms ease-out.
@@ -160,10 +161,7 @@
     height: var(--spacing-600);
   }
 
-  &:hover {
-    background: var(--color-surface-300);
-    color: var(--color-neutral-900);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

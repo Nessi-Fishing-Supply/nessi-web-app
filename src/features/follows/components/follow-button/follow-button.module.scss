@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .wrapper {
   display: inline-flex;
   align-items: center;
@@ -12,13 +14,17 @@
   min-width: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-500);
   border: 1px solid var(--color-primary-500);
-  border-radius: var(--radius-300);
+
+  // A pill, like every other button (it was the one 8px-radius button in the app).
+  border-radius: var(--radius-800);
   background-color: transparent;
   color: var(--color-primary-500);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
   cursor: pointer;
-  transition: var(--transition-color);
+
+  // Not following: Button's ghost — a wash in its own green ink.
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -27,7 +33,12 @@
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
+  }
+
+  // A busy follow keeps full strength (aria-busy on a disabled button) and says so.
+  &[aria-busy='true'] {
+    cursor: wait;
   }
 }
 
@@ -38,24 +49,13 @@
   font-size: var(--font-size-500);
 }
 
+// Following: Button's primary fill (500 / 600 / 700), label fixed at "Following". It is a toggle
+// (aria-pressed), and clicking it unfollows, so it keeps responding to the pointer rather than
+// absorbing hover the way a selected chip does. Neutral green, never the destructive maroon.
 .following {
-  background-color: var(--color-primary-500);
-  border-color: var(--color-primary-500);
+  @include interactive-fill(primary, $border: true, $held: false);
+
   color: var(--color-white);
-
-  &:focus-visible {
-    outline-color: var(--color-primary-500);
-  }
-}
-
-.hovering {
-  background-color: var(--color-destructive-500);
-  border-color: var(--color-destructive-500);
-  color: var(--color-white);
-
-  &:focus-visible {
-    outline-color: var(--color-destructive-500);
-  }
 }
 
 .count {

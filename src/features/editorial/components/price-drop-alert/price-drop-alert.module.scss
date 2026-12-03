@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 ////////////////////
 /// Price Drop Alert
 ///
@@ -62,11 +64,9 @@
 
 .savedRowLink {
   text-decoration: none;
-  transition: var(--transition-color);
 
-  &:hover {
-    background-color: var(--surface-overlay);
-  }
+  // The warm state layer over the row's raised ground (it used to lighten to overlay).
+  @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 ////////////////////
 /// Maker Story Block
@@ -101,13 +102,10 @@
   border: 1.5px solid var(--color-primary-500);
   border-radius: var(--radius-300);
   text-decoration: none;
-  transition: var(--transition-basic);
   align-self: flex-start;
   min-height: var(--min-touch-target);
 
-  &:hover {
-    background-color: var(--color-primary-100);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

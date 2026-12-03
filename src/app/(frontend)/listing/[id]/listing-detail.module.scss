@@ -1,5 +1,6 @@
 @use '../../../../styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 /* Container owns the width and the inline gutters; this only sets the rhythm down the page. The
    72px of bottom padding is clearance for the sticky purchase bar, which is why it is larger than
@@ -29,13 +30,8 @@
     align-items: center;
     min-height: var(--min-touch-target);
     color: inherit;
-    text-decoration: none;
 
-    &:hover {
-      color: var(--text-primary);
-      text-decoration: underline;
-      text-underline-offset: var(--spacing-50);
-    }
+    @include link-underline;
 
     &:focus-visible {
       outline: 2px solid var(--color-primary-500);
@@ -303,12 +299,9 @@
   background: none;
   border: none;
   padding: var(--spacing-200) 0;
-  transition: color var(--duration-200) var(--easing-out);
 
-  &:hover:not(:disabled) {
-    color: var(--color-primary-700);
-    text-decoration: underline;
-  }
+  // Underline on hover and focus; the color stays put.
+  @include link-underline;
 
   &:disabled {
     color: var(--color-neutral-500);
@@ -387,19 +380,15 @@
   min-height: var(--height-btn-md);
   padding: var(--spacing-200) var(--spacing-500);
   border-radius: var(--radius-800);
-  background-color: var(--color-primary-500);
   color: var(--color-white);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
   line-height: var(--line-height-200);
   text-decoration: none;
-  transition: var(--transition-basic);
 
-  &:hover,
-  &:focus-visible {
-    background-color: var(--color-primary-600);
-  }
+  // Button's primary fill (500 / 600 / 700). Focus is the ring alone.
+  @include interactive-fill(primary);
 
   &:focus-visible {
     border-radius: var(--radius-800);

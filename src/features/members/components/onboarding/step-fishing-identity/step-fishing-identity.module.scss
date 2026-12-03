@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .form {
   display: flex;
@@ -27,10 +28,8 @@
   display: inline-flex;
   align-items: center;
 
-  &:hover {
-    color: var(--color-primary-700);
-    text-decoration: underline;
-  }
+  // Underline on hover and focus; the color stays put (it used to darken to primary-700).
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -92,9 +91,8 @@
     outline-offset: 2px;
   }
 
-  &:hover {
-    border-color: var(--color-neutral-500);
-  }
+  // Hover darkens the border one step (it used to lighten to neutral-500).
+  @include field-border;
 
   @include breakpoint(md) {
     max-width: 320px;

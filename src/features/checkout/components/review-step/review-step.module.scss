@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .review {
   display: flex;
@@ -42,12 +43,9 @@
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--color-primary-600);
-  text-decoration: underline;
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-primary-700);
-  }
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -137,12 +135,8 @@
 .sellerName {
   font-weight: var(--font-weight-600);
   color: var(--color-neutral-900);
-  text-decoration: none;
 
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -194,12 +188,8 @@
   font-weight: var(--font-weight-500);
   line-height: var(--line-height-200);
   color: var(--color-neutral-900);
-  text-decoration: none;
 
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

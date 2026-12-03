@@ -456,26 +456,21 @@ describe('AccountMenu', () => {
     expect(screen.queryByRole('link', { name: 'Watchlist' })).not.toBeInTheDocument();
   });
 
-  it('hovering an inactive row never reads as more selected than the actual current page (equal --surface-raised wash), and the active row carries its own accent independent of hover', () => {
-    // Both rules must resolve to the SAME background so a hover on the active row
-    // is a no-op collision, never a downgrade or an upgrade past the other.
-    const hoverBg = resolveToken(
-      colorsScss,
-      bodyAfter(itemBody, '&:hover {').match(/background:\s*var\(--([\w-]+)\)/)![1],
+  it('hovering an inactive row never reads as more selected than the actual current page, and the active row carries its own accent independent of hover', () => {
+    // The hover is the shared warm state layer, which the mixin withholds from [aria-current]
+    // rows: the current page never changes under the pointer, and an inactive row only darkens
+    // by the same small step every row in the app takes.
+    expect(itemBody).toMatch(/@include interactive-surface;/);
+    const mixins = readFileSync(
+      path.join(process.cwd(), 'src/styles/mixins/interaction.scss'),
+      'utf8',
     );
-    const activeBg = resolveToken(
-      colorsScss,
-      bodyAfter(itemBody, "&[aria-current='page'] {").match(/background:\s*var\(--([\w-]+)\)/)![1],
-    );
-    expect(hoverBg).toBe(activeBg);
+    expect(mixins).toMatch(/\$held-states:[^;]*\[aria-current\]/);
 
     const panelBg = resolveToken(colorsScss, 'surface-overlay');
-    expect(contrastRatio(hoverBg, panelBg)).toBeLessThan(1.5); // the weak wash both rely on
 
-    // The active row's actual "you are here" signal is its accent bar, which must
-    // live entirely in a property :hover never touches, so no declaration order
-    // can make hovering an inactive row erase or outshine it.
-    expect(bodyAfter(itemBody, '&:hover {')).not.toMatch(/box-shadow/);
+    // The active row's actual "you are here" signal is its accent bar, in a property the hover
+    // layer never touches.
     const activeBoxShadow = bodyAfter(itemBody, "&[aria-current='page'] {").match(
       /box-shadow:\s*inset\s+var\(--(spacing-\d+)\)\s+0\s+0\s+var\(--(color-[\w-]+)\)/,
     );

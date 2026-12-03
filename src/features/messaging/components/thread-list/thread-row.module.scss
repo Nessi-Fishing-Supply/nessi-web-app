@@ -1,8 +1,8 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
-// Warm state ramp, replacing the old white -> neutral-100 -> neutral-200 one:
-// neutral-100 is LIGHTER than --surface-overlay (1.005:1), so the old hover would
-// have gone invisible. overlay -> raised -> page keeps ~1.09-1.12:1 steps.
+// Rest on the overlay ground; hover is the warm state layer over it; the open thread is
+// --surface-raised and absorbs hover (it used to darken again under the pointer).
 .row {
   display: flex;
   align-items: center;
@@ -13,19 +13,12 @@
   text-decoration: none;
   color: inherit;
   background-color: var(--surface-overlay);
-  transition: background-color var(--duration-200) var(--easing-out);
   cursor: pointer;
 
-  &:hover {
-    background-color: var(--surface-raised);
-  }
+  @include interactive-surface(var(--surface-overlay), '.active');
 
   &.active {
     background-color: var(--surface-raised);
-
-    &:hover {
-      background-color: var(--surface-page);
-    }
   }
 
   &:focus-visible {

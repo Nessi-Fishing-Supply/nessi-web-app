@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .footer {
   background: var(--surface-nav);
@@ -69,7 +70,9 @@
   min-height: var(--min-touch-target);
   padding-inline: var(--spacing-700);
   border-radius: var(--radius-800);
-  background: var(--color-accent-500);
+
+  /* The one orange treatment: accent-500 / 400 / 600 (it used to go pale peach on hover). */
+  @include interactive-fill(accent);
 
   /* Near-black on the brand orange. White measures 3.03:1 there — the defect Phase 0 found on
      every secondary button. */
@@ -77,11 +80,6 @@
   font-size: var(--font-size-700);
   font-weight: var(--font-weight-700);
   text-decoration: none;
-  transition: background var(--duration-100) var(--easing-out);
-
-  &:hover {
-    background: var(--color-accent-300);
-  }
 
   &:focus-visible {
     outline: 2px solid var(--color-surface-100);
@@ -186,14 +184,9 @@
   padding-block: var(--spacing-100);
   font-size: var(--font-size-600);
   color: var(--color-surface-300);
-  text-decoration: none;
-  transition: color var(--duration-100) var(--easing-out);
 
-  &:hover {
-    color: var(--color-white);
-    text-decoration: underline;
-    text-underline-offset: var(--spacing-100);
-  }
+  /* Underline only; the color stays put (it used to brighten to white). */
+  @include link-underline(inverse);
 
   &:focus-visible {
     outline: 2px solid var(--color-surface-100);

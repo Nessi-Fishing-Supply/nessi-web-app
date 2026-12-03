@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 .root {
   display: flex;
   align-items: center;
@@ -52,16 +54,10 @@
   border: none;
   cursor: pointer;
   border-radius: var(--radius-200);
-  transition: background-color var(--duration-200) var(--easing-out);
 
-  /* The row is transparent and the hub panel behind it is --surface-raised, so the old
-     neutral-100 wash measured 1.094:1 against it and the hover simply did not appear.
-     --surface-page is the sand ramp's answer and separates on both grounds this row ships on:
-     1.120:1 on --surface-raised, 1.219:1 on --surface-overlay. It is the same wash
-     quantity-stepper settled on for the same problem. */
-  &:hover {
-    background-color: var(--surface-page);
-  }
+  /* The row is transparent over whatever panel holds it, so the hover is the warm state layer
+     composited over that ground: the same step every row in the app takes. */
+  @include interactive-surface;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);

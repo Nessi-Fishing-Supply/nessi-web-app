@@ -1,3 +1,5 @@
+@use '@/styles/mixins/interaction' as *;
+
 // The report dialog is a centered Modal, not a bottom sheet — DS overlay type #7. Modal's panel is
 // --surface-overlay, one step LIGHTER than the sheet ground these rules were written against, so
 // the row fills below are read against that panel.
@@ -24,7 +26,6 @@
   min-height: 44px;
   border-bottom: 1px solid var(--color-neutral-200);
   cursor: pointer;
-  transition: background-color var(--duration-200) var(--easing-out);
   background-color: var(--surface-overlay);
 
   &:last-child {
@@ -32,11 +33,8 @@
   }
 
   // The row rests level with the Modal panel (both --surface-overlay) and is defined by the list
-  // border, exactly as it was on the sheet. --surface-page is two steps darker than the panel, so
-  // the hover separates further here than it did against --surface-raised, not less.
-  &:hover {
-    background-color: var(--surface-page);
-  }
+  // border. Hover is the warm state layer over that ground; the selected reason absorbs it.
+  @include interactive-surface(var(--surface-overlay), '.reasonRowSelected');
 }
 
 .reasonRowSelected {
@@ -45,10 +43,6 @@
   // The literal rgb(30 74 64) this carried is --color-primary-500 spelled out; same wash, tokenized.
   background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
   padding-left: calc(var(--spacing-300) - 4px);
-
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
-  }
 }
 
 .radioInput {
@@ -134,7 +128,8 @@
   border: 1px solid var(--color-neutral-300);
   border-radius: var(--radius-100);
   resize: vertical;
-  transition: border-color var(--duration-200) var(--easing-out);
+
+  @include field-border;
 
   &::placeholder {
     color: var(--color-neutral-700);

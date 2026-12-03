@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/interaction' as *;
 
 // ONE accordion, two named treatments.
 
@@ -48,15 +49,12 @@
   text-align: left;
   font-family: var(--font-family-sans);
 
-  // Shared hover cue. Both variants move the title and the chevron, because on the warm sand ramp
-  // the biggest fill step available between two adjacent surfaces is only 1.29:1 — real, but far
-  // too quiet to be the sole affordance on a header this wide.
-  &:hover .title {
-    color: var(--color-primary-500);
-  }
-
-  &:hover .chevron {
-    color: var(--color-surface-900);
+  // Shared hover cue: the chevron steps one tone darker along its own sand ramp. The title keeps
+  // its color — it used to turn green, which is the link and focus color.
+  .chevron {
+    @include hover-from('.header') {
+      color: var(--color-surface-900);
+    }
   }
 }
 
@@ -67,12 +65,9 @@
     padding: var(--spacing-400) var(--spacing-500);
   }
 
-  // A boxed header has room for a fill wash on top of the shared title and chevron shift.
-  // --surface-sunken is two rungs above the card's own --surface-raised fill and gives 1.29:1,
-  // the widest step this ramp offers; --surface-page would give 1.12:1 against the new fill.
-  &:hover {
-    background: var(--surface-sunken);
-  }
+  // A boxed header also takes the warm state layer over the card's own ground, the same step
+  // every row in the app takes.
+  @include interactive-surface;
 
   // The card clips to its radius, so the ring has to sit inside the border box or it is cut off.
   &:focus-visible {
@@ -100,7 +95,6 @@
   font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
   color: var(--color-neutral-900);
-  transition: color var(--duration-200) var(--easing-out);
 }
 
 // A boxed panel's header is a page-level section heading ("Fishing Identity", "Shipping

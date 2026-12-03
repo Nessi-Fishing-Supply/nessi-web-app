@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/typography' as *;
+@use '@/styles/mixins/interaction' as *;
 
 .container {
   display: flex;
@@ -19,13 +20,10 @@
   padding: 0;
   font-size: var(--font-size-500);
   color: var(--color-neutral-700);
-  text-decoration: underline;
   cursor: pointer;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-neutral-900);
-  }
+  // Always underlined; the line firms on hover and the color stays put.
+  @include link-underline(prose);
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
@@ -72,16 +70,13 @@
   background: transparent;
   resize: vertical;
   outline: none;
-  transition: border-color var(--duration-200) var(--easing-out);
   font-family: inherit;
 
   &::placeholder {
     color: var(--color-neutral-700);
   }
 
-  &:hover {
-    border-color: var(--color-primary-400);
-  }
+  @include field-border;
 
   &:focus {
     border-color: var(--color-primary-400);
@@ -118,13 +113,8 @@
   font-size: var(--font-size-500);
   color: var(--color-neutral-700);
   cursor: pointer;
-  text-decoration: none;
 
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-    color: var(--color-neutral-900);
-  }
+  @include link-underline;
 
   &:focus-visible {
     outline: 2px solid var(--color-primary-500);
