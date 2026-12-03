@@ -52,7 +52,7 @@ function isDesktop(): boolean {
 export default function ListingsDashboard() {
   const router = useRouter();
   const { showToast } = useToast();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState<DashboardStatusTab>('all');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SellerListingSort>('newest');
@@ -89,7 +89,9 @@ export default function ListingsDashboard() {
     [allListings, activeTab, query, sort, now],
   );
 
-  if (!isAuthenticated) {
+  // Only a visitor known to be signed out gets this line. While the session resolves the page
+  // renders as normal (the listings query shows its skeleton), never "Sign in" to a member.
+  if (!authLoading && !isAuthenticated) {
     return <p>Sign in to see your listings.</p>;
   }
 

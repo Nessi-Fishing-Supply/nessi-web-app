@@ -34,7 +34,7 @@ import {
 import { useIncrementViewCount, useDuplicateListing } from '@/features/listings/hooks/use-listings';
 import { addRecentlyViewed } from '@/features/recently-viewed';
 import { useToast } from '@/components/indicators/toast/context';
-import { useAuth } from '@/features/auth/context';
+import { useMemberAction } from '@/features/auth/hooks/use-member-action';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
 import useContextStore from '@/features/context/stores/context-store';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
@@ -62,7 +62,8 @@ export default function ListingDetail({
 }: Props) {
   const router = useRouter();
   const { showToast } = useToast();
-  const { isAuthenticated, user } = useAuth();
+  const offerAction = useMemberAction();
+  const messageAction = useMemberAction();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [isOfferSheetOpen, setIsOfferSheetOpen] = useState(false);
@@ -142,48 +143,48 @@ export default function ListingDetail({
     });
   }
 
-  function handleMessageSeller() {
-    if (!isAuthenticated) {
-      useAuthModalStore.getState().openLogin({
-        reason: 'message-seller',
-        subject: sellerDisplayName,
-        continueWith: {
-          kind: 'run',
-          run: (userId) =>
-            createThread({
-              type: 'inquiry',
-              participantIds: [userId, listing.seller_id],
-              roles: ['buyer', 'seller'],
-              listingId: listing.id,
-            }),
-        },
-      });
-      return;
-    }
+  function openInquiry(userId: string) {
     createThread({
       type: 'inquiry',
-      participantIds: [user!.id, listing.seller_id],
+      participantIds: [userId, listing.seller_id],
       roles: ['buyer', 'seller'],
       listingId: listing.id,
     });
   }
 
+  // Both wait for the session when it is not known yet: a signed-in member who taps before the
+  // app has read their session must get the conversation or the offer sheet, never the sign-in
+  // sheet (useMemberAction).
+  function handleMessageSeller() {
+    messageAction.run({
+      member: (userId) => openInquiry(userId),
+      guest: () =>
+        useAuthModalStore.getState().openLogin({
+          reason: 'message-seller',
+          subject: sellerDisplayName,
+          continueWith: { kind: 'run', run: (userId) => openInquiry(userId) },
+        }),
+    });
+  }
+
   function handleMakeOffer() {
-    if (!isAuthenticated) {
-      useAuthModalStore.getState().openLogin({
-        reason: 'make-offer',
-        subject: listing.title,
-        continueWith: { kind: 'run', run: () => setIsOfferSheetOpen(true) },
-      });
-      return;
-    }
-    if (offersUnavailable) {
-      setOfferNote(
-        "You blocked this seller, so you can't make offers or message them. Unblock them in Account settings to trade again.",
-      );
-      return;
-    }
-    setIsOfferSheetOpen(true);
+    offerAction.run({
+      member: () => {
+        if (offersUnavailable) {
+          setOfferNote(
+            "You blocked this seller, so you can't make offers or message them. Unblock them in Account settings to trade again.",
+          );
+          return;
+        }
+        setIsOfferSheetOpen(true);
+      },
+      guest: () =>
+        useAuthModalStore.getState().openLogin({
+          reason: 'make-offer',
+          subject: listing.title,
+          continueWith: { kind: 'run', run: () => setIsOfferSheetOpen(true) },
+        }),
+    });
   }
 
   function handlePhotoTap(index: number) {
@@ -368,6 +369,7 @@ export default function ListingDetail({
                   fullWidth
                   outline
                   onClick={handleMakeOffer}
+                  loading={offerAction.busy}
                   aria-describedby={offerNote ? 'listing-offer-note' : undefined}
                 >
                   Make an offer
@@ -418,6 +420,7 @@ export default function ListingDetail({
                   fullWidth
                   outline
                   onClick={handleMakeOffer}
+                  loading={offerAction.busy}
                   aria-describedby={offerNote ? 'listing-offer-note' : undefined}
                 >
                   Make an offer
@@ -432,7 +435,7 @@ export default function ListingDetail({
                   className={styles.messageLink}
                   onClick={handleMessageSeller}
                   disabled={isThreadPending}
-                  aria-busy={isThreadPending}
+                  aria-busy={isThreadPending || messageAction.busy}
                 >
                   {isThreadPending ? 'Opening chat...' : 'Message seller'}
                 </button>

@@ -187,15 +187,12 @@ test('a used offer reads as bought and sold, with no checkout left in the thread
   await buyerSide.context.close();
 });
 
-// DEFECT: a signed-in member who taps "Make an offer" (or "Message seller") while the page is still
-// looking up who they are gets the guest's "Sign in to make an offer on …" sheet with an email and
-// password form, although they are signed in. The buttons wake on hydration (ReadyGate), but
-// `handleMakeOffer` / `handleMessageSeller` in src/app/(frontend)/listing/[id]/listing-detail.tsx
-// read `isAuthenticated` from useAuth() without waiting for `isLoading`, so "not known yet" is
-// treated as "guest". Seen unprovoked in a full run (desktop, the journey above, tap 390ms after
-// navigation, before the client had read its session). Here the session read is slowed by two
-// seconds so the gap is wide enough to tap in every time.
-test.fixme('a signed-in member who taps “Make an offer” at once gets the offer sheet, not a sign-in', async ({
+// Regression: a signed-in member who tapped "Make an offer" (or "Message seller") while the page
+// was still looking up who they were got the guest's "Sign in to make an offer on …" sheet, because
+// "not known yet" was treated as "guest". Member-only actions now go through useMemberAction
+// (src/features/auth/hooks/use-member-action.ts), which holds the tap until the session resolves.
+// The session read is slowed by two seconds so the gap is wide enough to tap in every time.
+test('a signed-in member who taps “Make an offer” at once gets the offer sheet, not a sign-in', async ({
   page,
   browser,
 }, testInfo) => {

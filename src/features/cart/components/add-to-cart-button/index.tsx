@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Button from '@/components/controls/button';
 import { useAuth } from '@/features/auth/context';
+import { useMemberAction } from '@/features/auth/hooks/use-member-action';
 import { useToast } from '@/components/indicators/toast/context';
 import { useAddToCart, useCart } from '@/features/cart/hooks/use-cart';
 import { useGuestCart } from '@/features/cart/hooks/use-guest-cart';
@@ -42,6 +43,7 @@ export default function AddToCartButton({
   emphasis = 'secondary',
 }: AddToCartButtonProps) {
   const { user } = useAuth();
+  const memberAction = useMemberAction();
   const { showToast } = useToast();
   const addToCart = useAddToCart();
   const cartQuery = useCart();
@@ -133,13 +135,11 @@ export default function AddToCartButton({
     // 'duplicate' is handled silently since isAlreadyInCart check above catches it on re-render
   }
 
+  // Before the session is known the tap waits: a signed-in member's item belongs in their account
+  // cart, not the device's guest cart (useMemberAction).
   function handleClick() {
     focusInCartLink.current = true;
-    if (user) {
-      handleAuthAdd();
-    } else {
-      handleGuestAdd();
-    }
+    memberAction.run({ member: handleAuthAdd, guest: handleGuestAdd });
   }
 
   return (
@@ -148,7 +148,7 @@ export default function AddToCartButton({
         variant={emphasis === 'primary' ? 'primary' : 'secondary'}
         outline={emphasis !== 'primary'}
         fullWidth={fullWidth}
-        loading={addToCart.isPending}
+        loading={addToCart.isPending || memberAction.busy}
         onClick={handleClick}
         ariaLabel="Add to cart"
       >

@@ -253,7 +253,6 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
               variant="primary"
               onClick={handleSlugConfirm}
               loading={updateShopSlug.isPending}
-              title="Change your handle?"
             >
               Yes, change handle
             </Button>

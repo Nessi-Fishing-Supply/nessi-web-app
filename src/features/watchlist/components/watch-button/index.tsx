@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
-import { useAuth } from '@/features/auth/context';
+import { useMemberAction } from '@/features/auth/hooks/use-member-action';
 import { useToast } from '@/components/indicators/toast/context';
 import { getWatchStatus } from '@/features/watchlist/services/watchlist';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
@@ -18,7 +18,7 @@ interface WatchButtonProps {
 }
 
 export default function WatchButton({ listingId, listingTitle, className }: WatchButtonProps) {
-  const { isAuthenticated } = useAuth();
+  const memberAction = useMemberAction();
   const { showToast } = useToast();
 
   const { data: statusData, isLoading: isStatusLoading } = useWatchStatus(listingId);
@@ -35,6 +35,28 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
     },
   });
 
+  // Save unless the server says it is already saved. Used after sign-in and for a tap that came
+  // before the session was known, when this render never had the member's saved state.
+  const saveUnlessSaved = useCallback(() => {
+    getWatchStatus(listingId)
+      .then((status) => {
+        if (status.is_watching) return;
+        mutate(false);
+        showToast({
+          type: 'success',
+          message: 'Saved',
+          description: "We'll tell you if the price drops.",
+        });
+      })
+      .catch(() => {
+        showToast({
+          type: 'error',
+          message: 'Couldn’t save this listing',
+          description: 'Check your connection and try again.',
+        });
+      });
+  }, [listingId, mutate, showToast]);
+
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
@@ -42,63 +64,46 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
       // keyboard user's focus stays on it (audit A-S1).
       if (isPending || isStatusLoading) return;
 
-      if (!isAuthenticated) {
+      memberAction.run({
+        member: (_userId, { deferred }) => {
+          if (deferred) {
+            saveUnlessSaved();
+            return;
+          }
+          const wasWatching = isWatching;
+          mutate(isWatching);
+          if (wasWatching) {
+            showToast({
+              type: 'success',
+              message: 'Removed from Saved',
+              description: 'You will no longer receive alerts.',
+            });
+          } else {
+            showToast({
+              type: 'success',
+              message: 'Saved',
+              description: "We'll tell you if the price drops.",
+            });
+          }
+        },
         // The sign-in dialog is the gate; once signed in the listing is saved, unless it already
         // was (a returning member may have saved it on another device).
-        useAuthModalStore.getState().openLogin({
-          reason: 'save-listing',
-          subject: listingTitle ?? null,
-          continueWith: {
-            kind: 'run',
-            run: () => {
-              getWatchStatus(listingId)
-                .then((status) => {
-                  if (status.is_watching) return;
-                  mutate(false);
-                  showToast({
-                    type: 'success',
-                    message: 'Saved',
-                    description: "We'll tell you if the price drops.",
-                  });
-                })
-                .catch(() => {
-                  showToast({
-                    type: 'error',
-                    message: 'Couldn’t save this listing',
-                    description: 'Check your connection and try again.',
-                  });
-                });
-            },
-          },
-        });
-        return;
-      }
-
-      const wasWatching = isWatching;
-      mutate(isWatching);
-
-      if (wasWatching) {
-        showToast({
-          type: 'success',
-          message: 'Removed from Saved',
-          description: 'You will no longer receive alerts.',
-        });
-      } else {
-        showToast({
-          type: 'success',
-          message: 'Saved',
-          description: "We'll tell you if the price drops.",
-        });
-      }
+        guest: () =>
+          useAuthModalStore.getState().openLogin({
+            reason: 'save-listing',
+            subject: listingTitle ?? null,
+            continueWith: { kind: 'run', run: () => saveUnlessSaved() },
+          }),
+      });
     },
     [
-      isAuthenticated,
       isPending,
       isStatusLoading,
       isWatching,
-      listingId,
       listingTitle,
+      memberAction,
       mutate,
+      saveUnlessSaved,
       showToast,
     ],
   );
@@ -117,7 +122,7 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
       aria-disabled={isInert || undefined}
       aria-label={ariaLabel}
       aria-pressed={isWatching}
-      aria-busy={isPending}
+      aria-busy={isPending || memberAction.busy}
     >
       {isWatching ? (
         <FaHeart className={styles.icon} aria-hidden="true" />

@@ -40,6 +40,7 @@ beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
   authState.user = null;
+  authState.isLoading = false;
   useAuthModalStore.getState().reset();
   followService.getFollowStatus.mockResolvedValue({ is_following: false });
   followService.getFollowerCount.mockResolvedValue({ count: 12 });
@@ -130,5 +131,33 @@ describe('FollowButton — count display', () => {
     );
     await waitFor(() => expect(followService.getFollowerCount).toHaveBeenCalled());
     expect(screen.queryByText('12')).not.toBeInTheDocument();
+  });
+});
+
+describe('FollowButton before the session is known', () => {
+  it('is not disabled while the session resolves, so the tap is kept', () => {
+    authState.isLoading = true;
+    render(<FollowButton targetType="shop" targetId="shop-1" targetName="Reel Deals" />, {
+      wrapper: createWrapper(),
+    });
+    expect(screen.getByRole('button', { name: 'Follow Reel Deals' })).not.toBeDisabled();
+  });
+
+  it('a signed-in member who taps while the session resolves follows, and is never gated', async () => {
+    authState.isLoading = true;
+    followService.followTarget.mockResolvedValue({ success: true });
+    const view = render(
+      <FollowButton targetType="shop" targetId="shop-1" targetName="Reel Deals" />,
+      { wrapper: createWrapper() },
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Follow Reel Deals' }));
+    expect(useAuthModalStore.getState().modal).toBeNull();
+
+    authState.isLoading = false;
+    authState.user = { id: 'member-1' };
+    view.rerender(<FollowButton targetType="shop" targetId="shop-1" targetName="Reel Deals" />);
+
+    expect(useAuthModalStore.getState().modal).toBeNull();
+    await waitFor(() => expect(followService.followTarget).toHaveBeenCalledWith('shop', 'shop-1'));
   });
 });

@@ -205,7 +205,7 @@ import { FollowButton } from '@/features/follows';
 - **409/404 handling** — `useFollowToggle` checks `error instanceof FetchError && (error.status === 409 || error.status === 404)` and routes to `onSuccess` instead of `onError`. These are not user-facing errors — they indicate the state was already correct.
 - **DELETE via query params** — The unfollow endpoint (`DELETE /api/follows`) reads `target_type` and `target_id` from `searchParams` (not the request body) because `DELETE` requests with bodies are unreliable in some clients. `unfollowTarget` in the client service builds the query string accordingly.
 - **Self-follow guard** — Blocking self-follows for `target_type = 'member'` is enforced at both the DB level (CHECK constraint) and the application layer (`createFollowServer` throws before the Supabase insert).
-- **Auth gate pattern** — `FollowButton` checks `useAuth().isAuthenticated` before calling the follow mutation. Unauthenticated users get the shared login modal (`useAuthModalStore.getState().openLogin()`) — never a toast as the gate, never a link to `/auth/login` — and stay on the current page. Reuse this for any social action that requires auth.
+- **Auth gate pattern** — `FollowButton` runs the follow through `useMemberAction()` (`src/features/auth/hooks/use-member-action.ts`), which waits while the session is still resolving instead of treating the visitor as a guest. Unauthenticated users get the shared login modal (`useAuthModalStore.getState().openLogin()`) — never a toast as the gate, never a link to `/auth/login` — and stay on the current page. Reuse this for any social action that requires auth.
 
 ## Directory Structure
 

@@ -2,7 +2,7 @@
 
 import { endSentence } from '@/features/shared/utils/sentence';
 import { useCallback, useState } from 'react';
-import { useAuth } from '@/features/auth/context';
+import { useMemberAction } from '@/features/auth/hooks/use-member-action';
 import { useToast } from '@/components/indicators/toast/context';
 import { getFollowStatus } from '@/features/follows/services/follow';
 import { useFollowStatus } from '@/features/follows/hooks/use-follow-status';
@@ -22,7 +22,7 @@ export default function FollowButton({
   showCount = true,
   className,
 }: FollowButtonProps) {
-  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const memberAction = useMemberAction();
   const { showToast } = useToast();
   const [isHovered, setIsHovered] = useState(false);
 
@@ -44,58 +44,66 @@ export default function FollowButton({
     },
   });
 
+  // Follow unless the server says it already is. Used after sign-in and for a tap that came
+  // before the session was known, when this render never had the member's follow state.
+  const followUnlessFollowing = useCallback(() => {
+    getFollowStatus(targetType, targetId)
+      .then((status) => {
+        if (status.is_following) return;
+        mutate(false);
+        showToast({
+          message: 'Following',
+          description: endSentence(`You are now following ${targetName}`),
+          type: 'success',
+        });
+      })
+      .catch(() => {
+        showToast({
+          message: 'Couldn’t follow this seller',
+          description: 'Check your connection and try again.',
+          type: 'error',
+        });
+      });
+  }, [mutate, showToast, targetName, targetType, targetId]);
+
   const handleClick = useCallback(() => {
-    if (!isAuthenticated) {
+    memberAction.run({
+      member: (_userId, { deferred }) => {
+        if (deferred) {
+          followUnlessFollowing();
+          return;
+        }
+        const wasFollowing = isFollowing;
+        mutate(isFollowing);
+        if (wasFollowing) {
+          showToast({
+            message: 'Unfollowed',
+            description: endSentence(`You unfollowed ${targetName}`),
+            type: 'success',
+          });
+        } else {
+          showToast({
+            message: 'Following',
+            description: endSentence(`You are now following ${targetName}`),
+            type: 'success',
+          });
+        }
+      },
       // The sign-in dialog is the gate (never a toast); the user stays on this page and, once
       // signed in, the follow they asked for goes through. The status is read fresh because the
       // guest never fetched it, and a returning member may already follow this target.
-      useAuthModalStore.getState().openLogin({
-        reason: 'follow',
-        subject: targetName,
-        continueWith: {
-          kind: 'run',
-          run: () => {
-            getFollowStatus(targetType, targetId)
-              .then((status) => {
-                if (status.is_following) return;
-                mutate(false);
-                showToast({
-                  message: 'Following',
-                  description: endSentence(`You are now following ${targetName}`),
-                  type: 'success',
-                });
-              })
-              .catch(() => {
-                showToast({
-                  message: 'Couldn’t follow this seller',
-                  description: 'Check your connection and try again.',
-                  type: 'error',
-                });
-              });
-          },
-        },
-      });
-      return;
-    }
-    const wasFollowing = isFollowing;
-    mutate(isFollowing);
-    if (wasFollowing) {
-      showToast({
-        message: 'Unfollowed',
-        description: endSentence(`You unfollowed ${targetName}`),
-        type: 'success',
-      });
-    } else {
-      showToast({
-        message: 'Following',
-        description: endSentence(`You are now following ${targetName}`),
-        type: 'success',
-      });
-    }
-  }, [isAuthenticated, isFollowing, mutate, showToast, targetName, targetType, targetId]);
+      guest: () =>
+        useAuthModalStore.getState().openLogin({
+          reason: 'follow',
+          subject: targetName,
+          continueWith: { kind: 'run', run: () => followUnlessFollowing() },
+        }),
+    });
+  }, [memberAction, isFollowing, mutate, showToast, targetName, followUnlessFollowing]);
 
-  // A guest's status query is disabled, so it is never "loading"; the button stays live.
-  const isDisabled = isPending || isAuthLoading || isStatusLoading;
+  // A guest's status query is disabled, so it is never "loading"; the button stays live. While the
+  // session resolves it stays live too: useMemberAction holds the tap until the session is known.
+  const isDisabled = isPending || isStatusLoading;
 
   let buttonText = 'Follow';
   if (isFollowing) {
@@ -128,7 +136,7 @@ export default function FollowButton({
         disabled={isDisabled}
         aria-pressed={isFollowing}
         aria-label={ariaLabel}
-        aria-busy={isPending}
+        aria-busy={isPending || memberAction.busy}
       >
         {buttonText}
       </button>

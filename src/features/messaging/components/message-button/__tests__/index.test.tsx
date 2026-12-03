@@ -39,6 +39,7 @@ beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
   authState.user = null;
+  authState.isLoading = false;
   useAuthModalStore.getState().reset();
 });
 
@@ -92,5 +93,28 @@ describe('MessageButton', () => {
       roles: ['initiator', 'recipient'],
     });
     expect(useAuthModalStore.getState().modal).toBeNull();
+  });
+});
+
+describe('MessageButton before the session is known', () => {
+  it('a signed-in member who taps while the session resolves opens the thread, never the gate', async () => {
+    authState.isLoading = true;
+    createThread.mockResolvedValue({ id: 'thread-8' });
+    const view = render(<MessageButton participantId="member-2" participantName="Alex" />, {
+      wrapper: createWrapper(),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Message Alex' }));
+    expect(useAuthModalStore.getState().modal).toBeNull();
+    expect(createThread).not.toHaveBeenCalled();
+
+    authState.isLoading = false;
+    authState.user = { id: 'member-1' };
+    view.rerender(<MessageButton participantId="member-2" participantName="Alex" />);
+
+    expect(useAuthModalStore.getState().modal).toBeNull();
+    await waitFor(() => expect(createThread).toHaveBeenCalled());
+    expect(createThread.mock.calls[0][0]).toMatchObject({
+      participantIds: ['member-1', 'member-2'],
+    });
   });
 });

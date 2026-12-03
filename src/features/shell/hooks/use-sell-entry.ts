@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/context';
 import useContextStore from '@/features/context/stores/context-store';
@@ -11,13 +11,16 @@ import { hasAccess } from '@/features/shops/utils/check-permission';
 export interface SellEntry {
   /** Runs the Sell decision tree. `opener` becomes the gate sheet's / auth modal's focus-return target. */
   onSell: (opener?: HTMLElement | null) => void;
-  /** Auth, member row or shop permissions still resolving — render `aria-busy`, taps are no-ops. */
+  /**
+   * Auth, member row or shop permissions still resolving — render `aria-busy`. A tap made now is
+   * held and decided once they resolve, so a signed-in member is never shown the guest gate.
+   */
   busy: boolean;
 }
 
 /**
  * One decision tree for the FAB, the lg Sell pill, the hub actions and /sell's SellCta:
- * 1. resolving → no-op · 2. guest → gate('sell-guest', {kind:'sell'}) · 3. shop ctx → wizard or
+ * 1. resolving → hold the tap until resolved (the latest tap wins) · 2. guest → gate('sell-guest', {kind:'sell'}) · 3. shop ctx → wizard or
  * gate('sell-no-permission') · 4. member with is_seller === false → SellerOnboardingModal ·
  * 5. seller → /dashboard/listings/new.
  */
@@ -41,17 +44,16 @@ export function useSellEntry(): SellEntry {
   const canCreateListings = hasAccess(permissions, 'listings');
   const isSeller = memberQuery.data?.is_seller;
 
-  const onSell = useCallback(
-    (opener?: HTMLElement | null) => {
-      if (busy) return;
+  const decide = useCallback(
+    (opener: HTMLElement | null) => {
       const shell = useShellStore.getState();
       if (!isAuthenticated) {
-        shell.openGate('sell-guest', opener ?? null, { kind: 'sell' });
+        shell.openGate('sell-guest', opener, { kind: 'sell' });
         return;
       }
       if (isShopCtx) {
         if (canCreateListings) router.push('/dashboard/listings/new');
-        else shell.openGate('sell-no-permission', opener ?? null, null);
+        else shell.openGate('sell-no-permission', opener, null);
         return;
       }
       if (isSeller === false) {
@@ -61,7 +63,28 @@ export function useSellEntry(): SellEntry {
       // POST /api/listings has no is_seller check, so routing straight to the wizard is safe.
       router.push('/dashboard/listings/new');
     },
-    [busy, isAuthenticated, isShopCtx, canCreateListings, isSeller, router],
+    [isAuthenticated, isShopCtx, canCreateListings, isSeller, router],
+  );
+
+  // The same rule as useMemberAction: "not known yet" is not "guest". A tap while busy waits here
+  // and is decided once, when everything it depends on has resolved.
+  const pending = useRef<{ opener: HTMLElement | null } | null>(null);
+  useEffect(() => {
+    if (busy || !pending.current) return;
+    const { opener } = pending.current;
+    pending.current = null;
+    decide(opener);
+  }, [busy, decide]);
+
+  const onSell = useCallback(
+    (opener?: HTMLElement | null) => {
+      if (busy) {
+        pending.current = { opener: opener ?? null };
+        return;
+      }
+      decide(opener ?? null);
+    },
+    [busy, decide],
   );
 
   return { onSell, busy };

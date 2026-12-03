@@ -16,7 +16,8 @@ vi.mock('next/navigation', () => ({
 const showToast = vi.hoisted(() => vi.fn());
 vi.mock('@/components/indicators/toast/context', () => ({ useToast: () => ({ showToast }) }));
 
-vi.mock('@/features/auth/context', () => ({ useAuth: () => ({ isAuthenticated: true }) }));
+const authState = vi.hoisted(() => ({ isAuthenticated: true, isLoading: false }));
+vi.mock('@/features/auth/context', () => ({ useAuth: () => ({ ...authState }) }));
 
 const hooks = vi.hoisted(() => ({
   listings: [] as SellerListing[],
@@ -63,6 +64,8 @@ function make(overrides: Partial<SellerListing> = {}): SellerListing {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  authState.isAuthenticated = true;
+  authState.isLoading = false;
   hooks.listings = [make()];
   if (!document.getElementById('modal-root')) {
     const el = document.createElement('div');
@@ -77,6 +80,22 @@ async function openMenu(title = 'Shimano Stradic FL 2500') {
   fireEvent.click(screen.getByRole('button', { name: `Actions for ${title}` }));
   return screen.findByRole('dialog', { name: title });
 }
+
+describe('while the session resolves', () => {
+  it('never tells a member to sign in; the page renders as normal', () => {
+    authState.isAuthenticated = false;
+    authState.isLoading = true;
+    render(<ListingsDashboard />);
+    expect(screen.queryByText(/sign in to see your listings/i)).toBeNull();
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+  });
+
+  it('a visitor known to be signed out is told to sign in', () => {
+    authState.isAuthenticated = false;
+    render(<ListingsDashboard />);
+    expect(screen.getByText(/sign in to see your listings/i)).toBeInTheDocument();
+  });
+});
 
 describe('listing actions menu → dialogs', () => {
   it('Mark as sold opens its dialog and confirms through the status mutation', async () => {

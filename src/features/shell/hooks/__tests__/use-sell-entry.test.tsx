@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, waitFor, cleanup } from '@testing-library/react';
+import { renderHook, waitFor, cleanup, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import useContextStore from '@/features/context/stores/context-store';
@@ -89,23 +89,60 @@ describe('useSellEntry', () => {
     expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it('auth loading → busy, tap is a no-op', () => {
+  it('auth loading → busy; the tap waits and does nothing yet', () => {
     authState.isLoading = true;
     const { result } = renderHook(() => useSellEntry(), { wrapper: createWrapper() });
     expect(result.current.busy).toBe(true);
-    result.current.onSell(null);
+    act(() => result.current.onSell(null));
     expect(useShellStore.getState().gate).toBeNull();
     expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it('member row loading → busy, tap is a no-op', () => {
+  it('a tap while the session resolves, for a signed-in seller → the wizard, never the guest gate', async () => {
+    authState.isLoading = true;
+    getMember.mockResolvedValue(memberRow(true));
+    const { result, rerender } = renderHook(() => useSellEntry(), { wrapper: createWrapper() });
+    act(() => result.current.onSell(null));
+
+    authState.isLoading = false;
     authState.user = { id: 'u1' };
-    getMember.mockReturnValue(new Promise(() => {}));
+    rerender();
+
+    await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/dashboard/listings/new'));
+    expect(nav.push).toHaveBeenCalledTimes(1);
+    expect(useShellStore.getState().gate).toBeNull();
+  });
+
+  it('a tap while the session resolves, for a guest → the sell-guest gate once', () => {
+    authState.isLoading = true;
+    const opener = document.createElement('button');
+    const { result, rerender } = renderHook(() => useSellEntry(), { wrapper: createWrapper() });
+    act(() => result.current.onSell(opener));
+
+    authState.isLoading = false;
+    rerender();
+    expect(useShellStore.getState().gate).toEqual({
+      reason: 'sell-guest',
+      returnFocusTo: opener,
+      continueWith: { kind: 'sell' },
+    });
+    useShellStore.getState().closeGate();
+    rerender();
+    expect(useShellStore.getState().gate).toBeNull();
+  });
+
+  it('member row loading → busy; the tap waits for it', async () => {
+    authState.user = { id: 'u1' };
+    let resolveMember: (row: unknown) => void = () => {};
+    getMember.mockReturnValue(new Promise((resolve) => (resolveMember = resolve)));
     const { result } = renderHook(() => useSellEntry(), { wrapper: createWrapper() });
     expect(result.current.busy).toBe(true);
-    result.current.onSell(null);
+    act(() => result.current.onSell(null));
     expect(useShellStore.getState().sellerOnboardingOpen).toBe(false);
     expect(nav.push).not.toHaveBeenCalled();
+
+    resolveMember(memberRow(false));
+    await waitFor(() => expect(useShellStore.getState().sellerOnboardingOpen).toBe(true));
   });
 
   it('non-seller → opens the shared SellerOnboardingModal', async () => {
