@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -31,6 +32,8 @@ interface ToastData {
 
 interface QueuedToast extends ToastData {
   id: string;
+  /** Order of arrival, so the stack can tell toasts raised before a dialog opened from those after. */
+  seq: number;
   /** The person pressed or typed something after it appeared, so it now belongs to this page. */
   settled: boolean;
 }
@@ -46,6 +49,25 @@ interface ToastContextType {
  */
 export const MAX_VISIBLE_TOASTS = 2;
 
+/** The open dialog surfaces, innermost last. A closed SlidePanel stays mounted but `inert`. */
+const OPEN_DIALOG_SELECTOR = '[aria-modal="true"]:not([inert])';
+
+/**
+ * Which edge of the viewport the toast stack takes while a dialog is open: the top when the dialog
+ * leaves room above it for the whole stack (a bottom sheet tops out at 85vh, so its grabber, title
+ * and close button are never under a toast), otherwise the bottom (a full-height panel such as the
+ * phone's order detail keeps its close button and title at the top).
+ */
+export function chooseOverlayEdge(
+  dialog: { top: number; bottom: number } | null,
+  stackHeight: number,
+): 'top' | 'bottom' {
+  if (!dialog || dialog.top >= stackHeight) return 'top';
+  // No room above: the bottom, whether the dialog leaves room there (a centered dialog) or not (a
+  // full-height panel, whose scrolling content is the least costly thing to cover briefly).
+  return 'bottom';
+}
+
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
@@ -56,7 +78,12 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const showToast = useCallback((data: ToastData) => {
     nextId.current += 1;
-    const queued: QueuedToast = { ...data, id: `toast-${nextId.current}`, settled: false };
+    const queued: QueuedToast = {
+      ...data,
+      id: `toast-${nextId.current}`,
+      seq: nextId.current,
+      settled: false,
+    };
     setToasts((current) => [...current, queued].slice(-MAX_VISIBLE_TOASTS));
   }, []);
 
@@ -96,6 +123,32 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   const stackRef = useRef<HTMLDivElement>(null);
 
+  // When a dialog opens, the toasts already up are held until it closes ("Added to cart" must not
+  // follow the guest into the sign-in sheet). A toast raised WHILE it is open is feedback for
+  // something done in it ("Marked as arrived", "Report sent" in the phone's order sheet), so it
+  // shows at once. Recorded during render (React's derived-state pattern) so a held toast is never
+  // painted for a frame first: `holdThrough` is the newest toast that existed when it opened.
+  const [overlayHold, setOverlayHold] = useState({ open: false, holdThrough: 0 });
+  if (overlayHold.open !== overlayOpen) {
+    setOverlayHold({ open: overlayOpen, holdThrough: toasts[toasts.length - 1]?.seq ?? 0 });
+  }
+  const isHeld = (toast: QueuedToast) =>
+    overlayOpen && toast.type !== 'error' && toast.seq <= overlayHold.holdThrough;
+
+  // While a dialog is open, the stack takes the viewport edge the dialog leaves free.
+  const [overlayEdge, setOverlayEdge] = useState<'top' | 'bottom'>('top');
+  useLayoutEffect(() => {
+    if (!overlayOpen || !stackRef.current) return;
+    const dialogs = document.querySelectorAll<HTMLElement>(OPEN_DIALOG_SELECTOR);
+    const dialog = dialogs[dialogs.length - 1];
+    setOverlayEdge(
+      chooseOverlayEdge(
+        dialog ? dialog.getBoundingClientRect() : null,
+        stackRef.current.offsetHeight,
+      ),
+    );
+  }, [overlayOpen, toasts]);
+
   // A press on a toast is never a press "outside" whatever dialog, sheet or menu is open under it.
   // Every outside-press dismiss in the app listens for mousedown on the document (useOverlay,
   // useMenu, the account menu, site search), so stopping it here exempts toasts from all of them
@@ -124,7 +177,7 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       const target = returnFocusRef.current;
       returnFocusRef.current = null;
       // Back to where Alt+T came from; failing that, into the open dialog, else the page heading.
-      const dialogs = document.querySelectorAll<HTMLElement>('[aria-modal="true"]');
+      const dialogs = document.querySelectorAll<HTMLElement>(OPEN_DIALOG_SELECTOR);
       restoreFocus(target?.isConnected ? target : dialogs[dialogs.length - 1]);
     }
     setToasts((current) => current.filter((toast) => toast.id !== id));
@@ -165,15 +218,16 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         aria-live="polite"
         aria-relevant="additions"
         data-overlay-open={overlayOpen ? '' : undefined}
+        data-overlay-edge={overlayOpen ? overlayEdge : undefined}
       >
         {toasts.map((toast) => (
           <Toast
             key={toast.id}
             toastId={toast.id}
             visible
-            // While a dialog is open a non-urgent toast waits (announced, not painted, not
-            // counting down) so it never covers the dialog's controls. Errors show at once.
-            held={overlayOpen && toast.type !== 'error'}
+            // A toast that was up before a dialog opened waits (announced, not painted, not
+            // counting down) until it closes. Errors and toasts raised inside it show at once.
+            held={isHeld(toast)}
             type={toast.type}
             message={toast.message}
             description={toast.description}

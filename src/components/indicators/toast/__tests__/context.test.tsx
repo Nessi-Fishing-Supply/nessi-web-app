@@ -241,6 +241,7 @@ describe('ToastProvider', () => {
           <button type="button" onClick={() => setOpen(true)}>
             open dialog
           </button>
+          <Trigger label="add to cart" message="Added to cart" />
           <Modal isOpen={open} onClose={() => setOpen(false)} ariaLabel="Sign in to check out">
             <Trigger label="fail" message="Sign-in failed" type="error" />
             <Trigger label="note" message="Address added" />
@@ -281,7 +282,31 @@ describe('ToastProvider', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
 
-    it('holds a non-urgent toast until the dialog closes, then runs its timer', () => {
+    it('holds a toast that was already up until the dialog opened over it closes', () => {
+      vi.useFakeTimers();
+      render(
+        <ToastProvider>
+          <DialogHarness />
+        </ToastProvider>,
+      );
+      click('add to cart');
+      click('open dialog');
+      // Still announced (in the live region), but not on screen and not counting down.
+      expect(screen.getByText('Added to cart').closest('[aria-live="polite"]')).not.toBeNull();
+      act(() => vi.advanceTimersByTime(60000));
+      expect(screen.getByText('Added to cart')).toBeInTheDocument();
+      // Alt+T does not reach a held toast: it would pull focus out of the dialog.
+      fireEvent.keyDown(document, { key: 't', code: 'KeyT', altKey: true });
+      expect(screen.queryByRole('button', { name: 'Dismiss notification' })).not.toHaveFocus();
+
+      click('done');
+      act(() => vi.advanceTimersByTime(TOAST_DURATIONS.success - 1));
+      expect(screen.getByText('Added to cart')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(1));
+      expect(screen.queryByText('Added to cart')).not.toBeInTheDocument();
+    });
+
+    it('shows a toast raised inside the open dialog at once: it confirms what was done there', () => {
       vi.useFakeTimers();
       render(
         <ToastProvider>
@@ -290,19 +315,29 @@ describe('ToastProvider', () => {
       );
       click('open dialog');
       click('note');
-      // Announced now (it is in the live region), but not on screen and not counting down.
-      expect(screen.getByText('Address added').closest('[aria-live="polite"]')).not.toBeNull();
-      act(() => vi.advanceTimersByTime(60000));
-      expect(screen.getByText('Address added')).toBeInTheDocument();
-      // Alt+T does not reach a held toast: it would pull focus out of the dialog.
+      // Reachable (not held) and counting down while the dialog stays open.
       fireEvent.keyDown(document, { key: 't', code: 'KeyT', altKey: true });
-      expect(screen.queryByRole('button', { name: 'Dismiss notification' })).not.toHaveFocus();
-
-      click('done');
-      act(() => vi.advanceTimersByTime(TOAST_DURATIONS.success - 1));
-      expect(screen.getByText('Address added')).toBeInTheDocument();
-      act(() => vi.advanceTimersByTime(1));
+      expect(screen.getByRole('button', { name: 'Dismiss notification' })).toHaveFocus();
+      fireEvent.blur(screen.getByRole('button', { name: 'Dismiss notification' }));
+      act(() => screen.getByRole('button', { name: 'done' }).focus());
+      act(() => vi.advanceTimersByTime(TOAST_DURATIONS.success));
       expect(screen.queryByText('Address added')).not.toBeInTheDocument();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    });
+
+    it('holds only the toast from before the dialog when both are up', () => {
+      vi.useFakeTimers();
+      render(
+        <ToastProvider>
+          <DialogHarness />
+        </ToastProvider>,
+      );
+      click('add to cart');
+      click('open dialog');
+      click('note');
+      act(() => vi.advanceTimersByTime(TOAST_DURATIONS.success));
+      expect(screen.queryByText('Address added')).not.toBeInTheDocument();
+      expect(screen.getByText('Added to cart')).toBeInTheDocument();
     });
 
     it('shows an error at once, even with a dialog open', () => {

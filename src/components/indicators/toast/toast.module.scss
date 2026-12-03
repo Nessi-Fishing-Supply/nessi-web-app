@@ -9,9 +9,11 @@
    why the switch to the DS's bottom-right happens there and not at md, where they still show.
    --shell-top-inset is 0 on routes without a TopBar, so the safe area takes over there.
 
-   While a dialog is open (`data-overlay-open`) only urgent toasts are painted (the rest are held),
-   and those sit at the very top at every width, on the scrim above the panel rather than over a
-   bottom sheet's buttons or a slide panel's footer.
+   While a dialog is open (`data-overlay-open`) the toasts that were up before it are held, and the
+   ones raised inside it (errors, "Marked as arrived") are pinned to the viewport edge the dialog
+   leaves free at every width (`data-overlay-edge`, measured by ToastProvider): the top above a
+   bottom sheet or a short centered dialog, the bottom over a full-height panel whose close button
+   and title sit at the top.
 
    Newest is the last child; older ones sit above it on the --spacing-300 rhythm. */
 .overlay {
@@ -40,6 +42,12 @@
     bottom: auto;
     align-items: center;
     padding: var(--spacing-300);
+  }
+
+  &[data-overlay-edge='bottom'] {
+    top: auto;
+    bottom: 0;
+    padding-bottom: calc(var(--spacing-300) + env(safe-area-inset-bottom, 0));
   }
 }
 
