@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page, type TestInfo } from '@playwright/test';
-import { registerFromHome } from '../support/accounts';
+import { expectSignedIn, registerFromHome } from '../support/accounts';
 import { addAddressAtCheckout, newPerson, paySuccessfully } from '../support/buying';
 import { confirmDialog } from '../support/orders';
 import { fillWizardAndPublish, startSellingFirstTime, uniqueTitle } from '../support/selling';
@@ -50,6 +50,8 @@ async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo)
 
   await test.step('the buyer messages the seller; a phone number is removed and they are told', async () => {
     await buyerPage.goto(listingPath);
+    // Wait for the banner to know who is signed in; a tap before that is taken as a guest's.
+    await expectSignedIn(buyerPage);
     await buyerPage.getByRole('main').getByRole('button', { name: 'Message seller' }).click();
     await expect(buyerPage).toHaveURL(/\/dashboard\/messages\/[0-9a-f-]{36}/);
     await expect(
@@ -77,6 +79,7 @@ async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo)
 
   await test.step('the buyer offers $75', async () => {
     await buyerPage.goto(listingPath);
+    await expectSignedIn(buyerPage);
     await buyerPage.getByRole('main').getByRole('button', { name: 'Make an offer' }).click();
     const sheet = buyerPage.getByRole('dialog', { name: 'Make an offer' });
     await expect(sheet).toContainText('Listed at $100');
@@ -181,5 +184,48 @@ test('a used offer reads as bought and sold, with no checkout left in the thread
     );
   });
 
+  await buyerSide.context.close();
+});
+
+// DEFECT: a signed-in member who taps "Make an offer" (or "Message seller") while the page is still
+// looking up who they are gets the guest's "Sign in to make an offer on …" sheet with an email and
+// password form, although they are signed in. The buttons wake on hydration (ReadyGate), but
+// `handleMakeOffer` / `handleMessageSeller` in src/app/(frontend)/listing/[id]/listing-detail.tsx
+// read `isAuthenticated` from useAuth() without waiting for `isLoading`, so "not known yet" is
+// treated as "guest". Seen unprovoked in a full run (desktop, the journey above, tap 390ms after
+// navigation, before the client had read its session). Here the session read is slowed by two
+// seconds so the gap is wide enough to tap in every time.
+test.fixme('a signed-in member who taps “Make an offer” at once gets the offer sheet, not a sign-in', async ({
+  page,
+  browser,
+}, testInfo) => {
+  await registerFromHome(page, 'gapseller');
+  await startSellingFirstTime(page);
+  const title = uniqueTitle('Shimano Sedona 2500 reel');
+  const listingPath = await fillWizardAndPublish(page, {
+    title,
+    priceDollars: '60.00',
+    delivery: { kind: 'ship', shippingDollars: '7.00' },
+  });
+
+  const buyerSide = await newPerson(browser, testInfo);
+  const buyerPage = buyerSide.page;
+  await registerFromHome(buyerPage, 'gapbuyer');
+  // A slow phone: Supabase's browser client reads the session under a Web Lock, and every auth
+  // read waits for it. Hold each acquisition two seconds, as a busy main thread would.
+  await buyerPage.addInitScript(() => {
+    const locks = navigator.locks;
+    const request = locks.request.bind(locks) as (...args: unknown[]) => Promise<unknown>;
+    (locks as { request: unknown }).request = (name: string, ...rest: unknown[]) =>
+      name.startsWith('lock:sb-')
+        ? new Promise((resolve) => setTimeout(resolve, 2_000)).then(() => request(name, ...rest))
+        : request(name, ...rest);
+  });
+  await buyerPage.goto(listingPath);
+  await buyerPage.getByRole('main').getByRole('button', { name: 'Make an offer' }).click();
+  await expect(buyerPage.getByRole('dialog', { name: 'Make an offer' })).toContainText(
+    'Listed at $60',
+  );
+  await expect(buyerPage.getByRole('dialog', { name: /^Sign in/ })).toHaveCount(0);
   await buyerSide.context.close();
 });

@@ -96,6 +96,18 @@ export async function signIn(page: Page, member: Pick<Member, 'email' | 'passwor
   await expectSignedIn(page);
 }
 
+/**
+ * The banner shows the member's account control (a link below `lg`, a menu button at `lg`), so the
+ * page knows who is signed in. Until then it shows a placeholder, and a member-only control on the
+ * page still takes a tap as a guest's (see the fixme in offers-and-messaging.spec.ts).
+ */
 export async function expectSignedIn(page: Page) {
-  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign in' })).toHaveCount(0);
+  const banner = page.getByRole('banner');
+  await expect(banner.getByRole('button', { name: 'Sign in' })).toHaveCount(0);
+  await expect(
+    banner
+      .getByRole('link', { name: /^Account/ })
+      .or(banner.getByRole('button', { name: /^Account/ }))
+      .filter({ visible: true }),
+  ).toBeVisible();
 }
