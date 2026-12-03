@@ -31,9 +31,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
 
     return NextResponse.json(offer, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to get offer:', error);
+    console.error('Couldn’t get offer:', error);
     return NextResponse.json(
-      { error: 'Failed to get offer' },
+      { error: 'Couldn’t get offer' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -62,7 +62,7 @@ describe('checkMemberShopLimit', () => {
     });
 
     await expect(checkMemberShopLimit('user-123')).rejects.toThrow(
-      'Failed to check shop membership count: connection failed',
+      'Couldn’t check shop membership count: connection failed',
     );
   });
 });

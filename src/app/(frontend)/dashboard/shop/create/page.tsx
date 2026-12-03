@@ -2,6 +2,7 @@
 
 import { useAuth } from '@/features/auth/context';
 import ShopCreationForm from '@/features/shops/components/shop-creation-form';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import styles from './create-shop.module.scss';
 
 export default function CreateShop() {
@@ -11,9 +12,9 @@ export default function CreateShop() {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Create your shop</h1>
-        <p role="status" aria-live="polite">
-          Loading…
-        </p>
+        <SkeletonGroup label="Loading">
+          <Skeleton height={320} radius="lg" />
+        </SkeletonGroup>
       </div>
     );
   }

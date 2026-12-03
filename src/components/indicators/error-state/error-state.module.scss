@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 ////////////////////
 /// Error State — Design System v1
@@ -75,13 +76,9 @@
 /// The display serif ships a single weight, so this stays at 400 — asking for 600 only synthesizes
 /// a faux bold, which on a display face reads as a rendering fault.
 .pageHeadline {
+  @include page-title;
+
   max-width: 20ch;
-  margin: 0;
-  color: var(--color-neutral-900);
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1000);
-  font-weight: var(--font-weight-400);
-  line-height: var(--line-height-200);
 }
 
 .pageMessage {

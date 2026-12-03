@@ -4,9 +4,10 @@ import LocalDate from '@/components/indicators/local-date';
 import { formatMonthYear } from '@/features/shared/utils/dates';
 import type { PublicReview } from '@/features/reviews/types/review';
 import styles from './review-card.module.scss';
+import { FORMER_MEMBER } from '@/features/members/utils/format-name';
 
 /** Shown when the buyer has since deleted their account. The review and its rating stand. */
-export const FORMER_MEMBER = 'Former member';
+export { FORMER_MEMBER };
 
 /** "Dec 2026", in the viewer's zone once mounted. */
 export function formatReviewDate(iso: string): string {

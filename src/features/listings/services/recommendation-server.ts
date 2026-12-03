@@ -64,7 +64,7 @@ async function getSimilarListings(params: SimilarParams): Promise<ListingWithPho
   const { data, error } = await query;
 
   if (error) {
-    throw new Error(`Failed to fetch similar listings: ${error.message}`);
+    throw new Error(`Couldn’t fetch similar listings: ${error.message}`);
   }
 
   return attachSellers(await withoutOwn(supabase, data, params.viewerId));
@@ -99,7 +99,7 @@ async function getSellerListings(params: SellerParams): Promise<ListingWithPhoto
   const { data, error } = await query;
 
   if (error) {
-    throw new Error(`Failed to fetch seller listings: ${error.message}`);
+    throw new Error(`Couldn’t fetch seller listings: ${error.message}`);
   }
 
   return attachSellers(await withoutOwn(supabase, data, params.viewerId));
@@ -131,7 +131,7 @@ async function getAlsoLikedListings(params: AlsoLikedParams): Promise<ListingWit
     .is('deleted_at', null);
 
   if (sourcedError) {
-    throw new Error(`Failed to fetch source listing categories: ${sourcedError.message}`);
+    throw new Error(`Couldn’t fetch source listing categories: ${sourcedError.message}`);
   }
 
   const categories = [...new Set((sourcedListings ?? []).map((l) => l.category))];
@@ -154,7 +154,7 @@ async function getAlsoLikedListings(params: AlsoLikedParams): Promise<ListingWit
   const { data, error } = await query;
 
   if (error) {
-    throw new Error(`Failed to fetch also liked listings: ${error.message}`);
+    throw new Error(`Couldn’t fetch also liked listings: ${error.message}`);
   }
 
   return attachSellers(await withoutOwn(supabase, data, params.viewerId ?? userId));
@@ -176,7 +176,7 @@ async function getRecentlyViewedListings(
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch recently viewed listings: ${error.message}`);
+    throw new Error(`Couldn’t fetch recently viewed listings: ${error.message}`);
   }
 
   let rows = (data ?? []) as unknown as (ListingRow & Record<string, unknown>)[];

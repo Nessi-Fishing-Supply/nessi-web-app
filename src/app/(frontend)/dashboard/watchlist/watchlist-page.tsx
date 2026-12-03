@@ -1,16 +1,16 @@
 'use client';
 
-import Link from 'next/link';
 import { HiOutlineHeart } from 'react-icons/hi';
 import { useWatchlist } from '@/features/watchlist/hooks/use-watchlist';
 import ListingCard from '@/features/listings/components/listing-card';
 import ListingGrid from '@/features/listings/components/listing-grid';
 import ListingSkeleton from '@/features/listings/components/listing-skeleton';
-import Button from '@/components/controls/button';
+import EmptyState from '@/components/layout/empty-state';
+import ErrorState from '@/components/indicators/error-state';
 import styles from './watchlist-page.module.scss';
 
 export default function WatchlistPage() {
-  const { data: listings, isLoading, isError } = useWatchlist();
+  const { data: listings, isLoading, isError, refetch } = useWatchlist();
 
   if (isLoading) {
     return (
@@ -30,9 +30,11 @@ export default function WatchlistPage() {
     return (
       <div className={styles.page}>
         <h1 className={styles.heading}>Saved</h1>
-        <p className={styles.error} role="alert">
-          Something went wrong loading your saved gear. Please try again.
-        </p>
+        <ErrorState
+          variant="banner"
+          message="Couldn’t load your saved gear"
+          action={{ label: 'Try again', onClick: () => refetch() }}
+        />
       </div>
     );
   }
@@ -41,16 +43,13 @@ export default function WatchlistPage() {
     return (
       <div className={styles.page}>
         <h1 className={styles.heading}>Saved</h1>
-        <div className={styles.emptyState}>
-          <HiOutlineHeart className={styles.emptyIcon} aria-hidden="true" />
-          <h2 className={styles.emptyHeading}>Nothing saved yet</h2>
-          <p className={styles.emptyText}>
-            Tap the heart on any listing. You&rsquo;ll know the moment the price drops.
-          </p>
-          <Link href="/search">
-            <Button variant="primary">Browse gear</Button>
-          </Link>
-        </div>
+        <EmptyState
+          icon={<HiOutlineHeart />}
+          message="Nothing saved yet"
+          description="Tap the heart on any listing. You’ll know the moment the price drops."
+          ctaLabel="Browse gear"
+          ctaHref="/search"
+        />
       </div>
     );
   }

@@ -1,3 +1,5 @@
+import { countLabel } from '@/features/shared/utils/format';
+
 type SellerStatsInput = {
   average_rating?: number | string | null;
   review_count?: number | null;
@@ -31,7 +33,7 @@ export function getSellerStats(input: SellerStatsInput): SellerStats {
 
   return {
     rating: count > 0 && Number.isFinite(average) ? { average, count } : null,
-    salesLabel: sales > 0 ? `${sales} ${sales === 1 ? 'sale' : 'sales'}` : null,
+    salesLabel: sales > 0 ? `${countLabel(sales, 'sale')}` : null,
     location: input.location?.trim() ? input.location.trim() : null,
     memberSince: Number.isFinite(year) ? `Member since ${year}` : null,
     isNew: sales === 0 && count === 0,

@@ -2,6 +2,7 @@
 
 import { HiCheck } from 'react-icons/hi';
 import styles from './shop-upgrade-prompt.module.scss';
+import Button from '@/components/controls/button';
 
 interface ShopUpgradePromptProps {
   listingCount: number;
@@ -44,12 +45,12 @@ export default function ShopUpgradePrompt({
         ))}
       </ul>
       <div className={styles.actions}>
-        <button type="button" className={styles.btnUpgrade} onClick={onUpgrade}>
+        <Button variant="light" onClick={onUpgrade}>
           Open my shop
-        </button>
-        <button type="button" className={styles.btnDismiss} onClick={onDismiss}>
+        </Button>
+        <Button variant="light" outline onClick={onDismiss}>
           Later
-        </button>
+        </Button>
       </div>
     </div>
   );

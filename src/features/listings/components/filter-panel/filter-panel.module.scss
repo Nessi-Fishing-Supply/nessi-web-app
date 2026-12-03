@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 // Desktop sidebar — hidden by default, shown when isOpen=true (parent-controlled)
 .sidebar {
@@ -18,9 +19,8 @@
 }
 
 .sidebarTitle {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
+  @include section-title;
+
   margin: 0 0 var(--spacing-400);
 }
 
@@ -104,31 +104,7 @@
 }
 
 .mobileTitle {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-}
-
-.resetButton {
-  background: none;
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-700);
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-  cursor: pointer;
-  min-height: 44px;
-
-  // Not neutral-100 — that gray is lighter than the sheet behind it, so the hover read as a
-  // highlight instead of a press.
-  &:hover {
-    background-color: var(--surface-raised);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
+  @include dialog-title;
 }
 
 .mobileBody {
@@ -141,26 +117,4 @@
   flex-shrink: 0;
   padding: var(--spacing-400);
   border-top: 1px solid var(--color-neutral-200);
-}
-
-.showResultsButton {
-  width: 100%;
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  border: none;
-  border-radius: var(--radius-100);
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-700);
-  cursor: pointer;
-  min-height: 48px;
-
-  &:hover {
-    opacity: 0.9;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
 }

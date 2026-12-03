@@ -38,7 +38,7 @@ export async function DELETE() {
     if (!result.ok) {
       console.error('Delete account failed:', result.error);
       return NextResponse.json(
-        { error: 'Failed to delete account' },
+        { error: 'Couldn’t delete account' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -47,7 +47,7 @@ export async function DELETE() {
   } catch (error) {
     console.error('Delete account error:', error);
     return NextResponse.json(
-      { error: 'Failed to delete account' },
+      { error: 'Couldn’t delete account' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

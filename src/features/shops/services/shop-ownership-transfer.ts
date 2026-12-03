@@ -29,7 +29,7 @@ export async function getOwnershipTransferByToken(
   const res = await fetch(`/api/shops/ownership-transfer/${token}`);
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw Object.assign(new Error(data.error || 'Failed to fetch transfer details'), {
+    throw Object.assign(new Error(data.error || 'Couldn’t fetch transfer details'), {
       code: data.code,
       status: res.status,
     });
@@ -41,7 +41,7 @@ export async function declineOwnershipTransfer(token: string): Promise<{ success
   const res = await fetch(`/api/shops/ownership-transfer/${token}/decline`, { method: 'POST' });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || "We couldn't decline this request. Please try again.");
+    throw new Error(data.error || 'We couldn’t decline this request. Try again.');
   }
   return res.json();
 }
@@ -52,7 +52,7 @@ export async function acceptOwnershipTransfer(
   const res = await fetch(`/api/shops/ownership-transfer/${token}/accept`, { method: 'POST' });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw Object.assign(new Error(data.error || 'Failed to accept ownership transfer'), {
+    throw Object.assign(new Error(data.error || 'Couldn’t accept ownership transfer'), {
       code: data.code,
       status: res.status,
     });

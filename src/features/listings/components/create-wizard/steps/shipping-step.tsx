@@ -9,10 +9,7 @@ import { useWizardStore } from '@/features/listings/components/create-wizard/wiz
 
 import PickupLocationFields from './pickup-location-fields';
 import styles from './shipping-step.module.scss';
-
-function centsToDisplay(cents: number): string {
-  return cents > 0 ? (cents / 100).toFixed(2) : '';
-}
+import { centsToInputValue } from '@/features/shared/utils/format';
 
 interface ShippingFormValues {
   weightLbs: number;
@@ -28,7 +25,7 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
   const localPickup: boolean = store.use.localPickup() ?? false;
   const category = store.use.category();
   const setField = store.use.setField();
-  const [priceDisplay, setPriceDisplay] = useState(() => centsToDisplay(shippingPriceCents));
+  const [priceDisplay, setPriceDisplay] = useState(() => centsToInputValue(shippingPriceCents));
 
   const storedLbs = Math.floor(weightOz / 16);
   const storedOz = weightOz % 16;
@@ -185,7 +182,7 @@ export default function ShippingStep({ errors = {} }: { errors?: Record<string, 
                     Number.isNaN(parsed) ? 0 : Math.round(parsed * 100),
                   );
                 }}
-                onBlur={() => setPriceDisplay(centsToDisplay(shippingPriceCents))}
+                onBlur={() => setPriceDisplay(centsToInputValue(shippingPriceCents))}
               />
             </div>
             {errors.shippingPriceCents && (

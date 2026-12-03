@@ -62,7 +62,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     }
     console.error('Error updating address:', error);
     return NextResponse.json(
-      { error: 'Failed to update address' },
+      { error: 'Couldn’t update address' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -97,7 +97,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ id: str
     }
     console.error('Error deleting address:', error);
     return NextResponse.json(
-      { error: 'Failed to delete address' },
+      { error: 'Couldn’t delete address' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -30,9 +30,9 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
         { status: error.status, headers: AUTH_CACHE_HEADERS },
       );
     }
-    console.error('Failed to decline offer:', error);
+    console.error('Couldn’t decline offer:', error);
     return NextResponse.json(
-      { error: 'Failed to decline offer' },
+      { error: 'Couldn’t decline offer' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

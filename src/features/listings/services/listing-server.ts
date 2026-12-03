@@ -78,7 +78,7 @@ export async function getListingsByMemberServer(memberId: string): Promise<Listi
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch listings by member: ${error.message}`);
+    throw new Error(`Couldn’t fetch listings by member: ${error.message}`);
   }
 
   return attachSellers(data);
@@ -96,7 +96,7 @@ export async function getListingsByShopServer(shopId: string): Promise<ListingWi
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch listings by shop: ${error.message}`);
+    throw new Error(`Couldn’t fetch listings by shop: ${error.message}`);
   }
 
   return attachSellers(data);
@@ -113,7 +113,7 @@ export async function getActiveListingsServer(): Promise<ListingWithPhotos[]> {
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch active listings: ${error.message}`);
+    throw new Error(`Couldn’t fetch active listings: ${error.message}`);
   }
 
   return attachSellers(data);
@@ -131,7 +131,7 @@ export async function getFollowedSellerListingsServer(
     .eq('follower_id', userId);
 
   if (followsError) {
-    throw new Error(`Failed to fetch follows: ${followsError.message}`);
+    throw new Error(`Couldn’t fetch follows: ${followsError.message}`);
   }
 
   const memberIds = (follows ?? [])
@@ -163,7 +163,7 @@ export async function getFollowedSellerListingsServer(
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch followed seller listings: ${error.message}`);
+    throw new Error(`Couldn’t fetch followed seller listings: ${error.message}`);
   }
 
   return attachSellers(data);
@@ -182,7 +182,7 @@ export async function getListingsByIdsServer(ids: string[]): Promise<ListingWith
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch listings by ids: ${error.message}`);
+    throw new Error(`Couldn’t fetch listings by ids: ${error.message}`);
   }
 
   return attachSellers(data);

@@ -27,7 +27,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (error) {
     console.error('[api/shops/ownership-transfer] lookup failed', error.message);
     return NextResponse.json(
-      { error: "We couldn't check for a pending transfer." },
+      { error: 'We couldn’t check for a pending transfer.' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -71,7 +71,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (updateError) {
     console.error('[api/shops/ownership-transfer] cancel failed', updateError.message);
     return NextResponse.json(
-      { error: "We couldn't cancel the transfer. Please try again." },
+      { error: 'We couldn’t cancel the transfer. Try again.' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

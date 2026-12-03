@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .step {
   display: flex;
@@ -13,10 +14,7 @@
 }
 
 .heading {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include section-title;
 }
 
 .label {
@@ -155,13 +153,10 @@
 }
 
 .feeComparisonLabel {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
+  @include micro-label;
 
   // neutral-500 is 2.33:1 on the --surface-raised fee card; neutral-700 is 7.01:1.
   color: var(--color-neutral-700);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-300);
   width: 100%;
 }
 

@@ -49,7 +49,7 @@ export function useWatchToggle({ listingId, onSuccess, onError }: UseWatchToggle
         queryClient.setQueryData(idsKey, context.previousIds);
       }
 
-      onError?.(error instanceof Error ? error : new Error('Failed to toggle watch'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t toggle watch'));
     },
     onSuccess: () => {
       onSuccess?.();

@@ -42,7 +42,7 @@ describe('ConditionSelector', () => {
     const onChange = vi.fn();
     render(<ConditionSelector value={null} onChange={onChange} />);
 
-    fireEvent.click(screen.getByRole('radio', { name: /Like New/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Like new/ }));
     expect(onChange).toHaveBeenCalledWith('like_new');
   });
 

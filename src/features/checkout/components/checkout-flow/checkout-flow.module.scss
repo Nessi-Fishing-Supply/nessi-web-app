@@ -216,10 +216,9 @@
 }
 
 .pickupStartTitle {
+  @include card-title;
+
   margin: 0 0 var(--spacing-100);
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
 }
 
 .pickupStartText {

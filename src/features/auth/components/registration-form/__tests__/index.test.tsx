@@ -190,7 +190,7 @@ describe('RegisterForm', () => {
   it("shows the app's own inline errors on an empty submit, not the browser's", async () => {
     render(<RegisterForm onSwitchToLogin={vi.fn()} />);
     const form = document.querySelector('form')!;
-    // The browser's "Please fill out this field" bubble only appears when validation is on.
+    // The browser's "Fill out this field" bubble only appears when validation is on.
     expect(form.noValidate).toBe(true);
 
     await act(async () => {

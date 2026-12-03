@@ -27,7 +27,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching blocked members:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch blocked members' },
+      { error: 'Couldn’t fetch blocked members' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -71,7 +71,7 @@ export async function DELETE(req: Request) {
   } catch (error) {
     console.error('Error unblocking member:', error);
     return NextResponse.json(
-      { error: 'Failed to unblock member' },
+      { error: 'Couldn’t unblock member' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

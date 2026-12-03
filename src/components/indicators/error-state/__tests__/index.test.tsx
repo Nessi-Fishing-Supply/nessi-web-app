@@ -66,12 +66,12 @@ describe('ErrorState — banner variant', () => {
       <ErrorState
         variant="banner"
         message="Something went wrong"
-        description="We could not reach the server."
+        description="We couldn’t reach the server."
         action={{ label: 'Retry', onClick: vi.fn() }}
       />,
     );
     const action = screen.getByRole('button', { name: 'Retry' });
-    const description = screen.getByText('We could not reach the server.');
+    const description = screen.getByText('We couldn’t reach the server.');
     expect(description).not.toContainElement(action);
     expect(screen.getByRole('alert')).toContainElement(action);
   });

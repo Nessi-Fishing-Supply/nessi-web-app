@@ -45,7 +45,7 @@ export async function GET(
 
     return NextResponse.json(result, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to get messages';
+    const message = error instanceof Error ? error.message : 'Couldn’t get messages';
 
     if (message === 'Not a participant in this thread') {
       return NextResponse.json(
@@ -54,9 +54,9 @@ export async function GET(
       );
     }
 
-    console.error('Failed to get messages:', error);
+    console.error('Couldn’t get messages:', error);
     return NextResponse.json(
-      { error: 'Failed to get messages' },
+      { error: 'Couldn’t get messages' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -117,7 +117,7 @@ export async function POST(
       .eq('thread_id', thread_id);
 
     if (participantsError) {
-      throw new Error(`Failed to get thread participants: ${participantsError.message}`);
+      throw new Error(`Couldn’t get thread participants: ${participantsError.message}`);
     }
 
     const isParticipant =
@@ -218,7 +218,7 @@ export async function POST(
 
     return NextResponse.json(message, { status: 201, headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to send message';
+    const errorMessage = error instanceof Error ? error.message : 'Couldn’t send message';
 
     if (errorMessage === 'Not a participant in this thread') {
       return NextResponse.json(
@@ -227,9 +227,9 @@ export async function POST(
       );
     }
 
-    console.error('Failed to send message:', error);
+    console.error('Couldn’t send message:', error);
     return NextResponse.json(
-      { error: 'Failed to send message' },
+      { error: 'Couldn’t send message' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

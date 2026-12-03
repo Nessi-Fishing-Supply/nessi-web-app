@@ -1,3 +1,5 @@
+@use '@/styles/mixins/typography' as *;
+
 ////////////////////
 /// Rating Display
 ///
@@ -97,10 +99,7 @@
   /* The count sits in the small-label idiom rather than as body text: it is metadata about the
      number beside it, not a sentence. */
   .count {
-    font-size: var(--font-size-300);
-    font-weight: var(--font-weight-600);
-    letter-spacing: var(--letter-spacing-300);
-    text-transform: uppercase;
+    @include micro-label;
   }
 }
 

@@ -103,7 +103,7 @@ describe('AuthQueryListener — guests', () => {
     render(<AuthQueryListener />);
     expect(showToast).toHaveBeenCalledWith({
       type: 'error',
-      message: "We couldn't confirm your email",
+      message: 'We couldn’t confirm your email',
       description: 'Request a new link from the sign-in dialog.',
     });
     expect(useAuthModalStore.getState().modal).toBe('login');

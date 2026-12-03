@@ -23,9 +23,9 @@ export async function PATCH() {
       .eq('id', user.id);
 
     if (error) {
-      console.error('Failed to update last_seen_at:', error);
+      console.error('Couldn’t update last_seen_at:', error);
       return NextResponse.json(
-        { error: 'Failed to update heartbeat' },
+        { error: 'Couldn’t update heartbeat' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }

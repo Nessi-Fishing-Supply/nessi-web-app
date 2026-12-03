@@ -82,7 +82,7 @@ describe('getShop', () => {
       error: { code: '42501', message: 'Permission denied' },
     });
 
-    await expect(getShop('shop-1')).rejects.toThrow('Failed to fetch shop: Permission denied');
+    await expect(getShop('shop-1')).rejects.toThrow('Couldn’t fetch shop: Permission denied');
   });
 });
 
@@ -118,7 +118,7 @@ describe('getShopBySlug', () => {
     });
 
     await expect(getShopBySlug('tackle-box')).rejects.toThrow(
-      'Failed to fetch shop by slug: Permission denied',
+      'Couldn’t fetch shop by slug: Permission denied',
     );
   });
 });
@@ -143,7 +143,7 @@ describe('getShopsByOwner', () => {
     mockChain(['from', 'select', 'eq', 'is'], { data: null, error: { message: 'Database error' } });
 
     await expect(getShopsByOwner('member-1')).rejects.toThrow(
-      'Failed to fetch shops by owner: Database error',
+      'Couldn’t fetch shops by owner: Database error',
     );
   });
 });
@@ -200,7 +200,7 @@ describe('createShop', () => {
         slug: 'tackle-box',
         ownerId: 'member-1',
       }),
-    ).rejects.toThrow('Failed to create shop');
+    ).rejects.toThrow('Couldn’t create shop');
   });
 });
 
@@ -264,7 +264,7 @@ describe('updateShop', () => {
 
     await expect(
       updateShop('shop-1', { avatar_url: 'https://example.com/avatar.webp' }),
-    ).rejects.toThrow('Failed to update shop: Row not found');
+    ).rejects.toThrow('Couldn’t update shop: Row not found');
   });
 });
 
@@ -298,7 +298,7 @@ describe('checkShopSlugAvailable', () => {
     });
 
     await expect(checkShopSlugAvailable('some-slug')).rejects.toThrow(
-      'Failed to check shop slug availability: Table not found',
+      'Couldn’t check shop slug availability: Table not found',
     );
   });
 });

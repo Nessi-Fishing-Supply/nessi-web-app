@@ -98,7 +98,7 @@ export async function POST(req: Request) {
     if (error) {
       console.error('Member profile update error:', error);
       return NextResponse.json(
-        { error: 'Failed to update profile' },
+        { error: 'Couldn’t update profile' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error updating member profile:', error);
     return NextResponse.json(
-      { error: 'Failed to update profile' },
+      { error: 'Couldn’t update profile' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

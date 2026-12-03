@@ -113,7 +113,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (insertError || !created) {
     console.error('[api/shops/ownership] insert failed', insertError?.message);
     return NextResponse.json(
-      { error: "We couldn't create the transfer request. Please try again." },
+      { error: 'We couldn’t create the transfer request. Try again.' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -130,7 +130,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const transfereeEmail = userResult.data.user?.email;
   const ownerName = ownerResult.data
     ? `${ownerResult.data.first_name} ${ownerResult.data.last_name}`.trim()
-    : 'Shop Owner';
+    : 'The shop owner';
   const shopName = shopResult.data?.shop_name ?? 'your shop';
 
   let emailSent = false;

@@ -71,7 +71,7 @@ export default function PendingInvitesList({
                 }
               : {
                   type: 'error',
-                  message: "We couldn't email the invitation",
+                  message: 'We couldn’t email the invitation',
                   description: `The invite is renewed. Use "Copy link" and send it to ${invite.email} yourself.`,
                 },
           );
@@ -79,8 +79,8 @@ export default function PendingInvitesList({
         onError: () => {
           showToast({
             type: 'error',
-            message: 'Failed to resend invitation',
-            description: 'Something went wrong. Please try again.',
+            message: 'Couldn’t resend invitation',
+            description: 'Check your connection and try again.',
           });
         },
       },
@@ -98,7 +98,7 @@ export default function PendingInvitesList({
           }
         : {
             type: 'error',
-            message: "Couldn't copy the link",
+            message: 'Couldn’t copy the link',
             description: inviteLink(invite.token),
           },
     );
@@ -122,8 +122,8 @@ export default function PendingInvitesList({
         onError: () => {
           showToast({
             type: 'error',
-            message: 'Failed to revoke invitation',
-            description: 'Something went wrong. Please try again.',
+            message: 'Couldn’t revoke invitation',
+            description: 'Check your connection and try again.',
           });
         },
       },
@@ -133,7 +133,7 @@ export default function PendingInvitesList({
   return (
     <section className={styles.card} aria-labelledby="pending-invites-heading">
       <h2 id="pending-invites-heading" className={styles.heading}>
-        Pending Invitations
+        Pending invitations
       </h2>
 
       {isLoading && (
@@ -224,11 +224,10 @@ export default function PendingInvitesList({
       <Modal
         isOpen={revokeTarget !== null}
         onClose={() => setRevokeTarget(null)}
-        ariaLabel="Confirm revoke invitation"
+        title="Revoke invitation?"
       >
         {revokeTarget !== null && (
           <div className={styles.confirmModal}>
-            <h2 className={styles.confirmTitle}>Revoke invitation?</h2>
             <p className={styles.confirmMessage}>
               Are you sure you want to revoke the invitation to{' '}
               <strong>{revokeTarget.email}</strong>? They will no longer be able to join this shop

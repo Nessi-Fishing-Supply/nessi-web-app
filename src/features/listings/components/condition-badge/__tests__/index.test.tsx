@@ -11,7 +11,7 @@ beforeEach(() => {
 describe('ConditionBadge', () => {
   it('renders the tier label for the given condition', () => {
     render(<ConditionBadge condition="like_new" />);
-    expect(screen.getByRole('button', { name: 'Like New' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Like new' })).toBeInTheDocument();
   });
 
   it('opens the tooltip on click and wires aria-describedby to it', () => {

@@ -27,7 +27,7 @@ function reachedCount(container: HTMLElement) {
 describe('ConditionTrack', () => {
   it('renders the tier label for the given condition', () => {
     const { container } = render(<ConditionTrack condition="like_new" />);
-    expect(parts(container).label).toHaveTextContent('Like New');
+    expect(parts(container).label).toHaveTextContent('Like new');
   });
 
   // The DS scale runs worst -> best left to right, while CONDITION_TIERS is stored best -> worst.

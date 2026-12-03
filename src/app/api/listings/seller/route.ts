@@ -72,7 +72,7 @@ export async function GET(req: Request) {
     if (error) {
       console.error('Seller listings fetch error:', error);
       return NextResponse.json(
-        { error: 'Failed to fetch seller listings' },
+        { error: 'Couldn’t fetch seller listings' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -103,7 +103,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('Error fetching seller listings:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch seller listings' },
+      { error: 'Couldn’t fetch seller listings' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

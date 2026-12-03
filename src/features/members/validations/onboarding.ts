@@ -2,8 +2,8 @@ import * as Yup from 'yup';
 
 export const intentSchema = Yup.object().shape({
   intent: Yup.string()
-    .oneOf(['buyer', 'seller'], 'Please select how you plan to use Nessi')
-    .required('Please select how you plan to use Nessi'),
+    .oneOf(['buyer', 'seller'], 'Choose how you plan to use Nessi')
+    .required('Choose how you plan to use Nessi'),
 });
 
 export const fishingSchema = Yup.object().shape({
@@ -14,8 +14,8 @@ export const fishingSchema = Yup.object().shape({
 
 export const sellerTypeSchema = Yup.object().shape({
   sellerType: Yup.string()
-    .oneOf(['free', 'shop'], 'Please select how you want to sell')
-    .required('Please select how you want to sell'),
+    .oneOf(['free', 'shop'], 'Choose how you want to sell')
+    .required('Choose how you want to sell'),
 });
 
 export const bioSchema = Yup.object().shape({

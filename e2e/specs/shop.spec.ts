@@ -48,7 +48,7 @@ async function openShopWithTeammate(page: Page, browser: Browser, testInfo: Test
     await expect(main.getByRole('textbox', { name: 'Handle' })).not.toHaveValue('');
     await main.getByRole('textbox', { name: 'Description' }).fill('Tackle from the e2e suite.');
     await main.getByRole('button', { name: 'Create shop' }).click();
-    await expect(toast(ownerPage, 'Shop created!')).toBeVisible();
+    await expect(toast(ownerPage, 'Shop created')).toBeVisible();
     await expect(main.getByRole('heading', { level: 1, name: shopName })).toBeVisible();
     await expect(main.getByRole('button', { name: `Acting as ${shopName} Switch` })).toBeVisible();
     return member;
@@ -73,7 +73,7 @@ async function openShopWithTeammate(page: Page, browser: Browser, testInfo: Test
     await ownerPage.goto('/dashboard/shop/roles');
     const members = main.getByRole('region', { name: 'Members' });
     await members.getByRole('button', { name: 'Invite member' }).click();
-    const invite = ownerPage.getByRole('dialog', { name: 'Invite a member to this shop' });
+    const invite = ownerPage.getByRole('dialog', { name: 'Invite a member' });
     await invite.getByRole('textbox', { name: 'Email address' }).fill(mate.email);
     await expect(invite.getByRole('combobox', { name: 'Role for invited member' })).toHaveValue(
       /.+/,
@@ -83,7 +83,7 @@ async function openShopWithTeammate(page: Page, browser: Browser, testInfo: Test
     ).toHaveText('Contributor');
     await invite.getByRole('button', { name: 'Send invite' }).click();
     // Locally no email is sent, so the app hands over the link to share.
-    const share = ownerPage.getByRole('dialog', { name: 'Share the invite link' });
+    const share = ownerPage.getByRole('dialog', { name: 'Invite created, email not sent' });
     await expect(share).toBeVisible();
     await share.getByRole('button', { name: 'Copy link' }).click();
     inviteLink = await share.getByRole('textbox', { name: 'Invite link' }).inputValue();
@@ -185,7 +185,7 @@ test('the owner hands over the shop and it lands with exactly one owner', async 
     await ownerPage.goto('/dashboard/shop/roles');
     await main.getByRole('button', { name: `Actions for ${mate.fullName}` }).click();
     await ownerPage.getByRole('menuitem', { name: 'Transfer ownership' }).click();
-    const confirm = ownerPage.getByRole('dialog', { name: 'Confirm ownership transfer' });
+    const confirm = ownerPage.getByRole('dialog', { name: 'Transfer shop ownership' });
     await confirm
       .getByRole('textbox', { name: 'Transfer confirmation phrase' })
       .fill(`Transfer Ownership to ${mate.fullName}`);

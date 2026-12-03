@@ -51,7 +51,7 @@ export default function ShipModal({
       onClose();
     },
     onError: (err) => {
-      setError(err.message || 'That didn’t go through. Please try again.');
+      setError(err.message || 'That didn’t go through. Try again.');
     },
   });
 

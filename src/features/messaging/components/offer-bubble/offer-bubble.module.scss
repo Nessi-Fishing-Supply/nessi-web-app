@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .bubble {
   display: flex;
@@ -14,10 +15,8 @@
 // accent-500 fills, accent-800 writes: the eyebrow is 10px uppercase text, so it needs
 // 4.5:1. accent-500 is 2.84:1 on the bubble's own --surface-overlay fill; accent-800 is 6.95:1.
 .label {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-700);
-  letter-spacing: var(--letter-spacing-500);
-  text-transform: uppercase;
+  @include micro-label;
+
   color: var(--color-accent-800);
 }
 

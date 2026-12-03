@@ -24,7 +24,7 @@ export function useReportProblem({ onSuccess, onError }: UseReportProblemOptions
       onSuccess?.();
     },
     onError: (error) => {
-      onError?.(error instanceof Error ? error : new Error('Failed to send the report'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t send the report'));
     },
   });
 }

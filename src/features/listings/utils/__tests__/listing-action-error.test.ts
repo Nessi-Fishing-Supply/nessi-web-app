@@ -14,7 +14,7 @@ describe('listingActionErrorDescription', () => {
   });
 
   it('keeps the generic line for anything else', () => {
-    expect(listingActionErrorDescription(new FetchError('boom', 500))).toBe('Please try again.');
-    expect(listingActionErrorDescription(new Error('offline'))).toBe('Please try again.');
+    expect(listingActionErrorDescription(new FetchError('boom', 500))).toBe('Try again.');
+    expect(listingActionErrorDescription(new Error('offline'))).toBe('Try again.');
   });
 });

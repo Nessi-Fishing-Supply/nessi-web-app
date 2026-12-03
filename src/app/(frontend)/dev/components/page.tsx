@@ -1471,7 +1471,7 @@ export default function ComponentShowcase() {
                 variant="error"
                 title="Payment could not be processed"
                 description="Your card was declined. Nothing was charged."
-                action={{ label: 'Retry', onClick: () => {} }}
+                action={{ label: 'Try again', onClick: () => {} }}
                 announce="none"
               />
             </div>
@@ -1517,7 +1517,7 @@ export default function ComponentShowcase() {
             label="Inline"
             note="For non-field errors. A validation message under a text field is Input's own error prop, which wires aria-describedby and aria-invalid for you."
           >
-            <ErrorState variant="inline" message="Couldn't load this listing" />
+            <ErrorState variant="inline" message="Couldn’t load this listing" />
           </Specimen>
 
           <Specimen
@@ -1527,9 +1527,9 @@ export default function ComponentShowcase() {
             <div className={styles.narrow}>
               <ErrorState
                 variant="banner"
-                message="Couldn't load your activity"
+                message="Couldn’t load your activity"
                 description="Check your connection and try again."
-                action={{ label: 'Retry', onClick: () => {} }}
+                action={{ label: 'Try again', onClick: () => {} }}
               />
             </div>
           </Specimen>

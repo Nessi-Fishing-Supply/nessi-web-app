@@ -15,10 +15,8 @@ afterEach(() => {
 
 describe('Toast', () => {
   it('renders the message and description', () => {
-    render(
-      <Toast visible type="success" message="Link copied!" description="Paste it anywhere." />,
-    );
-    expect(screen.getByText('Link copied!')).toBeInTheDocument();
+    render(<Toast visible type="success" message="Link copied" description="Paste it anywhere." />);
+    expect(screen.getByText('Link copied')).toBeInTheDocument();
     expect(screen.getByText('Paste it anywhere.')).toBeInTheDocument();
   });
 

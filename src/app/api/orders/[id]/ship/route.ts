@@ -131,7 +131,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           });
         }
       } catch (emailError) {
-        console.error('Failed to send shipped email:', emailError);
+        console.error('Couldn’t send shipped email:', emailError);
       }
     })();
 
@@ -141,7 +141,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   } catch (error) {
     console.error('Error shipping order:', error);
     return NextResponse.json(
-      { error: 'Failed to ship order' },
+      { error: 'Couldn’t ship order' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -1,3 +1,5 @@
+import { countLabel } from '@/features/shared/utils/format';
+
 export type SellerNextStep = { id: 'ship' | 'draft'; label: string; href: string };
 
 /**
@@ -15,7 +17,7 @@ export function sellerNextSteps({
   if (toShip > 0) {
     steps.push({
       id: 'ship',
-      label: `${toShip} ${toShip === 1 ? 'sale' : 'sales'} to ship`,
+      label: `${countLabel(toShip, 'sale')} to ship`,
       href: '/dashboard/sales',
     });
   }

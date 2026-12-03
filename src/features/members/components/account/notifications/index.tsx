@@ -143,8 +143,8 @@ export default function Notifications({ member, userId }: NotificationsProps) {
       });
     } catch {
       showToast({
-        message: 'Something went wrong',
-        description: 'Could not save your preferences. Please try again.',
+        message: 'Couldn’t save your preferences',
+        description: 'Check your connection and try again.',
         type: 'error',
       });
     }

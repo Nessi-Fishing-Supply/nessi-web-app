@@ -23,7 +23,7 @@ export async function GET(request: Request) {
     .limit(100);
 
   if (notifError) {
-    return NextResponse.json({ error: 'Failed to fetch notifications' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch notifications' }, { status: 500 });
   }
 
   let processed = 0;

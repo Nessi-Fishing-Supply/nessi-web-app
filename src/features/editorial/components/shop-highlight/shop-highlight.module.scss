@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 ////////////////////
 /// Shop Highlight
@@ -71,6 +72,8 @@
 }
 
 .shopBadge {
+  @include chip-label;
+
   position: absolute;
   top: var(--spacing-300);
   right: var(--spacing-300);
@@ -78,10 +81,6 @@
   padding: var(--spacing-50) var(--spacing-300);
   background-color: var(--color-accent-100);
   color: var(--color-accent-800);
-  font-size: var(--font-size-300);
-  font-weight: var(--font-weight-700);
-  letter-spacing: var(--letter-spacing-400);
-  text-transform: uppercase;
   border-radius: var(--radius-800);
 }
 

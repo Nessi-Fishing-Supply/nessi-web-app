@@ -24,7 +24,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching cart count:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch cart count' },
+      { error: 'Couldn’t fetch cart count' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

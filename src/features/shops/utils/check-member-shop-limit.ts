@@ -23,7 +23,7 @@ export async function checkMemberShopLimit(memberId: string): Promise<MemberShop
     .is('shops.deleted_at', null);
 
   if (error) {
-    throw new Error(`Failed to check shop membership count: ${error.message}`);
+    throw new Error(`Couldn’t check shop membership count: ${error.message}`);
   }
 
   const currentCount = count ?? 0;

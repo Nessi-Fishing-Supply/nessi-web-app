@@ -28,7 +28,7 @@ export function useCreateThread({ onSuccess, onError }: UseCreateThreadOptions =
   return useMutation({
     mutationFn: (params: CreateThreadParams) => createThread(params),
     onError: (error) => {
-      onError?.(error instanceof Error ? error : new Error('Failed to create thread'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t create thread'));
     },
     onSuccess: (thread) => {
       onSuccess?.(thread);

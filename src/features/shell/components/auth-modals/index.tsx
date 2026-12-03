@@ -124,7 +124,7 @@ export default function AuthModals() {
       // Invite was present but auto-accept failed
       showToast({
         type: 'error',
-        message: "We couldn't auto-join the shop.",
+        message: 'We couldn’t auto-join the shop.',
         description: 'Try accepting the invite from your dashboard.',
       });
       close();

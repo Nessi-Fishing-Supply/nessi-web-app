@@ -4,6 +4,7 @@ import {
   notShippedReportOpensAt,
 } from '@/features/orders/utils/lifecycle';
 import { formatDate } from '@/features/shared/utils/dates';
+import { countLabel } from '@/features/shared/utils/format';
 
 /**
  * The seller's words for an order, in one place: the Sales row, the seller's order panel, the
@@ -500,8 +501,7 @@ export function describeSellerWork({ toShip, toHandOver, withBuyer }: SellerWork
   const parts: string[] = [];
   if (toShip > 0) parts.push(`${toShip} waiting for you to ship`);
   if (toHandOver > 0) parts.push(`${toHandOver} to hand over`);
-  if (withBuyer > 0)
-    parts.push(`${withBuyer} ${withBuyer === 1 ? 'sale' : 'sales'} with the buyer`);
+  if (withBuyer > 0) parts.push(`${countLabel(withBuyer, 'sale')} with the buyer`);
   return parts.join(', ');
 }
 

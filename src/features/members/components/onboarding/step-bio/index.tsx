@@ -71,7 +71,7 @@ export default function StepBio() {
       router.push(next.href);
     } catch {
       showToast({
-        message: 'Your profile did not save',
+        message: 'Couldn’t save your profile',
         description: 'Try again in a moment.',
         type: 'error',
       });

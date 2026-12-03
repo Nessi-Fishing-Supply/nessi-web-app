@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { HiExclamationCircle, HiCheckCircle } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import styles from './offer-ui.module.scss';
+import { formatPrice } from '@/features/shared/utils/format';
 
 interface OfferUiProps {
   amount: number;
@@ -18,12 +19,9 @@ interface OfferUiProps {
   className?: string;
 }
 
+/** Offer UI values are in dollars; the shared formatter takes cents. */
 function formatCurrency(value: number): string {
-  return value.toLocaleString('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  });
+  return formatPrice(Math.round(value * 100));
 }
 
 function useCountdown(expiresAt: Date): string {
@@ -102,7 +100,7 @@ export default function OfferUi({
         </p>
         <div className={styles.actions}>
           {onDecline && (
-            <Button onClick={onDecline} variant="light" outline>
+            <Button onClick={onDecline} variant="danger" outline>
               Decline
             </Button>
           )}
@@ -132,7 +130,7 @@ export default function OfferUi({
       </p>
       <div className={styles.actions}>
         {onDecline && (
-          <Button onClick={onDecline} variant="light" outline>
+          <Button onClick={onDecline} variant="danger" outline>
             Decline
           </Button>
         )}

@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .hero {
   position: relative;
@@ -67,26 +68,16 @@
 }
 
 .eyebrow {
+  @include micro-label;
+
   margin: 0;
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-500);
-  letter-spacing: var(--letter-spacing-500);
-  text-transform: uppercase;
   color: var(--color-accent-200);
 }
 
 .title {
-  margin: 0;
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1400);
-  font-weight: var(--font-weight-400);
-  line-height: var(--line-height-100);
-  letter-spacing: var(--letter-spacing-100);
-  color: var(--color-surface-100);
+  @include display-title;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1500);
-  }
+  color: var(--color-surface-100);
 }
 
 .tagline {

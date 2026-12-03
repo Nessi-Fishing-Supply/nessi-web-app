@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     try {
       await markEventFailed(event.id, message);
     } catch (markError) {
-      console.error('Could not record the failed webhook event:', markError);
+      console.error('Couldn’t record the failed webhook event:', markError);
     }
     // Non-2xx so Stripe delivers it again. Handlers are idempotent and permanent failures are
     // settled inside them (refunded) rather than thrown, so a retry only ever finishes the job.

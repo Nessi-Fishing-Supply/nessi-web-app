@@ -41,7 +41,7 @@ describe('AuthProvider', () => {
   });
 
   it('resolves to signed out, not loading forever, when the lookup rejects', async () => {
-    auth.getUser.mockRejectedValue(new TypeError('Failed to fetch'));
+    auth.getUser.mockRejectedValue(new TypeError('Couldn’t fetch'));
     mount();
     await waitFor(() => expect(screen.getByText('signed-out')).toBeInTheDocument());
   });

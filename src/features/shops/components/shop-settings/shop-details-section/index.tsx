@@ -93,10 +93,10 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
       const message = err instanceof Error ? err.message : '';
       const is409 = message.includes('taken') || message.includes('409');
       showToast({
-        message: 'Update failed',
+        message: 'Couldn’t save the change',
         description: is409
           ? 'That handle was just taken by someone else'
-          : 'Failed to update handle',
+          : 'Couldn’t update handle',
         type: 'error',
         duration: 4000,
       });
@@ -115,11 +115,9 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
 
   const showUploadError = (what: 'photo' | 'banner', error: unknown) =>
     showToast({
-      message: `Your shop ${what} wasn't saved`,
+      message: `Couldn’t save your shop ${what}`,
       description:
-        error instanceof Error && error.message
-          ? error.message
-          : 'The upload failed. Please try again.',
+        error instanceof Error && error.message ? error.message : 'The upload failed. Try again.',
       type: 'error',
       duration: 5000,
     });
@@ -161,7 +159,7 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
           </div>
 
           <div className={styles.bannerSection}>
-            <span className={styles.fieldLabel}>Shop Banner</span>
+            <span className={styles.fieldLabel}>Shop banner</span>
             <HeroBannerUpload
               shopId={shop.id}
               heroBannerUrl={shop.hero_banner_url ?? null}
@@ -240,13 +238,8 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
         </div>
       </section>
 
-      <Modal
-        isOpen={isSlugModalOpen}
-        onClose={handleSlugModalCancel}
-        ariaLabel="Confirm handle change"
-      >
+      <Modal isOpen={isSlugModalOpen} onClose={handleSlugModalCancel} title="Change your handle?">
         <div className={styles.modalContent}>
-          <h2>Change your handle?</h2>
           <p>Changing your handle will break any existing links to your shop. Are you sure?</p>
           <div className={styles.modalActions}>
             <Button
@@ -260,7 +253,7 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
               variant="primary"
               onClick={handleSlugConfirm}
               loading={updateShopSlug.isPending}
-              ariaLabel="Confirm handle change"
+              title="Change your handle?"
             >
               Yes, change handle
             </Button>

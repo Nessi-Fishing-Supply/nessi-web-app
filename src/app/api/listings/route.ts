@@ -86,7 +86,7 @@ export async function GET(req: Request) {
 
     if (countError) {
       console.error('Listing count error:', countError);
-      return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+      return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
     }
 
     // The grid renders a seller line under every card, so this select carries the seller embeds.
@@ -115,7 +115,7 @@ export async function GET(req: Request) {
 
     if (error) {
       console.error('Listing fetch error:', error);
-      return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+      return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
     }
 
     return NextResponse.json({
@@ -126,7 +126,7 @@ export async function GET(req: Request) {
     });
   } catch (error) {
     console.error('Error fetching listings:', error);
-    return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
   }
 }
 
@@ -244,7 +244,7 @@ export async function POST(req: Request) {
     if (insertError) {
       console.error('Listing insert error:', insertError);
       return NextResponse.json(
-        { error: 'Failed to create listing' },
+        { error: 'Couldn’t create listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -259,7 +259,7 @@ export async function POST(req: Request) {
     if (fetchError) {
       console.error('Listing refetch error:', fetchError);
       return NextResponse.json(
-        { error: 'Failed to create listing' },
+        { error: 'Couldn’t create listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -271,7 +271,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error creating listing:', error);
     return NextResponse.json(
-      { error: 'Failed to create listing' },
+      { error: 'Couldn’t create listing' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

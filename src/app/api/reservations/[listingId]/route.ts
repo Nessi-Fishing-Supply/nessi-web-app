@@ -32,7 +32,7 @@ export async function DELETE(req: Request, context: { params: Promise<{ listingI
     }
     console.error('Error releasing reservation:', error);
     return NextResponse.json(
-      { error: 'Failed to release reservation' },
+      { error: 'Couldn’t release reservation' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

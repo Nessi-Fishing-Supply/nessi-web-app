@@ -42,7 +42,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ order_i
   } catch (error) {
     console.error('Error loading order review:', error);
     return NextResponse.json(
-      { error: 'Failed to load review' },
+      { error: 'Couldn’t load review' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

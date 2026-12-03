@@ -96,7 +96,7 @@ export async function POST(req: Request) {
     if (fullError) {
       console.error('Storage upload error (full):', fullError);
       return NextResponse.json(
-        { error: 'Failed to upload image' },
+        { error: 'Couldn’t upload image' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -109,7 +109,7 @@ export async function POST(req: Request) {
       console.error('Storage upload error (thumb):', thumbError);
       await supabase.storage.from('listing-images').remove([fullPath]);
       return NextResponse.json(
-        { error: 'Failed to upload thumbnail' },
+        { error: 'Couldn’t upload thumbnail' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -147,7 +147,7 @@ export async function POST(req: Request) {
       // Cleanup storage on DB insert failure
       await supabase.storage.from('listing-images').remove([fullPath, thumbPath]);
       return NextResponse.json(
-        { error: 'Failed to save photo record' },
+        { error: 'Couldn’t save photo record' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }

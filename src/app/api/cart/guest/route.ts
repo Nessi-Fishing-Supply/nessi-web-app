@@ -24,6 +24,6 @@ export async function GET(req: Request) {
     return NextResponse.json(items);
   } catch (error) {
     console.error('Error resolving guest cart:', error);
-    return NextResponse.json({ error: 'Failed to load cart' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t load cart' }, { status: 500 });
   }
 }

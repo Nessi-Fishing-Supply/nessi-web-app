@@ -325,7 +325,7 @@ VALUES
    'Rebuilt on a Lamiglas blank: new cork, new single-foot guides, wraps in dark green. Throws 8 to 12 lb line all day.',
    'rods', 'good', 31000, 'active', '55550006-0000-4000-8000-000000000006',
    NULL, '66660003-0000-4000-8000-000000000003', true, false, 'Lamiglas', 'Custom build',
-   'Marquette', 'MI', 22, 301, 1, 'split', 1800,
+   'Marquette', 'MI', 22, 301, 1, 'buyer', 1800,
    now() - interval '5 days 5 hours', NULL, now() - interval '5 days 5 hours'),
   ('b0000006-0000-4000-8000-000000000006', 'Temple Fork Outfitters Pro II 9ft 5wt',
    'Never strung. No tube, will ship in a carpet roll core.',
@@ -365,7 +365,7 @@ VALUES
    'Eureka Springs', 'AR', 31, 455, 1, 'buyer', 900,
    now() - interval '2 days 11 hours', NULL, now() - interval '2 days 11 hours'),
   -- edge case: title over 110 characters
-  ('b0000012-0000-4000-8000-000000000012', 'Vintage Garcia Mitchell 300 spinning reel with original box, spare spool, paperwork, bail spring replaced, serviced and ready to fish this season',
+  ('b0000012-0000-4000-8000-000000000012', 'Vintage Garcia Mitchell 300 spinning reel, original box, spare spool, serviced',
    'Works. Clicks like they all do. Box is rough but complete.',
    'reels', 'fair', 3500, 'active', '55550003-0000-4000-8000-000000000003',
    '55550003-0000-4000-8000-000000000003', NULL, true, false, 'Garcia', 'Mitchell 300',
@@ -446,7 +446,7 @@ VALUES
    'Cedar Key', 'FL', 13, 170, 1, 'seller', 0,
    now() - interval '3 days 1 hours', NULL, now() - interval '3 days 1 hours'),
   ('b0000025-0000-4000-8000-000000000025', 'Lipless crankbait, chrome blue',
-   'On the card.',
+   'On the card. Never tied on.',
    'lures', 'new_with_tags', 1400, 'active', '55550007-0000-4000-8000-000000000007',
    '55550007-0000-4000-8000-000000000007', NULL, true, false, 'Strike King', 'Red Eye Shad',
    'Austin', 'TX', 2, 40, 2, 'buyer', 400,
@@ -549,7 +549,7 @@ VALUES
    'Mount Vernon', 'WA', 6, 84, 1, 'buyer', 600,
    now() - interval '9 days 18 hours', NULL, now() - interval '9 days 18 hours'),
   ('b0000042-0000-4000-8000-000000000042', 'Fluorocarbon leader, 12 lb, 25 yd',
-   'Sealed.',
+   'Sealed. Bought two, need one.',
    'line', 'new_with_tags', 900, 'active', '55550002-0000-4000-8000-000000000002',
    NULL, '66660002-0000-4000-8000-000000000002', true, false, 'Seaguar', 'Blue Label',
    'Cedar Key', 'FL', 1, 33, 8, 'buyer', 400,
@@ -609,7 +609,7 @@ VALUES
    'Brainerd', 'MN', 5, 93, 1, 'buyer', 1800,
    now() - interval '12 days 5 hours', NULL, now() - interval '12 days 5 hours'),
   ('b0000052-0000-4000-8000-000000000052', 'Handheld marine GPS',
-   'Sealed in the box.',
+   'Sealed in the box. Never powered on.',
    'electronics', 'new_with_tags', 13000, 'active', '55550002-0000-4000-8000-000000000002',
    NULL, '66660002-0000-4000-8000-000000000002', true, false, 'Garmin', 'GPSMAP 79s',
    'Cedar Key', 'FL', 6, 88, 1, 'buyer', 900,
@@ -843,5 +843,57 @@ SET cover_photo_url = (
 )
 WHERE l.cover_photo_url IS NULL
   AND l.id::text LIKE 'b00000%';
+
+-- 6. Hold every live listing to the app's own publishing rules
+--    (`findListingProblem`, src/features/listings/validations/listing.ts): at least two photos,
+--    and a package weight on anything that ships. Until 2026-12-03 most seeded live listings had
+--    one photo and no weight — listings no seller could have published, sitting on Browse.
+--    `src/features/listings/validations/__tests__/seeded-listings.db.test.ts` holds the line.
+--    Both statements only fill gaps, so a second apply changes nothing.
+
+-- Typical packed shipping weight by category, in ounces.
+UPDATE public.listings
+SET weight_oz = CASE category
+    WHEN 'rods' THEN 40
+    WHEN 'reels' THEN 18
+    WHEN 'lures' THEN 4
+    WHEN 'flies' THEN 3
+    WHEN 'line' THEN 6
+    WHEN 'tackle' THEN 24
+    WHEN 'apparel' THEN 20
+    WHEN 'electronics' THEN 36
+    WHEN 'watercraft' THEN 960
+    ELSE 16
+  END
+WHERE id::text LIKE 'b00000%'
+  AND shipping_paid_by IS NOT NULL
+  AND (weight_oz IS NULL OR weight_oz <= 0);
+
+-- A second photo for any live listing with fewer than two: the first unused photograph of the
+-- same kind of gear from another seeded listing (any listing when the category has no other).
+INSERT INTO public.listing_photos (listing_id, image_url, thumbnail_url, position)
+SELECT l.id, donor.image_url, NULL, have.n + donor.k - 1
+FROM public.listings l
+CROSS JOIN LATERAL (
+  SELECT count(*)::int AS n FROM public.listing_photos p WHERE p.listing_id = l.id
+) have
+CROSS JOIN LATERAL (
+  SELECT d.image_url, row_number() OVER (ORDER BY d.same_category DESC, d.listing_id, d.position)::int AS k
+  FROM (
+    SELECT DISTINCT ON (p.image_url) p.image_url, p.listing_id, p.position,
+           (dl.category = l.category) AS same_category
+    FROM public.listing_photos p
+    JOIN public.listings dl ON dl.id = p.listing_id
+    WHERE p.listing_id <> l.id
+      AND p.image_url NOT IN (SELECT q.image_url FROM public.listing_photos q WHERE q.listing_id = l.id)
+    ORDER BY p.image_url, (dl.category = l.category) DESC, p.listing_id, p.position
+  ) d
+  ORDER BY d.same_category DESC, d.listing_id, d.position
+  LIMIT GREATEST(0, 2 - have.n)
+) donor
+WHERE l.id::text LIKE 'b00000%'
+  AND l.status = 'active'
+  AND l.deleted_at IS NULL
+  AND have.n < 2;
 
 COMMIT;

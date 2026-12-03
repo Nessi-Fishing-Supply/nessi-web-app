@@ -6,7 +6,7 @@ import { resolveNotificationsServer } from '@/features/notifications/services/re
 import { notificationLinks } from '@/features/notifications/utils/notification-links';
 import { SYSTEM_ROLE_IDS } from '@/features/shops/constants/roles';
 
-const TRANSFER_FAILED = "We couldn't complete the transfer. Nothing has changed; please try again.";
+const TRANSFER_FAILED = 'We couldn’t complete the transfer. Nothing has changed; please try again.';
 
 // Accepts a shop ownership transfer, making the recipient the new owner.
 export async function POST(_request: Request, { params }: { params: Promise<{ token: string }> }) {

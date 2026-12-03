@@ -35,8 +35,8 @@ export default function FollowingCard({ item }: FollowingCardProps) {
     },
     onError: () => {
       showToast({
-        message: 'Something went wrong',
-        description: 'Please try again.',
+        message: 'Couldn’t unfollow',
+        description: 'Check your connection and try again.',
         type: 'error',
       });
     },

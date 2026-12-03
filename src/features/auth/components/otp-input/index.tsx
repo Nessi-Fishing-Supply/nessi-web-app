@@ -69,8 +69,8 @@ const OtpInput: React.FC<OtpInputProps> = ({
       } catch (err) {
         const message =
           err instanceof Error && err.message.toLowerCase().includes('expired')
-            ? 'Code expired. Please request a new one.'
-            : 'Invalid code. Please try again.';
+            ? 'Code expired. Request a new one.'
+            : 'Invalid code. Try again.';
         setError(message);
         setDigits(Array(OTP_LENGTH).fill(''));
         // The boxes never unmounted, so the first one can take focus straight away.

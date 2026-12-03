@@ -43,7 +43,7 @@ test('a new seller lists, sells, ships and is paid, and the buyer’s review lan
       title,
       priceDollars: '64.00',
       category: 'Reels',
-      condition: /^Like New /,
+      condition: /^Like new /,
       attributes: { type: 'Spinning', size: '2500', retrieve: 'Switchable' },
       delivery: { kind: 'ship', shippingDollars: '9.50' },
     });
@@ -64,7 +64,7 @@ test('a new seller lists, sells, ships and is paid, and the buyer’s review lan
     // Product specs are a description list: each term is followed by its value.
     const specs = buyerMain.getByRole('region', { name: 'Product specs' });
     for (const [term, value] of [
-      ['Condition', 'Like New'],
+      ['Condition', 'Like new'],
       ['Category', 'Reels'],
       ['Type', 'Spinning'],
       ['Size', '2500'],

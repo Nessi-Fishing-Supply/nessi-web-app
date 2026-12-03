@@ -74,7 +74,7 @@ export default function AuthQueryListener(): null {
     if (authError) {
       showToast({
         type: 'error',
-        message: "We couldn't confirm your email",
+        message: 'We couldn’t confirm your email',
         description: 'Request a new link from the sign-in dialog.',
       });
     }

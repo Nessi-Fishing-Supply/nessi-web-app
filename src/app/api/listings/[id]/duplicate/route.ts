@@ -107,7 +107,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (insertError) {
       console.error('Duplicate listing error:', insertError);
       return NextResponse.json(
-        { error: 'Failed to duplicate listing' },
+        { error: 'Couldn’t duplicate listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -119,7 +119,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   } catch (error) {
     console.error('Error duplicating listing:', error);
     return NextResponse.json(
-      { error: 'Failed to duplicate listing' },
+      { error: 'Couldn’t duplicate listing' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

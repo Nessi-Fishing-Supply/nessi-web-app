@@ -270,7 +270,7 @@ describe('AuthModals — register success', () => {
     fireEvent.click(screen.getByRole('button', { name: 'register-success' }));
     expect(showToast).toHaveBeenCalledWith({
       type: 'error',
-      message: "We couldn't auto-join the shop.",
+      message: 'We couldn’t auto-join the shop.',
       description: 'Try accepting the invite from your dashboard.',
     });
     expect(nav.push).not.toHaveBeenCalled();

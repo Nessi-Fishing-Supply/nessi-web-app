@@ -70,7 +70,7 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
     return NextResponse.json(listing);
   } catch (error) {
     console.error('Error fetching listing:', error);
-    return NextResponse.json({ error: 'Failed to fetch listing' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch listing' }, { status: 500 });
   }
 }
 
@@ -227,7 +227,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     if (updateError) {
       console.error('Listing update error:', updateError);
       return NextResponse.json(
-        { error: 'Failed to update listing' },
+        { error: 'Couldn’t update listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -243,7 +243,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     if (error) {
       console.error('Listing refetch error:', error);
       return NextResponse.json(
-        { error: 'Failed to update listing' },
+        { error: 'Couldn’t update listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -252,7 +252,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
   } catch (error) {
     console.error('Error updating listing:', error);
     return NextResponse.json(
-      { error: 'Failed to update listing' },
+      { error: 'Couldn’t update listing' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -316,7 +316,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
     if (error) {
       console.error('Listing delete error:', error);
       return NextResponse.json(
-        { error: 'Failed to delete listing' },
+        { error: 'Couldn’t delete listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -359,7 +359,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
   } catch (error) {
     console.error('Error deleting listing:', error);
     return NextResponse.json(
-      { error: 'Failed to delete listing' },
+      { error: 'Couldn’t delete listing' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

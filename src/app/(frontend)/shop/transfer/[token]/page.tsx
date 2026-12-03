@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .eq('token', token)
     .single();
   const shopName = (data?.shops as { shop_name: string } | null)?.shop_name;
-  return { title: shopName ? `Transfer Ownership — ${shopName}` : 'Ownership Transfer' };
+  return { title: shopName ? `Transfer Ownership — ${shopName}` : 'Ownership transfer' };
 }
 
 export default async function TransferPage({ params }: Props) {
@@ -62,7 +62,7 @@ export default async function TransferPage({ params }: Props) {
 
   const transferData: TransferAcceptData = {
     token: transfer.token,
-    shopName: shop?.shop_name ?? 'Unknown Shop',
+    shopName: shop?.shop_name ?? 'Former shop',
     fromMemberName,
     expiresAt: transfer.expires_at,
     status: effectiveStatus,

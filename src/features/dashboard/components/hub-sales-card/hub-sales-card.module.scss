@@ -1,3 +1,5 @@
+@use '@/styles/mixins/typography' as *;
+
 .card {
   display: flex;
   flex-direction: column;
@@ -9,11 +11,9 @@
 }
 
 .label {
+  @include micro-label;
+
   margin: 0;
-  font-size: var(--font-size-300);
-  font-weight: var(--font-weight-600);
-  letter-spacing: var(--letter-spacing-400);
-  text-transform: uppercase;
   color: var(--color-neutral-700);
 }
 

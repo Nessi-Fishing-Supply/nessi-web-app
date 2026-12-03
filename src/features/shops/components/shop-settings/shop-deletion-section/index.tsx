@@ -39,8 +39,8 @@ export default function ShopDeletionSection({ shop }: ShopDeletionSectionProps) 
       setModalOpen(false);
       showToast({
         type: 'error',
-        message: 'Failed to delete shop',
-        description: 'Something went wrong. Please try again.',
+        message: 'Couldn’t delete shop',
+        description: 'Check your connection and try again.',
       });
     }
   };
@@ -61,10 +61,9 @@ export default function ShopDeletionSection({ shop }: ShopDeletionSectionProps) 
       <Modal
         isOpen={isModalOpen}
         onClose={() => !isDeleting && setModalOpen(false)}
-        ariaLabel="Confirm shop deletion"
+        title={`Delete ${shop.shop_name}?`}
       >
         <div className={styles.modalContent}>
-          <h2>Delete {shop.shop_name}?</h2>
           <p>
             This will permanently delete your shop and all associated data. This cannot be undone.
           </p>

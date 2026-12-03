@@ -89,8 +89,8 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
     onError: () => {
       showToast({
         type: 'error',
-        message: 'That didn’t go through',
-        description: 'Your payment is still held. Please try again.',
+        message: 'Couldn’t complete the order',
+        description: 'Your payment is still held. Try again.',
       });
     },
   });
@@ -107,7 +107,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       showToast({
         type: 'error',
         message: 'Couldn’t update the order',
-        description: 'Please try again.',
+        description: 'Try again.',
       });
     },
   });
@@ -118,7 +118,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       showToast({
         type: 'error',
         message: 'Couldn’t open the conversation',
-        description: 'Please try again.',
+        description: 'Try again.',
       }),
   });
 

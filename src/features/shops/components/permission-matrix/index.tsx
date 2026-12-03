@@ -29,7 +29,7 @@ const FEATURE_LABELS: Record<ShopPermissionFeature, string> = {
   pricing: 'Pricing',
   orders: 'Orders',
   messaging: 'Messaging',
-  shop_settings: 'Shop Settings',
+  shop_settings: 'Shop settings',
   members: 'Members',
 };
 

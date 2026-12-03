@@ -34,7 +34,7 @@ export function useBlockToggle({ memberId, name }: { memberId: string; name: str
       });
     },
     onError: () => {
-      showToast({ type: 'error', message: `Could not block ${name}`, description: 'Try again.' });
+      showToast({ type: 'error', message: `Couldn’t block ${name}`, description: 'Try again.' });
     },
   });
 
@@ -54,7 +54,7 @@ export function useBlockToggle({ memberId, name }: { memberId: string; name: str
         onError: () =>
           showToast({
             type: 'error',
-            message: `Could not unblock ${name}`,
+            message: `Couldn’t unblock ${name}`,
             description: 'Try again.',
           }),
       });

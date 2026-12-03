@@ -53,8 +53,8 @@ export default function AddressList() {
       });
     } catch {
       showToast({
-        message: 'Something went wrong',
-        description: 'Could not delete the address. Please try again.',
+        message: 'Couldn’t delete the address',
+        description: 'Check your connection and try again.',
         type: 'error',
       });
     }
@@ -71,8 +71,8 @@ export default function AddressList() {
       });
     } catch {
       showToast({
-        message: 'Something went wrong',
-        description: 'Could not update the default address. Please try again.',
+        message: 'Couldn’t update the default address',
+        description: 'Check your connection and try again.',
         type: 'error',
       });
     }

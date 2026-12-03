@@ -1,3 +1,5 @@
+@use '@/styles/mixins/typography' as *;
+
 .dropdown {
   position: absolute;
   top: 100%;
@@ -20,16 +22,10 @@
 }
 
 .sectionHeader {
-  /* font-size-200 (10px) is the DS's spec-table/nav-tab-label size; this is a
-     standalone eyebrow label, so font-size-400 (12px) matches the DS's "form
-     field labels, eyebrows" role instead. */
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
+  @include micro-label;
 
   /* neutral-500 on --surface-overlay is ~2.5:1, well under the 4.5:1 AA floor
      for text this size. neutral-700 is ~7.6:1. */
   color: var(--color-neutral-700);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   padding: var(--spacing-300) var(--spacing-400) var(--spacing-100);
 }

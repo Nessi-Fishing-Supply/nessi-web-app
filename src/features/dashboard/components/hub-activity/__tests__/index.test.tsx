@@ -62,10 +62,10 @@ describe('HubActivity', () => {
     expect(screen.getByText('No activity yet')).toBeInTheDocument();
   });
 
-  it('renders an error banner whose Retry calls onRetry', () => {
+  it('renders an error banner whose Try again calls onRetry', () => {
     const onRetry = vi.fn();
     renderActivity({ isError: true, onRetry });
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 

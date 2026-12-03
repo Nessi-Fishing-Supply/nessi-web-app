@@ -56,7 +56,7 @@ export function useSendMessage({
       if (context?.previousMessages !== undefined) {
         queryClient.setQueryData(messagesKey, context.previousMessages);
       }
-      onError?.(error instanceof Error ? error : new Error('Failed to send message'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t send message'));
     },
     onSuccess: () => {
       onSuccess?.();

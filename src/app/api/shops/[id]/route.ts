@@ -112,7 +112,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (deleteError) {
     console.error('[api/shops] soft delete failed', deleteError.message);
     return NextResponse.json(
-      { error: "We couldn't delete the shop. Please try again." },
+      { error: 'We couldn’t delete the shop. Try again.' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

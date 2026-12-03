@@ -12,7 +12,7 @@ export async function getShopBySlugServer(slug: string): Promise<Shop | null> {
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch shop by slug: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop by slug: ${error.message}`);
   }
 
   return data;
@@ -29,7 +29,7 @@ export async function getShopOwnerServer(
     .eq('id', ownerId)
     .maybeSingle();
 
-  if (error) throw new Error(`Failed to fetch shop owner: ${error.message}`);
+  if (error) throw new Error(`Couldn’t fetch shop owner: ${error.message}`);
   return data;
 }
 
@@ -47,6 +47,6 @@ export async function getShopsOwnedByMemberServer(
     .is('deleted_at', null)
     .order('created_at', { ascending: true });
 
-  if (error) throw new Error(`Failed to fetch shops owned by member: ${error.message}`);
+  if (error) throw new Error(`Couldn’t fetch shops owned by member: ${error.message}`);
   return data ?? [];
 }

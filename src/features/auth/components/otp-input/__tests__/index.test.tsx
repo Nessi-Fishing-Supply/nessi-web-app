@@ -144,7 +144,7 @@ describe('OtpInput', () => {
     await enterDigits(VALID_CODE);
 
     await waitFor(() => {
-      expect(screen.getByText('Invalid code. Please try again.')).toBeInTheDocument();
+      expect(screen.getByText('Invalid code. Try again.')).toBeInTheDocument();
     });
   });
 
@@ -177,7 +177,7 @@ describe('OtpInput', () => {
     await enterDigits(VALID_CODE);
 
     await waitFor(() => {
-      expect(screen.getByText('Code expired. Please request a new one.')).toBeInTheDocument();
+      expect(screen.getByText('Code expired. Request a new one.')).toBeInTheDocument();
     });
   });
 

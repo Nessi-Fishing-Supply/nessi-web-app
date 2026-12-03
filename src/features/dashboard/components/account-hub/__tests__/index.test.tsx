@@ -346,13 +346,13 @@ describe('AccountHub', () => {
     expect(svc.getSellerOrders).not.toHaveBeenCalled();
   });
 
-  it('a failing seller query shows a per-section ErrorState whose Retry refetches', async () => {
+  it('a failing seller query shows a per-section ErrorState whose Try again refetches', async () => {
     svc.getMember.mockResolvedValue(member({ is_seller: true }));
     svc.getSellerListings.mockRejectedValue(new Error('boom'));
     renderHub();
-    const banner = await screen.findByText("Couldn't load your selling stats");
+    const banner = await screen.findByText('Couldn’t load your selling stats');
     expect(banner).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(svc.getSellerListings).toHaveBeenCalledTimes(2));
   });
 

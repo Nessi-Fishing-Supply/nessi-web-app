@@ -104,7 +104,7 @@ export const resetPassword = async (data: { newPassword: string; confirmNewPassw
   );
 
   if (error) throw new Error(error.message);
-  return { message: 'Password updated successfully' };
+  return { message: 'Password updated' };
 };
 
 export const verifyOtp = async (data: {

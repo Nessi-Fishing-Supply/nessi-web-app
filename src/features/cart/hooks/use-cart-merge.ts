@@ -72,8 +72,8 @@ export function useCartMerge(): void {
       onError: () => {
         useCartMergeStore.getState().fail();
         showToast({
-          message: 'Could not merge your guest cart',
-          description: 'Please try adding items again.',
+          message: 'Couldn’t merge your guest cart',
+          description: 'Try adding them again.',
           type: 'error',
         });
       },

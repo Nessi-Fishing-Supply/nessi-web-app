@@ -2,21 +2,10 @@ import Container from '@/components/layout/container';
 import RecentlySoldTicker from '@/features/editorial/components/recently-sold-ticker';
 import { getRecentSales } from '@/features/editorial/services/editorial';
 import styles from './recent-sales-section.module.scss';
+import { formatRelative } from '@/features/shared/utils/dates';
 
 /** "3 days ago" beats a date here: the point of the block is that gear moved RECENTLY. */
-function timeAgo(iso: string): string {
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return '';
-  const minutes = Math.max(0, Math.round((Date.now() - then) / 60000));
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
-  const days = Math.round(hours / 24);
-  if (days < 7) return days === 1 ? 'yesterday' : `${days} days ago`;
-  const weeks = Math.round(days / 7);
-  return weeks === 1 ? 'last week' : `${weeks} weeks ago`;
-}
+const timeAgo = (iso: string): string => formatRelative(iso);
 
 /**
  * The proof that gear actually moves here.

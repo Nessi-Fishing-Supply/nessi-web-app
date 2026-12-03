@@ -11,7 +11,7 @@ import {
   calculateDefaultOffer,
   calculateMinOffer,
 } from '@/features/messaging/utils/offer-validation';
-import { formatPrice, formatPriceExact } from '@/features/shared/utils/format';
+import { formatPrice, formatPriceExact, centsToInputValue } from '@/features/shared/utils/format';
 import styles from './offer-sheet.module.scss';
 
 interface OfferSheetProps {
@@ -25,10 +25,6 @@ interface OfferSheetProps {
   currentOfferAmountCents?: number;
   offerId?: string;
   onOfferCreated?: (offer: { thread_id: string }) => void;
-}
-
-function centsToDollars(cents: number): string {
-  return (cents / 100).toFixed(2);
 }
 
 /**
@@ -62,7 +58,7 @@ export default function OfferSheet({
       ? currentOfferAmountCents
       : calculateDefaultOffer(listingPriceCents);
 
-  const [inputValue, setInputValue] = useState(() => centsToDollars(defaultCents));
+  const [inputValue, setInputValue] = useState(() => centsToInputValue(defaultCents));
   const [error, setError] = useState<string | null>(null);
 
   const amountCents = dollarsToCents(inputValue);
@@ -83,7 +79,7 @@ export default function OfferSheet({
   const createOffer = useCreateOffer({
     onSuccess: (offer) => {
       showToast({
-        message: 'Offer sent!',
+        message: 'Offer sent',
         description: 'Your offer has been submitted to the seller.',
         type: 'success',
       });
@@ -92,8 +88,8 @@ export default function OfferSheet({
     },
     onError: (err) => {
       showToast({
-        message: 'Your offer was not sent',
-        description: err?.message || 'Something went wrong. Please try again.',
+        message: 'Couldn’t send your offer',
+        description: err?.message || 'Check your connection and try again.',
         type: 'error',
       });
     },
@@ -103,7 +99,7 @@ export default function OfferSheet({
     offerId: offerId ?? '',
     onSuccess: () => {
       showToast({
-        message: 'Counter sent!',
+        message: 'Counter-offer sent',
         description: 'Your counter offer has been submitted.',
         type: 'success',
       });
@@ -111,8 +107,8 @@ export default function OfferSheet({
     },
     onError: (err) => {
       showToast({
-        message: 'Your counter-offer was not sent',
-        description: err?.message || 'Something went wrong. Please try again.',
+        message: 'Couldn’t send your counter-offer',
+        description: err?.message || 'Check your connection and try again.',
         type: 'error',
       });
     },
@@ -135,7 +131,7 @@ export default function OfferSheet({
   const handleBlur = useCallback(() => {
     if (inputValue === '') return;
     const cents = dollarsToCents(inputValue);
-    setInputValue(centsToDollars(cents));
+    setInputValue(centsToInputValue(cents));
   }, [inputValue]);
 
   const handleSubmit = useCallback(() => {

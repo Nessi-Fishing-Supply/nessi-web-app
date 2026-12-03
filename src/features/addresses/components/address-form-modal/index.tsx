@@ -122,7 +122,7 @@ export default function AddressFormModal({
           onError: (error) => {
             if (showInForm(error)) return;
             showToast({
-              message: 'Could not save the address',
+              message: 'Couldn’t save the address',
               description: 'Try again in a moment.',
               type: 'error',
             });
@@ -143,7 +143,7 @@ export default function AddressFormModal({
         onError: (error) => {
           if (showInForm(error)) return;
           showToast({
-            message: 'Could not add the address',
+            message: 'Couldn’t add the address',
             description: 'Try again in a moment.',
             type: 'error',
           });

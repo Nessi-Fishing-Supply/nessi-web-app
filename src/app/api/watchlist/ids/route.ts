@@ -27,7 +27,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching watched listing ids:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch watched listings' },
+      { error: 'Couldn’t fetch watched listings' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -41,7 +41,7 @@ describe('ShopCreationForm', () => {
   });
 
   it('tells the person when creating the shop failed for another reason', async () => {
-    mutation.mutateAsync.mockRejectedValue(new Error('Failed to create shop'));
+    mutation.mutateAsync.mockRejectedValue(new Error('Couldn’t create shop'));
     await fillAndSubmit();
 
     await waitFor(() =>

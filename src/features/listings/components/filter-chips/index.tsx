@@ -7,6 +7,7 @@ import { CONDITION_TIERS } from '../../constants/condition';
 import { US_STATES } from '../../config/us-states';
 import FilterChip from '../filter-chip';
 import styles from './filter-chips.module.scss';
+import { formatPrice } from '@/features/shared/utils/format';
 
 interface FilterChipsProps {
   filters: SearchFilters;
@@ -40,9 +41,8 @@ export default function FilterChips({ filters, onRemoveFilter, onClearAll }: Fil
   });
 
   if (filters.price_min !== undefined || filters.price_max !== undefined) {
-    const min = filters.price_min !== undefined ? `$${(filters.price_min / 100).toFixed(0)}` : '$0';
-    const max =
-      filters.price_max !== undefined ? `$${(filters.price_max / 100).toFixed(0)}` : 'Any';
+    const min = filters.price_min !== undefined ? formatPrice(filters.price_min) : '$0';
+    const max = filters.price_max !== undefined ? formatPrice(filters.price_max) : 'Any';
     chips.push({ key: 'price', label: `${min} – ${max}` });
   }
 

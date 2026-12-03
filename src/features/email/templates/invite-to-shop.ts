@@ -32,7 +32,7 @@ export function inviteToShop({
       <tr>
         <td style="border-radius: 6px; background-color: #2563eb;">
           <a href="${acceptUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 6px; background-color: #2563eb;">
-            Accept Invitation
+            Accept invitation
           </a>
         </td>
       </tr>

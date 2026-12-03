@@ -203,8 +203,8 @@ describe('ListingCard', () => {
   // One vocabulary on every card. The audit saw "NWT" on grid cards and "NEW WITH TAGS" on shop
   // cards, and "PARTS" for poor: the same tier read three ways depending on the grid.
   it.each([
-    ['new_with_tags', 'New with Tags'],
-    ['poor', 'For Parts'],
+    ['new_with_tags', 'New with tags'],
+    ['poor', 'For parts'],
   ] as const)('shows %s as "%s" at either density', (condition, label) => {
     const { unmount } = render(<ListingCard listing={makeListing({ condition })} />);
     expect(screen.getByText(label)).toBeInTheDocument();

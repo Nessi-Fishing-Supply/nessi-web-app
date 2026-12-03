@@ -16,7 +16,7 @@ export function useMarkPickedUp({ onSuccess, onError }: UseMarkPickedUpOptions =
       onSuccess?.();
     },
     onError: (error) => {
-      onError?.(error instanceof Error ? error : new Error('Failed to mark picked up'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t mark picked up'));
     },
   });
 }

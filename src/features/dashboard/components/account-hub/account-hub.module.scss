@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/layout' as *;
+@use '@/styles/mixins/typography' as *;
 
 /* The hub takes the dashboard's wide measure like every list page (it stopped at ~630px and left
    half the screen empty at 1440). At lg it becomes two columns: what the member does (selling,
@@ -40,11 +41,9 @@
 }
 
 .sectionTitle {
+  @include micro-label;
+
   margin: 0;
-  font-size: var(--font-size-300);
-  font-weight: var(--font-weight-600);
-  letter-spacing: var(--letter-spacing-400);
-  text-transform: uppercase;
   color: var(--color-neutral-700);
 }
 

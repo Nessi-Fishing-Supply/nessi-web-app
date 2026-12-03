@@ -8,10 +8,11 @@ import { useShopRoles } from '@/features/shops/hooks/use-shop-roles';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import RoleCard from '@/features/shops/components/role-card';
 import ShopMembersSection from '@/features/shops/components/shop-settings/shop-members-section';
-import Button from '@/components/controls/button';
 import Tabs from '@/components/controls/tabs';
 import type { ShopRole } from '@/features/shops/types/permissions';
 import styles from './roles-permissions-page.module.scss';
+import ErrorState from '@/components/indicators/error-state';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 
 const SYSTEM_ROLE_ORDER = ['owner', 'manager', 'contributor'];
 
@@ -42,9 +43,11 @@ export default function RolesPermissionsPage() {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Roles &amp; permissions</h1>
-        <p role="status" aria-live="polite">
-          Loading…
-        </p>
+        <SkeletonGroup label="Loading roles and permissions" className={styles.roles}>
+          <Skeleton height={160} radius="lg" />
+          <Skeleton height={240} radius="lg" />
+          <Skeleton height={120} radius="lg" />
+        </SkeletonGroup>
       </div>
     );
   }
@@ -53,10 +56,11 @@ export default function RolesPermissionsPage() {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Roles &amp; permissions</h1>
-        <p>We couldn&apos;t load the roles.</p>
-        <Button variant="primary" onClick={() => refetch()}>
-          Retry
-        </Button>
+        <ErrorState
+          variant="banner"
+          message="Couldn’t load the roles"
+          action={{ label: 'Try again', onClick: () => refetch() }}
+        />
       </div>
     );
   }

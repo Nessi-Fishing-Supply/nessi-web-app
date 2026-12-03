@@ -7,7 +7,7 @@ export async function acceptShopInvite(
   const res = await fetch(`/api/invites/${token}/accept`, { method: 'POST' });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw Object.assign(new Error(data.error || 'Failed to accept invitation'), {
+    throw Object.assign(new Error(data.error || 'Couldn’t accept invitation'), {
       code: data.code,
     });
   }

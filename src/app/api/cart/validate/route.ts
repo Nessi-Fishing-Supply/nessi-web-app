@@ -23,7 +23,7 @@ export async function POST() {
   } catch (error) {
     console.error('Error validating cart:', error);
     return NextResponse.json(
-      { error: 'Failed to validate cart' },
+      { error: 'Couldn’t validate cart' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

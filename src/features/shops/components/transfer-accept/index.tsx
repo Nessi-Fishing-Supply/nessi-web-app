@@ -40,7 +40,7 @@ export default function TransferAccept({ transfer }: Props) {
       },
       onError: (err: Error) => {
         // The API answers in words; never show anything else (audit SS-B7).
-        setApiError(err.message || "We couldn't complete the transfer. Nothing has changed.");
+        setApiError(err.message || 'We couldn’t complete the transfer. Nothing has changed.');
       },
     });
   };
@@ -75,7 +75,7 @@ export default function TransferAccept({ transfer }: Props) {
               new request.
             </p>
             <Button onClick={() => router.push('/dashboard')} variant="dark" outline>
-              Back to Dashboard
+              Back to dashboard
             </Button>
           </div>
         </div>

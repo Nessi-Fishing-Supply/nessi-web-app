@@ -31,7 +31,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching addresses:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch addresses' },
+      { error: 'Couldn’t fetch addresses' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -85,7 +85,7 @@ export async function POST(req: Request) {
     }
     console.error('Error creating address:', error);
     return NextResponse.json(
-      { error: 'Failed to create address' },
+      { error: 'Couldn’t create address' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

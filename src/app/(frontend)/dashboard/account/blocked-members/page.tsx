@@ -38,7 +38,7 @@ export default function BlockedMembersPage() {
         </div>
         <ErrorState
           variant="banner"
-          message="Failed to load your blocked members."
+          message="Couldn’t load your blocked members"
           action={{ label: 'Try again', onClick: () => refetch() }}
         />
       </div>

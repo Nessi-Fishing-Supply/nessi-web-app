@@ -26,7 +26,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching buyer orders:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch orders' },
+      { error: 'Couldn’t fetch orders' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

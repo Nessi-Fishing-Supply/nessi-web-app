@@ -367,7 +367,7 @@ export async function getJustListed(limit: number): Promise<ListingWithPhotos[]>
     .order('created_at', { ascending: false })
     .order('position', { referencedTable: 'listing_photos', ascending: true })
     .limit(limit);
-  if (error) throw new Error(`Failed to fetch new listings: ${error.message}`);
+  if (error) throw new Error(`Couldn’t fetch new listings: ${error.message}`);
   return attachSellers(data);
 }
 

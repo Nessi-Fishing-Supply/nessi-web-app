@@ -99,7 +99,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     });
     if (rpcError) {
       console.error(`Report problem: open_order_dispute failed for ${id}:`, rpcError.message);
-      return json({ error: 'We could not send your report. Please try again.' }, 500);
+      return json({ error: 'We couldn’t send your report. Try again.' }, 500);
     }
     if (!disputeId) {
       return json(
@@ -180,16 +180,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           }),
         });
       } catch (emailError) {
-        console.error('Failed to send problem-report emails:', emailError);
+        console.error('Couldn’t send problem-report emails:', emailError);
       }
     })();
 
     const updated = await getOrderByIdServer(id);
-    if (!updated) return json({ error: 'Failed to load order' }, 500);
+    if (!updated) return json({ error: 'Couldn’t load order' }, 500);
     const { stripe_payment_intent_id: _omitted, ...safeOrder } = updated;
     return json(safeOrder);
   } catch (error) {
     console.error('Error reporting order problem:', error);
-    return json({ error: 'We could not send your report. Please try again.' }, 500);
+    return json({ error: 'We couldn’t send your report. Try again.' }, 500);
   }
 }

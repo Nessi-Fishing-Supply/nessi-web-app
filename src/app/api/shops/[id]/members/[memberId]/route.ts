@@ -54,7 +54,7 @@ export async function DELETE(
   if (error) {
     console.error('[api/shops/members] remove failed', error.message);
     return NextResponse.json(
-      { error: "We couldn't remove this member. Please try again." },
+      { error: 'We couldn’t remove this member. Try again.' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

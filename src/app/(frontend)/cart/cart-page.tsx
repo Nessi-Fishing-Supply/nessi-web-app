@@ -27,10 +27,10 @@ import { resolveFulfillment, type FulfillmentMethod } from '@/features/listings/
 import CheckoutButton from '@/features/cart/components/checkout-button';
 import useCartMergeStore from '@/features/cart/stores/cart-merge-store';
 import InlineBanner from '@/components/indicators/inline-banner';
+import EmptyState from '@/components/layout/empty-state';
 import { RecentlyViewedStrip } from '@/features/recently-viewed';
 import CartItemCard from '@/features/cart/components/cart-item-card';
 import CartSummary from '@/features/cart/components/cart-summary';
-import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import Skeleton, {
@@ -331,16 +331,13 @@ export default function CartPage() {
       return (
         <Container className={styles.page}>
           <h1 className={styles.pageTitle}>Your cart</h1>
-          <div className={styles.emptyState}>
-            <HiOutlineShoppingCart className={styles.emptyIcon} aria-hidden="true" />
-            <h2 className={styles.emptyHeading}>Your cart is empty</h2>
-            <p className={styles.emptyText}>
-              Nothing in it yet. New gear lands most days — the newest is on the front page.
-            </p>
-            <Link href="/search">
-              <Button variant="primary">Browse gear</Button>
-            </Link>
-          </div>
+          <EmptyState
+            icon={<HiOutlineShoppingCart />}
+            message="Your cart is empty"
+            description="Nothing in it yet. New gear lands most days — the newest is on the front page."
+            ctaLabel="Browse gear"
+            ctaHref="/search"
+          />
           <RecentlyViewedStrip />
         </Container>
       );
@@ -402,16 +399,13 @@ export default function CartPage() {
     return (
       <Container className={styles.page}>
         <h1 className={styles.pageTitle}>Your cart</h1>
-        <div className={styles.emptyState}>
-          <HiOutlineShoppingCart className={styles.emptyIcon} aria-hidden="true" />
-          <h2 className={styles.emptyHeading}>Your cart is empty</h2>
-          <p className={styles.emptyText}>
-            Nothing in it yet. New gear lands most days — the newest is on the front page.
-          </p>
-          <Link href="/search">
-            <Button variant="primary">Browse gear</Button>
-          </Link>
-        </div>
+        <EmptyState
+          icon={<HiOutlineShoppingCart />}
+          message="Your cart is empty"
+          description="Nothing in it yet. New gear lands most days — the newest is on the front page."
+          ctaLabel="Browse gear"
+          ctaHref="/search"
+        />
         <RecentlyViewedStrip />
       </Container>
     );

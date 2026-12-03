@@ -154,7 +154,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     if (updateError) {
       console.error('Listing status update error:', updateError);
       return NextResponse.json(
-        { error: 'Failed to update listing status' },
+        { error: 'Couldn’t update listing status' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -163,7 +163,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
   } catch (error) {
     console.error('Error updating listing status:', error);
     return NextResponse.json(
-      { error: 'Failed to update listing status' },
+      { error: 'Couldn’t update listing status' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

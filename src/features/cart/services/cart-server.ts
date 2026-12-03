@@ -173,7 +173,7 @@ export async function getGuestCartServer(listingIds: string[]): Promise<CartItem
     .is('deleted_at', null);
 
   if (error) {
-    throw new Error(`Failed to fetch guest cart: ${error.message}`);
+    throw new Error(`Couldn’t fetch guest cart: ${error.message}`);
   }
 
   /* A guest cart has no `cart_items` rows, so there is no id to carry. The listing id stands in:
@@ -212,7 +212,7 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
     .order('added_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to fetch cart: ${error.message}`);
+    throw new Error(`Couldn’t fetch cart: ${error.message}`);
   }
 
   const items = (data ?? []) as Omit<CartItemWithListing, 'seller'>[];
@@ -245,7 +245,7 @@ export async function getCartCountServer(userId: string): Promise<number> {
     .eq('user_id', userId);
 
   if (error) {
-    throw new Error(`Failed to fetch cart count: ${error.message}`);
+    throw new Error(`Couldn’t fetch cart count: ${error.message}`);
   }
 
   return count ?? 0;
@@ -326,7 +326,7 @@ export async function addToCartServer(
     .single();
 
   if (insertError || !inserted) {
-    throw new Error(`Failed to add item to cart: ${insertError?.message}`);
+    throw new Error(`Couldn’t add item to cart: ${insertError?.message}`);
   }
 
   return inserted as CartItem;
@@ -441,7 +441,7 @@ export async function clearCartServer(userId: string): Promise<void> {
   const { error } = await supabase.from('cart_items').delete().eq('user_id', userId);
 
   if (error) {
-    throw new Error(`Failed to clear cart: ${error.message}`);
+    throw new Error(`Couldn’t clear cart: ${error.message}`);
   }
 }
 

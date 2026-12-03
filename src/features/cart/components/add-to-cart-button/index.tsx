@@ -98,8 +98,8 @@ export default function AddToCartButton({
         onError: (error: Error) => {
           focusInCartLink.current = false;
           showToast({
-            message: error.message || 'Something went wrong',
-            description: 'Unable to add item to cart. Please try again.',
+            message: error.message || 'Couldn’t add it to your cart',
+            description: 'Check your connection and try again.',
             type: 'error',
           });
         },

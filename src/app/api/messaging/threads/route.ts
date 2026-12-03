@@ -122,9 +122,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(threads, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to get threads:', error);
+    console.error('Couldn’t get threads:', error);
     return NextResponse.json(
-      { error: 'Failed to get threads' },
+      { error: 'Couldn’t get threads' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -220,7 +220,7 @@ export async function POST(request: NextRequest) {
       .limit(1);
 
     if (blockError) {
-      throw new Error(`Failed to check blocks: ${blockError.message}`);
+      throw new Error(`Couldn’t check blocks: ${blockError.message}`);
     }
 
     if (blockRow && blockRow.length > 0) {
@@ -300,9 +300,9 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(thread, { status: 201, headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to create thread:', error);
+    console.error('Couldn’t create thread:', error);
     return NextResponse.json(
-      { error: 'Failed to create thread' },
+      { error: 'Couldn’t create thread' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

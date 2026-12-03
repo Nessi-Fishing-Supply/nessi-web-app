@@ -40,7 +40,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError, onClose }) =>
       onSuccess?.call(null, data);
     } catch (error) {
       const err = error as Error;
-      setError(err.message || 'Sign in failed. Please try again.');
+      setError(err.message || 'Sign in failed. Try again.');
       onError?.call(null, err);
     } finally {
       setLoading(false);
@@ -87,7 +87,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError, onClose }) =>
                     await resendVerification({ email });
                     setError('Verification code sent! Check your inbox.');
                   } catch {
-                    setError('Failed to resend. Please try again.');
+                    setError('Couldn’t resend. Try again.');
                   }
                 }}
               >

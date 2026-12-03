@@ -2,15 +2,14 @@
 
 import { useState } from 'react';
 import { useAvailableHeight } from '@/features/shared/hooks/use-available-height';
-import { useRouter } from 'next/navigation';
 import { HiOutlineChatAlt2 } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import { useThreads } from '@/features/messaging/hooks/use-threads';
 import { inboxTabs } from '@/features/messaging/utils/inbox-tabs';
 import Tabs from '@/components/controls/tabs';
+import EmptyState from '@/components/layout/empty-state';
 import type { TabItem } from '@/components/controls/tabs';
 import ThreadList from '@/features/messaging/components/thread-list';
-import Button from '@/components/controls/button';
 import ErrorState from '@/components/indicators/error-state';
 import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import styles from './messages-page.module.scss';
@@ -18,7 +17,6 @@ import styles from './messages-page.module.scss';
 const SKELETON_COUNT = 6;
 
 export default function MessagesPage() {
-  const router = useRouter();
   const { user } = useAuth();
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const { ref: shellRef, height: shellHeight } = useAvailableHeight();
@@ -57,22 +55,21 @@ export default function MessagesPage() {
       return (
         <ErrorState
           variant="banner"
-          message="Something went wrong loading your messages"
-          action={{ label: 'Retry', onClick: () => refetch() }}
+          message="Couldn’t load your messages"
+          action={{ label: 'Try again', onClick: () => refetch() }}
         />
       );
     }
 
     if (!threads || threads.length === 0) {
       return (
-        <div className={styles.emptyState}>
-          <HiOutlineChatAlt2 className={styles.emptyIcon} aria-hidden="true" />
-          <h2 className={styles.emptyHeading}>No messages yet</h2>
-          <p className={styles.emptyText}>{activeTab.empty}</p>
-          <Button variant="primary" onClick={() => router.push('/search')}>
-            Browse gear
-          </Button>
-        </div>
+        <EmptyState
+          icon={<HiOutlineChatAlt2 />}
+          message="No messages yet"
+          description={activeTab.empty}
+          ctaLabel="Browse gear"
+          ctaHref="/search"
+        />
       );
     }
 

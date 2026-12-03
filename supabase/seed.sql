@@ -274,6 +274,58 @@ SET cover_photo_url = (
 )
 WHERE l.cover_photo_url IS NULL;
 
+-- 5b. Hold every live listing to the app's own publishing rules
+--    (`findListingProblem`, src/features/listings/validations/listing.ts): at least two photos,
+--    and a package weight on anything that ships. Until 2026-12-03 most seeded live listings had
+--    one photo and no weight — listings no seller could have published, sitting on Browse.
+--    `src/features/listings/validations/__tests__/seeded-listings.db.test.ts` holds the line.
+--    Both statements only fill gaps, so a second apply changes nothing.
+
+-- Typical packed shipping weight by category, in ounces.
+UPDATE public.listings
+SET weight_oz = CASE category
+    WHEN 'rods' THEN 40
+    WHEN 'reels' THEN 18
+    WHEN 'lures' THEN 4
+    WHEN 'flies' THEN 3
+    WHEN 'line' THEN 6
+    WHEN 'tackle' THEN 24
+    WHEN 'apparel' THEN 20
+    WHEN 'electronics' THEN 36
+    WHEN 'watercraft' THEN 960
+    ELSE 16
+  END
+WHERE id::text LIKE 'a00000%'
+  AND shipping_paid_by IS NOT NULL
+  AND (weight_oz IS NULL OR weight_oz <= 0);
+
+-- A second photo for any live listing with fewer than two: the first unused photograph of the
+-- same kind of gear from another seeded listing (any listing when the category has no other).
+INSERT INTO public.listing_photos (listing_id, image_url, thumbnail_url, position)
+SELECT l.id, donor.image_url, NULL, have.n + donor.k - 1
+FROM public.listings l
+CROSS JOIN LATERAL (
+  SELECT count(*)::int AS n FROM public.listing_photos p WHERE p.listing_id = l.id
+) have
+CROSS JOIN LATERAL (
+  SELECT d.image_url, row_number() OVER (ORDER BY d.same_category DESC, d.listing_id, d.position)::int AS k
+  FROM (
+    SELECT DISTINCT ON (p.image_url) p.image_url, p.listing_id, p.position,
+           (dl.category = l.category) AS same_category
+    FROM public.listing_photos p
+    JOIN public.listings dl ON dl.id = p.listing_id
+    WHERE p.listing_id <> l.id
+      AND p.image_url NOT IN (SELECT q.image_url FROM public.listing_photos q WHERE q.listing_id = l.id)
+    ORDER BY p.image_url, (dl.category = l.category) DESC, p.listing_id, p.position
+  ) d
+  ORDER BY d.same_category DESC, d.listing_id, d.position
+  LIMIT GREATEST(0, 2 - have.n)
+) donor
+WHERE l.id::text LIKE 'a00000%'
+  AND l.status = 'active'
+  AND l.deleted_at IS NULL
+  AND have.n < 2;
+
 -- ============================================================
 -- 6. Maker stories — the one Home block with no derivable source
 -- ============================================================

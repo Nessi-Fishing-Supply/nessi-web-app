@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { HiOutlineShoppingBag } from 'react-icons/hi';
 import { useOrders } from '@/features/orders/hooks/use-orders';
@@ -8,6 +7,10 @@ import OrderCard from '@/features/orders/components/order-card';
 import OrderCardSkeleton from '@/features/orders/components/order-card-skeleton';
 import OrderDetailPanel from '@/features/orders/components/order-detail-panel';
 import SlidePanel from '@/components/layout/slide-panel';
+import EmptyState from '@/components/layout/empty-state';
+import Button from '@/components/controls/button';
+import ErrorState from '@/components/indicators/error-state';
+import Skeleton, { SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import styles from './orders-page.module.scss';
 
 export default function OrdersPage() {
@@ -39,29 +42,24 @@ export default function OrdersPage() {
 
       <div className={styles.listColumn}>
         {isError ? (
-          <div className={styles.errorState} role="alert">
-            <p className={styles.errorText}>Something went wrong loading your orders.</p>
-            <button type="button" className={styles.retryBtn} onClick={() => refetch()}>
-              Try again
-            </button>
-          </div>
+          <ErrorState
+            variant="banner"
+            message="Couldn’t load your orders"
+            action={{ label: 'Try again', onClick: () => refetch() }}
+          />
         ) : isLoading ? (
           <div role="status" aria-live="polite">
             <span className="sr-only">Loading your orders</span>
             <OrderCardSkeleton count={4} />
           </div>
         ) : orders.length === 0 ? (
-          <div className={styles.empty}>
-            <HiOutlineShoppingBag className={styles.emptyIcon} aria-hidden="true" />
-            <h2 className={styles.emptyHeading}>Nothing bought yet</h2>
-            <p className={styles.emptyText}>
-              Orders live here once you buy something — with the tracking, and the payment held
-              until the gear is in your hands.
-            </p>
-            <Link href="/search" className={styles.browseCta}>
-              Browse gear
-            </Link>
-          </div>
+          <EmptyState
+            icon={<HiOutlineShoppingBag />}
+            message="Nothing bought yet"
+            description="Orders live here once you buy something — with the tracking, and the payment held until the gear is in your hands."
+            ctaLabel="Browse gear"
+            ctaHref="/search"
+          />
         ) : (
           orders.map((order) => (
             <OrderCard
@@ -80,15 +78,20 @@ export default function OrdersPage() {
       <div className={styles.detailColumn} hidden={!isLoading && !isError && orders.length === 0}>
         <SlidePanel isOpen={isOrderSelected} onClose={handleClose} ariaLabel="Order details">
           {isDetailLoading ? (
-            <div className={styles.detailLoading}>
-              <p>Loading order details...</p>
-            </div>
+            <SkeletonGroup label="Loading the order" className={styles.detailLoading}>
+              <Skeleton height={200} radius="lg" />
+              <SkeletonText width="60%" size="lg" />
+              <SkeletonText width="40%" />
+              <Skeleton height={120} radius="lg" />
+            </SkeletonGroup>
           ) : isOrderNotFound ? (
             <div className={styles.notFound}>
-              <p className={styles.notFoundText}>Order not found</p>
-              <button type="button" className={styles.clearBtn} onClick={handleClose}>
-                Clear selection
-              </button>
+              <p className={styles.notFoundText}>
+                That order isn’t one of yours, or it no longer exists.
+              </p>
+              <Button variant="ghost" onClick={handleClose}>
+                Back to orders
+              </Button>
             </div>
           ) : selectedOrder ? (
             <OrderDetailPanel order={selectedOrder} onClose={handleClose} />

@@ -28,7 +28,7 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       if (context?.previous !== undefined) {
         queryClient.setQueryData(offerKey, context.previous);
       }
-      onError?.(error instanceof Error ? error : new Error('Failed to accept offer'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t accept offer'));
     },
     onSuccess: () => {
       onSuccess?.();
@@ -54,7 +54,7 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       if (context?.previous !== undefined) {
         queryClient.setQueryData(offerKey, context.previous);
       }
-      onError?.(error instanceof Error ? error : new Error('Failed to decline offer'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t decline offer'));
     },
     onSuccess: () => {
       onSuccess?.();
@@ -80,7 +80,7 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       if (context?.previous !== undefined) {
         queryClient.setQueryData(offerKey, context.previous);
       }
-      onError?.(error instanceof Error ? error : new Error('Failed to counter offer'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t counter offer'));
     },
     onSuccess: (newOffer: Offer) => {
       queryClient.setQueryData(['messages', 'offers', newOffer.id], newOffer);

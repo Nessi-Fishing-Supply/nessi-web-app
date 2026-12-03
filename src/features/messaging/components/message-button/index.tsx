@@ -32,8 +32,8 @@ export default function MessageButton({
     },
     onError: () => {
       showToast({
-        message: 'Something went wrong',
-        description: 'Please try again.',
+        message: 'Couldn’t open the conversation',
+        description: 'Check your connection and try again.',
         type: 'error',
       });
     },

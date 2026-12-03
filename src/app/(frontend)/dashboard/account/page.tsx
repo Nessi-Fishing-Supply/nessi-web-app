@@ -62,7 +62,7 @@ export default function Account() {
         return;
       }
 
-      if (!response.ok) throw new Error('Failed to delete account');
+      if (!response.ok) throw new Error('Couldn’t delete account');
 
       await signOutAfterDelete();
     } catch {
@@ -70,7 +70,7 @@ export default function Account() {
       setDeleteModalOpen(false);
       showToast({
         type: 'error',
-        message: 'Your account was not deleted',
+        message: 'Couldn’t delete your account',
         description: 'Nothing was changed. Try again, or contact support.',
       });
     }
@@ -102,7 +102,7 @@ export default function Account() {
         <h1 className={styles.title}>Your account</h1>
         <ErrorState
           variant="banner"
-          message="We couldn't load your account."
+          message="Couldn’t load your account"
           action={{ label: 'Try again', onClick: () => refetch() }}
         />
       </div>

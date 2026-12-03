@@ -234,6 +234,7 @@
 }
 
 .dialogTitle {
+  @include dialog-title;
   @include section-title;
 }
 

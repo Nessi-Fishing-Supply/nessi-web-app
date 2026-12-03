@@ -1,4 +1,5 @@
 @use '@/styles/mixins/touch-target' as *;
+@use '@/styles/mixins/typography' as *;
 
 .block {
   display: flex;
@@ -23,11 +24,7 @@
 }
 
 .title {
-  margin: 0;
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-600);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
+  @include card-title;
 }
 
 .list {

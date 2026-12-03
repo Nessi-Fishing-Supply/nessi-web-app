@@ -1,3 +1,5 @@
+@use '@/styles/mixins/typography' as *;
+
 @keyframes modal-scrim-in {
   from {
     opacity: 0;
@@ -65,14 +67,12 @@
 }
 
 .modalTitle {
+  @include dialog-title;
+
   margin: 0 0 var(--spacing-400);
 
   // Clear the close button, which reaches --spacing-650 into the content box.
   padding-right: var(--spacing-800);
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
 }
 
 .closeButton {

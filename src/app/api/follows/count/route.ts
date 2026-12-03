@@ -28,6 +28,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ count });
   } catch (error) {
     console.error('Error fetching follower count:', error);
-    return NextResponse.json({ error: 'Failed to fetch follower count' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch follower count' }, { status: 500 });
   }
 }

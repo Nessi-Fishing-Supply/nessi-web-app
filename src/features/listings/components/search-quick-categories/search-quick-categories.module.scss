@@ -1,18 +1,16 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .container {
   padding: var(--spacing-200) var(--spacing-400) var(--spacing-300);
 }
 
 .title {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
+  @include micro-label;
 
   // On the --surface-overlay search panel neutral-500 is 2.53:1, and at 10px uppercase the bar is
   // 4.5:1. neutral-700 is 7.63:1.
   color: var(--color-neutral-700);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   margin: 0 0 var(--spacing-200);
 }
 

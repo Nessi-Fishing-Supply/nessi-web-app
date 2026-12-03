@@ -134,7 +134,7 @@ export function createCheckoutRepository(
         .from('listings')
         .select(LISTING_COLUMNS)
         .in('id', ids);
-      if (error) throw new Error(`Failed to read listings: ${error.message}`);
+      if (error) throw new Error(`Couldn’t read listings: ${error.message}`);
       const byId = new Map((listings ?? []).map((l) => [l.id, l as CheckoutListingRow]));
 
       // An offer the seller and buyer agreed on, inside its checkout window and not yet used by
@@ -176,7 +176,7 @@ export function createCheckoutRepository(
         })
         .select('*')
         .single();
-      if (error || !data) throw new Error(`Failed to save checkout: ${error?.message}`);
+      if (error || !data) throw new Error(`Couldn’t save checkout: ${error?.message}`);
       return fromRow(data);
     },
 
@@ -197,7 +197,7 @@ export function createCheckoutRepository(
         .eq('buyer_id', buyerId)
         .eq('status', 'open')
         .order('created_at', { ascending: true });
-      if (error) throw new Error(`Failed to read checkouts: ${error.message}`);
+      if (error) throw new Error(`Couldn’t read checkouts: ${error.message}`);
       return (data ?? []).map(fromRow);
     },
 
@@ -212,13 +212,13 @@ export function createCheckoutRepository(
           ...(patch.expiresAt ? { expires_at: patch.expiresAt } : {}),
         })
         .eq('id', id);
-      if (error) throw new Error(`Failed to update checkout: ${error.message}`);
+      if (error) throw new Error(`Couldn’t update checkout: ${error.message}`);
     },
 
     async getListingRows(ids) {
       if (ids.length === 0) return [];
       const { data, error } = await admin.from('listings').select(LISTING_COLUMNS).in('id', ids);
-      if (error) throw new Error(`Failed to read listings: ${error.message}`);
+      if (error) throw new Error(`Couldn’t read listings: ${error.message}`);
       return (data ?? []) as CheckoutListingRow[];
     },
 

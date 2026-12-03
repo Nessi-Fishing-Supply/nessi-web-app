@@ -362,7 +362,11 @@ describe('ToastProvider', () => {
         <button
           type="button"
           onClick={() =>
-            showToast({ type: 'error', message: 'Upload failed', description: 'Try again.' })
+            showToast({
+              type: 'error',
+              message: 'Couldn’t upload the photo',
+              description: 'Try again.',
+            })
           }
         >
           show error

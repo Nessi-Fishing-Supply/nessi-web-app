@@ -57,8 +57,8 @@ export default function NotificationsPage() {
       {isError ? (
         <ErrorState
           variant="banner"
-          message="Something went wrong loading your notifications"
-          action={{ label: 'Retry', onClick: () => refetch() }}
+          message="Couldn’t load your notifications"
+          action={{ label: 'Try again', onClick: () => refetch() }}
         />
       ) : isPending ? (
         <SkeletonGroup label="Loading your notifications" className={styles.list}>

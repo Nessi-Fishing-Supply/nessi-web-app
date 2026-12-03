@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('Error computing seller earnings:', error);
     return NextResponse.json(
-      { error: 'Failed to load earnings' },
+      { error: 'Couldn’t load earnings' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

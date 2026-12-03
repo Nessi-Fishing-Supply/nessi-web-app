@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { HiOutlineCurrencyDollar } from 'react-icons/hi';
 
@@ -33,7 +32,13 @@ import {
 import type { OrderWithListing } from '@/features/orders/types/order';
 
 import MetaLine from '@/components/indicators/meta-line';
+import Button from '@/components/controls/button';
+import ErrorState from '@/components/indicators/error-state';
+import { SkeletonGroup } from '@/components/indicators/skeleton';
+import EmptyState from '@/components/layout/empty-state';
+import OrderCardSkeleton from '@/features/orders/components/order-card-skeleton';
 import styles from './sales-page.module.scss';
+import { memberDisplayName } from '@/features/members/utils/format-name';
 
 type ShippingAddress = Parameters<typeof addressLines>[0];
 
@@ -67,14 +72,14 @@ function SalesPageContent() {
       showToast({
         type: 'error',
         message: 'Couldn’t open the conversation',
-        description: 'Please try again.',
+        description: 'Try again.',
       }),
   });
 
   // Fetch all seller orders once — filter client-side per tab for instant switching and accurate count badges.
   // Trade-off: loads all orders upfront. Acceptable for typical seller volumes (<500 orders).
   // If order volume grows significantly, switch to per-tab fetching with useSellerOrders(status).
-  const { data: allOrders = [], isLoading } = useSellerOrders();
+  const { data: allOrders = [], isLoading, isError, refetch } = useSellerOrders();
 
   const selectedOrderId = searchParams.get('orderId') ?? undefined;
   const selectedOrder = allOrders.find((o) => o.id === selectedOrderId);
@@ -141,22 +146,24 @@ function SalesPageContent() {
           })}
         </nav>
 
-        {isLoading ? (
-          <p className={styles.loading} role="status">
-            Loading your sales…
-          </p>
+        {isError ? (
+          <ErrorState
+            variant="banner"
+            message="Couldn’t load your sales"
+            action={{ label: 'Try again', onClick: () => refetch() }}
+          />
+        ) : isLoading ? (
+          <SkeletonGroup label="Loading your sales" className={styles.list}>
+            <OrderCardSkeleton count={4} />
+          </SkeletonGroup>
         ) : allOrders.length === 0 ? (
-          <div className={styles.empty}>
-            <HiOutlineCurrencyDollar className={styles.emptyIcon} aria-hidden="true" />
-            <h2 className={styles.emptyHeading}>No sales yet</h2>
-            <p className={styles.emptyText}>
-              When something sells, it lands here with the buyer’s address and what to do next.
-              Nessi holds the payment until the buyer has it.
-            </p>
-            <Link href="/dashboard/listings" className={styles.emptyCta}>
-              Your listings
-            </Link>
-          </div>
+          <EmptyState
+            icon={<HiOutlineCurrencyDollar />}
+            message="No sales yet"
+            description="When something sells, it lands here with the buyer’s address and what to do next. Nessi holds the payment until the buyer has it."
+            ctaLabel="Your listings"
+            ctaHref="/dashboard/listings"
+          />
         ) : filteredOrders.length === 0 ? (
           <p className={styles.emptyText}>{currentTabConfig.empty}</p>
         ) : (
@@ -164,9 +171,7 @@ function SalesPageContent() {
             {filteredOrders.map((order) => {
               const view = describeSellerOrder(toSellerOrderInput(order), { payoutsReady });
               const title = order.listing?.title ?? 'Item';
-              const buyer = order.buyer
-                ? `${order.buyer.first_name} ${order.buyer.last_name}`
-                : 'Former member';
+              const buyer = memberDisplayName(order.buyer);
               const isSelected = order.id === selectedOrderId;
               return (
                 <li
@@ -210,37 +215,34 @@ function SalesPageContent() {
                     <div className={styles.orderActions}>
                       {order.fulfillment_method === 'pickup' ? (
                         <>
-                          <button
-                            type="button"
-                            className={`${styles.actionBtn} ${styles.actionBtnSecondary}`}
+                          <Button
+                            variant="secondary"
+                            outline
+                            size="sm"
                             onClick={() => startMessage(order)}
                             disabled={!order.buyer_id}
-                            aria-busy={messageBuyer.isPending}
-                            aria-label={`Arrange pickup for ${title} with ${buyer} by message`}
+                            loading={messageBuyer.isPending}
+                            ariaLabel={`Arrange pickup for ${title} with ${buyer} by message`}
                           >
                             Arrange pickup
-                          </button>
-                          <button
-                            type="button"
-                            className={styles.actionBtn}
+                          </Button>
+                          <Button
+                            size="sm"
                             onClick={() => setPickupOrderId(order.id)}
-                            aria-busy={
-                              markPickedUp.isPending && markPickedUp.variables === order.id
-                            }
-                            aria-label={`Mark ${title} as picked up`}
+                            loading={markPickedUp.isPending && markPickedUp.variables === order.id}
+                            ariaLabel={`Mark ${title} as picked up`}
                           >
                             Mark as picked up
-                          </button>
+                          </Button>
                         </>
                       ) : (
-                        <button
-                          type="button"
-                          className={styles.actionBtn}
+                        <Button
+                          size="sm"
                           onClick={() => setShipOrderId(order.id)}
-                          aria-label={`Ship ${title} to ${buyer}`}
+                          ariaLabel={`Ship ${title} to ${buyer}`}
                         >
                           Ship
-                        </button>
+                        </Button>
                       )}
                     </div>
                   )}
@@ -264,16 +266,19 @@ function SalesPageContent() {
         )}
       </div>
 
-      <div className={styles.detailColumn} hidden={!isLoading && allOrders.length === 0}>
+      <div
+        className={styles.detailColumn}
+        hidden={!isLoading && !isError && allOrders.length === 0}
+      >
         <SlidePanel isOpen={!!selectedOrderId} onClose={closeOrder} ariaLabel="Sale details">
           {isOrderNotFound ? (
             <div className={styles.notFound}>
               <p className={styles.emptyText}>
                 That sale isn’t one of yours, or it no longer exists.
               </p>
-              <button type="button" className={styles.clearBtn} onClick={closeOrder}>
+              <Button variant="ghost" onClick={closeOrder}>
                 Back to sales
-              </button>
+              </Button>
             </div>
           ) : selectedOrder ? (
             <SellerOrderPanel

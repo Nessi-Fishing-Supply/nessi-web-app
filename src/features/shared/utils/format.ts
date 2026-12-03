@@ -70,7 +70,20 @@ export function calculateNet(priceCents: number): number {
   return priceCents - calculateFee(priceCents);
 }
 
-/** "1 listing", "0 listings", "4 sales": a count with its noun in the right number. */
+/**
+ * "1 listing", "0 listings", "1,234 sales": a count with its noun in the right number and its
+ * thousands separated. Every pluralized count in the app goes through this.
+ */
 export function countLabel(count: number, singular: string, plural = `${singular}s`): string {
-  return `${count} ${count === 1 ? singular : plural}`;
+  return `${count.toLocaleString('en-US')} ${count === 1 ? singular : plural}`;
+}
+
+/**
+ * Cents as the plain dollar figure a price INPUT holds — 14000 → "140.00" — or an empty field for
+ * no price. Not a display formatter: no currency sign, no separators, because the person edits it.
+ * Five price fields each had their own copy of this before.
+ */
+export function centsToInputValue(cents: number | null | undefined): string {
+  if (!cents || cents <= 0) return '';
+  return (cents / 100).toFixed(2);
 }

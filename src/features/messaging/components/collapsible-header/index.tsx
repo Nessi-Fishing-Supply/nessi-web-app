@@ -12,6 +12,8 @@ import OfferBubble from '@/features/messaging/components/offer-bubble';
 import type { ThreadWithParticipants } from '@/features/messaging/types/thread';
 import type { OfferWithDetails, OfferStatus } from '@/features/messaging/types/offer';
 import styles from './collapsible-header.module.scss';
+import { formatPrice } from '@/features/shared/utils/format';
+import { memberDisplayName, FORMER_MEMBER } from '@/features/members/utils/format-name';
 
 const OFFER_STATUS_PILL_COLOR: Record<OfferStatus, 'warning' | 'success' | 'error' | 'default'> = {
   pending: 'warning',
@@ -54,9 +56,7 @@ export default function CollapsibleHeader({
   onToggle,
 }: CollapsibleHeaderProps) {
   const otherParticipant = thread.participants.find((p) => p.member.id !== currentUserId);
-  const otherName = otherParticipant
-    ? `${otherParticipant.member.first_name} ${otherParticipant.member.last_name}`
-    : 'Unknown';
+  const otherName = memberDisplayName(otherParticipant?.member);
   const otherAvatarUrl = otherParticipant?.member.avatar_url ?? undefined;
   const otherSlug = otherParticipant?.member.slug ?? null;
   const otherIsOnline = isOnline(otherParticipant?.member.last_seen_at ?? null);
@@ -96,7 +96,7 @@ export default function CollapsibleHeader({
             </Pill>
           )}
           <span className={styles.toggleName}>
-            {otherParticipant?.member.first_name ?? 'Unknown'}
+            {otherParticipant?.member.first_name || FORMER_MEMBER}
           </span>
           <span className="sr-only">, thread details</span>
         </div>
@@ -151,10 +151,7 @@ export default function CollapsibleHeader({
                 <div className={styles.listingMeta}>
                   <span className={styles.listingTitle}>{thread.listing.title}</span>
                   <span className={styles.listingPrice}>
-                    $
-                    {(thread.listing.price_cents / 100).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                    })}
+                    {formatPrice(thread.listing.price_cents)}
                   </span>
                 </div>
               </Link>

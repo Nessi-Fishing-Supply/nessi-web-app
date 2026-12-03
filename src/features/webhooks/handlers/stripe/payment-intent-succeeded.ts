@@ -64,6 +64,6 @@ export async function handlePaymentIntentSucceeded(event: Stripe.Event): Promise
   });
 
   if (error) {
-    throw new Error(`Failed to create order from payment_intent ${pi.id}: ${error.message}`);
+    throw new Error(`Couldn’t create order from payment_intent ${pi.id}: ${error.message}`);
   }
 }

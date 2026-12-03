@@ -8,6 +8,7 @@ import {
   calculateNet,
   formatPrice,
   formatPriceExact,
+  centsToInputValue,
 } from '@/features/shared/utils/format';
 
 import { FEE_COMPETITORS } from '@/features/listings/components/fee-calculator';
@@ -16,11 +17,6 @@ import PickupLocationFields from './pickup-location-fields';
 import MetaLine from '@/components/indicators/meta-line';
 import { priceProblem } from '@/features/listings/validations/listing';
 import styles from './pricing-step.module.scss';
-
-function dollarsToDisplay(cents: number): string {
-  if (cents === 0) return '';
-  return (cents / 100).toFixed(2);
-}
 
 function displayToCents(display: string): number {
   const parsed = parseFloat(display);
@@ -36,7 +32,7 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
   const isWatercraft = category === 'watercraft';
   const setField = store.use.setField();
 
-  const [displayValue, setDisplayValue] = useState(() => dollarsToDisplay(priceCents));
+  const [displayValue, setDisplayValue] = useState(() => centsToInputValue(priceCents));
   const [feeDisplay, setFeeDisplay] = useState(priceCents);
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -62,7 +58,7 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
   function handleBlur() {
     const cents = displayToCents(displayValue);
     if (cents > 0) {
-      setDisplayValue(dollarsToDisplay(cents));
+      setDisplayValue(centsToInputValue(cents));
     }
   }
 

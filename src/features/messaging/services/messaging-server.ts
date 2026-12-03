@@ -31,7 +31,7 @@ async function canAccessThread(supabase: ServerClient, threadId: string): Promis
     .select('id')
     .eq('thread_id', threadId)
     .limit(1);
-  if (error) throw new Error(`Failed to verify thread participant: ${error.message}`);
+  if (error) throw new Error(`Couldn’t verify thread participant: ${error.message}`);
   return (data ?? []).length > 0;
 }
 
@@ -51,7 +51,7 @@ async function buildThreadsWithParticipants(
     .in('thread_id', threadIds);
 
   if (participantsError) {
-    throw new Error(`Failed to get thread participants: ${participantsError.message}`);
+    throw new Error(`Couldn’t get thread participants: ${participantsError.message}`);
   }
 
   // Collect shop context_ids and batch fetch shop details
@@ -174,7 +174,7 @@ export async function getThreadsServer(
   const { data: myParticipantRows, error: participantError } = await participantQuery;
 
   if (participantError) {
-    throw new Error(`Failed to get threads: ${participantError.message}`);
+    throw new Error(`Couldn’t get threads: ${participantError.message}`);
   }
 
   if (!myParticipantRows || myParticipantRows.length === 0) return [];
@@ -187,7 +187,7 @@ export async function getThreadsServer(
     .eq('blocked_id', userId);
 
   if (blockError) {
-    throw new Error(`Failed to check blocks: ${blockError.message}`);
+    throw new Error(`Couldn’t check blocks: ${blockError.message}`);
   }
 
   const blockerSet = new Set((blockerIds ?? []).map((b) => b.blocker_id));
@@ -206,7 +206,7 @@ export async function getThreadsServer(
   const { data: threads, error: threadsError } = await query;
 
   if (threadsError) {
-    throw new Error(`Failed to get threads: ${threadsError.message}`);
+    throw new Error(`Couldn’t get threads: ${threadsError.message}`);
   }
 
   if (!threads || threads.length === 0) return [];
@@ -250,7 +250,7 @@ export async function getThreadByIdServer(
     await participantVerifyQuery.maybeSingle();
 
   if (participantError) {
-    throw new Error(`Failed to verify thread participant: ${participantError.message}`);
+    throw new Error(`Couldn’t verify thread participant: ${participantError.message}`);
   }
 
   if (!myParticipant) return null;
@@ -262,7 +262,7 @@ export async function getThreadByIdServer(
     .single();
 
   if (threadError) {
-    throw new Error(`Failed to get thread: ${threadError.message}`);
+    throw new Error(`Couldn’t get thread: ${threadError.message}`);
   }
 
   const results = await buildThreadsWithParticipants(
@@ -308,7 +308,7 @@ export async function createThreadServer(params: {
       .eq('type', 'inquiry');
 
     if (lookupError) {
-      throw new Error(`Failed to check existing inquiry thread: ${lookupError.message}`);
+      throw new Error(`Couldn’t check existing inquiry thread: ${lookupError.message}`);
     }
 
     if (existingThreads && existingThreads.length > 0) {
@@ -322,7 +322,7 @@ export async function createThreadServer(params: {
         .maybeSingle();
 
       if (partError) {
-        throw new Error(`Failed to check buyer participation: ${partError.message}`);
+        throw new Error(`Couldn’t check buyer participation: ${partError.message}`);
       }
 
       if (buyerParticipation) {
@@ -333,7 +333,7 @@ export async function createThreadServer(params: {
           .single();
 
         if (threadError) {
-          throw new Error(`Failed to get existing inquiry thread: ${threadError.message}`);
+          throw new Error(`Couldn’t get existing inquiry thread: ${threadError.message}`);
         }
 
         const results = await buildThreadsWithParticipants(
@@ -361,7 +361,7 @@ export async function createThreadServer(params: {
       .eq('message_threads.type', 'direct');
 
     if (lookupError) {
-      throw new Error(`Failed to check existing direct thread: ${lookupError.message}`);
+      throw new Error(`Couldn’t check existing direct thread: ${lookupError.message}`);
     }
 
     const threadIds = (mine ?? []).map((p) => p.thread_id);
@@ -372,7 +372,7 @@ export async function createThreadServer(params: {
         .in('thread_id', threadIds);
 
       if (rowsError) {
-        throw new Error(`Failed to check existing direct thread: ${rowsError.message}`);
+        throw new Error(`Couldn’t check existing direct thread: ${rowsError.message}`);
       }
 
       const byThread = new Map<string, string[]>();
@@ -394,7 +394,7 @@ export async function createThreadServer(params: {
           .single();
 
         if (threadError) {
-          throw new Error(`Failed to get existing direct thread: ${threadError.message}`);
+          throw new Error(`Couldn’t get existing direct thread: ${threadError.message}`);
         }
 
         const results = await buildThreadsWithParticipants(
@@ -422,7 +422,7 @@ export async function createThreadServer(params: {
     .single();
 
   if (threadError) {
-    throw new Error(`Failed to create thread: ${threadError.message}`);
+    throw new Error(`Couldn’t create thread: ${threadError.message}`);
   }
 
   const participantRows = params.participantIds.map((memberId, index) => ({
@@ -439,7 +439,7 @@ export async function createThreadServer(params: {
 
   if (participantsError) {
     await admin.from('message_threads').delete().eq('id', thread.id);
-    throw new Error(`Failed to create thread participants: ${participantsError.message}`);
+    throw new Error(`Couldn’t create thread participants: ${participantsError.message}`);
   }
 
   // [B1] Return ThreadWithParticipants instead of raw MessageThread
@@ -478,7 +478,7 @@ export async function getMessagesServer(
       .single();
 
     if (cursorError) {
-      throw new Error(`Failed to resolve cursor: ${cursorError.message}`);
+      throw new Error(`Couldn’t resolve cursor: ${cursorError.message}`);
     }
 
     query = query.lt('created_at', cursorMessage.created_at);
@@ -487,7 +487,7 @@ export async function getMessagesServer(
   const { data: rawMessages, error: messagesError } = await query;
 
   if (messagesError) {
-    throw new Error(`Failed to get messages: ${messagesError.message}`);
+    throw new Error(`Couldn’t get messages: ${messagesError.message}`);
   }
 
   const messages = rawMessages ?? [];
@@ -507,7 +507,7 @@ export async function getMessagesServer(
     .in('id', senderIds);
 
   if (sendersError) {
-    throw new Error(`Failed to get message senders: ${sendersError.message}`);
+    throw new Error(`Couldn’t get message senders: ${sendersError.message}`);
   }
 
   const senderMap = new Map((senders ?? []).map((s) => [s.id, s]));
@@ -569,7 +569,7 @@ export async function createMessageServer(params: {
     .single();
 
   if (error) {
-    throw new Error(`Failed to create message: ${error.message}`);
+    throw new Error(`Couldn’t create message: ${error.message}`);
   }
 
   // The insert trigger stamps last_message_at; the preview is written here so it can be ellipsized.
@@ -583,7 +583,7 @@ export async function createMessageServer(params: {
     .eq('id', params.threadId);
 
   if (threadUpdateError) {
-    throw new Error(`Failed to update thread metadata: ${threadUpdateError.message}`);
+    throw new Error(`Couldn’t update thread metadata: ${threadUpdateError.message}`);
   }
 
   const { data: sender, error: senderError } = await admin
@@ -593,7 +593,7 @@ export async function createMessageServer(params: {
     .single();
 
   if (senderError) {
-    throw new Error(`Failed to get message sender: ${senderError.message}`);
+    throw new Error(`Couldn’t get message sender: ${senderError.message}`);
   }
 
   const [withUrls] = await signMessageImages([
@@ -632,7 +632,7 @@ export async function markThreadReadServer(
   const { data: myParticipant, error: participantError } = await verifyQuery.maybeSingle();
 
   if (participantError) {
-    throw new Error(`Failed to verify thread participant: ${participantError.message}`);
+    throw new Error(`Couldn’t verify thread participant: ${participantError.message}`);
   }
 
   if (!myParticipant) {
@@ -653,7 +653,7 @@ export async function markThreadReadServer(
   const { error } = await updateQuery;
 
   if (error) {
-    throw new Error(`Failed to mark thread as read: ${error.message}`);
+    throw new Error(`Couldn’t mark thread as read: ${error.message}`);
   }
 }
 
@@ -670,7 +670,7 @@ export async function archiveThreadServer(userId: string, threadId: string): Pro
     .eq('id', threadId);
 
   if (error) {
-    throw new Error(`Failed to archive thread: ${error.message}`);
+    throw new Error(`Couldn’t archive thread: ${error.message}`);
   }
 }
 
@@ -693,7 +693,7 @@ export async function getUnreadCountServer(
   const { data: myParticipantRows, error: participantError } = await participantQuery;
 
   if (participantError) {
-    throw new Error(`Failed to get unread count: ${participantError.message}`);
+    throw new Error(`Couldn’t get unread count: ${participantError.message}`);
   }
 
   if (!myParticipantRows || myParticipantRows.length === 0) return 0;
@@ -707,7 +707,7 @@ export async function getUnreadCountServer(
     .eq('status', 'active');
 
   if (threadsError) {
-    throw new Error(`Failed to get active threads for unread count: ${threadsError.message}`);
+    throw new Error(`Couldn’t get active threads for unread count: ${threadsError.message}`);
   }
 
   const activeThreadIds = new Set((activeThreads ?? []).map((t) => t.id));

@@ -28,7 +28,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching cart:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch cart' },
+      { error: 'Couldn’t fetch cart' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
     }
     console.error('Error adding to cart:', error);
     return NextResponse.json(
-      { error: 'Failed to add item to cart' },
+      { error: 'Couldn’t add item to cart' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -129,7 +129,7 @@ export async function DELETE() {
   } catch (error) {
     console.error('Error clearing cart:', error);
     return NextResponse.json(
-      { error: 'Failed to clear cart' },
+      { error: 'Couldn’t clear cart' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

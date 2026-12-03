@@ -30,9 +30,9 @@ export async function POST(_request: NextRequest, { params }: { params: Promise<
         { status: error.status, headers: AUTH_CACHE_HEADERS },
       );
     }
-    console.error('Failed to accept offer:', error);
+    console.error('Couldn’t accept offer:', error);
     return NextResponse.json(
-      { error: 'Failed to accept offer' },
+      { error: 'Couldn’t accept offer' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

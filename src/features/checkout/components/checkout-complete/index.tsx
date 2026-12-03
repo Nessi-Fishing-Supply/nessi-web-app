@@ -141,7 +141,7 @@ export default function CheckoutComplete() {
           <p className={styles.lead}>
             {gaveUp
               ? 'Your orders are taking longer than usual to appear. They’ll show up in your orders shortly — there’s no need to pay again.'
-              : 'This takes a few seconds. Please keep this page open.'}
+              : 'This takes a few seconds. Keep this page open.'}
           </p>
           {gaveUp && (
             <div className={styles.actions}>

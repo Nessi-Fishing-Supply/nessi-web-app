@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .thread {
   display: flex;
@@ -94,11 +95,9 @@
   padding: var(--spacing-300) 0 var(--spacing-200);
 
   span {
-    font-size: var(--font-size-200);
-    font-weight: var(--font-weight-500);
+    @include chip-label;
+
     color: var(--color-neutral-700);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 
     // .messageArea is --surface-raised; a neutral-200 pill reads 1.010:1 there and
     // disappears. --surface-page restores the 1.120:1 chip the cool ramp used to give.

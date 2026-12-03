@@ -57,7 +57,7 @@ export function useSendImages({
       if (context?.previousMessages !== undefined) {
         queryClient.setQueryData(messagesKey, context.previousMessages);
       }
-      onError?.(error instanceof Error ? error : new Error('Failed to send images'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t send images'));
     },
     onSuccess: () => {
       onSuccess?.();

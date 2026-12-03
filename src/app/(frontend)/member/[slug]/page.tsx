@@ -25,6 +25,7 @@ import Pill from '@/components/indicators/pill';
 import LocalDate from '@/components/indicators/local-date';
 import { loadMemberPage } from './load-member-page';
 import styles from './member-profile.module.scss';
+import { countLabel } from '@/features/shared/utils/format';
 
 export async function generateMetadata({
   params,
@@ -85,9 +86,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const sales = member.total_transactions ?? 0;
   const followers = member.follower_count ?? 0;
   const facts = [
-    ...(member.is_seller && sales > 0
-      ? [`${sales.toLocaleString('en-US')} ${sales === 1 ? 'sale' : 'sales'}`]
-      : []),
+    ...(member.is_seller && sales > 0 ? [countLabel(sales, 'sale')] : []),
     <FollowerCountLabel
       key="followers"
       targetType="member"

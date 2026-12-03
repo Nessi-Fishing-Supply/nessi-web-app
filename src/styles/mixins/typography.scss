@@ -34,6 +34,28 @@
 }
 
 ////////////////////////
+/// Display title
+////////////////////////
+///
+/// The `<h1>` of an editorial hero band — the sell and buying pages, a category hero, a prose page
+/// (Terms, Privacy). The page title one step larger (32/40px, 40/48px at md), because it sits in a
+/// full-bleed band rather than above a list. Color is not set: most heroes are forest bands with
+/// parchment ink, so the call site chooses it.
+
+@mixin display-title {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1400);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+  }
+}
+
+////////////////////////
 /// Section title
 ////////////////////////
 ///
@@ -50,6 +72,60 @@
   @include breakpoint(md) {
     font-size: var(--font-size-1100);
   }
+}
+
+////////////////////////
+/// Band title
+////////////////////////
+///
+/// The `<h2>` of a full-width editorial band on the home page ("Just listed", the maker story, the
+/// shop highlight): light weight at display size, so a band reads as a magazine spread rather than
+/// a dashboard block. Three bands used the same five declarations by hand before this existed.
+
+@mixin band-title {
+  margin: 0;
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-300);
+  line-height: var(--line-height-200);
+  letter-spacing: var(--letter-spacing-200);
+  color: var(--color-neutral-900);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+  }
+}
+
+////////////////////////
+/// Card title
+////////////////////////
+///
+/// The heading inside a card or callout that is itself inside a section — a trust point, the
+/// buyer-protection callout, a settings card. 15px semibold: a step under `section-title`, so the
+/// outline still reads at a glance. Before it, these rendered at 14, 15 and 17px.
+
+@mixin card-title {
+  margin: 0;
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
+}
+
+////////////////////////
+/// Dialog title
+////////////////////////
+///
+/// The title of a modal, bottom sheet or slide panel: the DS dialog header, 17px semibold. `Modal`'s
+/// `title` prop and `BottomSheet`'s header render it; a dialog that must hand-roll its heading (a
+/// multi-step dialog whose heading changes with the step) consumes this instead of restating it.
+/// Before it, hand-rolled dialog headings rendered at 15, 17, 20 and 22px.
+
+@mixin dialog-title {
+  margin: 0;
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--color-neutral-900);
 }
 
 ////////////////////////
@@ -72,11 +148,41 @@
 /// Not for headings, buttons or running text. All caps at this size is a label; a sentence in it
 /// is a shout.
 
-@mixin micro-label {
+///
+/// `$size` exists for one case only: a label with no room to grow, where the DS itself sets it
+/// smaller (the phone tab bar's 9px labels). Everything else takes the default.
+///
+/// This file is the only place `text-transform: uppercase` may appear — stylelint's
+/// `declaration-property-value-disallowed-list` rejects it anywhere else. On 2026-12-03 there
+/// were 60 hand-rolled uppercase labels across 47 stylesheets, at five sizes, three weights and
+/// six trackings; every one now goes through this mixin or `chip-label`.
+
+@mixin micro-label($size: var(--font-size-300)) {
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-300);
+  font-size: $size;
   font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
   letter-spacing: var(--letter-spacing-400);
   text-transform: uppercase;
+}
+
+////////////////////////
+/// Chip label
+////////////////////////
+///
+/// The text inside a filled chip — a status pill, a condition badge, a "Featured" or "Sold"
+/// mark. The DS's Pills & Badges idiom (extraction.md: uppercase, tracked, 9px on a photo overlay
+/// and 11px elsewhere): the micro-label's letterforms at a line-height of 1, so the chip's own
+/// padding sets its height, and never wrapping. Background, ink and padding belong to the chip.
+///
+/// `$size` takes the chip's size step; a chip with size variants sets `font-size` per variant.
+
+@mixin chip-label($size: var(--font-size-300)) {
+  font-family: var(--font-family-sans);
+  font-size: $size;
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-400);
+  text-transform: uppercase;
+  white-space: nowrap;
 }

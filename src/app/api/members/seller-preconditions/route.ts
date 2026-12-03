@@ -32,7 +32,7 @@ export async function GET() {
   } catch (error) {
     console.error('Seller preconditions error:', error);
     return NextResponse.json(
-      { error: 'Failed to check seller preconditions' },
+      { error: 'Couldn’t check seller preconditions' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

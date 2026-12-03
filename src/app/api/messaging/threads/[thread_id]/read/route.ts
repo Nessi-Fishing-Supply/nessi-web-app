@@ -31,7 +31,7 @@ export async function PATCH(
 
     return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to mark thread as read';
+    const message = error instanceof Error ? error.message : 'Couldn’t mark thread as read';
 
     if (message === 'Not a participant in this thread') {
       return NextResponse.json(
@@ -40,9 +40,9 @@ export async function PATCH(
       );
     }
 
-    console.error('Failed to mark thread as read:', error);
+    console.error('Couldn’t mark thread as read:', error);
     return NextResponse.json(
-      { error: 'Failed to mark thread as read' },
+      { error: 'Couldn’t mark thread as read' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -29,7 +29,7 @@ export default function StepAvatar() {
     } catch {
       showToast({
         type: 'error',
-        message: 'Your photo did not save',
+        message: 'Couldn’t save your photo',
         description: 'Try adding it again, or add one later from your account.',
       });
     }

@@ -9,7 +9,7 @@ export async function getShop(id: string): Promise<Shop | null> {
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch shop: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop: ${error.message}`);
   }
 
   return data;
@@ -26,7 +26,7 @@ export async function getShopBySlug(slug: string): Promise<Shop | null> {
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch shop by slug: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop by slug: ${error.message}`);
   }
 
   return data;
@@ -41,7 +41,7 @@ export async function getShopsByOwner(memberId: string): Promise<Shop[]> {
     .is('deleted_at', null);
 
   if (error) {
-    throw new Error(`Failed to fetch shops by owner: ${error.message}`);
+    throw new Error(`Couldn’t fetch shops by owner: ${error.message}`);
   }
 
   return data;
@@ -56,7 +56,7 @@ export async function getShopsByMember(memberId: string): Promise<Shop[]> {
     .eq('member_id', memberId);
 
   if (membershipError) {
-    throw new Error(`Failed to fetch shop memberships: ${membershipError.message}`);
+    throw new Error(`Couldn’t fetch shop memberships: ${membershipError.message}`);
   }
 
   if (!memberships || memberships.length === 0) {
@@ -72,7 +72,7 @@ export async function getShopsByMember(memberId: string): Promise<Shop[]> {
     .is('deleted_at', null);
 
   if (error) {
-    throw new Error(`Failed to fetch shops by member: ${error.message}`);
+    throw new Error(`Couldn’t fetch shops by member: ${error.message}`);
   }
 
   return data;
@@ -92,7 +92,7 @@ export async function createShop(data: {
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw Object.assign(new Error(body.error || 'Failed to create shop'), { code: body.code });
+    throw Object.assign(new Error(body.error || 'Couldn’t create shop'), { code: body.code });
   }
 
   const body = await response.json();
@@ -117,7 +117,7 @@ export async function updateShop(id: string, data: ShopUpdate): Promise<Shop> {
     .single();
 
   if (error) {
-    throw new Error(`Failed to update shop: ${error.message}`);
+    throw new Error(`Couldn’t update shop: ${error.message}`);
   }
 
   return updated;
@@ -141,7 +141,7 @@ export async function getShopMembers(shopId: string): Promise<ShopMember[]> {
     .eq('shop_id', shopId);
 
   if (error) {
-    throw new Error(`Failed to fetch shop members: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop members: ${error.message}`);
   }
 
   return data as unknown as ShopMember[];
@@ -166,7 +166,7 @@ export async function getMyShopRole(shopId: string): Promise<ShopMember | null> 
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch shop role: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop role: ${error.message}`);
   }
 
   return data as unknown as ShopMember;
@@ -224,7 +224,7 @@ export async function checkShopSlugAvailable(slug: string): Promise<boolean> {
   const { data, error } = await supabase.from('slugs').select('slug').eq('slug', slug).limit(1);
 
   if (error) {
-    throw new Error(`Failed to check shop slug availability: ${error.message}`);
+    throw new Error(`Couldn’t check shop slug availability: ${error.message}`);
   }
 
   return data.length === 0;

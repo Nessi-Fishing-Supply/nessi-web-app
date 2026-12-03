@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import { HiInformationCircle } from 'react-icons/hi';
 import Divider from '@/components/layout/divider';
-import { calculateFee, formatPriceExact } from '@/features/shared/utils/format';
+import { calculateFee, formatPriceExact, centsToInputValue } from '@/features/shared/utils/format';
 import styles from './fee-calculator.module.scss';
 
 /*
@@ -88,7 +88,7 @@ export default function FeeCalculator({
 }: FeeCalculatorProps) {
   const fieldId = useId();
   const resultsId = useId();
-  const [draft, setDraft] = useState(() => (price && price > 0 ? (price / 100).toFixed(2) : ''));
+  const [draft, setDraft] = useState(() => centsToInputValue(price));
 
   const entered = editable ? Math.round(parseFloat(draft) * 100) : (price ?? 0);
   const priceCents = Number.isFinite(entered) && entered > 0 ? entered : 0;

@@ -77,7 +77,7 @@ export default function InviteMemberModal({
         },
         onError: (error) => {
           const message =
-            error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+            error instanceof Error ? error.message : 'Check your connection and try again.';
           setApiError(message);
         },
       },
@@ -89,9 +89,8 @@ export default function InviteMemberModal({
 
   if (unsent) {
     return (
-      <Modal isOpen={isOpen} onClose={handleClose} ariaLabel="Share the invite link">
+      <Modal isOpen={isOpen} onClose={handleClose} title="Invite created, email not sent">
         <div className={styles.content}>
-          <h2 className={styles.title}>Invite created, email not sent</h2>
           <p className={styles.description}>
             We couldn&apos;t email <strong>{unsent.email}</strong>.{' '}
             {unsent.notified
@@ -129,9 +128,8 @@ export default function InviteMemberModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} ariaLabel="Invite a member to this shop">
+    <Modal isOpen={isOpen} onClose={handleClose} title="Invite a member">
       <div className={styles.content}>
-        <h2 className={styles.title}>Invite a member</h2>
         <p className={styles.description}>
           Enter the email address of the person you want to invite and select a role for them.
         </p>

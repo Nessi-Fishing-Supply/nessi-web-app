@@ -11,14 +11,14 @@ import { useSearchFilters, type HistoryMode } from '@/features/listings/hooks/us
 import { useTrackSearchSuggestion } from '@/features/listings/hooks/use-search';
 import useShellStore from '@/features/shell/stores/shell-store';
 import styles from './browse-search.module.scss';
+import { countLabel } from '@/features/shared/utils/format';
 
 /**
  * The line above the grid. Singular matters, and it is a live region: "1 results" would be read
  * aloud on any search that matches once.
  */
 export function describeSearchCount(total: number, query: string): string {
-  if (query) return `${total.toLocaleString()} ${total === 1 ? 'result' : 'results'}`;
-  return `${total.toLocaleString()} ${total === 1 ? 'listing' : 'listings'}`;
+  return countLabel(total, query ? 'result' : 'listing');
 }
 
 /** Long enough that a normal typing rhythm makes one request, short enough to feel live. */

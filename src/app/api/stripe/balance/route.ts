@@ -61,7 +61,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching Stripe balance:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch balance' },
+      { error: 'Couldn’t fetch balance' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 /* A square on phone and tablet, a fixed-height well at lg. The height comes from `padding-bottom`,
    so everything that fills the well must be absolutely positioned: a child in normal flow has a
@@ -140,15 +141,13 @@
 }
 
 .soldMark {
+  @include chip-label;
+
   position: absolute;
   top: var(--spacing-300);
   left: var(--spacing-300);
   z-index: 20;
   padding: var(--spacing-100) var(--spacing-300);
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  letter-spacing: var(--letter-spacing-300);
-  text-transform: uppercase;
   color: var(--color-white);
   background-color: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
   border-radius: var(--radius-100);

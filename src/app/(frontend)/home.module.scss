@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/touch-target' as *;
+@use '@/styles/mixins/typography' as *;
 
 .page {
   display: grid;
@@ -49,12 +50,10 @@
 }
 
 .eyebrow {
+  @include micro-label;
+
   display: block;
   margin-bottom: var(--spacing-200);
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-500);
-  letter-spacing: var(--letter-spacing-500);
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
@@ -63,16 +62,7 @@
 }
 
 .sectionTitle {
-  margin: 0;
-  font-size: var(--font-size-1300);
-  font-weight: var(--font-weight-300);
-  line-height: var(--line-height-200);
-  letter-spacing: var(--letter-spacing-200);
-  color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1500);
-  }
+  @include band-title;
 }
 
 /* Subordinate to .sectionTitle on purpose. The category rail is a way IN to browse, not a chapter
@@ -82,15 +72,7 @@
    carry and this one does not have it. */
 
 .railTitle {
-  margin: 0;
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-500);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  @include section-title;
 }
 
 .sectionLink {

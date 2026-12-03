@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .card {
   background: var(--surface-overlay);
@@ -12,10 +13,8 @@
 }
 
 .heading {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  @include section-title;
+
   margin: 0 0 var(--spacing-300);
 }
 
@@ -104,14 +103,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-300);
-
-  h2 {
-    font-family: var(--font-family-sans);
-    font-size: var(--font-size-800);
-    font-weight: var(--font-weight-600);
-    color: var(--color-neutral-900);
-    margin: 0;
-  }
 
   p {
     font-size: var(--font-size-500);

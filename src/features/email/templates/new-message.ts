@@ -41,7 +41,7 @@ export function newMessage({
       <tr>
         <td style="border-radius: 6px; background-color: #2563eb;">
           <a href="${threadUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 6px; background-color: #2563eb;">
-            View Message
+            View message
           </a>
         </td>
       </tr>

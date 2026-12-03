@@ -17,6 +17,6 @@ export function useCreateReview({ onSuccess, onError }: Options = {}) {
       void queryClient.invalidateQueries({ queryKey: ['reviews'] });
       onSuccess?.(review);
     },
-    onError: (error) => onError?.(error instanceof Error ? error : new Error('Failed to save')),
+    onError: (error) => onError?.(error instanceof Error ? error : new Error('Couldn’t save')),
   });
 }

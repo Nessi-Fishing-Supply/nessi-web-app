@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .row {
   padding-block: var(--spacing-600);
@@ -17,25 +18,15 @@
 }
 
 .eyebrow {
+  @include micro-label;
+
   display: block;
   margin-bottom: var(--spacing-100);
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-500);
-  letter-spacing: var(--letter-spacing-500);
-  text-transform: uppercase;
   color: var(--text-secondary);
 }
 
 .title {
-  margin: 0;
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-500);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  @include section-title;
 }
 
 .seeAll {

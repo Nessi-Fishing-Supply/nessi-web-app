@@ -120,13 +120,7 @@
 }
 
 .railTitle {
-  margin: 0 0 var(--spacing-400);
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-500);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
+  @include section-title;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  margin: 0 0 var(--spacing-400);
 }

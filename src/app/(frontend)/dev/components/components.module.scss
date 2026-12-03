@@ -4,6 +4,7 @@
 @use '@/styles/variables/radius' as *;
 @use '@/styles/variables/shadows' as *;
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 // This page documents the rules, so it has to obey them. Three of them bite here specifically.
 
@@ -58,10 +59,8 @@
   }
 
   .navTitle {
-    font-size: var(--font-size-300);
-    font-weight: var(--font-weight-600);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-500);
+    @include micro-label;
+
     color: var(--color-neutral-700);
   }
 }
@@ -119,19 +118,15 @@
 }
 
 .heroLabel {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-500);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-500);
+  @include micro-label;
+
   color: var(--color-primary-200);
   margin-bottom: var(--spacing-600);
 }
 
 .heroTitle {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1500);
-  font-weight: var(--font-weight-400);
-  line-height: var(--line-height-100);
+  @include display-title;
+
   margin: 0 0 var(--spacing-600);
   max-width: 700px;
 
@@ -172,10 +167,8 @@
   color: var(--color-white);
 
   .heroMetaLabel {
-    font-size: var(--font-size-100);
-    font-weight: var(--font-weight-600);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-500);
+    @include micro-label;
+
     color: var(--color-primary-200);
     margin-bottom: var(--spacing-100);
   }
@@ -203,10 +196,8 @@
 }
 
 .sectionNumber {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-500);
+  @include micro-label;
+
   color: var(--color-neutral-700);
   margin-bottom: var(--spacing-200);
 }
@@ -265,10 +256,8 @@
 }
 
 .colorGroupLabel {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-500);
+  @include micro-label;
+
   color: var(--color-neutral-700);
   margin-bottom: var(--spacing-300);
 }
@@ -407,10 +396,8 @@
   }
 
   .typeFont {
-    font-size: var(--font-size-200);
-    font-weight: var(--font-weight-600);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-400);
+    @include micro-label;
+
     color: var(--color-surface-500);
   }
 
@@ -461,10 +448,7 @@
 }
 
 .typeNavLabel {
-  font-size: var(--font-size-100);
-  font-weight: var(--font-weight-500);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-500);
+  @include micro-label;
 }
 
 // ─── Spacing & Radius Section ───────────────────────────────────
@@ -481,10 +465,8 @@
 .spacingColumn,
 .radiusColumn {
   h4 {
-    font-size: var(--font-size-200);
-    font-weight: var(--font-weight-600);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-500);
+    @include micro-label;
+
     color: var(--color-neutral-700);
     margin: 0 0 var(--spacing-400);
   }
@@ -571,10 +553,8 @@
 }
 
 .componentCardLabel {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-500);
+  @include micro-label;
+
   color: var(--color-neutral-700);
   margin-bottom: var(--spacing-400);
 }
@@ -773,10 +753,8 @@
 }
 
 .dialogHeading {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1000);
-  font-weight: var(--font-weight-400);
-  color: var(--color-neutral-900);
+  @include dialog-title;
+
   margin: 0 0 var(--spacing-300);
 }
 
@@ -814,10 +792,8 @@
 }
 
 .liveCardLabel {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-500);
+  @include micro-label;
+
   color: var(--color-neutral-700);
   margin-bottom: var(--spacing-300);
 }
@@ -887,10 +863,8 @@
 }
 
 .controlCellLabel {
-  font-size: var(--font-size-300);
-  font-weight: var(--font-weight-600);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-400);
+  @include micro-label;
+
   color: var(--color-neutral-700);
   margin-bottom: var(--spacing-200);
 }
@@ -984,10 +958,8 @@
 
 .principleItem {
   h4 {
-    font-size: var(--font-size-200);
-    font-weight: var(--font-weight-600);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-500);
+    @include micro-label;
+
     color: var(--color-neutral-700);
     margin: 0 0 var(--spacing-200);
   }

@@ -71,8 +71,8 @@ export default function FlagBottomSheet({
     },
     onError: () => {
       showToast({
-        message: 'Something went wrong',
-        description: 'Please try again later.',
+        message: 'Couldn’t send your report',
+        description: 'Try again in a few minutes.',
         type: 'error',
       });
     },
@@ -93,7 +93,7 @@ export default function FlagBottomSheet({
     } catch {
       showToast({
         message: 'Invalid report',
-        description: 'Please check your input and try again.',
+        description: 'Check your input and try again.',
         type: 'error',
       });
       return;

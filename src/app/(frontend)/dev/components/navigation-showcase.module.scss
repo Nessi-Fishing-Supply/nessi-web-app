@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .root {
   display: grid;
@@ -17,11 +18,9 @@
 }
 
 .label {
+  @include micro-label;
+
   margin: 0;
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-500);
   color: var(--color-neutral-600);
 }
 

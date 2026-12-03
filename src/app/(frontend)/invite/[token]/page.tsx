@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .eq('token', token)
     .single();
   const shopName = (data?.shops as { shop_name: string } | null)?.shop_name;
-  return { title: shopName ? `Join ${shopName}` : 'Shop Invitation' };
+  return { title: shopName ? `Join ${shopName}` : 'Shop invitation' };
 }
 
 export default async function InvitePage({ params }: Props) {
@@ -60,7 +60,7 @@ export default async function InvitePage({ params }: Props) {
 
   const inviteData: InvitePageData = {
     token: invite.token,
-    shopName: shop?.shop_name ?? 'Unknown Shop',
+    shopName: shop?.shop_name ?? 'Former shop',
     shopAvatarUrl: shop?.avatar_url ?? null,
     inviterName: inviter?.first_name
       ? `${inviter.first_name} ${inviter.last_name ?? ''}`.trim()

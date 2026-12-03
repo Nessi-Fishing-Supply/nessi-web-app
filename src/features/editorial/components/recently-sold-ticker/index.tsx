@@ -44,7 +44,7 @@ export default function RecentlySoldTicker({ sales, className }: RecentlySoldTic
           the list itself takes focus and the arrow keys scroll it (audit A-M7). */}
       <ul
         className={styles.feed}
-        aria-label="Recently sold items"
+        aria-label="Recently sold gear"
         data-count={Math.min(sales.length, 3)}
         tabIndex={0}
       >

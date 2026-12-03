@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 /* ── Hero ───────────────────────────────────────────────────────── */
 
@@ -67,22 +68,16 @@
 }
 
 .eyebrow {
+  @include micro-label;
+
   margin: 0;
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-500);
-  letter-spacing: var(--letter-spacing-500);
-  text-transform: uppercase;
   color: var(--color-accent-200);
 }
 
 .heroTitle {
-  margin: 0;
+  @include display-title;
+
   max-width: 16ch;
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1400);
-  font-weight: var(--font-weight-400);
-  line-height: var(--line-height-100);
-  letter-spacing: var(--letter-spacing-100);
   color: var(--color-surface-100);
 
   /* The italic tail, the same treatment the home hero and the footer use. Brand voice, not
@@ -94,7 +89,6 @@
   }
 
   @include breakpoint(md) {
-    font-size: var(--font-size-1500);
     max-width: 18ch;
   }
 }
@@ -178,15 +172,7 @@
 /* ── Sections ───────────────────────────────────────────────────── */
 
 .sectionTitle {
-  margin: 0;
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-500);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  @include section-title;
 }
 
 .sectionLead {
@@ -229,11 +215,7 @@
 }
 
 .stepTitle {
-  margin: 0;
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
+  @include card-title;
 }
 
 .stepBody {

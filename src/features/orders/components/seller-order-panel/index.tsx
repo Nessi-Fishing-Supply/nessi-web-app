@@ -106,7 +106,7 @@ export default function SellerOrderPanel({
       showToast({
         type: 'error',
         message: 'Couldn’t open the conversation',
-        description: 'Please try again.',
+        description: 'Try again.',
       }),
   });
 

@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .card {
   background: var(--surface-overlay);
@@ -26,10 +27,8 @@
 }
 
 .heading {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  @include section-title;
+
   margin: 0 0 var(--spacing-200);
 }
 
@@ -277,13 +276,6 @@
 
 .confirmModal {
   padding: var(--spacing-400);
-}
-
-.confirmTitle {
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-200);
 }
 
 .confirmMessage {

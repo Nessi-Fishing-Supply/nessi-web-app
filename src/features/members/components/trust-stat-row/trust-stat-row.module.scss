@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .container {
   display: flex;
@@ -132,11 +133,9 @@
 }
 
 .statLabel {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
+  @include micro-label;
+
   color: var(--color-neutral-700);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-400);
   white-space: nowrap;
 }
 

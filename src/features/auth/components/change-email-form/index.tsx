@@ -61,7 +61,7 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
           setError(err.message);
         }
       } else {
-        setError('Something went wrong. Please try again.');
+        setError('Check your connection and try again.');
       }
     } finally {
       setLoading(false);

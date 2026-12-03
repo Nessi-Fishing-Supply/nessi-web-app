@@ -232,13 +232,13 @@ Rules: in-flow content that must clear the pill uses `padding-bottom: var(--shel
 
 ### Micro-label
 
-`@include micro-label` (`mixins/typography.scss`) is the one small uppercase label: a block's eyebrow ("Ship to", "Your money") or a fact set as a label, a date, a count, a condition, a time window ("Step 01", "3 days", "Within 24 hours"). The design system's eyebrow: DM Sans semibold, 11px, uppercase, tracked at `--letter-spacing-400` (it was monospace until 2026-12-03; the DS names no mono face, so `--font-family-mono` is only for a literal a person must copy, never a label). It sets no color, so it inherits the ink of whatever ground it sits on; set `color` at the call site to quiet it. Not for headings, buttons or running text. First used on `/buying`.
+`@include micro-label` (`mixins/typography.scss`) is the one small uppercase label: a block's eyebrow ("Ship to", "Your money") or a fact set as a label, a date, a count, a condition, a time window ("Step 01", "3 days", "Within 24 hours"). The design system's eyebrow: DM Sans semibold, 11px, uppercase, tracked at `--letter-spacing-400` (it was monospace until 2026-12-03; the DS names no mono face, so `--font-family-mono` is only for a literal a person must copy, never a label). It sets no color, so it inherits the ink of whatever ground it sits on; set `color` at the call site to quiet it. Not for headings, buttons or running text. First used on `/buying`. Its sibling `chip-label` is the same letterform at line-height 1 for the text inside a filled chip (status pill, condition badge, "Sold" mark). These two are the only uppercase in the app: stylelint's `declaration-property-value-disallowed-list` rejects `text-transform: uppercase` outside `mixins/typography.scss`.
 
 ## File Organization
 
 - `globals.scss` — Imports all variables, mixins, and utilities; owns `.sr-only` and the shell inset rules. Imported once in the root layout. (The skip link is not global — `AppShell` owns it as a module class.)
 - `mixins/breakpoints.scss` — The `breakpoint()` mixin. This is the only way to write media queries.
-- `mixins/typography.scss` — `page-title` (the page `<h1>`), `section-title` (a block's `<h2>`) and `micro-label`. Consume them; never restate their declarations.
+- `mixins/typography.scss` — every text treatment that recurs: `page-title` (the page `<h1>`), `display-title` (the `<h1>` of an editorial hero band), `section-title` (a block's `<h2>`), `band-title` (a home band's `<h2>`), `card-title` (a heading inside a card), `dialog-title` (a modal, sheet or panel title), `micro-label` (the small uppercase label) and `chip-label` (the text inside a filled chip). Consume them; never restate their declarations. `text-transform: uppercase` anywhere else fails `pnpm lint:styles`.
 - `variables/` — Design tokens as CSS custom properties on `:root`.
 - `utilities/` — Global styles for forms, tables, typography, and third-party overrides (Swiper).
 

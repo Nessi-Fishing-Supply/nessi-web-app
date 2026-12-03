@@ -71,7 +71,7 @@ function errorAction(queries: UseQueryResult<unknown>[]): { label: string; onCli
     return { label: 'Sign in again', onClick: () => useAuthModalStore.getState().openLogin() };
   }
   return {
-    label: 'Retry',
+    label: 'Try again',
     onClick: () => {
       queries.forEach((q) => {
         if (q.isError) void q.refetch();
@@ -360,7 +360,7 @@ export default function AccountHub() {
       {sellerError ? (
         <ErrorState
           variant="banner"
-          message="Couldn't load your selling stats"
+          message="Couldn’t load your selling stats"
           action={errorAction(sellerQueries)}
         />
       ) : (
@@ -393,7 +393,7 @@ export default function AccountHub() {
       {summary.orders.isError ? (
         <ErrorState
           variant="banner"
-          message="Couldn't load your orders"
+          message="Couldn’t load your orders"
           action={errorAction([summary.orders])}
         />
       ) : (
@@ -451,7 +451,7 @@ export default function AccountHub() {
                 {sellerError ? (
                   <ErrorState
                     variant="banner"
-                    message="Couldn't load the shop's stats"
+                    message="Couldn’t load the shop's stats"
                     action={errorAction(sellerQueries)}
                   />
                 ) : (

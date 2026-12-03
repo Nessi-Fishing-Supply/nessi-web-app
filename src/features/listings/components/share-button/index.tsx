@@ -29,14 +29,14 @@ export default function ShareButton({ listingId, listingTitle }: Props) {
       await navigator.clipboard.writeText(url);
       showToast({
         type: 'success',
-        message: 'Link copied!',
+        message: 'Link copied',
         description: 'The listing URL has been copied to your clipboard.',
       });
     } catch {
       showToast({
         type: 'error',
-        message: 'Unable to copy link',
-        description: 'Please copy the URL from your browser address bar.',
+        message: 'Couldn’t copy the link',
+        description: 'Copy the URL from your browser address bar.',
       });
     }
   }, [listingId, listingTitle, showToast]);

@@ -68,7 +68,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   } catch (error) {
     console.error('Error confirming delivery:', error);
     return NextResponse.json(
-      { error: 'Failed to confirm delivery' },
+      { error: 'Couldn’t confirm delivery' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -28,7 +28,7 @@ async function assertNoConflict(
     .from('addresses')
     .select(CONFLICT_COLUMNS)
     .eq('user_id', userId);
-  if (error) throw new Error(`Failed to check saved addresses: ${error.message}`);
+  if (error) throw new Error(`Couldn’t check saved addresses: ${error.message}`);
   const conflict = findAddressConflict(data ?? [], candidate, editingId);
   if (conflict) throw new AddressConflictError(conflict);
 }
@@ -51,7 +51,7 @@ export async function getAddressesServer(userId: string): Promise<Address[]> {
     .order('created_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to fetch addresses: ${error.message}`);
+    throw new Error(`Couldn’t fetch addresses: ${error.message}`);
   }
 
   return (data ?? []) as Address[];
@@ -85,7 +85,7 @@ export async function createAddressServer(
     .eq('user_id', userId);
 
   if (countError) {
-    throw new Error(`Failed to check address count: ${countError.message}`);
+    throw new Error(`Couldn’t check address count: ${countError.message}`);
   }
 
   if ((count ?? 0) >= MAX_ADDRESSES) {
@@ -102,7 +102,7 @@ export async function createAddressServer(
 
   if (error?.code === '23505') throw labelTaken(formData.label);
   if (error || !data) {
-    throw new Error(`Failed to create address: ${error?.message}`);
+    throw new Error(`Couldn’t create address: ${error?.message}`);
   }
 
   return data as Address;
@@ -139,7 +139,7 @@ export async function updateAddressServer(
 
   if (error?.code === '23505') throw labelTaken(formData.label);
   if (error || !data) {
-    throw new Error(`Failed to update address: ${error?.message ?? 'Address not found'}`);
+    throw new Error(`Couldn’t update address: ${error?.message ?? 'Address not found'}`);
   }
 
   return data as Address;
@@ -189,7 +189,7 @@ export async function getDefaultAddressServer(userId: string): Promise<Address |
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Failed to fetch default address: ${error.message}`);
+    throw new Error(`Couldn’t fetch default address: ${error.message}`);
   }
 
   return (data as Address) ?? null;

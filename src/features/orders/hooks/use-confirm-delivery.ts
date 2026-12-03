@@ -16,7 +16,7 @@ export function useConfirmDelivery({ onSuccess, onError }: UseConfirmDeliveryOpt
       onSuccess?.();
     },
     onError: (error) => {
-      onError?.(error instanceof Error ? error : new Error('Failed to confirm delivery'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t confirm delivery'));
     },
   });
 }

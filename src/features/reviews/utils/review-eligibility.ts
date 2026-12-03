@@ -32,7 +32,7 @@ export function getReviewEligibility({
       eligible: false,
       reason: 'not_found',
       httpStatus: 404,
-      message: 'We could not find that order.',
+      message: 'We couldn’t find that order.',
     };
   }
 

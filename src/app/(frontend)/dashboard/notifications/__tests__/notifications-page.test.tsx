@@ -134,12 +134,12 @@ describe('NotificationsPage — list', () => {
     expect(screen.queryByRole('button', { name: 'Mark all as read' })).not.toBeInTheDocument();
   });
 
-  it('shows an error banner whose Retry refetches', async () => {
+  it('shows an error banner whose Try again refetches', async () => {
     getNotifications.mockRejectedValueOnce(new Error('boom'));
     renderPage();
-    expect(await screen.findByRole('alert')).toHaveTextContent(/something went wrong/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t load your notifications/i);
     getNotifications.mockResolvedValue(makeResponse(2, 2));
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(2));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });

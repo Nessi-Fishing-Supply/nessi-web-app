@@ -38,7 +38,7 @@ export async function getReviewsForSubjectServer(
     .order('id', { ascending: false })
     .range(offset, offset + limit - 1);
 
-  if (error) throw new Error(`Failed to load reviews: ${error.message}`);
+  if (error) throw new Error(`Couldn’t load reviews: ${error.message}`);
 
   const reviews = (data ?? []) as unknown as PublicReview[];
   const total = count ?? reviews.length;
@@ -58,7 +58,7 @@ export async function getOrderForReviewServer(
     .eq('id', orderId)
     .maybeSingle();
 
-  if (error) throw new Error(`Failed to load order: ${error.message}`);
+  if (error) throw new Error(`Couldn’t load order: ${error.message}`);
   return data;
 }
 
@@ -70,7 +70,7 @@ export async function getReviewByOrderServer(orderId: string): Promise<PublicRev
     .eq('order_id', orderId)
     .maybeSingle();
 
-  if (error) throw new Error(`Failed to load review: ${error.message}`);
+  if (error) throw new Error(`Couldn’t load review: ${error.message}`);
   return (data as unknown as PublicReview | null) ?? null;
 }
 
@@ -103,7 +103,7 @@ export async function createReviewServer(
 
   if (error) {
     if (error.code === '23505') throw new ReviewAlreadyExistsError();
-    throw new Error(`Failed to create review: ${error.message}`);
+    throw new Error(`Couldn’t create review: ${error.message}`);
   }
 
   return data as unknown as PublicReview;

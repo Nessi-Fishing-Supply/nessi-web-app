@@ -33,7 +33,7 @@ describe('RecentlySoldTicker', () => {
 
   it('renders a labeled list of sales', () => {
     render(<RecentlySoldTicker sales={sales} />);
-    expect(screen.getByRole('list', { name: 'Recently sold items' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Recently sold gear' })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
   });
 

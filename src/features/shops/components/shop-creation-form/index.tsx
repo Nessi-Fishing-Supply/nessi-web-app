@@ -81,15 +81,15 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
       }
       showToast({
         type: 'error',
-        message: "We couldn't create your shop",
-        description: message || 'Please try again.',
+        message: 'We couldn’t create your shop',
+        description: message || 'Try again.',
       });
       return;
     }
     useContextStore.getState().switchToShop(shop.id, shop.shop_name);
     showToast({
       type: 'success',
-      message: 'Shop created!',
+      message: 'Shop created',
       description: `${shop.shop_name} is ready to go.`,
     });
     router.push('/dashboard');

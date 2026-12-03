@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     }
     console.error('Shop insert error:', insertError);
     return NextResponse.json(
-      { error: 'Failed to create shop' },
+      { error: 'Couldn’t create shop' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -99,7 +99,7 @@ export async function POST(request: Request) {
 
     console.error('Shop slug reservation error:', slugError);
     return NextResponse.json(
-      { error: 'Failed to reserve slug' },
+      { error: 'Couldn’t reserve slug' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
 
     console.error('Shop member insert error:', memberError);
     return NextResponse.json(
-      { error: 'Failed to add shop member' },
+      { error: 'Couldn’t add shop member' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

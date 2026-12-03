@@ -7,7 +7,7 @@ import type { CartItemWithListing, GuestCartItem } from '@/features/cart/types/c
 async function fetchGuestCartListings(ids: string[]): Promise<CartItemWithListing[]> {
   if (ids.length === 0) return [];
   const res = await fetch(`/api/cart/guest?ids=${ids.join(',')}`);
-  if (!res.ok) throw new Error('Failed to load cart');
+  if (!res.ok) throw new Error('Couldn’t load cart');
   return res.json();
 }
 

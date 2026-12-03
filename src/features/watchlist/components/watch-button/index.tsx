@@ -29,8 +29,8 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
     onError: () => {
       showToast({
         type: 'error',
-        message: 'Something went wrong',
-        description: 'Please try again.',
+        message: 'Couldn’t update Saved',
+        description: 'Check your connection and try again.',
       });
     },
   });
@@ -64,8 +64,8 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
                 .catch(() => {
                   showToast({
                     type: 'error',
-                    message: 'Something went wrong',
-                    description: 'Please try again.',
+                    message: 'Couldn’t save this listing',
+                    description: 'Check your connection and try again.',
                   });
                 });
             },

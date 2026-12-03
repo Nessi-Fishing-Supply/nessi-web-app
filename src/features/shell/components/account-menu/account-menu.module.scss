@@ -107,18 +107,13 @@
 }
 
 .pill {
+  @include chip-label;
+
   margin-left: auto;
   padding: var(--spacing-50) var(--spacing-200);
   border-radius: var(--radius-800);
   background: var(--color-accent-500);
   color: var(--color-neutral-900);
-
-  // --font-size-100 (9px) is illegible once uppercased — bumped to match the other
-  // uppercase micro-labels in the app (e.g. kpi-stat-tile's label).
-  font-size: var(--font-size-300);
-  font-weight: var(--font-weight-600);
-  letter-spacing: var(--letter-spacing-400);
-  text-transform: uppercase;
 }
 
 .group + .group {

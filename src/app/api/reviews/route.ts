@@ -49,7 +49,7 @@ export async function GET(req: Request) {
     return NextResponse.json(page, { headers: PUBLIC_CACHE_HEADERS });
   } catch (error) {
     console.error('Error loading reviews:', error);
-    return NextResponse.json({ error: 'Failed to load reviews' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t load reviews' }, { status: 500 });
   }
 }
 
@@ -143,7 +143,7 @@ export async function POST(req: Request) {
     }
     console.error('Error creating review:', error);
     return NextResponse.json(
-      { error: 'Failed to save your review' },
+      { error: 'Couldn’t save your review' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

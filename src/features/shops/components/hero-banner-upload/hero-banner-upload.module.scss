@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Hero Banner Upload — landscape 3:1 aspect ratio
@@ -64,15 +65,9 @@
 }
 
 .placeholderText {
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-700);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  @include micro-label;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-700);
-  }
+  color: var(--color-neutral-700);
 }
 
 /* Both films below cover the whole control and sit over the shop's OWN uploaded banner, so
@@ -102,15 +97,9 @@
 }
 
 .hoverText {
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--color-white);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  @include micro-label;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-700);
-  }
+  color: var(--color-white);
 }
 
 .spinnerOverlay {

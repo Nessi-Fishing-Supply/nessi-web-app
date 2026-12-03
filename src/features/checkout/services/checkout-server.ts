@@ -8,6 +8,7 @@ import {
   groupLinesBySeller,
 } from '@/features/checkout/services/totals';
 import { validateCheckoutCandidates } from '@/features/checkout/services/validate-items';
+import { countLabel } from '@/features/shared/utils/format';
 import type {
   CheckoutCandidate,
   CheckoutFulfillment,
@@ -485,7 +486,7 @@ export async function startPayment(
       listing_count: String(record.lines.length),
     },
     receiptEmail: record.buyerEmail,
-    description: `Nessi order — ${record.lines.length} ${record.lines.length === 1 ? 'item' : 'items'}`,
+    description: `Nessi order — ${countLabel(record.lines.length, 'item')}`,
     transferGroup: `checkout_${record.id}`,
   });
 

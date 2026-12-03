@@ -19,7 +19,7 @@ export function createOrderFulfillmentStore(
         .select('id, buyer_id, buyer_email, shipping_address, lines, total_cents, status')
         .eq('id', id)
         .maybeSingle();
-      if (error) throw new Error(`Failed to load checkout ${id}: ${error.message}`);
+      if (error) throw new Error(`Couldn’t load checkout ${id}: ${error.message}`);
       if (!data) return null;
       const checkout: FulfillmentCheckout = {
         id: data.id,
@@ -39,7 +39,7 @@ export function createOrderFulfillmentStore(
         .from('orders')
         .select('listing_id')
         .eq('stripe_payment_intent_id', paymentIntentId);
-      if (error) throw new Error(`Failed to read orders: ${error.message}`);
+      if (error) throw new Error(`Couldn’t read orders: ${error.message}`);
       return (data ?? []).map((row) => row.listing_id);
     },
 
@@ -56,7 +56,7 @@ export function createOrderFulfillmentStore(
           .eq('listing_id', listingId)
           .maybeSingle(),
       ]);
-      if (error) throw new Error(`Failed to read listing ${listingId}: ${error.message}`);
+      if (error) throw new Error(`Couldn’t read listing ${listingId}: ${error.message}`);
       if (!listing) return null;
       return {
         id: listing.id,
@@ -97,7 +97,7 @@ export function createOrderFulfillmentStore(
         ) {
           throw new ListingUnavailableError(input.listingId);
         }
-        throw new Error(`Failed to create order for ${input.listingId}: ${error.message}`);
+        throw new Error(`Couldn’t create order for ${input.listingId}: ${error.message}`);
       }
       return (data as string | null) ?? null;
     },
@@ -116,7 +116,7 @@ export function createOrderFulfillmentStore(
           completed_at: new Date().toISOString(),
         })
         .eq('id', id);
-      if (error) throw new Error(`Failed to complete checkout ${id}: ${error.message}`);
+      if (error) throw new Error(`Couldn’t complete checkout ${id}: ${error.message}`);
     },
 
     async refundCheckout(id, { paymentIntentId, refundedLines }) {
@@ -131,7 +131,7 @@ export function createOrderFulfillmentStore(
         .eq('id', id)
         .select('buyer_id, lines')
         .maybeSingle();
-      if (error) throw new Error(`Failed to close checkout ${id}: ${error.message}`);
+      if (error) throw new Error(`Couldn’t close checkout ${id}: ${error.message}`);
       // Nothing was bought: the buyer's holds go back on sale.
       if (refunded) {
         const ids = (refunded.lines as unknown as CheckoutLine[]).map((line) => line.listingId);

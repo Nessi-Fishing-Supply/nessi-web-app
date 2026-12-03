@@ -33,7 +33,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       onSuccess: (data) => {
         showToast({
           type: 'success',
-          message: `You've joined ${data.shopName}!`,
+          message: `You've joined ${data.shopName}`,
           description: 'You now have access to this shop.',
         });
         router.push('/dashboard');
@@ -46,7 +46,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
               ? 'This shop has reached its member limit.'
               : err.code === 'SHOP_LIMIT_REACHED'
                 ? 'You have reached the maximum number of shops you can join.'
-                : err.message || 'Failed to accept invitation. Please try again.';
+                : err.message || 'Couldn’t accept invitation. Try again.';
         setApiError(message);
       },
     });

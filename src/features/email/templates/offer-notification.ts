@@ -15,7 +15,7 @@ interface OfferNotificationParams {
 
 const subjects: Record<OfferEventType, (title: string) => string> = {
   received: (title) => `New offer on ${title}`,
-  accepted: (title) => `Your offer on ${title} was accepted!`,
+  accepted: (title) => `Your offer on ${title} was accepted`,
   declined: (title) => `Your offer on ${title} was declined`,
   countered: (title) => `Counter offer on ${title}`,
   expiring: (title) => `Your offer on ${title} expires soon`,
@@ -32,11 +32,11 @@ const bodyCopy: Record<OfferEventType, (sender: string, price: string, title: st
 };
 
 const ctaLabels: Record<OfferEventType, string> = {
-  received: 'View Offer',
-  accepted: 'Continue to Checkout',
-  declined: 'View Thread',
-  countered: 'View Counter Offer',
-  expiring: 'View Offer',
+  received: 'View offer',
+  accepted: 'Continue to checkout',
+  declined: 'View conversation',
+  countered: 'View counter-offer',
+  expiring: 'View offer',
 };
 
 export function offerNotification({

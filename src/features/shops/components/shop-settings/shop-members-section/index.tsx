@@ -41,6 +41,8 @@ import { MAX_MEMBERS_PER_SHOP } from '@/features/shops/constants/limits';
 import { copyText } from '@/features/shops/utils/copy-text';
 import styles from './shop-members-section.module.scss';
 import { formatDate as formatDateShared } from '@/features/shared/utils/dates';
+import { countLabel } from '@/features/shared/utils/format';
+import { memberDisplayName } from '@/features/members/utils/format-name';
 
 interface ShopMembersSectionProps {
   shop: Shop;
@@ -52,11 +54,7 @@ function getRoleLabel(roleId: string, roles: ShopRole[]): string {
 }
 
 function getMemberDisplayName(member: ShopMember): string {
-  if (member.members) {
-    const name = `${member.members.first_name ?? ''} ${member.members.last_name ?? ''}`.trim();
-    if (name) return name;
-  }
-  return 'Unknown Member';
+  return memberDisplayName(member.members);
 }
 
 function formatDate(iso: string): string {
@@ -311,11 +309,11 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         onError: (error) => {
           showToast({
             type: 'error',
-            message: 'Failed to remove member',
+            message: 'Couldn’t remove member',
             description:
               error instanceof Error && error.message
                 ? error.message
-                : 'Something went wrong. Please try again.',
+                : 'Check your connection and try again.',
           });
         },
       },
@@ -352,8 +350,8 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
           queryClient.setQueryData(['shops', shop.id, 'members'], previousMembers);
           showToast({
             type: 'error',
-            message: 'Failed to update role',
-            description: 'Something went wrong. Please try again.',
+            message: 'Couldn’t update role',
+            description: 'Check your connection and try again.',
           });
         },
       },
@@ -382,11 +380,11 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
     } catch (error) {
       showToast({
         type: 'error',
-        message: "The request wasn't sent",
+        message: 'Couldn’t send the request',
         description:
           error instanceof Error && error.message
             ? error.message
-            : 'Something went wrong. Please try again.',
+            : 'Check your connection and try again.',
       });
     }
   };
@@ -404,8 +402,8 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         onError: () =>
           showToast({
             type: 'error',
-            message: "Couldn't cancel the request",
-            description: 'Please try again.',
+            message: 'Couldn’t cancel the request',
+            description: 'Try again.',
           }),
       },
     );
@@ -446,8 +444,8 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
     } catch {
       showToast({
         type: 'error',
-        message: 'Failed to leave shop',
-        description: 'Something went wrong. Please try again.',
+        message: 'Couldn’t leave shop',
+        description: 'Check your connection and try again.',
       });
     }
   };
@@ -471,7 +469,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
             </h2>
             <p className={styles.description}>
               {!isLoading && !isError
-                ? `${memberCount} ${memberCount === 1 ? 'member' : 'members'}${
+                ? `${countLabel(memberCount, 'member')}${
                     pendingInviteCount > 0
                       ? ` and ${pendingInviteCount} open ${pendingInviteCount === 1 ? 'invite' : 'invites'}`
                       : ''
@@ -564,14 +562,9 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         )}
 
         {/* Change Role Modal */}
-        <Modal
-          isOpen={modalAction?.type === 'changeRole'}
-          onClose={closeModal}
-          ariaLabel="Change member role"
-        >
+        <Modal isOpen={modalAction?.type === 'changeRole'} onClose={closeModal} title="Change role">
           {modalAction?.type === 'changeRole' && (
             <div className={styles.confirmModal}>
-              <h2 className={styles.confirmTitle}>Change role</h2>
               <p className={styles.confirmMessage}>
                 Select a new role for <strong>{getMemberDisplayName(modalAction.member)}</strong>.
               </p>
@@ -608,14 +601,9 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         </Modal>
 
         {/* Remove Member Modal */}
-        <Modal
-          isOpen={modalAction?.type === 'remove'}
-          onClose={closeModal}
-          ariaLabel="Remove member from shop"
-        >
+        <Modal isOpen={modalAction?.type === 'remove'} onClose={closeModal} title="Remove member?">
           {modalAction?.type === 'remove' && (
             <div className={styles.confirmModal}>
-              <h2 className={styles.confirmTitle}>Remove member?</h2>
               <p className={styles.confirmMessage}>
                 Remove <strong>{getMemberDisplayName(modalAction.member)}</strong> from this shop?
                 They will lose all access immediately. This action cannot be undone.
@@ -636,11 +624,10 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         <Modal
           isOpen={modalAction?.type === 'transfer'}
           onClose={closeModal}
-          ariaLabel="Confirm ownership transfer"
+          title="Transfer shop ownership"
         >
           {modalAction?.type === 'transfer' && (
             <div className={styles.confirmModal}>
-              <h2 className={styles.confirmTitle}>Transfer shop ownership</h2>
               <p className={styles.confirmMessage}>
                 We&apos;ll ask <strong>{getMemberDisplayName(modalAction.member)}</strong> to accept
                 ownership of <strong>{shop.shop_name}</strong>
@@ -705,14 +692,9 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         />
 
         {/* Leave Shop — requires typing full confirmation phrase */}
-        <Modal
-          isOpen={modalAction?.type === 'leave'}
-          onClose={closeModal}
-          ariaLabel="Confirm leaving shop"
-        >
+        <Modal isOpen={modalAction?.type === 'leave'} onClose={closeModal} title="Leave shop?">
           {modalAction?.type === 'leave' && (
             <div className={styles.confirmModal}>
-              <h2 className={styles.confirmTitle}>Leave shop?</h2>
               <p className={styles.confirmMessage}>
                 You are about to leave <strong>{shop.shop_name}</strong>. This will:
               </p>

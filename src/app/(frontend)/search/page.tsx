@@ -39,8 +39,8 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
   const title = q
     ? `Search results for "${q}"`
     : hasFilters
-      ? 'Search Fishing Gear'
-      : 'Browse Fishing Gear';
+      ? 'Search fishing gear'
+      : 'Browse fishing gear';
 
   return {
     title,

@@ -48,7 +48,7 @@ export async function isBlockedEitherWayServer(
       `and(blocker_id.eq.${memberId},blocked_id.in.(${list})),and(blocked_id.eq.${memberId},blocker_id.in.(${list}))`,
     )
     .limit(1);
-  if (error) throw new Error(`Failed to check blocks: ${error.message}`);
+  if (error) throw new Error(`Couldn’t check blocks: ${error.message}`);
   return (data ?? []).length > 0;
 }
 
@@ -62,7 +62,7 @@ export async function getBlockedMembersServer(blockerId: string): Promise<Blocke
     .order('created_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to get blocked members: ${error.message}`);
+    throw new Error(`Couldn’t get blocked members: ${error.message}`);
   }
 
   if (!blocks || blocks.length === 0) {
@@ -83,7 +83,7 @@ export async function getBlockedMembersServer(blockerId: string): Promise<Blocke
       .in('id', blockedIds);
 
     if (membersError) {
-      throw new Error(`Failed to get member details: ${membersError.message}`);
+      throw new Error(`Couldn’t get member details: ${membersError.message}`);
     }
 
     for (const member of members ?? []) {
@@ -123,7 +123,7 @@ export async function unblockMemberServer(
     .select();
 
   if (error) {
-    throw new Error(`Failed to unblock member: ${error.message}`);
+    throw new Error(`Couldn’t unblock member: ${error.message}`);
   }
 
   return { success: Array.isArray(data) && data.length > 0 };

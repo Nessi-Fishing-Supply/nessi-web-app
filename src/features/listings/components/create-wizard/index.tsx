@@ -457,9 +457,9 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
       router.push(`/listing/${listingId}`);
       showToast({
         type: 'success',
-        message: 'Listing published!',
+        message: 'Listing published',
         description: 'Your listing is now live on Nessi.',
-        subtitle: 'Share it with friends to get more views!',
+        subtitle: 'Share the link and it gets seen sooner.',
       });
     } catch {
       setFormError('Publishing failed. Nothing is lost: try again.');

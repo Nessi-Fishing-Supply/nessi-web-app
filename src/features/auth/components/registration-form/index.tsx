@@ -102,7 +102,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
 
   return (
     <FormProvider {...methods}>
-      {/* noValidate: the browser's "Please fill out this field" bubble would pre-empt the
+      {/* noValidate: the browser's "Fill out this field" bubble would pre-empt the
           inline messages below, which say what to do in the app's voice. */}
       <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error === 'DUPLICATE_EMAIL' ? (

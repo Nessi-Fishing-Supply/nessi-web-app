@@ -30,7 +30,7 @@ export async function executeStripeTransfer({
 
   const charge = pi.latest_charge as Stripe.Charge;
   if (!charge?.id) {
-    throw new Error('Could not retrieve payment charge');
+    throw new Error('Couldn’t retrieve payment charge');
   }
 
   return stripe.transfers.create(

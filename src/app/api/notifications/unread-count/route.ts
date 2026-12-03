@@ -22,9 +22,9 @@ export async function GET() {
 
     return NextResponse.json({ count }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to get unread notification count:', error);
+    console.error('Couldn’t get unread notification count:', error);
     return NextResponse.json(
-      { error: 'Failed to get unread notification count' },
+      { error: 'Couldn’t get unread notification count' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

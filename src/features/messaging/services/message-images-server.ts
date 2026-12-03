@@ -48,7 +48,7 @@ export async function signMessageImages<T extends Pick<MessageWithSender, 'type'
   const { data, error } = await admin.storage
     .from(BUCKET)
     .createSignedUrls(paths, MESSAGE_IMAGE_URL_TTL_SECONDS);
-  if (error) throw new Error(`Failed to sign message photos: ${error.message}`);
+  if (error) throw new Error(`Couldn’t sign message photos: ${error.message}`);
   const signed = new Map(
     (data ?? [])
       .filter((row) => row.signedUrl && row.path)

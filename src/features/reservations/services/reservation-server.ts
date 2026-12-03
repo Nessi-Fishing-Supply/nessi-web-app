@@ -33,7 +33,7 @@ export async function getLiveCheckoutHoldServer(
     .eq('listing_id', listingId)
     .gt('reserved_until', new Date().toISOString())
     .maybeSingle();
-  if (error) throw new Error(`Failed to read the hold on ${listingId}: ${error.message}`);
+  if (error) throw new Error(`Couldn’t read the hold on ${listingId}: ${error.message}`);
   return data && isHoldLive(data.reserved_until) ? { reservedUntil: data.reserved_until } : null;
 }
 
@@ -142,7 +142,7 @@ export async function getActiveReservationsServer(
     .order('created_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to fetch reservations: ${error.message}`);
+    throw new Error(`Couldn’t fetch reservations: ${error.message}`);
   }
 
   return (data ?? []) as ReservationWithListing[];
@@ -195,7 +195,7 @@ export async function extendReservationServer(
     .single();
 
   if (updateError || !updated) {
-    throw new Error(`Failed to extend reservation: ${updateError?.message}`);
+    throw new Error(`Couldn’t extend reservation: ${updateError?.message}`);
   }
 
   return updated as Reservation;
@@ -215,7 +215,7 @@ export async function isListingReservedServer(listingId: string): Promise<Reserv
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Failed to check reservation status: ${error.message}`);
+    throw new Error(`Couldn’t check reservation status: ${error.message}`);
   }
 
   if (!data) {

@@ -1,5 +1,6 @@
 @use '@/styles/mixins/breakpoints' as *;
 @use '@/styles/mixins/touch-target' as *;
+@use '@/styles/mixins/typography' as *;
 
 .summary {
   display: flex;
@@ -12,10 +13,7 @@
 }
 
 .heading {
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include section-title;
 }
 
 .lineItems {

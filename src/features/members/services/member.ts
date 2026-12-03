@@ -11,7 +11,7 @@ export async function getMember(userId: string): Promise<Member | null> {
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch member: ${error.message}`);
+    throw new Error(`Couldn’t fetch member: ${error.message}`);
   }
 
   return data;
@@ -28,7 +28,7 @@ export async function getMemberBySlug(slug: string): Promise<Member | null> {
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch member by slug: ${error.message}`);
+    throw new Error(`Couldn’t fetch member by slug: ${error.message}`);
   }
 
   return data;
@@ -50,7 +50,7 @@ export async function updateMember(userId: string, data: MemberUpdateInput): Pro
     .single();
 
   if (error) {
-    throw new Error(`Failed to update member: ${error.message}`);
+    throw new Error(`Couldn’t update member: ${error.message}`);
   }
 
   return updated;
@@ -61,7 +61,7 @@ export async function checkSlugAvailable(slug: string): Promise<boolean> {
   const { data, error } = await supabase.rpc('check_slug_available', { p_slug: slug });
 
   if (error) {
-    throw new Error(`Failed to check slug availability: ${error.message}`);
+    throw new Error(`Couldn’t check slug availability: ${error.message}`);
   }
 
   return data;

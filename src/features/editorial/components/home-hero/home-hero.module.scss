@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 .hero {
   position: relative;
@@ -68,6 +69,8 @@
 }
 
 .featured {
+  @include chip-label;
+
   display: inline-flex;
   align-items: center;
   height: var(--spacing-600);
@@ -78,18 +81,12 @@
   // Near-black on the brand orange, not white: white measures 3.03:1 there, which is the defect
   // Phase 0 found across every secondary button.
   color: var(--color-neutral-900);
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-700);
-  letter-spacing: var(--letter-spacing-500);
-  text-transform: uppercase;
 }
 
 .kicker {
+  @include micro-label;
+
   margin: 0;
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-500);
-  letter-spacing: var(--letter-spacing-500);
-  text-transform: uppercase;
   color: var(--color-accent-200);
 }
 

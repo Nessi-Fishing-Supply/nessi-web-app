@@ -49,8 +49,8 @@ export default function SellerSettings({ member }: SellerSettingsProps) {
       });
     } catch (error) {
       showToast({
-        message: 'That didn’t save',
-        description: error instanceof Error ? error.message : 'Please try again.',
+        message: 'Couldn’t change your selling setting',
+        description: error instanceof Error ? error.message : 'Try again.',
         type: 'error',
       });
     }

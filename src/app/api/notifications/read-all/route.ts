@@ -22,9 +22,9 @@ export async function PATCH() {
 
     return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to mark all notifications as read:', error);
+    console.error('Couldn’t mark all notifications as read:', error);
     return NextResponse.json(
-      { error: 'Failed to mark all notifications as read' },
+      { error: 'Couldn’t mark all notifications as read' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

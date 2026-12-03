@@ -1,0 +1,7 @@
+@use '@/styles/mixins/layout' as *;
+
+// The generic route fallback: a page-title bar and three content blocks on the dashboard measure,
+// so the layout does not jump when the real page streams in.
+.page {
+  @include dashboard-page;
+}

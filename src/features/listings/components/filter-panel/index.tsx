@@ -10,6 +10,8 @@ import PriceRangeFilter from '../price-range-filter';
 import StateFilter from '../state-filter';
 import BooleanFilter from '../boolean-filter';
 import styles from './filter-panel.module.scss';
+import Button from '@/components/controls/button';
+import { countLabel } from '@/features/shared/utils/format';
 
 interface FilterPanelProps {
   filters: SearchFilters;
@@ -27,7 +29,7 @@ interface FilterPanelProps {
 /** The mobile sheet's apply button. "Show 1 results" is what it used to say. */
 function showResultsLabel(count: number | undefined): string {
   if (count === undefined) return 'Show results';
-  return `Show ${count.toLocaleString()} ${count === 1 ? 'result' : 'results'}`;
+  return `Show ${countLabel(count, 'result')}`;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -181,15 +183,15 @@ export default function FilterPanel({
           >
             <div className={styles.mobileHeader}>
               <h2 className={styles.mobileTitle}>Filters</h2>
-              <button className={styles.resetButton} onClick={onClearAll} type="button">
+              <Button variant="ghost" size="sm" onClick={onClearAll}>
                 Reset
-              </button>
+              </Button>
             </div>
             <div className={styles.mobileBody}>{filterContent}</div>
             <div className={styles.mobileFooter}>
-              <button className={styles.showResultsButton} onClick={onMobileClose} type="button">
+              <Button fullWidth onClick={onMobileClose}>
                 {showResultsLabel(resultCount)}
-              </button>
+              </Button>
             </div>
           </div>,
           document.getElementById('modal-root') as HTMLElement,

@@ -40,9 +40,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         { status: error.status, headers: AUTH_CACHE_HEADERS },
       );
     }
-    console.error('Failed to counter offer:', error);
+    console.error('Couldn’t counter offer:', error);
     return NextResponse.json(
-      { error: 'Failed to counter offer' },
+      { error: 'Couldn’t counter offer' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
+import { memberDisplayName } from '@/features/members/utils/format-name';
 
 // Looks up the details of a shop ownership transfer by its invite token.
 export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
@@ -73,13 +74,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ tok
       shopId: transfer.shop_id,
       shopName: shops?.shop_name ?? '',
       fromMemberId: transfer.from_member_id,
-      fromMemberName: fromMemberResult.data
-        ? `${fromMemberResult.data.first_name} ${fromMemberResult.data.last_name}`.trim()
-        : 'Unknown',
+      fromMemberName: memberDisplayName(fromMemberResult.data),
       toMemberId: transfer.to_member_id,
-      toMemberName: toMemberResult.data
-        ? `${toMemberResult.data.first_name} ${toMemberResult.data.last_name}`.trim()
-        : 'Unknown',
+      toMemberName: memberDisplayName(toMemberResult.data),
       status: transfer.status,
       token: transfer.token,
       expiresAt: transfer.expires_at,

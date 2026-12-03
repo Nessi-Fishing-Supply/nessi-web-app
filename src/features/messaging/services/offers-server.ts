@@ -166,7 +166,7 @@ export async function createOfferServer(userId: string, params: CreateOfferParam
     if (offerError.code === '23505') {
       throw new OfferError('There is already an open offer here. Refresh to see it.', 409);
     }
-    throw new Error(`Failed to create offer: ${offerError.message}`);
+    throw new Error(`Couldn’t create offer: ${offerError.message}`);
   }
 
   await createMessageServer({
@@ -195,7 +195,7 @@ export async function getOffersForThreadServer(threadId: string): Promise<Offer[
     .select('*')
     .eq('thread_id', threadId)
     .order('created_at', { ascending: true });
-  if (error) throw new Error(`Failed to fetch offers: ${error.message}`);
+  if (error) throw new Error(`Couldn’t fetch offers: ${error.message}`);
   return data ?? [];
 }
 
@@ -223,7 +223,7 @@ export async function getOfferByIdServer(
     .in('id', [offer.buyer_id, offer.seller_id]);
 
   if (membersError) {
-    throw new Error(`Failed to fetch offer participants: ${membersError.message}`);
+    throw new Error(`Couldn’t fetch offer participants: ${membersError.message}`);
   }
 
   const memberMap = new Map((members ?? []).map((m) => [m.id, m]));
@@ -378,7 +378,7 @@ export async function counterOfferServer(
     .single();
 
   if (counterError) {
-    throw new Error(`Failed to create counter offer: ${counterError.message}`);
+    throw new Error(`Couldn’t create counter offer: ${counterError.message}`);
   }
 
   await createMessageServer({
@@ -413,7 +413,7 @@ export async function getLiveOffersForMemberServer(userId: string): Promise<Offe
     .is('consumed_at', null)
     .order('created_at', { ascending: false })
     .limit(100);
-  if (error) throw new Error(`Failed to list live offers: ${error.message}`);
+  if (error) throw new Error(`Couldn’t list live offers: ${error.message}`);
   return data ?? [];
 }
 
@@ -431,7 +431,7 @@ export async function getOffersForListingServer(
     .order('created_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to fetch offers for listing: ${error.message}`);
+    throw new Error(`Couldn’t fetch offers for listing: ${error.message}`);
   }
 
   return data ?? [];
@@ -457,7 +457,7 @@ export async function expirePendingOffersServer(): Promise<{
     .limit(100);
 
   if (pendingError) {
-    throw new Error(`Failed to expire pending offers: ${pendingError.message}`);
+    throw new Error(`Couldn’t expire pending offers: ${pendingError.message}`);
   }
 
   const { data: acceptedExpired, error: acceptedError } = await supabase
@@ -469,7 +469,7 @@ export async function expirePendingOffersServer(): Promise<{
     .limit(100);
 
   if (acceptedError) {
-    throw new Error(`Failed to expire accepted offers: ${acceptedError.message}`);
+    throw new Error(`Couldn’t expire accepted offers: ${acceptedError.message}`);
   }
 
   const jobs: [Offer, string, 'expired' | 'checkout_lapsed'][] = [
@@ -507,7 +507,7 @@ export async function expirePendingOffersServer(): Promise<{
       });
       void notifyOfferEvent(event, offer, null);
     } catch (err) {
-      console.error(`Failed to record expiry for offer ${offer.id}:`, err);
+      console.error(`Couldn’t record expiry for offer ${offer.id}:`, err);
     }
   }
 

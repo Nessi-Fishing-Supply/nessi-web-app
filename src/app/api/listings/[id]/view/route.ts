@@ -51,6 +51,6 @@ export async function POST(_: Request, context: { params: Promise<{ id: string }
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('View count error:', error);
-    return NextResponse.json({ error: 'Failed to increment view count' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t increment view count' }, { status: 500 });
   }
 }

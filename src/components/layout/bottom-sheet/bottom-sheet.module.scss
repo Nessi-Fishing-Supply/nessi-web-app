@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 // BottomSheet — Design System v1
 // Handle 36x4px in the sand border color, 17px semibold title, max 85vh, slide up 300ms ease-out.
@@ -137,12 +138,7 @@
 }
 
 .title {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  line-height: var(--line-height-200);
-  margin: 0;
+  @include dialog-title;
 }
 
 .closeButton {

@@ -28,7 +28,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching reservations:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch reservations' },
+      { error: 'Couldn’t fetch reservations' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -55,7 +55,7 @@ export async function DELETE() {
   } catch (error) {
     console.error('Error releasing reservations:', error);
     return NextResponse.json(
-      { error: 'Failed to release reservations' },
+      { error: 'Couldn’t release reservations' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

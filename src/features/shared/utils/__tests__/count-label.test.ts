@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countLabel } from '../format';
+import { centsToInputValue, countLabel } from '../format';
 
 describe('countLabel', () => {
   it('uses the singular for exactly one', () => {
@@ -11,5 +11,20 @@ describe('countLabel', () => {
   });
   it('takes an irregular plural', () => {
     expect(countLabel(2, 'watcher', 'people watching')).toBe('2 people watching');
+  });
+  it('separates thousands, as every other count on the site does', () => {
+    expect(countLabel(1234, 'listing')).toBe('1,234 listings');
+  });
+});
+
+describe('centsToInputValue', () => {
+  it('writes cents as the dollars a price field holds', () => {
+    expect(centsToInputValue(14000)).toBe('140.00');
+    expect(centsToInputValue(2999)).toBe('29.99');
+  });
+  it('leaves the field empty for no price', () => {
+    expect(centsToInputValue(0)).toBe('');
+    expect(centsToInputValue(undefined)).toBe('');
+    expect(centsToInputValue(null)).toBe('');
   });
 });

@@ -89,7 +89,7 @@ export default function PayoutsPage() {
         <ErrorState
           variant="banner"
           message="Couldn’t load your payouts"
-          action={{ label: 'Retry', onClick: () => void refetch() }}
+          action={{ label: 'Try again', onClick: () => void refetch() }}
         />
       </div>
     );

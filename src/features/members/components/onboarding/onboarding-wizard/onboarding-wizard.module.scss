@@ -50,9 +50,6 @@
 
 .loading {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 300px;
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-700);
+  flex-direction: column;
+  gap: var(--spacing-400);
 }

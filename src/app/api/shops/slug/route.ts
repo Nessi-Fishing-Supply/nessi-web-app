@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
     console.error('Slug update error:', rpcError);
     return NextResponse.json(
-      { error: 'Failed to update slug' },
+      { error: 'Couldn’t update slug' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

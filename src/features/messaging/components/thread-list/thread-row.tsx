@@ -9,6 +9,7 @@ import { IMAGE_MESSAGE_PREVIEW } from '@/features/messaging/utils/constants';
 import type { ThreadWithParticipants } from '@/features/messaging/types/thread';
 import styles from './thread-row.module.scss';
 import { formatDate } from '@/features/shared/utils/dates';
+import { participantDisplayName } from '@/features/members/utils/format-name';
 
 interface ThreadRowProps {
   thread: ThreadWithParticipants;
@@ -37,12 +38,7 @@ export default function ThreadRow({ thread, currentUserId, isActive, basePath }:
   const other = thread.participants.find((p) => p.member.id !== currentUserId);
 
   // Resolve display identity — shop name/avatar if shop context, member otherwise
-  const displayName =
-    other?.context_type === 'shop' && other.shop
-      ? other.shop.shop_name
-      : other
-        ? `${other.member.first_name} ${other.member.last_name}`
-        : 'Unknown';
+  const displayName = participantDisplayName(other);
 
   const displayAvatar =
     other?.context_type === 'shop' && other.shop

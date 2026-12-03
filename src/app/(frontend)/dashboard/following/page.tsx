@@ -1,9 +1,8 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { HiOutlineHeart } from 'react-icons/hi';
 
-import Button from '@/components/controls/button';
+import EmptyState from '@/components/layout/empty-state';
 import ErrorState from '@/components/indicators/error-state';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useFollowing, FollowingCard } from '@/features/follows';
@@ -11,7 +10,6 @@ import { useFollowing, FollowingCard } from '@/features/follows';
 import styles from './following.module.scss';
 
 export default function FollowingPage() {
-  const router = useRouter();
   const { data: following, isLoading, isError, refetch } = useFollowing();
 
   if (isLoading) {
@@ -39,7 +37,7 @@ export default function FollowingPage() {
         </div>
         <ErrorState
           variant="banner"
-          message="Failed to load your following list."
+          message="Couldn’t load the sellers you follow"
           action={{ label: 'Try again', onClick: () => refetch() }}
         />
       </div>
@@ -55,16 +53,13 @@ export default function FollowingPage() {
       </div>
 
       {isEmpty ? (
-        <div className={styles.empty}>
-          <HiOutlineHeart className={styles.emptyIcon} aria-hidden="true" />
-          <h2 className={styles.emptyHeading}>Not following anyone yet</h2>
-          <p className={styles.emptyText}>
-            Follow a seller whose gear you like. What they list next turns up on your front page.
-          </p>
-          <Button variant="primary" onClick={() => router.push('/search')}>
-            Browse gear
-          </Button>
-        </div>
+        <EmptyState
+          icon={<HiOutlineHeart />}
+          message="Not following anyone yet"
+          description="Follow a seller whose gear you like. What they list next turns up on your front page."
+          ctaLabel="Browse gear"
+          ctaHref="/search"
+        />
       ) : (
         <div className={styles.list}>
           {following.map((item) => (

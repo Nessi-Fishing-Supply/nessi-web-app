@@ -322,7 +322,9 @@ All file and folder names use **kebab-case**, enforced by `eslint-plugin-check-f
   widths, so the content column moved as you navigated beside a sidebar that did not.
 - **Typography is a mixin, not a per-page decision.** `src/styles/mixins/typography.scss` defines
   `page-title` (the `<h1>` naming a page) and `section-title` (the `<h2>` naming a block within
-  one). Consume them; never restate their declarations. Before they existed the same `<h1>` rendered
+  one), plus `display-title`, `band-title`, `card-title`, `dialog-title`, `micro-label` and
+  `chip-label` for the other recurring treatments. Consume them; never restate their declarations.
+  Uppercase is a lint error outside that file. Before they existed the same `<h1>` rendered
   at seven different sizes across the app — every one tokenized, none of them designed.
 
 ## Accessibility (WCAG 2.1 AA)

@@ -40,9 +40,9 @@ export async function GET(request: NextRequest) {
     const offers = await getOffersForThreadServer(threadId);
     return NextResponse.json(offers, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to list offers:', error);
+    console.error('Couldn’t list offers:', error);
     return NextResponse.json(
-      { error: 'Failed to list offers' },
+      { error: 'Couldn’t list offers' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -82,9 +82,9 @@ export async function POST(request: NextRequest) {
         { status: error.status, headers: AUTH_CACHE_HEADERS },
       );
     }
-    console.error('Failed to create offer:', error);
+    console.error('Couldn’t create offer:', error);
     return NextResponse.json(
-      { error: 'Failed to create offer' },
+      { error: 'Couldn’t create offer' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

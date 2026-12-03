@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 // ─── Shell: 3-panel layout ──────────────────────────
 
@@ -38,10 +39,7 @@
 }
 
 .heading {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include section-title;
 }
 
 .tabsWrap {
@@ -304,12 +302,10 @@
 }
 
 .contextBarOfferStatus {
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-600);
+  @include chip-label;
+
   padding: var(--spacing-50) var(--spacing-200);
   border-radius: var(--radius-800);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
   background-color: var(--color-neutral-200);
 
   // Base fill for the offer statuses with no variant class below — `countered` and

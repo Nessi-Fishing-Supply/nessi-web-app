@@ -111,7 +111,7 @@ export async function GET(req: Request) {
 
         if (idError) {
           console.error('Search error:', idError);
-          return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+          return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
         }
 
         ftsCount = count ?? 0;
@@ -127,7 +127,7 @@ export async function GET(req: Request) {
 
           if (error) {
             console.error('Search fetch error:', error);
-            return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+            return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
           }
 
           const byId = new Map(attachSellers(data).map((listing) => [listing.id, listing]));
@@ -155,7 +155,7 @@ export async function GET(req: Request) {
 
           if (fallbackCountError) {
             console.error('Fallback count error:', fallbackCountError);
-            return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+            return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
           }
 
           let fallbackDataQuery = applyFilters(
@@ -174,7 +174,7 @@ export async function GET(req: Request) {
 
           if (fallbackError) {
             console.error('Fallback fetch error:', fallbackError);
-            return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+            return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
           }
 
           listings = attachSellers(fallbackData);
@@ -191,7 +191,7 @@ export async function GET(req: Request) {
 
       if (countError) {
         console.error('Search count error:', countError);
-        return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+        return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
       }
 
       let dataQuery = applyFilters(supabase.from('listings').select(LISTING_CARD_SELECT)).range(
@@ -209,7 +209,7 @@ export async function GET(req: Request) {
 
       if (error) {
         console.error('Search fetch error:', error);
-        return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+        return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
       }
 
       listings = attachSellers(data);
@@ -224,6 +224,6 @@ export async function GET(req: Request) {
     });
   } catch (error) {
     console.error('Error searching listings:', error);
-    return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
   }
 }

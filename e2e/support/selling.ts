@@ -101,7 +101,7 @@ export async function fillWizardAndPublish(page: Page, listing: ListingInput): P
   await main.getByRole('button', { name: 'Publish listing' }).click();
 
   await expect(page).toHaveURL(/\/listing\/[0-9a-f-]{36}$/, { timeout: 30_000 });
-  await expect(toast(page, 'Listing published!')).toBeVisible();
+  await expect(toast(page, 'Listing published')).toBeVisible();
   await expect(main.getByRole('heading', { level: 1, name: listing.title })).toBeVisible();
   return new URL(page.url()).pathname;
 }

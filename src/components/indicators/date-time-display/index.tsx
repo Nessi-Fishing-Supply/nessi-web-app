@@ -2,7 +2,7 @@
 
 import React, { useSyncExternalStore } from 'react';
 import { HiClock, HiCalendar } from 'react-icons/hi';
-import { formatDate } from '@/features/shared/utils/dates';
+import { formatDate, formatRelative } from '@/features/shared/utils/dates';
 
 import styles from './date-time-display.module.scss';
 
@@ -48,24 +48,6 @@ const EXPIRED_LABEL = 'Expired';
 
 function toDate(value: Date | string): Date {
   return value instanceof Date ? value : new Date(value);
-}
-
-function plural(count: number, unit: string): string {
-  return `${count} ${unit}${count === 1 ? '' : 's'}`;
-}
-
-/** "just now", "2 hours ago", "3 days ago" — no verb. The caller supplies one via `prefix`. */
-function formatRelative(date: Date, now: Date): string {
-  const diffSecs = Math.floor((now.getTime() - date.getTime()) / 1000);
-  const diffMins = Math.floor(diffSecs / 60);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffSecs < 60) return 'just now';
-  if (diffMins < 60) return `${plural(diffMins, 'minute')} ago`;
-  if (diffHours < 24) return `${plural(diffHours, 'hour')} ago`;
-  if (diffDays < 30) return `${plural(diffDays, 'day')} ago`;
-  return `${plural(Math.floor(diffDays / 30), 'month')} ago`;
 }
 
 /**
@@ -148,7 +130,7 @@ const DateTimeDisplay: React.FC<DateTimeDisplayProps> = (props) => {
   const absolute = formatAbsolute(parsed, precision, mounted ? undefined : 'UTC');
 
   let core = absolute;
-  if (mounted && format === 'relative') core = formatRelative(parsed, new Date());
+  if (mounted && format === 'relative') core = formatRelative(parsed);
   if (mounted && format === 'countdown') core = formatCountdown(parsed, new Date());
 
   const isExpired = core === EXPIRED_LABEL;

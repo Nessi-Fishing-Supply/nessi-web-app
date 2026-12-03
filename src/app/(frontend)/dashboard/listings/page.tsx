@@ -7,6 +7,10 @@ import { HiOutlineSearch } from 'react-icons/hi';
 
 import Button from '@/components/controls/button';
 import Select from '@/components/controls/select';
+import ErrorState from '@/components/indicators/error-state';
+import { SkeletonGroup } from '@/components/indicators/skeleton';
+import EmptyState from '@/components/layout/empty-state';
+import OrderCardSkeleton from '@/features/orders/components/order-card-skeleton';
 import { useToast } from '@/components/indicators/toast/context';
 import { useAuth } from '@/features/auth/context';
 import {
@@ -60,7 +64,7 @@ export default function ListingsDashboard() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
 
-  const { data: allListings = [], isLoading } = useSellerListings();
+  const { data: allListings = [], isLoading, isError, refetch } = useSellerListings();
   const duplicateListing = useDuplicateListing();
   const updateStatus = useUpdateListingStatus();
   const deleteListing = useDeleteListing();
@@ -86,7 +90,7 @@ export default function ListingsDashboard() {
   );
 
   if (!isAuthenticated) {
-    return <p>Please sign in to view your listings.</p>;
+    return <p>Sign in to see your listings.</p>;
   }
 
   function openActions(listing: SellerListing, anchor: HTMLElement | null) {
@@ -133,8 +137,8 @@ export default function ListingsDashboard() {
       onError: () =>
         showToast({
           type: 'error',
-          message: 'Failed to duplicate',
-          description: 'Please try again.',
+          message: 'Couldn’t duplicate',
+          description: 'Try again.',
         }),
     });
   }
@@ -154,7 +158,7 @@ export default function ListingsDashboard() {
         onError: (error) =>
           showToast({
             type: 'error',
-            message: status === 'archived' ? 'Failed to deactivate' : 'Failed to activate',
+            message: status === 'archived' ? 'Couldn’t deactivate' : 'Couldn’t activate',
             description: listingActionErrorDescription(error),
           }),
       },
@@ -172,7 +176,7 @@ export default function ListingsDashboard() {
           showToast({
             type: 'success',
             message: 'Marked as sold',
-            description: 'Congrats on the sale!',
+            description: 'Congratulations on the sale.',
           });
         },
         // A 409 carries the server's reason, e.g. a buyer checking out with it right now.
@@ -264,33 +268,42 @@ export default function ListingsDashboard() {
         {isLoading ? '' : `${countLabel(visibleListings.length, 'listing')} shown`}
       </p>
 
-      {isLoading ? (
-        <p className={styles.loading}>Loading your listings...</p>
+      {isError ? (
+        <ErrorState
+          variant="banner"
+          message="Couldn’t load your listings"
+          action={{ label: 'Try again', onClick: () => refetch() }}
+        />
+      ) : isLoading ? (
+        <SkeletonGroup label="Loading your listings" className={styles.list}>
+          <OrderCardSkeleton count={4} />
+        </SkeletonGroup>
       ) : visibleListings.length === 0 ? (
-        <div className={styles.empty}>
-          {/* The "all" tab is someone who has never listed; the others are someone who has, and
-              is looking at a filter that happens to be empty. Different people, different lines. */}
-          {query.trim() ? (
-            <p className={styles.emptyText}>No listings match &ldquo;{query.trim()}&rdquo;.</p>
-          ) : activeTab === 'all' ? (
-            <>
-              <h2 className={styles.emptyHeading}>Nothing listed yet</h2>
-              <p className={styles.emptyText}>
-                Photographs, a price, and a few honest lines about how hard you fished it. Five
-                minutes, and nothing to pay to put it up.
-              </p>
-            </>
-          ) : (
-            <p className={styles.emptyText}>
-              Nothing in {DASHBOARD_TAB_LABELS[activeTab].toLowerCase()} right now.
-            </p>
-          )}
-          {activeTab === 'all' && !query.trim() && (
-            <Button variant="primary" onClick={() => router.push('/dashboard/listings/new')}>
-              Create your first listing
-            </Button>
-          )}
-        </div>
+        /* The "all" tab is someone who has never listed; the others are someone who has, and is
+           looking at a filter or a search that happens to be empty. Different people, different
+           lines — and each gets the one action that gets them out. */
+        query.trim() ? (
+          <EmptyState
+            message="No matching listings"
+            description={`Nothing you have listed matches “${query.trim()}”.`}
+            ctaLabel="Clear search"
+            onCtaClick={() => setQuery('')}
+          />
+        ) : activeTab === 'all' ? (
+          <EmptyState
+            message="Nothing listed yet"
+            description="Photographs, a price, and a few honest lines about how hard you fished it. Five minutes, and nothing to pay to put it up."
+            ctaLabel="Create your first listing"
+            ctaHref="/dashboard/listings/new"
+          />
+        ) : (
+          <EmptyState
+            message="Nothing here right now"
+            description={`No listings in ${DASHBOARD_TAB_LABELS[activeTab].toLowerCase()} right now.`}
+            ctaLabel="See all listings"
+            onCtaClick={() => setActiveTab('all')}
+          />
+        )
       ) : (
         <div className={styles.list}>
           {visibleListings.map((listing) => (

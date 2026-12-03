@@ -77,7 +77,7 @@ describe('getMember', () => {
       error: { code: '500', message: 'Database error' },
     });
 
-    await expect(getMember('user-123')).rejects.toThrow('Failed to fetch member: Database error');
+    await expect(getMember('user-123')).rejects.toThrow('Couldn’t fetch member: Database error');
   });
 });
 
@@ -113,7 +113,7 @@ describe('getMemberBySlug', () => {
     });
 
     await expect(getMemberBySlug('jane-doe-1234')).rejects.toThrow(
-      'Failed to fetch member by slug: Connection failed',
+      'Couldn’t fetch member by slug: Connection failed',
     );
   });
 });
@@ -164,7 +164,7 @@ describe('updateMember', () => {
     });
 
     await expect(updateMember('user-123', { home_state: 'TX' })).rejects.toThrow(
-      'Failed to update member: Update rejected',
+      'Couldn’t update member: Update rejected',
     );
   });
 });
@@ -189,7 +189,7 @@ describe('checkSlugAvailable', () => {
     mockChain(['rpc'], { data: null, error: { message: 'RPC function not found' } });
 
     await expect(checkSlugAvailable('some-slug')).rejects.toThrow(
-      'Failed to check slug availability: RPC function not found',
+      'Couldn’t check slug availability: RPC function not found',
     );
   });
 });

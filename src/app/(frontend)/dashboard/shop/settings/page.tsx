@@ -6,10 +6,11 @@ import { useShop } from '@/features/shops/hooks/use-shops';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import ShopDetailsSection from '@/features/shops/components/shop-settings/shop-details-section';
 import ShopDeletionSection from '@/features/shops/components/shop-settings/shop-deletion-section';
-import Button from '@/components/controls/button';
 import Link from 'next/link';
 import { HiExternalLink } from 'react-icons/hi';
 import styles from './shop-settings.module.scss';
+import ErrorState from '@/components/indicators/error-state';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 
 export default function ShopSettings() {
   const { isLoading: authLoading } = useAuth();
@@ -25,9 +26,11 @@ export default function ShopSettings() {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Shop settings</h1>
-        <p role="status" aria-live="polite">
-          Loading…
-        </p>
+        <SkeletonGroup label="Loading your shop settings" className={styles.sections}>
+          <Skeleton height={160} radius="lg" />
+          <Skeleton height={240} radius="lg" />
+          <Skeleton height={120} radius="lg" />
+        </SkeletonGroup>
       </div>
     );
   }
@@ -36,10 +39,11 @@ export default function ShopSettings() {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Shop settings</h1>
-        <p>We couldn&apos;t load your shop.</p>
-        <Button variant="primary" onClick={() => refetch()}>
-          Retry
-        </Button>
+        <ErrorState
+          variant="banner"
+          message="Couldn’t load your shop"
+          action={{ label: 'Try again', onClick: () => refetch() }}
+        />
       </div>
     );
   }

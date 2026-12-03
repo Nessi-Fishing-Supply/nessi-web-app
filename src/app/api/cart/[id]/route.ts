@@ -54,7 +54,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     }
     console.error('Error updating cart quantity:', error);
     return NextResponse.json(
-      { error: 'Failed to update quantity' },
+      { error: 'Couldn’t update quantity' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -89,7 +89,7 @@ export async function DELETE(req: Request, context: { params: Promise<{ id: stri
     }
     console.error('Error removing cart item:', error);
     return NextResponse.json(
-      { error: 'Failed to remove cart item' },
+      { error: 'Couldn’t remove cart item' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

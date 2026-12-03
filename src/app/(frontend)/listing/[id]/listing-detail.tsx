@@ -82,8 +82,8 @@ export default function ListingDetail({
     onError: () => {
       showToast({
         type: 'error',
-        message: 'Could not open conversation',
-        description: 'Please try again.',
+        message: 'Couldn’t open the conversation',
+        description: 'Try again.',
       });
     },
   });
@@ -136,8 +136,8 @@ export default function ListingDetail({
       onError: () =>
         showToast({
           type: 'error',
-          message: 'Failed to duplicate',
-          description: 'Please try again.',
+          message: 'Couldn’t duplicate',
+          description: 'Try again.',
         }),
     });
   }

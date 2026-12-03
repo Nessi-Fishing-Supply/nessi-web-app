@@ -34,7 +34,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
   if (error) {
     console.error('[api/shops/ownership-transfer] decline failed', error.message);
     return NextResponse.json(
-      { error: "We couldn't decline this request. Please try again." },
+      { error: 'We couldn’t decline this request. Try again.' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

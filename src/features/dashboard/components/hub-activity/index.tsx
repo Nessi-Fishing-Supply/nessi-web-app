@@ -45,8 +45,8 @@ export default function HubActivity({
       {isError ? (
         <ErrorState
           variant="banner"
-          message="Couldn't load your activity"
-          action={{ label: 'Retry', onClick: onRetry }}
+          message="Couldn’t load your activity"
+          action={{ label: 'Try again', onClick: onRetry }}
         />
       ) : isLoading ? (
         <SkeletonGroup label="Loading your activity" className={styles.skeleton}>

@@ -18,7 +18,7 @@ export async function getRecentlyViewedServer(
     .order('viewed_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to fetch recently viewed: ${error.message}`);
+    throw new Error(`Couldn’t fetch recently viewed: ${error.message}`);
   }
 
   const items = (data ?? []).filter(
@@ -136,7 +136,7 @@ export async function getRecentlyViewedIds(userId: string): Promise<string[]> {
     .order('viewed_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to fetch recently viewed IDs: ${error.message}`);
+    throw new Error(`Couldn’t fetch recently viewed IDs: ${error.message}`);
   }
 
   return (data ?? []).map((row) => row.listing_id);
@@ -147,7 +147,7 @@ export async function clearRecentlyViewedServer(userId: string): Promise<void> {
   const { error } = await supabase.from('recently_viewed').delete().eq('user_id', userId);
 
   if (error) {
-    throw new Error(`Failed to clear recently viewed: ${error.message}`);
+    throw new Error(`Couldn’t clear recently viewed: ${error.message}`);
   }
 }
 
@@ -173,7 +173,7 @@ export async function mergeGuestViewsServer(
     .select('id');
 
   if (error) {
-    throw new Error(`Failed to merge guest views: ${error.message}`);
+    throw new Error(`Couldn’t merge guest views: ${error.message}`);
   }
 
   return data?.length ?? 0;

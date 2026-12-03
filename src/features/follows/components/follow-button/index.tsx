@@ -37,8 +37,8 @@ export default function FollowButton({
     targetId,
     onError: () => {
       showToast({
-        message: 'Something went wrong',
-        description: 'Please try again.',
+        message: 'Couldn’t update who you follow',
+        description: 'Check your connection and try again.',
         type: 'error',
       });
     },
@@ -67,8 +67,8 @@ export default function FollowButton({
               })
               .catch(() => {
                 showToast({
-                  message: 'Something went wrong',
-                  description: 'Please try again.',
+                  message: 'Couldn’t follow this seller',
+                  description: 'Check your connection and try again.',
                   type: 'error',
                 });
               });

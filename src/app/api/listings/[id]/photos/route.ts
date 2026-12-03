@@ -40,7 +40,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       .eq('listing_id', id);
     if (photosError) {
       console.error('Listing photos read error:', photosError);
-      return json({ error: 'Failed to read photos' }, 500);
+      return json({ error: 'Couldn’t read photos' }, 500);
     }
 
     const plan = planPhotoSync(existing ?? [], order as string[], user.id);
@@ -50,7 +50,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       const { error } = await supabase.from('listing_photos').delete().in('id', plan.removeIds);
       if (error) {
         console.error('Listing photos delete error:', error);
-        return json({ error: 'Failed to remove photos' }, 500);
+        return json({ error: 'Couldn’t remove photos' }, 500);
       }
       if (plan.removePaths.length > 0) {
         const { error: storageError } = await supabase.storage
@@ -69,7 +69,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
         .eq('listing_id', id);
       if (error) {
         console.error('Listing photo position error:', error);
-        return json({ error: 'Failed to save the photo order' }, 500);
+        return json({ error: 'Couldn’t save the photo order' }, 500);
       }
     }
 
@@ -84,6 +84,6 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     return json({ photos: photos ?? [] });
   } catch (error) {
     console.error('Listing photos sync error:', error);
-    return json({ error: 'Failed to save photos' }, 500);
+    return json({ error: 'Couldn’t save photos' }, 500);
   }
 }

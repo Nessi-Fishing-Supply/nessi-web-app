@@ -32,54 +32,7 @@
 }
 
 .soldLabel {
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-700);
+  @include micro-label;
+
   color: var(--color-white);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--spacing-1100) var(--spacing-400);
-  gap: var(--spacing-300);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-1200) var(--spacing-600);
-    gap: var(--spacing-500);
-  }
-}
-
-.emptyIcon {
-  width: var(--spacing-900);
-  height: var(--spacing-900);
-  color: var(--color-neutral-400);
-}
-
-.emptyHeading {
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-800);
-  margin: 0;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1000);
-  }
-}
-
-.emptyText {
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
-  margin: 0;
-  max-width: 40ch;
-}
-
-.error {
-  font-size: var(--font-size-600);
-  color: var(--color-error-500);
-  margin: var(--spacing-700) 0 0;
 }

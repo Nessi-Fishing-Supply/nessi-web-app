@@ -81,13 +81,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     if (release.outcome === 'transfer_failed') {
       console.error(`Accept: transfer failed for order ${id}:`, release.error);
       return NextResponse.json(
-        { error: 'We could not release the payment just now. Please try again.' },
+        { error: 'We couldn’t release the payment just now. Try again.' },
         { status: 502, headers: AUTH_CACHE_HEADERS },
       );
     }
     if (release.outcome === 'transferred_not_recorded') {
       return NextResponse.json(
-        { error: 'Failed to update order' },
+        { error: 'Couldn’t update order' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -97,7 +97,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     if (!updated) {
       return NextResponse.json(
-        { error: 'Failed to update order' },
+        { error: 'Couldn’t update order' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -122,7 +122,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           await sendMemberEmail({ memberId, category: 'order_updates', subject, html });
         }
       } catch (emailError) {
-        console.error('Failed to send order released email:', emailError);
+        console.error('Couldn’t send order released email:', emailError);
       }
     })();
 
@@ -132,7 +132,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   } catch (error) {
     console.error('Error accepting order:', error);
     return NextResponse.json(
-      { error: 'Failed to accept order' },
+      { error: 'Couldn’t accept order' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

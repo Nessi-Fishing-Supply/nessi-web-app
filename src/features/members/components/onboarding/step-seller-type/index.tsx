@@ -21,7 +21,7 @@ const SELLER_TYPE_OPTIONS: {
     value: 'free',
     icon: <HiUser aria-hidden="true" />,
     title: 'Sell on your profile',
-    description: 'List items for free with basic features. Great for casual sellers.',
+    description: 'List gear for free on your own profile. Right for most sellers.',
   },
   {
     value: 'shop',

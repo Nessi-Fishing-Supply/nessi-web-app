@@ -108,7 +108,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
           });
         }
       } catch (emailError) {
-        console.error('Failed to send picked-up email:', emailError);
+        console.error('Couldn’t send picked-up email:', emailError);
       }
     })();
 
@@ -117,7 +117,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   } catch (error) {
     console.error('Error marking order picked up:', error);
     return NextResponse.json(
-      { error: 'Failed to mark order picked up' },
+      { error: 'Couldn’t mark order picked up' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

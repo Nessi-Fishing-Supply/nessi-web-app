@@ -1,4 +1,5 @@
 @use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Fishing Identity — Premium card with
@@ -43,12 +44,9 @@
 }
 
 .sectionLabel {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-700);
+  @include micro-label;
+
   color: var(--color-primary-500);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  line-height: 1.6;
   margin: 0;
   padding-bottom: var(--spacing-100);
 }

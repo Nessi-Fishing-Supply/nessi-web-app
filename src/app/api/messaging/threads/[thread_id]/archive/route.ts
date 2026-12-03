@@ -27,7 +27,7 @@ export async function PATCH(
 
     return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to archive thread';
+    const message = error instanceof Error ? error.message : 'Couldn’t archive thread';
 
     if (message === 'Not a participant in this thread') {
       return NextResponse.json(
@@ -36,9 +36,9 @@ export async function PATCH(
       );
     }
 
-    console.error('Failed to archive thread:', error);
+    console.error('Couldn’t archive thread:', error);
     return NextResponse.json(
-      { error: 'Failed to archive thread' },
+      { error: 'Couldn’t archive thread' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

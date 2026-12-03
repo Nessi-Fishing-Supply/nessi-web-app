@@ -1,4 +1,5 @@
 @use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/mixins/typography' as *;
 
 /* Container owns the width and the inline gutters; this only sets the rhythm down the page. The
    72px of bottom padding is clearance for the sticky purchase bar, which is why it is larger than
@@ -158,13 +159,9 @@
    in bold for the figure. */
 
 .title {
+  @include page-title;
+
   margin: 0 0 var(--spacing-300);
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1300);
-  font-weight: var(--font-weight-400);
-  line-height: var(--line-height-200);
-  letter-spacing: var(--letter-spacing-100);
-  color: var(--color-neutral-900);
 }
 
 // A long title steps down a size so it reads as a title rather than a wall of display serif.
@@ -355,15 +352,9 @@
    at 700, which is the old weight-as-hierarchy habit rather than the system's. */
 
 .sectionTitle {
-  margin: 0 0 var(--spacing-400);
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-500);
-  line-height: var(--line-height-200);
-  color: var(--color-neutral-900);
+  @include section-title;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  margin: 0 0 var(--spacing-400);
 }
 
 /* The seller's own words, and the most carefully read text on the page — the voice guide's whole

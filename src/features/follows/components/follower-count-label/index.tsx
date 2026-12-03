@@ -2,6 +2,7 @@
 
 import { useFollowerCount } from '@/features/follows/hooks/use-follower-count';
 import type { FollowTargetType } from '@/features/follows/types/follow';
+import { countLabel } from '@/features/shared/utils/format';
 
 interface FollowerCountLabelProps {
   targetType: FollowTargetType;
@@ -21,5 +22,5 @@ export default function FollowerCountLabel({
 }: FollowerCountLabelProps) {
   const { data } = useFollowerCount(targetType, targetId);
   const count = data?.count ?? initialCount;
-  return <>{`${count.toLocaleString('en-US')} ${count === 1 ? 'follower' : 'followers'}`}</>;
+  return <>{countLabel(count, 'follower')}</>;
 }

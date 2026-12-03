@@ -50,7 +50,7 @@ export function createEscrowReleaseStore(
         .in('status', statuses)
         .select(CLAIM_SELECT)
         .maybeSingle();
-      if (error) throw new Error(`Failed to claim order ${id}: ${error.message}`);
+      if (error) throw new Error(`Couldn’t claim order ${id}: ${error.message}`);
       return toReleasable(data as unknown as ClaimRow | null);
     },
 
@@ -63,7 +63,7 @@ export function createEscrowReleaseStore(
         .lt('release_claimed_at', staleBefore)
         .select(CLAIM_SELECT)
         .maybeSingle();
-      if (error) throw new Error(`Failed to re-claim order ${id}: ${error.message}`);
+      if (error) throw new Error(`Couldn’t re-claim order ${id}: ${error.message}`);
       return toReleasable(data as unknown as ClaimRow | null);
     },
 

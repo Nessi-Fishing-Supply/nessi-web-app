@@ -56,7 +56,7 @@ export async function POST(
       .eq('thread_id', thread_id);
 
     if (participantsError) {
-      throw new Error(`Failed to get thread participants: ${participantsError.message}`);
+      throw new Error(`Couldn’t get thread participants: ${participantsError.message}`);
     }
 
     const isParticipant =
@@ -160,7 +160,7 @@ export async function POST(
         }
         console.error('Storage upload error:', uploadError);
         return NextResponse.json(
-          { error: 'Failed to upload image' },
+          { error: 'Couldn’t upload image' },
           { status: 500, headers: AUTH_CACHE_HEADERS },
         );
       }
@@ -193,7 +193,7 @@ export async function POST(
 
     return NextResponse.json(message, { status: 201, headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Failed to upload images';
+    const errorMessage = error instanceof Error ? error.message : 'Couldn’t upload images';
 
     if (errorMessage === 'Not a participant in this thread') {
       return NextResponse.json(
@@ -202,9 +202,9 @@ export async function POST(
       );
     }
 
-    console.error('Failed to upload images:', error);
+    console.error('Couldn’t upload images:', error);
     return NextResponse.json(
-      { error: 'Failed to upload images' },
+      { error: 'Couldn’t upload images' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

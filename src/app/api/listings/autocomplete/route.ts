@@ -68,6 +68,6 @@ export async function GET(req: Request) {
     return NextResponse.json(combined);
   } catch (error) {
     console.error('Error fetching autocomplete suggestions:', error);
-    return NextResponse.json({ error: 'Failed to fetch suggestions' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch suggestions' }, { status: 500 });
   }
 }

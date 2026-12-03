@@ -28,7 +28,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching watched listings:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch watched listings' },
+      { error: 'Couldn’t fetch watched listings' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
     }
     console.error('Error adding watcher:', error);
     return NextResponse.json(
-      { error: 'Failed to add watcher' },
+      { error: 'Couldn’t add watcher' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -115,7 +115,7 @@ export async function DELETE(req: Request) {
   } catch (error) {
     console.error('Error removing watcher:', error);
     return NextResponse.json(
-      { error: 'Failed to remove watcher' },
+      { error: 'Couldn’t remove watcher' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

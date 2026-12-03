@@ -1,3 +1,5 @@
+@use '@/styles/mixins/typography' as *;
+
 .rule {
   flex: 1 1 auto;
   width: 100%;
@@ -17,12 +19,9 @@
 /* Label color is a deliberate DS override — the DS's --color-neutral-500 measures
    2.05:1 on the page ground and fails WCAG 1.4.3 at this size. See index.tsx. */
 .label {
+  @include micro-label;
+
   flex: 0 0 auto;
-  font-size: var(--font-size-300);
-  font-weight: var(--font-weight-500);
-  line-height: var(--line-height-300);
-  letter-spacing: var(--letter-spacing-400);
-  text-transform: uppercase;
   color: var(--color-neutral-700);
 }
 

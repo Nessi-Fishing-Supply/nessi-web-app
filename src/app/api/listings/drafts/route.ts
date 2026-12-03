@@ -33,7 +33,7 @@ export async function GET() {
     if (error) {
       console.error('Drafts fetch error:', error);
       return NextResponse.json(
-        { error: 'Failed to fetch drafts' },
+        { error: 'Couldn’t fetch drafts' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -44,7 +44,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching drafts:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch drafts' },
+      { error: 'Couldn’t fetch drafts' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -111,7 +111,7 @@ export async function POST(req: Request) {
     if (error) {
       console.error('Draft create error:', error);
       return NextResponse.json(
-        { error: 'Failed to create draft' },
+        { error: 'Couldn’t create draft' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -123,7 +123,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error creating draft:', error);
     return NextResponse.json(
-      { error: 'Failed to create draft' },
+      { error: 'Couldn’t create draft' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -179,7 +179,7 @@ export async function DELETE(req: Request) {
     if (deleteError) {
       console.error('Draft delete error:', deleteError);
       return NextResponse.json(
-        { error: 'Failed to delete draft' },
+        { error: 'Couldn’t delete draft' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -188,7 +188,7 @@ export async function DELETE(req: Request) {
   } catch (error) {
     console.error('Error deleting draft:', error);
     return NextResponse.json(
-      { error: 'Failed to delete draft' },
+      { error: 'Couldn’t delete draft' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

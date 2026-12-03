@@ -6,6 +6,7 @@ import EmptyState from '@/components/layout/empty-state';
 import FilteredResults from '@/features/listings/components/results-grid/filtered-results';
 import type { ListingCategory } from '@/features/listings/types/listing';
 import styles from './category-browse.module.scss';
+import { countLabel } from '@/features/shared/utils/format';
 
 type CategoryBrowseProps = {
   slug: ListingCategory;
@@ -14,8 +15,7 @@ type CategoryBrowseProps = {
 
 /** "142 rods" reads wrong at one, and the count is the first thing a browser looks at. */
 function describeCount(total: number, label: string): string {
-  const noun = total === 1 ? 'listing' : 'listings';
-  return `${total.toLocaleString()} ${noun} in ${label}`;
+  return `${countLabel(total, 'listing')} in ${label}`;
 }
 
 /**

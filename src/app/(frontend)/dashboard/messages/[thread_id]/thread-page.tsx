@@ -49,6 +49,7 @@ import OfferSheet from '@/features/messaging/components/offer-sheet';
 import ThreadActionsMenu from '@/features/messaging/components/thread-actions-menu';
 import { useBlockedMembers } from '@/features/blocks/hooks/use-blocked-members';
 import styles from './thread-page.module.scss';
+import { participantDisplayName } from '@/features/members/utils/format-name';
 
 /** The header's word for where the live offer stands, from the reader's side. */
 const OFFER_STATUS_LABEL: Record<OfferStatus, string> = {
@@ -139,7 +140,11 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   const offerActions = useOfferActions({
     offerId: liveOffer?.id ?? '',
     onError: (error) =>
-      showToast({ type: 'error', message: 'That did not go through', description: error.message }),
+      showToast({
+        type: 'error',
+        message: 'Couldn’t update the offer',
+        description: error.message,
+      }),
   });
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   // Why "Check out at $X" could not go ahead, said beside the button instead of doing nothing.
@@ -167,7 +172,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
             ? 'This item is no longer for sale, so checkout cannot go ahead.'
             : error instanceof Error && error.message
               ? `Checkout could not start: ${error.message}`
-              : 'Checkout could not start. Please try again.',
+              : 'Checkout could not start. Try again.',
         );
         // The item may have sold or been taken down: refresh what the thread knows.
         refetchThread();
@@ -257,12 +262,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
   const currentUserParticipant = thread?.participants.find((p) => p.member.id === user?.id);
 
   // Resolve display identity — shop name/avatar/link if shop context, member otherwise
-  const otherDisplayName =
-    otherParticipant?.context_type === 'shop' && otherParticipant.shop
-      ? otherParticipant.shop.shop_name
-      : otherParticipant
-        ? `${otherParticipant.member.first_name} ${otherParticipant.member.last_name}`
-        : 'Unknown';
+  const otherDisplayName = participantDisplayName(otherParticipant);
 
   // The route's metadata can only say "Messages"; name the conversation once we know who it is
   // with, so a tab switch or a screen reader's window list says more than that (audit A-M1).
@@ -549,9 +549,9 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
           <div className={styles.messageArea}>
             <ErrorState
               variant="banner"
-              message="Something went wrong loading this conversation"
+              message="Couldn’t load this conversation"
               action={{
-                label: 'Retry',
+                label: 'Try again',
                 onClick: () => {
                   refetchThread();
                   refetchMessages();

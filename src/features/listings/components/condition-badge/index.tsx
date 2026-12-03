@@ -30,7 +30,7 @@ interface ConditionBadgeProps {
 
 /**
  * Always the tier's short form, so one condition reads one way on every surface. The accessible
- * name is the long label: "For Parts" is what a sighted user reads in context, "Poor / For Parts"
+ * name is the long label: "For parts" is what a sighted user reads in context, "Poor / for parts"
  * is what a screen reader needs.
  */
 export default function ConditionBadge({ condition, size = 'sm' }: ConditionBadgeProps) {

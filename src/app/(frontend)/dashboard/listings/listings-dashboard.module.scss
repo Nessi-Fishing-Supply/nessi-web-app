@@ -102,42 +102,6 @@
   gap: var(--spacing-200);
 }
 
-.loading {
-  text-align: center;
-  color: var(--color-neutral-700);
-  padding: var(--spacing-800) 0;
-}
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-400);
-  padding: var(--spacing-800) var(--spacing-400);
-  text-align: center;
-}
-
-/* Matches the watchlist, orders and following empty states, which all lead with an h2. */
-
-.emptyHeading {
-  margin: 0;
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-800);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1000);
-  }
-}
-
-.emptyText {
-  margin: 0;
-  max-width: 46ch;
-  font-size: var(--font-size-700);
-  line-height: var(--line-height-400);
-  color: var(--color-neutral-700);
-}
-
 ////////////////////
 /// Toolbar — search by title and sort. Stacked on a phone, one row from md.
 ////////////////////

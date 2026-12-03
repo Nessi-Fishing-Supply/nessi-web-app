@@ -83,7 +83,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     if (error) {
       console.error('Shop profile update error:', error);
       return NextResponse.json(
-        { error: 'Failed to update shop' },
+        { error: 'Couldn’t update shop' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -92,7 +92,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
   } catch (error) {
     console.error('Error updating shop profile:', error);
     return NextResponse.json(
-      { error: 'Failed to update shop' },
+      { error: 'Couldn’t update shop' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

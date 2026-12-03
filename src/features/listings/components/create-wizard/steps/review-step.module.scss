@@ -8,10 +8,7 @@
 }
 
 .heading {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include section-title;
 }
 
 // ── Preview: the real listing card ─────────────────────────────────────────────
@@ -50,11 +47,9 @@
 }
 
 .summaryHeading {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
+  @include micro-label;
+
   color: var(--color-neutral-700);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-300);
   margin: 0;
   padding: var(--spacing-300) var(--spacing-400);
 

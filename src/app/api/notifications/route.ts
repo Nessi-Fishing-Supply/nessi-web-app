@@ -27,9 +27,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(result, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to list notifications:', error);
+    console.error('Couldn’t list notifications:', error);
     return NextResponse.json(
-      { error: 'Failed to list notifications' },
+      { error: 'Couldn’t list notifications' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -11,6 +11,7 @@ import {
   calculateNet,
   formatPrice,
   formatPriceExact,
+  centsToInputValue,
 } from '@/features/shared/utils/format';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 
@@ -20,11 +21,6 @@ interface QuickEditPriceProps {
   listing: ListingWithPhotos;
   isOpen: boolean;
   onClose: () => void;
-}
-
-function dollarsToDisplay(cents: number): string {
-  if (cents === 0) return '';
-  return (cents / 100).toFixed(2);
 }
 
 function displayToCents(display: string): number {
@@ -44,7 +40,7 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
   const updateListing = useUpdateListing();
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const [displayValue, setDisplayValue] = useState(() => dollarsToDisplay(listing.price_cents));
+  const [displayValue, setDisplayValue] = useState(() => centsToInputValue(listing.price_cents));
   const [feeCents, setFeeCents] = useState(listing.price_cents);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -68,7 +64,7 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
   function handleBlur() {
     const cents = displayToCents(displayValue);
     if (cents > 0) {
-      setDisplayValue(dollarsToDisplay(cents));
+      setDisplayValue(centsToInputValue(cents));
     }
   }
 
@@ -94,8 +90,8 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
         onError: () => {
           showToast({
             type: 'error',
-            message: 'Failed to update price',
-            description: 'Please try again.',
+            message: 'Couldn’t update price',
+            description: 'Try again.',
           });
         },
       },

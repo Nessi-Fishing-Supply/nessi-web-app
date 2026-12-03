@@ -117,6 +117,6 @@ export async function GET(req: Request) {
     return NextResponse.json({ listings, context });
   } catch (error) {
     console.error('Recommendations error:', error);
-    return NextResponse.json({ error: 'Failed to fetch recommendations' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch recommendations' }, { status: 500 });
   }
 }

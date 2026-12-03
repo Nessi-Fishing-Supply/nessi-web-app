@@ -7,5 +7,5 @@ import { FetchError } from '@/libs/fetch-error';
  */
 export function listingActionErrorDescription(error: unknown): string {
   if (error instanceof FetchError && error.status === 409 && error.message) return error.message;
-  return 'Please try again.';
+  return 'Try again.';
 }

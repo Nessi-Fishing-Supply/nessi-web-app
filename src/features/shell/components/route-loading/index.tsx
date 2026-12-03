@@ -1,19 +1,28 @@
 import React from 'react';
 
+import Skeleton, { SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
+
+import styles from './route-loading.module.scss';
+
 /**
  * What a route shows while its page renders: the `loading.tsx` of every top-level segment
- * re-exports it.
+ * re-exports it. A skeleton in the shape of a page — a title, then blocks — rather than a bare
+ * "Loading..." line, which was the one loading state left in the app that was not a skeleton.
  *
  * There is deliberately no `(frontend)/loading.tsx`. A loading boundary at the group's root wraps
  * every page in `<Suspense>`, and once its fallback streams the response is committed to HTTP 200,
  * so a `notFound()` from a bad listing, shop, member or category URL still answered 200. Those
  * four routes resolve existence in their segment `layout.tsx`, above their own `loading.tsx`, so
- * a missing one fails before anything streams and gets a real 404.
+ * a missing one fails before anything streams and gets a real 404. Home therefore has no route
+ * fallback by design; its sections render their own skeletons.
  */
 export default function RouteLoading() {
   return (
-    <div style={{ padding: 'var(--spacing-800)', textAlign: 'center' }}>
-      <p>Loading...</p>
-    </div>
+    <SkeletonGroup label="Loading" className={styles.page}>
+      <SkeletonText width="40%" size="lg" />
+      <Skeleton height={160} radius="lg" />
+      <Skeleton height={240} radius="lg" />
+      <Skeleton height={120} radius="lg" />
+    </SkeletonGroup>
   );
 }

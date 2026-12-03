@@ -11,6 +11,7 @@ import StepFishingIdentity from '@/features/members/components/onboarding/step-f
 import StepSellerType from '@/features/members/components/onboarding/step-seller-type';
 import StepBio from '@/features/members/components/onboarding/step-bio';
 import styles from './onboarding-wizard.module.scss';
+import Skeleton, { SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 
 function computeVisualStep(currentStep: number, isBuyer: boolean): number {
   if (isBuyer) {
@@ -35,7 +36,12 @@ export default function OnboardingWizard() {
   }, [isLoading, isAuthenticated, router]);
 
   if (isLoading) {
-    return <div className={styles.loading}>Loading...</div>;
+    return (
+      <SkeletonGroup label="Loading" className={styles.loading}>
+        <SkeletonText width="50%" size="lg" />
+        <Skeleton height={240} radius="lg" />
+      </SkeletonGroup>
+    );
   }
 
   if (!isAuthenticated) {

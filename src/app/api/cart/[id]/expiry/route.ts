@@ -31,7 +31,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     }
     console.error('Error refreshing cart item expiry:', error);
     return NextResponse.json(
-      { error: 'Failed to refresh cart item expiry' },
+      { error: 'Couldn’t refresh cart item expiry' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

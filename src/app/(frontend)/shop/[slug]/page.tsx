@@ -28,6 +28,7 @@ import ReviewsSection from '@/features/reviews/components/reviews-section';
 import { getReviewsForSubjectServer } from '@/features/reviews/services/review-server';
 import { loadShopPage } from './load-shop-page';
 import styles from './shop-page.module.scss';
+import { countLabel } from '@/features/shared/utils/format';
 
 export async function generateMetadata({
   params,
@@ -99,7 +100,7 @@ export default async function Page({
   const sales = shop.total_transactions ?? 0;
   const followers = shop.follower_count ?? 0;
   const facts = [
-    ...(sales > 0 ? [`${sales.toLocaleString('en-US')} ${sales === 1 ? 'sale' : 'sales'}`] : []),
+    ...(sales > 0 ? [countLabel(sales, 'sale')] : []),
     <FollowerCountLabel
       key="followers"
       targetType="shop"
