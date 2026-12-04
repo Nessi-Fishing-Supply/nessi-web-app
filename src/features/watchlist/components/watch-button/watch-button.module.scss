@@ -40,11 +40,7 @@
 
   // A white ring plus the green glow so the focus indicator survives on both a dark and a
   // bright photo — neither ring alone is guaranteed to be visible over arbitrary imagery.
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--border-on-fill);
-    outline-offset: var(--focus-ring-offset);
-    box-shadow: var(--shadow-focus-primary);
-  }
+  @include focus-ring-on-photo;
 
   // aria-disabled, not :disabled: the button stays focusable while busy (audit A-S1).
   &[aria-disabled='true'] {

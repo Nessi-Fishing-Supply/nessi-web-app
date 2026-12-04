@@ -5,6 +5,7 @@ import Providers from '@/libs/providers';
 import AppShell from '@/features/shell/components/app-shell';
 import SiteFooter from '@/components/navigation/site-footer';
 import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
+import { HEAD_SCRIPT } from '@/features/shell/early-actions/head-script';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -49,6 +50,11 @@ export default function RootDocument({
        font-family directly; the serif one had no mask, so every `var(--font-family-serif)` in the
        app silently rendered in DM Sans. */
     <html lang="en" className={`${dmSans.variable} ${dmSerif.variable}`}>
+      <head>
+        {/* Runs before any of the app's JavaScript: keeps a tap made before hydration (early
+            actions) and records the viewer's time zone for server-rendered dates. */}
+        <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+      </head>
       <body className={dmSans.className}>
         <Providers>
           {/* SiteFooter is passed as a slot, not imported by AppShell: AppShell is a client

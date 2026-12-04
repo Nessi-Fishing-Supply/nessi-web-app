@@ -87,12 +87,9 @@
   white-space: nowrap;
   min-height: var(--min-touch-target);
 
-  // Hover steps the ink up (neutral-700 to neutral-900); the active tab absorbs it.
-  @include motion(control);
-
-  @include hover($not: '.active') {
-    color: var(--text-primary);
-  }
+  // The one tab treatment (interaction.scss), shared with the chip tabs on Listings and Sales:
+  // the warm state layer and the ink one step up; the active tab absorbs it.
+  @include interactive-tab($not: '.active');
 
   // An inset ring, unlike the outward global one: this row is an overflow-x scroller, so an
   // outward ring on the first or last tab is clipped by the container edge.

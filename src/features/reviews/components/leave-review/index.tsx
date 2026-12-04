@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { HiOutlineStar } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import Textarea from '@/components/controls/text-area';
-import Modal from '@/components/layout/modal';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import { useToast } from '@/components/indicators/toast/context';
 import StarInput from '@/features/reviews/components/star-input';
 import ReviewStars from '@/features/reviews/components/review-stars';
@@ -96,7 +96,8 @@ export default function LeaveReview({
         Leave a review
       </Button>
 
-      <Modal isOpen={open} onClose={() => setOpen(false)} title={`Review: ${itemTitle}`}>
+      {/* A bottom sheet on a phone, like every other dialog raised from a tap (DS overlay type 6). */}
+      <BottomSheet isOpen={open} onClose={() => setOpen(false)} title={`Review: ${itemTitle}`}>
         <form className={styles.form} onSubmit={submit} noValidate>
           <StarInput
             value={rating}
@@ -132,7 +133,7 @@ export default function LeaveReview({
             </Button>
           </div>
         </form>
-      </Modal>
+      </BottomSheet>
     </div>
   );
 }

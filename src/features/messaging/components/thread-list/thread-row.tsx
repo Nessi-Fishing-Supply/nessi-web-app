@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import IntentLink from '@/components/navigation/intent-link';
 import { HiCamera } from 'react-icons/hi';
 import Avatar from '@/components/controls/avatar';
@@ -8,7 +9,7 @@ import { isOnline } from '@/features/messaging/hooks/use-online-status';
 import { IMAGE_MESSAGE_PREVIEW } from '@/features/messaging/utils/constants';
 import type { ThreadWithParticipants } from '@/features/messaging/types/thread';
 import styles from './thread-row.module.scss';
-import { formatDate } from '@/features/shared/utils/dates';
+import LocalDate from '@/components/indicators/local-date';
 import { participantDisplayName } from '@/features/members/utils/format-name';
 
 interface ThreadRowProps {
@@ -18,8 +19,15 @@ interface ThreadRowProps {
   basePath?: string;
 }
 
-function formatRelativeTime(dateStr: string | null): string {
+function formatRelativeTime(dateStr: string | null): ReactNode {
   if (!dateStr) return '';
+  const relative = relativeLabel(dateStr);
+  if (relative) return <time dateTime={dateStr}>{relative}</time>;
+  // An older day is a calendar date: the viewer's own day from the server paint on (LocalDate).
+  return <LocalDate value={dateStr} style="short" />;
+}
+
+function relativeLabel(dateStr: string): string | null {
   const now = Date.now();
   const then = new Date(dateStr).getTime();
   const diffMs = now - then;
@@ -30,8 +38,7 @@ function formatRelativeTime(dateStr: string | null): string {
   if (diffMinutes < 60) return `${diffMinutes}m ago`;
   if (diffHours < 24) return `${diffHours}h ago`;
   if (diffHours < 48) return 'Yesterday';
-
-  return formatDate(dateStr, { style: 'short' });
+  return null;
 }
 
 export default function ThreadRow({ thread, currentUserId, isActive, basePath }: ThreadRowProps) {
@@ -70,9 +77,7 @@ export default function ThreadRow({ thread, currentUserId, isActive, basePath }:
         </p>
       </div>
       <div className={styles.meta}>
-        <time className={styles.timestamp} dateTime={thread.last_message_at ?? undefined}>
-          {formatRelativeTime(thread.last_message_at)}
-        </time>
+        <span className={styles.timestamp}>{formatRelativeTime(thread.last_message_at)}</span>
         {isUnread && (
           <>
             <span className={styles.dot} aria-hidden="true" />

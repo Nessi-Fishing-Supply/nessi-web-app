@@ -116,6 +116,28 @@ a {
   }
 }
 
+// Early actions (src/features/shell/early-actions). A tap made before the page is interactive is
+// recorded by the head script, which marks the control until its island mounts and runs it. The
+// control holds the DS press (one step in, the scale skipped under reduced motion) and breathes
+// at the DS loading opacity, so the shopper sees the tap was taken. Global because the head
+// script, not a module, sets the attribute.
+[data-early-pressed='true'] {
+  cursor: progress;
+  animation: early-pressed var(--duration-reveal) var(--ease-standard) infinite alternate;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-early-pressed='true'] {
+    transform: scale(var(--scale-press));
+  }
+}
+
+@keyframes early-pressed {
+  to {
+    opacity: var(--opacity-dim);
+  }
+}
+
 // Horizontal-overflow containment for the fixed shell.
 // On mobile (and in Chrome DevTools device mode) a document wider than the viewport makes the
 // browser widen the LAYOUT viewport to fit it. `position: fixed` anchors to that layout viewport,

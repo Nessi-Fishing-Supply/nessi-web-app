@@ -45,6 +45,7 @@ const TOKEN_LENGTHS = {
   'dimension-2xs': '--dimension-2xs',
   'dimension-sm': '--dimension-sm',
   'dimension-lg': '--dimension-lg',
+  'dimension-2xl': '--dimension-2xl',
 } as const;
 
 export type SkeletonToken = keyof typeof TOKEN_LENGTHS;

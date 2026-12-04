@@ -53,12 +53,13 @@
     color: var(--text-secondary);
   }
 
+  // The ground lifts while typing; the focus itself is the one field treatment.
   &:focus {
-    outline: none;
-    border-color: var(--border-field-focus);
     background-color: var(--surface-overlay);
-    box-shadow: 0 0 0 var(--border-width-heavy)
-      color-mix(in srgb, var(--focus-ring-color) 8%, transparent);
+  }
+
+  &:focus-visible {
+    @include field-focus;
   }
 
   &:disabled {

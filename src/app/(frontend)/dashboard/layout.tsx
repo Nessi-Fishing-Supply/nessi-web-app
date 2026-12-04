@@ -6,6 +6,8 @@ import { getServerUser } from '@/features/auth/services/server-user';
 import { prefetchIdentity } from '@/features/dashboard/services/dashboard-prefetch';
 import ShopRouteGuard from '@/features/shops/components/shop-route-guard';
 import { makeServerQueryClient } from '@/libs/query-client-server';
+import { ViewerTimeZoneProvider } from '@/components/indicators/local-date';
+import { getViewerTimeZone } from '@/features/shared/services/viewer-time-zone';
 import styles from './dashboard.module.scss';
 
 /**
@@ -24,16 +26,21 @@ export default async function DashboardLayout({
   // switcher and every dashboard header read these, on every dashboard page.
   const queryClient = makeServerQueryClient();
   if (user) await prefetchIdentity(queryClient, user.id);
+  // Order, sale and inbox dates render on the server too; in the viewer's zone, they never change
+  // on hydration (`<LocalDate>`).
+  const viewerTimeZone = await getViewerTimeZone();
 
   return (
     <AuthSeed user={user ?? undefined}>
       <HydrationBoundary state={dehydrate(queryClient)}>
-        <div className={styles.dashboardLayout}>
-          <SideNav />
-          <div className={styles.mainContent}>
-            <ShopRouteGuard>{children}</ShopRouteGuard>
+        <ViewerTimeZoneProvider zone={viewerTimeZone}>
+          <div className={styles.dashboardLayout}>
+            <SideNav />
+            <div className={styles.mainContent}>
+              <ShopRouteGuard>{children}</ShopRouteGuard>
+            </div>
           </div>
-        </div>
+        </ViewerTimeZoneProvider>
       </HydrationBoundary>
     </AuthSeed>
   );

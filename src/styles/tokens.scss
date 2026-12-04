@@ -57,6 +57,7 @@
   --color-accent-300: #eea86b;
   --color-accent-400: #e89048;
   --color-accent-500: #e27739;
+  --color-accent-550: #d77034; // the 500/600 midpoint: the orange fill's hover under a dark label
   --color-accent-600: #cc6830;
   --color-accent-700: #b55a28;
   --color-accent-800: #8a4018;
@@ -302,6 +303,9 @@
   --text-strong: var(--color-neutral-800); // a step under primary: values in a dense table
   --text-secondary: var(--color-neutral-700); // meta lines, eyebrows, helper text, placeholders
   --text-accent: var(--color-accent-800); // orange kickers and labels set as small text
+  // The orange outline label one step on, under the pointer or pressed (Button `secondary
+  // outline`): 8.18:1 on page sand with the hover layer, 6.74:1 on sunken with the pressed one.
+  --text-accent-strong: var(--color-accent-900);
   --text-brand: var(--color-primary-500); // green ink: selected labels, brand words, links
   --text-brand-strong: var(--color-primary-600);
   --text-brand-deep: var(--color-primary-700); // the current item in a green-washed nav
@@ -501,6 +505,7 @@
   --state-hover-mix: 6%;
   --state-pressed-mix: 10%;
   --state-hover: color-mix(in srgb, var(--state-ink) var(--state-hover-mix), transparent);
+  --state-pressed: color-mix(in srgb, var(--state-ink) var(--state-pressed-mix), transparent);
 
   // Quiet controls (ghost, outline, icon-only, text buttons) wash in their own ink.
   --tint-hover: color-mix(in srgb, currentcolor 8%, transparent);
@@ -526,7 +531,10 @@
 
   // Filled controls: rest / hover / pressed on each fill's own ramp. Labels (WCAG 1.4.3):
   //   primary  white  9.96 / 12.77 / 15.61      the DS mapping (500 / 600 / 700)
-  //   accent   ink    5.63 / 6.91 / 4.54        dark label, so hover brightens (Button ruling)
+  //   accent   ink    5.63 / 5.08 / 4.54        darkens like primary: hover is half a step
+  //                                             (accent-550), pressed accent-600. accent-700
+  //                                             would carry the dark label at only 3.62:1, so
+  //                                             600 is the darkest step that passes.
   //   accent-glyph white glyph 3.03 / 3.76 / 4.71 (graphic, 3:1) the DS mapping
   //   danger   white 12.00 / 14.03 / 16.15      the DS maroon ramp
   //   dark     white 17.04 / 13.93 / 8.15
@@ -536,7 +544,7 @@
   --fill-primary-pressed: var(--color-primary-700);
   --fill-primary-deep: var(--color-primary-700); // the deep end of a green gradient (not a state)
   --fill-accent: var(--color-accent-500);
-  --fill-accent-hover: var(--color-accent-400);
+  --fill-accent-hover: var(--color-accent-550);
   --fill-accent-pressed: var(--color-accent-600);
 
   // An orange control carrying a WHITE glyph cannot brighten (white on accent-400 is 2.46:1,
@@ -560,7 +568,6 @@
   --fill-warning: var(--color-warning-500);
   --fill-error: var(--color-error-500);
   --fill-info: var(--color-info-500);
-  --fill-accent-soft: var(--color-accent-200);
 
   // An orange mark that must clear 3:1 against sand: the unread edge, the rating stars.
   --fill-accent-strong: var(--color-accent-700);
@@ -574,7 +581,6 @@
   // Field borders. "Hover (border darkens)"; focus stays primary-500 + --shadow-focus-primary.
   --border-field: var(--color-surface-800);
   --border-field-hover: var(--color-surface-900);
-  --border-field-focus: var(--color-primary-400); // a free-text field's border under its ring
 
   // Links: one underline family. Thickness never changes on hover (it shifts glyph ink).
   --link-underline-offset: 0.2em;
@@ -586,7 +592,13 @@
   // Focus ring geometry.
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
-  --focus-ring-color: var(--color-primary-500);
+
+  // `--focus-ring-color` is what every ring reads. A dark ground (the green bar, a photo, a film, the
+  // toast, a dark band) redefines it for its subtree with `@include focus-ground(dark)`, so every
+  // control on it takes the inverse ring without knowing where it sits; a light card nested in a
+  // dark ground puts it back with `focus-ground(light)` (which reads --focus-ring-color-light).
+  --focus-ring-color-light: var(--color-primary-500);
+  --focus-ring-color: var(--focus-ring-color-light);
   --focus-ring-color-inverse: var(--color-surface-100); // the ring on green and dark grounds
 
   // Motion roles: 100ms controls, 180ms surfaces and fields, 300ms photographs, one easing.

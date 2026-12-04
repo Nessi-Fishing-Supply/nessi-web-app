@@ -15,11 +15,8 @@
   // It had no hover at all.
   @include interactive-tint;
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    border-radius: var(--spacing-100);
-  }
+  // The ring follows the circle, the same shape as the account control beside it in the bar.
+  @include focus-ring;
 }
 
 .icon {

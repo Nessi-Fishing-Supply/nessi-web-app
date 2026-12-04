@@ -69,6 +69,9 @@
    only so the box still hugs if it is ever reused outside the overlay. Do not replace it
    with `width: 100%` — that is what made it a rectangle. */
 .toast {
+  // Every toast fill is dark (green, error, ink): its close and action take the inverse ring.
+  @include focus-ground(dark);
+
   pointer-events: auto;
   display: inline-flex;
   align-items: center;

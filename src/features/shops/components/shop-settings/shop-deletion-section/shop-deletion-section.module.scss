@@ -45,8 +45,7 @@
   outline: none;
 
   &:focus-visible {
-    border-color: var(--focus-ring-color);
-    box-shadow: var(--shadow-focus-primary);
+    @include field-focus;
   }
 }
 

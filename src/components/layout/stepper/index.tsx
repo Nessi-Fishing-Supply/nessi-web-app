@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { HiCheck } from 'react-icons/hi';
+import { HiCheck, HiMinus } from 'react-icons/hi';
 import styles from './stepper.module.scss';
 
 export interface StepperStep {
@@ -9,6 +9,8 @@ export interface StepperStep {
   label?: string;
   /** A step the flow legitimately jumps over — local pickup skips Shipping, for example. */
   skipped?: boolean;
+  /** Why it is not needed, shown under the label and in its name ("pickup order"). */
+  skippedNote?: string;
   /**
    * Done regardless of where `current` is — every step of a listing that is already published,
    * opened in the edit wizard. Without it a step after `current` reads "not started".
@@ -47,7 +49,7 @@ function stateOf(index: number, current: number, step: StepperStep): StepState {
 const STATE_WORD: Record<StepState, string> = {
   completed: 'done',
   current: 'you are here',
-  skipped: 'skipped',
+  skipped: 'not needed',
   upcoming: 'not started',
 };
 
@@ -79,11 +81,16 @@ export default function Stepper({
           }`;
 
           const name = step.label ? `${step.label}, step` : 'Step';
-          const status = `${name} ${number} of ${total} — ${STATE_WORD[state]}`;
+          const note = state === 'skipped' && step.skippedNote ? ` (${step.skippedNote})` : '';
+          const status = `${name} ${number} of ${total} — ${STATE_WORD[state]}${note}`;
 
+          // Done is a check, not needed is a dash: a step the flow jumps over reads as settled,
+          // not as an unfinished dashed placeholder.
           const circleContent =
             state === 'completed' ? (
               <HiCheck className={styles.checkIcon} aria-hidden="true" />
+            ) : state === 'skipped' ? (
+              <HiMinus className={styles.skipIcon} aria-hidden="true" />
             ) : (
               <span className={styles.number} aria-hidden="true">
                 {number}
@@ -115,6 +122,7 @@ export default function Stepper({
               {step.label && (
                 <span className={styles.label} aria-hidden="true">
                   {step.label}
+                  {state === 'skipped' && <span className={styles.skipNote}>Not needed</span>}
                 </span>
               )}
             </li>

@@ -13,7 +13,9 @@
 ///
 /// The language, one line each:
 ///   - Tone, not color. A hover moves one step along its own ramp or adds a state layer; it never
-///     switches hue, and a link never changes color.
+///     switches hue, and a link never changes color. Fills darken (orange too: --fill-accent-hover
+///     is the 500/600 mix, pressed 600, the darkest steps its dark label passes on); an outline
+///     never fills with a tint of its hue, only its ink steps and a neutral --state-* layer.
 ///   - One property per hover where possible; nothing that moves layout; no scale on hover.
 ///   - 100ms for controls, 180ms for surfaces and fields, 300ms for photographs; one easing.
 ///   - Hover is a pointer affordance only: gated on `(hover: hover)`, so a tap never leaves it on.
@@ -289,6 +291,18 @@ $fills: (
   }
 }
 
+/// Every tab, whichever shape its set draws (the underline row, the chip row): the warm state
+/// layer under the pointer and pressed, and the ink one step up. The selected tab (aria-selected
+/// or aria-current, or the module's `$not` class) absorbs both. One mixin, so no tab set is
+/// missing a hover another one has.
+@mixin interactive-tab($ground: transparent, $not: null) {
+  @include interactive-surface($ground, $not);
+
+  @include hover($not: $not) {
+    color: var(--text-primary);
+  }
+}
+
 /// The one sanctioned lift: a discrete raised card that is itself the click target. Shadow only,
 /// never a translate. Never on a row, a field, a photo card or a control.
 @mixin interactive-lift {
@@ -409,7 +423,9 @@ $fills: (
 }
 
 /// The focus ring: `light` grounds (primary-500), `dark` grounds (surface-100), or `inset` for an
-/// element inside a scroller that would clip an outset ring.
+/// element inside a scroller or a clipped box that would cut an outset ring. The color is
+/// --focus-ring-color, which the ground sets (`focus-ground`); `dark` forces the inverse color for
+/// a control whose own fill is dark on a light ground.
 @mixin focus-ring($ground: light) {
   &:focus-visible {
     @if $ground == dark {
@@ -423,6 +439,75 @@ $fills: (
     } @else {
       outline-offset: var(--focus-ring-offset);
     }
+  }
+}
+
+/// Declare the ground a subtree sits on, for focus: `dark` on a photo, a film, the green bar, the
+/// toast or a dark band, so every ring inside (the global one, `focus-ring`, any rule reading
+/// --focus-ring-color) turns to the inverse color; `light` on a light card nested inside one.
+@mixin focus-ground($ground: dark) {
+  @if $ground == dark {
+    --focus-ring-color: var(--focus-ring-color-inverse);
+  } @else {
+    --focus-ring-color: var(--focus-ring-color-light);
+  }
+}
+
+/// A control floating on an arbitrary photograph (the save heart): a white ring plus the green
+/// halo, because neither alone is guaranteed to show over every image.
+@mixin focus-ring-on-photo {
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--shadow-focus-primary);
+  }
+}
+
+/// Draw the ring on this element while `$descendant` has keyboard focus, for a link whose own ring
+/// would be clipped (a line-clamped card title whose stretched link covers the card). Pair with
+/// `focus-ring-handed-off` on the descendant. Inset, so a clipping parent cannot cut it.
+@mixin focus-ring-within($descendant) {
+  &:has(#{$descendant}:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+}
+
+/// This element's ring is drawn by an ancestor (`focus-ring-within`).
+@mixin focus-ring-handed-off {
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+/// THE field focus (input, select, text area, the thread composer, every search field): the border
+/// takes the ring color, an opaque ring of --focus-ring-width hugs it, the DS halo sits behind,
+/// and a transparent outline survives forced colors (which drop box-shadow). The halo alone is
+/// not an indicator (28% alpha composites to ~1.6:1); the opaque ring measures 7.65:1 (primary)
+/// and 4.97:1 (error / success) on the page. Write it inside the caller's focus selector:
+/// `&:focus-visible { @include field-focus; }`, `&.error:focus-visible { @include
+/// field-focus(error); }`. A field never takes the plain outline ring, or a border-and-glow of
+/// its own.
+@mixin field-focus($tone: primary) {
+  $ink: var(--focus-ring-color);
+  $halo: var(--shadow-focus-primary);
+
+  @if $tone == error {
+    $ink: var(--border-error);
+    $halo: var(--shadow-focus-error);
+  } @else if $tone == success {
+    $ink: var(--border-success);
+    $halo: var(--shadow-focus-success);
+  }
+
+  border-color: $ink;
+  box-shadow:
+    0 0 0 var(--focus-ring-width) $ink,
+    $halo;
+
+  @if $tone == primary {
+    outline: var(--focus-ring-width) solid transparent;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 

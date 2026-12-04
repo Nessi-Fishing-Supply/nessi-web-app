@@ -273,12 +273,16 @@
   @include button-reset;
   @include cluster(null, center);
 
+  // Its own width, centered in the column, so the focus ring hugs the words rather than spanning
+  // the whole buy column; the padding keeps the 44px band and gives the ring room off the text.
+  align-self: center;
   min-height: var(--min-touch-target);
   text-align: center;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
   color: var(--text-brand-strong);
-  padding: var(--spacing-200) 0;
+  padding: var(--spacing-200) var(--spacing-300);
+  border-radius: var(--radius-control);
 
   // Underline on hover and focus; the color stays put.
   @include link-underline;

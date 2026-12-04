@@ -69,7 +69,7 @@ export default function Home() {
               See all
             </AppLink>
           </div>
-          <Suspense fallback={<Skeleton height="24rem" />}>
+          <Suspense fallback={<Skeleton height="dimension-2xl" />}>
             <ListingsSection />
           </Suspense>
         </Container>
@@ -103,7 +103,7 @@ export default function Home() {
               Shop by category
             </h2>
           </div>
-          <Suspense fallback={<Skeleton height="10rem" />}>
+          <Suspense fallback={<Skeleton height="spacing-1200" />}>
             <CategoryTilesSection />
           </Suspense>
         </Container>

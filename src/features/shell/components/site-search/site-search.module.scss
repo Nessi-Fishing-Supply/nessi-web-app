@@ -45,7 +45,7 @@
        IS --surface-nav (#1e4a40) — 1:1 on this bar, invisible. This override is
        mandatory, matching the same pattern already used by the brand link and
        the light-tone cart icon. */
-    outline: var(--focus-ring-width) solid var(--surface-page);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
     outline-offset: var(--focus-ring-offset);
   }
 }
@@ -125,17 +125,14 @@
   background: var(--surface-sunken);
 
   &:focus-within {
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color); /* 6.64:1 on --surface-page */
+    @include field-focus;
 
-    /* box-shadow is dropped in forced-colors mode; this becomes a real, visible
-       outline there while staying invisible (transparent) everywhere else. */
-    outline: var(--focus-ring-width) solid transparent;
-
-    /* lg: the field sits on the forest bar, where --color-primary-500 is the bar's own ground and
-       the ring would vanish. The page parchment, drawn outside the border, reads at 9.96:1. */
+    /* lg: the field sits on the forest bar, where the primary ring is the bar's own ground and
+       would vanish. There the ring takes the inverse color, drawn outside the border (9.96:1). */
     @include breakpoint(lg) {
+      border-color: var(--border-field);
       box-shadow: none;
-      outline: var(--focus-ring-width) solid var(--surface-page);
+      outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
       outline-offset: var(--focus-ring-offset);
     }
   }

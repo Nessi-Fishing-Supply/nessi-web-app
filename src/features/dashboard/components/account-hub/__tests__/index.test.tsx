@@ -9,6 +9,7 @@ import useShellStore from '@/features/shell/stores/shell-store';
 import { SHOP_UPGRADE_DISMISSED_KEY } from '@/features/dashboard/constants';
 import { buildDashboardSummary } from '@/features/dashboard/utils/build-dashboard-summary';
 import type { DashboardSummaryRows } from '@/features/dashboard/types/summary';
+import { headingOrderProblems, headingOutline } from '@/test-utils/heading-order';
 import AccountHub from '../index';
 
 const authState = vi.hoisted(() => ({ user: null as { id: string } | null, isLoading: false }));
@@ -365,5 +366,42 @@ describe('AccountHub', () => {
     expect(messages).toHaveAccessibleDescription('2 unread');
     expect(messages).not.toHaveAttribute('aria-busy', 'true');
     expect(svc.getDashboardSummary).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AccountHub heading outline (one h1, no skipped levels)', () => {
+  async function outlineOnceLoaded(container: HTMLElement, settledHeading: string) {
+    await screen.findByRole('heading', { name: settledHeading });
+    // Let the remaining tiles settle before reading the outline.
+    await waitFor(() => expect(headingOutline(container).length).toBeGreaterThan(1));
+    return headingOrderProblems(container);
+  }
+
+  it('buyer', async () => {
+    svc.getDashboardSummary.mockResolvedValue(summaryFrom());
+    const { container } = renderHub();
+    expect(await outlineOnceLoaded(container, 'Your buying')).toEqual([]);
+  });
+
+  it('seller', async () => {
+    svc.getMember.mockResolvedValue(member({ is_seller: true, is_stripe_connected: true }));
+    svc.getDashboardSummary.mockResolvedValue(
+      summaryFrom({ is_seller: true, listings: { active: 3, draft: 1, views: 0, watchers: 0 } }),
+    );
+    const { container } = renderHub();
+    expect(await outlineOnceLoaded(container, 'Your selling')).toEqual([]);
+  });
+
+  it('shop', async () => {
+    useContextStore.getState().switchToShop('shop-1', 'Reel Deals');
+    svc.getShopsByMember.mockResolvedValue([
+      { id: 'shop-1', shop_name: 'Reel Deals', avatar_url: null },
+    ]);
+    svc.getMyShopRole.mockResolvedValue(role({ ...NONE, listings: 'full', orders: 'full' }));
+    svc.getDashboardSummary.mockResolvedValue(summaryFrom({ context: 'shop', is_seller: true }));
+    const { container } = renderHub();
+    await screen.findByRole('heading', { level: 1, name: /Reel Deals/ });
+    await waitFor(() => expect(headingOutline(container).length).toBeGreaterThan(1));
+    expect(headingOrderProblems(container)).toEqual([]);
   });
 });

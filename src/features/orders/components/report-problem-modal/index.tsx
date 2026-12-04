@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState, type FormEvent } from 'react';
-import Modal from '@/components/layout/modal';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import Button from '@/components/controls/button';
 import RadioButton from '@/components/controls/radio-button';
 import Textarea from '@/components/controls/text-area';
@@ -67,7 +67,8 @@ export default function ReportProblemModal({
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Report a problem">
+    // A bottom sheet on a phone, like every other dialog raised from a tap (DS overlay type 6).
+    <BottomSheet isOpen={isOpen} onClose={onClose} title="Report a problem">
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <p className={styles.intro}>
           {notShipped
@@ -123,6 +124,6 @@ export default function ReportProblemModal({
           </Button>
         </div>
       </form>
-    </Modal>
+    </BottomSheet>
   );
 }

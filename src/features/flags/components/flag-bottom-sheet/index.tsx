@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import Button from '@/components/controls/button';
 import RadioButton from '@/components/controls/radio-button';
-import Modal from '@/components/layout/modal';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import { useToast } from '@/components/indicators/toast/context';
 import { FLAG_REASONS } from '@/features/flags/constants/reasons';
 import { useSubmitFlag } from '@/features/flags/hooks/use-flags';
@@ -112,7 +112,7 @@ export default function FlagBottomSheet({
     selectedReason === null || (isOther && descriptionLength === 0) || isOverLimit;
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title={`Report ${displayType}`}>
+    <BottomSheet isOpen={isOpen} onClose={handleClose} title={`Report ${displayType}`}>
       <RadioButton
         name="flag-reason"
         label={`Why are you reporting this ${targetType}?`}
@@ -163,6 +163,6 @@ export default function FlagBottomSheet({
           Submit report
         </Button>
       </div>
-    </Modal>
+    </BottomSheet>
   );
 }

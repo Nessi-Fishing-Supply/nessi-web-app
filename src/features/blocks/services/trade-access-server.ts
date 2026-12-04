@@ -108,6 +108,18 @@ export async function tradeBlockedKeys(
   return keys;
 }
 
+/**
+ * The member a listing answers to for a block: its shop's owner when it has a shop (whoever on the
+ * staff typed it in), else the member who listed it. Null for a shop that no longer exists.
+ */
+export async function listingAnswererServer(
+  listing: { seller_id: string | null; shop_id: string | null },
+  client: AdminClient = createAdminClient(),
+): Promise<string | null> {
+  if (!listing.shop_id) return listing.seller_id;
+  return (await shopOwners(client, [listing.shop_id])).get(listing.shop_id) ?? null;
+}
+
 /** True when the two parties may trade or talk: no block either way between their people. */
 export async function mayTradeServer(
   a: TradeParty,

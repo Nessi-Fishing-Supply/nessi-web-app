@@ -515,7 +515,10 @@ export async function expirePendingOffersServer(): Promise<{
       event: 'expired' as const,
     })),
     ...(acceptedExpired ?? []).map((offer) => {
-      const outcome = lapsedCheckoutOutcome(availabilityOf.get(offer.listing_id) ?? 'unavailable');
+      const outcome = lapsedCheckoutOutcome(
+        availabilityOf.get(offer.listing_id) ?? 'unavailable',
+        offer.ended_reason,
+      );
       return {
         offer,
         line: outcome.threadLine,

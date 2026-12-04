@@ -29,8 +29,10 @@
   text-align: left;
   cursor: pointer;
 
-  // A field: the border darkens one step on hover (green is focus). The light tone on the green
-  // bar has no border and takes the white layer below instead.
+  // It opens search, so it answers the pointer like a control: the warm state layer over its
+  // ground, and the border one step darker, as a field's does (green is focus). The light tone on
+  // the green bar has no border and takes the white layer below instead.
+  @include interactive-surface(var(--surface-overlay), $not: "[data-tone='light']");
   @include field-border("[data-tone='light']");
 
   &:focus-visible {

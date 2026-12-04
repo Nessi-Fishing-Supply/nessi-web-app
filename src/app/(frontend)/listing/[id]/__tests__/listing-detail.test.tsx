@@ -1,6 +1,8 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
+import { EARLY_ACTION_SCRIPT } from '@/features/shell/early-actions/capture-script';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import ListingDetail from '../listing-detail';
@@ -164,5 +166,41 @@ describe('ListingDetail member actions before the session is known', () => {
     expect(s.modal).toBe('login');
     expect(s.reason).toBe('message-seller');
     expect(createThread).not.toHaveBeenCalled();
+  });
+});
+
+describe('ListingDetail: a tap made before the page is interactive', () => {
+  it('is kept, shown as pressed, and opens the offer sheet once the page hydrates', async () => {
+    window.history.replaceState(null, '', '/listing/l-1');
+    delete (window as Window & { __nessiEarly?: unknown }).__nessiEarly;
+    new Function(EARLY_ACTION_SCRIPT)();
+
+    const page = (
+      <ListingDetail
+        listing={listing}
+        seller={{ type: 'member', first_name: 'Dana', last_name: 'Reed' } as never}
+        currentUserId={null}
+      />
+    );
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(page);
+    document.body.appendChild(container);
+
+    // The server paint: nothing inert, so the tap lands, and it is marked as taken.
+    const offer = screen.getByRole('button', { name: 'Make an offer' });
+    expect(container.querySelector('[inert]')).toBeNull();
+    fireEvent.click(offer);
+    expect(offer).toHaveAttribute('data-early-pressed', 'true');
+
+    // Hydration, then the session resolves as a signed-in member: the offer sheet, never sign-in.
+    authState.isLoading = false;
+    authState.user = { id: 'buyer-1' };
+    render(page, { container, hydrate: true });
+    expect(useAuthModalStore.getState().modal).toBeNull();
+    expect(await screen.findByRole('dialog', { name: 'Make an offer sheet' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Make an offer' })).not.toHaveAttribute(
+      'data-early-action',
+    );
+    container.remove();
   });
 });

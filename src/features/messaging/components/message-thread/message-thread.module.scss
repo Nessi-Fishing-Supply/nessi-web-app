@@ -103,11 +103,13 @@
   font-style: italic;
 }
 
+// The thread's meta style, like the timestamp beside it: --text-secondary clears 4.5:1 on the
+// sand thread (the green mark it used was 3.47:1 at 10px).
 .readReceipt {
+  @include meta-text(var(--font-size-200));
+
   padding: 0 var(--spacing-50);
-  font-size: var(--font-size-200);
   font-weight: var(--font-weight-500);
-  color: var(--fill-brand-mark);
 }
 
 // The safety filter's note, under the sender's own bubble only (audit SB-S13).

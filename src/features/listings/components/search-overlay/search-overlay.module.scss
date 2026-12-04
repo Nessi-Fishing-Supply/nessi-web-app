@@ -95,9 +95,11 @@
   }
 
   &:focus {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: calc(var(--focus-ring-offset) * -1);
     background-color: var(--surface-overlay);
+  }
+
+  &:focus-visible {
+    @include field-focus;
   }
 
   // Remove native clear button in webkit

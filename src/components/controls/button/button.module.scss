@@ -163,7 +163,7 @@
 // Every label here is normal text for WCAG purposes — 13 / 14 / 16px at weight 500 — so all of them
 // answer to 4.5:1, never 3:1. Rest / hover / pressed, from the --fill-* tokens (tokens.scss):
 //   primary    #fff on #1e4a40  9.96   hover #163831 12.77   pressed #0e2822 15.61
-//   secondary  #1c1c1c on #e27739 5.63 hover #e89048  6.91   pressed #cc6830  4.54
+//   secondary  #1c1c1c on #e27739 5.63 hover #d77034  5.08   pressed #cc6830  4.54
 //   dark       #fff on #1c1c1c 17.04   hover #2e2c28 13.93   pressed #524f4a  8.15
 //   light      #1c1c1c on #faf7f2 15.95 hover #f5eddf 14.66  pressed #ede0cb 13.09
 //   danger     #fff on #681a19 12.00   hover #551414 14.03   pressed #410f0f 16.15
@@ -196,10 +196,11 @@
 // Rejected alternative — keep white ink, darken the fill. The first accent step that carries white
 // at 4.5:1 is --color-accent-700 #b55a28 at 4.71:1, which no longer reads as the DS's orange; it is
 // a burnt brown, and it takes the brand hue with it.
-// Hover BRIGHTENS rather than darkens. Under dark ink the two directions are not symmetric: a
-// darker fill loses contrast while a lighter one gains it. The press takes the one darker step
-// (accent-600, 4.54:1) for the instant it is held. This is the one orange treatment: every orange
-// control in the app uses `interactive-fill(accent)`.
+// Hover and press DARKEN, like the green fill: brightening toward accent-400 read as peach. Under
+// dark ink a darker fill loses contrast, so the steps are the darkest that still pass: hover is
+// half a step (the accent-500 / 600 mix, 5.08:1), pressed accent-600 (4.54:1). accent-700 would
+// be 3.62:1. This is the one orange treatment: every orange control uses
+// `interactive-fill(accent)`.
 .secondary {
   @include interactive-fill(accent);
 
@@ -208,20 +209,24 @@
   // accent-500 fills, accent-800 writes. On a transparent ground #e27739 measures 2.84:1 on
   // --surface-overlay, 2.61:1 on --surface-raised and 2.33:1 on --surface-page, all under the
   // 4.5:1 bar for a label this size. accent-800 is the first step that still reads as the same
-  // orange and passes: 6.95 / 6.39 / 5.70 (4.97 on sunken). A wash in its own ink would drop it
-  // to 4.45:1 on sunken, so this outline steps along the orange ramp's light end instead:
-  // accent-100 on hover (6.28:1), accent-200 pressed (4.83:1).
+  // orange and passes: 6.95 / 6.39 / 5.70 (4.97 on sunken).
+  // An outline stays an outline: under the pointer and pressed the ink (and the currentcolor
+  // border with it) moves one step to accent-900 over the faint neutral state layer. It never
+  // fills with peach — the owner's "weird color" was an accent-200 slab under orange text.
+  // Worst case, sunken sand: 7.17:1 hover, 6.74:1 pressed.
   &.outline {
     color: var(--text-accent);
 
     @include motion(control);
 
     @include hover {
-      background-color: var(--surface-accent-soft);
+      color: var(--text-accent-strong);
+      background-color: var(--state-hover);
     }
 
     @include pressed {
-      background-color: var(--fill-accent-soft);
+      color: var(--text-accent-strong);
+      background-color: var(--state-pressed);
     }
   }
 }

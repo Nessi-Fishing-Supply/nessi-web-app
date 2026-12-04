@@ -6,7 +6,12 @@ type OfferLike = Pick<
   Offer,
   'buyer_id' | 'seller_id' | 'offered_by' | 'status' | 'expires_at' | 'created_at'
 > &
-  Partial<Pick<Offer, 'consumed_at'>>;
+  Partial<Pick<Offer, 'consumed_at' | 'ended_reason'>>;
+
+/** A sold listing's outcome for this offer: marked sold by hand (`ended_reason`), or a real sale. */
+function soldOutcome(endedReason: string | null | undefined): 'sold' | 'marked_sold' {
+  return endedReason === 'marked_sold' ? 'marked_sold' : 'sold';
+}
 
 /**
  * Whether the offer's item can still be bought. Accepting an offer does not hold the item, so
@@ -73,7 +78,11 @@ export function listingOfferOutcomeText(title: string, outcome: ListingOfferOutc
  * delisted one was already settled when it left the market: the thread gets the same outcome line
  * as everywhere else, and nobody is notified twice.
  */
-export function lapsedCheckoutOutcome(availability: ListingAvailability): {
+export function lapsedCheckoutOutcome(
+  availability: ListingAvailability,
+  /** The offer's `ended_reason`: `marked_sold` when the seller marked the listing sold by hand. */
+  endedReason?: string | null,
+): {
   threadLine: string;
   notifyLapse: boolean;
 } {
@@ -84,7 +93,8 @@ export function lapsedCheckoutOutcome(availability: ListingAvailability): {
       notifyLapse: true,
     };
   }
-  return { threadLine: OUTCOME[availability].ended, notifyLapse: false };
+  const outcome = availability === 'sold' ? soldOutcome(endedReason) : availability;
+  return { threadLine: OUTCOME[outcome].ended, notifyLapse: false };
 }
 
 /** `buyer_id` and `seller_id` always name the real buyer and seller; an offer goes to whoever did not make it. */
@@ -197,6 +207,14 @@ export function acceptedOfferResolution(
             ? { link: { href: notificationLinks.sellerOrder(orderId), label: 'View the sale' } }
             : {}),
         };
+  }
+  if (availability === 'sold' && soldOutcome(offer.ended_reason) === 'marked_sold') {
+    // Marked sold by hand: the app cannot know who bought it, so it says only that.
+    return {
+      kind: 'sold_elsewhere',
+      title: OUTCOME.marked_sold.headline,
+      detail: OUTCOME.marked_sold.ended,
+    };
   }
   if (availability === 'sold') {
     return {

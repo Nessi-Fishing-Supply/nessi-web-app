@@ -148,6 +148,15 @@ describe('a used, sold-elsewhere or lapsed accepted offer', () => {
     expect(offerRoleFor(accepted(), SELLER, NOW, 'sold')).toBe('none');
   });
 
+  it('says the seller marked it sold, never "sold to another buyer", when the sale was by hand', () => {
+    const handMarked = accepted({ ended_reason: 'marked_sold' } as never);
+    const buyerView = acceptedOfferResolution(handMarked, BUYER, 'sold', NOW);
+    expect(buyerView?.kind).toBe('sold_elsewhere');
+    expect(buyerView?.title).toBe('Marked sold');
+    expect(buyerView?.detail).toBe('The seller marked this item sold.');
+    expect(acceptedOfferResolution(handMarked, SELLER, 'sold', NOW)?.title).toBe('Marked sold');
+  });
+
   it('says plainly when the listing was taken down, with no checkout', () => {
     const r = acceptedOfferResolution(accepted(), BUYER, 'unavailable', NOW);
     expect(r?.kind).toBe('unavailable');
@@ -193,6 +202,13 @@ describe('offer outcome text: one source for the thread, the notifications and t
       threadLine:
         'The checkout window for this offer closed. The listing is back at its asking price.',
       notifyLapse: true,
+    });
+  });
+
+  it('closes a lapsed checkout on a listing marked sold by hand with the marked-sold line', () => {
+    expect(lapsedCheckoutOutcome('sold', 'marked_sold')).toEqual({
+      threadLine: 'The seller marked this item sold.',
+      notifyLapse: false,
     });
   });
 

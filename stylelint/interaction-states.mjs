@@ -25,6 +25,11 @@ const messages = ruleMessages(ruleName, {
     `"${prop}" puts a property name in front of a --transition-* composite, which already names ` +
     `its own properties: the declaration is invalid and the browser drops it. Use ` +
     `@include motion(), or write "<property> var(--motion-*) var(--ease-standard)".`,
+  focusGlow: () =>
+    `A hand-written focus glow (--shadow-focus-* in a :focus rule). A field's focus is ` +
+    `@include field-focus; a control's is the ring (@include focus-ring, or the global one); a ` +
+    `control on a photo takes @include focus-ring-on-photo — all in ` +
+    `src/styles/mixins/interaction.scss, so every field and control focuses the same way.`,
   deprecated: (token) =>
     `${token} is deprecated (it used to be "all"). Use @include motion(control | surface | media).`,
 });
@@ -63,6 +68,20 @@ const rule = (primary) => (root, result) => {
     const prop = decl.prop.toLowerCase();
     if (prop.startsWith('--')) return;
     const value = decl.value;
+
+    if (!isMixinsFile && prop === 'box-shadow' && /--shadow-focus-/.test(value)) {
+      let parent = decl.parent;
+      while (parent && parent.type !== 'root') {
+        if (
+          parent.type === 'rule' &&
+          /:focus(?:-visible|-within)?\b|\.focused\b/.test(parent.selector)
+        ) {
+          report({ result, ruleName, node: decl, message: messages.focusGlow() });
+          break;
+        }
+        parent = parent.parent;
+      }
+    }
 
     if (TRANSITION_PROPS.has(prop) && /(^|[\s,])all(?=[\s,]|$)/.test(stripVars(value))) {
       report({ result, ruleName, node: decl, word: 'all', message: messages.all(decl.prop) });

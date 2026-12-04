@@ -167,8 +167,20 @@ Shared helpers used throughout: `useIsMounted()`, `useMediaQuery()` / `LG_MEDIA_
 1. Register the route (`SHELL_ROUTES`) and extend the table test.
 2. Render a `<div>` root and exactly one `<h1>`; never `<main>`; never `'use client'` in a `layout.tsx`.
 3. Run member-only actions through `useMemberAction()` (`src/features/auth/hooks/use-member-action.ts`): `run({ member(userId, { deferred }), guest() })` holds a tap made while the session is still resolving and then runs it as the member or opens the gate, so a signed-in member is never shown the guest sheet; show `busy` on the control. Gate in-app entries with `useAuthModalStore.getState().openLogin({ continueWith })` / `openRegister(undefined, { continueWith })` or `useShellStore.getState().openGate(reason, opener, continueWith)` — always pass where the user was going; never push guests to `/dashboard/*`, never toast as the gate, never link to `/auth/login` or `/register`. Server-rendered CTAs that branch on auth use a small client child (the `SellCta` pattern).
-4. Anything reading auth, the context store or storage renders behind `useIsMounted()` with a fixed-size placeholder; choose breakpoint markup with CSS, never `window.innerWidth`; `useMediaQuery` is for event handlers only.
-5. Dots only in the shell; numeric badges inside pages (`QuickActionCard`, list tabs) with `--color-neutral-900` on accent; counts go into `aria-label`s.
+4. **Early actions** (`early-actions/`): a tap made before hydration is kept, not lost. `RootDocument`
+   inlines `HEAD_SCRIPT` in `<head>` (no CSP in this app; a plain inline script, not `next/script`),
+   which records a click or Enter/Space keydown on an element marked `data-early-action="<name>:<id>"`
+   and marks it `data-early-pressed` (styled in `globals.scss`). On mount, `useEarlyAction(key, replay)`
+   takes the record and runs `replay` once through the control's own handler (so `useMemberAction` still
+   resolves the session). Rules: names allowlisted (`add-to-cart`, `make-offer`, `message-seller`,
+   `save`); one record, superseded by any later tap; 8 s max age; bound to the page's path + query;
+   cleared on `pagehide` and bfcache restore; the marker renders only before hydration; the control's
+   handler calls `discard()` first. Save replays as "save unless saved", Add to cart cannot double (the
+   API refuses a duplicate with 409, shown as "Already in your cart"). Never wrap actions in an `inert`
+   gate (the old `ReadyGate` dropped these taps). The same script writes the `nessi-tz` cookie that
+   `ViewerTimeZoneProvider` reads so server-rendered dates match the browser.
+5. Anything reading auth, the context store or storage renders behind `useIsMounted()` with a fixed-size placeholder; choose breakpoint markup with CSS, never `window.innerWidth`; `useMediaQuery` is for event handlers only.
+6. Dots only in the shell; numeric badges inside pages (`QuickActionCard`, list tabs) with `--color-neutral-900` on accent; counts go into `aria-label`s.
 
 ## Testing
 

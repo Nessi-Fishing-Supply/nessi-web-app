@@ -501,7 +501,7 @@ describe('Button', () => {
         variant: 'secondary',
         ink: 'color-neutral-900',
         rest: 'color-accent-500',
-        hover: 'color-accent-400',
+        hover: 'color-accent-550',
         pressed: 'color-accent-600',
       },
       {
@@ -553,13 +553,15 @@ describe('Button', () => {
       expect(variantFill('secondary').rest).toBe('color-accent-500');
     });
 
-    it('keeps secondary hovering to a lighter fill, because dark ink loses contrast on a darker one', () => {
-      // accent-600 is the DS's own hover step and it survives at 4.54:1 — a 0.04 margin. Brightening
-      // instead of darkening is what buys the headroom, so the direction is the assertion.
-      expect(contrast('color-neutral-900', 'color-accent-400')).toBeGreaterThan(
-        contrast('color-neutral-900', 'color-accent-500'),
-      );
-      expect(variantFill('secondary').hover).toBe('color-accent-400');
+    it('darkens secondary on hover and again when pressed, like the green fill, never toward peach', () => {
+      // Brightening toward accent-400 read as peach. The darker steps cost contrast under the dark
+      // label, so they stop at the darkest that pass: the 500/600 midpoint, then accent-600.
+      // accent-700 would carry the label at only 3.62:1.
+      const { rest, hover, pressed } = variantFill('secondary');
+      const lightness = (t: string) => relativeLuminance(token(t));
+      expect(lightness(hover)).toBeLessThan(lightness(rest));
+      expect(lightness(pressed)).toBeLessThan(lightness(hover));
+      expect(contrast('color-neutral-900', 'color-accent-700')).toBeLessThan(TEXT_CONTRAST_MIN);
     });
 
     // Quiet forms wash in their own ink: 8% on hover, 14% pressed (`--tint-*`). The ink is checked
@@ -590,21 +592,25 @@ describe('Button', () => {
       });
     });
 
-    it('steps the secondary outline along the orange ramp, which a wash in its own ink cannot', () => {
-      // accent-800 at an 8% wash over sunken is 4.45:1; the ramp's light end keeps the label legible.
+    it('keeps the secondary outline an outline: ink one step darker and a neutral layer, never a peach fill', () => {
       const outline = variantOutline('secondary');
       expect(outline).toMatch(/color:\s*var\(--color-accent-800\)/);
-      expect(outline).toMatch(/background-color:\s*var\(--color-accent-100\)/);
-      expect(outline).toMatch(/background-color:\s*var\(--color-accent-200\)/);
-      SURFACES.forEach((surface) =>
-        expect(contrast('color-accent-800', surface)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN),
-      );
-      expect(contrast('color-accent-800', 'color-accent-100')).toBeGreaterThanOrEqual(
-        TEXT_CONTRAST_MIN,
-      );
-      expect(contrast('color-accent-800', 'color-accent-200')).toBeGreaterThanOrEqual(
-        TEXT_CONTRAST_MIN,
-      );
+      expect(outline).toMatch(/color:\s*var\(--color-accent-900\)/);
+      expect(outline).toMatch(/background-color:\s*var\(--state-hover\)/);
+      expect(outline).toMatch(/background-color:\s*var\(--state-pressed\)/);
+      expect(outline).not.toMatch(/--color-accent-[12]00/);
+      // The state layer is the warm ink (surface-900) at 6% / 10% over the ground.
+      SURFACES.forEach((surface) => {
+        expect(contrast('color-accent-800', surface)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);
+        [6, 10].forEach((percent) =>
+          expect(
+            contrastHex(
+              token('color-accent-900'),
+              mixHex(token('color-surface-900'), token(surface), percent),
+            ),
+          ).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN),
+        );
+      });
     });
 
     it.each([

@@ -1,11 +1,12 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import {
   formatDate,
   formatDateTime,
   formatMonthYear,
   formatTime,
+  isValidTimeZone,
   type DateInput,
   type DateStyle,
 } from '@/features/shared/utils/dates';
@@ -23,6 +24,27 @@ interface LocalDateProps {
   /** Words before the date, inside the same text: "Listed", "Member since". */
   prefix?: string;
   className?: string;
+}
+
+const ViewerTimeZoneContext = createContext<string | null>(null);
+
+/**
+ * The viewer's zone as the server knows it (the `nessi-tz` cookie the head script sets; see
+ * `getViewerTimeZone`). A server-rendered page wraps its body in this so every `<LocalDate>` inside
+ * paints the viewer's own day on the server, and hydration has nothing to change.
+ */
+export function ViewerTimeZoneProvider({
+  zone,
+  children,
+}: {
+  zone: string | null | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <ViewerTimeZoneContext.Provider value={isValidTimeZone(zone) ? zone : null}>
+      {children}
+    </ViewerTimeZoneContext.Provider>
+  );
 }
 
 function subscribeToNothing(): () => void {
@@ -45,10 +67,13 @@ function render(value: DateInput, format: LocalDateFormat, style: DateStyle, tim
 /**
  * A date on a server-rendered page, in the viewer's own time zone.
  *
- * The server does not know the viewer's zone, so it paints the UTC form, and the browser's first
- * (hydrating) paint repeats it exactly; once mounted the component re-renders in the viewer's
- * zone. No hydration mismatch, and no `suppressHydrationWarning`. Pages rendered only in the
- * browser can call the formatters in `@/features/shared/utils/dates` directly.
+ * The server paints the zone a `ViewerTimeZoneProvider` above it names (the viewer's own, from the
+ * cookie the head script sets), and the browser's first (hydrating) paint repeats it exactly.
+ * Once mounted the component renders in the browser's zone, which is the same zone, so the text
+ * never changes while someone reads it ("Listed Nov 20" used to become "Nov 19" after hydration).
+ * Only a first-ever visit, before the cookie exists, falls back to UTC and may adjust once. No
+ * hydration mismatch, and no `suppressHydrationWarning`. Pages rendered only in the browser can
+ * call the formatters in `@/features/shared/utils/dates` directly.
  */
 export default function LocalDate({
   value,
@@ -62,7 +87,8 @@ export default function LocalDate({
     () => true,
     () => false,
   );
-  const text = render(value, format, style, mounted ? undefined : 'UTC');
+  const serverZone = useContext(ViewerTimeZoneContext) ?? 'UTC';
+  const text = render(value, format, style, mounted ? undefined : serverZone);
   if (!text) return null;
   const date = value instanceof Date ? value : new Date(value as string | number);
   return (

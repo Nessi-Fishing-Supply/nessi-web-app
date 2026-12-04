@@ -39,8 +39,8 @@
   white-space: nowrap;
   scroll-snap-align: start;
 
-  // A chip: the warm state layer, border unchanged; the active tab absorbs hover.
-  @include interactive-surface($not: '.tabActive');
+  // The one tab treatment (interaction.scss): state layer and ink step; the active tab absorbs it.
+  @include interactive-tab($not: '.tabActive');
 
   &:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
@@ -120,8 +120,7 @@
   }
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    @include field-focus;
   }
 }
 

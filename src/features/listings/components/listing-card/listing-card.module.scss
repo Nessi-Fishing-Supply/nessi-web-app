@@ -8,6 +8,11 @@
   padding: var(--spacing-200);
   border-radius: var(--radius-600);
 
+  // The title link's ring is drawn around the whole card: the link sits in a line-clamped title
+  // whose overflow cut its own ring to a sliver, and its stretched ::after already makes the
+  // whole card the target the ring names. Inset, inside the card's padding.
+  @include focus-ring-within('.titleLink');
+
   @include breakpoint(md) {
     gap: var(--spacing-400);
     padding: var(--spacing-300);
@@ -168,6 +173,7 @@
     color: inherit;
 
     @include link-underline($from: '.card');
+    @include focus-ring-handed-off;
 
     &::after {
       content: '';

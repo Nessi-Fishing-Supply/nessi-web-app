@@ -573,7 +573,12 @@ export default function CheckoutFlow() {
         ariaLabel="Checkout steps"
         className={styles.stepper}
         steps={[
-          { label: 'Address', skipped: !needsAddress, disabled: !needsAddress },
+          {
+            label: 'Address',
+            skipped: !needsAddress,
+            skippedNote: 'pickup order',
+            disabled: !needsAddress,
+          },
           { label: 'Review' },
           { label: 'Pay' },
         ]}

@@ -1,6 +1,9 @@
 @use '@/styles/ds' as *;
 
 .hero {
+  // Controls here sit on a photo or a dark ground: every focus ring inside takes the inverse color.
+  @include focus-ground(dark);
+
   position: relative;
   display: flex;
   align-items: flex-end;

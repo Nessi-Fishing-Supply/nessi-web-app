@@ -50,11 +50,26 @@ describe('Stepper', () => {
     expect(screen.getByText('Step 2 of 4 — you are here')).toBeInTheDocument();
   });
 
-  it('reports a skipped step as skipped even once the flow has moved past it', () => {
+  it('reports a skipped step as not needed even once the flow has moved past it', () => {
     const steps = [...LABELED];
     steps[4] = { label: 'Shipping', skipped: true };
     render(<Stepper steps={steps} current={6} />);
-    expect(screen.getByText('Shipping, step 5 of 6 — skipped')).toBeInTheDocument();
+    expect(screen.getByText('Shipping, step 5 of 6 — not needed')).toBeInTheDocument();
+  });
+
+  it('says why a step is skipped, under its label, when the flow gives a reason', () => {
+    render(
+      <Stepper
+        steps={[
+          { label: 'Address', skipped: true, skippedNote: 'pickup order' },
+          { label: 'Review' },
+        ]}
+        current={2}
+      />,
+    );
+    expect(
+      screen.getByText('Address, step 1 of 2 — not needed (pickup order)'),
+    ).toBeInTheDocument();
   });
 
   it('renders no buttons when onStepClick is omitted', () => {

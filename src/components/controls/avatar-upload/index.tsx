@@ -127,8 +127,9 @@ export default function AvatarUpload({
       </button>
 
       {/* The badge marks an existing photo as changeable. With no photo the placeholder already
-          shows a camera and its label, and a badge on top covered the label (audit SB-S22). */}
-      {avatarUrl && (
+          shows a camera and its label, and a badge on top covered the label (audit SB-S22). A
+          viewer who cannot change it (a shop Manager reading shop settings) gets no badge. */}
+      {avatarUrl && !disabled && (
         <span className={styles.cameraIcon} aria-hidden="true">
           <HiCamera />
         </span>

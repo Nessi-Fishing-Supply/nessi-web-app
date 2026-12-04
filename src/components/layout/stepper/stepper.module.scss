@@ -85,11 +85,8 @@
 .circleButton {
   cursor: pointer;
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    border-radius: var(--radius-circle);
-  }
+  // Round at rest, so the ring and the state layer both follow the circle.
+  border-radius: var(--radius-circle);
 }
 
 .number,
@@ -176,32 +173,48 @@
   }
 }
 
-// A step the flow jumps over. Read as absent, not as failed — a dashed ring
-// carries that without dropping the ink below 4.5:1.
+// A step the flow jumps over (checkout's address for a pickup order): settled, not pending. A
+// solid sunken pip with a dash, a quiet rule into it, and "Not needed" (or the flow's reason)
+// under the label; its name says "not needed". It used to be a dashed empty ring, which read as
+// a step still to do.
 .skipped {
   .circle::before,
   .circleButton::before {
-    border-style: dashed;
-    border-color: var(--border-control);
-    background-color: var(--surface-neutral-soft);
+    border-color: var(--border-default);
+    background-color: var(--surface-sunken);
   }
 
-  .connector {
-    background-color: var(--surface-sunken);
+  .label {
+    color: var(--text-secondary);
   }
 }
 
-/* Applied to every step when the Stepper is given `onStepClick`. Without a rule, a step you can
-   click looked and behaved exactly like one you cannot — no pointer, no hover, no focus ring. */
+.skipIcon {
+  position: relative;
+  z-index: 1;
+  width: var(--size-icon-100);
+  height: var(--size-icon-100);
+  color: var(--text-secondary);
 
-.clickable {
-  cursor: pointer;
-
-  @include interactive-surface;
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    border-radius: var(--radius-200);
+  @include breakpoint(md) {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
+}
+
+.skipNote {
+  display: block;
+
+  @include meta-text(var(--font-size-200));
+}
+
+/* Applied to every step when the Stepper is given `onStepClick`. Without a rule, a step you can
+   click looked and behaved exactly like one you cannot — no pointer, no hover, no focus ring.
+   The state layer is on the round button, not the step's column: a pressed step used to show a
+   rectangle behind the circle. */
+
+.clickable .circleButton {
+  border-radius: var(--radius-circle);
+
+  @include interactive-tint;
 }

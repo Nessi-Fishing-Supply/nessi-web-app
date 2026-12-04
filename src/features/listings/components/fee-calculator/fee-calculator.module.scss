@@ -70,15 +70,7 @@
     box-shadow var(--duration-200) var(--easing-out);
 
   &:focus-within {
-    border-color: var(--focus-ring-color);
-    box-shadow:
-      0 0 0 var(--focus-ring-width) var(--focus-ring-color),
-      var(--shadow-focus-primary);
-
-    // Forced-colors mode discards box-shadow; a transparent outline is repainted by
-    // the OS, so the focus ring survives high-contrast themes (WCAG 2.4.7).
-    outline: var(--focus-ring-width) solid transparent;
-    outline-offset: var(--focus-ring-offset);
+    @include field-focus;
   }
 }
 

@@ -17,6 +17,20 @@
 
 export type DateInput = string | number | Date | null | undefined;
 
+/** The cookie the head script sets to the browser's IANA zone, read by server-rendered pages. */
+export const TIME_ZONE_COOKIE = 'nessi-tz';
+
+/** True for an IANA zone this platform can format in ("America/Chicago"). */
+export function isValidTimeZone(zone: string | null | undefined): zone is string {
+  if (!zone) return false;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: zone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 type ZoneOption = { timeZone?: string };
 
 const LOCALE = 'en-US';

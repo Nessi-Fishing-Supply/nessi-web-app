@@ -71,10 +71,8 @@
 
   @include field-border;
 
-  &:focus {
-    outline: none;
-    border-color: var(--focus-ring-color);
-    box-shadow: var(--shadow-focus-primary);
+  &:focus-visible {
+    @include field-focus;
   }
 
   &:disabled {

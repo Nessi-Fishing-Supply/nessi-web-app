@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import ReadyGate from '@/components/controls/ready-gate';
 import Button from '@/components/controls/button';
 import BuyerProtection from '@/components/indicators/buyer-protection';
 import { useToast } from '@/components/indicators/toast/context';
@@ -20,6 +19,7 @@ import useContextStore from '@/features/context/stores/context-store';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import { useDeferredMount } from '@/features/shell/hooks/use-deferred-mount';
+import { earlyActionKey, useEarlyAction } from '@/features/shell/early-actions/use-early-action';
 import type { ListingWithPhotos, SellerIdentity } from '@/features/listings/types/listing';
 import styles from './listing-detail.module.scss';
 
@@ -86,9 +86,9 @@ export function ListingGallery({ listing, currentUserId }: GalleryProps) {
         isSold={listing.status === 'sold'}
       />
       {!isOwnListing && (
-        <ReadyGate className={styles.watchButtonOverlay}>
+        <div className={styles.watchButtonOverlay}>
           <WatchButton listingId={listing.id} listingTitle={listing.title} />
-        </ReadyGate>
+        </div>
       )}
       {/* Portalled into #modal-root, so where it sits in the tree changes nothing on screen. */}
       {viewerMounted ? (
@@ -206,7 +206,16 @@ export function ListingBuyActions({
   // Both wait for the session when it is not known yet: a signed-in member who taps before the
   // app has read their session must get the conversation or the offer sheet, never the sign-in
   // sheet (useMemberAction).
+  // A tap made before the page was interactive is replayed once the island mounts, through the
+  // same handler (src/features/shell/early-actions). Both only open something, so replay is safe.
+  const offerEarly = useEarlyAction(earlyActionKey('make-offer', listing.id), handleMakeOffer);
+  const messageEarly = useEarlyAction(
+    earlyActionKey('message-seller', listing.id),
+    handleMessageSeller,
+  );
+
   function handleMessageSeller() {
+    messageEarly.discard();
     messageAction.run({
       member: (userId) => openInquiry(userId),
       guest: () =>
@@ -219,6 +228,7 @@ export function ListingBuyActions({
   }
 
   function handleMakeOffer() {
+    offerEarly.discard();
     offerAction.run({
       member: () => {
         if (offersUnavailable) {
@@ -292,7 +302,7 @@ export function ListingBuyActions({
               Switch
             </Button>
           </div>
-          <ReadyGate className={styles.actionButtons} ref={setBuyEl}>
+          <div className={styles.actionButtons} ref={setBuyEl}>
             <AddToCartButton
               listingId={listing.id}
               priceCents={listing.price_cents}
@@ -308,6 +318,7 @@ export function ListingBuyActions({
               outline
               onClick={handleMakeOffer}
               loading={offerAction.busy}
+              {...offerEarly.earlyActionProps}
               aria-describedby={offerNote ? 'listing-offer-note' : undefined}
             >
               Make an offer
@@ -317,7 +328,7 @@ export function ListingBuyActions({
                 {offerNote}
               </p>
             )}
-          </ReadyGate>
+          </div>
           <div className={styles.protection}>
             <BuyerProtection />
           </div>
@@ -336,7 +347,7 @@ export function ListingBuyActions({
         </div>
       ) : (
         <>
-          <ReadyGate className={styles.actionButtons} ref={setBuyEl}>
+          <div className={styles.actionButtons} ref={setBuyEl}>
             {/* No "Buy Now". There was one, `disabled` on every listing in the app with
               aria-label "Buy Now — Coming Soon", drawn as the filled primary directly above a
               working Add to Cart that was drawn as the outlined alternative. The loudest
@@ -357,6 +368,7 @@ export function ListingBuyActions({
               outline
               onClick={handleMakeOffer}
               loading={offerAction.busy}
+              {...offerEarly.earlyActionProps}
               aria-describedby={offerNote ? 'listing-offer-note' : undefined}
             >
               Make an offer
@@ -371,11 +383,12 @@ export function ListingBuyActions({
               className={styles.messageLink}
               onClick={handleMessageSeller}
               disabled={isThreadPending}
+              {...messageEarly.earlyActionProps}
               aria-busy={isThreadPending || messageAction.busy}
             >
               {isThreadPending ? 'Opening chat...' : 'Message seller'}
             </button>
-          </ReadyGate>
+          </div>
           <div className={styles.protection}>
             <BuyerProtection />
           </div>
@@ -383,7 +396,7 @@ export function ListingBuyActions({
       )}
       {/* Sticky purchase bar — mobile only, hidden for own member listings and shop context */}
       {!isSold && !isOwnListing && !isShopContext && buyScrolledAway && (
-        <ReadyGate className={styles.stickyBar}>
+        <div className={styles.stickyBar}>
           <div className={styles.stickyPrice}>{formatPrice(listing.price_cents)}</div>
           <AddToCartButton
             listingId={listing.id}
@@ -394,7 +407,7 @@ export function ListingBuyActions({
             fullWidth={false}
             emphasis="primary"
           />
-        </ReadyGate>
+        </div>
       )}
       {offerSheetMounted ? (
         <OfferSheet

@@ -31,6 +31,8 @@
 
   // Sets the ink once, so children on the dark ground do not each have to know they landed on it.
   &[data-tone='forest'] {
+    @include focus-ground(dark);
+
     background: var(--surface-nav);
     color: var(--text-on-fill);
   }

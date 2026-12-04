@@ -35,11 +35,11 @@ Shared server-side utility that checks whether `ownerId` (the content owner / bl
 
 ### Enforcement Points
 
-| Location       | File                                        | Check                                                 | Action       |
-| -------------- | ------------------------------------------- | ----------------------------------------------------- | ------------ |
-| Member profile | `src/app/(frontend)/member/[slug]/page.tsx` | `isBlockedByServer(currentUserId, member.id)`         | `notFound()` |
-| Shop page      | `src/app/(frontend)/shop/[slug]/page.tsx`   | `isBlockedByServer(currentUserId, shop.owner_id)`     | `notFound()` |
-| Listing detail | `src/app/(frontend)/listing/[id]/page.tsx`  | `isBlockedByServer(currentUserId, listing.seller_id)` | `notFound()` |
+| Location       | File                                                   | Check                                                                                                                                                                   | Action       |
+| -------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Member profile | `src/app/(frontend)/member/[slug]/page.tsx`            | `isBlockedByServer(currentUserId, member.id)`                                                                                                                           | `notFound()` |
+| Shop page      | `src/app/(frontend)/shop/[slug]/page.tsx`              | `isBlockedByServer(currentUserId, shop.owner_id)`                                                                                                                       | `notFound()` |
+| Listing detail | `src/app/(frontend)/listing/[id]/load-listing-page.ts` | `isBlockedByServer(currentUserId, listingAnswererServer(listing))`: the shop's owner for a shop listing, else the seller; offers closed via `blockedListingIdsForBuyer` | `notFound()` |
 
 **Design decisions:**
 

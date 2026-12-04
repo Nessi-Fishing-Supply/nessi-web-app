@@ -73,10 +73,8 @@
 
   @include field-border;
 
-  &:focus {
-    border-color: var(--border-field-focus);
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
+  &:focus-visible {
+    @include field-focus;
   }
 }
 

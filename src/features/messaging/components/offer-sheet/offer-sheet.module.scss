@@ -76,9 +76,8 @@
     font-weight: var(--font-weight-400);
   }
 
-  &:focus {
-    outline: none;
-    border-color: var(--border-field-focus);
+  &:focus-visible {
+    @include field-focus;
   }
 
   &:disabled {
@@ -90,8 +89,8 @@
 .priceInputError {
   border-color: var(--border-error);
 
-  &:focus {
-    border-color: var(--border-error);
+  &:focus-visible {
+    @include field-focus(error);
   }
 }
 

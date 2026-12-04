@@ -335,6 +335,12 @@ selected/current do not hover; focus is the ring, never a hover look-alike.
 | Photograph in a card or tile                | `media-zoom($trigger, $focus-target)`                                  | scale 1.03 inside the clipped frame, hover and focus  |
 | Secondary control                           | `reveal($trigger)`                                                     | shown on hover / focus-within, always on touch        |
 
+Every fill darkens under the pointer and darkens again when pressed, the orange one included
+(hover is the accent-500/600 mix at 5.08:1 with its dark label, pressed accent-600 at 4.54:1;
+accent-700 would fail at 3.62:1). An outline or ghost never fills with a tinted color: it moves
+its ink (and its `currentcolor` border) one step and adds at most the neutral `--state-hover` /
+`--state-pressed` layer, or its own-ink `interactive-tint` wash.
+
 Building blocks for anything else: `hover($held, $not)` (gated on `(hover: hover)`, excludes
 disabled / aria-disabled / busy, and pressed / current / selected / checked unless `$held: false`),
 `hover-from($ancestor)`, `focus-from($ancestor, $descendant)`, `pressed($scale, $not)` (scale

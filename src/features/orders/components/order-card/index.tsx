@@ -17,7 +17,7 @@ import type { OrderWithListing } from '@/features/orders/types/order';
 
 import MetaLine from '@/components/indicators/meta-line';
 import styles from './order-card.module.scss';
-import { formatDate } from '@/features/shared/utils/dates';
+import LocalDate from '@/components/indicators/local-date';
 
 interface OrderCardProps {
   order: OrderWithListing;
@@ -33,7 +33,8 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
   const statusLabel = view.label;
   const statusId = useId();
   const sellerName = orderSellerDisplay(order).name;
-  const date = formatDate(order.created_at);
+  // Server-rendered with the orders query: the viewer's own day from the first paint.
+  const date = <LocalDate value={order.created_at} />;
 
   return (
     // A plain article with a real button inside: the whole card used to be

@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Container from '@/components/layout/container';
-import LocalDate from '@/components/indicators/local-date';
+import LocalDate, { ViewerTimeZoneProvider } from '@/components/indicators/local-date';
+import { getViewerTimeZone } from '@/features/shared/services/viewer-time-zone';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getShopBySlugServer, getShopOwnerServer } from '@/features/shops/services/shop-server';
@@ -121,107 +122,112 @@ export default async function Page({
       ? formatMemberName(owner.first_name, owner.last_name)
       : (owner?.first_name ?? null);
 
+  const viewerTimeZone = await getViewerTimeZone();
+
   return (
-    <Container className={styles.page}>
-      {shop.hero_banner_url && (
-        <ShopHeroBanner
-          src={shop.hero_banner_url}
-          shopName={shop.shop_name}
-          className={styles.heroBanner}
-        />
-      )}
-
-      <ProfileHeader
-        name={shop.shop_name}
-        handle={shop.slug}
-        avatarUrl={shop.avatar_url}
-        avatarAlt={`${shop.shop_name} logo`}
-        isShop
-        rating={{ average: shop.average_rating, count: shop.review_count ?? 0 }}
-        facts={facts}
-        actions={
-          isOwnShop ? (
-            <EditShopButton shopId={shop.id} shopName={shop.shop_name} />
-          ) : (
-            <>
-              {/* The header's facts line carries the labeled count, so the button shows none. */}
-              <FollowButton
-                targetType="shop"
-                targetId={shop.id}
-                targetName={shop.shop_name}
-                size="sm"
-                showCount={false}
-              />
-              <MessageButton
-                participantId={shop.owner_id}
-                participantName={shop.shop_name}
-                shopId={shop.id}
-              />
-            </>
-          )
-        }
-      >
-        {owner && ownerName && (
-          <p className={styles.owner}>
-            Run by{' '}
-            <Link href={`/member/${owner.slug}`} className={styles.ownerLink}>
-              {ownerName}
-            </Link>
-          </p>
+    // Dates paint in the viewer's own zone on the server, so hydration never changes them.
+    <ViewerTimeZoneProvider zone={viewerTimeZone}>
+      <Container className={styles.page}>
+        {shop.hero_banner_url && (
+          <ShopHeroBanner
+            src={shop.hero_banner_url}
+            shopName={shop.shop_name}
+            className={styles.heroBanner}
+          />
         )}
-        {shop.description && <p className={styles.description}>{shop.description}</p>}
-      </ProfileHeader>
 
-      <section className={styles.listings} aria-labelledby="shop-listings-heading">
-        <h2 id="shop-listings-heading" className={styles.sectionHeading}>
-          Listings
-        </h2>
-        {allListings.length > 0 ? (
-          <>
-            <ShopListingControls
-              categories={stocked.map((value) => ({
-                value,
-                label: getCategoryLabel(value as ListingCategory),
-              }))}
-              query={query}
-              shown={listings.length}
-              total={allListings.length}
-            />
-            <ListingGrid>
-              {listings.map((listing, index) => (
-                <ListingCard
-                  key={listing.id}
-                  listing={listing}
-                  preload={index === 0 && !shop.hero_banner_url}
+        <ProfileHeader
+          name={shop.shop_name}
+          handle={shop.slug}
+          avatarUrl={shop.avatar_url}
+          avatarAlt={`${shop.shop_name} logo`}
+          isShop
+          rating={{ average: shop.average_rating, count: shop.review_count ?? 0 }}
+          facts={facts}
+          actions={
+            isOwnShop ? (
+              <EditShopButton shopId={shop.id} shopName={shop.shop_name} />
+            ) : (
+              <>
+                {/* The header's facts line carries the labeled count, so the button shows none. */}
+                <FollowButton
+                  targetType="shop"
+                  targetId={shop.id}
+                  targetName={shop.shop_name}
+                  size="sm"
+                  showCount={false}
                 />
-              ))}
-            </ListingGrid>
-          </>
-        ) : (
-          <p className={styles.emptyState}>
-            {isOwnShop
-              ? 'Nothing listed right now. Your next listing shows up here the moment it goes live.'
-              : `Nothing listed right now. Follow ${shop.shop_name} to hear when new gear goes up.`}
-          </p>
-        )}
-      </section>
+                <MessageButton
+                  participantId={shop.owner_id}
+                  participantName={shop.shop_name}
+                  shopId={shop.id}
+                />
+              </>
+            )
+          }
+        >
+          {owner && ownerName && (
+            <p className={styles.owner}>
+              Run by{' '}
+              <Link href={`/member/${owner.slug}`} className={styles.ownerLink}>
+                {ownerName}
+              </Link>
+            </p>
+          )}
+          {shop.description && <p className={styles.description}>{shop.description}</p>}
+        </ProfileHeader>
 
-      <ReviewsSection
-        subjectType="shop"
-        subjectId={shop.id}
-        subjectName={shop.shop_name}
-        average={shop.average_rating}
-        count={shop.review_count ?? 0}
-        initialPage={firstReviews}
-        isOwn={isOwnShop}
-      />
+        <section className={styles.listings} aria-labelledby="shop-listings-heading">
+          <h2 id="shop-listings-heading" className={styles.sectionHeading}>
+            Listings
+          </h2>
+          {allListings.length > 0 ? (
+            <>
+              <ShopListingControls
+                categories={stocked.map((value) => ({
+                  value,
+                  label: getCategoryLabel(value as ListingCategory),
+                }))}
+                query={query}
+                shown={listings.length}
+                total={allListings.length}
+              />
+              <ListingGrid>
+                {listings.map((listing, index) => (
+                  <ListingCard
+                    key={listing.id}
+                    listing={listing}
+                    preload={index === 0 && !shop.hero_banner_url}
+                  />
+                ))}
+              </ListingGrid>
+            </>
+          ) : (
+            <p className={styles.emptyState}>
+              {isOwnShop
+                ? 'Nothing listed right now. Your next listing shows up here the moment it goes live.'
+                : `Nothing listed right now. Follow ${shop.shop_name} to hear when new gear goes up.`}
+            </p>
+          )}
+        </section>
 
-      <FlagTrigger
-        currentUserId={currentUserId}
-        isOwnEntity={isOwnShop}
-        targetType="shop"
-        targetId={shop.id}
-      />
-    </Container>
+        <ReviewsSection
+          subjectType="shop"
+          subjectId={shop.id}
+          subjectName={shop.shop_name}
+          average={shop.average_rating}
+          count={shop.review_count ?? 0}
+          initialPage={firstReviews}
+          isOwn={isOwnShop}
+        />
+
+        <FlagTrigger
+          currentUserId={currentUserId}
+          isOwnEntity={isOwnShop}
+          targetType="shop"
+          targetId={shop.id}
+        />
+      </Container>
+    </ViewerTimeZoneProvider>
   );
 }

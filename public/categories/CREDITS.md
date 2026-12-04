@@ -11,5 +11,7 @@ credit kept here as a courtesy and so each file can be traced to its source).
 | `electronics.jpg` | Yiran Ding     | https://unsplash.com/photos/two-black-fish-finders-on-a-fishing-boat-F6dxB8JoZ_U                      |
 | `other.jpg`       | (see source)   | https://unsplash.com/photos/fishing-rod-and-net-hanging-from-a-boat-in-the-sea-cw35YmAYvxo            |
 
+`line.jpg` is cropped to the spool of line (2026-12-03), so the tile no longer reads as a reel.
+
 `rods`, `reels`, `lures`, `flies`, `tackle` and `apparel` predate this file; their sources were not
 recorded when they were added.

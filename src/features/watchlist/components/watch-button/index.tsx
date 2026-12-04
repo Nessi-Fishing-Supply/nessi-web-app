@@ -8,6 +8,7 @@ import { getWatchStatus } from '@/features/watchlist/services/watchlist';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import { useWatchStatus } from '@/features/watchlist/hooks/use-watch-status';
 import { useWatchToggle } from '@/features/watchlist/hooks/use-watch-toggle';
+import { earlyActionKey, useEarlyAction } from '@/features/shell/early-actions/use-early-action';
 import styles from './watch-button.module.scss';
 
 interface WatchButtonProps {
@@ -57,9 +58,28 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
       });
   }, [listingId, mutate, showToast]);
 
+  // The sign-in dialog is the gate; once signed in the listing is saved, unless it already was (a
+  // returning member may have saved it on another device).
+  const openSaveGate = useCallback(
+    () =>
+      useAuthModalStore.getState().openLogin({
+        reason: 'save-listing',
+        subject: listingTitle ?? null,
+        continueWith: { kind: 'run', run: () => saveUnlessSaved() },
+      }),
+    [listingTitle, saveUnlessSaved],
+  );
+
+  // A tap made before the page was interactive (src/features/shell/early-actions) replays as
+  // "save unless already saved", never as a toggle: the heart the shopper tapped was empty.
+  const early = useEarlyAction(earlyActionKey('save', listingId), () =>
+    memberAction.run({ member: () => saveUnlessSaved(), guest: openSaveGate }),
+  );
+
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
+      early.discard();
       // Busy or still loading: the press is ignored rather than the button disabled, so a
       // keyboard user's focus stays on it (audit A-S1).
       if (isPending || isStatusLoading) return;
@@ -86,23 +106,17 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
             });
           }
         },
-        // The sign-in dialog is the gate; once signed in the listing is saved, unless it already
-        // was (a returning member may have saved it on another device).
-        guest: () =>
-          useAuthModalStore.getState().openLogin({
-            reason: 'save-listing',
-            subject: listingTitle ?? null,
-            continueWith: { kind: 'run', run: () => saveUnlessSaved() },
-          }),
+        guest: openSaveGate,
       });
     },
     [
+      early,
       isPending,
       isStatusLoading,
       isWatching,
-      listingTitle,
       memberAction,
       mutate,
+      openSaveGate,
       saveUnlessSaved,
       showToast,
     ],
@@ -123,6 +137,7 @@ export default function WatchButton({ listingId, listingTitle, className }: Watc
       aria-label={ariaLabel}
       aria-pressed={isWatching}
       aria-busy={isPending || memberAction.busy}
+      {...early.earlyActionProps}
     >
       {isWatching ? (
         <FaHeart className={styles.icon} aria-hidden="true" />

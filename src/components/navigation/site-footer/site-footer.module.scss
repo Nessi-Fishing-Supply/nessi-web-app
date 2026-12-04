@@ -1,6 +1,8 @@
 @use '@/styles/ds' as *;
 
 .footer {
+  @include focus-ground(dark);
+
   background: var(--surface-nav);
   color: var(--text-on-nav);
   padding-top: var(--spacing-900);
