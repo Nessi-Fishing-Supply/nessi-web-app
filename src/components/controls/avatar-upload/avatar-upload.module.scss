@@ -40,6 +40,11 @@
   }
 }
 
+// Read-only: the same circle as a plain image, nothing that looks pressable.
+.static {
+  cursor: default;
+}
+
 .placeholder {
   width: 100%;
   height: 100%;

@@ -71,7 +71,8 @@ function render(value: DateInput, format: LocalDateFormat, style: DateStyle, tim
  * cookie the head script sets), and the browser's first (hydrating) paint repeats it exactly.
  * Once mounted the component renders in the browser's zone, which is the same zone, so the text
  * never changes while someone reads it ("Listed Nov 20" used to become "Nov 19" after hydration).
- * Only a first-ever visit, before the cookie exists, falls back to UTC and may adjust once. No
+ * A first-ever visit, before the cookie exists, paints Vercel's IP-based zone guess (UTC off
+ * Vercel) and adjusts once only when that guess is wrong. No
  * hydration mismatch, and no `suppressHydrationWarning`. Pages rendered only in the browser can
  * call the formatters in `@/features/shared/utils/dates` directly.
  */

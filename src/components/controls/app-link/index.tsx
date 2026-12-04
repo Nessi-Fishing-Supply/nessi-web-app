@@ -111,7 +111,6 @@ const AppLink: React.FC<AppLinkProps> = ({
 
   if (prefetchOnIntent) {
     // IntentLink owns `prefetch`; a caller's value would defeat the point.
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { prefetch: _prefetch, ...rest } = props as Omit<InternalLinkProps, 'href'>;
     return (
       <IntentLink href={href} className={linkClassName} {...rest}>

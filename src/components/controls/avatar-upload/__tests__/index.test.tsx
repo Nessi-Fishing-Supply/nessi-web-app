@@ -38,4 +38,20 @@ describe('AvatarUpload', () => {
     );
     expect(glyphsOutside).toHaveLength(0);
   });
+
+  it('shows a read-only photo at full strength with nothing to press', () => {
+    const { container } = render(
+      <AvatarUpload
+        avatarUrl="https://x.supabase.co/a.webp"
+        name="Osprey"
+        onUpload={vi.fn()}
+        readOnly
+      />,
+    );
+    expect(screen.getByRole('img', { name: 'Osprey' })).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(container.querySelector('input[type="file"]')).toBeNull();
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('[tabindex]')).toBeNull();
+  });
 });

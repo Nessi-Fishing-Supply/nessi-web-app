@@ -44,8 +44,8 @@ test('a pickup-only listing is bought without an address, handed over and accept
     const steps = main.getByRole('navigation', { name: 'Checkout steps' });
     await expect(
       steps
-        .getByText(/Address, step 1 of 3 — skipped/)
-        .or(steps.getByRole('button', { name: /Address, step 1 of 3 — skipped/ })),
+        .getByText(/Address, step 1 of 3 — not needed/)
+        .or(steps.getByRole('button', { name: /Address, step 1 of 3 — not needed/ })),
     ).toBeVisible();
     await expect(main.getByRole('heading', { name: 'Where should it go?' })).toHaveCount(0);
     await expect(main).toContainText(/pick(ed)?[ -]?up/i);

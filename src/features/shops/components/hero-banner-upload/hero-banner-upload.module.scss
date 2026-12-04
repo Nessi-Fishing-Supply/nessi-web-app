@@ -39,6 +39,12 @@
   }
 }
 
+// Read-only: the banner as a plain image. The dashed frame is an upload cue, so it goes too.
+.static {
+  cursor: default;
+  border-style: none;
+}
+
 .placeholder {
   @include stack(var(--spacing-200));
 

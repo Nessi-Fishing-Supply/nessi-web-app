@@ -15,6 +15,11 @@ interface AvatarUploadProps {
   avatarUrl: string | null;
   onUpload: (url: string) => void;
   disabled?: boolean;
+  /**
+   * The viewer may see the photo but never change it (a shop Manager reading shop settings): it
+   * renders at full strength as a plain image, with no button, badge, file input or focus stop.
+   */
+  readOnly?: boolean;
   uploadUrl?: string;
   extraFormData?: Record<string, string>;
   /**
@@ -31,6 +36,7 @@ export default function AvatarUpload({
   avatarUrl,
   onUpload,
   disabled,
+  readOnly,
   uploadUrl,
   extraFormData,
   upload,
@@ -99,6 +105,20 @@ export default function AvatarUpload({
     }
     setCropSource(null);
   };
+
+  if (readOnly) {
+    return (
+      <div className={styles.wrapper}>
+        <div className={`${styles.button} ${styles.static}`}>
+          {avatarUrl ? (
+            <Image src={avatarUrl} alt={name} fill sizes="120px" style={{ objectFit: 'cover' }} />
+          ) : (
+            <span className={styles.placeholder} role="img" aria-label={name} />
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.wrapper}>

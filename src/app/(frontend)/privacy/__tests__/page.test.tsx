@@ -69,6 +69,14 @@ describe('Privacy policy page', () => {
     }
   });
 
+  it('names the two preference cookies the app sets', () => {
+    render(<PrivacyPage />);
+    const heading = screen.getByRole('heading', { level: 2, name: /cookies and local storage/i });
+    const section = heading.closest('section')!;
+    expect(section).toHaveTextContent('nessi-tz');
+    expect(section).toHaveTextContent('nessi-ctx');
+  });
+
   it('gives the support address as a mail link', () => {
     render(<PrivacyPage />);
     const links = screen.getAllByRole('link', { name: 'support@nessifishingsupply.com' });

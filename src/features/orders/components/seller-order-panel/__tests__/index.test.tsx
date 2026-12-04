@@ -6,7 +6,7 @@ import type { OrderWithListing } from '@/features/orders/types/order';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('next/image', () => ({
-  default: ({ fill: _fill, ...rest }: Record<string, unknown>) => <img {...rest} />,
+  default: ({ alt }: { alt?: string }) => <span role="img" aria-label={alt ?? ''} />,
 }));
 const { showToast } = vi.hoisted(() => ({ showToast: vi.fn() }));
 vi.mock('@/components/indicators/toast/context', () => ({ useToast: () => ({ showToast }) }));

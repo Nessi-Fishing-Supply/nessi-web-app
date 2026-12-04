@@ -26,6 +26,17 @@ const eslintConfig = defineConfig([
   {
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
+      // A leading underscore names a value on purpose left unused: a field dropped from a row with
+      // `const { secret: _secret, ...rest } = row`, or a parameter a signature requires.
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+        },
+      ],
     },
   },
   // Enforce kebab-case for TS/TSX files and folders

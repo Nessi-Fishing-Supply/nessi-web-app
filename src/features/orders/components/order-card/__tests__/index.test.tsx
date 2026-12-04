@@ -6,8 +6,10 @@ import type { OrderWithListing } from '@/features/orders/types/order';
 
 vi.mock('next/image', () => ({
   default: (props: Record<string, unknown>) => {
-    const { fill, ...rest } = props;
-    return <img data-fill={fill ? 'true' : undefined} {...rest} />;
+    const { fill, alt, ...rest } = props;
+    // A stand-in for next/image itself, so the optimized-image rule does not apply here.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img alt={String(alt ?? '')} data-fill={fill ? 'true' : undefined} {...rest} />;
   },
 }));
 

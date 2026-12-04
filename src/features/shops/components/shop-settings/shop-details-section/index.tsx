@@ -154,7 +154,8 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
               onUpload={handleAvatarUpload}
               upload={(image) => uploadShopAvatar(shop.id, image)}
               onError={(error) => showUploadError('photo', error)}
-              disabled={readOnly || updateShop.isPending}
+              readOnly={readOnly}
+              disabled={updateShop.isPending}
             />
           </div>
 
@@ -165,7 +166,8 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
               heroBannerUrl={shop.hero_banner_url ?? null}
               onUpload={handleHeroBannerUpload}
               onError={(error) => showUploadError('banner', error)}
-              disabled={readOnly || updateShop.isPending}
+              readOnly={readOnly}
+              disabled={updateShop.isPending}
             />
           </div>
 

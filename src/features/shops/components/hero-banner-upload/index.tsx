@@ -17,6 +17,11 @@ interface HeroBannerUploadProps {
   onUpload: (url: string) => void;
   onError?: (error: unknown) => void;
   disabled?: boolean;
+  /**
+   * The viewer may see the banner but never change it (a shop Manager reading shop settings): a
+   * plain image at full strength, with no button, hover prompt, dashed frame or focus stop.
+   */
+  readOnly?: boolean;
 }
 
 export default function HeroBannerUpload({
@@ -25,6 +30,7 @@ export default function HeroBannerUpload({
   onUpload,
   onError,
   disabled,
+  readOnly,
 }: HeroBannerUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [cropSource, setCropSource] = useState<string | null>(null);
@@ -67,6 +73,28 @@ export default function HeroBannerUpload({
     }
     setCropSource(null);
   };
+
+  if (readOnly) {
+    return (
+      <div className={styles.wrapper}>
+        <div className={`${styles.button} ${styles.static}`}>
+          {heroBannerUrl ? (
+            <Image
+              src={heroBannerUrl}
+              alt="Shop hero banner"
+              fill
+              sizes="(max-width: 768px) 100vw, 600px"
+              style={{ objectFit: 'cover' }}
+            />
+          ) : (
+            <span className={styles.placeholder} role="img" aria-label="No hero banner">
+              <HiPhotograph className={styles.placeholderIcon} aria-hidden="true" />
+            </span>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.wrapper}>

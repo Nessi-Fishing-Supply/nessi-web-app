@@ -40,7 +40,8 @@ const useContextStoreBase = create<ContextState>()(
 function mirrorContextCookie(context: ActiveContext) {
   if (typeof document === 'undefined') return;
   try {
-    document.cookie = `${CONTEXT_COOKIE}=${context.type}; path=/; max-age=31536000; samesite=lax`;
+    const secure = window.location.protocol === 'https:' ? '; secure' : '';
+    document.cookie = `${CONTEXT_COOKIE}=${context.type}; path=/; max-age=31536000; samesite=lax${secure}`;
   } catch {
     // Cookies blocked: the server simply does not know, and the hub renders after mount.
   }

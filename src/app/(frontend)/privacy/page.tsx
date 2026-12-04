@@ -240,6 +240,20 @@ const SECTIONS: Section[] = [
             needed for your account to work.
           </li>
           <li>
+            <strong>Preference cookies.</strong> Two small cookies help pages show correctly. They
+            hold no personal information and last up to a year:
+            <ul>
+              <li>
+                <code>nessi-tz</code> holds your browser’s time zone name (for example
+                “America/Chicago”), so dates and times show in your own time zone.
+              </li>
+              <li>
+                <code>nessi-ctx</code> holds whether you are acting as yourself or as one of your
+                shops, so your account page shows the right one. It does not say which shop.
+              </li>
+            </ul>
+          </li>
+          <li>
             <strong>Your browser’s storage.</strong> If you are not signed in, your cart and the
             listings you have viewed are kept in your browser, along with your recent searches and
             whether you have dismissed a prompt. When you sign in, your cart and recently viewed

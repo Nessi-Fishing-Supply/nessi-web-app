@@ -82,7 +82,13 @@
 
 .select {
   @include button-reset;
+  @include truncate;
 
+  // A button is an atomic inline: the title's own ellipsis cannot reach inside it, so the
+  // button truncates itself. Its stretched ::after is positioned against the article, which
+  // this overflow does not clip.
+  display: block;
+  max-width: 100%;
   text-align: inherit;
 
   // Stretched over the card: the article is the positioned ancestor.

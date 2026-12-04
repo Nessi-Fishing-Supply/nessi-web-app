@@ -143,6 +143,10 @@ Recorded when the navigation shell + account hub landed (`docs/superpowers/specs
       `src/app/(frontend)/privacy/page.tsx`, same rule and same notice. Names every processor the code
       uses (Supabase, Stripe, Resend, Vercel incl. Analytics and Speed Insights), and describes
       retention as `DELETE /api/auth/delete-account` and the foreign keys actually behave.
+- [ ] **Counsel to review the Privacy cookie section (added 2026-12-04).** It now lists the two
+      functional cookies `nessi-tz` (browser time zone name) and `nessi-ctx` (member or shop
+      context, never the shop id): first-party, `SameSite=Lax`, `Secure` on https, path `/`, one-year
+      max-age, no personal data. Confirm whether any state law needs a consent notice for them.
 - [ ] **For counsel — decisions and blanks in the two drafts, most important first:**
   1. **Legal entity, address, governing law and venue.** No company name, entity type, state or
      address exists anywhere in the repo; all are marked blanks. Also: courts or arbitration, and
