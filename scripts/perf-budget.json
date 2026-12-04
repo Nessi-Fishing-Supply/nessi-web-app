@@ -1,21 +1,21 @@
 {
   "$comment": "First-load JavaScript budgets in KB (1024 bytes) gzip, checked by `pnpm perf:budget` after `pnpm build`. `null` = not yet recorded: run `pnpm build && pnpm perf:budget --print`, then `pnpm perf:budget --update` to write the measured numbers here (TODO: fill from the first build after the perf follow-up). A route fails when it grows past its number by more than toleranceKb. Lower a number when code is split out; raising one needs a reason in the commit.",
   "toleranceKb": 2,
-  "sharedKb": null,
+  "sharedKb": 258.8,
   "routes": {
-    "/": null,
-    "/search": null,
-    "/category/[slug]": null,
-    "/listing/[id]": null,
-    "/shop/[slug]": null,
-    "/member/[slug]": null,
-    "/cart": null,
-    "/checkout": null,
-    "/dashboard": null,
-    "/dashboard/orders": null,
-    "/dashboard/messages": null,
-    "/dashboard/sales": null,
-    "/dashboard/listings": null,
-    "/dashboard/notifications": null
+    "/": 268.8,
+    "/search": 290.7,
+    "/category/[slug]": 290.7,
+    "/listing/[id]": 332.5,
+    "/shop/[slug]": 298.2,
+    "/member/[slug]": 299.4,
+    "/cart": 276,
+    "/checkout": 301.2,
+    "/dashboard": 287.2,
+    "/dashboard/orders": 286.2,
+    "/dashboard/messages": 267,
+    "/dashboard/sales": 276.6,
+    "/dashboard/listings": 290.2,
+    "/dashboard/notifications": 267.7
   }
 }

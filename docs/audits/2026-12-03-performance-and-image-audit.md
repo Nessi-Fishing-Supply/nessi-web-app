@@ -582,3 +582,31 @@ the production build CI already makes:
   `inventory.mjs` (per-route LCP and image inventory with a full scroll), `analyze-images.mjs`,
   `motion.mjs` (animation recorder and screenshot bursts), `inp.mjs` (Event Timing per interaction),
   `summarize.mjs`. Results in `audit-captures/perf/results/`.
+
+## Results after the first implementation pass (2026-12-04)
+
+Same method as the baseline (phone 390, Slow 4G, 4× CPU) but the median of three cold loads, not
+five, measured on commit `d5c59d4f` while an end-to-end suite was using the same machine (load
+peaked near 17), so read absolute times as ±0.2s and possibly a little high. Times in seconds. The
+baseline recorded FCP for Home only.
+
+| Page             | FCP         | LCP before → after | CLS before → after | LCP element              |
+| ---------------- | ----------- | ------------------ | ------------------ | ------------------------ |
+| Home             | 1.90 → 1.98 | 2.33 → 2.31        | 0 → 0              | hero photo, preloaded    |
+| Search           | 1.96        | 6.96 → 2.25        | 0                  | first card photo         |
+| Listing          | 2.21        | 3.30 → 2.54        | 0.32 → 0           | gallery photo 1          |
+| Cart (signed in) | 2.07        | 6.21 → 2.10        | 0                  | text                     |
+| Account hub      | 2.25        | 2.36               | 0.69 → 0           | page heading             |
+| Category         | 2.04        | 2.06               | 0                  | category hero, preloaded |
+| Orders           | 2.29        | 2.29               | 0                  | page heading             |
+
+- **Met:** CLS ≤ 0.1 on every page (all 0); LCP ≤ 2.5s on every page except the listing (2.54s).
+- **Missed:** FCP ≤ 1.8s on every page (1.96–2.29s). The spread is narrow across unrelated pages,
+  which points at a shared floor (round trips, the stylesheet, fonts), not a per-page cause. Not
+  yet diagnosed.
+- **Not re-measured:** INP, desktop, shop and member pages, image and JavaScript bytes.
+- **Next:** diagnose the FCP floor (render-blocking CSS size, font loading, why `/` is dynamic),
+  re-run on an idle machine with five loads, and re-measure INP.
+
+First-load JavaScript baselines are recorded in `scripts/perf-budget.json` (`pnpm perf:budget`):
+267–333 KB gzip per key route, the listing page the largest.
