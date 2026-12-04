@@ -1,7 +1,7 @@
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
-import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
+import { threadAccessByIdServer } from '@/features/blocks/services/trade-access-server';
 import { THREAD_UNAVAILABLE_MESSAGE } from '@/features/messaging/utils/constants';
 import type { NextRequest } from 'next/server';
 import {
@@ -132,12 +132,9 @@ export async function POST(
       );
     }
 
-    const otherMemberIds = participants
-      .filter((p) => p.member_id !== user.id)
-      .map((p) => p.member_id);
-
-    // A block either way ends the conversation for both of them.
-    if (await isBlockedEitherWayServer(user.id, otherMemberIds)) {
+    // A block either way ends the conversation for both of them — except the conversation about
+    // an order still in flight, which stays open for that order (orders CLAUDE.md).
+    if ((await threadAccessByIdServer(thread_id, user.id, context)).state === 'closed') {
       return NextResponse.json(
         { error: THREAD_UNAVAILABLE_MESSAGE },
         { status: 403, headers: AUTH_CACHE_HEADERS },

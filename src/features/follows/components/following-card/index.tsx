@@ -45,7 +45,7 @@ export default function FollowingCard({ item }: FollowingCardProps) {
   return (
     <div className={styles.card}>
       <div className={styles.info}>
-        <AppLink href={profileHref}>
+        <AppLink prefetchOnIntent href={profileHref}>
           <Avatar
             size="md"
             name={item.name}
@@ -54,7 +54,7 @@ export default function FollowingCard({ item }: FollowingCardProps) {
           />
         </AppLink>
         <div className={styles.details}>
-          <AppLink href={profileHref} variant="secondary">
+          <AppLink prefetchOnIntent href={profileHref} variant="secondary">
             <span className={styles.name}>{item.name}</span>
           </AppLink>
           <div className={styles.meta}>

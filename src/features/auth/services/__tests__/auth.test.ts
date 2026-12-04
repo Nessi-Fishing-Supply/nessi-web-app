@@ -16,7 +16,7 @@ import {
   checkEmailAvailable,
 } from '../auth';
 
-const TIMEOUT_MESSAGE = 'Something went wrong. Check your connection and try again.';
+const TIMEOUT_MESSAGE = 'Couldn’t reach Nessi. Check your connection and try again.';
 
 vi.mock('@/libs/supabase/client', () => ({
   createClient: vi.fn(),

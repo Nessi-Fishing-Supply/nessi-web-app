@@ -178,13 +178,14 @@ describe('MessageThread', () => {
     expect(separators).toHaveLength(2);
   });
 
-  it('opens the photo viewer on the image that was tapped', () => {
+  it('opens the photo viewer on the image that was tapped', async () => {
     render(<MessageThread messages={[imageMessage]} currentUserId={SENDER_ID} />);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'View image 2 of 2' }));
 
-    expect(screen.getByRole('dialog', { name: 'Image viewer' })).toBeInTheDocument();
+    // The viewer's code loads on demand.
+    expect(await screen.findByRole('dialog', { name: 'Image viewer' })).toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
   });
 

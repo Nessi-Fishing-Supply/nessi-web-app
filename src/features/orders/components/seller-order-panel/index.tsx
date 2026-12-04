@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -208,8 +209,8 @@ export default function SellerOrderPanel({
             (audit A-M12; a hidden duplicate link still surfaced as a link with no name). */}
         <span className={styles.itemThumb} aria-hidden="true">
           {order.listing?.cover_photo_url ? (
-            <Image
-              src={order.listing.cover_photo_url}
+            <Photo
+              {...listingThumbnail(order.listing.cover_photo_url)!}
               alt=""
               fill
               sizes="(max-width: 480px) 80px, 96px"

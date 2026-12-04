@@ -4,6 +4,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import type { Notification } from '@/features/notifications/types/notification';
+import { headingOutline } from '@/test-utils/heading-order';
 import HubActivity from '../index';
 
 vi.mock('next/navigation', () => ({
@@ -81,5 +82,13 @@ describe('HubActivity', () => {
     renderActivity({ isLoading: true, notifications: ['1', '2'].map(notification) });
 
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+  });
+
+  it('titles its empty state beneath "Activity" (h3), not as a second section (h2)', () => {
+    const { container } = renderActivity({ notifications: [] });
+    expect(headingOutline(container)).toEqual([
+      { level: 2, text: 'Activity' },
+      { level: 3, text: 'No activity yet' },
+    ]);
   });
 });

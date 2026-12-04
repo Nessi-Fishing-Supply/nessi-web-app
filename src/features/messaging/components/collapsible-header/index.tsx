@@ -2,7 +2,8 @@
 
 import BlockMemberButton from '@/features/blocks/components/block-member-button';
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 import Avatar from '@/components/controls/avatar';
 import Pill from '@/components/indicators/pill';
@@ -139,8 +140,8 @@ export default function CollapsibleHeader({
               >
                 {thread.listing.image_url && (
                   <div className={styles.listingThumb}>
-                    <Image
-                      src={thread.listing.image_url}
+                    <Photo
+                      {...listingThumbnail(thread.listing.image_url)!}
                       alt={thread.listing.title}
                       fill
                       sizes="48px"

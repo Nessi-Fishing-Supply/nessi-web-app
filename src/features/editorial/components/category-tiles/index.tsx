@@ -1,5 +1,5 @@
-import Image from 'next/image';
-import Link from 'next/link';
+import Photo from '@/components/media/photo';
+import IntentLink from '@/components/navigation/intent-link';
 import styles from './category-tiles.module.scss';
 import { LISTING_CATEGORIES } from '@/features/listings/constants/category';
 
@@ -65,17 +65,17 @@ export default function CategoryTiles({ categories, compact = false }: CategoryT
         const Icon = tile.icon;
         return (
           <li key={tile.value} className={styles.item}>
-            <Link
+            <IntentLink
               href={`/category/${tile.value}`}
               className={`${styles.tile}${photo ? '' : ` ${styles.plain}`}`}
             >
               {photo ? (
                 <>
-                  <Image
+                  <Photo
                     src={photo}
                     alt=""
                     fill
-                    sizes="(max-width: 767px) 40vw, 200px"
+                    sizes="(max-width: 767px) calc(40vw - 22px), 190px"
                     className={styles.photo}
                     style={{ objectFit: 'cover' }}
                   />
@@ -87,7 +87,7 @@ export default function CategoryTiles({ categories, compact = false }: CategoryT
                 <Icon className={styles.icon} aria-hidden="true" />
               )}
               <span className={styles.label}>{tile.label}</span>
-            </Link>
+            </IntentLink>
           </li>
         );
       })}

@@ -404,21 +404,20 @@ describe('Button', () => {
       expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/back');
     });
 
-    it('is not navigable when disabled: no href, so it is no longer a link or a tab stop', () => {
+    it('is inert when disabled: no href, still named as a link, not a tab stop', () => {
       render(
         <Button href="/checkout" disabled>
           Checkout
         </Button>,
       );
-      const anchor = screen.getByText('Checkout').closest('a')!;
-      expect(anchor).not.toHaveAttribute('href');
-      expect(anchor).toHaveAttribute('aria-disabled', 'true');
-      // An <a> without href has no link role and is not in the tab sequence (HTML-AAM).
-      expect(screen.queryByRole('link', { name: 'Checkout' })).toBeNull();
-      expect(anchor).not.toHaveAttribute('tabindex');
+      const link = screen.getByRole('link', { name: 'Checkout' });
+      // No href: no activation path (click, middle-click, modified click, Enter) can navigate.
+      expect(link).not.toHaveAttribute('href');
+      expect(link).toHaveAttribute('aria-disabled', 'true');
+      expect(link).not.toHaveAttribute('tabindex');
     });
 
-    it('is not navigable while busy, but keeps focus and announces busy', () => {
+    it('is inert while busy for every activation path, but keeps focus and announces busy', () => {
       const onClick = vi.fn();
       render(
         <Button href="/checkout" loading onClick={onClick}>
@@ -428,11 +427,16 @@ describe('Button', () => {
       const link = screen.getByRole('link', { name: 'Checkout' });
       expect(link).toHaveAttribute('aria-busy', 'true');
       expect(link).toHaveAttribute('aria-disabled', 'true');
+      // Middle-click (auxclick), Ctrl/Cmd/Shift-click and Enter all open an anchor's href; with
+      // none rendered there is nothing for any of them to open.
+      expect(link).not.toHaveAttribute('href');
       link.focus();
       expect(document.activeElement).toBe(link);
-      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true });
       link.dispatchEvent(event);
-      expect(event.defaultPrevented).toBe(true);
+      link.dispatchEvent(
+        new MouseEvent('auxclick', { bubbles: true, cancelable: true, button: 1 }),
+      );
       expect(onClick).not.toHaveBeenCalled();
     });
 

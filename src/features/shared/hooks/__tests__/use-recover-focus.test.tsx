@@ -1,11 +1,17 @@
 /// <reference types="@testing-library/jest-dom" />
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useRecoverFocus } from '../use-recover-focus';
 
+/** A status change pushed from outside the panel (realtime), with no click anywhere. */
+let pushRemote: (() => void) | null = null;
+
 function Panel() {
   const [status, setStatus] = useState<'paid' | 'shipped'>('paid');
+  useEffect(() => {
+    pushRemote = () => setStatus('shipped');
+  }, []);
   const panelRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   useRecoverFocus(panelRef, headingRef, status, (s) => `Order ${String(s)}`);
@@ -17,6 +23,8 @@ function Panel() {
       </button>
       <div ref={panelRef}>
         <h2 ref={headingRef}>{status === 'paid' ? 'Ship it' : 'On its way'}</h2>
+        <p>Blank space</p>
+        <button type="button">Copy tracking</button>
         {status === 'paid' && (
           <button type="button" onClick={() => setStatus('shipped')}>
             Ship
@@ -57,5 +65,31 @@ describe('useRecoverFocus', () => {
     fireEvent.click(remote);
     await flushFrame();
     expect(remote).toHaveFocus();
+  });
+
+  it('does not steal focus after a click on blank space, when someone else changes the status', async () => {
+    render(<Panel />);
+    const copy = screen.getByRole('button', { name: 'Copy tracking' });
+    copy.focus();
+    fireEvent.click(copy);
+    // A click on blank space: focus drops to <body> with no focusin anywhere.
+    const blank = screen.getByText('Blank space');
+    fireEvent.pointerDown(blank);
+    act(() => copy.blur());
+    expect(document.body).toHaveFocus();
+    act(() => pushRemote?.());
+    await flushFrame();
+    expect(screen.getByRole('heading', { name: 'On its way' })).not.toHaveFocus();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('does not move focus when a background update removes the focused control', async () => {
+    render(<Panel />);
+    const ship = screen.getByRole('button', { name: 'Ship' });
+    ship.focus();
+    // No action by this user: the status changes underneath them.
+    act(() => pushRemote?.());
+    await flushFrame();
+    expect(screen.getByRole('heading', { name: 'On its way' })).not.toHaveFocus();
   });
 });

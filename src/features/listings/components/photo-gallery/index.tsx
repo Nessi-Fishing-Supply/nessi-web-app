@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import type { Swiper as SwiperInstance } from 'swiper';
 import 'swiper/css';
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import { HiChevronLeft, HiChevronRight, HiOutlinePhotograph } from 'react-icons/hi';
 import styles from './photo-gallery.module.scss';
 import type { ListingPhoto } from '@/features/listings/types/listing-photo';
@@ -19,6 +20,34 @@ interface PhotoGalleryProps {
 
 const IMAGE_SIZES = '(max-width: 480px) 100vw, (max-width: 768px) 80vw, 600px';
 
+/**
+ * Loading order: photo 1 is the listing page's LCP element at every width, so it is the page's
+ * one preloaded, high-priority image. Photo 2 is mounted once the browser is idle after that, so a
+ * first swipe lands on a photo already there. Every later photo is mounted when the one before it
+ * is shown (on demand), never all at once: a seven-photo listing used to fetch seven full images
+ * up front on a throttled phone. The thumbnail rail uses the 512px `thumbs/` variant.
+ */
+function useLoadedThrough(currentIndex: number, enabled: boolean) {
+  const [loadedThrough, setLoadedThrough] = useState(0);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const idle =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback.bind(window)
+        : (callback: () => void) => window.setTimeout(callback, 1);
+    const cancel =
+      typeof window.cancelIdleCallback === 'function'
+        ? window.cancelIdleCallback.bind(window)
+        : window.clearTimeout.bind(window);
+    const handle = idle(() => setLoadedThrough((through) => Math.max(through, 1)));
+    return () => cancel(handle);
+  }, [enabled]);
+
+  // Once someone has moved past photo 1, keep one photo ahead of the one shown.
+  return currentIndex === 0 ? loadedThrough : Math.max(loadedThrough, currentIndex + 1);
+}
+
 export default function PhotoGallery({
   photos,
   title,
@@ -28,6 +57,7 @@ export default function PhotoGallery({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
   const hasMultiple = photos.length > 1;
+  const loadedThrough = useLoadedThrough(currentIndex, hasMultiple);
   const soldMark = isSold ? <span className={styles.soldMark}>Sold</span> : null;
 
   // Empty state — no photos
@@ -58,13 +88,14 @@ export default function PhotoGallery({
           }}
           aria-label={`View ${title} photo full screen`}
         >
-          <Image
+          <Photo
             src={photo.image_url}
             alt={`${title} photo`}
             fill
             sizes={IMAGE_SIZES}
             style={{ objectFit: 'cover' }}
-            priority
+            preload
+            data-lcp="listing-photo"
           />
         </div>
         {soldMark}
@@ -89,8 +120,8 @@ export default function PhotoGallery({
             aria-label={`Show photo ${index + 1} of ${photos.length}`}
             aria-current={index === currentIndex ? 'true' : undefined}
           >
-            <Image
-              src={photo.thumbnail_url ?? photo.image_url}
+            <Photo
+              {...listingThumbnail(photo.image_url, photo.thumbnail_url)!}
               alt=""
               fill
               sizes="64px"
@@ -122,14 +153,17 @@ export default function PhotoGallery({
                   tabIndex={index === currentIndex ? undefined : -1}
                   aria-label={`View photo ${index + 1} of ${photos.length} full screen`}
                 >
-                  <Image
-                    src={photo.image_url}
-                    alt={`${title} photo ${index + 1}`}
-                    fill
-                    sizes={IMAGE_SIZES}
-                    style={{ objectFit: 'cover' }}
-                    priority={index === 0}
-                  />
+                  {index <= loadedThrough ? (
+                    <Photo
+                      src={photo.image_url}
+                      alt={`${title} photo ${index + 1}`}
+                      fill
+                      sizes={IMAGE_SIZES}
+                      style={{ objectFit: 'cover' }}
+                      preload={index === 0}
+                      data-lcp={index === 0 ? 'listing-photo' : undefined}
+                    />
+                  ) : null}
                 </button>
               </SwiperSlide>
             ) : null,

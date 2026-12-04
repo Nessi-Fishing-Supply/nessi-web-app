@@ -8,6 +8,7 @@ import FilterPanel from '@/features/listings/components/filter-panel';
 import SortSelect from '@/features/listings/components/sort-select';
 import { useSearchListingsInfinite } from '@/features/listings/hooks/use-search';
 import { useSearchFilters } from '@/features/listings/hooks/use-search-filters';
+import { resultsQueryFilters } from '@/features/listings/services/search-params';
 import type { ListingCategory } from '@/features/listings/types/listing';
 import { LG_MEDIA_QUERY, useMediaQuery } from '@/features/shared/hooks/use-media-query';
 import { useSuppressSellBand } from '@/features/shell/hooks/use-suppress-sell-band';
@@ -45,10 +46,13 @@ export default function FilteredResults({ category, describeCount, empty }: Filt
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const query = filters.q ?? '';
-  const sort = filters.sort || (query ? 'relevance' : 'newest');
+  // The same request the server page made for the first page of results (search-params.ts), so
+  // the results it put in the cache are found under this key and nothing is fetched on mount.
+  const requested = resultsQueryFilters(filters, category);
+  const sort = requested.sort ?? 'newest';
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useSearchListingsInfinite({ ...filters, ...(category && { category: [category] }), sort });
+    useSearchListingsInfinite(requested);
 
   const listings = data?.pages.flatMap((page) => page.listings) ?? [];
   // Every page carries the size of the whole result set; the first one is enough for the counter.
@@ -122,6 +126,8 @@ export default function FilteredResults({ category, describeCount, empty }: Filt
               page's <h1> straight to them (audit A-M3). */}
           <h2 className="sr-only">Results</h2>
           <ResultsGrid
+            // Search's LCP is the first card; a category page's is its hero (the one preload).
+            preloadFirst={!category}
             listings={listings}
             isLoading={isLoading}
             hasMore={!!hasNextPage}
@@ -131,6 +137,7 @@ export default function FilteredResults({ category, describeCount, empty }: Filt
             empty={
               hasActiveFilters ? (
                 <EmptyState
+                  headingLevel={3}
                   icon={<HiOutlineFilter />}
                   message="Nothing matches those filters"
                   description="Loosen a filter or two and the gear will come back."

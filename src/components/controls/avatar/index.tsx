@@ -27,8 +27,6 @@ interface AvatarProps {
    * the avatar only while a photo renders; initials are always named by `name`.
    */
   alt?: string;
-  /** Preload the photo: the avatar is the page's LCP candidate (a profile header). */
-  priority?: boolean;
 }
 
 /**
@@ -113,7 +111,6 @@ export default function Avatar({
   dotLabel,
   decorative = false,
   alt,
-  priority = false,
 }: AvatarProps) {
   const base = typeof size === 'string' ? size : size.base;
   const md = typeof size === 'string' ? null : size.md;
@@ -151,7 +148,6 @@ export default function Avatar({
           src={imageUrl}
           alt={decorative ? '' : label}
           fill
-          priority={priority}
           sizes={sizes}
           style={{ objectFit: 'cover' }}
           className={styles.image}

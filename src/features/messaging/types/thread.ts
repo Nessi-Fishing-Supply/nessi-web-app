@@ -48,6 +48,12 @@ export type ThreadWithParticipants = MessageThread & {
    * nothing about who blocked whom; the composer shows `THREAD_UNAVAILABLE_MESSAGE`.
    */
   can_send?: boolean;
+  /**
+   * Single-thread reads only: true when a block would close this conversation but an order between
+   * the two is still in flight, so it stays open for that order. The thread shows
+   * `ORDER_ONLY_THREAD_NOTICE` to both sides.
+   */
+  order_only?: boolean;
 };
 
 export type CreateThreadResult = {

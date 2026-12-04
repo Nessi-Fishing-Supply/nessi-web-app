@@ -13,7 +13,7 @@ export default function CreateShop() {
       <div className={styles.page}>
         <h1 className={styles.title}>Create your shop</h1>
         <SkeletonGroup label="Loading">
-          <Skeleton height={320} radius="lg" />
+          <Skeleton height="dimension-lg" radius="lg" />
         </SkeletonGroup>
       </div>
     );

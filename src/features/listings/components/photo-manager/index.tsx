@@ -131,7 +131,7 @@ export default function PhotoManager({
       return `Photo moved to position ${to} of ${total}.${to === 1 ? ' It is now the cover photo.' : ''}`;
     },
     onDragCancel: ({ active }) =>
-      `Moving cancelled. Photo ${positionOf(active.id)} stayed where it was.`,
+      `Moving canceled. Photo ${positionOf(active.id)} stayed where it was.`,
   };
 
   const processFiles = useCallback(

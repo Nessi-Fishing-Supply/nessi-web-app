@@ -53,6 +53,10 @@
   isolation: isolate;
   text-decoration: none;
 
+  // The frame the photo fades in from: the dark ground of a photo-less tile, so the white label
+  // keeps its contrast before and while the photograph arrives (components/media/photo).
+  background-color: var(--surface-nav);
+
   @include breakpoint(md) {
     aspect-ratio: 1;
 

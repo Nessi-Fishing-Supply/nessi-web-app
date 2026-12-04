@@ -39,14 +39,14 @@ export default function ProfileHeader({
 }: ProfileHeaderProps) {
   return (
     <header className={styles.header}>
-      {/* 112px on a phone, 144px from md; the photo is the page's LCP candidate. */}
+      {/* 112px on a phone, 144px from md. Never preloaded: it is above the fold but it is not
+          the page's LCP element (the first listing card is), and a second preload competes. */}
       <Avatar
         name={name}
         alt={avatarAlt}
         imageUrl={avatarUrl ?? undefined}
         isShop={isShop}
         size={{ base: '2xl', md: '3xl' }}
-        priority
       />
 
       <div className={styles.info}>

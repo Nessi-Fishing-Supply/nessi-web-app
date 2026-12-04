@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import IntentLink from '@/components/navigation/intent-link';
 import { HiCamera } from 'react-icons/hi';
 import Avatar from '@/components/controls/avatar';
 import TypeBadge from '@/features/messaging/components/type-badge';
@@ -50,7 +50,7 @@ export default function ThreadRow({ thread, currentUserId, isActive, basePath }:
   const href = basePath ? `${basePath}/${thread.id}` : `/dashboard/messages/${thread.id}`;
 
   return (
-    <Link href={href} className={`${styles.row}${isActive ? ` ${styles.active}` : ''}`}>
+    <IntentLink href={href} className={`${styles.row}${isActive ? ` ${styles.active}` : ''}`}>
       <div className={styles.avatarWrap}>
         <Avatar name={displayName} imageUrl={displayAvatar} size="md" isOnline={otherIsOnline} />
       </div>
@@ -80,6 +80,6 @@ export default function ThreadRow({ thread, currentUserId, isActive, basePath }:
           </>
         )}
       </div>
-    </Link>
+    </IntentLink>
   );
 }

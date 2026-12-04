@@ -30,7 +30,9 @@ vi.mock('@/libs/supabase/admin', () => ({
       chain(() => ({ data: table === 'reservations' ? db.reservations : [], error: null })),
   }),
 }));
-vi.mock('@/features/blocks', () => ({ isBlockedByServer: vi.fn(async () => false) }));
+vi.mock('@/features/blocks/services/trade-access-server', () => ({
+  blockedListingIdsForBuyer: vi.fn(async () => new Set()),
+}));
 
 import { getCartServer, validateCartServer } from '../cart-server';
 

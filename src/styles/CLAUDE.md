@@ -290,6 +290,8 @@ vs `bottom: 0`, both padding with `--shell-bottom-safe`).
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

@@ -1,8 +1,9 @@
 'use client';
 
 import { useRef, useState, type TouchEvent } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import IntentLink from '@/components/navigation/intent-link';
 import {
   HiOutlineCamera,
   HiOutlineDotsVertical,
@@ -75,7 +76,10 @@ export default function ListingRow({
   // A `reserved` row whose hold has lapsed is on sale again: it reads, and acts, as Active.
   const status: ListingStatus =
     listing.status === 'reserved' && !onHold ? 'active' : (listing.status as ListingStatus);
-  const thumbnail = listing.listing_photos?.[0]?.thumbnail_url ?? listing.cover_photo_url;
+  const thumbnail = listingThumbnail(
+    listing.listing_photos?.[0]?.image_url ?? listing.cover_photo_url,
+    listing.listing_photos?.[0]?.thumbnail_url,
+  );
   const daysListed = daysSince(listing.published_at ?? listing.created_at);
   const isDraft = status === 'draft';
   const isSold = status === 'sold';
@@ -132,7 +136,7 @@ export default function ListingRow({
   }
 
   const thumbnailContent = thumbnail ? (
-    <Image src={thumbnail} alt={listing.title} fill sizes="52px" style={{ objectFit: 'cover' }} />
+    <Photo {...thumbnail} alt={listing.title} fill sizes="52px" style={{ objectFit: 'cover' }} />
   ) : (
     <span className={styles.thumbnailEmpty} aria-hidden="true">
       <HiOutlineCamera />
@@ -149,10 +153,10 @@ export default function ListingRow({
           inert={!isSwipeOpen}
           data-revealed={translateX < 0 ? 'true' : undefined}
         >
-          <Link href={editHref} className={styles.swipeEdit} onClick={closeSwipe}>
+          <IntentLink href={editHref} className={styles.swipeEdit} onClick={closeSwipe}>
             <HiOutlinePencil aria-hidden="true" />
             Edit
-          </Link>
+          </IntentLink>
           <button
             type="button"
             data-swipe-action="delete"
@@ -183,18 +187,23 @@ export default function ListingRow({
         {hasDetailPage ? (
           // The title beside it links to the same page, so this one is redundant to a screen
           // reader and is taken out of both the tab order and the accessibility tree.
-          <Link href={detailHref} className={styles.thumbnail} tabIndex={-1} aria-hidden="true">
+          <IntentLink
+            href={detailHref}
+            className={styles.thumbnail}
+            tabIndex={-1}
+            aria-hidden="true"
+          >
             {thumbnailContent}
-          </Link>
+          </IntentLink>
         ) : (
           <span className={styles.thumbnail}>{thumbnailContent}</span>
         )}
 
         <div className={styles.info}>
           {hasDetailPage ? (
-            <Link href={detailHref} className={styles.title}>
+            <IntentLink href={detailHref} className={styles.title}>
               {listing.title}
-            </Link>
+            </IntentLink>
           ) : (
             <p className={styles.title}>{listing.title}</p>
           )}
@@ -226,10 +235,10 @@ export default function ListingRow({
 
         <div className={styles.trailing}>
           {isDraft ? (
-            <Link href={editHref} className={styles.resume}>
+            <IntentLink href={editHref} className={styles.resume}>
               Resume
               <span className="sr-only"> {listing.title}</span>
-            </Link>
+            </IntentLink>
           ) : isPriceEditable ? (
             <button
               type="button"

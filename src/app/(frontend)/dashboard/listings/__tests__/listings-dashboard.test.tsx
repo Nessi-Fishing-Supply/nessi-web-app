@@ -4,7 +4,7 @@ import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-li
 
 import type { SellerListing } from '@/features/listings/types/listing';
 import { FetchError } from '@/libs/fetch-error';
-import ListingsDashboard from '../page';
+import ListingsDashboard from '../listings-dashboard';
 
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({

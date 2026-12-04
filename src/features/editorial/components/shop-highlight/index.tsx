@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
 import { HiStar } from 'react-icons/hi';
 import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
@@ -19,6 +19,13 @@ import styles from './shop-highlight.module.scss';
  * The SHOP badge follows the tinted-chip idiom the owner approved for ConditionBadge: white
  * on an accent-500 fill measured 3.03:1, and 10px uppercase is normal text.
  */
+
+/** Preview tile widths by how many tiles share the row (the card spans the page column). */
+const PREVIEW_SIZES: Record<number, string> = {
+  1: '(max-width: 1199px) 100vw, 1120px',
+  2: '(max-width: 767px) 45vw, 550px',
+  3: '(max-width: 767px) 30vw, 370px',
+};
 
 interface ShopHighlightProps {
   shopName: string;
@@ -50,13 +57,13 @@ export default function ShopHighlight({
   return (
     <article className={`${styles.card}${className ? ` ${className}` : ''}`}>
       <div className={styles.hero}>
-        <Image
+        {/* Lazy, never preloaded: this block sits thousands of pixels down Home. */}
+        <Photo
           src={heroImage}
           alt={`${shopName} shop`}
           fill
-          sizes="(max-width: 768px) 100vw, 50vw"
+          sizes="(max-width: 1199px) 100vw, 1120px"
           style={{ objectFit: 'cover' }}
-          priority
         />
         <div className={styles.heroOverlay} aria-hidden="true" />
         <span className={styles.shopBadge}>Shop</span>
@@ -87,11 +94,13 @@ export default function ShopHighlight({
           <div className={styles.previewGrid} data-count={Math.min(previewItems.length, 3)}>
             {previewItems.slice(0, 3).map((item, index) => (
               <div key={index} className={styles.previewItem}>
-                <Image
+                {/* Full image, not the 512px thumbnail: from md a tile is ~350px wide at 16:9,
+                    past what a 512px square crop holds at DPR 2. */}
+                <Photo
                   src={item.image}
                   alt=""
                   fill
-                  sizes="(max-width: 480px) 33vw, 120px"
+                  sizes={PREVIEW_SIZES[Math.min(previewItems.length, 3)] ?? PREVIEW_SIZES[3]}
                   style={{ objectFit: 'cover' }}
                 />
                 <span className={styles.previewPrice}>{formatPrice(item.price)}</span>

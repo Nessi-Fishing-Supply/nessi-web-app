@@ -168,7 +168,10 @@ describe('SellerOrderPanel', () => {
     const props = { payoutsReady: false, onClose: noop, onShip: noop, onMarkPickedUp: noop };
     const { rerender } = render(<SellerOrderPanel order={order()} {...props} />);
     // Where the ship dialog hands focus back when it closes.
-    screen.getByRole('button', { name: 'Mark as shipped' }).focus();
+    const ship = screen.getByRole('button', { name: 'Mark as shipped' });
+    ship.focus();
+    // This user acted in the panel (recorded without running the button's own handler).
+    fireEvent.click(ship.parentElement!);
     rerender(
       <SellerOrderPanel
         order={order({

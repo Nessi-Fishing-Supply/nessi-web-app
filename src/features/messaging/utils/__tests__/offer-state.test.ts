@@ -3,7 +3,9 @@ import type { Offer } from '@/features/messaging/types/offer';
 import {
   acceptedOfferResolution,
   effectiveOfferStatus,
+  lapsedCheckoutOutcome,
   listingAvailability,
+  listingOfferOutcomeText,
   offerAddressee,
   offerRoleFor,
   pickLiveOffer,
@@ -25,6 +27,8 @@ function offer(overrides: Partial<Offer> = {}): Offer {
     amount_cents: 8000,
     consumed_at: null,
     consumed_order_id: null,
+    ended_at: null,
+    ended_reason: null,
     status: 'pending',
     expires_at: later(20),
     parent_offer_id: null,
@@ -167,5 +171,47 @@ describe('a used, sold-elsewhere or lapsed accepted offer', () => {
   it('is nothing to resolve while the window is open and the item is available', () => {
     expect(acceptedOfferResolution(accepted(), BUYER, 'available', NOW)).toBeNull();
     expect(acceptedOfferResolution(offer(), BUYER, 'sold', NOW)).toBeNull();
+  });
+});
+
+describe('offer outcome text: one source for the thread, the notifications and the cron', () => {
+  it('words a listing that sold or was taken down the same way everywhere', () => {
+    expect(listingOfferOutcomeText('Daiwa reel', 'sold')).toEqual({
+      buyer: 'Daiwa reel. It sold to another buyer, so this offer has ended.',
+      seller: 'Daiwa reel. Sold to another buyer.',
+      threadLine: 'It sold to another buyer, so this offer has ended.',
+    });
+    expect(listingOfferOutcomeText('Daiwa reel', 'unavailable')).toEqual({
+      buyer: 'Daiwa reel. No longer listed, so this offer has ended.',
+      seller: 'Daiwa reel. No longer listed, so this offer has ended.',
+      threadLine: 'No longer listed, so this offer has ended.',
+    });
+  });
+
+  it('says "back at its asking price" only when the listing is still for sale', () => {
+    expect(lapsedCheckoutOutcome('available')).toEqual({
+      threadLine:
+        'The checkout window for this offer closed. The listing is back at its asking price.',
+      notifyLapse: true,
+    });
+  });
+
+  it('closes a lapsed checkout on a sold or delisted listing with the settled wording, unnotified', () => {
+    // settleListingOffersServer already told both parties when the listing left the market.
+    expect(lapsedCheckoutOutcome('sold')).toEqual({
+      threadLine: 'It sold to another buyer, so this offer has ended.',
+      notifyLapse: false,
+    });
+    expect(lapsedCheckoutOutcome('unavailable')).toEqual({
+      threadLine: 'No longer listed, so this offer has ended.',
+      notifyLapse: false,
+    });
+  });
+
+  it('gives the resolution card the same headline as the settled notification', () => {
+    const accepted = offer({ status: 'accepted', expires_at: later(2) });
+    expect(acceptedOfferResolution(accepted, BUYER, 'unavailable', NOW)?.title).toBe(
+      'No longer listed',
+    );
   });
 });

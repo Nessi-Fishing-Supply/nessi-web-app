@@ -1,5 +1,7 @@
 @use '@/styles/ds' as *;
 
+/* Mirrors account-hub.module.scss: the same gaps, and at lg the same 3fr / 2fr columns. */
+
 .root {
   @include stack(var(--spacing-700));
 }
@@ -14,6 +16,26 @@
   flex: 1;
 }
 
+.columns {
+  @include stack(var(--spacing-700));
+
+  @include breakpoint(lg) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.column {
+  @include stack(var(--spacing-700));
+
+  min-width: 0;
+}
+
+.section {
+  @include stack(var(--spacing-300));
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -25,6 +47,35 @@
   }
 }
 
-.rows {
-  @include stack(var(--spacing-300));
+/* A KPI tile's own card (KpiStatTile: surface-card, shadow-200) around its label and figure. */
+.tile {
+  @include stack(var(--spacing-200));
+  @include surface-card($elevation: var(--shadow-200));
+}
+
+/* HubQuickActions' grid: one column, two from md. */
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-300);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-400);
+  }
+}
+
+/* HubActivity's raised card and its rows (the same anatomy as its own loading state). */
+.activity {
+  @include stack(var(--spacing-50));
+  @include surface-card($padding: null, $elevation: var(--shadow-100));
+
+  padding: var(--spacing-100);
+}
+
+.activityRow {
+  @include cluster(var(--spacing-300), $align: flex-start);
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-400);
 }

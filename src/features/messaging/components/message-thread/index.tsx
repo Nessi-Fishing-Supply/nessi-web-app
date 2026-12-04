@@ -5,7 +5,12 @@ import Avatar from '@/components/controls/avatar';
 import MessageNode from '@/features/messaging/components/message-node';
 import ListingNode from '@/features/messaging/components/message-node/listing-node';
 import ImageNode from '@/features/messaging/components/message-node/image-node';
-import PhotoViewer from '@/components/layout/photo-viewer';
+import dynamic from 'next/dynamic';
+import { useDeferredMount } from '@/features/shell/hooks/use-deferred-mount';
+
+// The viewer brings Swiper and its zoom module: split out, mounted once the thread is idle or the
+// moment an image is opened, so the inbox's first load does not carry it.
+const PhotoViewer = dynamic(() => import('@/components/layout/photo-viewer'), { ssr: false });
 import OfferBubble from '@/features/messaging/components/offer-bubble';
 import type { MessageWithSender } from '@/features/messaging/types/message';
 import type { ImageAttachment } from '@/features/messaging/types/message';
@@ -105,6 +110,7 @@ export default function MessageThread({
   const [lightboxImages, setLightboxImages] = useState<ImageAttachment[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const viewerMounted = useDeferredMount(lightboxOpen);
 
   const handleImageClick = useCallback((images: ImageAttachment[], index: number) => {
     setLightboxImages(images);
@@ -125,17 +131,19 @@ export default function MessageThread({
       role="log"
       aria-live="polite"
     >
-      <PhotoViewer
-        isOpen={lightboxOpen}
-        onClose={handleLightboxClose}
-        items={lightboxImages.map((image, index) => ({
-          id: image.url,
-          src: image.url,
-          alt: image.alt ?? `Image ${index + 1} of ${lightboxImages.length}`,
-        }))}
-        initialIndex={lightboxIndex}
-        label="Image viewer"
-      />
+      {viewerMounted ? (
+        <PhotoViewer
+          isOpen={lightboxOpen}
+          onClose={handleLightboxClose}
+          items={lightboxImages.map((image, index) => ({
+            id: image.url,
+            src: image.url,
+            alt: image.alt ?? `Image ${index + 1} of ${lightboxImages.length}`,
+          }))}
+          initialIndex={lightboxIndex}
+          label="Image viewer"
+        />
+      ) : null}
       {messages.map((message, index) => {
         const prevMessage = index > 0 ? messages[index - 1] : null;
         const showSeparator =

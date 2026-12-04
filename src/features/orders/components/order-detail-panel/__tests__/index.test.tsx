@@ -1,6 +1,6 @@
 /// <reference types="@testing-library/jest-dom" />
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import OrderDetailPanel from '../index';
 import type { OrderWithListing } from '@/features/orders/types/order';
 
@@ -159,6 +159,8 @@ describe('OrderDetailPanel (buyer)', () => {
     const { rerender } = render(<OrderDetailPanel order={shipped} onClose={() => {}} />);
     const arrived = screen.getByRole('button', { name: 'It arrived' });
     arrived.focus();
+    // This user acted in the panel (recorded without running the button's own handler).
+    fireEvent.click(arrived.parentElement!);
     rerender(
       <OrderDetailPanel
         order={{

@@ -19,6 +19,8 @@
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "e2e:phone": "playwright test -c e2e/playwright.config.ts --project=phone",
     "e2e:desktop": "playwright test -c e2e/playwright.config.ts --project=desktop",
+    "e2e:perf": "E2E_PERF=1 playwright test -c e2e/playwright.config.ts --project=perf",
+    "perf:budget": "node scripts/perf-budget.mjs",
     "audit:contrast": "node scripts/contrast-audit.mjs",
     "smoke:shell": "node scripts/shell-smoke.mjs",
     "audit:capture": "node scripts/audit-capture.mjs",

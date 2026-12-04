@@ -89,6 +89,11 @@ export interface OrderFulfillmentStore {
    * `ListingUnavailableError` when the database refuses the sale.
    */
   createOrder(input: CreateOrderInput): Promise<string | null>;
+  /**
+   * True when the buyer and the seller (a shop's owner) have blocked each other, either way, since
+   * the checkout started. The line is refused and refunded like a line that can no longer be sold.
+   */
+  isTradeBlocked?(buyerId: string, line: CheckoutLine): Promise<boolean>;
   /** Who to tell about a sale: the shop's Orders staff for a shop listing, else the member. */
   getSellerRecipients?(sellerId: string | null, shopId: string | null): Promise<string[]>;
   completeCheckout(
@@ -212,6 +217,10 @@ export async function fulfillCheckoutPayment({
     const state = await store.getListingState(line.listingId);
     let orderId: string | null = null;
     let sellable = canStillSell(state, checkout.buyerId, line.quantity);
+    // The last line of defense: a block made while the buyer was paying refuses the line.
+    if (sellable && store.isTradeBlocked && (await store.isTradeBlocked(checkout.buyerId, line))) {
+      sellable = false;
+    }
 
     if (sellable) {
       try {

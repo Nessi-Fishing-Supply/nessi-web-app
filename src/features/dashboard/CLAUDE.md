@@ -31,11 +31,38 @@
 > member's own listings and gear they bought (`context: 'recently_viewed'` on
 > `/api/listings/recommendations`).
 
+> **2026-12-03 (perf follow-up, audit P-4): one summary.** The hub's first paint is one read:
+> `public.get_dashboard_summary(p_shop_id)` (migration `20261203001400`, SECURITY INVOKER, access
+> tests in `supabase/tests/dashboard_summary_access.sql`) returns listing counts, the seller's
+> orders (lifecycle fields), the buyer's orders in motion, live offers, saved / following / unread
+> counts, pending invites and the five latest activity rows (shop context: only those about the
+> shop's orders and listings; a block the role may not see is `null`). `buildDashboardSummary`
+> (`utils/`) runs `deriveHubStats` and `hubSectionOrder` over it. Server: `getDashboardSummaryServer`
+> (`services/dashboard-summary-server.ts`); browser: `GET /api/dashboard/summary` (context from
+> `X-Nessi-Context`, membership checked with `getShopMemberWithRole`) through
+> `useDashboardSummary(contextKey)`, key `['dashboard', 'summary', 'member' | 'shop:<id>']`. The
+> page prefetches it with identity in member context and renders the hub in the server HTML when
+> the `nessi-ctx` cookie (mirrored by the context store) says `member`. `useHubSummary` now calls
+> only identity, shop + permissions, the summary, and (shop, Members) ownership transfer and team
+> size; the matrix below predates this. `HubSkeleton` takes `variant` (`buyer` / `seller` / `shop`)
+> and mirrors that hub's sections and action counts. **Invalidation:** `wireDashboardSummaryInvalidation`
+> (`utils/summary-invalidation.ts`, wired in `src/libs/query-client.ts`) invalidates the summary
+> whenever a source family is invalidated (`listings`, `orders`, `offers`, `messages`,
+> `watchlist`, `follows`, `notifications`, `members`, `shops`, `stripe`; Realtime included) and
+> after every successful mutation (covers optimistic-only ones: save, follow, mark read).
+> `utils/shop-activity.ts` is gone (the database filters shop activity).
+
 The **Account Hub** at `/dashboard` — a single-column page (max-width `var(--width-column)`) built from
 the finished DS dashboard components with **zero new endpoints**. It composes existing feature queries
 through one hook rather than adding an API surface of its own.
 
-`src/app/(frontend)/dashboard/page.tsx` is a thin `'use client'` wrapper that renders `<AccountHub />`.
+`src/app/(frontend)/dashboard/page.tsx` is a server component: it prefetches the reads that decide
+the hub's layout (identity, buyer orders, and member sales for sellers) through
+`services/dashboard-prefetch.ts` into a `HydrationBoundary`, then renders `<AccountHub />`. The
+dashboard `layout.tsx` seeds the session (`AuthSeed`) and prefetches identity for every dashboard
+page. Prefetches are member-context only, user-scoped (never the admin client) and per request.
+`useHubSummary().layoutPending` keeps `HubSkeleton` (the hub's own two-column geometry) up until
+those reads and live offers land, so the hub lays out once instead of section by section.
 `AccountHub` renders a plain `<div>` root carrying the page `<h1>` (inside `HubHeader`) — the shell owns
 `<main>`, so the hub must never add one. Everything context-dependent sits behind `useIsMounted()` and
 `!authLoading`, and shop context additionally waits for `permsReady`.
@@ -258,10 +285,5 @@ suppresses itself.
 
 ## Future
 
-A single `GET /api/dashboard/summary` — context-aware via the `X-Nessi-Context` header, validated with
-`requireShopPermission(request, 'listings', 'view')`, cached under `['dashboard', 'summary', contextKey]`
-— would collapse the ~16 requests above into one and unlock shop sales, pending offers and price-drop
-counts. Deferred by design for SP1.
-
-`services/analytics.ts` and `hooks/use-dashboard.ts` are the names reserved for it. Neither file exists
-yet.
+The summary endpoint exists (see the 2026-12-03 perf note at the top). Price-drop counts are not
+in it yet.

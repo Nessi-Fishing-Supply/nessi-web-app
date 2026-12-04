@@ -44,9 +44,9 @@ export default function RolesPermissionsPage() {
       <div className={styles.page}>
         <h1 className={styles.title}>Roles &amp; permissions</h1>
         <SkeletonGroup label="Loading roles and permissions" className={styles.roles}>
-          <Skeleton height={160} radius="lg" />
-          <Skeleton height={240} radius="lg" />
-          <Skeleton height={120} radius="lg" />
+          <Skeleton height="spacing-1200" radius="lg" />
+          <Skeleton height="dimension-sm" radius="lg" />
+          <Skeleton height="thumb-2xl" radius="lg" />
         </SkeletonGroup>
       </div>
     );

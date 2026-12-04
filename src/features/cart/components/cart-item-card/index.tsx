@@ -1,7 +1,8 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import IntentLink from '@/components/navigation/intent-link';
 import { HiOutlineLocationMarker, HiOutlineX } from 'react-icons/hi';
 
 import Button from '@/components/controls/button';
@@ -64,18 +65,24 @@ export default function CartItemCard({
     <article className={styles.card}>
       {/* The title link below is the accessible name for this destination; the photo is a second,
           pointer-only target for the same place, so it stays out of the tab order. */}
-      <Link href={href} className={styles.thumbnail} tabIndex={-1} aria-hidden="true">
+      <IntentLink href={href} className={styles.thumbnail} tabIndex={-1} aria-hidden="true">
         {thumbnailUrl ? (
-          <Image src={thumbnailUrl} alt="" fill sizes="80px" style={{ objectFit: 'cover' }} />
+          <Photo
+            {...listingThumbnail(thumbnailUrl)!}
+            alt=""
+            fill
+            sizes="80px"
+            style={{ objectFit: 'cover' }}
+          />
         ) : (
           <div className={styles.thumbnailPlaceholder} />
         )}
-      </Link>
+      </IntentLink>
 
       <div className={styles.content}>
-        <Link href={href} className={styles.title}>
+        <IntentLink href={href} className={styles.title}>
           {listing.title}
-        </Link>
+        </IntentLink>
 
         <div className={styles.meta}>
           <ConditionBadge condition={listing.condition} size="sm" />

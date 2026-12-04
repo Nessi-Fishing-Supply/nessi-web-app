@@ -869,31 +869,63 @@ WHERE id::text LIKE 'b00000%'
   AND shipping_paid_by IS NOT NULL
   AND (weight_oz IS NULL OR weight_oz <= 0);
 
--- A second photo for any live listing with fewer than two: the first unused photograph of the
--- same kind of gear from another seeded listing (any listing when the category has no other).
+-- A second photo for each live listing the photos above leave with one. Each is chosen by hand:
+-- a photograph already in the seed files of the same kind of gear, or, where nothing else shows
+-- that kind of item, the listing's own photo at a square crop (`h=1200&crop=entropy`). Until
+-- 2026-12-03 this statement borrowed "the first unused photo" of any listing in the category,
+-- which put mismatched gear on seeded listings and, on a used local database, other people's test
+-- uploads. The UPDATE replaces such a borrowed photo in place on a database seeded before then;
+-- the INSERT adds the photo where it is missing. A second apply changes nothing.
+WITH second_photo(listing_id, image_url) AS (VALUES
+  ('b0000001-0000-4000-8000-000000000001', 'https://images.unsplash.com/photo-1759259639638-0202c16b9458?w=1200&q=75&fm=jpg&fit=crop'), -- spinning rod (Ugly Stik)
+  ('b0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1529230117010-b6c436154f25?w=1200&q=75&fm=jpg&fit=crop'), -- spinning rod (St. Croix)
+  ('b0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1657071825728-390f4dad9b31?w=1200&q=75&fm=jpg&fit=crop'), -- fly rod (Orvis Clearwater, second photo)
+  ('b0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1624218656926-da680b8127c9?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other spincast combo
+  ('b0000009-0000-4000-8000-000000000009', 'https://images.unsplash.com/photo-1613742518061-7b65f85ec418?w=1200&q=75&fm=jpg&fit=crop'), -- steelhead rod (the float rod's third photo)
+  ('b0000010-0000-4000-8000-000000000010', 'https://images.unsplash.com/photo-1687143011322-67bcdb248d65?w=1200&q=75&fm=jpg&fit=crop'), -- spinning reel (Daiwa Fuego)
+  ('b0000011-0000-4000-8000-000000000011', 'https://images.unsplash.com/photo-1650081484358-b338642813c0?w=1200&q=75&fm=jpg&fit=crop'), -- spinning reel (Penn Battle)
+  ('b0000013-0000-4000-8000-000000000013', 'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=1200&q=75&fm=jpg&fit=crop'), -- baitcaster (Abu Garcia Revo)
+  ('b0000014-0000-4000-8000-000000000014', 'https://images.unsplash.com/photo-1452109436269-d410ed332571?w=1200&q=75&fm=jpg&fit=crop'), -- fly reel (Lamson, second photo)
+  ('b0000015-0000-4000-8000-000000000015', 'https://images.unsplash.com/photo-1729362337858-49794cc5aa22?w=1200&q=75&fm=jpg&fit=crop'), -- vintage spinning reel (Mitchell, second photo)
+  ('b0000017-0000-4000-8000-000000000017', 'https://images.unsplash.com/photo-1593442998882-7cb49031174b?w=1200&q=75&fm=jpg&fit=crop'), -- spinning reel (Stradic)
+  ('b0000019-0000-4000-8000-000000000019', 'https://images.unsplash.com/photo-1592929043000-fbea34bc8ad5?w=1200&q=75&fm=jpg&fit=crop'), -- spinners (the spoon and spinner lot)
+  ('b0000023-0000-4000-8000-000000000023', 'https://images.unsplash.com/photo-1762110745505-68a0a9a10d68?w=1200&q=75&fm=jpg&fit=crop'), -- crankbait (lipless crankbait)
+  ('b0000025-0000-4000-8000-000000000025', 'https://images.unsplash.com/photo-1762110807986-1f71d85df1bb?w=1200&q=75&fm=jpg&fit=crop'), -- crankbait
+  ('b0000026-0000-4000-8000-000000000026', 'https://images.unsplash.com/photo-1592928230658-87ab4b4141a6?w=1200&q=75&fm=jpg&fit=crop'), -- spoons (the spoon lot, second photo)
+  ('b0000031-0000-4000-8000-000000000031', 'https://images.unsplash.com/photo-1687873560542-c89c0605ef44?w=1200&q=75&fm=jpg&fit=crop'), -- dry flies (stimulators)
+  ('b0000035-0000-4000-8000-000000000035', 'https://images.unsplash.com/photo-1689709112699-779cbf0eb1f5?w=1200&q=75&fm=jpg&fit=crop'), -- landing net (wooden net)
+  ('b0000036-0000-4000-8000-000000000036', 'https://images.unsplash.com/photo-1783464553842-96bec1c4d8e7?w=1200&q=75&fm=jpg&fit=crop'), -- terminal tackle (the Plano set, second photo)
+  ('b0000038-0000-4000-8000-000000000038', 'https://images.unsplash.com/photo-1502312288937-ab7650a1ed41?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other cast net
+  ('b0000040-0000-4000-8000-000000000040', 'https://images.unsplash.com/photo-1692617986895-383082fe0f84?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other braid
+  ('b0000041-0000-4000-8000-000000000041', 'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1200&q=75&fm=jpg&fit=crop'), -- fly line (the Amplitude listing's photo)
+  ('b0000042-0000-4000-8000-000000000042', 'https://images.unsplash.com/photo-1692617986895-383082fe0f84?w=1200&q=75&fm=jpg&fit=crop'), -- line spool (PowerPro braid)
+  ('b0000044-0000-4000-8000-000000000044', 'https://images.unsplash.com/photo-1505852959938-8193566b2f8e?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other jacket
+  ('b0000045-0000-4000-8000-000000000045', 'https://images.unsplash.com/photo-1695189465737-8823832b0f97?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other hat
+  ('b0000046-0000-4000-8000-000000000046', 'https://images.unsplash.com/photo-1597957722301-dc702c4e91ec?w=1200&q=75&fm=jpg&fit=crop'), -- waders (Simms Freestone)
+  ('b0000047-0000-4000-8000-000000000047', 'https://images.unsplash.com/photo-1634540391897-f7929a7674ba?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other vest
+  ('b0000048-0000-4000-8000-000000000048', 'https://images.unsplash.com/photo-1695187101014-d34735a4a951?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other hoodie
+  ('b0000049-0000-4000-8000-000000000049', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop'), -- fish finder (Lowrance Hook)
+  ('b0000050-0000-4000-8000-000000000050', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop'), -- fish finder (Garmin Echomap)
+  ('b0000051-0000-4000-8000-000000000051', 'https://images.unsplash.com/photo-1764182160030-f274751838a3?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other flasher
+  ('b0000052-0000-4000-8000-000000000052', 'https://images.unsplash.com/photo-1676396096916-4d1849f66e45?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other GPS
+  ('b0000053-0000-4000-8000-000000000053', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop'), -- fish finder (Lowrance Hook)
+  ('b0000058-0000-4000-8000-000000000058', 'https://images.unsplash.com/photo-1503145854865-b4fb2ab87e1b?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other bait gear
+  ('b0000059-0000-4000-8000-000000000059', 'https://images.unsplash.com/photo-1761171865044-f6f959fd07ea?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy') -- own photo, square crop: no other rod rack
+), replaced AS (
+  UPDATE public.listing_photos p
+  SET image_url = s.image_url, thumbnail_url = NULL
+  FROM second_photo s
+  WHERE p.listing_id = s.listing_id::uuid
+    AND p.position = 1
+    AND p.image_url <> s.image_url
+  RETURNING p.id
+)
 INSERT INTO public.listing_photos (listing_id, image_url, thumbnail_url, position)
-SELECT l.id, donor.image_url, NULL, have.n + donor.k - 1
-FROM public.listings l
-CROSS JOIN LATERAL (
-  SELECT count(*)::int AS n FROM public.listing_photos p WHERE p.listing_id = l.id
-) have
-CROSS JOIN LATERAL (
-  SELECT d.image_url, row_number() OVER (ORDER BY d.same_category DESC, d.listing_id, d.position)::int AS k
-  FROM (
-    SELECT DISTINCT ON (p.image_url) p.image_url, p.listing_id, p.position,
-           (dl.category = l.category) AS same_category
-    FROM public.listing_photos p
-    JOIN public.listings dl ON dl.id = p.listing_id
-    WHERE p.listing_id <> l.id
-      AND p.image_url NOT IN (SELECT q.image_url FROM public.listing_photos q WHERE q.listing_id = l.id)
-    ORDER BY p.image_url, (dl.category = l.category) DESC, p.listing_id, p.position
-  ) d
-  ORDER BY d.same_category DESC, d.listing_id, d.position
-  LIMIT GREATEST(0, 2 - have.n)
-) donor
-WHERE l.id::text LIKE 'b00000%'
-  AND l.status = 'active'
-  AND l.deleted_at IS NULL
-  AND have.n < 2;
+SELECT s.listing_id::uuid, s.image_url, NULL, 1
+FROM second_photo s
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.listing_photos p
+  WHERE p.listing_id = s.listing_id::uuid AND p.position >= 1
+);
 
 COMMIT;

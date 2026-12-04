@@ -68,6 +68,7 @@ export default function TabBarItem({ item, variant = 'bar' }: TabBarItemProps) {
         aria-haspopup="dialog"
         aria-label={accessibleName}
         onClick={gate}
+        data-preload-dialog="sell auth"
       >
         {content}
       </button>

@@ -1,7 +1,8 @@
 'use client';
 
 import { useId } from 'react';
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import { HiOutlinePhotograph } from 'react-icons/hi';
 
 import Pill from '@/components/indicators/pill';
@@ -42,8 +43,8 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
     <article className={`${styles.card} ${isSelected ? styles.selected : ''}`}>
       <div className={styles.thumbnail}>
         {order.listing?.cover_photo_url ? (
-          <Image
-            src={order.listing.cover_photo_url}
+          <Photo
+            {...listingThumbnail(order.listing.cover_photo_url)!}
             alt={title}
             fill
             sizes="80px"

@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
 import Button from '@/components/controls/button';
 import styles from './maker-story-block.module.scss';
 
@@ -40,11 +40,11 @@ export default function MakerStoryBlock({
     <div className={`${styles.block}${className ? ` ${className}` : ''}`}>
       <figure className={styles.figure}>
         <div className={styles.imageWrap}>
-          <Image
+          <Photo
             src={image}
             alt={`${author} from ${shopName}`}
             fill
-            sizes="(max-width: 768px) 100vw, 200px"
+            sizes="(max-width: 767px) calc(100vw - 32px), 200px"
             style={{ objectFit: 'cover' }}
           />
         </div>

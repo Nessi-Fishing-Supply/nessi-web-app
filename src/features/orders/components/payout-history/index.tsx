@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import IntentLink from '@/components/navigation/intent-link';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { usePayoutHistory } from '@/features/orders/hooks/use-payout-history';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
@@ -62,9 +62,12 @@ export default function PayoutHistory() {
                 <td>{formatDate(t.createdAt)}</td>
                 <td>
                   {t.orderId ? (
-                    <Link href={`/dashboard/orders/${t.orderId}`} className={styles.orderLink}>
+                    <IntentLink
+                      href={`/dashboard/orders/${t.orderId}`}
+                      className={styles.orderLink}
+                    >
                       View order
-                    </Link>
+                    </IntentLink>
                   ) : (
                     <span className={styles.noOrder}>—</span>
                   )}

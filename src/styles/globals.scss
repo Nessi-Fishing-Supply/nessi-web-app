@@ -83,6 +83,12 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+
+    // Delays too: a delayed transition shortened to 0.01ms still waits out its delay, so a
+    // staggered entrance landed late and all at once, a pop instead of a fade (perf audit
+    // 2026-12-03, section 1.2). Instant means instant.
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

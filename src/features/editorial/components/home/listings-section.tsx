@@ -1,6 +1,5 @@
 import ListingCard from '@/features/listings/components/listing-card';
 import ListingGrid from '@/features/listings/components/listing-grid';
-import Reveal from '@/components/layout/reveal';
 import EmptyState from '@/components/layout/empty-state';
 import { getJustListed } from '@/features/editorial/services/editorial';
 
@@ -26,6 +25,7 @@ export default async function ListingsSection() {
   if (listings.length === 0) {
     return (
       <EmptyState
+        headingLevel={3}
         message="No gear listed yet"
         description="The first listings will show up here. If you have tackle to move, you can be first."
         ctaLabel="Sell your gear"
@@ -36,10 +36,8 @@ export default async function ListingsSection() {
 
   return (
     <ListingGrid>
-      {listings.map((listing, index) => (
-        <Reveal key={listing.id} index={index}>
-          <ListingCard listing={listing} priority={index === 0} density="compact" />
-        </Reveal>
+      {listings.map((listing) => (
+        <ListingCard key={listing.id} listing={listing} density="compact" />
       ))}
     </ListingGrid>
   );

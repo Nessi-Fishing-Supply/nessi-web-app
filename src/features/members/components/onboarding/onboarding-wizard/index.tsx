@@ -39,7 +39,7 @@ export default function OnboardingWizard() {
     return (
       <SkeletonGroup label="Loading" className={styles.loading}>
         <SkeletonText width="50%" size="lg" />
-        <Skeleton height={240} radius="lg" />
+        <Skeleton height="dimension-sm" radius="lg" />
       </SkeletonGroup>
     );
   }

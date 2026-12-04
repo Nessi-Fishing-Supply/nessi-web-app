@@ -299,32 +299,33 @@ WHERE id::text LIKE 'a00000%'
   AND shipping_paid_by IS NOT NULL
   AND (weight_oz IS NULL OR weight_oz <= 0);
 
--- A second photo for any live listing with fewer than two: the first unused photograph of the
--- same kind of gear from another seeded listing (any listing when the category has no other).
+-- A second photo for each live listing the photos above leave with one. Each is chosen by hand:
+-- a photograph already in the seed files of the same kind of gear, or, where nothing else shows
+-- that kind of item, the listing's own photo at a square crop (`h=1200&crop=entropy`). Until
+-- 2026-12-03 this statement borrowed "the first unused photo" of any listing in the category,
+-- which put mismatched gear on seeded listings and, on a used local database, other people's test
+-- uploads. The UPDATE replaces such a borrowed photo in place on a database seeded before then;
+-- the INSERT adds the photo where it is missing. A second apply changes nothing.
+WITH second_photo(listing_id, image_url) AS (VALUES
+  ('a0000004-0000-4000-8000-000000000004', 'https://images.unsplash.com/photo-1527906006592-285d9a58ef10?w=1200&q=75&fm=jpg&fit=crop'), -- waders: the Simms G3 listing's second photo
+  ('a0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1583249598754-b7a2f59651fb?w=1200&q=75&fm=jpg&fit=crop'), -- baitcaster: the Curado DC listing's photo
+  ('a0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop') -- fish finder: the Lowrance Elite listing's photo
+), replaced AS (
+  UPDATE public.listing_photos p
+  SET image_url = s.image_url, thumbnail_url = NULL
+  FROM second_photo s
+  WHERE p.listing_id = s.listing_id::uuid
+    AND p.position = 1
+    AND p.image_url <> s.image_url
+  RETURNING p.id
+)
 INSERT INTO public.listing_photos (listing_id, image_url, thumbnail_url, position)
-SELECT l.id, donor.image_url, NULL, have.n + donor.k - 1
-FROM public.listings l
-CROSS JOIN LATERAL (
-  SELECT count(*)::int AS n FROM public.listing_photos p WHERE p.listing_id = l.id
-) have
-CROSS JOIN LATERAL (
-  SELECT d.image_url, row_number() OVER (ORDER BY d.same_category DESC, d.listing_id, d.position)::int AS k
-  FROM (
-    SELECT DISTINCT ON (p.image_url) p.image_url, p.listing_id, p.position,
-           (dl.category = l.category) AS same_category
-    FROM public.listing_photos p
-    JOIN public.listings dl ON dl.id = p.listing_id
-    WHERE p.listing_id <> l.id
-      AND p.image_url NOT IN (SELECT q.image_url FROM public.listing_photos q WHERE q.listing_id = l.id)
-    ORDER BY p.image_url, (dl.category = l.category) DESC, p.listing_id, p.position
-  ) d
-  ORDER BY d.same_category DESC, d.listing_id, d.position
-  LIMIT GREATEST(0, 2 - have.n)
-) donor
-WHERE l.id::text LIKE 'a00000%'
-  AND l.status = 'active'
-  AND l.deleted_at IS NULL
-  AND have.n < 2;
+SELECT s.listing_id::uuid, s.image_url, NULL, 1
+FROM second_photo s
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.listing_photos p
+  WHERE p.listing_id = s.listing_id::uuid AND p.position >= 1
+);
 
 -- ============================================================
 -- 6. Maker stories — the one Home block with no derivable source

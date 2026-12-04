@@ -1,4 +1,5 @@
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import { formatPrice } from '@/features/shared/utils/format';
 import styles from './recently-sold-ticker.module.scss';
 
@@ -51,7 +52,13 @@ export default function RecentlySoldTicker({ sales, className }: RecentlySoldTic
         {sales.map((sale, index) => (
           <li key={index} className={styles.row}>
             <div className={styles.thumbnail}>
-              <Image src={sale.thumbnail} alt="" fill sizes="48px" style={{ objectFit: 'cover' }} />
+              <Photo
+                {...listingThumbnail(sale.thumbnail)!}
+                alt=""
+                fill
+                sizes="48px"
+                style={{ objectFit: 'cover' }}
+              />
             </div>
             <div className={styles.info}>
               <p className={styles.title}>{sale.title}</p>

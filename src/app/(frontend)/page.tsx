@@ -3,7 +3,6 @@ import styles from './home.module.scss';
 
 import Band from '@/components/layout/band';
 import Container from '@/components/layout/container';
-import Reveal from '@/components/layout/reveal';
 import Skeleton from '@/components/indicators/skeleton';
 import FeaturedHero from '@/features/editorial/components/home/featured-hero';
 import CategoryTilesSection from '@/features/editorial/components/home/category-tiles-section';
@@ -40,7 +39,9 @@ export default function Home() {
     <div className={styles.page}>
       <h1 className="sr-only">Nessi — buy and sell fishing gear</h1>
 
-      <Suspense fallback={<Skeleton height="26rem" />}>
+      {/* The hero's own height token, which grows from 26rem to 32rem at md: a fixed 26rem
+          fallback moved everything below it 96px on desktop when the hero arrived (audit P-8). */}
+      <Suspense fallback={<Skeleton height="var(--height-hero)" />}>
         <FeaturedHero />
       </Suspense>
 
@@ -85,15 +86,11 @@ export default function Home() {
       <RecentlyViewedStrip />
 
       <Suspense fallback={null}>
-        <Reveal>
-          <ShopHighlightSection />
-        </Reveal>
+        <ShopHighlightSection />
       </Suspense>
 
       <Suspense fallback={null}>
-        <Reveal>
-          <MakerStorySection />
-        </Reveal>
+        <MakerStorySection />
       </Suspense>
 
       {/* Last of the browse surfaces on purpose. It and the recently-viewed strip are both

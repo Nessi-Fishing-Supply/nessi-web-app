@@ -436,7 +436,7 @@ function ToastTrigger() {
       onClick={() =>
         showToast({
           type: 'success',
-          message: 'Listed successfully',
+          message: 'Listing published',
           description: 'Your Shimano Stradic is live on Nessi.',
           duration: 6000,
         })
@@ -1403,7 +1403,7 @@ export default function ComponentShowcase() {
               <Toast
                 visible
                 type="success"
-                message="Listed successfully"
+                message="Listing published"
                 description="Your Shimano Stradic is live on Nessi."
                 onDismiss={() => {}}
               />
@@ -1631,16 +1631,16 @@ export default function ComponentShowcase() {
             <SkeletonGroup label="Loading your activity">
               <div className={styles.stackTight}>
                 <div className={styles.componentRow}>
-                  <SkeletonCircle size={44} />
+                  <SkeletonCircle size="touch" />
                   <div className={styles.panelWidth}>
                     <SkeletonText width="70%" size="lg" />
                     <SkeletonText width="45%" size="sm" />
                   </div>
                 </div>
-                <Skeleton height={120} radius="md" />
+                <Skeleton height="thumb-2xl" radius="md" />
                 <div className={styles.componentRow}>
-                  <Skeleton height={32} width={96} radius="pill" />
-                  <Skeleton height={32} width={72} radius="pill" />
+                  <Skeleton height="spacing-700" width="thumb-xl" radius="pill" />
+                  <Skeleton height="spacing-700" width="spacing-1000" radius="pill" />
                 </div>
               </div>
             </SkeletonGroup>
@@ -2144,7 +2144,7 @@ export default function ComponentShowcase() {
             back as a 10px rectangle, the hand-roll has returned. Closed, the sheet stays in the
             DOM, inert and hidden — children keep their form state and Tab never reaches inside. At
             md it centers at --width-modal instead of going edge to edge, and the slide-up is
-            cancelled outright, not run fast, under prefers-reduced-motion.
+            canceled outright, not run fast, under prefers-reduced-motion.
           </p>
         </Card>
 
@@ -2369,7 +2369,7 @@ export default function ComponentShowcase() {
             note="Its composition — the 1:1 photo, where the price sits, whether the location line comes back — belongs to SP2. What Phase 0 settled is the seller line: the DS card carries a seller, ours used to carry a location, and the owner chose the seller."
           >
             <Grid preset="listings">
-              <ListingCard listing={makeListing()} priority />
+              <ListingCard listing={makeListing()} />
               <ListingCard
                 listing={makeListing({
                   id: 'listing-2',

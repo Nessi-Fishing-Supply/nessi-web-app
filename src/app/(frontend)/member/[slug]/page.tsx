@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { speciesLabel, techniqueLabel } from '@/features/members/types/onboarding';
 import Container from '@/components/layout/container';
-import Link from 'next/link';
+import IntentLink from '@/components/navigation/intent-link';
 import { HiChevronRight } from 'react-icons/hi';
 import type { Metadata } from 'next';
 import { getMemberBySlugServer } from '@/features/members/services/member-server';
@@ -157,7 +157,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           <ul className={styles.shopList}>
             {ownedShops.map((shop) => (
               <li key={shop.id}>
-                <Link href={`/shop/${shop.slug}`} className={styles.shopCard}>
+                <IntentLink href={`/shop/${shop.slug}`} className={styles.shopCard}>
                   <Avatar
                     size="lg"
                     name={shop.shop_name}
@@ -181,7 +181,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
                     <span className={styles.shopMeta}>Visit shop</span>
                   </span>
                   <HiChevronRight className={styles.shopChevron} aria-hidden="true" />
-                </Link>
+                </IntentLink>
               </li>
             ))}
           </ul>
@@ -216,7 +216,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           {listings.length > 0 ? (
             <ListingGrid>
               {listings.map((listing, index) => (
-                <ListingCard key={listing.id} listing={listing} priority={index < 2} />
+                <ListingCard key={listing.id} listing={listing} preload={index === 0} />
               ))}
             </ListingGrid>
           ) : (

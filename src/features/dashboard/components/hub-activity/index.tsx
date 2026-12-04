@@ -64,6 +64,7 @@ export default function HubActivity({
       ) : rows.length === 0 ? (
         <EmptyState
           compact
+          headingLevel={3}
           className={styles.empty}
           icon={<HiOutlineBell />}
           message="No activity yet"

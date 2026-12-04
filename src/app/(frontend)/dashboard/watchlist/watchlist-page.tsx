@@ -62,7 +62,7 @@ export default function WatchlistPage() {
           const isSold = listing.status === 'sold';
           return (
             <div key={listing.id} className={styles.cardWrapper}>
-              <ListingCard listing={listing} priority={index === 0} density="compact" />
+              <ListingCard listing={listing} preload={index === 0} density="compact" />
               {isSold && (
                 <div className={styles.soldOverlay} aria-label="Sold">
                   <span className={styles.soldLabel}>Sold</span>

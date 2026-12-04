@@ -41,7 +41,13 @@ export function validateCheckoutCandidates(
     const { listing } = candidate;
     const requested = Math.max(1, Math.floor(candidate.quantity) || 1);
 
-    if (!listing || listing.deleted_at || (!listing.seller_id && !listing.shop_id)) {
+    // A block either way is reported like any listing that went away: it names no one.
+    if (
+      !listing ||
+      listing.deleted_at ||
+      (!listing.seller_id && !listing.shop_id) ||
+      candidate.tradeBlocked
+    ) {
       problems.push(problem(candidate, 'unavailable'));
       continue;
     }

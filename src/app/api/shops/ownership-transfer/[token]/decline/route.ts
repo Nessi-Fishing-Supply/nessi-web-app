@@ -41,7 +41,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
 
   if (!data) {
     return NextResponse.json(
-      { error: 'This request was already answered or cancelled.' },
+      { error: 'This request was already answered or canceled.' },
       { status: 404, headers: AUTH_CACHE_HEADERS },
     );
   }

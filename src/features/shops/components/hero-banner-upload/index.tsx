@@ -3,10 +3,13 @@
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { HiPhotograph } from 'react-icons/hi';
-import ImageCropper from '@/components/controls/image-cropper';
+import dynamic from 'next/dynamic';
 import Modal from '@/components/layout/modal';
 import { uploadShopHeroBanner } from '@/features/shops/services/shop';
 import styles from './hero-banner-upload.module.scss';
+
+// The cropper (and react-easy-crop) loads when a photo has been picked, not with the page.
+const ImageCropper = dynamic(() => import('@/components/controls/image-cropper'), { ssr: false });
 
 interface HeroBannerUploadProps {
   shopId: string;

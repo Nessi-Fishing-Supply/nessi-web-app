@@ -145,7 +145,7 @@ describe('Avatar', () => {
  * sRGB -> linear-light is convex, so no interpolated pixel is lighter than the lighter of the
  * two stops — checking both endpoints checks the whole circle.
  */
-describe('Avatar at profile scale (responsive size, alt, priority)', () => {
+describe('Avatar at profile scale (responsive size, alt, no priority)', () => {
   it('draws the base size on a phone and the md size from md, from the tokens', () => {
     render(<Avatar name="Ann Lee" size={{ base: '2xl', md: '3xl' }} />);
     const avatar = screen.getByRole('img', { name: 'Ann Lee' });
@@ -185,12 +185,14 @@ describe('Avatar at profile scale (responsive size, alt, priority)', () => {
     expect(screen.getByRole('img', { name: 'Ann Lee' })).toBeInTheDocument();
   });
 
-  it('hands next/image priority (preload) when set, and not otherwise', () => {
-    render(<Avatar name="Bo" imageUrl="https://example.com/b.webp" />);
-    expect(imageProps.at(-1)?.priority).toBe(false);
-
-    render(<Avatar name="Ann Lee" imageUrl="https://example.com/a.webp" priority />);
-    expect(imageProps.at(-1)?.priority).toBe(true);
+  // An avatar is never a route's LCP element (audit 2026-12-03): a profile's first listing card
+  // is. A preloaded avatar only competed with the image that mattered.
+  it('never asks next/image to preload or prioritize the photo', () => {
+    render(<Avatar name="Ann Lee" imageUrl="https://example.com/a.webp" size="2xl" />);
+    const props = imageProps.at(-1);
+    expect(props?.priority).toBeUndefined();
+    expect(props?.preload).toBeUndefined();
+    expect(props?.fetchPriority).toBeUndefined();
   });
 });
 

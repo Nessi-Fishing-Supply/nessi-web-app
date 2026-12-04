@@ -8,6 +8,10 @@
   overflow: hidden;
   isolation: isolate;
 
+  // The ground under the photograph while it loads: dark, so the white headline over it reads
+  // from the first paint, not only once the hero image has arrived.
+  background-color: var(--surface-nav);
+
   @include breakpoint(md) {
     align-items: center;
   }

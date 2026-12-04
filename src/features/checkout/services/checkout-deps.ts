@@ -12,6 +12,7 @@ import {
   reserveListingsServer,
 } from '@/features/reservations/services/reservation-server';
 import { formatMemberName } from '@/features/members/utils/format-name';
+import { blockedListingIdsForBuyer } from '@/features/blocks/services/trade-access-server';
 import type {
   CheckoutDeps,
   CheckoutRecord,
@@ -39,7 +40,7 @@ import type { SellerIdentity } from '@/features/listings/types/listing';
 const LISTING_COLUMNS =
   'id, title, cover_photo_url, price_cents, quantity, status, seller_id, shop_id, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, deleted_at';
 
-type CheckoutRow = {
+export type CheckoutRow = {
   id: string;
   buyer_id: string;
   buyer_email: string;
@@ -57,7 +58,8 @@ type CheckoutRow = {
   refunded_lines: Json;
 };
 
-function fromRow(row: CheckoutRow): CheckoutRecord {
+/** A `checkouts` row as the checkout service's record (also used by the page's prefetch). */
+export function checkoutRecordFromRow(row: CheckoutRow): CheckoutRecord {
   return {
     id: row.id,
     buyerId: row.buyer_id,
@@ -140,6 +142,7 @@ export function createCheckoutRepository(
       // An offer the seller and buyer agreed on, inside its checkout window and not yet used by
       // an order, prices one unit. A consumed or expired offer is not honored.
       const agreedByListing = await getAgreedOffers(admin, buyerId, ids);
+      const blocked = await blockedListingIdsForBuyer(buyerId, [...byId.values()], admin);
 
       return cart.map<CheckoutCandidate>((item) => {
         const listing = byId.get(item.listing_id) ?? null;
@@ -154,6 +157,7 @@ export function createCheckoutRepository(
           fulfillmentChoice: item.fulfillment_method ?? null,
           agreedPriceCents: agreedByListing.get(item.listing_id)?.amountCents ?? null,
           agreedOfferId: agreedByListing.get(item.listing_id)?.offerId ?? null,
+          tradeBlocked: blocked.has(item.listing_id),
         };
       });
     },
@@ -177,7 +181,7 @@ export function createCheckoutRepository(
         .select('*')
         .single();
       if (error || !data) throw new Error(`Couldn’t save checkout: ${error?.message}`);
-      return fromRow(data);
+      return checkoutRecordFromRow(data);
     },
 
     async getCheckout(buyerId, id) {
@@ -187,7 +191,7 @@ export function createCheckoutRepository(
         .eq('id', id)
         .eq('buyer_id', buyerId)
         .maybeSingle();
-      return data ? fromRow(data) : null;
+      return data ? checkoutRecordFromRow(data) : null;
     },
 
     async listOpenCheckouts(buyerId) {
@@ -198,7 +202,7 @@ export function createCheckoutRepository(
         .eq('status', 'open')
         .order('created_at', { ascending: true });
       if (error) throw new Error(`Couldn’t read checkouts: ${error.message}`);
-      return (data ?? []).map(fromRow);
+      return (data ?? []).map(checkoutRecordFromRow);
     },
 
     async updateCheckout(id, patch) {
@@ -220,6 +224,10 @@ export function createCheckoutRepository(
       const { data, error } = await admin.from('listings').select(LISTING_COLUMNS).in('id', ids);
       if (error) throw new Error(`Couldn’t read listings: ${error.message}`);
       return (data ?? []) as CheckoutListingRow[];
+    },
+
+    blockedListingIds(buyerId, rows) {
+      return blockedListingIdsForBuyer(buyerId, rows, admin);
     },
 
     async getOrdersForCheckout(id) {

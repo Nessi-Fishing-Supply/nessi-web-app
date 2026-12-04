@@ -71,11 +71,15 @@
 }
 
 .thumbnail {
+  position: relative;
   width: var(--size-thumb-sm);
   height: var(--size-thumb-sm);
   border-radius: var(--radius-200);
   overflow: hidden;
   flex-shrink: 0;
+
+  // The frame the photo fades in from (components/media/photo).
+  background-color: var(--surface-sunken);
 }
 
 .savedInfo {

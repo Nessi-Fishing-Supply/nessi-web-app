@@ -55,6 +55,8 @@ export interface CheckoutCandidate {
   agreedPriceCents?: number | null;
   /** That offer's id: the order that pays for the line consumes it. */
   agreedOfferId?: string | null;
+  /** A block either way between the buyer and the seller (a shop's owner): reported unavailable. */
+  tradeBlocked?: boolean;
 }
 
 export type CheckoutProblemReason =

@@ -62,7 +62,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
           <div className={styles.errorState}>
             <h1 className={styles.errorTitle}>Invitation expired</h1>
             <p className={styles.errorMessage}>
-              This invitation has expired. Please ask the shop owner to send a new invite.
+              This invitation has expired. Ask the shop owner to send a new one.
             </p>
           </div>
         </div>

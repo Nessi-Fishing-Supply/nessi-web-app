@@ -22,6 +22,14 @@
 // follows, in which case the clearance belongs to the footer as the genuinely last element.
 .content {
   display: block;
+
+  /* The first viewport belongs to the page (audit P-3). Without a floor, a loading state shorter
+     than the screen let the footer paint above the fold and get pushed out when the page arrived:
+     CLS 0.28 on category and 0.32 on the listing page on a phone. `svh` rather than `dvh`, so
+     the floor does not resize as the phone's browser chrome collapses on scroll. The top inset is
+     0 in the server HTML (AppShell sets the body classes after mount), which only makes the floor
+     a bar taller for that moment: still below the fold, never above it. */
+  min-height: calc(100svh - var(--shell-top-inset));
   padding-bottom: var(--shell-bottom-inset);
 
   // Both paying for it would leave a band of empty page between the content and the footer.

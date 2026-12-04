@@ -144,7 +144,7 @@ export default function PendingInvitesList({
 
       {isError && (
         <p className={styles.stateMessage} role="alert" aria-live="assertive">
-          Failed to load invitations. Please refresh and try again.
+          Couldn’t load invitations. Refresh and try again.
         </p>
       )}
 

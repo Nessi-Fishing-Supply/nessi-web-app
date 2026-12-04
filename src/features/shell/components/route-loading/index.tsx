@@ -20,9 +20,9 @@ export default function RouteLoading() {
   return (
     <SkeletonGroup label="Loading" className={styles.page}>
       <SkeletonText width="40%" size="lg" />
-      <Skeleton height={160} radius="lg" />
-      <Skeleton height={240} radius="lg" />
-      <Skeleton height={120} radius="lg" />
+      <Skeleton height="spacing-1200" radius="lg" />
+      <Skeleton height="dimension-sm" radius="lg" />
+      <Skeleton height="thumb-2xl" radius="lg" />
     </SkeletonGroup>
   );
 }

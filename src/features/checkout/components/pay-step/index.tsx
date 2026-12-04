@@ -15,12 +15,18 @@ import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import RadioButton from '@/components/controls/radio-button';
 import type { TestPaymentOutcome } from '@/features/checkout/types/checkout';
 import { formatPriceExact } from '@/features/shared/utils/format';
+import { isStripeConfiguredInBrowser } from '@/features/checkout/utils/stripe-config';
 import styles from './pay-step.module.scss';
 
 const PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? '';
 
-/** True when the browser half of Stripe is configured. The server half is reported by the API. */
-export const isStripeConfiguredInBrowser = PUBLISHABLE_KEY.length > 0;
+/*
+ * This module is the checkout's one Stripe chunk: `@stripe/react-stripe-js` (the Payment
+ * Element, `Elements`) and `@stripe/stripe-js`'s loader. `CheckoutFlow` imports it dynamically
+ * once the buyer reaches the review step, so no other page, and no earlier step, downloads it.
+ */
+export { Elements } from '@stripe/react-stripe-js';
+export { isStripeConfiguredInBrowser };
 
 let stripePromise: Promise<Stripe | null> | null = null;
 export function getStripePromise(): Promise<Stripe | null> | null {

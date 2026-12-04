@@ -1,7 +1,7 @@
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { signMessageImages } from '@/features/messaging/services/message-images-server';
-import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
+import { threadAccessServer } from '@/features/blocks/services/trade-access-server';
 import type { Json } from '@/types/database';
 import type {
   CreateThreadResult,
@@ -218,10 +218,24 @@ export async function getThreadsServer(
     context,
   );
 
-  return allThreads.filter((thread) => {
+  // A conversation with someone who blocked this member leaves the inbox — unless an order
+  // between them is still in flight: that conversation stays reachable until the order finishes.
+  const kept: ThreadWithParticipants[] = [];
+  for (const thread of allThreads) {
     const otherParticipants = thread.participants.filter((p) => p.member_id !== userId);
-    return !otherParticipants.some((p) => blockerSet.has(p.member_id));
-  });
+    if (!otherParticipants.some((p) => blockerSet.has(p.member_id))) {
+      kept.push(thread);
+      continue;
+    }
+    const access = await threadAccessServer({
+      actorId: userId,
+      actorContext: context ?? { type: 'member' },
+      threadType: thread.type,
+      participants: thread.participants,
+    });
+    if (access.state === 'order_only') kept.push(thread);
+  }
+  return kept;
 }
 
 export async function getThreadByIdServer(
@@ -274,13 +288,20 @@ export async function getThreadByIdServer(
   const built = results[0];
   if (!built) return null;
 
-  // A block either way between the two members ends the conversation for both. The thread says
-  // only that sending is unavailable, never who blocked whom.
-  const otherMemberIds = built.participants
-    .map((p) => p.member_id)
-    .filter((id) => id && id !== userId);
-  const blocked = await isBlockedEitherWayServer(userId, otherMemberIds, supabase);
-  return { ...built, can_send: !blocked };
+  // A block either way between the two sides ends the conversation for both — except the one
+  // about an order still in flight, which stays open for that order. The thread says only that
+  // sending is unavailable (or limited to the order), never who blocked whom.
+  const access = await threadAccessServer({
+    actorId: userId,
+    actorContext: context ?? { type: 'member' },
+    threadType: built.type,
+    participants: built.participants,
+  });
+  return {
+    ...built,
+    can_send: access.state !== 'closed',
+    ...(access.state === 'order_only' ? { order_only: true } : {}),
+  };
 }
 
 export async function createThreadServer(params: {

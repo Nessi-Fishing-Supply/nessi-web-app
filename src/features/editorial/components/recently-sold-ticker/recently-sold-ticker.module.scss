@@ -99,6 +99,9 @@
   border-radius: var(--radius-200);
   overflow: hidden;
   flex-shrink: 0;
+
+  // The frame the photo fades in from (components/media/photo).
+  background-color: var(--surface-sunken);
 }
 
 .info {

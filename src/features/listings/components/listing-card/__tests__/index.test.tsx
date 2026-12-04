@@ -142,6 +142,85 @@ describe('ListingCard', () => {
     expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
   });
 
+  // Audit 2026-12-03 P-6: a horizontal scroller near the viewport loads every slide, so a results
+  // page fetched photos nobody could see. Only the first photo's image exists until the strip is
+  // reached for; every slide's frame is still there, so the strip scrolls and its name counts all.
+  describe('photos past the first load only on intent', () => {
+    const threePhotos = () =>
+      makeListing({
+        listing_photos: [
+          { id: 'p1', image_url: 'https://example.test/a.webp' },
+          { id: 'p2', image_url: 'https://example.test/b.webp' },
+          { id: 'p3', image_url: 'https://example.test/c.webp' },
+        ] as ListingWithPhotos['listing_photos'],
+      });
+
+    it.each([
+      ['hover', (strip: HTMLElement) => fireEvent.pointerEnter(strip)],
+      ['touch', (strip: HTMLElement) => fireEvent.touchStart(strip)],
+      ['focus', (strip: HTMLElement) => fireEvent.focus(strip)],
+      ['scroll', (strip: HTMLElement) => fireEvent.scroll(strip)],
+      ['arrow key', (strip: HTMLElement) => fireEvent.keyDown(strip, { key: 'ArrowRight' })],
+    ])('renders one image until %s, then all of them', (_, interact) => {
+      const { container } = render(<ListingCard listing={threePhotos()} />);
+      const strip = screen.getByRole('group', { name: 'Shimano Curado DC: 3 photos' });
+      strip.scrollBy = (() => {}) as typeof strip.scrollBy;
+
+      expect(container.querySelectorAll('[data-slide]')).toHaveLength(3);
+      expect(container.querySelectorAll('img')).toHaveLength(1);
+      expect(container.querySelector('img')).toHaveAttribute('src', 'https://example.test/a.webp');
+
+      interact(strip);
+
+      expect(container.querySelectorAll('img')).toHaveLength(3);
+    });
+
+    it('keeps one named tab stop before the other photos have loaded', () => {
+      const { container } = render(<ListingCard listing={threePhotos()} />);
+      expect(container.querySelectorAll('[tabindex="0"]')).toHaveLength(1);
+      expect(screen.getByRole('group', { name: 'Shimano Curado DC: 3 photos' })).toBeVisible();
+    });
+  });
+
+  it('preloads only its first photo, and only when asked to', () => {
+    const listing = makeListing({
+      listing_photos: [
+        { id: 'p1', image_url: 'https://example.test/a.webp' },
+        { id: 'p2', image_url: 'https://example.test/b.webp' },
+      ] as ListingWithPhotos['listing_photos'],
+    });
+    const { container, rerender } = render(<ListingCard listing={listing} />);
+    expect(container.querySelectorAll('img[fetchpriority="high"]')).toHaveLength(0);
+
+    rerender(<ListingCard listing={listing} preload />);
+    fireEvent.pointerEnter(screen.getByRole('group'));
+    const images = container.querySelectorAll('img');
+    expect(images).toHaveLength(2);
+    expect(images[0]).toHaveAttribute('fetchpriority', 'high');
+    expect(images[1]).not.toHaveAttribute('fetchpriority');
+    expect(images[1]).toHaveAttribute('loading', 'lazy');
+  });
+
+  it('uses the stored 512px thumbnail for the card photo', () => {
+    const { container } = render(
+      <ListingCard
+        listing={makeListing({
+          listing_photos: [
+            {
+              id: 'p1',
+              image_url: 'https://example.test/a.webp',
+              thumbnail_url: 'https://example.test/thumbs/a.webp',
+            },
+          ] as ListingWithPhotos['listing_photos'],
+        })}
+      />,
+    );
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://example.test/thumbs/a.webp',
+    );
+  });
+
   it('says nothing about photos when there is only one', () => {
     render(
       <ListingCard

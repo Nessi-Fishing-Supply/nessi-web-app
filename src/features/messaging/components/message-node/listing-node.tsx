@@ -1,4 +1,5 @@
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 
 import { formatPrice } from '@/features/shared/utils/format';
@@ -31,8 +32,8 @@ export default function ListingNode({ metadata }: ListingNodeProps) {
       <Link href={`/listing/${listing_id}`} className={styles.listingNode}>
         <div className={styles.listingNodeThumb}>
           {image_url ? (
-            <Image
-              src={image_url}
+            <Photo
+              {...listingThumbnail(image_url)!}
               alt={title ?? 'Listing'}
               fill
               sizes="60px"

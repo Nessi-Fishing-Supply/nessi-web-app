@@ -66,9 +66,9 @@ type ButtonElementProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, Ow
  * classes the button would carry, so the 15 hand-restated "link styled as a button" rules and the
  * two files that imported this component's private stylesheet can use the component instead.
  *
- * Disabled renders an `<a>` with no `href` and `aria-disabled`: not focusable, not navigable — the
- * same as a disabled `<button>`. Busy keeps the `href` (and so keyboard focus, as a busy button
- * does) but swallows the click, so it does not navigate while its work is in flight.
+ * Disabled or busy renders an `<a role="link">` with no `href` and `aria-disabled`, so no activation
+ * path — click, middle-click, modified click, Enter — can navigate while it is inert. Disabled is
+ * not focusable (as a disabled `<button>`); busy stays focusable and `aria-busy` (as a busy button).
  *
  * Server-safe: without `onClick` or `loading` it passes `next/link` no function, so a Server
  * Component can render it.
@@ -151,11 +151,6 @@ function ButtonContent({
   );
 }
 
-/** A busy link keeps its href (and so keyboard focus) but must not navigate. */
-function swallowClick(event: React.MouseEvent<HTMLAnchorElement>) {
-  event.preventDefault();
-}
-
 function LinkButton({
   children,
   onClick,
@@ -194,14 +189,21 @@ function LinkButton({
     </ButtonContent>
   );
 
-  if (disabled) {
-    // No href: an anchor without one is neither focusable nor navigable.
+  if (disabled || loading) {
+    // No href: nothing to open, so no activation path navigates — click, middle-click (`auxclick`),
+    // Ctrl/Cmd/Shift-click or Enter. `role="link"` keeps it named as the link it is. Disabled is
+    // not a tab stop, like a disabled button; busy stays focusable (the user may have just pressed
+    // it), like a busy button, and says so.
+    const isBusy = !disabled;
     return (
       <a
         {...rest}
         ref={ref}
+        role="link"
+        tabIndex={isBusy ? 0 : undefined}
         className={className}
         aria-disabled="true"
+        aria-busy={isBusy || undefined}
         aria-label={ariaLabel || undefined}
       >
         {content}
@@ -211,18 +213,14 @@ function LinkButton({
 
   // `next/link` is a Client Component, so every prop here crosses the server/client boundary when
   // a Server Component renders this button — and a function cannot. A plain link therefore hands
-  // Link no handler at all; only a busy link (client state by definition) or a caller's own
-  // onClick does.
-  const isBusy = loading;
+  // Link no handler at all; only a caller's own onClick does.
   return (
     <Link
       {...rest}
       ref={ref}
       href={href}
-      onClick={isBusy ? swallowClick : onClick}
+      onClick={onClick}
       className={className}
-      aria-disabled={isBusy || undefined}
-      aria-busy={isBusy || undefined}
       aria-label={ariaLabel || undefined}
     >
       {content}

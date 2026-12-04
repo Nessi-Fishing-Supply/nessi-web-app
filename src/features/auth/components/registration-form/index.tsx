@@ -71,7 +71,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({
       if (error instanceof Error) {
         setError(error.message === 'DUPLICATE_EMAIL' ? 'DUPLICATE_EMAIL' : error.message);
       } else {
-        setError('Something went wrong creating your account. Try again.');
+        setError('Couldn’t create your account. Try again.');
       }
       if (onError) onError(error);
     } finally {

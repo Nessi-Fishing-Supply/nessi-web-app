@@ -5,38 +5,18 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { User } from '@supabase/supabase-js';
 import { useAuth } from '@/features/auth/context';
 import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
-import useContextStore from '@/features/context/stores/context-store';
+import useContextStore, { type ActiveContext } from '@/features/context/stores/context-store';
 import { useMember } from '@/features/members/hooks/use-member';
 import type { Member } from '@/features/members/types/member';
 import { useShop, useShopMembers, useShopsByMember } from '@/features/shops/hooks/use-shops';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
-import { useShopInvites } from '@/features/shops/hooks/use-shop-invites';
 import { useOwnershipTransfer } from '@/features/shops/hooks/use-ownership-transfer';
 import { hasAccess } from '@/features/shops/utils/check-permission';
 import type { ShopPermissionFeature, ShopPermissions } from '@/features/shops/types/permissions';
 import type { OwnershipTransfer, Shop, ShopMember } from '@/features/shops/types/shop';
-import type { ShopInviteWithInviter } from '@/features/shops/types/invite';
-import { useSellerListings } from '@/features/listings/hooks/use-listings';
-import type { ListingWithPhotos } from '@/features/listings/types/listing';
-import { useSellerOrders } from '@/features/orders/hooks/use-seller-orders';
-import { useOrders } from '@/features/orders/hooks/use-orders';
-import { useSellerBalance } from '@/features/orders/hooks/use-seller-balance';
-import type { OrderWithListing } from '@/features/orders/types/order';
-import type { SellerBalance } from '@/features/orders/types/payout';
-import { useWatchlist } from '@/features/watchlist/hooks/use-watchlist';
-import type { WatchedListing } from '@/features/watchlist/types/watcher';
-import { useFollowing } from '@/features/follows/hooks/use-following';
-import type { FollowingItem } from '@/features/follows/types/follow';
-import { useMyLiveOffers } from '@/features/messaging/hooks/use-my-live-offers';
-import {
-  hubSectionOrder,
-  type HubSectionOrder,
-} from '@/features/dashboard/utils/hub-section-order';
-import { useUnreadCount } from '@/features/messaging/hooks/use-unread-count';
-import { useUnreadNotificationCount } from '@/features/notifications/hooks/use-unread-notification-count';
-import { useNotifications } from '@/features/notifications/hooks/use-notifications';
-import { NOTIFICATIONS_PAGE_SIZE } from '@/features/notifications/constants';
-import type { NotificationsResponse } from '@/features/notifications/types/notification';
+import { useDashboardSummary } from '@/features/dashboard/hooks/use-dashboard-summary';
+import type { DashboardSummary } from '@/features/dashboard/types/summary';
+import type { HubSectionOrder } from '@/features/dashboard/utils/hub-section-order';
 import {
   deriveHubStats,
   isShopUpgradeSnoozed,
@@ -47,10 +27,16 @@ import {
   SHOP_UPGRADE_MIN_SALES,
 } from '@/features/dashboard/constants';
 
+const MEMBER_CONTEXT: ActiveContext = { type: 'member' };
+const EMPTY_STATS = deriveHubStats({});
+const EMPTY_ORDER: HubSectionOrder = { first: 'buying', selling: 0, buying: 0 };
+
 export interface HubSummary {
   mounted: boolean;
   isAuthenticated: boolean;
   authLoading: boolean;
+  /** The context the hub can lay out for on this render (see `useHubSummary`). */
+  contextReady: boolean;
   isMemberCtx: boolean;
   isShopCtx: boolean;
   permsReady: boolean;
@@ -64,38 +50,48 @@ export interface HubSummary {
   shopsLoading: boolean;
   shop: Shop | null | undefined;
   permissions: ShopPermissions;
-  listings: UseQueryResult<ListingWithPhotos[]>;
-  sellerOrders: UseQueryResult<OrderWithListing[]>;
-  orders: UseQueryResult<OrderWithListing[]>;
-  watchlist: UseQueryResult<WatchedListing[]>;
-  following: UseQueryResult<FollowingItem[]>;
-  unreadMessages: UseQueryResult<{ count: number }>;
-  unreadNotifications: UseQueryResult<{ count: number }>;
-  notifications: UseQueryResult<NotificationsResponse>;
-  balance: UseQueryResult<SellerBalance>;
-  invites: UseQueryResult<ShopInviteWithInviter[]>;
+  /** Everything the first paint shows: tiles, badges, section order, activity. One request. */
+  summary: UseQueryResult<DashboardSummary>;
+  /** Shop context, `members` only: the Team action's subtitle (an interaction-level detail). */
   ownershipTransfer: UseQueryResult<OwnershipTransfer | null>;
   shopMembers: UseQueryResult<ShopMember[]>;
   stats: HubStats;
   /** Which half comes first in member context: whichever has more waiting on the member. */
   sectionOrder: HubSectionOrder;
+  /**
+   * True until the hub can lay out once and for good: who the member is, their shops, the
+   * summary, and in shop context the caller's permissions. The hub shows `HubSkeleton` (its own
+   * geometry) until then, instead of growing section by section (audit P-4: CLS 0.69).
+   */
+  layoutPending: boolean;
   showShopUpgrade: boolean;
 }
 
 /**
- * Client-side composition of the hub's data with the §5 `enabled` matrix.
- * Every hook below carries its `enabled` expression inline; a hook not listed here is not called
- * from the hub. `isMemberCtx`/`isShopCtx` additionally require `isAuthenticated` so a guest or a
- * still-loading session never fires a request (the hub only renders for signed-in members).
+ * The hub's data: identity (prefetched by the dashboard layout) plus one summary request
+ * (`useDashboardSummary`; prefetched by the page in member context). The hub's tiles, badges,
+ * section order and activity all read from the summary; the only other queries are the shop
+ * Team action's two details, for staff with Members.
+ *
+ * `serverContext`: the server's reading of the context cookie. Before mount the store's
+ * localStorage value is unknown to the server, so the hub renders for `serverContext` (when it is
+ * `'member'`) on the server and during hydration, which puts the member's hub in the HTML; after
+ * mount it follows the store. Without it the hub waits for mount, as before.
  */
-export function useHubSummary(): HubSummary {
+export function useHubSummary(serverContext?: 'member'): HubSummary {
   const mounted = useIsMounted();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
-  const activeContext = useContextStore.use.activeContext();
+  const storeContext = useContextStore.use.activeContext();
+  const activeContext: ActiveContext | null = mounted
+    ? storeContext
+    : serverContext === 'member'
+      ? MEMBER_CONTEXT
+      : null;
 
-  const isMemberCtx = mounted && isAuthenticated && activeContext.type === 'member';
-  const isShopCtx = mounted && isAuthenticated && activeContext.type === 'shop';
-  const shopId = activeContext.type === 'shop' ? activeContext.shopId : '';
+  const contextReady = activeContext !== null;
+  const isMemberCtx = isAuthenticated && activeContext?.type === 'member';
+  const isShopCtx = isAuthenticated && activeContext?.type === 'shop';
+  const shopId = activeContext?.type === 'shop' ? activeContext.shopId : '';
 
   const memberQuery = useMember(user?.id ?? '', !!user); // enabled: !!user
   const shopsQuery = useShopsByMember(user?.id ?? '', !!user); // enabled: !!user
@@ -113,53 +109,24 @@ export function useHubSummary(): HubSummary {
   const shops = useMemo(() => shopsQuery.data ?? [], [shopsQuery.data]);
   const hasShops = shopsQuery.isLoading || shops.length > 0;
 
-  const listings = useSellerListings(undefined, isMemberCtx ? isSeller : can('listings'));
-  // Context-keyed: the member's own sales, or the shop's for staff with Orders (403 without it).
-  const sellerOrders = useSellerOrders(undefined, isMemberCtx ? isSeller : can('orders'));
-  const orders = useOrders(isMemberCtx);
-  const watchlist = useWatchlist(isMemberCtx);
-  const following = useFollowing(undefined, isMemberCtx);
-  const unreadMessages = useUnreadCount(isMemberCtx || can('messaging')); // can 403 in shop ctx
-  const unreadNotifications = useUnreadNotificationCount(isAuthenticated);
-  const notifications = useNotifications(NOTIFICATIONS_PAGE_SIZE, isAuthenticated);
-  const balance = useSellerBalance(isMemberCtx && isSeller && !!member?.is_stripe_connected); // 403 without Stripe
-  const membersScopedShopId = can('members') ? shopId : undefined; // the hooks' own enabled is !!shopId
-  const invites = useShopInvites(membersScopedShopId);
+  // One request for the whole first paint; the database decides what a shop role may see.
+  const summary = useDashboardSummary(
+    isShopCtx ? `shop:${shopId}` : 'member',
+    isMemberCtx || isShopCtx,
+  );
+  const membersScopedShopId = can('members') ? shopId : undefined; // the hook's own enabled is !!shopId
   const ownershipTransfer = useOwnershipTransfer(membersScopedShopId);
   const shopMembers = useShopMembers(shopId, can('members'));
-  const liveOffers = useMyLiveOffers(isMemberCtx); // member-scoped, never 403s
 
-  const stats = useMemo(
-    () =>
-      deriveHubStats({
-        listings: listings.data,
-        sellerOrders: sellerOrders.data,
-        buyerOrders: orders.data,
-        payoutsReady: isShopCtx
-          ? !!shopQuery.data?.is_stripe_connected
-          : !!member?.is_stripe_connected,
-      }),
-    [
-      listings.data,
-      sellerOrders.data,
-      orders.data,
-      isShopCtx,
-      shopQuery.data?.is_stripe_connected,
-      member?.is_stripe_connected,
-    ],
-  );
+  const stats = summary.data?.stats ?? EMPTY_STATS;
+  const sectionOrder = summary.data?.sectionOrder ?? EMPTY_ORDER;
 
-  const sectionOrder = useMemo(
-    () =>
-      hubSectionOrder({
-        userId: user?.id ?? '',
-        isSeller,
-        sellerOrders: isMemberCtx ? (sellerOrders.data ?? []) : [],
-        buyerOrders: orders.data ?? [],
-        offers: liveOffers.data ?? [],
-      }),
-    [user?.id, isSeller, isMemberCtx, sellerOrders.data, orders.data, liveOffers.data],
-  );
+  const layoutPending =
+    !contextReady ||
+    memberQuery.isLoading ||
+    shopsQuery.isLoading ||
+    summary.isPending ||
+    (isShopCtx && !permsReady);
 
   const showShopUpgrade =
     mounted &&
@@ -173,6 +140,7 @@ export function useHubSummary(): HubSummary {
     mounted,
     isAuthenticated,
     authLoading,
+    contextReady,
     isMemberCtx,
     isShopCtx,
     permsReady,
@@ -186,20 +154,12 @@ export function useHubSummary(): HubSummary {
     shopsLoading: shopsQuery.isLoading,
     shop: shopQuery.data,
     permissions,
-    listings,
-    sellerOrders,
-    orders,
-    watchlist,
-    following,
-    unreadMessages,
-    unreadNotifications,
-    notifications,
-    balance,
-    invites,
+    summary,
     ownershipTransfer,
     shopMembers,
     stats,
     sectionOrder,
+    layoutPending,
     showShopUpgrade,
   };
 }

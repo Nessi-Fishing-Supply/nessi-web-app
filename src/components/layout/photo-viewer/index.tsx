@@ -165,7 +165,9 @@ export default function PhotoViewer({
                     fill
                     sizes="100vw"
                     style={{ objectFit: 'contain' }}
-                    priority={index === initialIndex}
+                    // A foreground image the person just asked for: fetch it ahead of the rest.
+                    preload={index === initialIndex}
+                    fetchPriority={index === initialIndex ? 'high' : undefined}
                   />
                 </div>
               </SwiperSlide>

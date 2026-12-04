@@ -8,7 +8,7 @@ import type {
   GuestCartItem,
 } from '@/features/cart/types/cart';
 import type { SellerIdentity } from '@/features/listings/types/listing';
-import { isBlockedByServer } from '@/features/blocks';
+import { blockedListingIdsForBuyer } from '@/features/blocks/services/trade-access-server';
 import { checkCartQuantity, clampCartQuantity } from '@/features/cart/utils/cart-quantity';
 import { checkFulfillmentChoice } from '@/features/cart/utils/fulfillment-choice';
 import { cartHoldFor, isOnSaleForCart, type HoldRow } from '@/features/cart/utils/hold-state';
@@ -283,10 +283,10 @@ export async function addToCartServer(
     throw new Error(quantityCheck.reason);
   }
 
-  // 2. Check if seller has blocked the buyer
-  const blocked = await isBlockedByServer(userId, listing.seller_id);
-  if (blocked) {
-    throw new Error('Seller has blocked you');
+  // 2. A block either way between the buyer and the seller (a shop's owner) ends trade. The
+  // message names no one.
+  if ((await blockedListingIdsForBuyer(userId, [listing])).has(listing.id)) {
+    throw new Error('Listing not available to you');
   }
 
   // 3. Cannot add own member listing (shop listings are purchasable by the shop owner)
@@ -475,28 +475,16 @@ export async function validateCartServer(userId: string): Promise<CartValidation
     priceChanged: [],
   };
 
-  // Batch block check — single query for all unique seller IDs
-  const sellerIds = [
-    ...new Set(items.map((i) => i.listing?.seller_id).filter(Boolean) as string[]),
-  ];
-  const blockedSellerIds = new Set<string>();
-
-  if (sellerIds.length > 0) {
-    const supabase = await createClient();
-    const { data: blocks, error: blocksError } = await supabase
-      .from('member_blocks')
-      .select('blocker_id')
-      .in('blocker_id', sellerIds)
-      .eq('blocked_id', userId);
-
-    if (blocksError) {
-      console.error('[validateCartServer] block check failed:', blocksError.message);
-    }
-
-    for (const block of blocks ?? []) {
-      blockedSellerIds.add(block.blocker_id);
-    }
-  }
+  // A block either way with the seller (a shop's owner) ends trade: one query for all lines. The
+  // line is reported as no longer available — never who blocked whom.
+  const blockedListingIds = await blockedListingIdsForBuyer(
+    userId,
+    items.flatMap((i) =>
+      i.listing
+        ? [{ id: i.listing_id, seller_id: i.listing.seller_id, shop_id: i.listing.shop_id ?? null }]
+        : [],
+    ),
+  );
 
   for (const item of items) {
     const { listing } = item;
@@ -506,8 +494,8 @@ export async function validateCartServer(userId: string): Promise<CartValidation
       continue;
     }
 
-    if (blockedSellerIds.has(listing.seller_id)) {
-      result.removed.push({ item, reason: 'blocked' });
+    if (blockedListingIds.has(item.listing_id)) {
+      result.removed.push({ item, reason: 'unavailable' });
       continue;
     }
 
@@ -562,7 +550,7 @@ export async function mergeGuestCartServer(
     // Fetch listing from DB — ignore guest-provided price
     const { data: listing } = await supabase
       .from('listings')
-      .select('id, price_cents, status, seller_id, quantity')
+      .select('id, price_cents, status, seller_id, shop_id, quantity')
       .eq('id', guestItem.listingId)
       .is('deleted_at', null)
       .single();
@@ -574,6 +562,11 @@ export async function mergeGuestCartServer(
 
     // Skip own listings
     if (listing.seller_id === userId) {
+      continue;
+    }
+
+    // A block either way with the seller: dropped, like any line that is no longer available.
+    if ((await blockedListingIdsForBuyer(userId, [listing])).has(listing.id)) {
       continue;
     }
 

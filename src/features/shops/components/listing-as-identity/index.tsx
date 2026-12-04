@@ -25,7 +25,12 @@ export default function ListingAsIdentity() {
       <span>
         Listing as <strong>{name}</strong>
       </span>
-      <button type="button" className={styles.switch} onClick={openContextSheet}>
+      <button
+        type="button"
+        className={styles.switch}
+        onClick={openContextSheet}
+        data-preload-dialog="context"
+      >
         Switch
       </button>
     </p>

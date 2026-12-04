@@ -30,6 +30,7 @@ export default function SellFab({
         className={classes}
         onClick={onClick}
         aria-busy={busy ? true : undefined}
+        data-preload-dialog="sell auth"
       >
         <HiPlus className={styles.pillIcon} aria-hidden="true" />
         <span>Sell</span>
@@ -44,6 +45,7 @@ export default function SellFab({
       onClick={onClick}
       aria-label="Sell your gear"
       aria-busy={busy ? true : undefined}
+      data-preload-dialog="sell auth"
     >
       <HiPlus className={styles.icon} aria-hidden="true" />
     </button>

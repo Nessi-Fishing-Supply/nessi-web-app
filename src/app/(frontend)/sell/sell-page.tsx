@@ -39,7 +39,8 @@ export default function SellPage() {
           src="/editorial/sell-hero.jpg"
           alt=""
           fill
-          priority
+          preload
+          fetchPriority="high"
           sizes="100vw"
           className={styles.heroPhoto}
           style={{ objectFit: 'cover' }}

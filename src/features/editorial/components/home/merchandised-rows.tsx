@@ -37,7 +37,11 @@ export default async function MerchandisedRows() {
             <ul className={styles.track}>
               {row.items.map(({ listing, previousPriceCents }) => (
                 <li key={listing.id} className={styles.item}>
-                  <ListingCard listing={listing} previousPriceCents={previousPriceCents} />
+                  <ListingCard
+                    listing={listing}
+                    previousPriceCents={previousPriceCents}
+                    layout="row"
+                  />
                 </li>
               ))}
             </ul>

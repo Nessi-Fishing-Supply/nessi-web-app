@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { Elements } from '@stripe/react-stripe-js';
 import { HiOutlineArrowLeft, HiOutlineLocationMarker, HiOutlineShoppingCart } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
@@ -35,19 +34,17 @@ import { isRemovable } from '@/features/checkout/utils/problem-copy';
 import type { CheckoutProblem, CheckoutSummary } from '@/features/checkout/types/checkout';
 import AddressStep from '@/features/checkout/components/address-step';
 import ReviewStep from '@/features/checkout/components/review-step';
-import PayStep, {
-  PayButton,
-  TestPayButton,
-  type TestPaymentChoice,
-  getStripePromise,
-  isStripeConfiguredInBrowser,
-  stripeAppearance,
-} from '@/features/checkout/components/pay-step';
+import type { TestPaymentChoice } from '@/features/checkout/components/pay-step';
+import { isStripeConfiguredInBrowser } from '@/features/checkout/utils/stripe-config';
 import OrderSummary from '@/features/checkout/components/order-summary';
 import HoldNotice from '@/features/checkout/components/hold-notice';
 import ProblemBanner from '@/features/checkout/components/problem-banner';
 import { useFocusOnChange } from '@/features/shared/hooks/use-focus-on-change';
 import styles from './checkout-flow.module.scss';
+
+type PayModule = typeof import('@/features/checkout/components/pay-step');
+/** The checkout's one Stripe chunk (Payment Element, `Elements`, the Stripe.js loader). */
+const loadPayModule = () => import('@/features/checkout/components/pay-step');
 
 type Step = 'address' | 'review' | 'pay';
 const STEP_NUMBER: Record<Step, number> = { address: 1, review: 2, pay: 3 };
@@ -149,6 +146,21 @@ export default function CheckoutFlow() {
       ? urlStep
       : 'review'
     : 'address';
+
+  // Stripe's code is needed only to pay: it starts loading when the buyer reaches the review
+  // step (the step before), so the card form never waits on it and no earlier step carries it.
+  const [payModule, setPayModule] = useState<PayModule | null>(null);
+  const needsPayModule = step === 'review' || step === 'pay';
+  useEffect(() => {
+    if (!needsPayModule || payModule) return;
+    let live = true;
+    void loadPayModule().then((module) => {
+      if (live) setPayModule(module);
+    });
+    return () => {
+      live = false;
+    };
+  }, [needsPayModule, payModule]);
 
   // Continue swaps the step body and the button that had focus goes with it. Move focus to the
   // new step's heading so a keyboard user keeps their place and a screen reader says where they
@@ -373,7 +385,7 @@ export default function CheckoutFlow() {
               <Skeleton height="thumb-2xl" radius="lg" />
             </div>
             <div className={styles.aside}>
-              <Skeleton height={240} radius="lg" />
+              <Skeleton height="dimension-sm" radius="lg" />
             </div>
           </div>
         </SkeletonGroup>
@@ -465,7 +477,13 @@ export default function CheckoutFlow() {
   } else if (checkout) {
     const payState =
       pay?.for === checkout.id ? (pay.state === 'error' ? 'error' : pay.state) : 'loading';
-    main = (
+    const PayStep = payModule?.default;
+    main = !PayStep ? (
+      <SkeletonGroup label="Loading the card form">
+        <Skeleton height="button" />
+        <Skeleton height="button" />
+      </SkeletonGroup>
+    ) : (
       <PayStep
         state={payState}
         error={payError ?? (pay?.state === 'error' ? pay.message : null)}
@@ -486,7 +504,8 @@ export default function CheckoutFlow() {
   const renderAction = (where: 'summary' | 'bar') => {
     const fullWidth = where === 'summary';
     if (step === 'pay' && checkout) {
-      if (pay?.for === checkout.id && pay.state === 'test') {
+      if (payModule && pay?.for === checkout.id && pay.state === 'test') {
+        const { TestPayButton } = payModule;
         return (
           <TestPayButton
             amountCents={checkout.totals.totalCents}
@@ -498,7 +517,8 @@ export default function CheckoutFlow() {
           />
         );
       }
-      if (isPayReady) {
+      if (payModule && isPayReady) {
+        const { PayButton } = payModule;
         return (
           <PayButton
             checkoutId={checkout.id}
@@ -631,7 +651,8 @@ export default function CheckoutFlow() {
     </Container>
   );
 
-  if (isPayReady && pay?.state === 'ready') {
+  if (payModule && isPayReady && pay?.state === 'ready') {
+    const { Elements, getStripePromise, stripeAppearance } = payModule;
     return (
       <Elements
         key={pay.clientSecret}

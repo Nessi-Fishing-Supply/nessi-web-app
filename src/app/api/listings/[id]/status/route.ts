@@ -160,9 +160,10 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       );
     }
 
-    // Off the market: every open offer on it has ended, and its notifications should say so.
+    // Off the market: every open offer on it has ended, and its notifications should say so. Marked
+    // sold by hand, the app cannot know who bought it, so the wording says only that.
     if (status === 'sold' || status === 'archived' || status === 'deleted') {
-      await settleListingOffersServer(id, status === 'sold' ? 'sold' : 'unavailable');
+      await settleListingOffersServer(id, status === 'sold' ? 'marked_sold' : 'unavailable');
     }
 
     return NextResponse.json(updated, { headers: AUTH_CACHE_HEADERS });

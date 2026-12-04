@@ -1,5 +1,6 @@
 import React, { AnchorHTMLAttributes, ReactNode } from 'react';
 import NextLink, { LinkProps as NextLinkProps } from 'next/link';
+import IntentLink from '@/components/navigation/intent-link';
 import styles from './app-link.module.scss';
 
 /**
@@ -35,6 +36,11 @@ type AppLinkProps = (InternalLinkProps | ExternalLinkProps) & {
   disabled?: boolean;
   icon?: ReactNode;
   iconPosition?: 'left' | 'right';
+  /**
+   * Prefetch on hover, focus or touch instead of on sight (`IntentLink`). For links that come in
+   * numbers, such as the two on every card of a long list.
+   */
+  prefetchOnIntent?: boolean;
   children: ReactNode;
 };
 
@@ -49,6 +55,7 @@ const AppLink: React.FC<AppLinkProps> = ({
   disabled = false,
   icon = null,
   iconPosition = 'left',
+  prefetchOnIntent = false,
   ...props
 }) => {
   // Check if it's an external link
@@ -99,6 +106,17 @@ const AppLink: React.FC<AppLinkProps> = ({
       <a href={href} className={linkClassName} target="_blank" rel="noopener noreferrer" {...props}>
         {content}
       </a>
+    );
+  }
+
+  if (prefetchOnIntent) {
+    // IntentLink owns `prefetch`; a caller's value would defeat the point.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { prefetch: _prefetch, ...rest } = props as Omit<InternalLinkProps, 'href'>;
+    return (
+      <IntentLink href={href} className={linkClassName} {...rest}>
+        {content}
+      </IntentLink>
     );
   }
 

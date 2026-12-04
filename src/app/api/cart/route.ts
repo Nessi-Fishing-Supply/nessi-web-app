@@ -81,7 +81,7 @@ export async function POST(req: Request) {
           { status: 403, headers: AUTH_CACHE_HEADERS },
         );
       }
-      if (error.message === 'Seller has blocked you') {
+      if (error.message === 'Listing not available to you') {
         return NextResponse.json(
           { error: 'You cannot purchase this listing' },
           { status: 403, headers: AUTH_CACHE_HEADERS },

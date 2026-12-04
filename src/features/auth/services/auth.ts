@@ -7,7 +7,7 @@ export const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> => {
   let timer: ReturnType<typeof setTimeout>;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
-      reject(new Error('Something went wrong. Check your connection and try again.'));
+      reject(new Error('Couldn’t reach Nessi. Check your connection and try again.'));
     }, ms);
   });
 
@@ -33,11 +33,11 @@ export const register = async (data: {
     });
 
     const json = await res.json();
-    if (!res.ok) throw new Error(json.error || 'Registration failed');
+    if (!res.ok) throw new Error(json.error || 'Couldn’t create your account. Try again.');
     return json as { needsVerification: boolean };
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error('Something went wrong. Check your connection and try again.');
+      throw new Error('Couldn’t reach Nessi. Check your connection and try again.');
     }
     throw err;
   } finally {
@@ -173,7 +173,7 @@ export const checkEmailAvailable = async (data: { email: string }) => {
     return json;
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error('Something went wrong. Check your connection and try again.');
+      throw new Error('Couldn’t reach Nessi. Check your connection and try again.');
     }
     throw err;
   } finally {

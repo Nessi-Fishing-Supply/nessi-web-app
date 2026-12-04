@@ -136,7 +136,7 @@ describe('PATCH /api/listings/[id]/status during a checkout hold', () => {
 
   it('marking it sold elsewhere ends its open offers as sold', async () => {
     await patchStatus({ status: 'sold' });
-    expect(settleListingOffersServer).toHaveBeenCalledWith('l1', 'sold');
+    expect(settleListingOffersServer).toHaveBeenCalledWith('l1', 'marked_sold');
   });
 
   it('a refused change settles nothing', async () => {

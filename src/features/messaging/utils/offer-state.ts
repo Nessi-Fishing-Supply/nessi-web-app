@@ -24,6 +24,69 @@ export function listingAvailability(
   return 'unavailable';
 }
 
+/** How a listing left the market while an offer on it was open. */
+/**
+ * `marked_sold`: the seller marked it sold by hand, so the app cannot know who bought it (the
+ * offer's own buyer, perhaps): the wording says only that.
+ */
+export type ListingOfferOutcome = 'sold' | 'marked_sold' | 'unavailable';
+
+/**
+ * The one wording for an offer that ended because its listing sold or was taken down: the
+ * resolution card in the thread (`acceptedOfferResolution`), the notifications
+ * `settleListingOffersServer` rewrites, and the line the offer-expiry cron posts.
+ */
+const OUTCOME = {
+  sold: {
+    headline: 'Sold to another buyer',
+    ended: 'It sold to another buyer, so this offer has ended.',
+    seller: 'Sold to another buyer.',
+  },
+  marked_sold: {
+    headline: 'Marked sold',
+    ended: 'The seller marked this item sold.',
+    seller: 'Marked sold, so this offer has ended.',
+  },
+  unavailable: {
+    headline: 'No longer listed',
+    ended: 'No longer listed, so this offer has ended.',
+    seller: 'No longer listed, so this offer has ended.',
+  },
+} as const satisfies Record<
+  ListingOfferOutcome,
+  { headline: string; ended: string; seller: string }
+>;
+
+/** Notification bodies (buyer, seller) and the thread line for an offer its listing ended. */
+export function listingOfferOutcomeText(title: string, outcome: ListingOfferOutcome) {
+  const text = OUTCOME[outcome];
+  return {
+    buyer: `${title}. ${text.ended}`,
+    seller: `${title}. ${text.seller}`,
+    threadLine: text.ended,
+  };
+}
+
+/**
+ * What the offer-expiry cron says when an accepted offer's checkout window closes. Only a listing
+ * still for sale is "back at its asking price" (and the buyer is told the price ran out). A sold or
+ * delisted one was already settled when it left the market: the thread gets the same outcome line
+ * as everywhere else, and nobody is notified twice.
+ */
+export function lapsedCheckoutOutcome(availability: ListingAvailability): {
+  threadLine: string;
+  notifyLapse: boolean;
+} {
+  if (availability === 'available') {
+    return {
+      threadLine:
+        'The checkout window for this offer closed. The listing is back at its asking price.',
+      notifyLapse: true,
+    };
+  }
+  return { threadLine: OUTCOME[availability].ended, notifyLapse: false };
+}
+
 /** `buyer_id` and `seller_id` always name the real buyer and seller; an offer goes to whoever did not make it. */
 export function offerAddressee(offer: Pick<Offer, 'buyer_id' | 'seller_id' | 'offered_by'>) {
   return offer.offered_by === offer.buyer_id ? offer.seller_id : offer.buyer_id;
@@ -138,7 +201,7 @@ export function acceptedOfferResolution(
   if (availability === 'sold') {
     return {
       kind: 'sold_elsewhere',
-      title: 'Sold to another buyer',
+      title: OUTCOME.sold.headline,
       detail: isBuyer
         ? 'It sold before you checked out, so this price can no longer be used.'
         : 'It sold to someone else before this buyer checked out.',
@@ -147,7 +210,7 @@ export function acceptedOfferResolution(
   if (availability === 'unavailable') {
     return {
       kind: 'unavailable',
-      title: 'No longer listed',
+      title: OUTCOME.unavailable.headline,
       detail: 'The listing was taken down, so this price can no longer be used.',
     };
   }

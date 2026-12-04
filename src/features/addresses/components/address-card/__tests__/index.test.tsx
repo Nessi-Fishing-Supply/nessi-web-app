@@ -52,7 +52,10 @@ describe('AddressCard focus', () => {
     const { rerender } = render(
       <AddressCard address={address} onEdit={noop} onDelete={noop} onSetDefault={noop} />,
     );
-    screen.getByRole('button', { name: /your default address/ }).focus();
+    const makeDefault = screen.getByRole('button', { name: /your default address/ });
+    makeDefault.focus();
+    // This user acted in the card (recorded without running the button's own handler).
+    fireEvent.click(makeDefault.parentElement!);
     rerender(
       <AddressCard
         address={{ ...address, is_default: true }}

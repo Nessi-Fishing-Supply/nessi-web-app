@@ -6,6 +6,7 @@ import {
   type OrderFulfillmentStore,
 } from '@/features/orders/services/create-orders-from-payment';
 import { orderSellerRecipients } from '@/features/orders/services/order-recipients-server';
+import { blockedListingIdsForBuyer } from '@/features/blocks/services/trade-access-server';
 import type { CheckoutLine, ShippingAddressSnapshot } from '@/features/checkout/types/checkout';
 
 /** The database behind `fulfillCheckoutPayment`. Service role: the webhook has no user session. */
@@ -100,6 +101,15 @@ export function createOrderFulfillmentStore(
         throw new Error(`Couldn’t create order for ${input.listingId}: ${error.message}`);
       }
       return (data as string | null) ?? null;
+    },
+
+    async isTradeBlocked(buyerId, line) {
+      const blocked = await blockedListingIdsForBuyer(
+        buyerId,
+        [{ id: line.listingId, seller_id: line.sellerId, shop_id: line.shopId ?? null }],
+        admin,
+      );
+      return blocked.has(line.listingId);
     },
 
     getSellerRecipients(sellerId, shopId) {

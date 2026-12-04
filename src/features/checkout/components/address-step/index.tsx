@@ -67,6 +67,7 @@ export default function AddressStep({
     return (
       <EmptyState
         compact
+        headingLevel={3}
         className={styles.empty}
         icon={<HiOutlineLocationMarker />}
         message="Where should it go?"

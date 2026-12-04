@@ -22,7 +22,20 @@ vi.mock('@/features/editorial/services/editorial', () => ({
   getCategoriesWithStock: async () => ['rods', 'reels', 'line', 'watercraft'],
 }));
 
+const prefetchSearchResults = vi.hoisted(() => vi.fn(async () => {}));
+vi.mock('@/features/listings/services/prefetch-search-results', () => ({ prefetchSearchResults }));
+vi.mock('@/libs/query-client-server', () => ({
+  makeServerQueryClient: () => new QueryClient(),
+}));
+
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import type { ReactElement } from 'react';
 import SearchPage, { generateMetadata } from '../page';
+
+/** The page dehydrates into a HydrationBoundary, which needs the app's provider above it. */
+function renderPage(page: ReactElement) {
+  return render(<QueryClientProvider client={new QueryClient()}>{page}</QueryClientProvider>);
+}
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -49,9 +62,17 @@ describe('SearchPage', () => {
     ['a two-character query', { q: 'ro' }],
     ['a query and filters together', { q: 'reel', category: 'reels' }],
   ])('renders one search surface for %s', async (_label, params) => {
-    render(await SearchPage(props(params as SearchParams)));
+    renderPage(await SearchPage(props(params as SearchParams)));
     expect(screen.getByTestId('browse-search')).toBeInTheDocument();
     expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('renders the first page of results on the server, for the URL it was given', async () => {
+    renderPage(await SearchPage(props({ q: 'reel', condition: 'good' })));
+    expect(prefetchSearchResults).toHaveBeenCalledWith(expect.any(QueryClient), {
+      q: 'reel',
+      condition: 'good',
+    });
   });
 
   it('redirects to /search when q is exactly one character', async () => {

@@ -72,6 +72,19 @@ describe('token sizes', () => {
     expect(bone.style.width).toBe('var(--size-thumb-lg)');
   });
 
+  it('sizes panels and chips from the spacing and dimension scales', () => {
+    const { container } = render(
+      <>
+        <Skeleton height="dimension-sm" />
+        <Skeleton height="spacing-700" width="spacing-1000" radius="pill" />
+      </>,
+    );
+    const [panel, chip] = Array.from(container.children) as HTMLElement[];
+    expect(panel.style.height).toBe('var(--dimension-sm)');
+    expect(chip.style.height).toBe('var(--spacing-700)');
+    expect(chip.style.width).toBe('var(--spacing-1000)');
+  });
+
   it('still accepts a length or a number for a one-off shape', () => {
     const { container } = render(<Skeleton height={12} width="60%" />);
     const bone = container.firstElementChild as HTMLElement;

@@ -53,6 +53,9 @@
   overflow: hidden;
   isolation: isolate;
   flex-shrink: 0;
+
+  // The frame the photo fades in from; dark, so the white shop name reads before it arrives.
+  background-color: var(--surface-nav);
 }
 
 .heroOverlay {
@@ -170,6 +173,9 @@
   border-radius: var(--radius-300);
   overflow: hidden;
   isolation: isolate;
+
+  // The frame the photo fades in from; dark, so the white price reads before it arrives.
+  background-color: var(--surface-nav);
 
   // Three squares across a 1200px card are 350px tall each. Wider than tall from md keeps the row
   // a strip under the quote instead of the whole card.

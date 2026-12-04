@@ -79,10 +79,10 @@ export default function OrdersPage() {
         <SlidePanel isOpen={isOrderSelected} onClose={handleClose} ariaLabel="Order details">
           {isDetailLoading ? (
             <SkeletonGroup label="Loading the order" className={styles.detailLoading}>
-              <Skeleton height={200} radius="lg" />
+              <Skeleton height="dimension-2xs" radius="lg" />
               <SkeletonText width="60%" size="lg" />
               <SkeletonText width="40%" />
-              <Skeleton height={120} radius="lg" />
+              <Skeleton height="thumb-2xl" radius="lg" />
             </SkeletonGroup>
           ) : isOrderNotFound ? (
             <EmptyState

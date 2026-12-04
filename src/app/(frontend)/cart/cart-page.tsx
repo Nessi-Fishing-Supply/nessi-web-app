@@ -277,7 +277,7 @@ export default function CartPage() {
               <div className={styles.skeletonGroup}>
                 <div className={styles.skeletonSellerHeader}>
                   <SkeletonCircle size="sm" />
-                  <SkeletonText width={120} />
+                  <SkeletonText width="thumb-2xl" />
                 </div>
                 <Skeleton height="thumb-xl" />
                 <Skeleton height="thumb-xl" />
@@ -285,13 +285,13 @@ export default function CartPage() {
               <div className={styles.skeletonGroup}>
                 <div className={styles.skeletonSellerHeader}>
                   <SkeletonCircle size="sm" />
-                  <SkeletonText width={120} />
+                  <SkeletonText width="thumb-2xl" />
                 </div>
                 <Skeleton height="thumb-xl" />
               </div>
             </div>
             <div className={styles.summaryColumn}>
-              <Skeleton height={240} radius="lg" />
+              <Skeleton height="dimension-sm" radius="lg" />
             </div>
           </div>
         </SkeletonGroup>

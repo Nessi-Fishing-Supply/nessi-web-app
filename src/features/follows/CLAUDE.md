@@ -176,7 +176,7 @@ Reusable follow/unfollow button with optimistic count updates, auth gate, and fu
 
 - Follow success: "Following — You are now following {targetName}."
 - Unfollow success: "Unfollowed — You unfollowed {targetName}."
-- Error: "Something went wrong — Please try again."
+- Error: "Couldn’t update who you follow" — "Check your connection and try again."
 
 **ARIA attributes:**
 
@@ -259,7 +259,7 @@ Displays a single followed entity in the `/dashboard/following` list. Self-conta
 - Avatar (with `isShop` flag for shop badge), linked name to profile, type Pill ("Member"/"Shop"), relative follow date, Unfollow button
 - Unfollow button uses `useFollowToggle` with `mutate(true)` — optimistic cache update removes item from following list
 - Toast on success: "Unfollowed — You unfollowed {name}."
-- Toast on error: "Something went wrong — Please try again."
+- Toast on error: "Couldn’t unfollow" — "Check your connection and try again."
 - `aria-label="Unfollow {name}"` on button
 - Mobile-first: stacks vertically on small screens, row layout on md+
 

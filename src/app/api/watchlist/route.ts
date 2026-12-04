@@ -59,16 +59,11 @@ export async function POST(req: Request) {
       );
     }
 
+    // Idempotent: watching a listing already watched returns the existing row (never a 409).
     const watcher = await addWatcherServer(user.id, listing_id);
 
     return NextResponse.json(watcher, { status: 201, headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    if (error instanceof Error && error.message.includes('Already watching')) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 409, headers: AUTH_CACHE_HEADERS },
-      );
-    }
     console.error('Error adding watcher:', error);
     return NextResponse.json(
       { error: 'Couldn’t add watcher' },

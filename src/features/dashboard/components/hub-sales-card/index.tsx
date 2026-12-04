@@ -19,7 +19,7 @@ export default function HubSalesCard({
         <p className={styles.value} aria-hidden="true">
           {ordersLast8Weeks}
         </p>
-        <Sparkline data={weeklyOrders} width={120} height={32} />
+        <Sparkline data={weeklyOrders} />
       </div>
       <p className="sr-only">
         {ordersLast8Weeks} orders in the last 8 weeks, {ordersThisWeek} this week

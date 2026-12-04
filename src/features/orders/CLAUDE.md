@@ -395,6 +395,24 @@ unclaims, so accept answers 500 "Seller Stripe account not configured" and leave
 
 The `stripe_payment_intent_id` is the key used for Stripe Transfers — it links the held funds to the payout. This field is never returned in client API responses.
 
+## A block during an order (2026-12-03)
+
+A block either way between buyer and seller (for a shop sale, the shop's owner) ends trade, but
+never strands an order already in flight. While the order is `paid`, `shipped`, `delivered`,
+`verification` or `disputed`:
+
+- both can still read and send text and photos in **that order's conversation** (the direct thread
+  between the buyer and the seller of record) and nowhere else — no new offers, threads or follows.
+  The thread reads "Messages here are limited to this order." on both sides;
+- the order panel and its item summary stay fully usable (they render from the order row and its
+  listing row, which a block does not hide); for the buyer, `listing_reachable: false` drops the
+  links to the listing, profile and shop pages that are not-found for them;
+- problem reports and every buyer/seller action work as normal.
+
+Once the order is `released` or `refunded`, the conversation locks like any other. A block made
+while the buyer is paying refuses the line at order creation (`isTradeBlocked`), refunded like an
+unavailable line. Full rule and tests: `src/features/blocks/CLAUDE.md`.
+
 ## Problem reports (buyer disputes)
 
 The buyer's "Report a problem" on the order panel (`report-problem-modal/`) is the in-app form of
@@ -469,7 +487,7 @@ payouts", "Under review", "Refunded". `summarizeSellerEarnings` totals what the 
 `salesTabFor`, `firstSalesTabWithOrders` drive Sales' tabs (it opens on the first tab with orders,
 or the tab holding `?orderId=`).
 
-- **Sales** (`dashboard/sales/page.tsx`) is list + `SellerOrderPanel` like the buyer's orders page:
+- **Sales** (`dashboard/sales/sales-page.tsx`, prefetched by its server `page.tsx`) is list + `SellerOrderPanel` like the buyer's orders page:
   `?orderId=` opens the sale (SlidePanel below `lg`, a column at `lg`). The panel shows the item,
   buyer, full ship-to address (recipient and phone when the snapshot has them) with "Copy address",
   or the pickup arrangement, the money breakdown (item, shipping, Nessi fee, you receive) with the

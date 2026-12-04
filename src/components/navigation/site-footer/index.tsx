@@ -62,14 +62,14 @@ export default function SiteFooter() {
           <p className={styles.ctaLine}>
             Got gear that deserves <em>another season?</em>
           </p>
-          <Link href="/sell" className={styles.ctaAction}>
+          <Link href="/sell" className={styles.ctaAction} prefetch={false}>
             Sell your gear
           </Link>
         </div>
 
         <div className={styles.columns}>
           <div className={styles.brand}>
-            <Link href="/" aria-label="Nessi — Home" className={styles.brandLink}>
+            <Link href="/" aria-label="Nessi — Home" className={styles.brandLink} prefetch={false}>
               <LogoFull className={styles.logo} aria-hidden="true" />
             </Link>
             <p className={styles.blurb}>
@@ -85,7 +85,7 @@ export default function SiteFooter() {
             <ul className={styles.list}>
               {SHOP_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className={styles.link}>
+                  <Link href={link.href} className={styles.link} prefetch={false}>
                     {link.label}
                   </Link>
                 </li>
@@ -100,7 +100,7 @@ export default function SiteFooter() {
             <ul className={styles.list}>
               {NESSI_LINKS.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className={styles.link}>
+                  <Link href={link.href} className={styles.link} prefetch={false}>
                     {link.label}
                   </Link>
                 </li>

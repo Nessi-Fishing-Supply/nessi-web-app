@@ -84,7 +84,7 @@ const SECTIONS: Section[] = [
           Nessi is built for buyers and sellers in the United States. Shipping addresses must be in
           the United States, and payouts go through Stripe to a United States account.
         </p>
-        <p>Your account is yours alone. Please:</p>
+        <p>Your account is yours alone, so:</p>
         <ul>
           <li>give your real name and an email address you can receive mail at;</li>
           <li>
@@ -336,7 +336,7 @@ const SECTIONS: Section[] = [
           </li>
           <li>anything else that is illegal to sell or ship where you or the buyer are.</li>
         </ul>
-        <p>And on Nessi, please do not:</p>
+        <p>And on Nessi, do not:</p>
         <ul>
           <li>mislead buyers about an item, or list something you do not have;</li>
           <li>harass, threaten or abuse anyone;</li>

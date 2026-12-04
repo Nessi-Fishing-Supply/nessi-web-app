@@ -27,9 +27,9 @@ export default function ShopSettings() {
       <div className={styles.page}>
         <h1 className={styles.title}>Shop settings</h1>
         <SkeletonGroup label="Loading your shop settings" className={styles.sections}>
-          <Skeleton height={160} radius="lg" />
-          <Skeleton height={240} radius="lg" />
-          <Skeleton height={120} radius="lg" />
+          <Skeleton height="spacing-1200" radius="lg" />
+          <Skeleton height="dimension-sm" radius="lg" />
+          <Skeleton height="thumb-2xl" radius="lg" />
         </SkeletonGroup>
       </div>
     );

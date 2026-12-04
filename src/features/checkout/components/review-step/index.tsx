@@ -1,6 +1,7 @@
 'use client';
 
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 import { HiOutlineLocationMarker, HiOutlineTruck } from 'react-icons/hi';
 import Avatar from '@/components/controls/avatar';
@@ -84,8 +85,8 @@ function SellerGroup({ group }: { group: CheckoutSellerGroup }) {
           <li key={line.listingId} className={styles.line}>
             <span className={styles.thumb}>
               {line.coverPhotoUrl && (
-                <Image
-                  src={line.coverPhotoUrl}
+                <Photo
+                  {...listingThumbnail(line.coverPhotoUrl)!}
                   alt=""
                   fill
                   sizes="64px"

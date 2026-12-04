@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { UseQueryResult } from '@tanstack/react-query';
+import { HUB_ACTIVITY_LIMIT } from '@/features/dashboard/constants';
 import {
   HiOutlineBell,
   HiOutlineCash,
@@ -41,7 +42,6 @@ import HubQuickActions, {
 } from '@/features/dashboard/components/hub-quick-actions';
 import HubSalesCard from '@/features/dashboard/components/hub-sales-card';
 import HubActivity from '@/features/dashboard/components/hub-activity';
-import { shopActivity } from '@/features/dashboard/utils/shop-activity';
 import HubSkeleton from '@/features/dashboard/components/hub-skeleton';
 import HubBuyerOrders from '@/features/dashboard/components/hub-buyer-orders';
 import { useHubSummary, type HubSummary } from '@/features/dashboard/hooks/use-hub-summary';
@@ -52,13 +52,11 @@ function plural(n: number, singular: string, pluralForm = `${singular}s`): strin
   return `${n} ${n === 1 ? singular : pluralForm}`;
 }
 
-/** Badge number + sr label for a count query; `badgeLoading` keeps the badge slot reserved while it loads. */
-function countBadge(query: UseQueryResult<{ count: number }>, noun: string) {
-  const count = query.data?.count;
+/** Badge number + sr label for a count from the summary (`null`: not this role's to see). */
+function countBadge(count: number | null | undefined, noun: string) {
   return {
-    badge: count,
+    badge: count ?? undefined,
     badgeLabel: count ? `${count} ${noun}` : undefined,
-    badgeLoading: query.isLoading,
   };
 }
 
@@ -80,33 +78,22 @@ function errorAction(queries: UseQueryResult<unknown>[]): { label: string; onCli
   };
 }
 
-function memberTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
+function memberTiles(stats: HubStats): HubKpiTile[] {
   return [
-    {
-      id: 'active',
-      label: 'Active listings',
-      value: String(stats.activeListings),
-      isLoading: s.listings.isLoading,
-    },
-    toDoTile(s, stats),
-    {
-      id: 'held',
-      label: 'Held for you',
-      value: formatPriceExact(stats.heldCents),
-      isLoading: s.sellerOrders.isLoading,
-    },
+    { id: 'active', label: 'Active listings', value: String(stats.activeListings) },
+    toDoTile(stats),
+    { id: 'held', label: 'Held for you', value: formatPriceExact(stats.heldCents) },
     {
       id: 'sales-month',
       label: 'Sales this month',
       value: String(stats.salesThisMonth),
       trend: stats.salesTrend ?? undefined,
-      isLoading: s.sellerOrders.isLoading,
     },
   ];
 }
 
 /** "To ship", "To hand over", or both: what the seller's paid sales wait on, by method. */
-function toDoTile(s: HubSummary, stats: HubStats): HubKpiTile {
+function toDoTile(stats: HubStats): HubKpiTile {
   const label =
     stats.toHandOver > 0 && stats.toShip === 0
       ? 'To hand over'
@@ -117,7 +104,6 @@ function toDoTile(s: HubSummary, stats: HubStats): HubKpiTile {
     id: 'to-ship',
     label,
     value: String(stats.toShip + stats.toHandOver),
-    isLoading: s.sellerOrders.isLoading,
   };
 }
 
@@ -133,23 +119,21 @@ function salesBadge(stats: HubStats) {
 }
 
 /** The shop's sales, from the same order functions as the member's: to do, in progress, money. */
-function shopSalesTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
-  const isLoading = s.sellerOrders.isLoading;
+function shopSalesTiles(stats: HubStats): HubKpiTile[] {
   return [
-    { ...toDoTile(s, stats), isLoading },
-    { id: 'in-progress', label: 'In progress', value: String(stats.withBuyer), isLoading },
-    { id: 'held', label: 'Held', value: formatPriceExact(stats.heldCents), isLoading },
-    { id: 'released', label: 'Released', value: formatPriceExact(stats.releasedCents), isLoading },
+    toDoTile(stats),
+    { id: 'in-progress', label: 'In progress', value: String(stats.withBuyer) },
+    { id: 'held', label: 'Held', value: formatPriceExact(stats.heldCents) },
+    { id: 'released', label: 'Released', value: formatPriceExact(stats.releasedCents) },
   ];
 }
 
-function shopTiles(s: HubSummary, stats: HubStats): HubKpiTile[] {
-  const isLoading = s.listings.isLoading;
+function shopTiles(stats: HubStats): HubKpiTile[] {
   return [
-    { id: 'active', label: 'Active', value: String(stats.activeListings), isLoading },
-    { id: 'drafts', label: 'Drafts', value: String(stats.draftListings), isLoading },
-    { id: 'views', label: 'Total views', value: String(stats.totalViews), isLoading },
-    { id: 'watchers', label: 'Watchers', value: String(stats.totalWatchers), isLoading },
+    { id: 'active', label: 'Active', value: String(stats.activeListings) },
+    { id: 'drafts', label: 'Drafts', value: String(stats.draftListings) },
+    { id: 'views', label: 'Total views', value: String(stats.totalViews) },
+    { id: 'watchers', label: 'Watchers', value: String(stats.totalWatchers) },
   ];
 }
 
@@ -160,6 +144,7 @@ function sellerMoneyNote(stats: HubStats): string | undefined {
 }
 
 function buyingActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
+  const counts = s.summary.data?.counts;
   return [
     {
       id: 'orders',
@@ -177,28 +162,28 @@ function buyingActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
       icon: <HiOutlineChatAlt2 />,
       label: 'Messages',
       href: '/dashboard/messages',
-      ...countBadge(s.unreadMessages, 'unread'),
+      ...countBadge(counts?.unreadMessages, 'unread'),
     },
     {
       id: 'saved',
       icon: <HiOutlineHeart />,
       label: 'Saved',
       href: '/dashboard/watchlist',
-      subtitle: s.watchlist.data ? plural(s.watchlist.data.length, 'item') : undefined,
+      subtitle: counts?.saved != null ? plural(counts.saved, 'item') : undefined,
     },
     {
       id: 'following',
       icon: <HiOutlineUsers />,
       label: 'Following',
       href: '/dashboard/following',
-      subtitle: s.following.data ? plural(s.following.data.length, 'seller') : undefined,
+      subtitle: counts?.following != null ? plural(counts.following, 'seller') : undefined,
     },
     {
       id: 'notifications',
       icon: <HiOutlineBell />,
       label: 'Notifications',
       href: '/dashboard/notifications',
-      ...countBadge(s.unreadNotifications, 'unread'),
+      ...countBadge(counts?.unreadNotifications, 'unread'),
     },
     {
       id: 'account',
@@ -238,6 +223,7 @@ function sellingActions(stats: HubStats): HubQuickAction[] {
 }
 
 function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
+  const counts = s.summary.data?.counts;
   const actions: HubQuickAction[] = [];
   if (s.can('messaging')) {
     actions.push({
@@ -245,7 +231,7 @@ function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
       icon: <HiOutlineChatAlt2 />,
       label: 'Messages',
       href: '/dashboard/messages',
-      ...countBadge(s.unreadMessages, 'unread'),
+      ...countBadge(counts?.unreadMessages, 'unread'),
     });
   }
   actions.push({
@@ -253,7 +239,7 @@ function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
     icon: <HiOutlineBell />,
     label: 'Notifications',
     href: '/dashboard/notifications',
-    ...countBadge(s.unreadNotifications, 'unread'),
+    ...countBadge(counts?.unreadNotifications, 'unread'),
   });
   if (s.can('orders')) {
     actions.push({
@@ -282,7 +268,7 @@ function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
     });
   }
   if (s.can('members')) {
-    const pending = s.invites.data?.filter((i) => i.status === 'pending').length ?? 0;
+    const pending = counts?.pendingInvites ?? 0;
     actions.push({
       id: 'roles',
       icon: <HiOutlineShieldCheck />,
@@ -318,8 +304,29 @@ function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
   return actions;
 }
 
-export default function AccountHub() {
-  const summary = useHubSummary();
+/** How many quick actions a shop role will see, so the skeleton reserves the same rows. */
+function shopActionCount(s: HubSummary): number {
+  if (!s.permsReady) return 4;
+  return (
+    1 +
+    (s.can('messaging') ? 1 : 0) +
+    (s.can('orders') ? 2 : 0) +
+    (s.can('listings') ? 1 : 0) +
+    (s.can('members') ? 2 : 0) +
+    (s.can('shop_settings') ? 1 : 0)
+  );
+}
+
+interface AccountHubProps {
+  /**
+   * The server's reading of the context cookie: `'member'` lets the member's hub render in the
+   * server HTML (from the summary the page prefetched) instead of after mount.
+   */
+  serverContext?: 'member';
+}
+
+export default function AccountHub({ serverContext }: AccountHubProps = {}) {
+  const summary = useHubSummary(serverContext);
   const router = useRouter();
   const openContextSheet = useShellStore.use.openContextSheet();
   const openSellerOnboarding = useShellStore.use.openSellerOnboarding();
@@ -327,44 +334,40 @@ export default function AccountHub() {
   const logout = useLogout();
   const [upgradeDismissed, setUpgradeDismissed] = useState(false);
 
-  const {
-    mounted,
-    authLoading,
-    isShopCtx,
-    isMemberCtx,
-    permsReady,
-    isSeller,
-    hasShops,
-    member,
-    stats,
-  } = summary;
+  const { authLoading, isShopCtx, isMemberCtx, permsReady, isSeller, hasShops, member, stats } =
+    summary;
 
-  if (!mounted || authLoading || (isShopCtx && !permsReady)) {
+  if (authLoading || summary.layoutPending) {
     return (
       <div className={styles.root}>
-        <HubSkeleton />
+        <HubSkeleton
+          variant={isShopCtx ? 'shop' : isSeller ? 'seller' : 'buyer'}
+          shopActions={shopActionCount(summary)}
+          shopSales={permsReady && summary.can('orders')}
+        />
       </div>
     );
   }
 
-  const sellerQueries = [summary.listings, summary.sellerOrders];
-  const sellerError = sellerQueries.some((q) => q.isError);
-  const sellerEmpty = isSeller && summary.listings.isSuccess && stats.activeListings === 0;
+  const summaryQueries: UseQueryResult<unknown>[] = [summary.summary];
+  const summaryError = summary.summary.isError;
+  const sellerEmpty = isSeller && !summaryError && stats.activeListings === 0;
   const showKpis = isShopCtx ? summary.can('listings') : isSeller;
+  const activity = summary.summary.data?.activity ?? [];
 
   const sellingSection = isMemberCtx && isSeller && (
     <section className={styles.section} aria-labelledby="hub-selling-title">
       <h2 id="hub-selling-title" className={styles.sectionTitle}>
         Your selling
       </h2>
-      {sellerError ? (
+      {summaryError ? (
         <ErrorState
           variant="banner"
           message="Couldn’t load your selling stats"
-          action={errorAction(sellerQueries)}
+          action={errorAction(summaryQueries)}
         />
       ) : (
-        <HubKpiGrid tiles={memberTiles(summary, stats)} note={sellerMoneyNote(stats)} />
+        <HubKpiGrid tiles={memberTiles(stats)} note={sellerMoneyNote(stats)} />
       )}
       {sellerEmpty && (
         <div className={styles.emptySeller}>
@@ -390,16 +393,14 @@ export default function AccountHub() {
       <h2 id="hub-buying-title" className={styles.sectionTitle}>
         Your buying
       </h2>
-      {summary.orders.isError ? (
+      {summaryError ? (
         <ErrorState
           variant="banner"
           message="Couldn’t load your orders"
-          action={errorAction([summary.orders])}
+          action={errorAction(summaryQueries)}
         />
       ) : (
-        !summary.orders.isLoading && (
-          <HubBuyerOrders orders={stats.buyerNextUp} activeCount={stats.buyerActiveOrders} />
-        )
+        <HubBuyerOrders orders={stats.buyerNextUp} activeCount={stats.buyerActiveOrders} />
       )}
       <HubQuickActions actions={buyingActions(summary, stats)} />
     </section>
@@ -448,16 +449,16 @@ export default function AccountHub() {
                 <h2 id="hub-kpis-title" className={styles.sectionTitle}>
                   Shop performance
                 </h2>
-                {sellerError ? (
+                {summaryError ? (
                   <ErrorState
                     variant="banner"
                     message="Couldn’t load the shop's stats"
-                    action={errorAction(sellerQueries)}
+                    action={errorAction(summaryQueries)}
                   />
                 ) : (
                   <>
-                    {summary.can('orders') && <HubKpiGrid tiles={shopSalesTiles(summary, stats)} />}
-                    <HubKpiGrid tiles={showKpis ? shopTiles(summary, stats) : []} />
+                    {summary.can('orders') && <HubKpiGrid tiles={shopSalesTiles(stats)} />}
+                    <HubKpiGrid tiles={showKpis ? shopTiles(stats) : []} />
                   </>
                 )}
               </section>
@@ -472,18 +473,13 @@ export default function AccountHub() {
         </div>
 
         <div className={styles.aside}>
+          {/* The summary already holds this context's latest activity: in shop context only
+              notifications about the shop's own orders and listings (filtered in the database). */}
           <HubActivity
-            notifications={
-              isShopCtx
-                ? shopActivity(summary.notifications.data?.notifications ?? [], {
-                    orderIds: (summary.sellerOrders.data ?? []).map((o) => o.id),
-                    listingIds: (summary.listings.data ?? []).map((l) => l.id),
-                  })
-                : (summary.notifications.data?.notifications ?? [])
-            }
-            isLoading={summary.notifications.isLoading}
-            isError={summary.notifications.isError}
-            onRetry={() => void summary.notifications.refetch()}
+            notifications={activity.slice(0, HUB_ACTIVITY_LIMIT)}
+            isLoading={false}
+            isError={summaryError}
+            onRetry={() => void summary.summary.refetch()}
             shopName={isShopCtx ? (summary.shop?.shop_name ?? '') : undefined}
           />
 

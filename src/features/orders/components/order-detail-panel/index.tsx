@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { HiOutlineX, HiOutlineLocationMarker, HiOutlineExternalLink } from 'react-icons/hi';
@@ -14,7 +15,8 @@ import { useAcceptOrder } from '@/features/orders/hooks/use-accept-order';
 import { useConfirmDelivery } from '@/features/orders/hooks/use-confirm-delivery';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
 import OrderReviewNotice from '@/features/orders/components/order-review-notice';
-import ReportProblemModal from '@/features/orders/components/report-problem-modal';
+import dynamic from 'next/dynamic';
+import { useDeferredMount } from '@/features/shell/hooks/use-deferred-mount';
 import {
   VERIFICATION_WINDOW_DAYS,
   availableProblemReasons,
@@ -39,6 +41,13 @@ import type { OrderWithListing } from '@/features/orders/types/order';
 import styles from './order-detail-panel.module.scss';
 import { formatDate } from '@/features/shared/utils/dates';
 import { useRecoverFocus } from '@/features/shared/hooks/use-recover-focus';
+
+// Opened from one button on a stalled or disputed order: its code loads when the panel is idle or
+// the moment it opens, not with every order panel.
+const ReportProblemModal = dynamic(
+  () => import('@/features/orders/components/report-problem-modal'),
+  { ssr: false },
+);
 
 interface OrderDetailPanelProps {
   order: OrderWithListing;
@@ -69,6 +78,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
   const { showToast } = useToast();
   const [showAcceptDialog, setShowAcceptDialog] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
+  const reportMounted = useDeferredMount(showReportModal);
 
   const seller = orderSellerDisplay(order);
   const view = describeBuyerOrder(toBuyerOrderInput(order));
@@ -246,8 +256,8 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             (audit A-M12; a hidden duplicate link still surfaced as a link with no name). */}
         <span className={styles.itemThumb} aria-hidden="true">
           {order.listing?.cover_photo_url ? (
-            <Image
-              src={order.listing.cover_photo_url}
+            <Photo
+              {...listingThumbnail(order.listing.cover_photo_url)!}
               alt=""
               fill
               sizes="(max-width: 480px) 80px, 96px"
@@ -258,12 +268,17 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
           )}
         </span>
         <div className={styles.itemInfo}>
-          <Link href={`/listing/${order.listing_id}`} className={styles.itemTitle}>
-            {order.listing?.title ?? 'Item'}
-          </Link>
+          {/* After a block the listing page is not-found for the buyer: name it, link nowhere. */}
+          {order.listing_reachable === false ? (
+            <p className={styles.itemTitleStatic}>{order.listing?.title ?? 'Item'}</p>
+          ) : (
+            <Link href={`/listing/${order.listing_id}`} className={styles.itemTitle}>
+              {order.listing?.title ?? 'Item'}
+            </Link>
+          )}
           <p className={styles.soldBy}>
             Sold by{' '}
-            {seller.href ? (
+            {seller.href && order.listing_reachable !== false ? (
               <Link href={seller.href} className={styles.sellerLink}>
                 {seller.name}
               </Link>
@@ -359,20 +374,22 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
         <p className={styles.orderMeta}>Ordered {longDate(order.created_at)}</p>
       </section>
 
-      <ReportProblemModal
-        isOpen={showReportModal}
-        onClose={() => setShowReportModal(false)}
-        orderId={order.id}
-        reasons={reasons}
-        onReported={() => {
-          setShowReportModal(false);
-          showToast({
-            type: 'success',
-            message: 'Report sent',
-            description: 'Your payment is on hold. We review it and email you.',
-          });
-        }}
-      />
+      {reportMounted ? (
+        <ReportProblemModal
+          isOpen={showReportModal}
+          onClose={() => setShowReportModal(false)}
+          orderId={order.id}
+          reasons={reasons}
+          onReported={() => {
+            setShowReportModal(false);
+            showToast({
+              type: 'success',
+              message: 'Report sent',
+              description: 'Your payment is on hold. We review it and email you.',
+            });
+          }}
+        />
+      ) : null}
 
       <ConfirmationDialog
         isOpen={showAcceptDialog}

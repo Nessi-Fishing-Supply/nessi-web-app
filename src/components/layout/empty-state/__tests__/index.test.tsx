@@ -102,4 +102,15 @@ describe('EmptyState — the action slot and density', () => {
     const { container } = render(<EmptyState compact message="Nothing here" />);
     expect(container.firstElementChild).toHaveAttribute('data-density', 'compact');
   });
+
+  it('titles a page-level empty state h2, and one inside a titled section h3', () => {
+    const { rerender } = render(<EmptyState message="Nothing saved yet" />);
+    expect(
+      screen.getByRole('heading', { name: 'Nothing saved yet', level: 2 }),
+    ).toBeInTheDocument();
+    rerender(<EmptyState message="Nothing saved yet" headingLevel={3} />);
+    expect(
+      screen.getByRole('heading', { name: 'Nothing saved yet', level: 3 }),
+    ).toBeInTheDocument();
+  });
 });

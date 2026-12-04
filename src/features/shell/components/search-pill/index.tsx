@@ -32,6 +32,7 @@ export default function SearchPill({ tone = 'dark', className }: SearchPillProps
       data-tone={tone}
       aria-label="Search"
       onClick={handleClick}
+      data-preload-dialog="search"
     >
       <HiSearch className={styles.icon} aria-hidden="true" />
       <span className={styles.placeholder} aria-hidden="true">

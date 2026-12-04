@@ -220,7 +220,10 @@ describe('OfferBubble aria-busy propagation', () => {
 
   it('after Accept removes the buttons, focus lands on the new status and it is announced', () => {
     const { rerender } = render(<OfferBubble {...baseProps} onAccept={() => {}} />);
-    screen.getByRole('button', { name: 'Accept' }).focus();
+    const accept = screen.getByRole('button', { name: 'Accept' });
+    accept.focus();
+    // This user acted in the bubble (recorded without running the button's own handler).
+    fireEvent.click(accept.parentElement!);
     rerender(<OfferBubble {...baseProps} status="accepted" onAccept={() => {}} />);
     expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull();
     act(() => {

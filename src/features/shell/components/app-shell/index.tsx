@@ -9,13 +9,9 @@ import PrimaryNav from '@/components/navigation/primary-nav';
 import SellFab from '@/components/navigation/sell-fab';
 import TopBar from '@/components/navigation/top-bar';
 import CartIcon from '@/features/cart/components/cart-icon';
-import SearchOverlay from '@/features/listings/components/search-overlay';
 import { MAIN_CONTENT_ID, SHELL_BOTTOM_PROBE_ID } from '@/features/shared/constants/dom-ids';
 import AccountTrigger from '@/features/shell/components/account-trigger';
-import AuthModals from '@/features/shell/components/auth-modals';
 import AuthQueryListener from '@/features/shell/components/auth-query-listener';
-import ContextSheet from '@/features/shell/components/context-sheet';
-import SellEntryController from '@/features/shell/components/sell-entry-controller';
 import SessionEffects from '@/features/shell/components/session-effects';
 import SiteSearch from '@/features/shell/components/site-search';
 import {
@@ -30,6 +26,7 @@ import { useShellConfig } from '@/features/shell/hooks/use-shell-config';
 import { ShellPathnameProvider } from '@/features/shell/context/shell-pathname';
 import { useTabItems } from '@/features/shell/hooks/use-tab-items';
 import useShellStore, { selectAnyShellOverlayOpen } from '@/features/shell/stores/shell-store';
+import DeferredDialogs from './deferred-dialogs';
 import styles from './app-shell.module.scss';
 
 export interface AppShellProps {
@@ -87,8 +84,6 @@ function AppShellBody({ children, footer }: AppShellProps) {
       : undefined;
   const keyboardOpen = useKeyboardOpen();
   const anyOverlayOpen = useShellStore(selectAnyShellOverlayOpen);
-  const searchOverlayOpen = useShellStore.use.searchOverlayOpen();
-  const closeSearch = useShellStore.use.closeSearch();
 
   useEffect(() => {
     // DOM mutation, not setState (react-hooks v7). Absent in server HTML by design.
@@ -164,10 +159,8 @@ function AppShellBody({ children, footer }: AppShellProps) {
         inert={anyOverlayOpen}
       />
       <div id={SHELL_BOTTOM_PROBE_ID} aria-hidden="true" className={styles.probe} />
-      <AuthModals />
-      <SellEntryController />
-      <ContextSheet />
-      <SearchOverlay isOpen={searchOverlayOpen} onClose={closeSearch} />
+      {/* Sign-in, gate, context and search dialogs: split out and mounted on idle or on open. */}
+      <DeferredDialogs />
     </>
   );
 }

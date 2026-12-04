@@ -7,6 +7,8 @@ import type { ReactNode } from 'react';
 import useContextStore from '@/features/context/stores/context-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import { SHOP_UPGRADE_DISMISSED_KEY } from '@/features/dashboard/constants';
+import { buildDashboardSummary } from '@/features/dashboard/utils/build-dashboard-summary';
+import type { DashboardSummaryRows } from '@/features/dashboard/types/summary';
 import AccountHub from '../index';
 
 const authState = vi.hoisted(() => ({ user: null as { id: string } | null, isLoading: false }));
@@ -39,17 +41,8 @@ const svc = vi.hoisted(() => ({
   getShopsByMember: vi.fn(),
   getShopMembers: vi.fn(),
   getMyShopRole: vi.fn(),
-  getShopInvites: vi.fn(),
   getOwnershipTransfer: vi.fn(),
-  getSellerListings: vi.fn(),
-  getSellerOrders: vi.fn(),
-  getOrders: vi.fn(),
-  getSellerBalance: vi.fn(),
-  getWatchedListings: vi.fn(),
-  getFollowing: vi.fn(),
-  getMessagingUnreadCount: vi.fn(),
-  getNotifications: vi.fn(),
-  getNotificationUnreadCount: vi.fn(),
+  getDashboardSummary: vi.fn(),
   markAsRead: vi.fn(),
 }));
 vi.mock('@/features/members/services/member', () => ({ getMember: svc.getMember }));
@@ -59,30 +52,38 @@ vi.mock('@/features/shops/services/shop', () => ({
   getShopMembers: svc.getShopMembers,
   getMyShopRole: svc.getMyShopRole,
 }));
-vi.mock('@/features/shops/services/shop-invites', () => ({ getShopInvites: svc.getShopInvites }));
 vi.mock('@/features/shops/services/shop-ownership-transfer', () => ({
   getOwnershipTransfer: svc.getOwnershipTransfer,
 }));
-vi.mock('@/features/listings/services/listing', () => ({
-  getSellerListings: svc.getSellerListings,
-}));
-vi.mock('@/features/orders/services/order', () => ({
-  getSellerOrders: svc.getSellerOrders,
-  getOrders: svc.getOrders,
-}));
-vi.mock('@/features/orders/services/payout', () => ({ getSellerBalance: svc.getSellerBalance }));
-vi.mock('@/features/watchlist/services/watchlist', () => ({
-  getWatchedListings: svc.getWatchedListings,
-}));
-vi.mock('@/features/follows/services/follow', () => ({ getFollowing: svc.getFollowing }));
-vi.mock('@/features/messaging/services/messaging', () => ({
-  getUnreadCount: svc.getMessagingUnreadCount,
+vi.mock('@/features/dashboard/services/dashboard-summary', () => ({
+  getDashboardSummary: svc.getDashboardSummary,
 }));
 vi.mock('@/features/notifications/services/notifications', () => ({
-  getNotifications: svc.getNotifications,
-  getUnreadCount: svc.getNotificationUnreadCount,
   markAsRead: svc.markAsRead,
 }));
+
+/** The summary the API would send for these database rows (the real reducers, not a stub). */
+function summaryFrom(rows: Partial<DashboardSummaryRows> = {}) {
+  return buildDashboardSummary(
+    {
+      context: 'member',
+      is_seller: false,
+      payouts_ready: false,
+      listings: { active: 0, draft: 0, views: 0, watchers: 0 },
+      seller_orders: [],
+      buyer_orders: [],
+      offers: [],
+      saved: 2,
+      following: 0,
+      unread_messages: 2,
+      unread_notifications: 0,
+      pending_invites: null,
+      activity: [],
+      ...rows,
+    },
+    { userId: 'user-1' },
+  );
+}
 
 const member = (overrides: Record<string, unknown> = {}) => ({
   id: 'user-1',
@@ -98,12 +99,6 @@ const member = (overrides: Record<string, unknown> = {}) => ({
   is_stripe_connected: false,
   onboarding_completed_at: '2026-01-01T00:00:00Z',
   ...overrides,
-});
-const listing = (id: string, status = 'active') => ({
-  id,
-  status,
-  view_count: 0,
-  watcher_count: 0,
 });
 const NONE = {
   listings: 'none',
@@ -144,17 +139,8 @@ beforeEach(() => {
   svc.getShopsByMember.mockResolvedValue([]);
   svc.getShopMembers.mockResolvedValue([]);
   svc.getMyShopRole.mockResolvedValue(role(NONE));
-  svc.getShopInvites.mockResolvedValue([]);
   svc.getOwnershipTransfer.mockResolvedValue(null);
-  svc.getSellerListings.mockResolvedValue([]);
-  svc.getSellerOrders.mockResolvedValue([]);
-  svc.getOrders.mockResolvedValue([]);
-  svc.getSellerBalance.mockResolvedValue({ available: 12500, pending: 0 });
-  svc.getWatchedListings.mockResolvedValue([{ id: 'w1' }, { id: 'w2' }]);
-  svc.getFollowing.mockResolvedValue([]);
-  svc.getMessagingUnreadCount.mockResolvedValue({ count: 2 });
-  svc.getNotifications.mockResolvedValue({ notifications: [], total: 0 });
-  svc.getNotificationUnreadCount.mockResolvedValue({ count: 0 });
+  svc.getDashboardSummary.mockResolvedValue(summaryFrom());
 });
 
 describe('AccountHub', () => {
@@ -186,12 +172,9 @@ describe('AccountHub', () => {
 
   it('member seller: tiles, seller actions, Payouts for every seller, upgrade prompt with snooze', async () => {
     svc.getMember.mockResolvedValue(member({ is_seller: true, is_stripe_connected: true }));
-    svc.getSellerListings.mockResolvedValue([
-      listing('a'),
-      listing('b'),
-      listing('c'),
-      listing('d', 'draft'),
-    ]);
+    svc.getDashboardSummary.mockResolvedValue(
+      summaryFrom({ is_seller: true, listings: { active: 3, draft: 1, views: 0, watchers: 0 } }),
+    );
     renderHub();
     await waitFor(() => expect(screen.getByText('Active listings')).toBeInTheDocument());
     await waitFor(() =>
@@ -223,6 +206,7 @@ describe('AccountHub', () => {
 
   it('a seller sees their selling first and their buying beneath', async () => {
     svc.getMember.mockResolvedValue(member({ is_seller: true }));
+    svc.getDashboardSummary.mockResolvedValue(summaryFrom({ is_seller: true }));
     renderHub();
     const selling = await screen.findByRole('heading', { name: 'Your selling' });
     const buying = screen.getByRole('heading', { name: 'Your buying' });
@@ -230,23 +214,32 @@ describe('AccountHub', () => {
   });
 
   it('a member who never sold sees their buying, with their orders’ next steps, and no selling', async () => {
-    svc.getOrders.mockResolvedValue([
-      {
-        id: 'o-1',
-        status: 'paid',
-        escrow_status: 'held',
-        fulfillment_method: 'shipping',
-        created_at: new Date().toISOString(),
-        shipped_at: null,
-        delivered_at: null,
-        verification_deadline: null,
-        released_at: null,
-        buyer_accepted_at: null,
-        carrier: null,
-        listing: { title: 'Stradic reel', cover_photo_url: null },
-        seller: { first_name: 'Tom', last_name: 'Baker' },
-      },
-    ]);
+    svc.getDashboardSummary.mockResolvedValue(
+      summaryFrom({
+        buyer_orders: [
+          {
+            id: 'o-1',
+            status: 'paid',
+            escrow_status: 'held',
+            fulfillment_method: 'shipping',
+            created_at: new Date().toISOString(),
+            shipped_at: null,
+            delivered_at: null,
+            verification_deadline: null,
+            released_at: null,
+            buyer_accepted_at: null,
+            carrier: null,
+            listing: {
+              title: 'Stradic reel',
+              location_city: null,
+              location_state: null,
+              shop: null,
+            },
+            seller: { first_name: 'Tom', last_name: 'Baker', slug: null },
+          },
+        ],
+      }),
+    );
     renderHub();
     await screen.findByRole('heading', { name: 'Your buying' });
     expect(screen.queryByRole('heading', { name: 'Your selling' })).not.toBeInTheDocument();
@@ -282,30 +275,44 @@ describe('AccountHub', () => {
       { id: 'shop-1', shop_name: 'Reel Deals', avatar_url: null },
     ]);
     svc.getMyShopRole.mockResolvedValue(role({ ...NONE, listings: 'full', orders: 'full' }));
-    svc.getSellerOrders.mockResolvedValue([
-      {
-        id: 'o1',
-        status: 'paid',
-        escrow_status: 'held',
-        fulfillment_method: 'pickup',
-        amount_cents: 10000,
-        nessi_fee_cents: 600,
-        created_at: new Date().toISOString(),
-        buyer_accepted_at: null,
-      },
-      {
-        id: 'o2',
-        status: 'shipped',
-        escrow_status: 'held',
-        fulfillment_method: 'shipping',
-        amount_cents: 5000,
-        nessi_fee_cents: 300,
-        created_at: new Date().toISOString(),
-        buyer_accepted_at: null,
-      },
-    ]);
+    const sale = {
+      listing_id: 'l1',
+      shipping_cost_cents: 0,
+      shipped_at: null,
+      delivered_at: null,
+      verification_deadline: null,
+      released_at: null,
+      release_claimed_at: null,
+      buyer_accepted_at: null,
+      created_at: new Date().toISOString(),
+      escrow_status: 'held',
+    };
+    svc.getDashboardSummary.mockResolvedValue(
+      summaryFrom({
+        context: 'shop',
+        is_seller: true,
+        seller_orders: [
+          {
+            ...sale,
+            id: 'o1',
+            status: 'paid',
+            fulfillment_method: 'pickup',
+            amount_cents: 10000,
+            nessi_fee_cents: 600,
+          },
+          {
+            ...sale,
+            id: 'o2',
+            status: 'shipped',
+            fulfillment_method: 'shipping',
+            amount_cents: 5000,
+            nessi_fee_cents: 300,
+          },
+        ],
+      }),
+    );
     renderHub();
-    await waitFor(() => expect(svc.getSellerOrders).toHaveBeenCalled());
+    await waitFor(() => expect(svc.getDashboardSummary).toHaveBeenCalled());
     expect(screen.queryByText(/shop sales reporting is coming/i)).not.toBeInTheDocument();
     expect(await screen.findByText('To hand over')).toBeInTheDocument();
     expect(screen.getByText('In progress')).toBeInTheDocument();
@@ -338,39 +345,25 @@ describe('AccountHub', () => {
       'href',
       '/dashboard/notifications',
     );
-    expect(svc.getShopInvites).not.toHaveBeenCalled();
     expect(svc.getOwnershipTransfer).not.toHaveBeenCalled();
     expect(svc.getShopMembers).not.toHaveBeenCalled();
-    expect(svc.getMessagingUnreadCount).not.toHaveBeenCalled();
-    expect(svc.getSellerBalance).not.toHaveBeenCalled();
-    expect(svc.getSellerOrders).not.toHaveBeenCalled();
   });
 
-  it('a failing seller query shows a per-section ErrorState whose Try again refetches', async () => {
+  it('a failing summary shows a per-section ErrorState whose Try again refetches', async () => {
     svc.getMember.mockResolvedValue(member({ is_seller: true }));
-    svc.getSellerListings.mockRejectedValue(new Error('boom'));
+    svc.getDashboardSummary.mockRejectedValue(new Error('boom'));
     renderHub();
     const banner = await screen.findByText('Couldn’t load your selling stats');
     expect(banner).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    await waitFor(() => expect(svc.getSellerListings).toHaveBeenCalledTimes(2));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Try again' })[0]);
+    await waitFor(() => expect(svc.getDashboardSummary).toHaveBeenCalledTimes(2));
   });
 
-  it('count badges reserve a "—" slot with aria-busy while loading, then show the number', async () => {
-    let resolveUnread: (value: { count: number }) => void = () => {};
-    svc.getMessagingUnreadCount.mockReturnValue(
-      new Promise<{ count: number }>((resolve) => {
-        resolveUnread = resolve;
-      }),
-    );
+  it('lays out once: every badge arrives with the hub, from one summary request', async () => {
     renderHub();
     const messages = await screen.findByRole('link', { name: /messages/i });
-    expect(messages).toHaveAttribute('aria-busy', 'true');
-    expect(messages).toHaveTextContent('—');
-    resolveUnread({ count: 2 });
-    await waitFor(() => expect(messages).toHaveAccessibleDescription('2 unread'));
+    expect(messages).toHaveAccessibleDescription('2 unread');
     expect(messages).not.toHaveAttribute('aria-busy', 'true');
-    expect(messages).not.toHaveTextContent('—');
-    expect(messages).toHaveTextContent('2');
+    expect(svc.getDashboardSummary).toHaveBeenCalledTimes(1);
   });
 });

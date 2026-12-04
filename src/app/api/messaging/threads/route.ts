@@ -10,6 +10,10 @@ import {
 import { canActAsOrderSeller, requireShopPermission } from '@/libs/shop-permissions';
 import { parseMessageContext } from '@/features/messaging/utils/parse-context';
 import { orderThreadPlan } from '@/features/messaging/utils/order-thread';
+import {
+  UNFINISHED_ORDER_STATUSES,
+  mayTradeServer,
+} from '@/features/blocks/services/trade-access-server';
 
 /**
  * A conversation about an order: the server decides who it is with from the order (the shop for
@@ -22,7 +26,7 @@ async function createOrderThread(
 ) {
   const { data: order } = await supabase
     .from('orders')
-    .select('buyer_id, seller_id, shop_id, listing_id')
+    .select('buyer_id, seller_id, shop_id, listing_id, status')
     .eq('id', orderId)
     .maybeSingle();
   if (!order) {
@@ -54,15 +58,18 @@ async function createOrderThread(
     );
   }
 
-  const other = plan.participantIds[1];
-  const { data: blockRow } = await supabase
-    .from('member_blocks')
-    .select('id')
-    .or(
-      `and(blocker_id.eq.${userId},blocked_id.eq.${other}),and(blocker_id.eq.${other},blocked_id.eq.${userId})`,
-    )
-    .limit(1);
-  if (blockRow && blockRow.length > 0) {
+  // A block either way closes conversation — but not about an order still in flight: its buyer
+  // and seller can still reach each other about it until it is released, refunded or closed.
+  const self =
+    plan.contextTypes[0] === 'shop' && plan.shopId
+      ? { kind: 'shop' as const, shopId: plan.shopId, actingMemberId: userId }
+      : { kind: 'member' as const, memberId: userId };
+  const other =
+    plan.contextTypes[1] === 'shop' && plan.shopId
+      ? { kind: 'shop' as const, shopId: plan.shopId }
+      : { kind: 'member' as const, memberId: plan.participantIds[1] };
+  const inFlight = (UNFINISHED_ORDER_STATUSES as readonly string[]).includes(order.status);
+  if (!inFlight && !(await mayTradeServer(self, other))) {
     return NextResponse.json(
       { error: 'You cannot message this user' },
       { status: 403, headers: AUTH_CACHE_HEADERS },

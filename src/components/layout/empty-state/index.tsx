@@ -32,6 +32,13 @@ interface EmptyStateProps {
   action?: ReactNode;
   /** The dashboard density: less padding and a smaller headline, for an empty panel in a page. */
   compact?: boolean;
+  /**
+   * The headline's level in the page outline. 2 (the default) when the empty state stands in for
+   * a page's content under its `<h1>`; 3 when it sits inside a section that has its own `<h2>`
+   * (the hub's Activity, a checkout step, Home's "Just listed", the search results), so it reads
+   * as part of that section rather than as a new one. The look does not change.
+   */
+  headingLevel?: 2 | 3;
   className?: string;
 }
 
@@ -44,8 +51,10 @@ export default function EmptyState({
   onCtaClick,
   action,
   compact = false,
+  headingLevel = 2,
   className,
 }: EmptyStateProps) {
+  const Heading = headingLevel === 3 ? 'h3' : 'h2';
   const cta =
     action ??
     (ctaLabel && ctaHref ? (
@@ -69,7 +78,7 @@ export default function EmptyState({
         </span>
       )}
 
-      <h2 className={styles.message}>{message}</h2>
+      <Heading className={styles.message}>{message}</Heading>
 
       {description && <p className={styles.description}>{description}</p>}
 

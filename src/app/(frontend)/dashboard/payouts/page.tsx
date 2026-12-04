@@ -74,9 +74,9 @@ export default function PayoutsPage() {
       <div className={styles.page}>
         <h1 className={styles.heading}>Payouts</h1>
         <SkeletonGroup className={styles.tiles} label="Loading your payouts">
-          <Skeleton height={96} radius="sm" />
-          <Skeleton height={96} radius="sm" />
-          <Skeleton height={96} radius="sm" />
+          <Skeleton height="thumb-xl" radius="sm" />
+          <Skeleton height="thumb-xl" radius="sm" />
+          <Skeleton height="thumb-xl" radius="sm" />
         </SkeletonGroup>
       </div>
     );

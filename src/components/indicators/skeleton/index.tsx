@@ -36,11 +36,25 @@ const TOKEN_LENGTHS = {
   'button-sm': '--height-btn-sm',
   'button-lg': '--height-btn-lg',
   touch: '--min-touch-target',
+  // A chip, a pill or a panel that stands in for no single component reads the shared scales:
+  // spacing for small heights and widths, the dimension ramp for panels.
+  'spacing-600': '--spacing-600',
+  'spacing-700': '--spacing-700',
+  'spacing-1000': '--spacing-1000',
+  'spacing-1200': '--spacing-1200',
+  'dimension-2xs': '--dimension-2xs',
+  'dimension-sm': '--dimension-sm',
+  'dimension-lg': '--dimension-lg',
 } as const;
 
 export type SkeletonToken = keyof typeof TOKEN_LENGTHS;
 
-/** A named token (preferred), a CSS length (`'60%'`), or a pixel count for a one-off shape. */
+/**
+ * A named token, or a percentage of the container (`'60%'`). A number or a fixed length still
+ * type-checks (the tests exercise it), but `pnpm lint` refuses a numeric size on a Skeleton: pick
+ * the token the placeholder measures out, adding a key above for a step that is already on a scale
+ * in tokens.scss.
+ */
 type Dimension = SkeletonToken | (string & {}) | number;
 
 function toLength(value: Dimension): string {

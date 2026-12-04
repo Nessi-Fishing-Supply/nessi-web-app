@@ -1,8 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
-import type { SearchFilters } from '../types/search';
-import type { ListingCategory, ListingCondition } from '../types/listing';
+import { INERT_SEARCH_PARAMS, readSearchFilters } from '../services/search-params';
 
 const ARRAY_PARAMS = new Set(['category', 'condition', 'species', 'listing_type']);
 
@@ -13,52 +12,10 @@ const NON_FILTER_PARAMS = new Set(['q', 'page', 'limit', 'sort']);
  * Params the search route accepts and ignores (no column backs them yet). The panel does not offer
  * them, so a stale link carrying one must not light up the filter count or a chip.
  */
-const INERT_PARAMS = new Set(['species', 'listing_type']);
+const INERT_PARAMS = INERT_SEARCH_PARAMS;
 
 function isCountedFilter(key: string, exclude: ReadonlySet<string>): boolean {
   return !NON_FILTER_PARAMS.has(key) && !INERT_PARAMS.has(key) && !exclude.has(key);
-}
-
-function parseFilters(params: URLSearchParams): SearchFilters {
-  const filters: SearchFilters = {};
-
-  const q = params.get('q');
-  if (q) filters.q = q;
-
-  const category = params.get('category');
-  if (category) filters.category = category.split(',') as ListingCategory[];
-
-  const condition = params.get('condition');
-  if (condition) filters.condition = condition.split(',') as ListingCondition[];
-
-  const priceMin = params.get('price_min');
-  if (priceMin) filters.price_min = Number(priceMin);
-
-  const priceMax = params.get('price_max');
-  if (priceMax) filters.price_max = Number(priceMax);
-
-  const locationState = params.get('location_state');
-  if (locationState) filters.location_state = locationState;
-
-  const freeShipping = params.get('free_shipping');
-  if (freeShipping === 'true') filters.free_shipping = true;
-
-  const species = params.get('species');
-  if (species) filters.species = species.split(',');
-
-  const listingType = params.get('listing_type');
-  if (listingType) filters.listing_type = listingType.split(',');
-
-  const sort = params.get('sort');
-  if (sort) filters.sort = sort as SearchFilters['sort'];
-
-  const page = params.get('page');
-  if (page) filters.page = Number(page);
-
-  const limit = params.get('limit');
-  if (limit) filters.limit = Number(limit);
-
-  return filters;
 }
 
 function countActiveFilters(params: URLSearchParams, exclude: ReadonlySet<string>): number {
@@ -92,11 +49,9 @@ export function useSearchFilters({ exclude = [] }: UseSearchFiltersOptions = {})
   const searchParams = useSearchParams();
   const excluded = new Set(exclude);
 
-  const filters = parseFilters(searchParams);
-  for (const key of excluded) delete filters[key as keyof SearchFilters];
+  // Shared with the server pages that render the first page of results (search-params.ts).
   // Inert params never reach the chips or the request; see INERT_PARAMS.
-  delete filters.species;
-  delete filters.listing_type;
+  const filters = readSearchFilters(new URLSearchParams(searchParams.toString()), excluded);
 
   /**
    * Refinements replace the history entry by default; a search the shopper submits pushes one, so

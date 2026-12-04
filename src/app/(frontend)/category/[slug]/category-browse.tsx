@@ -34,6 +34,7 @@ export default function CategoryBrowse({ slug, label }: CategoryBrowseProps) {
         describeCount={(total) => describeCount(total, label)}
         empty={() => (
           <EmptyState
+            headingLevel={3}
             icon={<HiOutlineSearchCircle />}
             message={`No ${label.toLowerCase()} listed right now`}
             description="Gear turns over quickly here — worth checking back, or look through everything that is listed."

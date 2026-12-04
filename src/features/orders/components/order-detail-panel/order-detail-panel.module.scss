@@ -134,6 +134,16 @@
   }
 }
 
+// The title when the listing page is not reachable for the buyer (after a block): plain text.
+.itemTitleStatic {
+  margin: 0;
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
 .soldBy {
   @include meta-text(var(--font-size-500));
 

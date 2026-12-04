@@ -161,7 +161,7 @@ All listing API routes live in `src/app/api/listings/`:
 - Validates MIME type (`image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`), 20MB limit — this route accepts Apple's camera formats and a larger ceiling than every other upload route in the app, because listing photos come straight off a phone
 - Processes with `sharp`:
   - Full image: resizes to max 2000x2000 (`fit: 'inside'`, `withoutEnlargement: true`), WebP 80%
-  - Thumbnail: resizes to 400x400 (`fit: 'cover'` for square crop), WebP 70%
+  - Thumbnail: resizes to 512x512 (`fit: 'cover'` for square crop), WebP 68% at effort 6; both sizes live in `utils/listing-photo-variants.ts`
 - Stores both at `{user_id}/{listing_id}/{uuid}.webp` and `{user_id}/{listing_id}/thumbs/{uuid}.webp` in the `listing-images` bucket. The `{user_id}` prefix is what storage RLS and the account-deletion cleanup key off — see the root `CLAUDE.md` File Storage section before changing it.
 - Inserts a `listing_photos` row with `image_url`, `thumbnail_url`, and `position` (count of existing photos)
 - Returns `{ photo: ListingPhoto }`

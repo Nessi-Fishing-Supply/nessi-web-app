@@ -70,4 +70,30 @@ describe.skipIf(!reachable)('seeded live listings', () => {
 
     expect(failures).toEqual([]);
   });
+
+  it('every seeded photo is seed photography, never an upload borrowed from another listing', async () => {
+    // Until 2026-12-03 the seed filled missing second photos from whatever other listing had one,
+    // which on a used local database meant test uploads (a reel's photo on a rod) and on any
+    // database meant gear that did not match. Second photos are now chosen per listing.
+    process.env.NEXT_PUBLIC_SUPABASE_URL = localDb!.url;
+    process.env.SUPABASE_SECRET_KEY = localDb!.secret;
+    const seeded = [...seededListingIds()];
+    const { data, error } = await adminClient()
+      .from('listing_photos')
+      .select('listing_id, image_url')
+      .in('listing_id', seeded);
+    expect(error).toBeNull();
+
+    const foreign = data!.filter((p) => !p.image_url.startsWith('https://images.unsplash.com/'));
+    expect(foreign.map((p) => `${p.listing_id}: ${p.image_url}`)).toEqual([]);
+
+    const seen = new Set<string>();
+    const repeated = data!.filter((p) => {
+      const key = `${p.listing_id} ${p.image_url}`;
+      if (seen.has(key)) return true;
+      seen.add(key);
+      return false;
+    });
+    expect(repeated.map((p) => `${p.listing_id}: ${p.image_url}`)).toEqual([]);
+  });
 });

@@ -6,6 +6,26 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3001';
 
+/**
+ * Core Web Vitals guardrails (e2e/perf): a throttled phone, one page at a time. Only defined when
+ * `E2E_PERF=1` (`pnpm e2e:perf`), so `pnpm e2e` never runs them and they never run beside the
+ * journeys, whose load would skew the measurements.
+ */
+const perfProject = {
+  name: 'perf',
+  testDir: './perf',
+  fullyParallel: false,
+  timeout: 3 * 60_000,
+  use: {
+    ...devices['iPhone 13'],
+    browserName: 'chromium' as const,
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 3,
+    hasTouch: true,
+    isMobile: true,
+  },
+};
+
 export default defineConfig({
   testDir: './specs',
   // Deletes the accounts, listings and orders the run created (local database only).
@@ -15,7 +35,7 @@ export default defineConfig({
   timeout: 6 * 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
-  workers: 2,
+  workers: process.env.E2E_PERF === '1' ? 1 : 2,
   retries: 0,
   forbidOnly: !!process.env.CI,
   reporter: [['list'], ['html', { outputFolder: './.report', open: 'never' }]],
@@ -46,5 +66,6 @@ export default defineConfig({
         viewport: { width: 1440, height: 900 },
       },
     },
+    ...(process.env.E2E_PERF === '1' ? [perfProject] : []),
   ],
 });

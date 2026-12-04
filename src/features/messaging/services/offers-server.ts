@@ -10,11 +10,15 @@ import {
   OFFER_CHECKOUT_WINDOW_HOURS,
   acceptedOfferMessage,
 } from '@/features/messaging/utils/offer-validation';
-import { offerAddressee } from '@/features/messaging/utils/offer-state';
+import {
+  lapsedCheckoutOutcome,
+  listingAvailability,
+  offerAddressee,
+} from '@/features/messaging/utils/offer-state';
 import { notifyOfferEvent } from '@/features/messaging/services/offer-notify-server';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { hasShopPermission } from '@/libs/shop-permissions';
-import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
+import { listingParty, mayTradeServer } from '@/features/blocks/services/trade-access-server';
 import type {
   Offer,
   OfferStatus,
@@ -116,7 +120,9 @@ export async function createOfferServer(userId: string, params: CreateOfferParam
   const validation = validateOfferAmount(amountCents, listing.price_cents);
   if (!validation.valid) throw new OfferError(validation.error!, 400);
 
-  if (await isBlockedEitherWayServer(userId, [listing.seller_id])) {
+  // A block either way with the seller (for a shop listing, its owner) ends trade.
+  const sellerSide = listingParty(listing);
+  if (sellerSide && !(await mayTradeServer({ kind: 'member', memberId: userId }, sellerSide))) {
     throw new OfferError('You cannot make an offer to this seller', 403);
   }
 
@@ -282,10 +288,28 @@ async function loadRespondable(userId: string, offerId: string): Promise<Offer> 
       throw new OfferError('Only the person this offer was sent to can answer it', 403);
     }
   }
-  // A block between buyer and seller, made after the offer, stops it being answered. Read with
-  // the service role: shop staff answering for the shop are neither party.
-  if (await isBlockedEitherWayServer(offer.buyer_id, [offer.seller_id], createAdminClient())) {
+  // A block made after the offer stops it being answered: between the buyer and the seller, or for
+  // a shop listing between the buyer and the shop's owner or the staff member answering now (the
+  // one rule for messaging, offers and purchase: `trade-access-server`).
+  const { data: offerListing } = await createAdminClient()
+    .from('listings')
+    .select('shop_id')
+    .eq('id', offer.listing_id)
+    .maybeSingle();
+  const answeringSide = offerListing?.shop_id
+    ? { kind: 'shop' as const, shopId: offerListing.shop_id, actingMemberId: userId }
+    : offer.seller_id
+      ? { kind: 'member' as const, memberId: offer.seller_id }
+      : null;
+  if (
+    answeringSide &&
+    !(await mayTradeServer({ kind: 'member', memberId: offer.buyer_id }, answeringSide))
+  ) {
     throw new OfferError('You can no longer trade with this member', 403);
+  }
+  // Its listing sold, was marked sold or was taken down: reactivating the listing does not revive it.
+  if (offer.ended_at) {
+    throw new OfferError('This offer has ended', 409);
   }
   if (offer.status !== 'pending') {
     throw new OfferError('This offer has already been answered', 409);
@@ -460,10 +484,12 @@ export async function expirePendingOffersServer(): Promise<{
     throw new Error(`Couldn’t expire pending offers: ${pendingError.message}`);
   }
 
+  // An accepted offer an order already used is settled: its window closing changes nothing.
   const { data: acceptedExpired, error: acceptedError } = await supabase
     .from('offers')
     .update({ status: 'expired' })
     .eq('status', 'accepted')
+    .is('consumed_at', null)
     .lt('expires_at', now)
     .select()
     .limit(100);
@@ -472,23 +498,36 @@ export async function expirePendingOffersServer(): Promise<{
     throw new Error(`Couldn’t expire accepted offers: ${acceptedError.message}`);
   }
 
-  const jobs: [Offer, string, 'expired' | 'checkout_lapsed'][] = [
-    ...(pendingExpired ?? []).map((o): [Offer, string, 'expired'] => [
-      o,
-      'This offer has expired.',
-      'expired',
-    ]),
-    ...(acceptedExpired ?? []).map((o): [Offer, string, 'checkout_lapsed'] => [
-      o,
-      'The checkout window for this offer closed. The listing is back at its asking price.',
-      'checkout_lapsed',
-    ]),
+  // Whether each lapsed offer's listing is still for sale: a sold or delisted one was settled
+  // (settleListingOffersServer) when it left the market, and is not "back at its asking price".
+  const lapsedListingIds = [...new Set((acceptedExpired ?? []).map((o) => o.listing_id))];
+  const { data: lapsedListings } = lapsedListingIds.length
+    ? await supabase.from('listings').select('id, status, deleted_at').in('id', lapsedListingIds)
+    : { data: [] };
+  const availabilityOf = new Map(
+    (lapsedListings ?? []).map((l) => [l.id, listingAvailability(l)] as const),
+  );
+
+  const jobs: { offer: Offer; line: string; event: 'expired' | 'checkout_lapsed' | null }[] = [
+    ...(pendingExpired ?? []).map((offer) => ({
+      offer,
+      line: 'This offer has expired.',
+      event: 'expired' as const,
+    })),
+    ...(acceptedExpired ?? []).map((offer) => {
+      const outcome = lapsedCheckoutOutcome(availabilityOf.get(offer.listing_id) ?? 'unavailable');
+      return {
+        offer,
+        line: outcome.threadLine,
+        event: outcome.notifyLapse ? ('checkout_lapsed' as const) : null,
+      };
+    }),
   ];
 
-  for (const [offer, line, event] of jobs) {
+  for (const { offer, line, event } of jobs) {
     try {
       await syncOfferMessage(offer.id, 'expired');
-      if (event === 'checkout_lapsed') {
+      if (event !== 'expired') {
         // The buyer did check out at the agreed price: nothing lapsed, so nothing to say.
         const { count } = await supabase
           .from('orders')
@@ -505,7 +544,7 @@ export async function expirePendingOffersServer(): Promise<{
         type: 'system',
         trusted: true,
       });
-      void notifyOfferEvent(event, offer, null);
+      if (event) void notifyOfferEvent(event, offer, null);
     } catch (err) {
       console.error(`Couldn’t record expiry for offer ${offer.id}:`, err);
     }

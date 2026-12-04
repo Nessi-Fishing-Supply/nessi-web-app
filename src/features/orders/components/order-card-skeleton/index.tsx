@@ -19,7 +19,7 @@ export default function OrderCardSkeleton({ count = 4 }: OrderCardSkeletonProps)
             <SkeletonText width="45%" size="sm" />
             <SkeletonText width="30%" size="sm" />
           </div>
-          <Skeleton height={24} width={72} radius="pill" />
+          <Skeleton height="spacing-600" width="spacing-1000" radius="pill" />
         </div>
       ))}
     </>

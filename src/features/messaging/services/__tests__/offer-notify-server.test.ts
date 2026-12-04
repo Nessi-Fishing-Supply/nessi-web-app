@@ -26,6 +26,8 @@ const offer = (o: Partial<Offer> = {}): Offer => ({
   amount_cents: 7500,
   consumed_at: null,
   consumed_order_id: null,
+  ended_at: null,
+  ended_reason: null,
   status: 'accepted',
   expires_at: new Date(Date.now() + 3_600_000).toISOString(),
   parent_offer_id: null,

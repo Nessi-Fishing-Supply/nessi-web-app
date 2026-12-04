@@ -166,7 +166,7 @@ describe('OtpInput', () => {
 
   it('says so when the lookup timed out, rather than blaming the code', async () => {
     vi.mocked(verifyOtp).mockRejectedValueOnce(
-      new Error('Something went wrong. Check your connection and try again.'),
+      new Error('Couldn’t reach Nessi. Check your connection and try again.'),
     );
     render(<OtpInput {...defaultProps} />);
 
@@ -174,7 +174,7 @@ describe('OtpInput', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText('Something went wrong. Check your connection and try again.'),
+        screen.getByText('Couldn’t reach Nessi. Check your connection and try again.'),
       ).toBeInTheDocument();
     });
   });

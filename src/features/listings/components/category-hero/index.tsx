@@ -29,9 +29,11 @@ export default function CategoryHero({ category }: CategoryHeroProps) {
             src={image}
             alt=""
             fill
-            priority
+            preload
+            fetchPriority="high"
             sizes="100vw"
             className={styles.photo}
+            data-lcp="category-hero"
             style={{ objectFit: 'cover' }}
           />
           {/* Plateau then fade, never `to top`. The copy sits well above the base edge, which is

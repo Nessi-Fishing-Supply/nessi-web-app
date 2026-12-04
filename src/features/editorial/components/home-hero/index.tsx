@@ -36,9 +36,11 @@ export default function HomeHero({ listing, image, isFeatured }: HomeHeroProps) 
         src={image}
         alt=""
         fill
-        priority
+        preload
+        fetchPriority="high"
         sizes="100vw"
         className={styles.photo}
+        data-lcp="home-hero"
         style={{ objectFit: 'cover' }}
       />
       {/* Plateau-then-fade, never `to top`. A to-top gradient reaches full strength only at the

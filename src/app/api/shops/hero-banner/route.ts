@@ -76,8 +76,11 @@ export async function POST(req: Request) {
     }
 
     const {
-      data: { publicUrl },
+      data: { publicUrl: storageUrl },
     } = admin.storage.from('profile-assets').getPublicUrl(fileName);
+    // Versioned: the object is overwritten in place, so without a version a new image would be
+    // served stale for the image optimizer's whole cache TTL (31 days, next.config.mjs).
+    const publicUrl = `${storageUrl}?v=${Date.now()}`;
 
     const { error: updateError } = await admin
       .from('shops')

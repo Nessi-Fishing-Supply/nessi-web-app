@@ -53,6 +53,25 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // No hard-coded sizes on the shared components that take token keys: the TSX half of
+  // stylelint's nessi/no-literal-values. `<Skeleton height={240} />` is a pixel value the token
+  // map already names (`height="dimension-sm"`); see the token map in
+  // src/components/indicators/skeleton/index.tsx. Tests may still exercise the numeric form.
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/__tests__/**', 'src/**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'JSXOpeningElement[name.name=/^Skeleton(Text|Circle)?$/] > JSXAttribute[name.name=/^(width|height|size)$/] > JSXExpressionContainer > Literal[raw=/^[0-9]/]',
+          message:
+            'A numeric size on a Skeleton is a hard-coded pixel value. Use a token key (thumb-xl, dimension-sm, spacing-700, …) from the token map in src/components/indicators/skeleton/index.tsx.',
+        },
+      ],
+    },
+  },
   // Enforce kebab-case for SCSS files (uses processor since ESLint can't parse SCSS)
   {
     files: ['src/**/*.scss'],

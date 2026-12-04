@@ -56,9 +56,10 @@ export default function ListingScrollStrip({
                 </div>
               </div>
             ))
-          : listings.map((listing, index) => (
+          : listings.map((listing) => (
               <div key={listing.id} className={styles.item}>
-                <ListingCard listing={listing} priority={index === 0} />
+                {/* Never preloaded: a strip is never a route's LCP element. */}
+                <ListingCard listing={listing} layout="strip" />
               </div>
             ))}
       </div>

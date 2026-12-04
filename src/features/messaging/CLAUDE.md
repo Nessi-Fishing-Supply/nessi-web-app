@@ -190,14 +190,14 @@ Tanstack Query hooks live in `src/features/messaging/hooks/`.
 
 ### Query Hooks
 
-| Hook                        | Query Key                                       | Description                                                                                                                                  |
-| --------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `useThreads(type?)`         | `['messages', 'threads', type]`                 | List threads; optional `ThreadType` filter for independent caching per type                                                                  |
-| `useThread(threadId)`       | `['messages', 'threads', threadId]`             | Single thread with participants; disabled when `threadId` is falsy                                                                           |
-| `useMessages(threadId)`     | `['messages', 'threads', threadId, 'messages']` | `useInfiniteQuery` with cursor-based pagination; disabled when `threadId` is falsy                                                           |
-| `useUnreadCount(enabled?)`  | `['messages', 'unread-count']`                  | Total unread count; no polling — driven by `useRealtimeUnreadCount` Supabase Realtime subscription; pass `enabled=false` for unauthenticated |
-| `useOffer(offerId)`         | `['messages', 'offers', offerId]`               | Single offer with listing/buyer/seller details; disabled when `offerId` is falsy                                                             |
-| `useThreadOffers(threadId)` | `['messages', 'offers', 'thread', threadId]`    | Every offer in a thread. Offer bubbles and the thread header render status, expiry and actions from these rows, never the message snapshot   |
+| Hook                        | Query Key                                           | Description                                                                                                                                                     |
+| --------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `useThreads(type?)`         | `['messages', 'threads', type ?? null, contextKey]` | List threads for the identity acted as; optional `ThreadType` filter. Context-keyed because `/dashboard/messages` prefetches the member's threads on the server |
+| `useThread(threadId)`       | `['messages', 'threads', threadId]`                 | Single thread with participants; disabled when `threadId` is falsy                                                                                              |
+| `useMessages(threadId)`     | `['messages', 'threads', threadId, 'messages']`     | `useInfiniteQuery` with cursor-based pagination; disabled when `threadId` is falsy                                                                              |
+| `useUnreadCount(enabled?)`  | `['messages', 'unread-count']`                      | Total unread count; no polling — driven by `useRealtimeUnreadCount` Supabase Realtime subscription; pass `enabled=false` for unauthenticated                    |
+| `useOffer(offerId)`         | `['messages', 'offers', offerId]`                   | Single offer with listing/buyer/seller details; disabled when `offerId` is falsy                                                                                |
+| `useThreadOffers(threadId)` | `['messages', 'offers', 'thread', threadId]`        | Every offer in a thread. Offer bubbles and the thread header render status, expiry and actions from these rows, never the message snapshot                      |
 
 ### Realtime Hooks
 
@@ -344,15 +344,15 @@ price), so the price is enforced on the server. The review step labels it "Your 
 Reads as the member; writes with the service role after the checks below. Member-facing failures
 throw `OfferError(message, status)`, which the routes return as `{ error }` with that status.
 
-| Function                    | Description                                                                                                            |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `createOfferServer`         | Listing active, not your own, 70% floor, **below the asking price** (SB-S5), no block; reuses the buyer's offer thread |
-| `getOffersForThreadServer`  | Every offer in a thread the member can read, oldest first                                                              |
-| `getOfferByIdServer`        | Enriched offer, or null if the member is neither buyer nor seller                                                      |
-| `acceptOfferServer`         | Addressee only, pending and in date; opens the 4-hour checkout window; system message                                  |
-| `declineOfferServer`        | Addressee only, pending and in date; system message                                                                    |
-| `counterOfferServer`        | Addressee only; marks the original `countered`, inserts the counter with `offered_by` = caller and `parent_offer_id`   |
-| `expirePendingOffersServer` | Cron: pending past 24h and accepted past their window → expired, with a thread line and a notification                 |
+| Function                    | Description                                                                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createOfferServer`         | Listing active, not your own, 70% floor, **below the asking price** (SB-S5), no block; reuses the buyer's offer thread                                                                                       |
+| `getOffersForThreadServer`  | Every offer in a thread the member can read, oldest first                                                                                                                                                    |
+| `getOfferByIdServer`        | Enriched offer, or null if the member is neither buyer nor seller                                                                                                                                            |
+| `acceptOfferServer`         | Addressee only, pending and in date; opens the 4-hour checkout window; system message                                                                                                                        |
+| `declineOfferServer`        | Addressee only, pending and in date; system message                                                                                                                                                          |
+| `counterOfferServer`        | Addressee only; marks the original `countered`, inserts the counter with `offered_by` = caller and `parent_offer_id`                                                                                         |
+| `expirePendingOffersServer` | Cron: pending past 24h and unused accepted past their window → expired, with a thread line; a lapse on a sold or delisted listing uses `lapsedCheckoutOutcome` (the settled wording, no second notification) |
 
 Every transition is conditional on the row still being `pending` and updates the offer bubble's
 metadata snapshot too (`syncOfferMessage`). Notifications and emails for each step come from
@@ -574,7 +574,7 @@ src/features/messaging/
 │   ├── blocks-server.ts                           # Server-side block operations (cookie auth)
 │   └── blocks.ts                                  # Client-side block fetch wrappers
 ├── hooks/
-│   ├── use-threads.ts                             # Query: thread list — key: ['messages', 'threads', type]
+│   ├── use-threads.ts                             # Query: thread list — key: ['messages', 'threads', type ?? null, contextKey]
 │   ├── use-thread.ts                              # Query: single thread — key: ['messages', 'threads', threadId]
 │   ├── use-messages.ts                            # Infinite query: cursor-based — key: ['messages', 'threads', threadId, 'messages']
 │   ├── use-send-message.ts                        # Mutation: optimistic prepend to messages cache

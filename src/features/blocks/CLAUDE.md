@@ -35,34 +35,84 @@ Shared server-side utility that checks whether `ownerId` (the content owner / bl
 
 ### Enforcement Points
 
-| Location       | File                                        | Check                                                 | Action                                            |
-| -------------- | ------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------- |
-| Member profile | `src/app/(frontend)/member/[slug]/page.tsx` | `isBlockedByServer(currentUserId, member.id)`         | `notFound()`                                      |
-| Shop page      | `src/app/(frontend)/shop/[slug]/page.tsx`   | `isBlockedByServer(currentUserId, shop.owner_id)`     | `notFound()`                                      |
-| Listing detail | `src/app/(frontend)/listing/[id]/page.tsx`  | `isBlockedByServer(currentUserId, listing.seller_id)` | `notFound()`                                      |
-| Add to cart    | `src/features/cart/services/cart-server.ts` | `isBlockedByServer(userId, listing.seller_id)`        | Throws `'Seller has blocked you'` → 403           |
-| Validate cart  | `src/features/cart/services/cart-server.ts` | Batch `IN` query on `member_blocks`                   | Items moved to `removed` with `reason: 'blocked'` |
+| Location       | File                                        | Check                                                 | Action       |
+| -------------- | ------------------------------------------- | ----------------------------------------------------- | ------------ |
+| Member profile | `src/app/(frontend)/member/[slug]/page.tsx` | `isBlockedByServer(currentUserId, member.id)`         | `notFound()` |
+| Shop page      | `src/app/(frontend)/shop/[slug]/page.tsx`   | `isBlockedByServer(currentUserId, shop.owner_id)`     | `notFound()` |
+| Listing detail | `src/app/(frontend)/listing/[id]/page.tsx`  | `isBlockedByServer(currentUserId, listing.seller_id)` | `notFound()` |
 
 **Design decisions:**
 
 - Blocked users see the same not-found page as non-existent entities — no information leakage
 - `generateMetadata` also checks blocks so OG crawlers don't leak profile data
 - Search results are NOT filtered — enforcement is at detail/action level only
-- Block checks use `seller_id` (the member identity), not `shop_id`
-- Cart validation uses a single batch query (no N+1)
+- Page visibility uses `seller_id`; trade (cart, checkout, orders, offers, messages) uses the shop's owner via `trade-access-server.ts`
+- Cart validation uses one shop-owner query and one block query for the whole cart (no N+1)
+
+### Trade access: one rule for messaging, offers and purchase (2026-12-03)
+
+`services/trade-access-server.ts` answers "may these two parties trade or talk". A **party** is a
+member or a shop; a block is between members, so a party resolves to the people who answer for it:
+
+- a member → themselves;
+- a shop → its **owner** (the person behind it, who is paid), plus the **staff member acting for it
+  right now** when there is one (answering a message or an offer).
+
+A block either way between anyone on one side and anyone on the other refuses. So a buyer who
+blocked, or was blocked by, a shop's owner cannot buy from, offer to or message that shop; a buyer
+blocked by (or blocking) one staff member is not served by that staff member, but the owner and the
+rest of the staff may still answer for the shop, and **purchase counts only the owner** (no staff
+member acts in a purchase). Reads use the service role; only yes/no leaves the module.
+
+| Function                       | Used by                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `blockedListingIdsForBuyer`    | cart add / validate / guest merge, checkout start and pay, order creation, the buyer's order list |
+| `mayTradeServer`               | `createOfferServer`, `loadRespondable` (acting staff), the order-thread POST                      |
+| `threadAccessServer` / `…ById` | message send + photo upload, thread read (`can_send`, `order_only`), inbox                        |
+
+**Purchase, both ways, every step** (proven by `__tests__/block-purchase.db.test.ts`, member and
+shop listings, each direction):
+
+| Step                                        | Effect                                                                    |
+| ------------------------------------------- | ------------------------------------------------------------------------- |
+| `addToCartServer`                           | `'Listing not available to you'` → 403 "You cannot purchase this listing" |
+| `validateCartServer`                        | line `removed` with `reason: 'unavailable'` ("No longer available")       |
+| `mergeGuestCartServer`                      | line dropped, counted with the other lines that did not carry over        |
+| `startCheckout` (`loadCandidates`)          | `items_unavailable`, problem reason `unavailable`                         |
+| `startPayment` (`findLapsedLines`)          | checkout closed, `items_unavailable` / `unavailable`, nothing charged     |
+| `fulfillCheckoutPayment` (`isTradeBlocked`) | line refused and refunded exactly like an unsellable line                 |
+
+No reason ever says "blocked" — the blocked side is never told.
+
+**An order in flight survives a block** (coordinator decision; proven by
+`__tests__/block-order-in-flight.db.test.ts`). While an order between the two is unfinished
+(`paid`, `shipped`, `delivered`, `verification`, `disputed` — `UNFINISHED_ORDER_STATUSES`):
+
+- the **direct conversation between the order's buyer and seller** (member or shop) stays open —
+  text and photos only; `threadAccessServer` returns `order_only`, the thread read carries
+  `order_only: true`, and the thread shows `ORDER_ONLY_THREAD_NOTICE` ("Messages here are limited to
+  this order.") to both sides with no Make an offer. It stays in the blocked member's inbox;
+- `POST /api/messaging/threads { orderId }` still opens it; no other new conversation, offer or
+  follow is allowed;
+- the buyer's order (`getOrdersByBuyerServer` sets `listing_reachable: false`) still shows the item
+  and every action, but does not link to the listing, profile or shop page that is not-found for
+  them;
+- problem reports and buyer/seller order actions have no block check and work as normal.
+
+Once the order is `released` or `refunded` the conversation locks like any other.
 
 ### Conversation, offers and follows (2026-12-03)
 
 `isBlockedEitherWayServer(memberId, otherIds, client?)` — a block **either way** ends trade between
 the two members, so the blocker cannot keep writing to someone who cannot answer:
 
-| Where                                          | Effect                                                      |
-| ---------------------------------------------- | ----------------------------------------------------------- |
-| `POST /api/messaging/threads` (and `orderId`)  | 403, no new conversation                                    |
-| `POST .../threads/[id]/messages`, `.../upload` | 403 in an existing conversation                             |
-| `createOfferServer`                            | 403                                                         |
-| `loadRespondable` (accept / counter / decline) | 403 for an offer made before the block (service-role check) |
-| `createFollowServer` (member, or shop's owner) | 403 "You can’t follow this member."                         |
+| Where                                          | Effect                                                        |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| `POST /api/messaging/threads` (and `orderId`)  | 403, no new conversation                                      |
+| `POST .../threads/[id]/messages`, `.../upload` | 403 in an existing conversation                               |
+| `createOfferServer`                            | 403 (`mayTradeServer`: the seller, or the shop's owner)       |
+| `loadRespondable` (accept / counter / decline) | 403 for an offer made before the block (owner + acting staff) |
+| `createFollowServer` (member, or shop's owner) | 403 "You can’t follow this member."                           |
 
 The confirmation states it in one sentence (`utils/block-copy.ts`, `blockEffectSentence`); the
 Blocked members page uses `HOW_TO_BLOCK` + `BLOCK_EFFECT_GENERAL`. Proven against the local
@@ -139,7 +189,7 @@ Displays a single blocked member in the `/dashboard/blocked` list. Self-containe
 - Avatar (falls back to initials), linked name to member profile (via slug), relative block date, Unblock button
 - Unblock button triggers `useUnblockMember` — optimistic cache removal, rollback on error
 - Toast on success: "Unblocked — {name} has been unblocked."
-- Toast on error: "Something went wrong — Please try again."
+- Toast on error: "Couldn’t unblock this member" with "Check your connection and try again."
 - `aria-label="Unblock {name}"` on button
 - Mobile-first: stacks vertically on small screens, row layout on md+
 

@@ -48,7 +48,10 @@ export async function withCheckoutUser(
     }
     console.error('[checkout] unexpected error:', error);
     return errorResponse(
-      { error: 'Something went wrong on our end. Nothing was charged.', code: 'server_error' },
+      {
+        error: 'Couldn’t complete checkout on our end. Nothing was charged.',
+        code: 'server_error',
+      },
       500,
     );
   }

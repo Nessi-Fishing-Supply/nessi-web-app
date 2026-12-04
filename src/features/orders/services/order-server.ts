@@ -9,6 +9,7 @@ import {
 } from '@/features/orders/utils/lifecycle';
 import { RELEASE_CLAIM_STALE_MS } from '@/features/orders/services/release-escrow';
 import { canActAsOrderSeller } from '@/libs/shop-permissions';
+import { blockedListingIdsForBuyer } from '@/features/blocks/services/trade-access-server';
 
 const ORDER_WITH_LISTING_SELECT = `
   *,
@@ -32,7 +33,27 @@ export async function getOrdersByBuyerServer(): Promise<OrderWithListing[]> {
     .order('created_at', { ascending: false });
 
   if (error || !data) return [];
-  return data as unknown as OrderWithListing[];
+  const orders = data as unknown as OrderWithListing[];
+  // After a block either way, the listing, the seller's profile and the shop page are not-found for
+  // the buyer. The order still shows everything it bought (from the order and its listing row,
+  // which a block does not hide) but links to none of them.
+  const blocked = await blockedListingIdsForBuyer(
+    user.id,
+    orders.map((o) => ({ id: o.listing_id, seller_id: o.seller_id, shop_id: o.shop_id ?? null })),
+  ).catch(() => new Set<string>());
+  return orders.map((o) => (blocked.has(o.listing_id) ? { ...o, listing_reachable: false } : o));
+}
+
+/**
+ * The buyer's order history as `GET /api/orders` sends it to the browser: the Stripe payment
+ * intent id never leaves the server. The orders page prefetches the same function into
+ * `['orders']`, so the two can never disagree about what the client sees.
+ */
+export async function getBuyerOrdersForClient(): Promise<OrderWithListing[]> {
+  const orders = await getOrdersByBuyerServer();
+  return orders.map(
+    ({ stripe_payment_intent_id: _stripped, ...order }) => order as OrderWithListing,
+  );
 }
 
 /**
@@ -67,6 +88,20 @@ export async function getOrdersBySellerServer(
 
   if (error || !data) return [];
   return data as unknown as OrderWithListing[];
+}
+
+/**
+ * Sales as `GET /api/orders/seller` sends them to the browser (the Stripe payment intent id never
+ * leaves the server). The route and the server-rendered dashboard pages share it.
+ */
+export async function getSellerOrdersForClient(
+  status?: string,
+  scope: { type: 'member' } | { type: 'shop'; shopId: string } = { type: 'member' },
+): Promise<OrderWithListing[]> {
+  const orders = await getOrdersBySellerServer(status, scope);
+  return orders.map(
+    ({ stripe_payment_intent_id: _omitted, ...order }) => order as OrderWithListing,
+  );
 }
 
 export async function getOrderByIdServer(orderId: string): Promise<OrderWithListing | null> {

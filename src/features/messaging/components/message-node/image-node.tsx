@@ -40,7 +40,6 @@ export default function ImageNode({ images, onImageClick }: ImageNodeProps) {
             fill
             sizes={sizes}
             style={{ objectFit: 'cover' }}
-            priority={index === 0}
           />
         </button>
       ))}

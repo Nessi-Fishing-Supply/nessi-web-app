@@ -3,9 +3,12 @@
 import React, { useRef, useState } from 'react';
 import Image from 'next/image';
 import { HiCamera } from 'react-icons/hi';
-import ImageCropper from '@/components/controls/image-cropper';
+import dynamic from 'next/dynamic';
 import Modal from '@/components/layout/modal';
 import styles from './avatar-upload.module.scss';
+
+// The cropper (and react-easy-crop) loads when a photo has been picked, not with the page.
+const ImageCropper = dynamic(() => import('@/components/controls/image-cropper'), { ssr: false });
 
 interface AvatarUploadProps {
   name: string;

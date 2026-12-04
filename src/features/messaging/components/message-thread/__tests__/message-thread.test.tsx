@@ -49,6 +49,8 @@ function makeOffer(overrides: Partial<Offer> = {}): Offer {
     amount_cents: 5000,
     consumed_at: null,
     consumed_order_id: null,
+    ended_at: null,
+    ended_reason: null,
     status: 'pending',
     expires_at: inHours(24),
     parent_offer_id: null,

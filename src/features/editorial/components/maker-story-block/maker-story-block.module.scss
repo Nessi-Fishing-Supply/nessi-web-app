@@ -33,6 +33,9 @@
   border-radius: var(--radius-300);
   overflow: hidden;
 
+  // The frame the photo fades in from (components/media/photo).
+  background-color: var(--surface-sunken);
+
   @include breakpoint(md) {
     width: var(--size-maker-photo);
   }

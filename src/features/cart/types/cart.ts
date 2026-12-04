@@ -65,7 +65,8 @@ export type CartValidationResult = {
   valid: CartItemWithListing[];
   removed: {
     item: CartItemWithListing;
-    reason: 'sold' | 'deleted' | 'expired' | 'deactivated' | 'blocked';
+    /** `unavailable`: a block either way with the seller — deliberately not named as one. */
+    reason: 'sold' | 'deleted' | 'expired' | 'deactivated' | 'unavailable';
   }[];
   priceChanged: {
     item: CartItemWithListing;

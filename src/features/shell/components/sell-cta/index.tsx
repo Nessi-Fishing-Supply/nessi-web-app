@@ -27,7 +27,7 @@ export default function SellCta() {
   };
 
   return (
-    <Button variant="primary" loading={busy} onClick={handleClick}>
+    <Button variant="primary" loading={busy} onClick={handleClick} data-preload-dialog="auth sell">
       Get started
     </Button>
   );

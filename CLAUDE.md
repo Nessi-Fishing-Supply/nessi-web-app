@@ -78,6 +78,15 @@ statement about that phase, never about the program's goal above.
 - **Type check:** `pnpm typecheck`
 - **Format:** `pnpm format` (write) / `pnpm format:check` (verify)
 - **Test:** `pnpm test` (watch) / `pnpm test:run` (CI)
+- **JS budget:** `pnpm perf:budget` (after `pnpm build`) — first-load JavaScript, gzip, shared
+  and per key route, against the committed baseline `scripts/perf-budget.json`; fails on a route
+  that grew past its number by more than `toleranceKb`. `--print` shows the current numbers
+  (never fails), `--update` writes them as the new baseline. Lower a number when code is split
+  out; never raise one without saying why.
+- **Core Web Vitals:** `pnpm e2e:perf` — against a production build on :3001 with the audit seed:
+  each key page on a throttled phone must have its expected LCP element (the `data-lcp` image
+  or real content), in the server HTML, and CLS < 0.1 with no footer shift
+  (`e2e/perf/perf.spec.ts`); timings go to `e2e/.results/perf-report.json`.
 - **DB generate types:** `pnpm db:types`
 
 Package manager is **pnpm** (v10.13.1). Do not use npm or yarn.
@@ -110,12 +119,12 @@ Next.js App Router with a `(frontend)` route group for all UI pages. No Pages Ro
 
 ### File Storage
 
-Two Supabase Storage buckets (both public):
+Three Supabase Storage buckets:
 
 | Bucket           | Path Pattern                                | API Route                                                   | Purpose                                        |
 | ---------------- | ------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------- |
 | `listing-images` | `{user_id}/{listing_id}/{uuid}.webp`        | `src/app/api/listings/upload/route.ts`                      | Listing photo, full size (max 2000x2000 WebP)  |
-| `listing-images` | `{user_id}/{listing_id}/thumbs/{uuid}.webp` | `src/app/api/listings/upload/route.ts`                      | Listing photo thumbnail (400x400 cover WebP)   |
+| `listing-images` | `{user_id}/{listing_id}/thumbs/{uuid}.webp` | `src/app/api/listings/upload/route.ts`                      | Listing photo thumbnail (512x512 cover WebP)   |
 | `profile-assets` | `members/{user_id}/avatar.webp`             | `src/app/api/members/avatar/route.ts`                       | Member avatar (200x200 WebP via Sharp)         |
 | `profile-assets` | `shops/{shop_id}/avatar.webp`               | `src/app/api/shops/avatar/route.ts`                         | Shop avatar (200x200 WebP via Sharp)           |
 | `profile-assets` | `shops/{shop_id}/hero-banner.webp`          | `src/app/api/shops/hero-banner/route.ts`                    | Shop hero banner (max 1200x400 WebP)           |
@@ -131,7 +140,7 @@ RLS policies enforce per-user access. Member assets use user JWT (RLS checks `me
 
 | Route              | Max size | Accepted input                  | Output                                                |
 | ------------------ | -------- | ------------------------------- | ----------------------------------------------------- |
-| Listing upload     | **20MB** | JPEG, PNG, WebP, **HEIC, HEIF** | full max 2000x2000 WebP q80 + 400x400 cover thumb q70 |
+| Listing upload     | **20MB** | JPEG, PNG, WebP, **HEIC, HEIF** | full max 2000x2000 WebP q80 + 512x512 cover thumb q68 |
 | Member avatar      | 5MB      | JPEG, PNG, WebP, GIF            | 200x200 cover WebP q80                                |
 | Shop avatar        | 5MB      | JPEG, PNG, WebP, GIF            | 200x200 cover WebP q80                                |
 | Shop hero banner   | 5MB      | JPEG, PNG, WebP, GIF            | max 1200x400 WebP q85                                 |
@@ -140,7 +149,9 @@ RLS policies enforce per-user access. Member assets use user JWT (RLS checks `me
 The listing route is the outlier by design: phone cameras produce large HEIC files, so it accepts
 Apple's formats and a 20MB ceiling, then normalizes everything to WebP. It is also the only route
 that writes a second object (the thumbnail) — anything that deletes or migrates listing photos must
-handle the `thumbs/` prefix too.
+handle the `thumbs/` prefix too. Both sizes live in `src/features/listings/utils/listing-photo-variants.ts`.
+Thumbnails written before 2026-12-03 are 400x400; `node scripts/regenerate-thumbnails.mjs` rewrites
+them at the current size from the full photo (local stack by default; see the script header).
 
 **The `listing-images` path is prefixed with `{user_id}`, not `listings/`.** Storage RLS and the
 cascade cleanup in `DELETE /api/auth/delete-account` both key off that prefix (it lists
@@ -161,20 +172,81 @@ All images in Nessi follow a strict pipeline: **validate → optimize → store 
 
 **Rendering (components):**
 
-- **Always use `next/image`** — never raw `<img>` tags for user-uploaded or remote images
-- **Always provide `sizes`** — tells the browser which srcset variant to download. Examples:
-  - Product cards: `sizes="(max-width: 480px) 100vw, (max-width: 768px) 50vw, 300px"`
-  - Listing detail: `sizes="(max-width: 480px) 100vw, (max-width: 768px) 80vw, 600px"`
-  - Fixed-size avatars: `sizes="120px"` or use `width`/`height` props
-- **Use `fill` layout** when the image should fill its container (carousel slides, avatar circles). Parent must have `position: relative`.
-- **Use `width`/`height`** for fixed-size inline images (e.g. the 32×32 seller avatar in a cart seller-group header)
-- **Add `priority`** on the first above-the-fold image (LCP candidate) — e.g., `priority={index === 0}`
+- **Use `Photo` (`@/components/media/photo`)** for every listing and editorial photo: it is
+  `next/image` plus the app's one load-in motion and its one priority rule. Plain `next/image` is
+  only for avatars (`Avatar`), form previews and the full-screen `PhotoViewer`. Never a raw `<img>`
+  for an uploaded or remote image (the one exception is the local `blob:` preview of a file being
+  attached).
+- **Cards never animate in.** No entrance, stagger or scroll trigger anywhere (`Reveal` was
+  removed). The only load-in motion is the photo fading from its frame's fill when its bytes
+  arrive: opacity, `--motion-media`, never on the preloaded image, never when the image is already
+  complete at mount (cache, back navigation), nothing under reduced motion. `Photo` does it; the
+  frame (a sized parent with `aspect-ratio` or fixed dimensions and a fill: `--surface-sunken`, or
+  `--surface-nav` where white text sits on the photo) is the placeholder and reserves the space.
+- **One priority image per route, and it is the LCP element.** `<Photo preload>` (preload link +
+  `fetchPriority="high"`, eager); in a server component without `Photo`, `preload` +
+  `fetchPriority="high"` on `next/image`. `priority` is deprecated in Next 16; do not use it.
+
+  | Route                                          | Priority image                                                   |
+  | ---------------------------------------------- | ---------------------------------------------------------------- |
+  | `/`                                            | the hero photo                                                   |
+  | `/category/[slug]`                             | the category hero                                                |
+  | `/listing/[id]`                                | gallery photo 1 (photo 2 mounts on idle, the rest on demand)     |
+  | `/shop/[slug]`                                 | the hero banner; the first card only when the shop has no banner |
+  | `/member/[slug]`, `/search` results, Saved     | the first card's photo                                           |
+  | `/sell`                                        | the hero                                                         |
+  | cart, checkout, orders, inbox, hub, info pages | none (text is the LCP)                                           |
+
+  The LCP image is the same element at phone and desktop width on every route, so nothing needs a
+  media-conditional preload. Never preload a scroll strip, the shop highlight, an avatar, a message
+  image or anything below the fold. Everything else is `loading="lazy"` (`Photo`'s default).
+
+- **Listing cards load only their first photo** until the strip is hovered, touched, focused,
+  scrolled or arrowed; the other slides are empty frames until then.
+- **`sizes` is the real rendered width** (the column less the card's own padding), per layout:
+
+  | Surface                                                                   | `sizes`                                                                              |
+  | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+  | `ListingCard layout="grid"` (Home, shop, member, Saved)                   | `(max-width: 767px) calc(50vw - 36px), (max-width: 1023px) calc(33vw - 40px), 250px` |
+  | `ListingCard layout="results"` (search, category: beside the filter rail) | `… calc(33vw - 40px), 200px`                                                         |
+  | `ListingCard layout="row"` (Home merchandised rows)                       | `(max-width: 767px) calc(42vw - 33px), (max-width: 1023px) calc(33vw - 40px), 250px` |
+  | `ListingCard layout="strip"` (`ListingScrollStrip`)                       | `(max-width: 1023px) 144px, 210px`                                                   |
+  | Category tiles (Home, Browse)                                             | `(max-width: 767px) calc(40vw - 22px), 190px`                                        |
+  | Heroes (Home, category, sell)                                             | `100vw`                                                                              |
+  | Shop banner                                                               | `(max-width: 1199px) 100vw, 1120px`                                                  |
+  | Listing gallery stage                                                     | `(max-width: 480px) 100vw, (max-width: 768px) 80vw, 600px`                           |
+  | Fixed thumbnails, avatars                                                 | their pixel size (`48px`, `52px`, `64px`, `80px` …)                                  |
+
+  The candidate widths are `images.deviceSizes` / `images.imageSizes` in `next.config.mjs` (capped
+  at 1920; small sizes 48–512). Adding a rendering size? Check a candidate covers it at DPR 1–3.
+
+- **Small renderings use the 512px thumbnail.** `listingThumbnail(fullUrl, storedThumbUrl?)`
+  (`src/features/listings/utils/listing-thumbnail.ts`) returns `{ src, fallbackSrc, largeSrc,
+srcMaxWidth }`: the stored `thumbnail_url`, else the `thumbs/` URL derived from a
+  `listing-images` URL, else the full URL (seed and Unsplash photos have no thumbnail). Spread it
+  into `Photo`, which loads `fallbackSrc` if the thumbnail 404s and builds its srcset so every
+  candidate up to 512w (rendered width × DPR ≤ 512: a phone card at 3x, a desktop card at 2x) is
+  the thumbnail and every wider one (a tablet card at 2x, a desktop card at 3x) is the full photo,
+  both through the optimizer. Never pass `src` alone where the rendering can pass 512 device px. Use it for cards, rows, cart lines, order and sale thumbnails, checkout,
+  the ticker, message context and the gallery's thumbnail rail; never for the gallery stage, the
+  viewer, heroes or the shop highlight's wide tiles.
+- **Use `fill` layout** when the image should fill its container. Parent must have
+  `position: relative` and a size. **Use `width`/`height`** for fixed-size inline images.
 - **Always provide `alt` text** — descriptive for content images, empty `alt=""` for decorative
 - **`object-fit: cover`** via `style={{ objectFit: 'cover' }}` when using `fill`, or via CSS Modules
 
-**Why this matters:** Nessi is an image-heavy marketplace. `next/image` auto-serves WebP/AVIF at the right resolution per device via Vercel's Image Optimization API. Raw `<img>` bypasses all of this — every user downloads the full original regardless of screen size.
+**Why this matters:** Nessi is an image-heavy marketplace. `next/image` serves WebP at the right
+resolution per device via Vercel's Image Optimization API. Raw `<img>` bypasses all of this —
+every user downloads the full original regardless of screen size. Audit and measurements:
+`docs/audits/2026-12-03-performance-and-image-audit.md`.
 
-**Config:** `next.config.mjs` has `remotePatterns` for `*.supabase.co` — all Supabase Storage URLs are optimized automatically by Vercel.
+**Config:** `next.config.mjs` `images`: `remotePatterns` for `*.supabase.co` (and the local stack),
+`deviceSizes` `[640, 828, 1080, 1200, 1920]`, `imageSizes` `[48, 64, 96, 160, 256, 384, 512]`,
+`qualities` `[75]`, `formats` WebP only (the Next docs still recommend it; AVIF doubles the
+variants and encodes slower), `minimumCacheTTL` 31 days. The TTL is safe only because every image
+URL changes when its content does: listing photos are uuid-named, and the avatar and banner upload
+routes append `?v=<upload time>` to objects they overwrite in place. Keep it that way: a new route
+that overwrites an object must version its URL too.
 
 ### Account Deletion & Cascade Cleanup
 
@@ -265,6 +337,16 @@ When building a feature that hits these thresholds, flag it for domain evaluatio
 - **Server state (data fetching):** Tanstack Query (`@tanstack/react-query`). All data fetching should use `useQuery`/`useMutation` hooks, not `useEffect` + `useState`. Query hooks live in `features/{domain}/hooks/`. The `QueryClientProvider` is configured in `src/libs/providers.tsx` with 60s default `staleTime`.
 - **Client state (UI/app state):** Zustand for cross-component client state (cart, filters, multi-step flows). Stores live in `features/{domain}/stores/`. Use the `createSelectors` utility from `src/libs/create-selectors.ts` for auto-generated typed selectors (`useStore.use.propertyName()`). Shell UI state (search overlay, gates, account menu, context sheet, pending sell) lives in `src/features/shell/stores/shell-store.ts`; auth dialogs in `src/features/shell/stores/auth-modal-store.ts`.
 - **Auth state:** Supabase `onAuthStateChange` via `AuthProvider` in `src/features/auth/context.tsx`. Access with `useAuth()`.
+- **Server-rendered first paint (perf audit P-1/P-2):** signed-in routes (dashboard layout, `/cart`,
+  `/checkout`) read the member with `getServerUser()` and wrap the page in `<AuthSeed user>`, so
+  `useAuth()` is resolved on the first render; `AuthProvider`'s own lookup still runs and wins.
+  Pages prefetch their primary query on the server into a per-request `makeServerQueryClient()`
+  (`src/libs/query-client-server.ts`) and pass `dehydrate(...)` to a `HydrationBoundary`, under the
+  exact key the hook reads, using the user-scoped server client. Never read cookies in a layout
+  above public pages (it makes them dynamic), never prefetch a shop-context read (the context lives
+  in localStorage), and never put personalized data in a shared cache. `/search` and
+  `/category/[slug]` render the first results page the same way (`search-params.ts` is the one
+  URL ↔ query translation both sides use).
 
 ### Icons & Brand Assets
 

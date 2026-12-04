@@ -82,6 +82,8 @@ export interface CheckoutRepository {
   ): Promise<void>;
   getOrdersForCheckout(id: string): Promise<{ id: string; listingId: string; title: string }[]>;
   getListingRows(ids: string[]): Promise<CheckoutListingRow[]>;
+  /** The listings this buyer may not buy: a block either way with the seller (a shop's owner). */
+  blockedListingIds?(buyerId: string, rows: CheckoutListingRow[]): Promise<Set<string>>;
 }
 
 export interface InventoryHolds {
@@ -111,7 +113,8 @@ const PAYMENT_IN_FLIGHT = new Set(['processing', 'succeeded', 'requires_capture'
 
 const now = (deps: CheckoutDeps) => (deps.now ? deps.now() : new Date());
 
-function toSummary(record: CheckoutRecord): CheckoutSummary {
+/** What the browser sees of a checkout (`GET /api/checkout`, and the page's prefetch). */
+export function toSummary(record: CheckoutRecord): CheckoutSummary {
   return {
     id: record.id,
     status: record.status,
@@ -372,7 +375,8 @@ export async function abandonCheckout(
 
 /**
  * A hold stops other buyers, not the seller: a held listing can still be marked sold, archived or
- * deleted. Before the card form appears, every line is checked against its listing row again.
+ * deleted, and either side can block the other. Before the card form appears, every line is
+ * checked against its listing row again.
  */
 async function findLapsedLines(
   deps: CheckoutDeps,
@@ -381,11 +385,13 @@ async function findLapsedLines(
   const rows = await deps.repo.getListingRows(listingIdsOf(record));
   const byId = new Map(rows.map((row) => [row.id, row]));
   const problems: CheckoutProblem[] = [];
+  // A block made after the checkout started (either way) ends it like a listing that went away.
+  const blocked = (await deps.repo.blockedListingIds?.(record.buyerId, rows)) ?? new Set();
 
   for (const line of record.lines) {
     const row = byId.get(line.listingId);
     const base = { cartItemId: line.cartItemId, listingId: line.listingId, title: line.title };
-    if (!row || row.deleted_at) {
+    if (!row || row.deleted_at || blocked.has(line.listingId)) {
       problems.push({ ...base, reason: 'unavailable' });
     } else if (row.status === 'sold') {
       problems.push({ ...base, reason: 'sold' });

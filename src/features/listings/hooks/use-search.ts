@@ -1,11 +1,12 @@
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query';
 import { searchListings, trackSearchSuggestion } from '../services/search';
+import { searchListingsKey } from '../services/search-params';
 import type { SearchFilters } from '../types/search';
 import type { PaginatedListings } from '../services/listing';
 
 export function useSearchListingsInfinite(filters: SearchFilters) {
   return useInfiniteQuery<PaginatedListings>({
-    queryKey: ['listings', 'search', filters],
+    queryKey: searchListingsKey(filters),
     queryFn: ({ pageParam }) =>
       searchListings({
         ...filters,

@@ -71,8 +71,7 @@ export default function TransferAccept({ transfer }: Props) {
           <div className={styles.errorState}>
             <h1 className={styles.errorTitle}>Transfer expired</h1>
             <p className={styles.errorMessage}>
-              This ownership transfer request has expired. Please ask the current owner to send a
-              new request.
+              This ownership transfer request has expired. Ask the current owner to send a new one.
             </p>
             <Button onClick={() => router.push('/dashboard')} variant="dark" outline>
               Back to dashboard

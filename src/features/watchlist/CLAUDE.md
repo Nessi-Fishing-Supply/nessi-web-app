@@ -168,7 +168,7 @@ Icon-only toggle button that renders over listing images. Uses `FaRegHeart` (unw
 
 - Watch success: "Saved — We'll tell you if the price drops."
 - Unwatch success: "Removed from Watchlist — You will no longer receive alerts."
-- Error: "Something went wrong — Please try again."
+- Error: "Couldn’t save this listing" / "Couldn’t update Saved" — "Check your connection and try again."
 
 **ARIA attributes:**
 

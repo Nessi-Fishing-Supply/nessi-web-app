@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -175,8 +176,8 @@ export default function CheckoutComplete() {
               <li key={order.id} className={styles.order}>
                 <span className={styles.orderThumb}>
                   {order.coverPhotoUrl ? (
-                    <Image
-                      src={order.coverPhotoUrl}
+                    <Photo
+                      {...listingThumbnail(order.coverPhotoUrl)!}
                       alt=""
                       fill
                       sizes="64px"

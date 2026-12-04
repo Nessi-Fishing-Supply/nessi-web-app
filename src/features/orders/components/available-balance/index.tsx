@@ -20,7 +20,7 @@ export default function AvailableBalance() {
   if (isError) {
     return (
       <div className={styles.card}>
-        <p className={styles.error}>Unable to load balance</p>
+        <p className={styles.error}>Couldn’t load your balance</p>
       </div>
     );
   }

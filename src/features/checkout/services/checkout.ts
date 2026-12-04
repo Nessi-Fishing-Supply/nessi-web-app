@@ -22,7 +22,7 @@ export class CheckoutRequestError extends Error {
   problems: CheckoutProblem[];
 
   constructor(status: number, body: Partial<CheckoutErrorBody>) {
-    super(body.error ?? 'Something went wrong. Nothing was charged.');
+    super(body.error ?? 'Couldn’t complete checkout. Nothing was charged.');
     this.name = 'CheckoutRequestError';
     this.status = status;
     this.code = body.code ?? 'server_error';

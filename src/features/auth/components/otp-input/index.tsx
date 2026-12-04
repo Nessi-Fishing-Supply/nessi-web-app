@@ -23,7 +23,7 @@ interface OtpInputProps {
 const RESEND_COOLDOWN_SECONDS = 60;
 
 /** The connection message `withTimeout` rejects with: shown as it is, never blamed on the code. */
-const CONNECTION_MESSAGE = 'Something went wrong. Check your connection and try again.';
+const CONNECTION_MESSAGE = 'Couldn’t reach Nessi. Check your connection and try again.';
 
 /**
  * What a failed verification says. Supabase answers a wrong code and an expired one with the same

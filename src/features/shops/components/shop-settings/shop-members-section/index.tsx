@@ -524,7 +524,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
 
         {isError && (
           <p className={styles.stateMessage} role="alert" aria-live="assertive">
-            Failed to load members. Please refresh and try again.
+            Couldn’t load members. Refresh and try again.
           </p>
         )}
 

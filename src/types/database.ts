@@ -955,6 +955,8 @@ export type Database = {
           consumed_order_id: string | null
           buyer_id: string
           created_at: string
+          ended_at: string | null
+          ended_reason: string | null
           expires_at: string
           id: string
           listing_id: string
@@ -972,6 +974,8 @@ export type Database = {
           consumed_order_id?: string | null
           buyer_id: string
           created_at?: string
+          ended_at?: string | null
+          ended_reason?: string | null
           expires_at: string
           id?: string
           listing_id: string
@@ -988,6 +992,8 @@ export type Database = {
           consumed_order_id?: string | null
           buyer_id?: string
           created_at?: string
+          ended_at?: string | null
+          ended_reason?: string | null
           expires_at?: string
           id?: string
           listing_id?: string
@@ -1880,6 +1886,16 @@ export type Database = {
         Returns: string
       }
       check_slug_available: { Args: { p_slug: string }; Returns: boolean }
+      end_listing_offers: {
+        Args: {
+          p_buyer_body: string
+          p_except_buyer: string | null
+          p_listing_id: string
+          p_reason: string
+          p_seller_body: string
+        }
+        Returns: string[]
+      }
       create_checkout_order: {
         Args: {
           p_amount_cents: number
@@ -1897,6 +1913,14 @@ export type Database = {
           p_stripe_payment_intent_id: string
         }
         Returns: string
+      }
+      get_dashboard_summary: {
+        Args: { p_shop_id?: string | null }
+        Returns: Json
+      }
+      listing_hold_ends: {
+        Args: { p_listing_ids: string[] }
+        Returns: { listing_id: string; reserved_until: string }[]
       }
       open_order_dispute: {
         Args: {

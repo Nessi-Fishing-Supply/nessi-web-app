@@ -189,7 +189,11 @@ export default async function Page({
             />
             <ListingGrid>
               {listings.map((listing, index) => (
-                <ListingCard key={listing.id} listing={listing} priority={index < 2} />
+                <ListingCard
+                  key={listing.id}
+                  listing={listing}
+                  preload={index === 0 && !shop.hero_banner_url}
+                />
               ))}
             </ListingGrid>
           </>

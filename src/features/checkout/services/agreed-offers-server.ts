@@ -24,6 +24,8 @@ export async function getAgreedOffers(
     .eq('buyer_id', buyerId)
     .eq('status', 'accepted')
     .is('consumed_at', null)
+    // Ended with its listing (sold elsewhere, marked sold, taken down): never revived.
+    .is('ended_at', null)
     .gt('expires_at', new Date().toISOString())
     .in('listing_id', listingIds);
   for (const o of (data ?? []) as { id: string; listing_id: string; amount_cents: number }[]) {

@@ -16,6 +16,11 @@ interface ResultsGridProps {
   total?: number;
   /** Rendered when there is nothing to show and nothing loading. */
   empty: ReactNode;
+  /**
+   * Preload the first card's photo: only where that card is the route's LCP element (search). A
+   * category page's LCP is its hero, which already holds the route's one preload.
+   */
+  preloadFirst?: boolean;
 }
 
 /**
@@ -38,6 +43,7 @@ export default function ResultsGrid({
   onLoadMore,
   total,
   empty,
+  preloadFirst = false,
 }: ResultsGridProps) {
   if (isLoading) {
     return (
@@ -73,7 +79,8 @@ export default function ResultsGrid({
           <ListingCard
             key={listing.id}
             listing={listing}
-            priority={index === 0}
+            preload={preloadFirst && index === 0}
+            layout="results"
             density="compact"
           />
         ))}

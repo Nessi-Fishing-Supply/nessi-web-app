@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
-import Link from 'next/link';
+import IntentLink from '@/components/navigation/intent-link';
 import { HiChevronRight } from 'react-icons/hi';
 import styles from './quick-action-card.module.scss';
 
@@ -39,7 +39,7 @@ export default function QuickActionCard({
       .join(' ') || undefined;
 
   return (
-    <Link
+    <IntentLink
       href={href}
       className={`${styles.card}${className ? ` ${className}` : ''}`}
       aria-labelledby={labelId}
@@ -75,6 +75,6 @@ export default function QuickActionCard({
         </>
       )}
       <HiChevronRight className={styles.chevron} aria-hidden="true" />
-    </Link>
+    </IntentLink>
   );
 }

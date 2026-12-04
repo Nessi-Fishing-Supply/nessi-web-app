@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
-import { getOrdersBySellerServer } from '@/features/orders/services/order-server';
+import { getSellerOrdersForClient } from '@/features/orders/services/order-server';
 import { requireShopPermission } from '@/libs/shop-permissions';
 import { parseMessageContext } from '@/features/messaging/utils/parse-context';
 
@@ -29,11 +29,9 @@ export async function GET(req: Request) {
     }
 
     const status = new URL(req.url).searchParams.get('status') ?? undefined;
-    const orders = await getOrdersBySellerServer(status, context);
-
-    const safeOrders = orders.map(({ stripe_payment_intent_id: _omitted, ...order }) => order);
-
-    return NextResponse.json(safeOrders, { headers: AUTH_CACHE_HEADERS });
+    return NextResponse.json(await getSellerOrdersForClient(status, context), {
+      headers: AUTH_CACHE_HEADERS,
+    });
   } catch (error) {
     console.error('Error fetching seller orders:', error);
     return NextResponse.json(

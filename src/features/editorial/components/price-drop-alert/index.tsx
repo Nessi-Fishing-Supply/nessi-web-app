@@ -1,7 +1,8 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 import { HiCurrencyDollar } from 'react-icons/hi';
 import { formatPrice } from '@/features/shared/utils/format';
@@ -80,11 +81,10 @@ export default function PriceDropAlert({
     <>
       {thumbnail && (
         <div className={styles.thumbnail}>
-          <Image
-            src={thumbnail}
+          <Photo
+            {...listingThumbnail(thumbnail)!}
             alt=""
-            width={48}
-            height={48}
+            fill
             sizes="48px"
             style={{ objectFit: 'cover' }}
           />

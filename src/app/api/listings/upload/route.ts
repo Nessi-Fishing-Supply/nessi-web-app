@@ -2,15 +2,15 @@ import { createClient } from '@/libs/supabase/server';
 import { canManageListing } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
+import {
+  renderListingPhoto,
+  renderListingThumbnail,
+} from '@/features/listings/utils/listing-photo-variants';
 
 export const runtime = 'nodejs';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
 const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
-const MAX_DIMENSION = 2000;
-const THUMB_SIZE = 400;
-const WEBP_QUALITY = 80;
-const THUMB_QUALITY = 70;
 
 // Uploads a photo for a listing, resizes it, and saves both full and thumbnail versions.
 export async function POST(req: Request) {
@@ -72,18 +72,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const sharp = (await import('sharp')).default;
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    const fullImage = await sharp(buffer)
-      .resize(MAX_DIMENSION, MAX_DIMENSION, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: WEBP_QUALITY })
-      .toBuffer();
-
-    const thumbnail = await sharp(buffer)
-      .resize(THUMB_SIZE, THUMB_SIZE, { fit: 'cover' })
-      .webp({ quality: THUMB_QUALITY })
-      .toBuffer();
+    // Full: inside 2000×2000. Thumbnail: a 512×512 cover crop (`listing-photo-variants.ts`).
+    const [fullImage, thumbnail] = await Promise.all([
+      renderListingPhoto(buffer),
+      renderListingThumbnail(buffer),
+    ]);
 
     const uuid = crypto.randomUUID();
     const fullPath = `${user.id}/${listingId}/${uuid}.webp`;

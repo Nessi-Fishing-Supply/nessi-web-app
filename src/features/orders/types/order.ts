@@ -29,6 +29,11 @@ export type OrderDispute = {
 
 // Enriched order type with joined data (for list/detail views)
 export type OrderWithListing = Order & {
+  /**
+   * Buyer reads only: false after a block either way with the seller, when the listing, profile
+   * and shop pages are not-found for the buyer. The order shows the item without linking to them.
+   */
+  listing_reachable?: boolean;
   /** Problem reports, newest last. Absent on rows loaded without the embed. */
   disputes?: OrderDispute[];
   listing: {

@@ -265,6 +265,7 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
               /* Never offers a query back: the old copy suggested "reel" even when "reel" was
                  the search that had just come up empty. */
               <EmptyState
+                headingLevel={3}
                 icon={<HiOutlineSearchCircle />}
                 message={`Nothing turned up for “${failed}”`}
                 description="Check the spelling, try fewer words, or clear the search to see everything listed."
@@ -273,6 +274,7 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
               />
             ) : (
               <EmptyState
+                headingLevel={3}
                 icon={<HiOutlineSearchCircle />}
                 message="No gear listed right now"
                 description="New gear lands most days, so check back soon."

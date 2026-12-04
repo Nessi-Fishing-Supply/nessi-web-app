@@ -39,6 +39,7 @@ export default function AccountTrigger() {
         variant="quiet"
         ariaLabel="Sign in"
         className={styles.guest}
+        data-preload-dialog="auth"
         onClick={(event) =>
           useAuthModalStore.getState().openLogin({ returnFocusTo: event.currentTarget })
         }

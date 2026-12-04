@@ -93,7 +93,7 @@ beforeEach(() => {
 });
 
 describe('ListingDetail member actions before the session is known', () => {
-  it('Make an offer from a signed-in member opens the offer sheet, never the sign-in sheet', () => {
+  it('Make an offer from a signed-in member opens the offer sheet, never the sign-in sheet', async () => {
     const { rerender } = renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Make an offer' }));
     expect(useAuthModalStore.getState().modal).toBeNull();
@@ -109,7 +109,8 @@ describe('ListingDetail member actions before the session is known', () => {
     );
 
     expect(useAuthModalStore.getState().modal).toBeNull();
-    expect(screen.getByRole('dialog', { name: 'Make an offer sheet' })).toBeInTheDocument();
+    // The sheet's code loads on demand (next/dynamic), so it appears a tick after the tap.
+    expect(await screen.findByRole('dialog', { name: 'Make an offer sheet' })).toBeInTheDocument();
   });
 
   it('Message seller from a signed-in member opens the conversation, never the sign-in sheet', () => {

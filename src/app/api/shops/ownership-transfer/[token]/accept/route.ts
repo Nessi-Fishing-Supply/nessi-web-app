@@ -51,7 +51,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
       { body: 'This request was already answered or canceled.' },
     );
     return NextResponse.json(
-      { error: 'This request was already answered or cancelled.' },
+      { error: 'This request was already answered or canceled.' },
       { status: 404, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -104,7 +104,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
     }
     if (message.startsWith('transfer_not_pending')) {
       return NextResponse.json(
-        { error: 'This request was already answered or cancelled.' },
+        { error: 'This request was already answered or canceled.' },
         { status: 404, headers: AUTH_CACHE_HEADERS },
       );
     }
