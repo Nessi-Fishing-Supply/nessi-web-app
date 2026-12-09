@@ -17,24 +17,23 @@
   margin: 0 0 var(--spacing-300);
 }
 
+// Photo and banner side by side from md, the banner given the row's width at its own 3:1, and the
+// fields under both — editable or read-only alike. As a flex row the editable banner had no width
+// of its own and collapsed to its label.
 .content {
   @include stack(var(--spacing-400));
 
   @include breakpoint(md) {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--spacing-700);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--spacing-500) var(--spacing-700);
   }
 }
 
 .avatarSection {
   @include stack(var(--spacing-200));
 
-  align-items: center;
-
-  @include breakpoint(md) {
-    flex-shrink: 0;
-  }
+  align-items: flex-start;
 }
 
 // The note sits under the heading it qualifies.
@@ -44,38 +43,14 @@
   margin: 0 0 var(--spacing-400);
 }
 
-// Read-only: photo and banner side by side, the banner given the row's width at its own 3:1, and
-// the fields under both. Nothing is editable, so the media read as content rather than controls.
-.readOnly .content {
-  @include breakpoint(md) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--spacing-500) var(--spacing-700);
-  }
-}
-
-.readOnly .avatarSection {
-  align-items: flex-start;
-}
-
-.readOnly .bannerSection {
-  margin-top: 0;
-}
-
-.readOnly .fields {
-  grid-column: 1 / -1;
-}
-
 .bannerSection {
   @include stack(var(--spacing-200));
-
-  margin-top: var(--spacing-100);
 }
 
 .fields {
   @include stack(var(--spacing-300));
 
-  flex: 1;
+  grid-column: 1 / -1;
 }
 
 .fieldRow {

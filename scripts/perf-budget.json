@@ -6,7 +6,7 @@
     "/": 268.8,
     "/search": 276.1,
     "/category/[slug]": 276.1,
-    "/listing/[id]": 303.5,
+    "/listing/[id]": 281,
     "/shop/[slug]": 275,
     "/member/[slug]": 274.8,
     "/cart": 276,

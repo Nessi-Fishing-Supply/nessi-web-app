@@ -207,7 +207,9 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     inputRef.current?.focus();
   };
 
-  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+  // On the FORM, not the input: focusout bubbles, so Tab from the last quick-category button out
+  // into the page closes the popup too (it used to stay open once focus had entered it).
+  const handleBlur = (e: React.FocusEvent<HTMLFormElement>) => {
     const next = e.relatedTarget as Node | null;
     // Chrome fires focusout with relatedTarget === null when focus lands on
     // <body> for reasons that never actually leave the field — clicking the
@@ -236,17 +238,23 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     // `open` as well as `expanded`: at lg the row is never "expanded", but the suggestions popup
     // still has to close when the user clicks away from it.
     if (!expanded && !open) return;
-    const onMouseDown = (event: MouseEvent) => {
+    const onMouseDown = (event: Event) => {
       if (isInside(event.target as Node)) return;
       collapse({ restoreFocus: false });
     };
+    // pointerdown as well: a pen or touch press does not always fire mousedown.
+    document.addEventListener('pointerdown', onMouseDown);
     document.addEventListener('mousedown', onMouseDown);
-    return () => document.removeEventListener('mousedown', onMouseDown);
+    return () => {
+      document.removeEventListener('pointerdown', onMouseDown);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
   }, [expanded, open, collapse]);
 
   return (
     <form
       ref={formRef}
+      onBlur={handleBlur}
       className={`${styles.form} ${className ?? ''}`}
       role="search"
       data-site-search=""
@@ -297,7 +305,6 @@ export default function SiteSearch({ className }: SiteSearchProps) {
                 }
                 setOpen(true);
               }}
-              onBlur={handleBlur}
               onKeyDown={handleKeyDown}
               aria-autocomplete="list"
               aria-haspopup={hasSuggestions ? 'listbox' : 'dialog'}

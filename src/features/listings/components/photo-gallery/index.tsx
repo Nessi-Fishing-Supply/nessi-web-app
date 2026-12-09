@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import Photo from '@/components/media/photo';
 import { SnapSlide, SnapTrack, useSnapCarousel } from '@/components/media/snap-carousel';
@@ -15,6 +15,11 @@ interface PhotoGalleryProps {
   onPhotoTap: (index: number) => void;
   /** Draws a "Sold" mark on the photo. */
   isSold?: boolean;
+  /**
+   * Jump (no animation) to this photo and focus its button: the photo the viewer closed on. A new
+   * object each time, so closing twice on the same photo still jumps.
+   */
+  showPhoto?: { index: number } | null;
 }
 
 const IMAGE_SIZES = '(max-width: 480px) 100vw, (max-width: 768px) 80vw, 600px';
@@ -59,6 +64,7 @@ export default function PhotoGallery({
   title,
   onPhotoTap,
   isSold = false,
+  showPhoto = null,
 }: PhotoGalleryProps) {
   const hasMultiple = photos.length > 1;
   const {
@@ -70,6 +76,28 @@ export default function PhotoGallery({
     onKeyDown,
   } = useSnapCarousel({ count: photos.length });
   const isMounted = useLoadedThrough(currentIndex, hasMultiple);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const setTrackRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      trackRef.current = element;
+      setTrack(element);
+    },
+    [setTrack],
+  );
+
+  // After the viewer closes, show the photo it ended on. Focus waits a frame so it lands after the
+  // viewer's own focus restoration (to the button it was opened from).
+  useEffect(() => {
+    if (!showPhoto) return;
+    scrollTo(showPhoto.index, { smooth: false });
+    const frame = window.requestAnimationFrame(() => {
+      trackRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-slide="${showPhoto.index}"]`)
+        ?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per request object
+  }, [showPhoto]);
   const soldMark = isSold ? <span className={styles.soldMark}>Sold</span> : null;
 
   // Empty state — no photos
@@ -130,31 +158,31 @@ export default function PhotoGallery({
       ?.focus({ preventScroll: true });
   };
 
+  const onRailKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const steps: Record<string, number> = {
+      ArrowDown: 1,
+      ArrowRight: 1,
+      ArrowUp: -1,
+      ArrowLeft: -1,
+    };
+    let target: number | null = null;
+    if (event.key in steps) {
+      target = Math.min(Math.max(currentIndex + steps[event.key], 0), photos.length - 1);
+    } else if (event.key === 'Home') target = 0;
+    else if (event.key === 'End') target = photos.length - 1;
+    if (target === null) return;
+    event.preventDefault();
+    scrollTo(target);
+    event.currentTarget
+      .querySelector<HTMLButtonElement>(`[data-thumb="${target}"]`)
+      ?.focus({ preventScroll: true });
+  };
+
   // Multiple photos — a native scroll-snap carousel, with a thumbnail rail at lg
   return (
     <div className={styles.root}>
-      <div className={styles.rail} role="group" aria-label="Photo thumbnails">
-        {photos.map((photo, index) => (
-          <button
-            key={photo.id || index}
-            type="button"
-            className={`${styles.thumb}${index === currentIndex ? ` ${styles.thumbActive}` : ''}`}
-            onClick={() => scrollTo(index)}
-            aria-label={`Show photo ${index + 1} of ${photos.length}`}
-            aria-current={index === currentIndex ? 'true' : undefined}
-          >
-            <Photo
-              {...listingThumbnail(photo.image_url, photo.thumbnail_url)!}
-              alt=""
-              fill
-              sizes="64px"
-              style={{ objectFit: 'cover' }}
-            />
-          </button>
-        ))}
-      </div>
       <div className={styles.gallery} aria-roledescription="carousel" aria-label="Listing photos">
-        <SnapTrack ref={setTrack} className={styles.track} onKeyDown={onTrackKeyDown}>
+        <SnapTrack ref={setTrackRef} className={styles.track} onKeyDown={onTrackKeyDown}>
           {photos.map((photo, index) =>
             photo.image_url ? (
               <SnapSlide
@@ -216,6 +244,35 @@ export default function PhotoGallery({
         <div className={styles.progress} aria-hidden="true">
           <span className={styles.progressFill} style={{ width: `${progress}%` }} />
         </div>
+      </div>
+      {/* After the stage in the DOM (and the Tab order); drawn on its left at lg. One tab stop:
+          the active thumbnail, with the arrow keys moving between them. */}
+      <div
+        className={styles.rail}
+        role="group"
+        aria-label="Photo thumbnails"
+        onKeyDown={onRailKeyDown}
+      >
+        {photos.map((photo, index) => (
+          <button
+            key={photo.id || index}
+            type="button"
+            className={`${styles.thumb}${index === currentIndex ? ` ${styles.thumbActive}` : ''}`}
+            onClick={() => scrollTo(index)}
+            aria-label={`Show photo ${index + 1} of ${photos.length}`}
+            aria-current={index === currentIndex ? 'true' : undefined}
+            tabIndex={index === currentIndex ? 0 : -1}
+            data-thumb={index}
+          >
+            <Photo
+              {...listingThumbnail(photo.image_url, photo.thumbnail_url)!}
+              alt=""
+              fill
+              sizes="64px"
+              style={{ objectFit: 'cover' }}
+            />
+          </button>
+        ))}
       </div>
     </div>
   );

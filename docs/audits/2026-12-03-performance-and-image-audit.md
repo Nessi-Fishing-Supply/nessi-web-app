@@ -610,3 +610,44 @@ baseline recorded FCP for Home only.
 
 First-load JavaScript baselines are recorded in `scripts/perf-budget.json` (`pnpm perf:budget`):
 267–333 KB gzip per key route, the listing page the largest.
+
+## Diagnosis and second pass (2026-12-09)
+
+**Why FCP read 1.96–2.29s.** The lab profile charges every request 562 ms of latency and the local
+server speaks HTTP/1.1 (six connections), so 5–9 render-blocking stylesheets plus two font preloads
+queue in waves. Server time is 18–60 ms; fonts and long tasks are not the cause. Arithmetic floor
+for that profile: two round trips (1125 ms) + ~100 KB of CSS and fonts at 184 KB/s (~540 ms) +
+render (~110 ms) ≈ 1.78s, and the pages are at it.
+
+| Profile                                          | Home FCP                   | Listing FCP | Hub FCP |
+| ------------------------------------------------ | -------------------------- | ----------- | ------- |
+| Audit lab profile, HTTP/1.1 (as measured above)  | 1.98                       | 2.20        | 2.25    |
+| Audit lab profile, HTTP/2 (how Vercel serves)    | 1.78                       | 1.81        | 1.74    |
+| Lighthouse mobile (150 ms RTT, 1.6 Mbps, 4× CPU) | 0.87–1.18 across the three |
+
+The 1.8s target is met on the Lighthouse profile, which is where it is normally judged. Only
+15–17% of the CSS a page loads is used: Turbopack's default chunking merges other routes' styles
+into each page's sheets.
+
+**INP (4× CPU, median of 3):** open filter sheet 176 ms (worst 256), type in search 24, save 56,
+add to cart 72, open offer sheet 64, gallery swipe 24, inbox tab 56. All under 200 ms at the
+median; the filter sheet is the one to watch.
+
+**First-load JavaScript, gzip (`pnpm perf:budget`):**
+
+| Route            | 2026-12-04 | Now   | What changed                                          |
+| ---------------- | ---------- | ----- | ----------------------------------------------------- |
+| `/listing/[id]`  | 332.5      | 281.0 | Swiper removed; report sheet lazy; no controls barrel |
+| `/search`        | 290.7      | 276.1 | controls barrel no longer imported whole              |
+| `/shop/[slug]`   | 298.2      | 275.0 | report sheet (yup, react-hook-form) loads on demand   |
+| `/member/[slug]` | 299.4      | 274.8 | same                                                  |
+| shared           | 258.8      | 258.8 | unchanged                                             |
+
+Swiper's stylesheet is also out of every page's render-blocking CSS (not yet re-measured).
+
+**Open, ranked:** (1) per-route CSS: `experimental.cssChunking` in graph mode, then consider
+inlining critical CSS (both experimental; graph mode can reorder styles, so it needs a visual
+pass; inlining shows the fallback font for longer, a design call); (2) the shared 259 KB baseline
+of JavaScript; (3) Home as static/ISR with the viewer's own listings filtered on the client
+(field TTFB only); (4) `getClaims()` in the proxy (one fewer auth round trip per request; a
+security trade-off for the owner). Timings after this pass have not been re-measured.

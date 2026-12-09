@@ -11,8 +11,8 @@
 }
 
 // Header: see create-wizard.module.scss. On a phone it names the section above the stepper; Save
-// and Cancel live only in the sticky footer there, so the screen carries one set of actions. From
-// md the footer sits in flow at the end of the form, and the header carries them too.
+// and Cancel live only in the sticky footer there; from md only in the header. One pair at every
+// width.
 .header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -126,14 +126,10 @@
   @include sticky-action-bar(false, var(--surface-raised));
   @include stack(var(--spacing-200));
 
-  // Desktop: the same foot as the create wizard — on the form column's measure and padding,
-  // under a hairline, Save on the right and Cancel beside it.
+  // From md the header carries Save and Cancel, so the footer keeps only a save error (on the
+  // form column's measure). Two pairs of the same actions on one screen read as two choices.
   @include breakpoint(md) {
     position: static;
-    flex-flow: row-reverse wrap;
-    align-items: center;
-    justify-content: flex-start;
-    gap: var(--spacing-300);
     width: 100%;
     max-width: var(--width-wizard);
     margin: 0 auto var(--spacing-800);
@@ -141,22 +137,8 @@
     background-color: transparent;
     border-top: none;
 
-    &::before {
-      content: '';
-      flex-basis: 100%;
-      height: var(--border-width-hairline);
-      margin-bottom: var(--spacing-300);
-      background-color: var(--border-default);
-    }
-
-    > * {
-      width: auto;
-      min-width: calc(var(--spacing-800) * 4);
-    }
-
-    > .formError {
-      flex-basis: 100%;
-      min-width: 0;
+    > :not(.formError) {
+      display: none;
     }
   }
 }

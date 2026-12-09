@@ -31,6 +31,54 @@ describe('PhotoGallery', () => {
     });
   });
 
+  it('shows and focuses the photo the viewer closed on', async () => {
+    const photos = [photo('a'), photo('b'), photo('c')];
+    const { rerender, container } = render(
+      <PhotoGallery photos={photos} title="Shimano reel" onPhotoTap={onPhotoTap} />,
+    );
+
+    rerender(
+      <PhotoGallery
+        photos={photos}
+        title="Shimano reel"
+        onPhotoTap={onPhotoTap}
+        showPhoto={{ index: 2 }}
+      />,
+    );
+
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(container.querySelector('[data-slide="2"]')),
+    );
+  });
+
+  it('tabs to the main photo before the thumbnails, and the rail is one tab stop', () => {
+    const photos = [photo('a'), photo('b'), photo('c')];
+    const { container } = render(
+      <PhotoGallery photos={photos} title="Shimano reel" onPhotoTap={onPhotoTap} />,
+    );
+    const tabbable = Array.from(
+      container.querySelectorAll<HTMLElement>('button:not([tabindex="-1"])'),
+    );
+    const thumbs = screen.getAllByRole('button', { name: /^Show photo/ });
+
+    expect(tabbable[0]).toBe(container.querySelector('[data-slide="0"]'));
+    expect(thumbs.filter((thumb) => thumb.tabIndex === 0)).toHaveLength(1);
+    expect(tabbable.indexOf(thumbs[0])).toBeGreaterThan(0);
+  });
+
+  it('moves between thumbnails with the arrow keys', async () => {
+    const photos = [photo('a'), photo('b'), photo('c')];
+    render(<PhotoGallery photos={photos} title="Shimano reel" onPhotoTap={onPhotoTap} />);
+    const thumbs = screen.getAllByRole('button', { name: /^Show photo/ });
+
+    thumbs[0].focus();
+    fireEvent.keyDown(thumbs[0], { key: 'ArrowDown' });
+
+    expect(document.activeElement).toBe(thumbs[1]);
+    await vi.waitFor(() => expect(thumbs[1]).toHaveAttribute('aria-current', 'true'));
+    expect(thumbs[1].tabIndex).toBe(0);
+  });
+
   it('shows an empty state when the listing has no photos', () => {
     render(<PhotoGallery photos={[]} title="Shimano reel" onPhotoTap={onPhotoTap} />);
 

@@ -1,4 +1,4 @@
-import { HiRefresh } from 'react-icons/hi';
+import { HiChevronDown, HiRefresh } from 'react-icons/hi';
 import { SYSTEM_ROLE_IDS } from '@/features/shops/constants/roles';
 import type { ShopRole } from '@/features/shops/types/permissions';
 import styles from './role-select.module.scss';
@@ -42,10 +42,12 @@ export default function RoleSelect({
           </option>
         ))}
       </select>
-      {loading && (
+      {loading ? (
         <span className={styles.loading} aria-hidden="true">
           <HiRefresh />
         </span>
+      ) : (
+        <HiChevronDown className={styles.chevron} aria-hidden="true" />
       )}
     </div>
   );

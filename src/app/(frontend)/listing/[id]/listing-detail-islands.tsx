@@ -66,6 +66,7 @@ export function ListingGallery({ listing, currentUserId }: GalleryProps) {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const viewerMounted = useDeferredMount(isLightboxOpen);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [returnPhoto, setReturnPhoto] = useState<{ index: number } | null>(null);
   const { mutate: incrementView } = useIncrementViewCount();
   const photos = listing.listing_photos ?? [];
 
@@ -84,6 +85,7 @@ export function ListingGallery({ listing, currentUserId }: GalleryProps) {
           setIsLightboxOpen(true);
         }}
         isSold={listing.status === 'sold'}
+        showPhoto={returnPhoto}
       />
       {!isOwnListing && (
         <div className={styles.watchButtonOverlay}>
@@ -100,7 +102,10 @@ export function ListingGallery({ listing, currentUserId }: GalleryProps) {
           }))}
           initialIndex={lightboxIndex}
           isOpen={isLightboxOpen}
-          onClose={() => setIsLightboxOpen(false)}
+          onClose={(index) => {
+            setIsLightboxOpen(false);
+            setReturnPhoto({ index });
+          }}
           label={`Photo viewer: ${listing.title}`}
         />
       ) : null}

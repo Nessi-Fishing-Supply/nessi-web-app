@@ -144,7 +144,7 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
 
   return (
     <>
-      <section className={`${styles.card} ${readOnly ? styles.readOnly : ''}`}>
+      <section className={styles.card}>
         <h2 className={styles.heading}>Shop details</h2>
         {readOnly && (
           <p className={styles.readOnlyNote}>

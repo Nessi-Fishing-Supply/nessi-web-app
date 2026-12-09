@@ -77,6 +77,17 @@ describe('PhotoViewer', () => {
     await waitFor(() => expect(screen.getByText('2 / 3')).toBeInTheDocument());
   });
 
+  it('reports the photo it closed on', async () => {
+    const onClose = vi.fn();
+    render(<PhotoViewer items={THREE} isOpen onClose={onClose} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+    await waitFor(() => expect(screen.getByText('2 / 3')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Close photo viewer' }));
+
+    expect(onClose).toHaveBeenCalledWith(1);
+  });
+
   it('wraps from the first photo to the last with Previous, as the old loop did', () => {
     render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Previous image' }));
@@ -140,6 +151,18 @@ describe('PhotoViewer', () => {
       fireEvent.pointerDown(zoomTarget(), init);
       fireEvent.pointerUp(zoomTarget(), init);
     }
+
+    it('asks for the sharpest candidate on first zoom, and not before', () => {
+      render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      expect(zoomTarget()).toHaveAttribute('sizes', '100vw');
+      tap();
+      tap(202, 201);
+      expect(zoomTarget()).toHaveAttribute('sizes', '1920px');
+      tap();
+      tap();
+      // Zooming back out keeps the sharper photo it already has.
+      expect(zoomTarget()).toHaveAttribute('sizes', '1920px');
+    });
 
     it('zooms in on a double tap and back out on the next', () => {
       render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);

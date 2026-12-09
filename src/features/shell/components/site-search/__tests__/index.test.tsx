@@ -360,6 +360,40 @@ describe('SiteSearch', () => {
     }
   });
 
+  it('closes the dropdown when Tab moves focus from a quick-category button out into the page', () => {
+    renderSearch();
+    expandSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+    const rodsButton = screen.getByRole('button', { name: 'Rods' });
+    fireEvent.focusOut(input, { relatedTarget: rodsButton });
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+
+    try {
+      fireEvent.focusOut(rodsButton, { relatedTarget: outside });
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      document.body.removeChild(outside);
+    }
+  });
+
+  it('closes the dropdown on an outside pointerdown', () => {
+    renderSearch();
+    expandSearch();
+    const input = getInput();
+    fireEvent.focus(input);
+    const outside = document.createElement('div');
+    document.body.appendChild(outside);
+
+    try {
+      fireEvent.pointerDown(outside);
+      expect(input).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      document.body.removeChild(outside);
+    }
+  });
+
   it('ArrowDown highlights the first suggestion and Enter submits it', async () => {
     getAutocompleteSuggestions.mockResolvedValue([{ term: 'rod holder', type: 'suggestion' }]);
     renderSearch();

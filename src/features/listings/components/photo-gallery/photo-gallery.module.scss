@@ -8,8 +8,9 @@
 .root {
   @include stack(null);
 
+  // The rail follows the stage in the DOM (main photo first in the Tab order) and sits on its left.
   @include breakpoint(lg) {
-    flex-direction: row;
+    flex-direction: row-reverse;
     gap: var(--spacing-300);
   }
 }
@@ -94,20 +95,29 @@
 }
 
 // A multi-photo slide is a <button> that opens the viewer: strip the native button chrome so it
-// paints exactly like the single-photo slide, and draw the focus ring inside the photo, where the
-// gallery's rounded clip cannot cut it off.
+// paints exactly like the single-photo slide. The focus ring is an overlay painted after (above)
+// the photo, inset so the gallery's rounded clip cannot cut it off: a ring on the button itself
+// is painted under the absolutely positioned image.
 .slideButton {
   @include button-reset;
+  @include focus-ring-handed-off;
 
   display: block;
   width: 100%;
   height: 100%;
   margin: 0;
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--border-on-fill);
-    outline-offset: calc(-1 * var(--spacing-100));
-    box-shadow: inset 0 0 0 var(--border-width-ring) var(--border-selected);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  &:focus-visible::after {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+    box-shadow: inset 0 0 0 calc(var(--focus-ring-width) * 2) var(--border-selected);
   }
 }
 

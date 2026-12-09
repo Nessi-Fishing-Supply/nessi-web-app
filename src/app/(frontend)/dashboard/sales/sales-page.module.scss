@@ -45,20 +45,11 @@
   @include stack;
 }
 
+// The row keeps the card's full width at every size and the actions sit under it, right-aligned:
+// beside it (a 1fr | auto grid) two buttons and the pill squeezed the title to a few words.
 .orderItem {
   @include stack(var(--spacing-200));
   @include surface-card($padding: var(--spacing-300), $elevation: var(--shadow-100));
-
-  @include breakpoint(md) {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    column-gap: var(--spacing-300);
-
-    > :not(.orderRow, .orderActions) {
-      grid-column: 1 / -1;
-    }
-  }
 }
 
 .orderItemSelected {
@@ -139,6 +130,7 @@
 
   @include breakpoint(md) {
     flex-direction: row;
+    justify-content: flex-end;
   }
 }
 

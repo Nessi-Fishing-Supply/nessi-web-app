@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom';
 import Image from 'next/image';
 import { HiOutlineX, HiChevronLeft, HiChevronRight } from 'react-icons/hi';
@@ -15,6 +15,8 @@ import styles from './photo-viewer.module.scss';
  * Deliberately neutral: `PhotoViewer` lives under `src/components/`, so it must not import
  * `ListingPhoto` or `ImageAttachment`. Each consumer maps its own row shape onto this.
  */
+const ZOOMED_SIZES = '1920px';
+
 export interface PhotoViewerItem {
   /** Absolute or Supabase Storage URL. */
   src: string;
@@ -29,7 +31,8 @@ export interface PhotoViewerItem {
 export interface PhotoViewerProps {
   items: PhotoViewerItem[];
   isOpen: boolean;
-  onClose: () => void;
+  /** Called with the index of the photo on show when the viewer closes. */
+  onClose: (index: number) => void;
   /** Which photo to open on. Re-read every time the viewer opens. */
   initialIndex?: number;
   /** Accessible name for the dialog, e.g. `Photo viewer: Shimano Stradic 4000`. */
@@ -54,9 +57,12 @@ export default function PhotoViewer({
   label = 'Photo viewer',
   returnFocusTo,
 }: PhotoViewerProps) {
+  // The photo on show, read when the viewer closes (Escape, scrim or the close button).
+  const shownIndexRef = useRef(initialIndex);
+  const close = useCallback(() => onClose(shownIndexRef.current), [onClose]);
   const { containerRef, portalTarget } = useOverlay<HTMLDivElement>({
     isOpen,
-    onClose,
+    onClose: close,
     returnFocusTo,
   });
 
@@ -71,6 +77,13 @@ export default function PhotoViewer({
   } = useSnapCarousel({ count: items.length, initialIndex, loop: hasMultiple });
 
   const { zoomedIndex, handlers, zoomByKey } = usePhotoZoom({ activeIndex: currentIndex, track });
+  // A photo zoomed past 1x asks for the largest candidate (1920w, the top of `deviceSizes`; stored
+  // photos are at most 2000px), once and for good: only `sizes` changes, so the image is neither
+  // remounted nor its transform reset, and nobody who never zooms downloads it.
+  const [sharpened, setSharpened] = useState<ReadonlySet<number>>(() => new Set());
+  if (zoomedIndex !== null && !sharpened.has(zoomedIndex)) {
+    setSharpened(new Set([...sharpened, zoomedIndex]));
+  }
 
   // From anywhere in the open dialog: ArrowLeft/ArrowRight page (wrapping at the ends), `+` / `=`
   // and `-` step the zoom, `0` resets it.
@@ -108,6 +121,10 @@ export default function PhotoViewer({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    shownIndexRef.current = currentIndex;
+  }, [currentIndex]);
+
   if (!isOpen || !portalTarget || items.length === 0) return null;
 
   const safeIndex = Math.min(Math.max(currentIndex, 0), items.length - 1);
@@ -131,7 +148,7 @@ export default function PhotoViewer({
           )}
           <button
             className={styles.close}
-            onClick={onClose}
+            onClick={close}
             aria-label="Close photo viewer"
             type="button"
           >
@@ -166,7 +183,7 @@ export default function PhotoViewer({
                     src={item.src}
                     alt={item.alt ?? `Photo ${index + 1} of ${items.length}`}
                     fill
-                    sizes="100vw"
+                    sizes={sharpened.has(index) ? ZOOMED_SIZES : '100vw'}
                     style={{ objectFit: 'contain' }}
                     draggable={false}
                     // A foreground image the person just asked for: fetch it ahead of the rest.

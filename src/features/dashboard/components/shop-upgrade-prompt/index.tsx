@@ -48,7 +48,7 @@ export default function ShopUpgradePrompt({
         <Button variant="light" onClick={onUpgrade}>
           Open my shop
         </Button>
-        <Button variant="light" outline onClick={onDismiss}>
+        <Button variant="inverse" onClick={onDismiss}>
           Later
         </Button>
       </div>

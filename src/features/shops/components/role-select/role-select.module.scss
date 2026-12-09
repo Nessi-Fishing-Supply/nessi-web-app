@@ -11,19 +11,17 @@
   }
 }
 
+// The shared Select's field (controls/select): same shell, size, ink and chevron.
 .select {
   appearance: none;
   width: 100%;
-  min-height: var(--min-touch-target);
-  padding: var(--spacing-100) var(--spacing-500) var(--spacing-100) var(--spacing-200);
+  height: var(--height-input);
+  padding: 0 var(--spacing-900) 0 var(--spacing-400);
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-400);
-  color: var(--text-secondary);
-  background: var(--surface-overlay);
-  border: var(--border-width-field) solid var(--border-field);
-  border-radius: var(--radius-200);
+  font-size: var(--font-size-700);
   cursor: pointer;
 
+  @include field-shell;
   @include field-border;
 
   &:focus-visible {
@@ -31,9 +29,7 @@
   }
 
   &:disabled {
-    opacity: var(--opacity-disabled);
-    cursor: not-allowed;
-    background: var(--surface-sunken);
+    @include field-disabled;
   }
 
   @include breakpoint(sm) {
@@ -42,9 +38,18 @@
   }
 }
 
+.chevron {
+  position: absolute;
+  right: var(--spacing-400);
+  width: var(--size-icon-500);
+  height: var(--size-icon-500);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
 .loading {
   position: absolute;
-  right: var(--spacing-200);
+  right: var(--spacing-400);
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
