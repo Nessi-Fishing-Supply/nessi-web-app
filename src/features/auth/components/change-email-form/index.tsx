@@ -5,7 +5,8 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { changeEmailSchema } from '@/features/auth/validations/auth';
 import { useFormState } from '@/features/shared/hooks/use-form-state';
-import { Input, Button } from '@/components/controls';
+import Input from '@/components/controls/input';
+import Button from '@/components/controls/button';
 import {
   changeEmail,
   checkEmailAvailable,

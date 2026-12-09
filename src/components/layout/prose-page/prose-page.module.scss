@@ -66,6 +66,17 @@
     margin-bottom: var(--spacing-200);
   }
 
+  /* A nested list keeps the item rhythm: one item gap above it and none added below, where the
+     paragraph-sized list margin left a hole before the parent's next item. */
+  li > ul,
+  li > ol {
+    margin: var(--spacing-200) 0 0;
+
+    > li:last-child {
+      margin-bottom: 0;
+    }
+  }
+
   /* Underlined, not just recolored. The link green and the body neutral are a shade apart at this
      size, so color alone would be the only thing marking a link in running text — which is WCAG
      1.4.1, and is unreadable for anyone who cannot tell the two apart. */

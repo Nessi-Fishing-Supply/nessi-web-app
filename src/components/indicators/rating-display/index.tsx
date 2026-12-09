@@ -2,6 +2,7 @@ import React from 'react';
 import { FaRegStar, FaStar } from 'react-icons/fa';
 
 import styles from './rating-display.module.scss';
+import { formatCount } from '@/features/shared/utils/format';
 
 const MAX_STARS = 5;
 const STAR_SLOTS = [0, 1, 2, 3, 4];
@@ -81,7 +82,7 @@ export default function RatingDisplay({
   // A row of star glyphs is meaningless to a screen reader, and with the overlay technique there
   // are literally ten of them in the DOM. The wrapper becomes a single labeled image instead, and
   // both glyph rows are hidden so no assistive technology ever walks into them.
-  const label = `Rated ${value} out of ${MAX_STARS}, across ${count} ${reviewNoun}`;
+  const label = `Rated ${value} out of ${MAX_STARS}, across ${formatCount(count)} ${reviewNoun}`;
 
   return (
     <span
@@ -103,7 +104,7 @@ export default function RatingDisplay({
       </span>
       <span className={styles.value}>{value}</span>
       <span className={styles.count}>
-        {size === 'sm' ? `(${count})` : `across ${count} ${reviewNoun}`}
+        {size === 'sm' ? `(${formatCount(count)})` : `across ${formatCount(count)} ${reviewNoun}`}
       </span>
     </span>
   );

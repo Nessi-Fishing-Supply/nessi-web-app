@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 
-import { Input, Select } from '@/components/controls';
+import Input from '@/components/controls/input';
+import Select from '@/components/controls/select';
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
 import {
   getCategoryAttributes,

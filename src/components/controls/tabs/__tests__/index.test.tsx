@@ -209,7 +209,9 @@ describe('Tabs', () => {
       // Hover steps the ink to --text-primary (neutral-900) through the one tab mixin (it also
       // lays the warm state layer under it, as the chip tabs on Listings and Sales do); the
       // active tab absorbs it.
-      expect(ruleBlock('tab')).toMatch(/@include interactive-tab\(\$not: '\.active'\)/);
+      expect(ruleBlock('tab')).toMatch(
+        /@include interactive-tab\(\$not: '\.active'(, \$shape: underline)?\)/,
+      );
       expect(head('active')).toMatch(/color:\s*var\(--color-primary-500\)/);
       GROUNDS.forEach((ground) => {
         expect(contrast('color-neutral-900', ground)).toBeGreaterThanOrEqual(TEXT_CONTRAST_MIN);

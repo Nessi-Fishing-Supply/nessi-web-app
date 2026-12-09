@@ -3,6 +3,7 @@ import Pill from '@/components/indicators/pill';
 import { BUYER_TONE_PILL } from '@/features/orders/utils/buyer-order-status';
 import type { HubBuyerOrder } from '@/features/dashboard/utils/derive-hub-stats';
 import styles from './hub-buyer-orders.module.scss';
+import { formatCount } from '@/features/shared/utils/format';
 
 interface HubBuyerOrdersProps {
   orders: HubBuyerOrder[];
@@ -42,7 +43,7 @@ export default function HubBuyerOrders({ orders, activeCount }: HubBuyerOrdersPr
       </ul>
       {activeCount > orders.length && (
         <Link href="/dashboard/orders" className={styles.link}>
-          All {activeCount} orders in progress
+          All {formatCount(activeCount)} orders in progress
         </Link>
       )}
     </div>

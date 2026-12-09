@@ -28,12 +28,42 @@
 }
 
 .avatarSection {
-  display: flex;
-  justify-content: center;
+  @include stack(var(--spacing-200));
+
+  align-items: center;
 
   @include breakpoint(md) {
     flex-shrink: 0;
   }
+}
+
+// The note sits under the heading it qualifies.
+.readOnlyNote {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0 0 var(--spacing-400);
+}
+
+// Read-only: photo and banner side by side, the banner given the row's width at its own 3:1, and
+// the fields under both. Nothing is editable, so the media read as content rather than controls.
+.readOnly .content {
+  @include breakpoint(md) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--spacing-500) var(--spacing-700);
+  }
+}
+
+.readOnly .avatarSection {
+  align-items: flex-start;
+}
+
+.readOnly .bannerSection {
+  margin-top: 0;
+}
+
+.readOnly .fields {
+  grid-column: 1 / -1;
 }
 
 .bannerSection {

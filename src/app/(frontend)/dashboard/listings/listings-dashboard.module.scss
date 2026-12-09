@@ -23,50 +23,11 @@
   padding-bottom: var(--spacing-100);
 }
 
+// The one chip tab (interaction.scss), shared with the other status filter row.
 .tab {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
-  padding: var(--spacing-100) var(--spacing-300);
-  min-height: var(--min-touch-target);
-  background: none;
-  border: var(--hairline);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-500);
-  color: var(--text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
+  @include chip-tab('.tabActive', '.tabCount');
+
   scroll-snap-align: start;
-
-  // The one tab treatment (interaction.scss): state layer and ink step; the active tab absorbs it.
-  @include interactive-tab($not: '.tabActive');
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
-
-  // The count is the shared Pill; this tightens it to a number (two classes, so it outranks the
-  // Pill's own variant whatever order the two stylesheets load in).
-  .tabCount {
-    min-width: var(--spacing-500);
-    padding-inline: var(--spacing-100);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-.tabActive {
-  background-color: var(--fill-primary);
-  border-color: var(--border-selected);
-  color: var(--text-on-fill);
-  cursor: default;
-
-  .tabCount {
-    border-color: transparent;
-    background-color: color-mix(in srgb, var(--text-on-fill) 20%, transparent);
-    color: var(--text-on-fill);
-  }
 }
 
 .list {
@@ -103,13 +64,16 @@
   pointer-events: none;
 }
 
+// The same field as the Sort select beside it: its height, border and ground, so the two sit on
+// one baseline. The pill corner marks it as search.
 .searchInput {
+  @include field-shell;
+  @include field-border;
+
   width: 100%;
-  min-height: var(--min-touch-target);
-  padding: var(--spacing-200) var(--spacing-300) var(--spacing-200) var(--spacing-800);
-  border: var(--hairline);
+  height: var(--height-input);
+  padding: 0 var(--spacing-300) 0 var(--spacing-800);
   border-radius: var(--radius-pill);
-  background-color: var(--surface-overlay);
 
   /* 16px: anything smaller makes iOS zoom the page when the field takes focus. */
   font-size: var(--font-size-750);
@@ -125,6 +89,12 @@
 }
 
 .sort {
+  // The Select's field wrapper carries the form's gap below it; in the toolbar the row's gap does
+  // that, and the margin would lift the select off the search field's baseline.
+  > * {
+    margin-bottom: 0;
+  }
+
   @include breakpoint(md) {
     flex: 0 0 calc(var(--width-menu) * 0.75);
   }

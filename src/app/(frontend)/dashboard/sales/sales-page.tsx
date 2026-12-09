@@ -13,7 +13,7 @@ import { useToast } from '@/components/indicators/toast/context';
 import { useAuth } from '@/features/auth/context';
 import { useMember } from '@/features/members/hooks/use-member';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
-import { formatPriceExact } from '@/features/shared/utils/format';
+import { formatPriceExact, formatCount } from '@/features/shared/utils/format';
 import OrderReviewNotice from '@/features/orders/components/order-review-notice';
 import ShipModal from '@/features/orders/components/ship-modal';
 import SellerOrderPanel, { addressLines } from '@/features/orders/components/seller-order-panel';
@@ -141,7 +141,7 @@ function SalesPageContent() {
                 aria-pressed={isActive}
               >
                 {tab.label}
-                <Pill className={styles.tabCount}>{count}</Pill>
+                <Pill className={styles.tabCount}>{formatCount(count)}</Pill>
               </button>
             );
           })}

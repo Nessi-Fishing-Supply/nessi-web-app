@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { HiOutlineQuestionMarkCircle } from 'react-icons/hi2';
 
-import { Button } from '@/components/controls';
+import Button from '@/components/controls/button';
 import BottomSheet from '@/components/layout/bottom-sheet';
 import PhotoManager from '@/features/listings/components/photo-manager';
 import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';

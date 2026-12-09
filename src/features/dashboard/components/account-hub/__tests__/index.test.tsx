@@ -327,6 +327,21 @@ describe('AccountHub', () => {
     );
   });
 
+  it('writes every tile figure with a thousands separator', async () => {
+    useContextStore.getState().switchToShop('shop-1', 'Reel Deals');
+    svc.getShopsByMember.mockResolvedValue([
+      { id: 'shop-1', shop_name: 'Reel Deals', avatar_url: null },
+    ]);
+    svc.getMyShopRole.mockResolvedValue(role({ ...NONE, listings: 'view' }));
+    svc.getDashboardSummary.mockResolvedValue(
+      summaryFrom({ listings: { active: 1, draft: 0, views: 2858, watchers: 1204 } }),
+    );
+    renderHub();
+    expect(await screen.findByText('2,858')).toBeInTheDocument();
+    expect(screen.getByText('1,204')).toBeInTheDocument();
+    expect(screen.queryByText('2858')).not.toBeInTheDocument();
+  });
+
   it('shop ctx (listings-only role): shop h1, no sales, no Sales/Payouts, gated services never called', async () => {
     useContextStore.getState().switchToShop('shop-1', 'Reel Deals');
     svc.getShopsByMember.mockResolvedValue([

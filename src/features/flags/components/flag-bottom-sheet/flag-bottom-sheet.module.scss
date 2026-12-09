@@ -38,16 +38,14 @@
   }
 
   &:focus {
-    outline: none;
-    border-color: var(--focus-ring-color);
-    box-shadow: 0 0 0 var(--border-width-hairline) var(--focus-ring-color);
+    @include field-focus;
   }
 
   &[aria-invalid='true'] {
     border-color: var(--border-error);
 
     &:focus {
-      box-shadow: 0 0 0 var(--border-width-hairline) var(--border-error);
+      @include field-focus(error);
     }
   }
 }

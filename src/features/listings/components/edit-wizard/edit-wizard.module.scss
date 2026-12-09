@@ -10,13 +10,14 @@
   background-color: var(--surface-overlay);
 }
 
-// Header: see create-wizard.module.scss. On a phone the stepper takes its own row under Cancel
-// and Save, so the three never push the page wider than the screen.
+// Header: see create-wizard.module.scss. On a phone it names the section above the stepper; Save
+// and Cancel live only in the sticky footer there, so the screen carries one set of actions. From
+// md the footer sits in flow at the end of the form, and the header carries them too.
 .header {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'cancel count save'
+    'count count count'
     'stepper stepper stepper';
   align-items: center;
   column-gap: var(--spacing-200);
@@ -40,6 +41,7 @@
 .stepCount {
   grid-area: count;
   margin: 0;
+  padding-block: var(--spacing-200);
   text-align: center;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
@@ -59,6 +61,7 @@
 .saveLink {
   @include button-reset;
 
+  display: none;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
@@ -76,6 +79,10 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
+  }
+
+  @include breakpoint(md) {
+    display: inline-block;
   }
 }
 

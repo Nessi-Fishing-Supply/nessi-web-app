@@ -1,6 +1,6 @@
 'use client';
 
-import { FilterOptionList } from '@/components/controls';
+import FilterOptionList from '@/components/controls/filter-option-list';
 import { LISTING_CATEGORIES } from '@/features/listings/constants/category';
 import type { ListingCategory } from '@/features/listings/types/listing';
 

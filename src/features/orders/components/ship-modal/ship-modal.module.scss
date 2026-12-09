@@ -41,9 +41,7 @@
   @include field-border;
 
   &:focus {
-    outline: none;
-    border-color: var(--focus-ring-color);
-    box-shadow: 0 0 0 var(--focus-ring-width) var(--surface-brand-soft);
+    @include field-focus;
   }
 }
 

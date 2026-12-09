@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
-import { Input } from '@/components/controls';
+import Input from '@/components/controls/input';
 import Textarea from '@/components/controls/text-area';
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
 import { detailsSchema } from '@/features/listings/validations/listing';

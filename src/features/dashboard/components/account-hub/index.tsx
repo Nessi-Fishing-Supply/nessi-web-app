@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { countLabel, formatCount } from '@/features/shared/utils/format';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { HUB_ACTIVITY_LIMIT } from '@/features/dashboard/constants';
 import {
@@ -49,14 +50,14 @@ import { snoozeShopUpgrade, type HubStats } from '@/features/dashboard/utils/der
 import styles from './account-hub.module.scss';
 
 function plural(n: number, singular: string, pluralForm = `${singular}s`): string {
-  return `${n} ${n === 1 ? singular : pluralForm}`;
+  return countLabel(n, singular, pluralForm);
 }
 
 /** Badge number + sr label for a count from the summary (`null`: not this role's to see). */
 function countBadge(count: number | null | undefined, noun: string) {
   return {
     badge: count ?? undefined,
-    badgeLabel: count ? `${count} ${noun}` : undefined,
+    badgeLabel: count ? `${formatCount(count)} ${noun}` : undefined,
   };
 }
 
@@ -80,13 +81,13 @@ function errorAction(queries: UseQueryResult<unknown>[]): { label: string; onCli
 
 function memberTiles(stats: HubStats): HubKpiTile[] {
   return [
-    { id: 'active', label: 'Active listings', value: String(stats.activeListings) },
+    { id: 'active', label: 'Active listings', value: formatCount(stats.activeListings) },
     toDoTile(stats),
     { id: 'held', label: 'Held for you', value: formatPriceExact(stats.heldCents) },
     {
       id: 'sales-month',
       label: 'Sales this month',
-      value: String(stats.salesThisMonth),
+      value: formatCount(stats.salesThisMonth),
       trend: stats.salesTrend ?? undefined,
     },
   ];
@@ -103,7 +104,7 @@ function toDoTile(stats: HubStats): HubKpiTile {
   return {
     id: 'to-ship',
     label,
-    value: String(stats.toShip + stats.toHandOver),
+    value: formatCount(stats.toShip + stats.toHandOver),
   };
 }
 
@@ -122,7 +123,7 @@ function salesBadge(stats: HubStats) {
 function shopSalesTiles(stats: HubStats): HubKpiTile[] {
   return [
     toDoTile(stats),
-    { id: 'in-progress', label: 'In progress', value: String(stats.withBuyer) },
+    { id: 'in-progress', label: 'In progress', value: formatCount(stats.withBuyer) },
     { id: 'held', label: 'Held', value: formatPriceExact(stats.heldCents) },
     { id: 'released', label: 'Released', value: formatPriceExact(stats.releasedCents) },
   ];
@@ -130,10 +131,10 @@ function shopSalesTiles(stats: HubStats): HubKpiTile[] {
 
 function shopTiles(stats: HubStats): HubKpiTile[] {
   return [
-    { id: 'active', label: 'Active', value: String(stats.activeListings) },
-    { id: 'drafts', label: 'Drafts', value: String(stats.draftListings) },
-    { id: 'views', label: 'Total views', value: String(stats.totalViews) },
-    { id: 'watchers', label: 'Watchers', value: String(stats.totalWatchers) },
+    { id: 'active', label: 'Active', value: formatCount(stats.activeListings) },
+    { id: 'drafts', label: 'Drafts', value: formatCount(stats.draftListings) },
+    { id: 'views', label: 'Total views', value: formatCount(stats.totalViews) },
+    { id: 'watchers', label: 'Watchers', value: formatCount(stats.totalWatchers) },
   ];
 }
 

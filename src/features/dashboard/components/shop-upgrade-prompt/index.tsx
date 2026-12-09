@@ -3,6 +3,7 @@
 import { HiCheck } from 'react-icons/hi';
 import styles from './shop-upgrade-prompt.module.scss';
 import Button from '@/components/controls/button';
+import { countLabel } from '@/features/shared/utils/format';
 
 interface ShopUpgradePromptProps {
   listingCount: number;
@@ -32,9 +33,8 @@ export default function ShopUpgradePrompt({
       <span className={styles.pill}>Free to open</span>
       <h2 className={styles.headline}>Open your shop</h2>
       <p className={styles.subtext}>
-        You have {listingCount} listing{listingCount !== 1 ? 's' : ''} and {totalSales} sale
-        {totalSales !== 1 ? 's' : ''}. A shop is free and your current listings stay on your
-        profile.
+        You have {countLabel(listingCount, 'listing')} and {countLabel(totalSales, 'sale')}. A shop
+        is free and your current listings stay on your profile.
       </p>
       <ul className={styles.benefits} aria-label="Shop benefits">
         {benefits.map((benefit) => (

@@ -39,7 +39,7 @@ vi.mock('@/features/recently-viewed', () => ({ addRecentlyViewed: vi.fn() }));
 
 // Children with their own data needs are out of scope here; the offer sheet reports when it opens.
 const { Empty } = vi.hoisted(() => ({ Empty: () => null }));
-vi.mock('@/features/flags', () => ({ FlagTrigger: Empty }));
+vi.mock('@/features/flags/components/flag-trigger', () => ({ default: Empty }));
 vi.mock('@/features/listings/components/photo-gallery', () => ({ default: Empty }));
 vi.mock('@/components/layout/photo-viewer', () => ({ default: Empty }));
 vi.mock('@/features/listings/components/seller-strip', () => ({ default: Empty }));

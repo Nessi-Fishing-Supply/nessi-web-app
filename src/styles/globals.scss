@@ -213,3 +213,27 @@ body.hasTopBar {
     --shell-top-inset: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
   }
 }
+
+// The document scroller stops a focused or anchor-scrolled element clear of the sticky TopBar and
+// the floating tab bar. The insets live on body, which html cannot read, hence :has().
+html:has(> body.hasTopBar) {
+  scroll-padding-top: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+}
+
+html:has(> body.hasBottomBar) {
+  scroll-padding-bottom: calc(var(--shell-pill-clearance) + env(safe-area-inset-bottom, 0px));
+}
+
+@include breakpoint(lg) {
+  html:has(> body:not(.hasTopBarDesktop)) {
+    scroll-padding-top: 0;
+  }
+
+  html:has(> body.hasTopBarDesktop) {
+    scroll-padding-top: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+  }
+
+  html:has(> body.hasBottomBar) {
+    scroll-padding-bottom: 0;
+  }
+}

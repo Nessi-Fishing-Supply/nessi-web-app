@@ -38,16 +38,14 @@
   transition: border-color var(--duration-200) var(--easing-out);
 
   &:focus-within {
-    border-color: var(--focus-ring-color);
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    @include field-focus;
   }
 
   &.inputError {
     border-color: var(--border-error);
 
     &:focus-within {
-      outline-color: var(--border-error);
+      @include field-focus(error);
     }
   }
 }

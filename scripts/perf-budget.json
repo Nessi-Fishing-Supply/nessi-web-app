@@ -4,18 +4,18 @@
   "sharedKb": 258.8,
   "routes": {
     "/": 268.8,
-    "/search": 290.7,
-    "/category/[slug]": 290.7,
-    "/listing/[id]": 332.5,
-    "/shop/[slug]": 298.2,
-    "/member/[slug]": 299.4,
+    "/search": 276.1,
+    "/category/[slug]": 276.1,
+    "/listing/[id]": 303.5,
+    "/shop/[slug]": 275,
+    "/member/[slug]": 274.8,
     "/cart": 276,
-    "/checkout": 301.2,
+    "/checkout": 301.3,
     "/dashboard": 287.2,
     "/dashboard/orders": 286.2,
     "/dashboard/messages": 267,
     "/dashboard/sales": 276.6,
-    "/dashboard/listings": 290.2,
+    "/dashboard/listings": 283.5,
     "/dashboard/notifications": 267.7
   }
 }

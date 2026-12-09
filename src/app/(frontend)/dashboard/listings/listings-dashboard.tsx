@@ -1,6 +1,6 @@
 'use client';
 
-import { countLabel } from '@/features/shared/utils/format';
+import { countLabel, formatCount } from '@/features/shared/utils/format';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { HiOutlineSearch } from 'react-icons/hi';
@@ -230,7 +230,7 @@ export default function ListingsDashboard() {
                 aria-pressed={isActive}
               >
                 {DASHBOARD_TAB_LABELS[tab]}
-                <Pill className={styles.tabCount}>{count}</Pill>
+                <Pill className={styles.tabCount}>{formatCount(count)}</Pill>
               </button>
             );
           })}

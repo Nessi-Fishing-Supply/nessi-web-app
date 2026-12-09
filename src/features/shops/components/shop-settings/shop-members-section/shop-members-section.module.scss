@@ -286,8 +286,7 @@
   margin-bottom: var(--spacing-400);
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    @include field-focus;
   }
 
   &::placeholder {

@@ -1,6 +1,6 @@
 'use client';
 
-import { FilterOptionList } from '@/components/controls';
+import FilterOptionList from '@/components/controls/filter-option-list';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { ListingCondition } from '@/features/listings/types/listing';
 

@@ -35,10 +35,8 @@
   @include interactive-surface(var(--surface-overlay), $not: "[data-tone='light']");
   @include field-border("[data-tone='light']");
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
+  // A button that opens search: it takes the control ring, not the field focus.
+  @include focus-ring;
 
   // On the forest-green TopBar (step 7): the DS site-search field — 13% white surface,
   // 80% white text (5.1:1 measured over primary-500), 60% white glyph (3.64:1, non-text).
@@ -68,9 +66,8 @@
       }
     }
 
-    &:focus-visible {
-      outline-color: var(--surface-page);
-    }
+    // The ring on the green bar takes the inverse color.
+    @include focus-ground(dark);
 
     .icon {
       color: color-mix(in srgb, var(--text-on-fill) 60%, transparent);

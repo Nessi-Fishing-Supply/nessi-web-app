@@ -1,7 +1,7 @@
 @use '@/styles/ds' as *;
 
 .card {
-  @include cluster(var(--spacing-300), $align: flex-start);
+  @include status-row('.thumbnail', '.status');
   @include surface-card(
     null,
     $radius: var(--radius-200),
@@ -26,7 +26,6 @@
   }
 
   @include breakpoint(md) {
-    align-items: center;
     padding: var(--spacing-400);
   }
 }
@@ -67,13 +66,10 @@
 .details {
   @include stack(var(--spacing-50));
 
-  flex: 1;
   min-width: 0;
 }
 
 .title {
-  @include truncate;
-
   margin: 0;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
@@ -82,11 +78,8 @@
 
 .select {
   @include button-reset;
-  @include truncate;
 
-  // A button is an atomic inline: the title's own ellipsis cannot reach inside it, so the
-  // button truncates itself. Its stretched ::after is positioned against the article, which
-  // this overflow does not clip.
+  // Its stretched ::after is positioned against the article.
   display: block;
   max-width: 100%;
   text-align: inherit;
@@ -114,5 +107,10 @@
 }
 
 .status {
-  flex-shrink: 0;
+  display: flex;
+}
+
+// Two lines, then an ellipsis. A button is an atomic inline, so the clamp sits on a span inside.
+.titleText {
+  @include line-clamp(2);
 }

@@ -31,9 +31,7 @@
   @include field-border;
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    border-color: var(--focus-ring-color);
+    @include field-focus;
   }
 
   @include breakpoint(md) {

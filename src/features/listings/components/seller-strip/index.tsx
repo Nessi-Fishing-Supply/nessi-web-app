@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { HiOutlineShoppingBag } from 'react-icons/hi';
 import type { SellerIdentity } from '@/features/listings/types/listing';
 import { formatMemberName } from '@/features/members/utils/format-name';
-import { Avatar } from '@/components/controls';
+import Avatar from '@/components/controls/avatar';
 import RatingDisplay from '@/components/indicators/rating-display';
 import { getSellerStats } from './seller-stats';
 import styles from './seller-strip.module.scss';

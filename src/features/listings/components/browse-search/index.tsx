@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { HiOutlineSearch, HiOutlineSearchCircle, HiX } from 'react-icons/hi';
-import { Button } from '@/components/controls';
+import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
 import EmptyState from '@/components/layout/empty-state';
 import RecentSearches from '@/features/listings/components/recent-searches';

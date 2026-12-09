@@ -3,7 +3,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Button } from '@/components/controls';
+import Button from '@/components/controls/button';
 import { useAuth } from '@/features/auth/context';
 import { resendVerification, sendResetCode, verifyOtp } from '@/features/auth/services/auth';
 import styles from './confirm.module.scss';

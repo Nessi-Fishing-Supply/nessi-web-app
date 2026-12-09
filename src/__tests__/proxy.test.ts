@@ -170,3 +170,24 @@ describe('proxy — /onboarding', () => {
     expect(NextResponse.redirect).not.toHaveBeenCalled();
   });
 });
+
+describe('proxy — database reads per request', () => {
+  // The onboarding row is read only to bounce a finished member off /onboarding. Reading it on
+  // every other request put a Supabase round trip in front of every signed-in page's first byte.
+  it.each(['/', '/dashboard', '/listing/abc', '/search'])(
+    'does not read the members table for a signed-in request to %s',
+    async (path) => {
+      mockGetUser({ id: 'user-1' });
+      await proxy(makeRequest(path));
+      const client = vi.mocked(createServerClient).mock.results[0].value;
+      expect(client.from).not.toHaveBeenCalled();
+    },
+  );
+
+  it('still reads it on /onboarding', async () => {
+    mockGetUser({ id: 'user-1' });
+    await proxy(makeRequest('/onboarding'));
+    const client = vi.mocked(createServerClient).mock.results[0].value;
+    expect(client.from).toHaveBeenCalledWith('members');
+  });
+});

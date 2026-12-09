@@ -70,12 +70,22 @@ export function calculateNet(priceCents: number): number {
   return priceCents - calculateFee(priceCents);
 }
 
+const countFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
+/**
+ * "2,858": a count as the site writes it, thousands separated. Every count and stat the app shows
+ * (hub tiles, profile stats, followers, reviews, results) goes through this or `countLabel`.
+ */
+export function formatCount(count: number): string {
+  return countFormatter.format(Number.isFinite(count) ? count : 0);
+}
+
 /**
  * "1 listing", "0 listings", "1,234 sales": a count with its noun in the right number and its
  * thousands separated. Every pluralized count in the app goes through this.
  */
 export function countLabel(count: number, singular: string, plural = `${singular}s`): string {
-  return `${count.toLocaleString('en-US')} ${count === 1 ? singular : plural}`;
+  return `${formatCount(count)} ${count === 1 ? singular : plural}`;
 }
 
 /**

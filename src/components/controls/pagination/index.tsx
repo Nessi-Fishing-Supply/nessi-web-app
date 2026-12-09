@@ -7,6 +7,7 @@ import Button from '@/components/controls/button';
 import ProgressBar from '@/components/layout/progress-bar';
 
 import styles from './pagination.module.scss';
+import { formatCount } from '@/features/shared/utils/format';
 
 /**
  * Pagination — the design system's "Pagination & Load More" molecule.
@@ -137,7 +138,7 @@ export default function Pagination({
           {/* Polite rather than role="status": the count is a running total, not an alert, and a
               live region here would interrupt a reader mid-listing on every fetch. */}
           <p className={styles.counter} aria-live="polite">
-            Showing {counter.loaded.toLocaleString()} of {counter.total.toLocaleString()}
+            Showing {formatCount(counter.loaded)} of {formatCount(counter.total)}
           </p>
           {/* The bar repeats the counter's meaning, so it is decorative and hidden rather than
               announced twice. Composed from the shared ProgressBar, thinned to the DS's 3px. */}

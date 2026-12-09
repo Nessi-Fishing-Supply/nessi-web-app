@@ -72,8 +72,7 @@
   border-radius: var(--radius-200);
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    @include field-focus;
   }
 
   &[aria-invalid='true'] {

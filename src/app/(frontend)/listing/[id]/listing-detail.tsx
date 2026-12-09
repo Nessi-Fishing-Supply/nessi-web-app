@@ -9,7 +9,7 @@ import ShareButton from '@/features/listings/components/share-button';
 import SimilarItemsStrip from '@/features/listings/components/similar-items-strip';
 import MoreFromSellerStrip from '@/features/listings/components/more-from-seller-strip';
 import Container from '@/components/layout/container';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPrice, formatCount } from '@/features/shared/utils/format';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import { getCategoryLabel } from '@/features/listings/constants/category';
 import { formatListingAttributes } from '@/features/listings/utils/listing-attributes';
@@ -141,7 +141,7 @@ export default function ListingDetail({
                   className={styles.metaLine}
                   parts={[
                     listedAt ? <LocalDate value={listedAt} prefix="Listed" /> : null,
-                    watcherCount > 0 ? `${watcherCount} watching` : null,
+                    watcherCount > 0 ? `${formatCount(watcherCount)} watching` : null,
                   ]}
                 />
               )}

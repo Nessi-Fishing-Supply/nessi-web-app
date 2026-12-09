@@ -589,6 +589,13 @@ export default function CheckoutFlow() {
           if (n <= reachable) goTo(STEP_BY_NUMBER[n - 1]);
         }}
       />
+      {/* Phone only: the stepper shows numbers there, so a skipped step would be a bare dash. The
+          stepper's own name already says it, so this line is not read twice. */}
+      {!needsAddress && (
+        <p className={styles.stepNote} aria-hidden="true">
+          Pickup order: no address needed
+        </p>
+      )}
 
       <div className={styles.banners}>
         {lapsed && (

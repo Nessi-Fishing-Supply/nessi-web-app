@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { HiOutlineShare } from 'react-icons/hi';
-import { Button } from '@/components/controls';
+import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
 import styles from './share-button.module.scss';
 

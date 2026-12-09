@@ -295,8 +295,45 @@ $fills: (
 /// layer under the pointer and pressed, and the ink one step up. The selected tab (aria-selected
 /// or aria-current, or the module's `$not` class) absorbs both. One mixin, so no tab set is
 /// missing a hover another one has.
-@mixin interactive-tab($ground: transparent, $not: null) {
-  @include interactive-surface($ground, $not);
+///
+/// `$shape: underline` (the DS Tabs row) draws the layer as a pill floating inside the tab, clear
+/// of the 2px underline, so its hover has the same shape as a chip tab's instead of a square
+/// block standing on the rail.
+@mixin interactive-tab($ground: transparent, $not: null, $shape: fill) {
+  @if $shape == underline {
+    position: relative;
+    isolation: isolate;
+
+    @include motion(surface);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: var(--spacing-100);
+      z-index: -1;
+      border-radius: var(--radius-pill);
+
+      @include motion(surface);
+    }
+
+    @include hover($not: $not) {
+      &::before {
+        background-color: color-mix(in srgb, var(--state-ink) var(--state-hover-mix), transparent);
+      }
+    }
+
+    @include pressed(null, $not) {
+      &::before {
+        background-color: color-mix(
+          in srgb,
+          var(--state-ink) var(--state-pressed-mix),
+          transparent
+        );
+      }
+    }
+  } @else {
+    @include interactive-surface($ground, $not);
+  }
 
   @include hover($not: $not) {
     color: var(--text-primary);
@@ -487,7 +524,8 @@ $fills: (
 /// and 4.97:1 (error / success) on the page. Write it inside the caller's focus selector:
 /// `&:focus-visible { @include field-focus; }`, `&.error:focus-visible { @include
 /// field-focus(error); }`. A field never takes the plain outline ring, or a border-and-glow of
-/// its own.
+/// its own. `inverse` is a field on the forest bar, where the primary ring is the bar's own
+/// ground: the border stays at rest and the inverse ring sits outside it (9.96:1).
 @mixin field-focus($tone: primary) {
   $ink: var(--focus-ring-color);
   $halo: var(--shadow-focus-primary);
@@ -500,13 +538,22 @@ $fills: (
     $halo: var(--shadow-focus-success);
   }
 
-  border-color: $ink;
-  box-shadow:
-    0 0 0 var(--focus-ring-width) $ink,
-    $halo;
+  @if $tone == inverse {
+    border-color: var(--border-field);
+    box-shadow: none;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+  } @else {
+    border-color: $ink;
+    box-shadow:
+      0 0 0 var(--focus-ring-width) $ink,
+      $halo;
+  }
 
   @if $tone == primary {
     outline: var(--focus-ring-width) solid transparent;
+  }
+
+  @if $tone == primary or $tone == inverse {
     outline-offset: var(--focus-ring-offset);
   }
 }

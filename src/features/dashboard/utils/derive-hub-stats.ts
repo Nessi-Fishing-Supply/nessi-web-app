@@ -1,3 +1,4 @@
+import { formatCount } from '@/features/shared/utils/format';
 import type { Listing } from '@/features/listings/types/listing';
 import type { OrderWithListing } from '@/features/orders/types/order';
 import type { KpiTrend } from '@/features/dashboard/components/kpi-stat-tile';
@@ -88,7 +89,7 @@ function buildSalesTrend(thisMonth: number, lastMonth: number): KpiTrend | null 
     // "−100%" greeted a seller who simply had not sold yet this month. Say the count instead.
     const direction =
       thisMonth > lastMonth ? 'up' : thisMonth < lastMonth && thisMonth > 0 ? 'down' : 'flat';
-    return { direction, value: String(lastMonth), period: 'last month' };
+    return { direction, value: formatCount(lastMonth), period: 'last month' };
   }
   if (thisMonth === lastMonth) return { direction: 'flat', value: '0%', period: TREND_PERIOD };
   const pct = Math.round((Math.abs(thisMonth - lastMonth) / lastMonth) * 100);

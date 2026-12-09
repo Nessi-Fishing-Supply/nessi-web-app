@@ -1,6 +1,6 @@
 'use client';
 
-import { FilterOptionList } from '@/components/controls';
+import FilterOptionList from '@/components/controls/filter-option-list';
 import { SPECIES_LIST } from '@/features/listings/config/species';
 
 interface SpeciesFilterProps {

@@ -42,8 +42,7 @@
   box-sizing: border-box;
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    @include field-focus;
   }
 
   &::placeholder {
@@ -61,7 +60,7 @@
   border-color: var(--border-error);
 
   &:focus-visible {
-    outline-color: var(--border-error);
+    @include field-focus(error);
   }
 }
 

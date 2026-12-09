@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Button from '@/components/controls/button';
 import BuyerProtection from '@/components/indicators/buyer-protection';
 import { useToast } from '@/components/indicators/toast/context';
-import { FlagTrigger } from '@/features/flags';
+import FlagTrigger from '@/features/flags/components/flag-trigger';
 import PhotoGallery from '@/features/listings/components/photo-gallery';
 import AddToCartButton from '@/features/cart/components/add-to-cart-button';
 import WatchButton from '@/features/watchlist/components/watch-button';

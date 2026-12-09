@@ -24,7 +24,3 @@
 .sections {
   @include stack(var(--spacing-600));
 }
-
-.readOnlyNote {
-  @include meta-text(var(--font-size-500));
-}

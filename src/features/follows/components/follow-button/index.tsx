@@ -12,6 +12,7 @@ import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import type { FollowButtonProps } from '@/features/follows/types/follow-button';
 
 import styles from './follow-button.module.scss';
+import { formatCount } from '@/features/shared/utils/format';
 
 export default function FollowButton({
   targetType,
@@ -132,7 +133,7 @@ export default function FollowButton({
         {buttonText}
       </button>
       {showCount && followerCount !== undefined && (
-        <span className={styles.count}>{followerCount.toLocaleString()}</span>
+        <span className={styles.count}>{formatCount(followerCount)}</span>
       )}
     </div>
   );

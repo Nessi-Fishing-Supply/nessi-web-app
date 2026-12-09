@@ -3,7 +3,7 @@
 import { HiHeart } from 'react-icons/hi';
 
 import Pill from '@/components/indicators/pill';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPrice, formatCount } from '@/features/shared/utils/format';
 
 import styles from './price-display.module.scss';
 
@@ -82,7 +82,7 @@ export default function PriceDisplay({
       {watcherCount !== undefined && watcherCount > 0 && (
         <Pill color="secondary" className={styles.watchers}>
           <HiHeart className={styles.watcherIcon} aria-hidden="true" />
-          {`${watcherCount} watching`}
+          {`${formatCount(watcherCount)} watching`}
         </Pill>
       )}
     </div>

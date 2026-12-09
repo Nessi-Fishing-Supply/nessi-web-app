@@ -7,6 +7,7 @@ import ReviewCard from '@/features/reviews/components/review-card';
 import { useSubjectReviews } from '@/features/reviews/hooks/use-subject-reviews';
 import type { ReviewSubjectType, ReviewsPage } from '@/features/reviews/types/review';
 import styles from './reviews-section.module.scss';
+import { formatCount } from '@/features/shared/utils/format';
 
 interface ReviewsSectionProps {
   subjectType: ReviewSubjectType;
@@ -51,7 +52,7 @@ export default function ReviewsSection({
       <div className={styles.header}>
         <h2 id={headingId} className={styles.heading}>
           Reviews
-          {total > 0 && <span className={styles.headingCount}> ({total})</span>}
+          {total > 0 && <span className={styles.headingCount}> ({formatCount(total)})</span>}
         </h2>
         {total > 0 && average != null && <RatingDisplay average={average} count={total} />}
       </div>

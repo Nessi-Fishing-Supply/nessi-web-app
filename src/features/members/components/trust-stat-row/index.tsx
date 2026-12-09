@@ -5,6 +5,7 @@ import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
 import Divider from '@/components/layout/divider';
 import styles from './trust-stat-row.module.scss';
+import { formatCount } from '@/features/shared/utils/format';
 
 interface TrustStatRowProps {
   sellerName: string;
@@ -100,7 +101,7 @@ export default function TrustStatRow({
         <Divider orientation="vertical" />
         <div className={styles.stat} role="listitem">
           <span className={styles.statLabel}>Sales</span>
-          <span className={styles.statValue}>{salesCount}</span>
+          <span className={styles.statValue}>{formatCount(salesCount)}</span>
         </div>
       </div>
     </div>

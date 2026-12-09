@@ -130,10 +130,7 @@
     /* lg: the field sits on the forest bar, where the primary ring is the bar's own ground and
        would vanish. There the ring takes the inverse color, drawn outside the border (9.96:1). */
     @include breakpoint(lg) {
-      border-color: var(--border-field);
-      box-shadow: none;
-      outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
-      outline-offset: var(--focus-ring-offset);
+      @include field-focus(inverse);
     }
   }
 }

@@ -30,6 +30,13 @@ const messages = ruleMessages(ruleName, {
     `@include field-focus; a control's is the ring (@include focus-ring, or the global one); a ` +
     `control on a photo takes @include focus-ring-on-photo — all in ` +
     `src/styles/mixins/interaction.scss, so every field and control focuses the same way.`,
+  fieldFocus: (prop) =>
+    `A hand-written "${prop}" in a field's focus rule. An input, select or text area focuses ` +
+    `with @include field-focus (src/styles/mixins/interaction.scss): the border takes the ring ` +
+    `color and one opaque ring hugs it. A plain outline on top of that draws a second ring.`,
+  fieldRadius: () =>
+    `A field's corner radius changes on focus. A field keeps its resting radius in every state; ` +
+    `the field-focus ring follows it.`,
   deprecated: (token) =>
     `${token} is deprecated (it used to be "all"). Use @include motion(control | surface | media).`,
 });
@@ -41,6 +48,55 @@ const EASING_PROPS = new Set(['transition', 'transition-timing-function']);
 
 const RAW_EASING =
   /\b(?:ease-in-out|ease-in|ease-out|ease|linear|step-start|step-end)\b|\bcubic-bezier\(|\bsteps\(/;
+
+const FOCUS_SELECTOR = /:focus(?:-visible|-within)?\b|\.focused\b/;
+
+/** An input, select or text area: the element, a class naming one, or a field-mixin host. */
+const FIELD_SELECTOR =
+  /(?:^|[\s,>+~(&])(?:input|select|textarea)\b|\.[\w-]*(?:input|select|textarea|composer)[\w-]*/i;
+const FIELD_MIXIN = /^(?:field-shell|field-border|field-focus)\b/;
+/** A checkbox, radio or switch is a control: it takes the plain ring, never the field focus. */
+const CHOICE_SELECTOR = /checkbox|radio|switch|toggle/i;
+
+/** Does focus land on the element this rule styles (not a sibling or a `:has()` descendant)? */
+function focusesSubject(selector) {
+  return selector.split(',').some((part) => {
+    const bare = part.replace(/:(?:has|not)\([^)]*\)/g, '');
+    const last =
+      bare
+        .trim()
+        .split(/\s*[>+~]\s*|\s+/)
+        .pop() ?? '';
+    return FOCUS_SELECTOR.test(last);
+  });
+}
+
+function isFieldRule(node) {
+  if (FIELD_SELECTOR.test(node.selector.replace(/\/\*[^]*?\*\//g, ''))) return true;
+  return (node.nodes ?? []).some(
+    (child) =>
+      child.type === 'atrule' && child.name === 'include' && FIELD_MIXIN.test(child.params),
+  );
+}
+
+/** The nearest enclosing focus rule, when it (or a rule around it) is a field. */
+function fieldFocusRule(decl) {
+  let focusRule = null;
+  let field = false;
+  let parent = decl.parent;
+  while (parent && parent.type !== 'root') {
+    if (parent.type === 'rule') {
+      if (CHOICE_SELECTOR.test(parent.selector)) return null;
+      if (!focusRule && FOCUS_SELECTOR.test(parent.selector)) {
+        if (!focusesSubject(parent.selector)) return null;
+        focusRule = parent;
+      }
+      if (isFieldRule(parent)) field = true;
+    }
+    parent = parent.parent;
+  }
+  return focusRule && field ? focusRule : null;
+}
 
 /** Drop `var(...)` (custom property names contain words like `ease`) and comments. */
 function stripVars(value) {
@@ -72,15 +128,31 @@ const rule = (primary) => (root, result) => {
     if (!isMixinsFile && prop === 'box-shadow' && /--shadow-focus-/.test(value)) {
       let parent = decl.parent;
       while (parent && parent.type !== 'root') {
-        if (
-          parent.type === 'rule' &&
-          /:focus(?:-visible|-within)?\b|\.focused\b/.test(parent.selector)
-        ) {
+        if (parent.type === 'rule' && FOCUS_SELECTOR.test(parent.selector)) {
           report({ result, ruleName, node: decl, message: messages.focusGlow() });
           break;
         }
         parent = parent.parent;
       }
+    }
+
+    if (!isMixinsFile && prop === 'border-radius' && fieldFocusRule(decl)) {
+      report({ result, ruleName, node: decl, message: messages.fieldRadius() });
+    }
+
+    if (
+      !isMixinsFile &&
+      (prop === 'box-shadow' || prop.startsWith('outline')) &&
+      value.trim() !== 'none' &&
+      fieldFocusRule(decl)
+    ) {
+      report({
+        result,
+        ruleName,
+        node: decl,
+        word: decl.prop,
+        message: messages.fieldFocus(decl.prop),
+      });
     }
 
     if (TRANSITION_PROPS.has(prop) && /(^|[\s,])all(?=[\s,]|$)/.test(stripVars(value))) {

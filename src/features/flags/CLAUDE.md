@@ -77,11 +77,17 @@ There is intentionally **no FK constraint** on `target_id`. The application laye
 
 ## Public API
 
-Consuming features (listings, members, shops) import from the barrel export:
+Consuming pages import the components by path, never through the barrel (an ESLint rule enforces
+it): the barrel re-exports `FlagBottomSheet`, so importing `FlagTrigger` from it put the sheet, its
+form controls and the yup schema into the first load of the listing, shop and member pages.
 
 ```ts
-import { FlagBottomSheet, FlagTrigger, useFlagTarget } from '@/features/flags';
+import FlagTrigger from '@/features/flags/components/flag-trigger';
+import { useFlagTarget } from '@/features/flags';
 ```
+
+`FlagTrigger` loads `FlagBottomSheet` with `next/dynamic` and mounts it closed once the browser is
+idle (`useDeferredMount`), or at once if the button is pressed first.
 
 ### FlagTrigger
 

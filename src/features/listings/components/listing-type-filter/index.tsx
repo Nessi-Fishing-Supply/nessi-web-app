@@ -1,6 +1,6 @@
 'use client';
 
-import { FilterOptionList } from '@/components/controls';
+import FilterOptionList from '@/components/controls/filter-option-list';
 
 const LISTING_TYPES = [
   { value: 'used', label: 'Used' },

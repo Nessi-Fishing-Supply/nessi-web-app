@@ -7,6 +7,7 @@ import SettingsRow from '@/components/indicators/settings-row';
 import { formatMemberName } from '@/features/members/utils/format-name';
 import type { HubSummary } from '@/features/dashboard/hooks/use-hub-summary';
 import MetaLine from '@/components/indicators/meta-line';
+import { countLabel } from '@/features/shared/utils/format';
 import styles from './hub-header.module.scss';
 
 interface HubHeaderProps {
@@ -37,7 +38,7 @@ export default function HubHeader({ summary, onSwitch }: HubHeaderProps) {
             <MetaLine
               className={styles.meta}
               parts={[
-                shop ? `${shop.follower_count} followers` : null,
+                shop ? countLabel(shop.follower_count ?? 0, 'follower') : null,
                 memberName ? `Logged in as ${memberName}` : null,
               ]}
             />

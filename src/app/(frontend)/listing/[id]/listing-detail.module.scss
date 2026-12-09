@@ -267,22 +267,25 @@
   color: var(--text-secondary);
 }
 
-/* A text button, so its tap target is invisible padding: 44px tall on touch screens (it was 31),
-   back to its compact height at lg, where a pointer aims and the buy column stays tight. */
+/* A text button: its 44px tap target is an invisible hit area, so the visible box (and the focus
+   ring) stays the size of the words. */
 .messageLink {
   @include button-reset;
   @include cluster(null, center);
 
-  // Its own width, centered in the column, so the focus ring hugs the words rather than spanning
-  // the whole buy column; the padding keeps the 44px band and gives the ring room off the text.
+  // Its own width, centered in the column, and only as tall as its line, so the focus ring hugs
+  // the words. The 44px target is the touch-target ::after around it; the block margin keeps the
+  // band the 44px box used to take, so nothing around it moves.
+  @include touch-target;
+
   align-self: center;
-  min-height: var(--min-touch-target);
+  margin-block: var(--spacing-200);
   text-align: center;
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-500);
   color: var(--text-brand-strong);
-  padding: var(--spacing-200) var(--spacing-300);
-  border-radius: var(--radius-control);
+  padding: var(--spacing-50) var(--spacing-100);
+  border-radius: var(--radius-100);
 
   // Underline on hover and focus; the color stays put.
   @include link-underline;
@@ -290,10 +293,6 @@
   &:disabled {
     color: var(--text-disabled);
     cursor: not-allowed;
-  }
-
-  @include breakpoint(lg) {
-    min-height: 0;
   }
 }
 

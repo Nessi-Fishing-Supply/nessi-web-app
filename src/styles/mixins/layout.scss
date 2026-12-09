@@ -15,6 +15,7 @@
 ///     $ground: var(--surface-overlay)
 ///   );                                                  the phone's fixed bottom action bar
 ///   @include sticky-card-footer($inline: 0, $bottom: 0); a card's own footer, sticky on a phone
+///   @include status-row($thumb, $status);               a thumbnail row with a status pill
 ///   @include dashboard-page;                            the dashboard's wide column
 ///   @include dashboard-form-page;                       the dashboard's reading column
 ///
@@ -126,6 +127,38 @@
 /// `dashboard-page` is the wide measure, for lists and tables. `dashboard-form-page` is the
 /// reading measure, for the settings and creation forms where 1200px of input row is unusable.
 /// Both take their number from a token; neither invents one.
+
+/// A list row of thumbnail, text and status pill (an order, a sale). On a phone the pill takes its
+/// own line under the text, so the title gets the whole text column; from md it sits at the right.
+@mixin status-row($thumb, $status) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--spacing-200) var(--spacing-300);
+
+  #{$thumb} {
+    grid-row: 1 / span 2;
+  }
+
+  #{$status} {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  @include breakpoint(md) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+
+    #{$thumb} {
+      grid-row: auto;
+    }
+
+    #{$status} {
+      grid-row: 1;
+      grid-column: 3;
+    }
+  }
+}
 
 @mixin dashboard-page {
   display: flex;

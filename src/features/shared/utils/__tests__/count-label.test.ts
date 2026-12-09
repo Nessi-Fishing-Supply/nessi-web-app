@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { centsToInputValue, countLabel } from '../format';
+import { centsToInputValue, countLabel, formatCount } from '../format';
 
 describe('countLabel', () => {
   it('uses the singular for exactly one', () => {
@@ -26,5 +26,20 @@ describe('centsToInputValue', () => {
     expect(centsToInputValue(0)).toBe('');
     expect(centsToInputValue(undefined)).toBe('');
     expect(centsToInputValue(null)).toBe('');
+  });
+});
+
+describe('formatCount', () => {
+  it('separates thousands the US way', () => {
+    expect(formatCount(2858)).toBe('2,858');
+    expect(formatCount(1234567)).toBe('1,234,567');
+  });
+  it('leaves small counts alone, zero included', () => {
+    expect(formatCount(0)).toBe('0');
+    expect(formatCount(210)).toBe('210');
+  });
+  it('writes a whole number for a missing or fractional count', () => {
+    expect(formatCount(Number.NaN)).toBe('0');
+    expect(formatCount(12.6)).toBe('13');
   });
 });

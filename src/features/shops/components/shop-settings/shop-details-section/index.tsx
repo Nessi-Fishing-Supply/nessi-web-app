@@ -144,10 +144,16 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
 
   return (
     <>
-      <section className={styles.card}>
+      <section className={`${styles.card} ${readOnly ? styles.readOnly : ''}`}>
         <h2 className={styles.heading}>Shop details</h2>
+        {readOnly && (
+          <p className={styles.readOnlyNote}>
+            You can see these settings. Only the owner can change them.
+          </p>
+        )}
         <div className={styles.content}>
           <div className={styles.avatarSection}>
+            <span className={styles.fieldLabel}>Shop photo</span>
             <AvatarUpload
               name={shop.shop_name ?? ''}
               avatarUrl={shop.avatar_url ?? null}

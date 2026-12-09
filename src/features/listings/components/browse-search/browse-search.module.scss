@@ -63,8 +63,7 @@
   }
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    @include field-focus;
   }
 
   /* The browser's own clear affordance would sit beside ours. */

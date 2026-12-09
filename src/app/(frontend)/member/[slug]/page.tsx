@@ -9,7 +9,7 @@ import { formatMemberName } from '@/features/members/utils/format-name';
 import { getListingsByMemberServer } from '@/features/listings/services/listing-server';
 import { createClient } from '@/libs/supabase/server';
 import { isBlockedByServer } from '@/features/blocks';
-import { FlagTrigger } from '@/features/flags';
+import FlagTrigger from '@/features/flags/components/flag-trigger';
 import { FollowButton, FollowerCountLabel } from '@/features/follows';
 import MessageButton from '@/features/messaging/components/message-button';
 import BlockMemberButton from '@/features/blocks/components/block-member-button';

@@ -66,7 +66,7 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
             aria-current={isSelected ? 'true' : undefined}
             aria-describedby={statusId}
           >
-            {title}
+            <span className={styles.titleText}>{title}</span>
           </button>
         </p>
         <p className={styles.seller}>{sellerName}</p>

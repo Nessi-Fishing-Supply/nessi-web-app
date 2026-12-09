@@ -50,6 +50,19 @@
   margin-bottom: var(--spacing-500);
 }
 
+// Under the stepper on a phone, where its labels are hidden: why the first step is a dash. From md
+// the stepper's own "Not needed" label says it.
+.stepNote {
+  @include meta-text(var(--font-size-500));
+
+  margin: calc(var(--spacing-300) * -1) 0 var(--spacing-500);
+  text-align: center;
+
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
 .banners {
   @include stack(var(--spacing-300));
 

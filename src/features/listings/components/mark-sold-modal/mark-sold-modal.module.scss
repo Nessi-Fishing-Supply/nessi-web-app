@@ -50,9 +50,7 @@
   overflow: hidden;
 
   &:focus-within {
-    border-color: var(--focus-ring-color);
-    box-shadow: 0 0 0 var(--focus-ring-width)
-      color-mix(in srgb, var(--focus-ring-color) 15%, transparent);
+    @include field-focus;
   }
 }
 

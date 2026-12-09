@@ -60,11 +60,6 @@ export default function ShopSettings() {
       )}
 
       <div className={styles.sections}>
-        {shop && !hasFullSettings && (
-          <p className={styles.readOnlyNote}>
-            You can see these settings. Only the owner can change them.
-          </p>
-        )}
         {shop && <ShopDetailsSection shop={shop} readOnly={!hasFullSettings} />}
       </div>
 

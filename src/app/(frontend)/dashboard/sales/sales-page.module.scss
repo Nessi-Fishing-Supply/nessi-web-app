@@ -35,49 +35,9 @@
   @include cluster($wrap: true, $align: null);
 }
 
+// The one chip tab (interaction.scss), shared with the other status filter row.
 .tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  padding: var(--spacing-100) var(--spacing-300);
-  min-height: var(--min-touch-target);
-  background: none;
-  border: var(--hairline);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-500);
-  color: var(--text-secondary);
-  cursor: pointer;
-  white-space: nowrap;
-
-  // The one tab treatment (interaction.scss): state layer and ink step; the active tab absorbs it.
-  @include interactive-tab($not: '.tabActive');
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
-
-  // The count is the shared Pill; this tightens it to a number (two classes, so it outranks the
-  // Pill's own variant whatever order the two stylesheets load in).
-  .tabCount {
-    min-width: var(--spacing-500);
-    padding-inline: var(--spacing-100);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-.tabActive {
-  background-color: var(--fill-primary);
-  border-color: var(--border-selected);
-  color: var(--text-on-fill);
-  cursor: default;
-
-  .tabCount {
-    border-color: transparent;
-    background-color: var(--fill-light);
-    color: var(--text-brand);
-  }
+  @include chip-tab('.tabActive', '.tabCount');
 }
 
 .list {
@@ -107,7 +67,7 @@
 
 .orderRow {
   @include button-reset;
-  @include cluster(var(--spacing-300), $align: flex-start);
+  @include status-row('.orderThumb', '.orderPill');
 
   width: 100%;
   min-width: 0;
@@ -132,7 +92,6 @@
   height: var(--size-thumb-md);
   border-radius: var(--radius-200);
   overflow: hidden;
-  flex-shrink: 0;
   background-color: var(--surface-overlay);
 }
 
@@ -146,12 +105,12 @@
 .orderDetails {
   @include stack(var(--spacing-50));
 
-  flex: 1;
   min-width: 0;
 }
 
+// Two lines, then an ellipsis: on a phone the title has the whole text column.
 .orderTitle {
-  @include truncate;
+  @include line-clamp(2);
 
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
@@ -172,7 +131,7 @@
 }
 
 .orderPill {
-  flex-shrink: 0;
+  display: flex;
 }
 
 .orderActions {

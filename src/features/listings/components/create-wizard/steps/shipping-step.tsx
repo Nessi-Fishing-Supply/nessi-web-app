@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 
-import { Checkbox } from '@/components/controls';
+import Checkbox from '@/components/controls/checkbox';
 import CollapsibleCard from '@/components/layout/collapsible-card';
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
 

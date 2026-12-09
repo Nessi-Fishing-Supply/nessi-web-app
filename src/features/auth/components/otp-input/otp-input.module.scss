@@ -45,9 +45,7 @@
   outline: none;
 
   &:focus {
-    border-color: var(--focus-ring-color);
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: 0;
+    @include field-focus;
   }
 
   // Hover darkens the border one step; green is reserved for focus.
@@ -65,8 +63,7 @@
   border-color: var(--border-error);
 
   &:focus {
-    border-color: var(--border-error);
-    outline-color: var(--border-error);
+    @include field-focus(error);
   }
 }
 

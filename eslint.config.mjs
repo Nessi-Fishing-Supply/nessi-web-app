@@ -83,6 +83,33 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // Barrels of components with stylesheets ship every member to the page: a CSS-module import is a
+  // side effect, so nothing behind the barrel is tree-shaken. `{ Button } from
+  // '@/components/controls'` put Input, Select, Tabs, Pagination and react-hook-form into the
+  // listing page's first load (perf diagnosis 2026-12-09); `{ FlagTrigger } from
+  // '@/features/flags'` put the report sheet's yup schema on listing, shop and member pages.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/__tests__/**', 'src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@/components/controls',
+              message: "Import the component itself: '@/components/controls/button'.",
+            },
+            {
+              name: '@/features/flags',
+              importNames: ['FlagTrigger', 'FlagBottomSheet'],
+              message: "Import the component itself: '@/features/flags/components/flag-trigger'.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Enforce kebab-case for SCSS files (uses processor since ESLint can't parse SCSS)
   {
     files: ['src/**/*.scss'],

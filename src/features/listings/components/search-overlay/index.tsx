@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { HiSearch, HiOutlineX } from 'react-icons/hi';
-import { Button } from '@/components/controls';
+import Button from '@/components/controls/button';
 import { useAutocomplete } from '../../hooks/use-autocomplete';
 import { useRecentSearches } from '../../hooks/use-recent-searches';
 import { SEARCH_OVERLAY_INPUT_ID } from '../../constants/search';

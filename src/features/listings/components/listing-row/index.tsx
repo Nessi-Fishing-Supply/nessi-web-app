@@ -11,7 +11,7 @@ import {
   HiOutlineTrash,
 } from 'react-icons/hi';
 
-import { Button } from '@/components/controls';
+import Button from '@/components/controls/button';
 import Pill from '@/components/indicators/pill';
 import { LISTING_STATUS_LABELS, LISTING_STATUS_COLORS } from '@/features/listings/constants/status';
 import {
@@ -20,7 +20,7 @@ import {
   isOnHold,
   joinGaps,
 } from '@/features/listings/utils/seller-listings';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPrice, countLabel } from '@/features/shared/utils/format';
 import type { ListingStatus, SellerListing } from '@/features/listings/types/listing';
 
 import MetaLine from '@/components/indicators/meta-line';
@@ -62,7 +62,7 @@ function formatAge(days: number, verb = 'Listed'): string {
 }
 
 function formatCount(count: number, singular: string, plural: string): string {
-  return `${count} ${count === 1 ? singular : plural}`;
+  return countLabel(count, singular, plural);
 }
 
 export default function ListingRow({
@@ -225,7 +225,7 @@ export default function ListingRow({
               className={styles.metrics}
               parts={[
                 formatCount(listing.view_count, 'view', 'views'),
-                `${listing.watcher_count} watching`,
+                countLabel(listing.watcher_count ?? 0, 'watching', 'watching'),
                 formatAge(daysListed),
               ]}
             />
