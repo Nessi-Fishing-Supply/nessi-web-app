@@ -1,15 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import Image from 'next/image';
 import { HiOutlineX, HiChevronLeft, HiChevronRight } from 'react-icons/hi';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import { Keyboard, Navigation, Zoom } from 'swiper/modules';
+import { SnapSlide, SnapTrack, useSnapCarousel } from '@/components/media/snap-carousel';
 import { useOverlay } from '@/features/shared/hooks/use-overlay';
-import 'swiper/css';
-import 'swiper/css/navigation';
-import 'swiper/css/zoom';
+import { usePhotoZoom } from './use-photo-zoom';
 import styles from './photo-viewer.module.scss';
 
 /**
@@ -41,13 +38,13 @@ export interface PhotoViewerProps {
   returnFocusTo?: HTMLElement | null;
 }
 
-/**
- * Present-but-null `prevEl`/`nextEl` stop Swiper generating its own arrow divs (it only does that
- * when both are `undefined`), so the viewer's real 44px buttons are the only controls on screen.
- * The values never change between renders, so Swiper's React binding never sees the navigation
- * param as dirty and never tears the module down mid-session.
- */
-const NAVIGATION_PARAMS = { prevEl: null, nextEl: null };
+/** Keys typed into a field are the field's, never the viewer's. */
+function isEditable(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+  );
+}
 
 export default function PhotoViewer({
   items,
@@ -63,27 +60,56 @@ export default function PhotoViewer({
     returnFocusTo,
   });
 
-  // Swiper's Navigation module needs the real DOM nodes, and the buttons mount in the same commit
-  // as the Swiper, so the nodes are handed over in `onBeforeInit` rather than through state — a
-  // state update mid-init makes Swiper re-render and snap back to the first slide, losing
-  // `initialIndex`.
-  const prevRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
+  const hasMultiple = items.length > 1;
+  const {
+    setTrack,
+    track,
+    index: currentIndex,
+    next,
+    prev,
+    onKeyDown: pageByKey,
+  } = useSnapCarousel({ count: items.length, initialIndex, loop: hasMultiple });
 
-  const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const [wasOpen, setWasOpen] = useState(isOpen);
+  const { zoomedIndex, handlers, zoomByKey } = usePhotoZoom({ activeIndex: currentIndex, track });
 
-  // Reset the index every time the viewer opens. `if (!isOpen) return null` below does NOT unmount
-  // this component, so `useState(initialIndex)` alone would keep the index from the previous open
-  // forever — the bug message-thread used to paper over with a `key` on the element.
-  if (isOpen !== wasOpen) {
-    setWasOpen(isOpen);
-    if (isOpen) setCurrentIndex(initialIndex);
-  }
+  // From anywhere in the open dialog: ArrowLeft/ArrowRight page (wrapping at the ends), `+` / `=`
+  // and `-` step the zoom, `0` resets it.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || isEditable(event.target)) return;
+      if (hasMultiple && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+        pageByKey(event);
+      } else if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        zoomByKey(1);
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        zoomByKey(-1);
+      } else if (event.key === '0') {
+        event.preventDefault();
+        zoomByKey(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, hasMultiple, pageByKey, zoomByKey]);
+
+  // iOS Safari zooms the page on a pinch whatever `touch-action` says, through its own gesture
+  // events. While the viewer is open a pinch is the photo's, never the page's.
+  useEffect(() => {
+    if (!isOpen) return;
+    const stop = (event: Event) => event.preventDefault();
+    document.addEventListener('gesturestart', stop, { passive: false });
+    document.addEventListener('gesturechange', stop, { passive: false });
+    return () => {
+      document.removeEventListener('gesturestart', stop);
+      document.removeEventListener('gesturechange', stop);
+    };
+  }, [isOpen]);
 
   if (!isOpen || !portalTarget || items.length === 0) return null;
 
-  const hasMultiple = items.length > 1;
   const safeIndex = Math.min(Math.max(currentIndex, 0), items.length - 1);
   const caption = items[safeIndex]?.caption;
 
@@ -114,65 +140,64 @@ export default function PhotoViewer({
         </div>
 
         <div className={styles.stage}>
-          {/* Before the Swiper on purpose: React attaches refs in tree order, so buttons declared
-              after it would still be null when Swiper's mount effect reads them in onBeforeInit,
-              and the arrows would be inert. */}
-          {hasMultiple && (
-            <>
-              <button
-                type="button"
-                ref={prevRef}
-                className={`${styles.nav} ${styles.navPrev}`}
-                aria-label="Previous image"
-              >
-                <HiChevronLeft aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                ref={nextRef}
-                className={`${styles.nav} ${styles.navNext}`}
-                aria-label="Next image"
-              >
-                <HiChevronRight aria-hidden="true" />
-              </button>
-            </>
-          )}
-
-          <Swiper
-            key={initialIndex}
-            modules={[Navigation, Keyboard, Zoom]}
-            navigation={NAVIGATION_PARAMS}
-            keyboard={{ enabled: hasMultiple, onlyInViewport: false }}
-            zoom={{ maxRatio: 3 }}
-            initialSlide={initialIndex}
-            loop={hasMultiple}
-            onBeforeInit={(swiper) => {
-              const nav = swiper.params.navigation;
-              if (nav && typeof nav !== 'boolean') {
-                nav.prevEl = prevRef.current;
-                nav.nextEl = nextRef.current;
-              }
-            }}
-            onSlideChange={(swiper) => setCurrentIndex(swiper.realIndex)}
-            className="swiper__photo-viewer"
+          {/* Swipe, trackpad and Shift-wheel are the browser's own scrolling, a mouse drags it,
+              and it stops at the first and last photo (no loop by swipe; the buttons and arrow
+              keys wrap). Pinch, pan and double tap zoom the photo (`usePhotoZoom`). Several
+              photos scroll, so the strip is a named keyboard stop (axe
+              scrollable-region-focusable); the keys work from anywhere in the dialog. */}
+          <SnapTrack
+            ref={setTrack}
+            className={styles.track}
+            {...(hasMultiple
+              ? { role: 'group', 'aria-label': `Photos, ${items.length} total`, tabIndex: 0 }
+              : {})}
           >
             {items.map((item, index) => (
-              <SwiperSlide key={item.id ?? item.src}>
-                <div className={`swiper-zoom-container ${styles.slide}`}>
+              <SnapSlide
+                key={item.id ?? item.src}
+                className={styles.slide}
+                data-zoom-slide={index}
+                data-zoomed={zoomedIndex === index}
+                data-snap-nodrag={zoomedIndex === index ? '' : undefined}
+                {...handlers(index)}
+              >
+                <div className={styles.zoomBox} data-zoom-box>
                   <Image
                     src={item.src}
                     alt={item.alt ?? `Photo ${index + 1} of ${items.length}`}
                     fill
                     sizes="100vw"
                     style={{ objectFit: 'contain' }}
+                    draggable={false}
                     // A foreground image the person just asked for: fetch it ahead of the rest.
                     preload={index === initialIndex}
                     fetchPriority={index === initialIndex ? 'high' : undefined}
                   />
                 </div>
-              </SwiperSlide>
+              </SnapSlide>
             ))}
-          </Swiper>
+          </SnapTrack>
+
+          {hasMultiple && (
+            <>
+              <button
+                type="button"
+                className={`${styles.nav} ${styles.navPrev}`}
+                onClick={prev}
+                aria-label="Previous image"
+              >
+                <HiChevronLeft aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={`${styles.nav} ${styles.navNext}`}
+                onClick={next}
+                aria-label="Next image"
+              >
+                <HiChevronRight aria-hidden="true" />
+              </button>
+            </>
+          )}
         </div>
 
         {caption && <p className={styles.caption}>{caption}</p>}

@@ -1,0 +1,29 @@
+@use '@/styles/ds' as *;
+
+// One full-width slide per snap stop. `scroll-snap-stop: always` keeps a hard fling to the next
+// photo, never three photos on; `overscroll-behavior-x: contain` keeps a swipe at either end from
+// turning into the browser's back/forward gesture.
+.track {
+  @include scroll-row($gap: 0);
+
+  width: 100%;
+  height: 100%;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+
+  // A mouse drag in progress (set by `useSnapCarousel`): the grabbing hand everywhere on the
+  // track, over a slide's own cursor too, and no text selection trailing the pointer.
+  &[data-dragging='true'],
+  &[data-dragging='true'] * {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}

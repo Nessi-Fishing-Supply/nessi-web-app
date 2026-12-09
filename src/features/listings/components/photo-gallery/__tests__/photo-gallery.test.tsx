@@ -4,19 +4,6 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import PhotoGallery from '../index';
 import type { ListingPhoto } from '@/features/listings/types/listing-photo';
 
-// Swiper ships browser-only ESM and its own CSS; the carousel branch is exercised through a
-// stub so the assertions stay about the gallery's own markup.
-vi.mock('swiper/react', () => ({
-  Swiper: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  SwiperSlide: ({ children, ...props }: { children: React.ReactNode; [key: string]: unknown }) => (
-    <div {...props}>{children}</div>
-  ),
-}));
-vi.mock('swiper/modules', () => ({ Navigation: {} }));
-vi.mock('swiper/css', () => ({}));
-vi.mock('swiper/css/navigation', () => ({}));
-vi.mock('swiper/css/pagination', () => ({}));
-
 function photo(id: string): ListingPhoto {
   return { id, image_url: `https://example.test/${id}.webp` } as ListingPhoto;
 }
@@ -106,5 +93,104 @@ describe('PhotoGallery', () => {
       'tabindex',
       '-1',
     );
+  });
+
+  it('pages with the arrows, hiding the one that has nowhere to go', () => {
+    render(
+      <PhotoGallery
+        photos={[photo('a'), photo('b')]}
+        title="Shimano reel"
+        onPhotoTap={onPhotoTap}
+      />,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Previous photo' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));
+
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next photo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous photo' })).toBeInTheDocument();
+  });
+
+  it('moves the stage to the thumbnail that was picked, and marks it current', () => {
+    render(
+      <PhotoGallery
+        photos={[photo('a'), photo('b'), photo('c')]}
+        title="Shimano reel"
+        onPhotoTap={onPhotoTap}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show photo 3 of 3' }));
+
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show photo 3 of 3' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    // The open-full-screen control follows the photo on show, at its index.
+    fireEvent.click(screen.getByRole('button', { name: 'View photo 3 of 3 full screen' }));
+    expect(onPhotoTap).toHaveBeenCalledWith(2);
+  });
+
+  it('moves a photo at a time with the arrow keys, taking focus along', () => {
+    render(
+      <PhotoGallery
+        photos={[photo('a'), photo('b'), photo('c')]}
+        title="Shimano reel"
+        onPhotoTap={onPhotoTap}
+      />,
+    );
+    const first = screen.getByRole('button', { name: 'View photo 1 of 3 full screen' });
+    first.focus();
+
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(screen.getByText('2 / 3')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'View photo 2 of 3 full screen' })).toHaveFocus();
+
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+  });
+
+  it('preloads photo 1 only, and mounts later photos as they are reached', () => {
+    render(
+      <PhotoGallery
+        photos={[photo('a'), photo('b'), photo('c'), photo('d')]}
+        title="Shimano reel"
+        onPhotoTap={onPhotoTap}
+      />,
+    );
+
+    expect(screen.getByAltText('Shimano reel photo 1')).toHaveAttribute('fetchpriority', 'high');
+    expect(screen.queryByAltText('Shimano reel photo 3')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));
+    expect(screen.getByAltText('Shimano reel photo 3')).toBeInTheDocument();
+    expect(screen.queryByAltText('Shimano reel photo 4')).not.toBeInTheDocument();
+  });
+
+  it('scrolls on a mouse drag without opening the viewer, and still opens on a click', () => {
+    render(
+      <PhotoGallery
+        photos={[photo('a'), photo('b')]}
+        title="Shimano reel"
+        onPhotoTap={onPhotoTap}
+      />,
+    );
+    const open = screen.getByRole('button', { name: 'View photo 1 of 2 full screen' });
+    const mouse = { pointerType: 'mouse', pointerId: 1, button: 0 };
+
+    fireEvent.pointerDown(open, { ...mouse, clientX: 300 });
+    fireEvent.pointerMove(open, { ...mouse, clientX: 150 });
+    fireEvent.pointerUp(open, { ...mouse, clientX: 150 });
+    fireEvent.click(open);
+    expect(onPhotoTap).not.toHaveBeenCalled();
+    expect(screen.getByText('2 / 2')).toBeInTheDocument();
+
+    const second = screen.getByRole('button', { name: 'View photo 2 of 2 full screen' });
+    fireEvent.pointerDown(second, { ...mouse, clientX: 300 });
+    fireEvent.pointerUp(second, { ...mouse, clientX: 300 });
+    fireEvent.click(second);
+    expect(onPhotoTap).toHaveBeenCalledWith(1);
   });
 });

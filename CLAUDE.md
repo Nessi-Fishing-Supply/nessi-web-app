@@ -203,6 +203,10 @@ All images in Nessi follow a strict pipeline: **validate → optimize → store 
 
 - **Listing cards load only their first photo** until the strip is hovered, touched, focused,
   scrolled or arrowed; the other slides are empty frames until then.
+- **Carousels are native CSS scroll-snap, never a library.** `SnapTrack` / `SnapSlide` /
+  `useSnapCarousel` (`@/components/media/snap-carousel`) back the listing gallery and
+  `PhotoViewer`; the card strip is plain scroll-snap. Swiper was removed on 2026-12-09: it cost
+  ~24 KB gzip of JS on the listing page and its CSS sat in every page's render-blocking stylesheet.
 - **`sizes` is the real rendered width** (the column less the card's own padding), per layout:
 
   | Surface                                                                   | `sizes`                                                                              |

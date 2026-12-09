@@ -370,7 +370,6 @@
   --film-faint: rgb(0 0 0 / 10%); // an upload progress track over a photo
   --film-soft: rgb(0 0 0 / 30%); // the dim over an uploading or failed photo
   --film-strong: rgb(0 0 0 / 65%); // a control disc or caption plate on a photo
-  --film-heavy: rgb(0 0 0 / 70%); // the gallery's arrow discs
 
   // Home hero: plateau then fade, so the copy ~32px off the base sits on full strength.
   --film-hero: linear-gradient(
@@ -575,7 +574,6 @@
   --fill-brand-mark: var(--color-primary-400); // a small green mark (3.47:1 on raised)
   --fill-track: var(--color-neutral-300); // the empty track of a meter or progress bar
   --fill-skeleton: var(--color-surface-600); // the loading placeholder bone
-  --fill-indicator-idle: var(--color-neutral-500); // an idle pager dot, an empty star
   --fill-indicator-active: var(--color-white); // the current pager dot over a photo
 
   // Field borders. "Hover (border darkens)"; focus stays primary-500 + --shadow-focus-primary.

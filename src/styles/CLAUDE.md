@@ -132,7 +132,7 @@ src/styles/
   mixins/         breakpoints, typography, text, field, layout, surface, list, control, a11y,
                   touch-target, interaction — each file documents its signatures at the top.
   globals.scss    Once per app: normalize, tokens, base elements, .sr-only, shell insets, utilities.
-  utilities/      Global element and third-party styles (forms, tables, typography, Swiper).
+  utilities/      Global element styles (forms, tables, typography).
 ```
 
 **The rule: components consume semantic tokens and mixins; no literals.** A module starts with
@@ -370,6 +370,6 @@ Rules: in-flow content that must clear the pill uses `padding-bottom: var(--shel
 - `ds.scss` — the single entry every stylesheet `@use`s; forwards all mixins.
 - `globals.scss` — normalize, tokens, base elements, global keyframes, `.sr-only` (`@include visually-hidden`), the shell inset rules and the utilities. Imported once in the root layout. (The skip link is not global — `AppShell` owns it as a module class.)
 - `mixins/` — every recurring treatment; each file lists its signatures at the top. `breakpoints.scss` holds the breakpoint map (a custom property cannot be read in a media query) and the only way to write a media query; `interaction.scss` is the only file allowed to write `:hover`; `typography.scss` is the only file allowed `text-transform: uppercase`.
-- `utilities/` — global styles for forms, tables, bare headings (decision V9: a bare `h1`–`h6` takes the DS treatment for its level) and third-party overrides (Swiper). Under the same lint as modules.
+- `utilities/` — global styles for forms, tables, bare headings (decision V9: a bare `h1`–`h6` takes the DS treatment for its level). Under the same lint as modules.
 
 Component styles live alongside their components as `*.module.scss` files, not in this directory.

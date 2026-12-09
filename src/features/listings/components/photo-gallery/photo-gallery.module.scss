@@ -79,19 +79,12 @@
     height: var(--height-gallery);
     border-radius: var(--radius-300);
   }
+}
 
-  /* stylelint-disable selector-pseudo-class-no-unknown */
-  :global(.swiper) {
-    position: absolute;
-    inset: 0;
-    height: 100%;
-    width: 100%;
-  }
-
-  :global(.swiper-slide) {
-    height: 100%;
-  }
-  /* stylelint-enable selector-pseudo-class-no-unknown */
+// The snap track fills the well (see the note at the top: nothing here may be in flow).
+.track {
+  position: absolute;
+  inset: 0;
 }
 
 .slide {
@@ -187,7 +180,7 @@
   transition: width var(--duration-200) var(--easing-out);
 }
 
-// Prev/next are our own buttons, drawn from tokens. Swiper's stock arrows are its theme blue.
+// Prev/next, drawn from tokens; shown from lg, where a mouse cannot swipe.
 .arrow {
   position: absolute;
   top: 50%;

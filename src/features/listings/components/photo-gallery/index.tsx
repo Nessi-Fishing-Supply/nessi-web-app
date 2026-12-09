@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Swiper, SwiperSlide } from 'swiper/react';
-import type { Swiper as SwiperInstance } from 'swiper';
-import 'swiper/css';
+import type React from 'react';
 import Photo from '@/components/media/photo';
+import { SnapSlide, SnapTrack, useSnapCarousel } from '@/components/media/snap-carousel';
 import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import { HiChevronLeft, HiChevronRight, HiOutlinePhotograph } from 'react-icons/hi';
 import styles from './photo-gallery.module.scss';
@@ -25,10 +24,13 @@ const IMAGE_SIZES = '(max-width: 480px) 100vw, (max-width: 768px) 80vw, 600px';
  * one preloaded, high-priority image. Photo 2 is mounted once the browser is idle after that, so a
  * first swipe lands on a photo already there. Every later photo is mounted when the one before it
  * is shown (on demand), never all at once: a seven-photo listing used to fetch seven full images
- * up front on a throttled phone. The thumbnail rail uses the 512px `thumbs/` variant.
+ * up front on a throttled phone. A photo once mounted stays mounted, so going back never refetches
+ * or replays its fade. A jump (a thumbnail, End) mounts the photo it lands on and the next, never
+ * the ones it scrolls past. The thumbnail rail uses the 512px `thumbs/` variant.
  */
 function useLoadedThrough(currentIndex: number, enabled: boolean) {
-  const [loadedThrough, setLoadedThrough] = useState(0);
+  const [idleThrough, setIdleThrough] = useState(0);
+  const [reached, setReached] = useState<ReadonlySet<number>>(() => new Set([0]));
 
   useEffect(() => {
     if (!enabled) return;
@@ -40,12 +42,16 @@ function useLoadedThrough(currentIndex: number, enabled: boolean) {
       typeof window.cancelIdleCallback === 'function'
         ? window.cancelIdleCallback.bind(window)
         : window.clearTimeout.bind(window);
-    const handle = idle(() => setLoadedThrough((through) => Math.max(through, 1)));
+    const handle = idle(() => setIdleThrough(1));
     return () => cancel(handle);
   }, [enabled]);
 
   // Once someone has moved past photo 1, keep one photo ahead of the one shown.
-  return currentIndex === 0 ? loadedThrough : Math.max(loadedThrough, currentIndex + 1);
+  if (currentIndex > 0 && (!reached.has(currentIndex) || !reached.has(currentIndex + 1))) {
+    setReached(new Set([...reached, currentIndex, currentIndex + 1]));
+  }
+
+  return (index: number) => index <= idleThrough || reached.has(index);
 }
 
 export default function PhotoGallery({
@@ -54,10 +60,16 @@ export default function PhotoGallery({
   onPhotoTap,
   isSold = false,
 }: PhotoGalleryProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
   const hasMultiple = photos.length > 1;
-  const loadedThrough = useLoadedThrough(currentIndex, hasMultiple);
+  const {
+    setTrack,
+    index: currentIndex,
+    scrollTo,
+    next,
+    prev,
+    onKeyDown,
+  } = useSnapCarousel({ count: photos.length });
+  const isMounted = useLoadedThrough(currentIndex, hasMultiple);
   const soldMark = isSold ? <span className={styles.soldMark}>Sold</span> : null;
 
   // Empty state — no photos
@@ -107,7 +119,18 @@ export default function PhotoGallery({
   const isLast = currentIndex === photos.length - 1;
   const progress = ((currentIndex + 1) / photos.length) * 100;
 
-  // Multiple photos — Swiper carousel, with a thumbnail rail at lg
+  // Arrow keys move a photo, Home and End jump, and focus follows to the photo now on show: only
+  // that slide's button is in the Tab order, and focus left on an off-screen one would be lost.
+  // `preventScroll`, or the focus would cut the smooth scroll short with an instant jump.
+  const onTrackKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const target = onKeyDown(event);
+    if (target === null) return;
+    event.currentTarget
+      .querySelector<HTMLButtonElement>(`[data-slide="${target}"]`)
+      ?.focus({ preventScroll: true });
+  };
+
+  // Multiple photos — a native scroll-snap carousel, with a thumbnail rail at lg
   return (
     <div className={styles.root}>
       <div className={styles.rail} role="group" aria-label="Photo thumbnails">
@@ -116,7 +139,7 @@ export default function PhotoGallery({
             key={photo.id || index}
             type="button"
             className={`${styles.thumb}${index === currentIndex ? ` ${styles.thumbActive}` : ''}`}
-            onClick={() => swiper?.slideTo(index)}
+            onClick={() => scrollTo(index)}
             aria-label={`Show photo ${index + 1} of ${photos.length}`}
             aria-current={index === currentIndex ? 'true' : undefined}
           >
@@ -131,14 +154,10 @@ export default function PhotoGallery({
         ))}
       </div>
       <div className={styles.gallery} aria-roledescription="carousel" aria-label="Listing photos">
-        <Swiper
-          className="swiper__listing-detail"
-          onSwiper={setSwiper}
-          onSlideChange={(instance) => setCurrentIndex(instance.activeIndex)}
-        >
+        <SnapTrack ref={setTrack} className={styles.track} onKeyDown={onTrackKeyDown}>
           {photos.map((photo, index) =>
             photo.image_url ? (
-              <SwiperSlide
+              <SnapSlide
                 key={photo.id || index}
                 role="group"
                 aria-roledescription="slide"
@@ -149,11 +168,12 @@ export default function PhotoGallery({
                 <button
                   type="button"
                   className={`${styles.slide} ${styles.slideButton}`}
+                  data-slide={index}
                   onClick={() => onPhotoTap(index)}
                   tabIndex={index === currentIndex ? undefined : -1}
                   aria-label={`View photo ${index + 1} of ${photos.length} full screen`}
                 >
-                  {index <= loadedThrough ? (
+                  {isMounted(index) ? (
                     <Photo
                       src={photo.image_url}
                       alt={`${title} photo ${index + 1}`}
@@ -165,15 +185,15 @@ export default function PhotoGallery({
                     />
                   ) : null}
                 </button>
-              </SwiperSlide>
+              </SnapSlide>
             ) : null,
           )}
-        </Swiper>
+        </SnapTrack>
         {!isFirst && (
           <button
             type="button"
             className={`${styles.arrow} ${styles.arrowPrev}`}
-            onClick={() => swiper?.slidePrev()}
+            onClick={prev}
             aria-label="Previous photo"
           >
             <HiChevronLeft aria-hidden="true" />
@@ -183,7 +203,7 @@ export default function PhotoGallery({
           <button
             type="button"
             className={`${styles.arrow} ${styles.arrowNext}`}
-            onClick={() => swiper?.slideNext()}
+            onClick={next}
             aria-label="Next photo"
           >
             <HiChevronRight aria-hidden="true" />

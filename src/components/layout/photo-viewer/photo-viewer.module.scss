@@ -76,14 +76,53 @@
   min-height: 0;
 }
 
+.track {
+  position: absolute;
+  inset: 0;
+
+  // The strip is a keyboard stop; its ring is drawn inside the edge, where the screen cannot cut it.
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+}
+
+// At 1x a one-finger swipe is the strip's own scroll (`pan-x`); the browser takes no pinch or
+// double tap, so both reach `usePhotoZoom`. A zoomed photo is `none`: every touch on it is the
+// pan or pinch, and the strip cannot scroll away under it.
 .slide {
+  overflow: hidden;
+  touch-action: pan-x;
+
+  &[data-zoomed='true'] {
+    touch-action: none;
+  }
+}
+
+// The box that scales: the transform is written to it directly, per frame, by `usePhotoZoom`.
+.zoomBox {
   position: relative;
   width: 100%;
   height: 100%;
+  cursor: zoom-in;
+
+  [data-zoomed='true'] > & {
+    cursor: grab;
+  }
+
+  // The double tap, the keys and the settle back to 1x glide; a pinch or pan tracks the finger.
+  &[data-animate='true'] {
+    transition: var(--transition-media);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-animate='true'] {
+      transition: none;
+    }
+  }
 }
 
-// Real buttons at every width — Swiper's generated divs were hidden below md, which left a
-// keyboard user on a phone with no way to reach the second photo.
+// Real buttons at every width, so a keyboard user on a phone can always reach the second photo.
 .nav {
   position: absolute;
   top: 50%;

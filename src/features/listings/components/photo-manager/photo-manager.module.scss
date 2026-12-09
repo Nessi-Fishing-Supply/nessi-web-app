@@ -123,8 +123,8 @@
 .retryButton {
   @include icon-button;
 
-  // A FOURTH sanctioned --color-white surface, alongside the toggle knob, the swiper controls and
-  // the watch button. This 44px disc floats on a `rgb(0 0 0 / 30%)` scrim over an arbitrary
+  // A FOURTH sanctioned --color-white surface, alongside the toggle knob and the watch
+  // button. This 44px disc floats on a `rgb(0 0 0 / 30%)` scrim over an arbitrary
   // uploaded photo, so it has no design-system ground to sit on: whatever is behind it is the
   // seller's own image. --surface-overlay against a dark scrim over a dark photo is not reliably
   // distinguishable, and the error-500 glyph inside needs a light disc to read against. Same

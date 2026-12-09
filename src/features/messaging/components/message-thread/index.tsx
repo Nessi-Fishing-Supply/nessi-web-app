@@ -8,8 +8,8 @@ import ImageNode from '@/features/messaging/components/message-node/image-node';
 import dynamic from 'next/dynamic';
 import { useDeferredMount } from '@/features/shell/hooks/use-deferred-mount';
 
-// The viewer brings Swiper and its zoom module: split out, mounted once the thread is idle or the
-// moment an image is opened, so the inbox's first load does not carry it.
+// The viewer is split out, mounted once the thread is idle or the moment an image is opened, so
+// the inbox's first load does not carry it.
 const PhotoViewer = dynamic(() => import('@/components/layout/photo-viewer'), { ssr: false });
 import OfferBubble from '@/features/messaging/components/offer-bubble';
 import type { MessageWithSender } from '@/features/messaging/types/message';

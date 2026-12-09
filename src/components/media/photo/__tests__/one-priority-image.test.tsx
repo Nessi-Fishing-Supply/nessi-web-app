@@ -21,11 +21,6 @@ vi.mock('@/features/watchlist/components/watch-button', () => ({
 vi.mock('@/components/controls/pagination', () => ({
   default: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock('swiper/react', () => ({
-  Swiper: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-  SwiperSlide: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-}));
-vi.mock('swiper/css', () => ({}));
 
 const justListed = vi.hoisted(() => vi.fn());
 vi.mock('@/features/editorial/services/editorial', () => ({ getJustListed: justListed }));

@@ -1,5 +1,5 @@
 /// <reference types="@testing-library/jest-dom" />
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import PhotoViewer, { type PhotoViewerItem } from '../index';
 
@@ -18,16 +18,6 @@ beforeEach(() => {
   root.id = 'modal-root';
   document.body.appendChild(root);
 });
-
-/**
- * The live Swiper instance behind the viewer. Only used for the two assertions below, where the
- * behavior itself needs a layout engine that jsdom/happy-dom does not have.
- */
-function swiperOf() {
-  const el = document.querySelector('.swiper__photo-viewer') as HTMLElement & { swiper: any };
-  if (!el?.swiper) throw new Error('Swiper did not initialize');
-  return el.swiper;
-}
 
 describe('PhotoViewer', () => {
   it('renders nothing while closed', () => {
@@ -87,23 +77,154 @@ describe('PhotoViewer', () => {
     await waitFor(() => expect(screen.getByText('2 / 3')).toBeInTheDocument());
   });
 
-  // ArrowLeft/ArrowRight paging is Swiper's Keyboard module, which the viewer this replaced never
-  // loaded. The keypress itself cannot be exercised here: Swiper refuses to advance while
-  // `allowSlideNext` is false, and it is always false without a layout engine to give the slides a
-  // width. So this asserts the wiring instead — the module is present and armed.
-  it('arms keyboard paging for multiple photos, and leaves it off for one', () => {
-    const { unmount } = render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
-    expect(swiperOf().keyboard.enabled).toBe(true);
-    unmount();
-
-    render(<PhotoViewer items={ONE} isOpen onClose={vi.fn()} />);
-    expect(swiperOf().keyboard.enabled).toBe(false);
+  it('wraps from the first photo to the last with Previous, as the old loop did', () => {
+    render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Previous image' }));
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+    expect(screen.getByText('1 / 3')).toBeInTheDocument();
   });
 
-  it('pinch-to-zoom is available on the open photo', () => {
+  it('pages with the arrow keys from anywhere in the dialog', () => {
     render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
-    expect(swiperOf().zoom).toBeTruthy();
-    expect(document.querySelectorAll('.swiper-zoom-container').length).toBeGreaterThan(0);
+    fireEvent.keyDown(document, { key: 'ArrowRight' });
+    expect(screen.getByText('2 / 3')).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    fireEvent.keyDown(document, { key: 'ArrowLeft' });
+    expect(screen.getByText('3 / 3')).toBeInTheDocument();
+  });
+
+  it('leaves the arrow keys alone while shut', () => {
+    const { rerender } = render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+    rerender(<PhotoViewer items={THREE} isOpen={false} onClose={vi.fn()} />);
+    const event = new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true });
+    document.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
+
+  it('makes the scrolling photo strip one named keyboard stop', () => {
+    render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+    const strip = screen.getByRole('group', { name: 'Photos, 3 total' });
+    expect(strip).toHaveAttribute('tabindex', '0');
+  });
+
+  describe('zoom', () => {
+    // A 400x400 frame with the photo filling it (no natural size in happy-dom), at the origin, so
+    // a client point (200, 200) is the frame's center.
+    beforeEach(() => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        left: 0,
+        top: 0,
+        width: 400,
+        height: 400,
+        right: 400,
+        bottom: 400,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      });
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    const touch = (id: number, x: number, y = 200) => ({
+      pointerId: id,
+      pointerType: 'touch',
+      clientX: x,
+      clientY: y,
+    });
+    const zoomTarget = () => screen.getByAltText('Reel, drag knob');
+    const zoomedSlide = () => zoomTarget().closest('[data-zoomed]') as HTMLElement;
+    const box = () => zoomTarget().closest('[data-zoom-box]') as HTMLElement;
+    function tap(x = 200, y = 200, type = 'touch') {
+      const init = { pointerId: 9, pointerType: type, clientX: x, clientY: y };
+      fireEvent.pointerDown(zoomTarget(), init);
+      fireEvent.pointerUp(zoomTarget(), init);
+    }
+
+    it('zooms in on a double tap and back out on the next', () => {
+      render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'false');
+      tap();
+      tap(202, 201);
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'true');
+      tap();
+      tap();
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'false');
+    });
+
+    it('zooms on a double click with the mouse too', () => {
+      render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      tap(200, 200, 'mouse');
+      tap(200, 200, 'mouse');
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'true');
+    });
+
+    it('pinches open with two fingers, scaling the photo', async () => {
+      render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      fireEvent.pointerDown(zoomTarget(), touch(1, 150));
+      fireEvent.pointerDown(zoomTarget(), touch(2, 250));
+      fireEvent.pointerMove(zoomTarget(), touch(2, 350));
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'true');
+      // Distance 100 -> 200 is 2x, around the first midpoint (200, 200): the frame's center.
+      await waitFor(() =>
+        expect(box().style.transform).toBe('translate3d(50px, 0px, 0px) scale(2)'),
+      );
+    });
+
+    it('settles back to 1x when a pinch ends barely zoomed', () => {
+      render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      fireEvent.pointerDown(zoomTarget(), touch(1, 150));
+      fireEvent.pointerDown(zoomTarget(), touch(2, 250));
+      fireEvent.pointerMove(zoomTarget(), touch(2, 252));
+      fireEvent.pointerUp(zoomTarget(), touch(2, 252));
+      fireEvent.pointerUp(zoomTarget(), touch(1, 150));
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'false');
+    });
+
+    it('pans a zoomed photo with one pointer, stopping at its edge', async () => {
+      render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      tap();
+      tap();
+      fireEvent.pointerDown(zoomTarget(), touch(3, 200));
+      fireEvent.pointerMove(zoomTarget(), touch(3, 260, 230));
+      await waitFor(() =>
+        expect(box().style.transform).toBe('translate3d(60px, 30px, 0px) scale(3)'),
+      );
+      // At 3x a 400px photo can move 400px each way, no further.
+      fireEvent.pointerMove(zoomTarget(), touch(3, 2000, 200));
+      await waitFor(() =>
+        expect(box().style.transform).toBe('translate3d(400px, 0px, 0px) scale(3)'),
+      );
+    });
+
+    it('zooms from the keyboard: + and - step, 0 resets', () => {
+      render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      fireEvent.keyDown(document, { key: '+' });
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'true');
+      fireEvent.keyDown(document, { key: '-' });
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'false');
+      fireEvent.keyDown(document, { key: '=' });
+      fireEvent.keyDown(document, { key: '0' });
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'false');
+    });
+
+    it('drops the zoom when the photo changes', async () => {
+      render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      tap();
+      tap();
+      fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'false');
+      await waitFor(() => expect(box().style.transform).toBe(''));
+    });
+
+    it('starts the next open at 1x', () => {
+      const { rerender } = render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      tap();
+      tap();
+      rerender(<PhotoViewer items={THREE} isOpen={false} onClose={vi.fn()} />);
+      rerender(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
+      expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'false');
+    });
   });
 
   it('closes from the labeled close button', () => {
@@ -130,6 +251,7 @@ describe('PhotoViewer', () => {
   it('traps Tab focus inside the dialog, wrapping last -> first', () => {
     render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
     const close = screen.getByRole('button', { name: 'Close photo viewer' });
+    // Prev/next follow the photo strip in the Tab order, so Next is the last stop.
     const next = screen.getByRole('button', { name: 'Next image' });
 
     next.focus();
