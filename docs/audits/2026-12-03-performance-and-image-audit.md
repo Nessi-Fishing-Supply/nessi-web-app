@@ -651,3 +651,32 @@ pass; inlining shows the fallback font for longer, a design call); (2) the share
 of JavaScript; (3) Home as static/ISR with the viewer's own listings filtered on the client
 (field TTFB only); (4) `getClaims()` in the proxy (one fewer auth round trip per request; a
 security trade-off for the owner). Timings after this pass have not been re-measured.
+
+## Per-route CSS chunking tried and rejected (2026-12-14)
+
+`experimental.cssChunking: 'graph'` (Turbopack) was built and measured against the default, back to
+back on the same machine, over HTTP/2, five loads each, medians below. It is **not adopted**.
+
+| Build                      | Stylesheets per page | CSS gzip (raw)        |
+| -------------------------- | -------------------- | --------------------- |
+| default                    | 5 to 7               | 44 to 48 KB (311–341) |
+| `graph`                    | 11 to 16             | 29 to 34 KB (151–170) |
+| `graph`, `requestCost` 80k | 11 to 15             | 41 to 44 KB (233–257) |
+
+| Profile, page                      | FCP default → graph | LCP default → graph |
+| ---------------------------------- | ------------------- | ------------------- |
+| Slow 4G 562 ms, 4x CPU, Home       | 1.76 → 1.72 s       | 2.08 → 2.14 s       |
+| Slow 4G 562 ms, 4x CPU, listing    | 1.80 → 1.70 s       | 2.08 → 2.06 s       |
+| 150 ms / 1.6 Mbps, 4x CPU, Home    | 1.10 → 1.12 s       | 1.20 → 2.05 s       |
+| 150 ms / 1.6 Mbps, 4x CPU, listing | 0.99 → 0.87 s       | 2.15 → 2.32 s       |
+
+`graph` halves the CSS a page parses and paints about 0.1 s sooner, but the page then makes 11 to
+16 render-blocking requests instead of 5 to 7, and on a bandwidth-limited link they sit ahead of
+the hero photo: Home's LCP went from 1.2 s to 2.0 s. A higher `requestCost` gave back most of the
+byte saving without cutting the request count. Over HTTP/1.1 (six connections) the extra requests
+would cost more still. Revisit if Turbopack's grouping changes, or measure on a Vercel preview
+where HTTP/3 and edge caching apply.
+
+The default build's figures in the table are also the current timings after the second pass
+(Swiper removal, direct imports): FCP 1.76 to 1.80 s on the harsh profile over HTTP/2, 0.99 to
+1.10 s on the Lighthouse-like one; CLS 0.
