@@ -8,7 +8,7 @@
   padding: var(--spacing-100) var(--spacing-200);
   background: none;
   border: none;
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-control);
   cursor: pointer;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-700);
@@ -65,7 +65,7 @@
   color: var(--text-primary);
   background-color: var(--surface-raised);
   border: var(--border-width-hairline) solid var(--border-control);
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-control);
   box-sizing: border-box;
   min-height: var(--min-touch-target);
 
@@ -180,7 +180,7 @@
   color: var(--text-primary);
   background-color: var(--surface-raised);
   border: var(--hairline);
-  border-radius: var(--radius-300);
+  border-radius: var(--radius-control);
   box-sizing: border-box;
   min-height: var(--min-touch-target);
 

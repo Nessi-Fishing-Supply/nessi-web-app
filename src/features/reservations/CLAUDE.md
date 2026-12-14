@@ -57,6 +57,10 @@ When a reservation is created, the associated listing status is updated from `ac
   A lapsed hold does not block: the route sweeps and goes on. The write itself is
   compare-and-set against `reserved`, so a hold taken between the check and the write also
   refuses. The dashboard shows the message (`listingActionErrorDescription`).
+- **Removing a cart line ends its hold.** `DELETE /api/cart/[id]` calls
+  `releaseReservationsForListingsServer(buyer, [listing])` after the row is gone, so the listing is
+  back on sale at once instead of after the TTL. Best effort: a failed release is logged and the
+  hold lapses by itself.
 - **No direct writes.** Members have no INSERT/UPDATE/DELETE on `reservations` (policies `reservations_insert_own` / `reservations_delete_own` dropped). Holds are created only by starting a checkout.
 
 ### `release_expired_reservations()` RPC

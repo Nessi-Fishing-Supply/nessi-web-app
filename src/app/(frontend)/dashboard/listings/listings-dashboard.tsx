@@ -216,7 +216,7 @@ export default function ListingsDashboard() {
         </Button>
       </div>
 
-      <nav className={styles.tabs} aria-label="Listing status filter">
+      <nav aria-label="Listing status filter">
         <div className={styles.tabScroller}>
           {DASHBOARD_STATUS_TABS.map((tab) => {
             const count = sellerTabCount(allListings, tab);

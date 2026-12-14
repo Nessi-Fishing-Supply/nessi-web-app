@@ -38,7 +38,7 @@
   color: var(--text-primary);
   background: var(--surface-overlay);
   border: var(--border-width-field) solid var(--border-field);
-  border-radius: var(--radius-200);
+  border-radius: var(--radius-control);
   box-sizing: border-box;
 
   &:focus-visible {

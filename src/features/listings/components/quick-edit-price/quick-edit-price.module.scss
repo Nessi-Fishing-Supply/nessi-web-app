@@ -22,7 +22,7 @@
   @include cluster(null);
 
   border: var(--border-width-hairline) solid var(--border-control);
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-control);
   overflow: hidden;
 
   &:focus-within {

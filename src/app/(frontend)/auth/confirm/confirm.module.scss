@@ -69,7 +69,7 @@
   color: var(--text-primary);
   background: var(--surface-sunken);
   border: var(--border-width-hairline) solid var(--border-strong);
-  border-radius: var(--radius-200);
+  border-radius: var(--radius-control);
 
   &:focus-visible {
     @include field-focus;

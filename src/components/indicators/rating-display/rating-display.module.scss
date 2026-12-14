@@ -96,10 +96,10 @@
     font-size: var(--font-size-500);
   }
 
-  /* The count sits in the small-label idiom rather than as body text: it is metadata about the
-     number beside it, not a sentence. */
+  /* Sentence case at the size of the facts line it sits above ("9 sales · 640 followers"): an
+     uppercase label here read as a different kind of fact from the count one line down. */
   .count {
-    @include micro-label;
+    font-size: var(--font-size-500);
   }
 }
 

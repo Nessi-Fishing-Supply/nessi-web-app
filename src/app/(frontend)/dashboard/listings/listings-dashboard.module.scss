@@ -12,22 +12,15 @@
   @include page-title;
 }
 
-.tabs {
-  overflow: hidden;
-}
-
+// Wraps rather than scrolls, like the Sales tabs: every status stays in view on a phone, and a
+// scroller hid the last ones behind an edge with nothing to say they were there.
 .tabScroller {
-  @include scroll-row($gap: var(--spacing-100));
-
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: var(--spacing-100);
+  @include cluster($wrap: true, $align: null);
 }
 
 // The one chip tab (interaction.scss), shared with the other status filter row.
 .tab {
   @include chip-tab('.tabActive', '.tabCount');
-
-  scroll-snap-align: start;
 }
 
 .list {

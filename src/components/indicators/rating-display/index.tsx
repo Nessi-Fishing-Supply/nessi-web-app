@@ -13,8 +13,8 @@ interface RatingDisplayProps {
   /** How many reviews the average is drawn from. Anything under 1 renders no stars. */
   count: number;
   /**
-   * `md` (default) is the standalone form: 16px stars, the value, then the review count as an
-   * uppercase small label. `sm` is the compact inline form the design system's seller card uses,
+   * `md` (default) is the standalone form: 16px stars, the value, then the review count in
+   * sentence case ("across 8 reviews"). `sm` is the compact inline form the design system's seller card uses,
    * where the rating sits inside a running 12px line beside other facts about the seller.
    */
   size?: 'sm' | 'md';

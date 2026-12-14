@@ -28,7 +28,7 @@
   font-size: var(--font-size-500);
   color: var(--text-primary);
   background: var(--surface-overlay);
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-control);
   resize: vertical;
 
   @include field-border;

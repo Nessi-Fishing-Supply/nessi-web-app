@@ -6,6 +6,7 @@ import {
   updateCartFulfillmentServer,
   updateCartQuantityServer,
 } from '@/features/cart/services/cart-server';
+import { releaseReservationsForListingsServer } from '@/features/reservations/services/reservation-server';
 
 // Changes a cart item's quantity, or whether it is shipped or picked up locally.
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
@@ -77,7 +78,16 @@ export async function DELETE(req: Request, context: { params: Promise<{ id: stri
       );
     }
 
-    await removeFromCartServer(user.id, id);
+    const { listingId } = await removeFromCartServer(user.id, id);
+
+    // A buyer who started checkout holds the listing for 10 minutes. Taking it out of the cart
+    // ends their interest, so the hold goes now and the listing is back on sale for everyone
+    // else. Best effort: the hold lapses by itself if this write does not land.
+    try {
+      await releaseReservationsForListingsServer(user.id, [listingId]);
+    } catch (releaseError) {
+      console.error('Error releasing checkout hold for a removed cart item:', releaseError);
+    }
 
     return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {

@@ -421,19 +421,25 @@ export async function updateCartFulfillmentServer(
   return data as CartItem;
 }
 
-export async function removeFromCartServer(userId: string, cartItemId: string): Promise<void> {
+/** Removes one line and says which listing it was, so the caller can let go of a checkout hold. */
+export async function removeFromCartServer(
+  userId: string,
+  cartItemId: string,
+): Promise<{ listingId: string }> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('cart_items')
     .delete()
     .eq('id', cartItemId)
     .eq('user_id', userId)
-    .select('id')
+    .select('id, listing_id')
     .single();
 
   if (error || !data) {
     throw new Error('Cart item not found');
   }
+
+  return { listingId: data.listing_id };
 }
 
 export async function clearCartServer(userId: string): Promise<void> {
