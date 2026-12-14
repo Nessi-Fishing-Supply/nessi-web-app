@@ -103,6 +103,10 @@ delete from public.test_payments
      or id in (select payment_intent_id from e2e_checkouts)
      or payment_intent_id in (select stripe_payment_intent_id from e2e_orders)
      or id in (select stripe_payment_intent_id from e2e_orders);
+delete from public.notifications
+  where data->>'order_id' in (select id::text from e2e_orders)
+     or data->>'listing_id' in (select id::text from e2e_listings)
+     or user_id in (select id from e2e_members);
 delete from public.orders where id in (select id from e2e_orders);      -- reviews, disputes cascade
 delete from public.checkouts where id in (select id from e2e_checkouts);
 delete from public.message_threads
