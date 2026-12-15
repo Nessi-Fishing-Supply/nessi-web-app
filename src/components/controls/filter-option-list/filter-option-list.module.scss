@@ -19,6 +19,9 @@
   @include cluster(var(--spacing-300));
   @include hairline(bottom);
 
+  // Contains the hidden checkbox, so it scrolls with its row inside the filter sheet and focus
+  // can bring the row into view (same fault as Checkbox had in the address dialog).
+  position: relative;
   min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-300);
   background-color: var(--surface-overlay);
