@@ -358,7 +358,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
           </form>
         </div>
 
-        <footer className={styles.footer}>
+        <footer className={styles.footer} data-action-bar="md">
           {formError && (
             <p className={styles.formError} role="alert">
               {formError}

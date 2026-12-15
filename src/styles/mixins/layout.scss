@@ -10,7 +10,6 @@
 ///                                                       a row of children, vertically centered
 ///   @include section-header($gap: var(--spacing-300));  a heading row: title left, action right
 ///   @include centered-state($gap: var(--spacing-300));  a centered column: empty, error, done
-///   @include focus-clears-bar($height);
 ///   @include sticky-action-bar(
 ///     $clears-pill: true,                                sits above the floating tab bar
 ///     $ground: var(--surface-overlay)
@@ -70,7 +69,9 @@
 /// The fixed bottom bar on a phone (cart, listing purchase bar, checkout, the wizards). With
 /// `$clears-pill` it sits above the floating tab bar and pads with `--shell-bottom-safe`; on a
 /// route that opts out of the tab bar pass `false` and it sits on the viewport edge. Stacking is
-/// `--z-sticky`; hiding it at a breakpoint is the caller's call.
+/// `--z-sticky`; hiding it at a breakpoint is the caller's call. The element also carries
+/// `data-action-bar` (`lg`: fixed below lg; `md`: fixed below md) so the document's
+/// `scroll-padding-bottom` (globals.scss) stops a focused control above the bar, not under it.
 @mixin sticky-action-bar($clears-pill: true, $ground: var(--surface-overlay)) {
   position: fixed;
   right: 0;
@@ -85,16 +86,6 @@
     bottom: var(--shell-bottom-inset);
   } @else {
     bottom: 0;
-  }
-}
-
-/// On the page that owns a fixed bottom bar: a control scrolled into view by keyboard focus stops
-/// `$height` above the viewport floor, clear of the bar, not underneath it. The document's own
-/// `scroll-padding-bottom` only knows about the floating tab bar. `:where` keeps it at zero
-/// specificity; the margin is inert for anything that is already in view.
-@mixin focus-clears-bar($height) {
-  :where(a, button, input, select, textarea, summary, [tabindex]) {
-    scroll-margin-bottom: $height;
   }
 }
 

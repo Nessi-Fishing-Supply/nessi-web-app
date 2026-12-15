@@ -401,7 +401,7 @@ export function ListingBuyActions({
       )}
       {/* Sticky purchase bar — mobile only, hidden for own member listings and shop context */}
       {!isSold && !isOwnListing && !isShopContext && buyScrolledAway && (
-        <div className={styles.stickyBar}>
+        <div className={styles.stickyBar} data-action-bar="lg">
           <div className={styles.stickyPrice}>{formatPrice(listing.price_cents)}</div>
           <AddToCartButton
             listingId={listing.id}

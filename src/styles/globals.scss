@@ -186,6 +186,11 @@ body {
 
   // pill height + its 16px bottom offset + 12px breathing room (kept short so Prettier never wraps it)
   --shell-pill-clearance: calc(var(--height-nav-bottom) + var(--spacing-400) + var(--spacing-300));
+
+  // a page's fixed action bar plus 8px and the home indicator, for the document's scroll padding
+  // (see data-action-bar below)
+  --action-bar-height: calc(var(--height-purchase-bar) + var(--spacing-200));
+  --action-bar-clearance: calc(var(--action-bar-height) + env(safe-area-inset-bottom, 0px));
 }
 
 body.hasBottomBar {
@@ -233,6 +238,33 @@ html:has(> body.hasBottomBar) {
   }
 
   html:has(> body.hasBottomBar) {
+    scroll-padding-bottom: 0;
+  }
+}
+
+// A page's own fixed action bar (the `sticky-action-bar` mixin: purchase bar, cart, checkout, the
+// listing wizards) covers the viewport floor too, above the tab bar where there is one. Chrome
+// decides whether a focused control needs scrolling from this padding alone (a `scroll-margin` on
+// the control is ignored for that test), so the bar has to be counted here or a focused link can
+// sit underneath it. The bar marks itself with `data-action-bar`: `md` or `lg`, the breakpoint
+// where it stops being fixed.
+html:has(> body [data-action-bar]) {
+  scroll-padding-bottom: var(--action-bar-clearance);
+}
+
+html:has(> body.hasBottomBar [data-action-bar]) {
+  scroll-padding-bottom: calc(var(--shell-pill-clearance) + var(--action-bar-clearance));
+}
+
+@include breakpoint(md) {
+  html:has(> body [data-action-bar='md']) {
+    scroll-padding-bottom: 0;
+  }
+}
+
+@include breakpoint(lg) {
+  html:has(> body [data-action-bar]),
+  html:has(> body.hasBottomBar [data-action-bar]) {
     scroll-padding-bottom: 0;
   }
 }

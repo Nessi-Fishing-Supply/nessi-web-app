@@ -642,7 +642,7 @@ export default function CheckoutFlow() {
         </aside>
       </div>
 
-      <div className={styles.bar}>
+      <div className={styles.bar} data-action-bar="lg">
         <div className={styles.barTotal}>
           <span className={styles.barLabel}>
             {summaryNumbers.shippingCents === null ? 'Subtotal' : 'Total'}

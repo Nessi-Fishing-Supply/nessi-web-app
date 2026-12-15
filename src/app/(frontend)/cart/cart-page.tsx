@@ -184,7 +184,7 @@ function CartView({
         variant="destructive"
       />
 
-      <div className={styles.stickyBar}>
+      <div className={styles.stickyBar} data-action-bar="lg">
         {heldNote && <p className={styles.stickyBarNote}>{heldNote}</p>}
         <div className={styles.stickyBarContent}>
           <div className={styles.stickyBarPrice}>

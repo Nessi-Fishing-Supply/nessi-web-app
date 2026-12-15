@@ -3,6 +3,10 @@
 .checkboxWrapper {
   @include cluster(null, $wrap: true);
 
+  // Contains the hidden input below. Without it the input's containing block was an ancestor
+  // outside any scrolling panel the checkbox sat in (the address dialog), so it never moved with
+  // the content and focusing it could not scroll the checkbox into view.
+  position: relative;
   margin-bottom: var(--spacing-400);
 }
 
