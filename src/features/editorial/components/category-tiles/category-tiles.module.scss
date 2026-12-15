@@ -6,6 +6,7 @@
 .row {
   @include list-reset;
   @include scroll-row;
+  @include snap-to-focus;
 
   display: grid;
   grid-auto-flow: column;

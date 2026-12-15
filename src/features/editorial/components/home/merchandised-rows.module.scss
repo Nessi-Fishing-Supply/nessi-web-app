@@ -46,6 +46,7 @@
 .track {
   @include list-reset;
   @include scroll-row($gap: var(--spacing-200));
+  @include snap-to-focus;
 
   display: grid;
   grid-auto-flow: column;

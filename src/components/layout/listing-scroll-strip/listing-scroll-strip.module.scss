@@ -80,6 +80,8 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 
+  @include snap-to-focus;
+
   &::-webkit-scrollbar {
     display: none;
   }

@@ -60,6 +60,7 @@
 .feed {
   @include list-reset;
   @include scroll-row($gap: null);
+  @include snap-to-focus;
 
   display: grid;
   grid-auto-flow: column;
