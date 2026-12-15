@@ -10,6 +10,7 @@
 ///                                                       a row of children, vertically centered
 ///   @include section-header($gap: var(--spacing-300));  a heading row: title left, action right
 ///   @include centered-state($gap: var(--spacing-300));  a centered column: empty, error, done
+///   @include focus-clears-bar($height);
 ///   @include sticky-action-bar(
 ///     $clears-pill: true,                                sits above the floating tab bar
 ///     $ground: var(--surface-overlay)
@@ -84,6 +85,16 @@
     bottom: var(--shell-bottom-inset);
   } @else {
     bottom: 0;
+  }
+}
+
+/// On the page that owns a fixed bottom bar: a control scrolled into view by keyboard focus stops
+/// `$height` above the viewport floor, clear of the bar, not underneath it. The document's own
+/// `scroll-padding-bottom` only knows about the floating tab bar. `:where` keeps it at zero
+/// specificity; the margin is inert for anything that is already in view.
+@mixin focus-clears-bar($height) {
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-bottom: $height;
   }
 }
 

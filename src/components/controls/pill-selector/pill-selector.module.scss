@@ -9,6 +9,10 @@
   padding-bottom: var(--spacing-200);
   scrollbar-width: none;
 
+  // The last pills cannot reach their start snap point, so a focused one was pulled back off the
+  // right edge.
+  @include snap-to-focus;
+
   &::-webkit-scrollbar {
     display: none;
   }

@@ -9,6 +9,8 @@
 
   padding-bottom: var(--height-purchase-bar);
 
+  @include focus-clears-bar(var(--height-purchase-bar));
+
   @include breakpoint(lg) {
     padding-bottom: var(--spacing-800);
   }
