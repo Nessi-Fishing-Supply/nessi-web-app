@@ -88,6 +88,12 @@ statement about that phase, never about the program's goal above.
   or real content), in the server HTML, and CLS < 0.1 with no footer shift
   (`e2e/perf/perf.spec.ts`); timings go to `e2e/.results/perf-report.json`.
 - **DB generate types:** `pnpm db:types`
+- **Demo:** `pnpm demo:reset` returns the local database to the known walkthrough state (every
+  migration from zero, `seed.sql`, then the seeds in `supabase/seeds/` in order; about 30 seconds;
+  local only). `pnpm demo:build` + `pnpm demo:serve` build and serve a production build on :3001
+  with test payments and the component library on. `pnpm demo:capture` rehearses the six
+  walkthrough sections at phone and desktop width and screenshots every step
+  (`e2e/demo/walkthrough.spec.ts`), resetting the database before each viewport and at the end.
 
 Package manager is **pnpm** (v10.13.1). Do not use npm or yarn.
 

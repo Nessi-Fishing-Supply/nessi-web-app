@@ -26,6 +26,35 @@ const perfProject = {
   },
 };
 
+/**
+ * Walkthrough capture (e2e/demo): the five journeys a team demo walks, as the seeded personas,
+ * with a screenshot at every step. Only defined when `E2E_DEMO=1` (`pnpm demo:capture`, which
+ * resets the local database before each viewport). It spends the seeded state it walks (it buys,
+ * ships and reviews seeded items), so it never runs beside the journeys above.
+ */
+const demoProjects = [
+  {
+    name: 'demo-phone',
+    testDir: './demo',
+    use: {
+      ...devices['iPhone 13'],
+      browserName: 'chromium' as const,
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      hasTouch: true,
+      isMobile: true,
+    },
+  },
+  {
+    name: 'demo-desktop',
+    testDir: './demo',
+    use: {
+      ...devices['Desktop Chrome'],
+      viewport: { width: 1440, height: 900 },
+    },
+  },
+];
+
 export default defineConfig({
   testDir: './specs',
   // Deletes the accounts, listings and orders the run created (local database only).
@@ -35,7 +64,7 @@ export default defineConfig({
   timeout: 6 * 60_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
-  workers: process.env.E2E_PERF === '1' ? 1 : 2,
+  workers: process.env.E2E_PERF === '1' || process.env.E2E_DEMO === '1' ? 1 : 2,
   retries: 0,
   forbidOnly: !!process.env.CI,
   reporter: [['list'], ['html', { outputFolder: './.report', open: 'never' }]],
@@ -67,5 +96,6 @@ export default defineConfig({
       },
     },
     ...(process.env.E2E_PERF === '1' ? [perfProject] : []),
+    ...(process.env.E2E_DEMO === '1' ? demoProjects : []),
   ],
 });

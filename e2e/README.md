@@ -45,6 +45,19 @@ Another server: `E2E_BASE_URL=http://localhost:3002 pnpm e2e`. Another mail catc
 Failures keep a trace and screenshots in `e2e/.results/` and an HTML report in `e2e/.report/`
 (`pnpm exec playwright show-report e2e/.report`); both are git-ignored.
 
+## Walkthrough capture (`e2e/demo`)
+
+`pnpm demo:capture` runs `e2e/demo/walkthrough.spec.ts`: the journeys a team demo walks, as the
+seeded personas (Dana buys, Priya ships), with a screenshot at every step in
+`audit-captures/walkthrough/<phone|desktop>/<journey>/`. It is a rehearsal as much as a picture
+source: a step that no longer works fails here first.
+
+Unlike the journeys above it spends the seeded state (it buys, ships and reviews seeded items), so
+the command resets the local database with `pnpm demo:reset` before each viewport and once more at
+the end. The projects exist only under `E2E_DEMO=1`, so `pnpm e2e` never runs them. Serve the build
+with `pnpm demo:build && pnpm demo:serve`; the design-system section skips itself on a build made
+without `NEXT_PUBLIC_COMPONENT_LIBRARY=1`.
+
 ## What the suite creates
 
 Every run creates its own members, listings, shops and orders, so the suite runs any number of

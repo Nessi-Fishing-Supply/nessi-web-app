@@ -33,6 +33,7 @@ import {
   HiX,
 } from 'react-icons/hi';
 import Image from 'next/image';
+import { isComponentLibraryEnabled } from './library-enabled';
 
 // ── Shared controls ──────────────────────────────────────────────
 import Button from '@/components/controls/button';
@@ -475,7 +476,8 @@ export default function ComponentShowcase() {
     [],
   );
 
-  if (process.env.NODE_ENV === 'production') {
+  // Both values are inlined at build time, so the reads have to be spelled out here.
+  if (!isComponentLibraryEnabled(process.env.NODE_ENV, process.env.NEXT_PUBLIC_COMPONENT_LIBRARY)) {
     return (
       <div className={styles.guard}>
         <h1>Not available</h1>
