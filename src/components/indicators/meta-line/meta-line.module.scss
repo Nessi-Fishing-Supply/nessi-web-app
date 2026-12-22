@@ -6,8 +6,11 @@
 // The row is pulled left by one gutter and the line clips horizontally, so the first part of every
 // line, whichever line it is, has its gutter (and its middot) outside the box. That is the only
 // way to hide a separator at a wrap: CSS cannot otherwise tell which item starts a line.
+// The gutter suits small meta text. A line set in larger type passes a wider one through
+// `--meta-line-gutter` on its own class (the sold date on a listing), or its middot touches the
+// words on both sides.
 .line {
-  --meta-gutter: var(--spacing-300);
+  --meta-gutter: var(--meta-line-gutter, var(--spacing-300));
 
   display: block;
   margin: 0;

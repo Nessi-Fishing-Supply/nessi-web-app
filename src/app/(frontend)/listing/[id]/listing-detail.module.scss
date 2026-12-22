@@ -182,6 +182,9 @@
 
 // "Sold · Dec 3, 2026" sits where the live price was, and is set as quietly as the notice below it.
 .soldLine {
+  // Display-size type: the default meta gutter left "Sold·Dec 20" with no air around the middot.
+  --meta-line-gutter: var(--spacing-600);
+
   font-size: var(--font-size-1300);
   font-weight: var(--font-weight-700);
   line-height: var(--line-height-100);

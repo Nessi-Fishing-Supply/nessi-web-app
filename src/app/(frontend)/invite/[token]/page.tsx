@@ -1,9 +1,9 @@
 import { type Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { createAdminClient } from '@/libs/supabase/admin';
 import { createClient } from '@/libs/supabase/server';
 import { InviteAccept } from '@/features/shops/components/invite-accept';
 import type { InvitePageData } from '@/features/shops/types/invite';
+import { loadInvitePage } from './load-invite-page';
 
 interface Props {
   params: Promise<{ token: string }>;
@@ -11,36 +11,17 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { token } = await params;
-  const supabase = createAdminClient();
-  const { data } = await supabase
-    .from('shop_invites')
-    .select('shops(shop_name)')
-    .eq('token', token)
-    .single();
-  const shopName = (data?.shops as { shop_name: string } | null)?.shop_name;
+  const invite = await loadInvitePage(token);
+  const shopName = (invite?.shops as { shop_name: string } | null)?.shop_name;
   return { title: shopName ? `Join ${shopName}` : 'Shop invitation' };
 }
 
 export default async function InvitePage({ params }: Props) {
   const { token } = await params;
-  const adminClient = createAdminClient();
   const serverClient = await createClient();
 
-  // Fetch invite with related data — admin client bypasses RLS (invitee not yet a member)
-  const { data: invite } = await adminClient
-    .from('shop_invites')
-    .select(
-      `
-      token,
-      status,
-      expires_at,
-      shops ( shop_name, avatar_url ),
-      shop_roles ( name ),
-      members!shop_invites_invited_by_fkey ( first_name, last_name )
-    `,
-    )
-    .eq('token', token)
-    .single();
+  // The layout has already answered 404 for an unknown token; this is the same cached lookup.
+  const invite = await loadInvitePage(token);
 
   if (!invite) notFound();
 

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, it, expect, vi } from 'vitest';
 
 /**
- * A bad listing, shop, member or category URL must answer HTTP 404, not 200.
+ * A bad listing, shop, member, category or shop-invite URL must answer HTTP 404, not 200.
  *
  * Next fixes the status when the response starts streaming, and rendering a `loading.tsx`
  * fallback starts it (node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/
@@ -78,7 +78,8 @@ describe('not-found status for dynamic routes', () => {
     await expect(CategoryLayout(props('slug', 'rods'))).resolves.toBe('page');
   });
 
-  for (const dir of [...SEGMENTS.map((s) => s.dir), 'category/[slug]']) {
+  // The invite layout's own lookup is tested beside it (invite/[token]/__tests__/layout.test.tsx).
+  for (const dir of [...SEGMENTS.map((s) => s.dir), 'category/[slug]', 'invite/[token]']) {
     it(`has no loading boundary above ${dir}/layout.tsx, and keeps one below it`, () => {
       expect(existsSync(path.join(FRONTEND, dir, 'layout.tsx'))).toBe(true);
       expect(existsSync(path.join(FRONTEND, dir, 'loading.tsx'))).toBe(true);

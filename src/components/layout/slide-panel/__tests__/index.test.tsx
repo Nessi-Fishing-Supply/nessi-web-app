@@ -1,6 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import SlidePanel from '../index';
 
 function stubMatchMedia(matches: boolean) {
@@ -152,5 +153,38 @@ describe('SlidePanel at lg and up', () => {
     expect(document.body.style.overflow).toBe('');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+// A page that is server-rendered with the panel already open (an order link) hydrates before the
+// breakpoint is known. The panel used to open as a dialog for that one commit and close again when
+// the breakpoint resolved to desktop; closing handed focus "back" to the page heading, which put a
+// focus ring around the `<h1>` on every fresh load of an order or a sale at desktop width.
+describe('SlidePanel hydrating at lg with the panel already open', () => {
+  beforeEach(() => stubMatchMedia(true));
+
+  it('never opens as a dialog, so focus and scroll are left alone', async () => {
+    const ui = (
+      <main id="main-content">
+        <h1>Your orders</h1>
+        <SlidePanel isOpen onClose={vi.fn()} ariaLabel="Order details">
+          <p>Body</p>
+        </SlidePanel>
+      </main>
+    );
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    container.innerHTML = renderToString(ui);
+
+    await act(async () => {
+      render(ui, { container, hydrate: true });
+    });
+
+    const heading = screen.getByRole('heading', { name: 'Your orders' });
+    expect(heading).not.toHaveFocus();
+    expect(heading).not.toHaveAttribute('tabindex');
+    expect(document.body.style.overflow).toBe('');
+    expect(screen.getByRole('region', { name: 'Order details' })).toHaveTextContent('Body');
+    container.remove();
   });
 });

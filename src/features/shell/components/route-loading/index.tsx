@@ -11,9 +11,10 @@ import styles from './route-loading.module.scss';
  *
  * There is deliberately no `(frontend)/loading.tsx`. A loading boundary at the group's root wraps
  * every page in `<Suspense>`, and once its fallback streams the response is committed to HTTP 200,
- * so a `notFound()` from a bad listing, shop, member or category URL still answered 200. Those
- * four routes resolve existence in their segment `layout.tsx`, above their own `loading.tsx`, so
- * a missing one fails before anything streams and gets a real 404. Home therefore has no route
+ * so a `notFound()` from a bad listing, shop, member, category or shop-invite URL still answered
+ * 200. Those five routes resolve existence in their segment `layout.tsx`, above their own
+ * `loading.tsx` (and with no `loading.tsx` in the folder above), so a missing one fails before
+ * anything streams and gets a real 404. Home therefore has no route
  * fallback by design; its sections render their own skeletons.
  */
 export default function RouteLoading() {
