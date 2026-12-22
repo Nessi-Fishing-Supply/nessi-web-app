@@ -8,7 +8,8 @@
 -- after migration 20261201000500_listing_attributes_pickup.sql. It fills believable per-category
 -- attributes (`listings.attributes`, schema in src/features/listings/config/attributes.ts) on the
 -- seeded listings, and makes every seeded watercraft listing offer local pickup at its
--- city and state. The 17ft bass boat on its trailer becomes pickup only.
+-- city and state. The 17ft bass boat on its trailer and the two hard-shell kayaks become pickup
+-- only.
 --
 -- Every value here is valid against the config: a listing page renders only what validates, and
 -- the sell wizard would refuse anything else on the seller's next edit. Listings not named here
@@ -123,10 +124,17 @@ SET local_pickup = true
 WHERE category = 'watercraft'
   AND (id::text LIKE 'b00000%' OR id::text LIKE 'a00000%');
 
--- A 17ft boat on its trailer does not ship: pickup only.
+-- A 17ft boat on its trailer does not ship: pickup only. Nor do the two hard-shell kayaks: the
+-- density seed lists them as buyer-paid shipping with no price, which the app refuses to publish
+-- ("Add what the buyer pays for shipping") and refuses at checkout. Pickup only is also what a
+-- seller of a 10 or 12 foot kayak would choose.
 UPDATE public.listings
 SET shipping_paid_by = NULL,
     shipping_price_cents = NULL
-WHERE id = 'b0000054-0000-4000-8000-000000000054';
+WHERE id IN (
+  'b0000054-0000-4000-8000-000000000054',
+  'b0000055-0000-4000-8000-000000000055',
+  'b0000056-0000-4000-8000-000000000056'
+);
 
 COMMIT;

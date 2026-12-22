@@ -471,7 +471,7 @@ VALUES
    now() - interval '2 days 5 hours', NULL, now() - interval '2 days 5 hours'),
   -- edge case: one-line description
   ('b0000029-0000-4000-8000-000000000029', 'Stimulators, half dozen, fished once',
-   'They float.',
+   'They float. Size 12, orange bodies, hackle still stiff.',
    'flies', 'good', 1800, 'active', '55550004-0000-4000-8000-000000000004',
    '55550004-0000-4000-8000-000000000004', NULL, true, false, 'Umpqua', NULL,
    'Lyons', 'CO', 3, 61, 1, 'buyer', 400,
@@ -876,6 +876,9 @@ WHERE id::text LIKE 'b00000%'
 -- which put mismatched gear on seeded listings and, on a used local database, other people's test
 -- uploads. The UPDATE replaces such a borrowed photo in place on a database seeded before then;
 -- the INSERT adds the photo where it is missing. A second apply changes nothing.
+-- Four listings (29, 39, 57, 60) were missing from this table until 2026-12-22: on the database
+-- the table was written against they had already been bought in testing, so the guard, which reads
+-- live listings only, never saw them. The first rebuild from zero (`pnpm demo:reset`) did.
 WITH second_photo(listing_id, image_url) AS (VALUES
   ('b0000001-0000-4000-8000-000000000001', 'https://images.unsplash.com/photo-1759259639638-0202c16b9458?w=1200&q=75&fm=jpg&fit=crop'), -- spinning rod (Ugly Stik)
   ('b0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1529230117010-b6c436154f25?w=1200&q=75&fm=jpg&fit=crop'), -- spinning rod (St. Croix)
@@ -892,10 +895,12 @@ WITH second_photo(listing_id, image_url) AS (VALUES
   ('b0000023-0000-4000-8000-000000000023', 'https://images.unsplash.com/photo-1762110745505-68a0a9a10d68?w=1200&q=75&fm=jpg&fit=crop'), -- crankbait (lipless crankbait)
   ('b0000025-0000-4000-8000-000000000025', 'https://images.unsplash.com/photo-1762110807986-1f71d85df1bb?w=1200&q=75&fm=jpg&fit=crop'), -- crankbait
   ('b0000026-0000-4000-8000-000000000026', 'https://images.unsplash.com/photo-1592928230658-87ab4b4141a6?w=1200&q=75&fm=jpg&fit=crop'), -- spoons (the spoon lot, second photo)
+  ('b0000029-0000-4000-8000-000000000029', 'https://images.unsplash.com/photo-1590003789453-9bec53d5d499?w=1200&q=75&fm=jpg&fit=crop'), -- dry flies (the Parachute Adams listing's photo)
   ('b0000031-0000-4000-8000-000000000031', 'https://images.unsplash.com/photo-1687873560542-c89c0605ef44?w=1200&q=75&fm=jpg&fit=crop'), -- dry flies (stimulators)
   ('b0000035-0000-4000-8000-000000000035', 'https://images.unsplash.com/photo-1689709112699-779cbf0eb1f5?w=1200&q=75&fm=jpg&fit=crop'), -- landing net (wooden net)
   ('b0000036-0000-4000-8000-000000000036', 'https://images.unsplash.com/photo-1783464553842-96bec1c4d8e7?w=1200&q=75&fm=jpg&fit=crop'), -- terminal tackle (the Plano set, second photo)
   ('b0000038-0000-4000-8000-000000000038', 'https://images.unsplash.com/photo-1502312288937-ab7650a1ed41?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other cast net
+  ('b0000039-0000-4000-8000-000000000039', 'https://images.unsplash.com/photo-1716984313065-977c85f8cdb2?w=1200&q=75&fm=jpg&fit=crop'), -- fly line (the other fly line listing's photo)
   ('b0000040-0000-4000-8000-000000000040', 'https://images.unsplash.com/photo-1692617986895-383082fe0f84?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other braid
   ('b0000041-0000-4000-8000-000000000041', 'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1200&q=75&fm=jpg&fit=crop'), -- fly line (the Amplitude listing's photo)
   ('b0000042-0000-4000-8000-000000000042', 'https://images.unsplash.com/photo-1692617986895-383082fe0f84?w=1200&q=75&fm=jpg&fit=crop'), -- line spool (PowerPro braid)
@@ -909,8 +914,10 @@ WITH second_photo(listing_id, image_url) AS (VALUES
   ('b0000051-0000-4000-8000-000000000051', 'https://images.unsplash.com/photo-1764182160030-f274751838a3?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other flasher
   ('b0000052-0000-4000-8000-000000000052', 'https://images.unsplash.com/photo-1676396096916-4d1849f66e45?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other GPS
   ('b0000053-0000-4000-8000-000000000053', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop'), -- fish finder (Lowrance Hook)
+  ('b0000057-0000-4000-8000-000000000057', 'https://images.unsplash.com/photo-1762654514822-74b2d444814a?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other float tube
   ('b0000058-0000-4000-8000-000000000058', 'https://images.unsplash.com/photo-1503145854865-b4fb2ab87e1b?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other bait gear
-  ('b0000059-0000-4000-8000-000000000059', 'https://images.unsplash.com/photo-1761171865044-f6f959fd07ea?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy') -- own photo, square crop: no other rod rack
+  ('b0000059-0000-4000-8000-000000000059', 'https://images.unsplash.com/photo-1761171865044-f6f959fd07ea?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other rod rack
+  ('b0000060-0000-4000-8000-000000000060', 'https://images.unsplash.com/photo-1632862316541-0b75b0126544?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy') -- own photo, square crop: no other books
 ), replaced AS (
   UPDATE public.listing_photos p
   SET image_url = s.image_url, thumbnail_url = NULL
