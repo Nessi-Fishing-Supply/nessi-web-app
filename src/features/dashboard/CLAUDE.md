@@ -209,7 +209,8 @@ CTA never flashes.
 
 Seventeen fields, all pure reductions over query payloads the hub already holds:
 
-`activeListings`, `draftListings` (listing `status`), `totalViews` (Σ `view_count`), `totalWatchers`
+`activeListings` (`active`, or `reserved` by a checkout hold, as the listings page's Active tab
+counts; the hub's number comes from `get_dashboard_summary`), `draftListings`, `totalViews` (Σ `view_count`), `totalWatchers`
 (Σ `watcher_count`), `toShip` (seller orders with `status === 'paid'`), `pendingEscrowCents`
 (Σ `amount_cents − nessi_fee_cents` where `escrow_status === 'held'`), `salesThisMonth` /
 `salesLastMonth` / `salesTrend`, `salesCount` (`sellerOrders.length`), `weeklyOrders`

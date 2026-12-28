@@ -1,7 +1,10 @@
 import styles from './doodle.module.scss';
 import { Plate, Ticks } from './plate';
 
-/** A payment card with a cross on it: the payment did not go through. */
+/**
+ * A payment card with a red cross on it: the payment did not go through. Red takes the place of
+ * the orange part here alone, because this state reports a failure.
+ */
 export function DeclinedDoodle() {
   return (
     <Plate>
@@ -11,8 +14,8 @@ export function DeclinedDoodle() {
         <rect className={styles.ink} x="14" y="45" width="80" height="11" stroke="none" />
         <path d="M26 71h20" />
       </g>
-      <circle className={styles.accent} cx="90" cy="86" r="15" />
-      <path d="M84 80l12 12M96 80L84 92" />
+      <circle className={styles.alert} cx="90" cy="84" r="18" />
+      <path className={styles.cut} d="M83 77l14 14M97 77L83 91" />
     </Plate>
   );
 }

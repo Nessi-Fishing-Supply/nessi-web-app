@@ -35,11 +35,15 @@ declare
   shop1 constant uuid := '66660001-0000-4000-8000-000000000001';
   failed boolean;
   held uuid;
+  live integer;
 begin
   -- A live hold by Priya on one of shop 1's active listings (as postgres, before any role switch).
   select id into held from public.listings where shop_id = shop1 and status = 'active' limit 1;
   insert into public.reservations (listing_id, reserved_by, reserved_until)
   values (held, priya, now() + interval '10 minutes');
+  select count(*) into live from public.listings
+  where shop_id = shop1 and status = 'active' and deleted_at is null;
+  update public.listings set status = 'reserved' where id = held;
 
   -- Anonymous: refused.
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
@@ -79,6 +83,8 @@ begin
   s := public.get_dashboard_summary(shop1);
   perform pg_temp.assert(jsonb_array_length(s -> 'seller_orders') = 10, 'owner sees the shop''s 10 sales');
   perform pg_temp.assert(s -> 'pending_invites' <> 'null'::jsonb, 'owner sees pending invites');
+  perform pg_temp.assert(
+    (s -> 'listings' ->> 'active')::integer = live, 'a listing on hold still counts as active');
   perform pg_temp.assert(s -> 'saved' = 'null'::jsonb, 'no member-only blocks in shop context');
 
   -- Manager (Orders, Listings, Messaging; not Members).

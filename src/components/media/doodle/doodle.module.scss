@@ -33,6 +33,12 @@
   fill: var(--fill-accent);
 }
 
+// In place of the orange part, solid red: something failed.
+.alert {
+  stroke: var(--text-error);
+  fill: var(--text-error);
+}
+
 // A line drawn across an inked part, in the paper's color. The frame names its paper
 // (`--art-ground`); unnamed, it is the page.
 .cut {

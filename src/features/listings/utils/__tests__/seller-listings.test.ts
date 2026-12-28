@@ -165,6 +165,13 @@ describe('draftProgress', () => {
     expect(progress.isComplete).toBe(false);
   });
 
+  it('takes a short title as a title: there is no minimum length', () => {
+    expect(draftProgress(make({ status: 'draft', title: 'Sage X' })).missing).not.toContain(
+      'title',
+    );
+    expect(draftProgress(make({ status: 'draft', title: '  ' })).missing).toContain('title');
+  });
+
   it('still reads a draft saved under the earlier "Untitled draft" as having no title', () => {
     const progress = draftProgress(make({ status: 'draft', title: 'Untitled draft' }));
     expect(progress.missing).toContain('title');

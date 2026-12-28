@@ -13,7 +13,7 @@
  *   where one thing passes behind another, its line simply stops. Two fills only. `ink` is a
  *   part filled solid with the line's own green, with `cut` for a line drawn across it in the
  *   paper's color (`--art-ground`, the page unless the frame says otherwise); `accent` is the one
- *   small orange part a drawing is allowed.
+ *   small orange part a drawing is allowed (solid red, `alert`, on the declined payment only).
  * - One mark of attention. `Ticks`: three short strokes fanning from a point in the open corner
  *   of the plate, the way a doodle says "look".
  * - Still. Nothing animates, in or otherwise.

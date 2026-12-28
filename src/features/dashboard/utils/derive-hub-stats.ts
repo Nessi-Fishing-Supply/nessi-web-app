@@ -111,7 +111,8 @@ export function deriveHubStats({
   let totalViews = 0;
   let totalWatchers = 0;
   for (const listing of listings) {
-    if (listing.status === 'active') activeListings += 1;
+    // A hold is a buyer paying for an active listing: it stays Active, as on the listings page.
+    if (listing.status === 'active' || listing.status === 'reserved') activeListings += 1;
     else if (listing.status === 'draft') draftListings += 1;
     totalViews += listing.view_count ?? 0;
     totalWatchers += listing.watcher_count ?? 0;

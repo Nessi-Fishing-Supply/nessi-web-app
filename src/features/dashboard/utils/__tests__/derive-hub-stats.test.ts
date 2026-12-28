@@ -62,6 +62,18 @@ describe('deriveHubStats', () => {
     expect(stats.awaitingConfirmation).toBe(0);
   });
 
+  it('counts a listing on hold as active, like the Active tab it links to', () => {
+    const stats = deriveHubStats({
+      now: NOW,
+      listings: [
+        makeListing({ id: 'a', status: 'active' }),
+        makeListing({ id: 'b', status: 'reserved' }),
+        makeListing({ id: 'c', status: 'sold' }),
+      ],
+    });
+    expect(stats.activeListings).toBe(2);
+  });
+
   it('counts active/draft listings and sums views and watchers', () => {
     const stats = deriveHubStats({
       now: NOW,

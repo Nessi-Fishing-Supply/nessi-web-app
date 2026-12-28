@@ -153,7 +153,7 @@ export function draftProgress(listing: ListingWithPhotos): DraftProgress {
   const hasPickupArea = !!listing.location_city?.trim() && !!listing.location_state;
 
   if ((listing.listing_photos?.length ?? 0) < 2) gaps.push({ gap: 'photos', step: 1 });
-  if (title.length < 10 || isUntitledDraftTitle(title)) gaps.push({ gap: 'title', step: 3 });
+  if (title === '' || isUntitledDraftTitle(title)) gaps.push({ gap: 'title', step: 3 });
   if (description.length < 20) gaps.push({ gap: 'description', step: 3 });
   if ((listing.price_cents ?? 0) < 100) gaps.push({ gap: 'price', step: 4 });
 
