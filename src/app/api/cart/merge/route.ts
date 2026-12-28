@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error merging guest cart:', error);
     return NextResponse.json(
-      { error: 'Failed to merge guest cart' },
+      { error: 'Couldn’t merge guest cart' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

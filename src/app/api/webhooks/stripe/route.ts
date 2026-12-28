@@ -2,12 +2,12 @@ import { NextResponse } from 'next/server';
 
 import { handleStripeEvent } from '@/features/webhooks/handlers/stripe/registry';
 import {
-  insertWebhookEvent,
+  claimWebhookEvent,
   isEventAlreadyProcessed,
   markEventFailed,
   markEventProcessed,
 } from '@/features/webhooks/services/event-logger';
-import { getStripe } from '@/libs/stripe/client';
+import { getStripe, isStripeConfigured } from '@/libs/stripe/client';
 
 // Receive and process incoming Stripe webhook events
 export async function POST(request: Request) {
@@ -16,6 +16,13 @@ export async function POST(request: Request) {
 
   if (!signature) {
     return NextResponse.json({ error: 'Missing signature' }, { status: 400 });
+  }
+
+  if (!isStripeConfigured() || !process.env.STRIPE_WEBHOOK_SECRET) {
+    return NextResponse.json(
+      { error: 'Payments are not configured', code: 'payments_not_configured' },
+      { status: 503 },
+    );
   }
 
   const stripe = getStripe();
@@ -32,10 +39,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true });
   }
 
-  try {
-    await insertWebhookEvent(event.id, event.type, 'stripe', event);
-  } catch {
-    // Unique constraint violation — concurrent delivery of the same event
+  // Record the event, or take back one that failed before. False: another delivery owns it.
+  const claimed = await claimWebhookEvent(event.id, event.type, 'stripe', event);
+  if (!claimed) {
     return NextResponse.json({ received: true });
   }
 
@@ -45,7 +51,14 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     console.error('Stripe webhook handler failed:', error);
-    await markEventFailed(event.id, message);
+    try {
+      await markEventFailed(event.id, message);
+    } catch (markError) {
+      console.error('Couldn’t record the failed webhook event:', markError);
+    }
+    // Non-2xx so Stripe delivers it again. Handlers are idempotent and permanent failures are
+    // settled inside them (refunded) rather than thrown, so a retry only ever finishes the job.
+    return NextResponse.json({ error: 'Handler failed' }, { status: 500 });
   }
 
   return NextResponse.json({ received: true });

@@ -1,0 +1,81 @@
+@use '@/styles/ds' as *;
+
+// The storefront's in-page menu. It sticks under the app's top bar: `--shell-top-inset` is the
+// bar's height where the route shows one and 0 where it does not, so the two never overlap. It
+// stacks on the page-sticky tier, under the top bar, the tab bar and every overlay.
+.nav {
+  position: sticky;
+  top: var(--shell-top-inset);
+  z-index: var(--z-sticky);
+  margin-inline: calc(var(--gutter-page-sm) * -1);
+  border-block: var(--hairline);
+  background-color: var(--surface-page);
+
+  @include breakpoint(md) {
+    margin-inline: calc(var(--gutter-page-md) * -1);
+  }
+
+  @include breakpoint(lg) {
+    margin-inline: 0;
+  }
+}
+
+// On a phone the row runs to the screen edges and scrolls sideways; the gutter is its padding,
+// so the first link lines up with the page's text.
+.list {
+  @include list-reset;
+  @include scroll-row($snap: false, $gap: 0);
+
+  padding-inline: calc(var(--gutter-page-sm) - var(--spacing-400));
+  overscroll-behavior-x: contain;
+
+  @include breakpoint(md) {
+    padding-inline: calc(var(--gutter-page-md) - var(--spacing-400));
+  }
+
+  // In the column the first link's label starts on the column's edge.
+  @include breakpoint(lg) {
+    margin-inline: calc(var(--spacing-400) * -1);
+    padding-inline: 0;
+  }
+}
+
+.item {
+  flex: none;
+}
+
+// The Tabs row's letterform and states (interactive-tab: the warm layer as a pill clear of the
+// underline, the ink one step up, the current link absorbing both). Resting ink is
+// --text-secondary, 6.26:1 on the page ground; the current link also carries the weight and the
+// 2px underline, so color is never the only cue. The underline is drawn under the label alone,
+// not under the link's padding: the first label starts on the page column's edge, and a rule
+// that started a padding's width to its left would stick out past everything else on the page.
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-400);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+
+  @include interactive-tab($shape: underline);
+
+  // The row is a scroller, which would clip an outset ring.
+  @include focus-ring(inset);
+
+  &[aria-current] {
+    font-weight: var(--font-weight-600);
+    color: var(--text-brand);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: auto var(--spacing-400) 0;
+      height: var(--border-width-strong);
+      background-color: var(--border-brand);
+    }
+  }
+}

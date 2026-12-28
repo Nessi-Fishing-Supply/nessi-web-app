@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import CollapsibleCard from '@/components/layout/collapsible-card';
+import { useRef, useState } from 'react';
+import SettingsSection from '@/components/layout/settings-section';
 import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
 import AddressCard from '@/features/addresses/components/address-card';
@@ -13,6 +13,7 @@ import {
 } from '@/features/addresses/hooks/use-addresses';
 import { MAX_ADDRESSES } from '@/features/addresses/types/address';
 import type { Address } from '@/features/addresses/types/address';
+import { useRecoverFocus } from '@/features/shared/hooks/use-recover-focus';
 
 import styles from './address-list.module.scss';
 
@@ -26,6 +27,12 @@ export default function AddressList() {
   const [editingAddress, setEditingAddress] = useState<Address | null>(null);
 
   const atCap = addresses.length >= MAX_ADDRESSES;
+
+  // A deleted address takes its card, and the focused Delete button, with it: hand focus to
+  // "Add address" (the list's one constant control) and say what happened.
+  const listRef = useRef<HTMLDivElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  useRecoverFocus(listRef, addRef, addresses.length, 'Address removed');
 
   const handleAdd = () => {
     setEditingAddress(null);
@@ -46,15 +53,15 @@ export default function AddressList() {
     try {
       await deleteAddress.mutateAsync(addressId);
       showToast({
-        message: 'Address removed',
+        message: 'Address Removed',
         description: 'Your address has been deleted.',
         type: 'success',
         duration: 3000,
       });
     } catch {
       showToast({
-        message: 'Something went wrong',
-        description: 'Could not delete the address. Please try again.',
+        message: 'Couldn’t delete the address',
+        description: 'Check your connection and try again.',
         type: 'error',
       });
     }
@@ -64,50 +71,48 @@ export default function AddressList() {
     try {
       await setDefaultAddress.mutateAsync(addressId);
       showToast({
-        message: 'Default updated',
+        message: 'Default Updated',
         description: 'Your default address has been updated.',
         type: 'success',
         duration: 3000,
       });
     } catch {
       showToast({
-        message: 'Something went wrong',
-        description: 'Could not update the default address. Please try again.',
+        message: 'Couldn’t update the default address',
+        description: 'Check your connection and try again.',
         type: 'error',
       });
     }
   };
 
+  const saved =
+    addresses.length === 0
+      ? 'Save an address to check out faster.'
+      : `${addresses.length} of ${MAX_ADDRESSES} saved. Your default is chosen for you at checkout.`;
+
   return (
-    <CollapsibleCard title="Shipping Addresses">
-      <div className={styles.container}>
-        <div className={styles.toolbar}>
+    <div ref={listRef}>
+      <SettingsSection
+        id="addresses"
+        title="Shipping Addresses"
+        description={atCap ? `${saved} You’ve reached the ${MAX_ADDRESSES}-address limit.` : saved}
+        action={
           <Button
-            style="primary"
+            ref={addRef}
+            variant="primary"
+            size="sm"
             onClick={handleAdd}
             disabled={atCap}
-            ariaLabel="Add a new address"
+            ariaLabel="Add a New Address"
           >
-            Add address
+            Add Address
           </Button>
-          {addresses.length > 0 && (
-            <span className={styles.count}>
-              {addresses.length} of {MAX_ADDRESSES} addresses saved
-            </span>
-          )}
-          {atCap && (
-            <span className={styles.capNote}>
-              You&apos;ve reached the {MAX_ADDRESSES}-address limit.
-            </span>
-          )}
-        </div>
-
-        {addresses.length === 0 ? (
-          <p className={styles.empty}>No saved addresses yet</p>
-        ) : (
+        }
+      >
+        {addresses.length > 0 && (
           <ul className={styles.list}>
             {addresses.map((address) => (
-              <li key={address.id}>
+              <li key={address.id} className={styles.item}>
                 <AddressCard
                   address={address}
                   onEdit={handleEdit}
@@ -122,9 +127,9 @@ export default function AddressList() {
             ))}
           </ul>
         )}
-      </div>
+      </SettingsSection>
 
       <AddressFormModal isOpen={isModalOpen} onClose={handleModalClose} address={editingAddress} />
-    </CollapsibleCard>
+    </div>
   );
 }

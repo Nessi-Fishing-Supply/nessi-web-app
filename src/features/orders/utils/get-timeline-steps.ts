@@ -1,6 +1,7 @@
 import type { TimelineStep } from '@/features/orders/components/order-timeline';
 import type { OrderWithListing, OrderStatus } from '@/features/orders/types/order';
 import { TIMELINE_STEPS } from '@/features/orders/types/order';
+import { formatDate } from '@/features/shared/utils/dates';
 
 const STATUS_TO_STEP_INDEX: Record<string, number> = {
   paid: 0,
@@ -16,13 +17,24 @@ export function getTimelineSteps(order: OrderWithListing): {
   steps: TimelineStep[];
   currentStep: number;
 } {
-  const steps: TimelineStep[] = TIMELINE_STEPS.map((stepDef) => ({
-    label: stepDef.label,
-    description: stepDef.getDescription(order),
+  // A local-pickup order never ships: no Shipped step, and delivery is the handover.
+  const isPickup = order.fulfillment_method === 'pickup';
+  const defs = isPickup ? TIMELINE_STEPS.filter((d) => d.key !== 'shipped') : TIMELINE_STEPS;
+
+  const steps: TimelineStep[] = defs.map((stepDef) => ({
+    label: isPickup && stepDef.key === 'delivered' ? 'Picked Up' : stepDef.label,
+    description:
+      isPickup && stepDef.key === 'delivered'
+        ? order.delivered_at
+          ? `Picked up on ${formatDate(order.delivered_at)}`
+          : undefined
+        : stepDef.getDescription(order),
     timestamp: getTimestampForStep(stepDef.key, order),
   }));
 
-  const currentStep = STATUS_TO_STEP_INDEX[order.status] ?? 0;
+  const index = STATUS_TO_STEP_INDEX[order.status] ?? 0;
+  // Without the Shipped step every later step moves up one.
+  const currentStep = isPickup && index >= 1 ? Math.max(0, index - 1) : index;
 
   return { steps, currentStep };
 }

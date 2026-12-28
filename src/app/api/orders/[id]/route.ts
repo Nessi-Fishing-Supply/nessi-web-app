@@ -34,7 +34,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   } catch (error) {
     console.error('Error fetching order:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch order' },
+      { error: 'Couldn’t fetch order' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

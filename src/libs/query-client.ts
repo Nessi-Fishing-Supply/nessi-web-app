@@ -2,13 +2,14 @@
 
 import { isServer, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { handleContextRevocation } from '@/features/context/utils/handle-context-revocation';
-import { FetchError } from '@/libs/fetch-error';
+import { isShopAccessRevoked } from '@/libs/fetch-error';
+import { wireDashboardSummaryInvalidation } from '@/features/dashboard/utils/summary-invalidation';
 
 function makeQueryClient() {
   return new QueryClient({
     queryCache: new QueryCache({
       onError: (error) => {
-        if (error instanceof FetchError && error.status === 403) {
+        if (isShopAccessRevoked(error)) {
           handleContextRevocation();
         }
       },
@@ -27,7 +28,11 @@ export function getQueryClient() {
   if (isServer) {
     return makeQueryClient();
   } else {
-    if (!browserQueryClient) browserQueryClient = makeQueryClient();
+    if (!browserQueryClient) {
+      browserQueryClient = makeQueryClient();
+      // The hub's summary follows every change to the data it is computed from.
+      wireDashboardSummaryInvalidation(browserQueryClient);
+    }
     return browserQueryClient;
   }
 }

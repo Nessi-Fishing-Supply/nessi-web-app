@@ -1,96 +1,43 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .photosStep {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
+  @include section-header(var(--spacing-200));
 }
 
 .title {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include section-title;
 }
 
+// Placement, ink and glyph size for the quiet icon-only Button. On the --surface-overlay wizard
+// body --text-secondary is 7.63:1 (neutral-500 was 2.53:1, under even the 3:1 non-text floor).
 .guidanceButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: none;
-  padding: var(--spacing-100);
-  color: var(--color-neutral-500);
-  cursor: pointer;
-  border-radius: var(--radius-full);
-  min-height: 44px;
-  min-width: 44px;
+  color: var(--text-secondary);
 
   svg {
-    width: 22px;
-    height: 22px;
-  }
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-500);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    width: var(--size-icon-500);
+    height: var(--size-icon-500);
   }
 }
 
+// --text-secondary is 7.63:1 on --surface-overlay (neutral-500 was 2.53:1).
 .minPhotosHint {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
-}
-
-.loadingPlaceholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 160px;
-  border: 2px dashed var(--color-neutral-300);
-  border-radius: var(--radius-600);
-  background: var(--color-neutral-100);
-}
-
-.loadingText {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
-  margin: 0;
-}
-
-.guidanceTitle {
-  font-size: var(--font-size-700);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-300);
 }
 
 .guidanceList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include list-reset;
+  @include stack(var(--spacing-200));
 }
 
 .guidanceTip {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
+  @include meta-text(var(--font-size-500));
+
   padding-left: var(--spacing-300);
   position: relative;
 
@@ -98,6 +45,13 @@
     content: '•';
     position: absolute;
     left: 0;
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
+}
+
+// Why Next refused, beside the photos it is about. The summary above the step announces it.
+.error {
+  @include text-error(var(--font-size-600));
+
+  font-weight: var(--font-weight-500);
 }

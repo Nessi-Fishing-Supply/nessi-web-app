@@ -41,7 +41,9 @@ export default function DesktopSearchDropdown({
   const showOnFocusContent = query.length < 2;
 
   return (
-    <div className={styles.dropdown} aria-label="Search suggestions">
+    // No role on this div, so it cannot carry its own accessible name
+    // (aria-prohibited-attr) — the caller's wrapper already supplies one.
+    <div className={styles.dropdown}>
       {showOnFocusContent ? (
         <>
           <RecentSearches

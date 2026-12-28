@@ -31,14 +31,14 @@ export async function createNotificationServer(
     .select()
     .single();
 
-  if (error) throw new Error(`Failed to create notification: ${error.message}`);
+  if (error) throw new Error(`Couldn’t create notification: ${error.message}`);
 
   const { count, error: countError } = await (supabase as any)
     .from('notifications')
     .select('*', { count: 'exact', head: true })
     .eq('user_id', userId);
 
-  if (countError) throw new Error(`Failed to count notifications: ${countError.message}`);
+  if (countError) throw new Error(`Couldn’t count notifications: ${countError.message}`);
 
   if ((count ?? 0) > 100) {
     const excess = (count ?? 0) - 100;
@@ -50,8 +50,7 @@ export async function createNotificationServer(
       .order('created_at', { ascending: true })
       .limit(excess);
 
-    if (oldestError)
-      throw new Error(`Failed to fetch oldest notifications: ${oldestError.message}`);
+    if (oldestError) throw new Error(`Couldn’t fetch oldest notifications: ${oldestError.message}`);
 
     if (oldest && oldest.length > 0) {
       const ids = (oldest as { id: string }[]).map((n) => n.id);
@@ -61,7 +60,7 @@ export async function createNotificationServer(
         .delete()
         .in('id', ids);
 
-      if (deleteError) throw new Error(`Failed to prune notifications: ${deleteError.message}`);
+      if (deleteError) throw new Error(`Couldn’t prune notifications: ${deleteError.message}`);
     }
   }
 
@@ -83,7 +82,7 @@ export async function getNotificationsServer(
     .order('created_at', { ascending: false })
     .range(offset, offset + clampedLimit - 1);
 
-  if (error) throw new Error(`Failed to get notifications: ${error.message}`);
+  if (error) throw new Error(`Couldn’t get notifications: ${error.message}`);
 
   return {
     notifications: (data ?? []) as Notification[],
@@ -105,7 +104,7 @@ export async function markAsReadServer(
     .select('id')
     .maybeSingle();
 
-  if (error) throw new Error(`Failed to mark notification as read: ${error.message}`);
+  if (error) throw new Error(`Couldn’t mark notification as read: ${error.message}`);
   if (!data) throw new Error('Notification not found');
 
   return { success: true };
@@ -120,7 +119,7 @@ export async function markAllAsReadServer(userId: string): Promise<{ success: bo
     .eq('user_id', userId)
     .eq('is_read', false);
 
-  if (error) throw new Error(`Failed to mark all notifications as read: ${error.message}`);
+  if (error) throw new Error(`Couldn’t mark all notifications as read: ${error.message}`);
 
   return { success: true };
 }
@@ -134,7 +133,7 @@ export async function getUnreadCountServer(userId: string): Promise<number> {
     .eq('user_id', userId)
     .eq('is_read', false);
 
-  if (error) throw new Error(`Failed to get unread notification count: ${error.message}`);
+  if (error) throw new Error(`Couldn’t get unread notification count: ${error.message}`);
 
   return count ?? 0;
 }

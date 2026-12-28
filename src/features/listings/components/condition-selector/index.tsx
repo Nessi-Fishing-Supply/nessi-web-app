@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { HiChevronDown } from 'react-icons/hi';
+import RadioButton from '@/components/controls/radio-button';
+import CollapsibleCard from '@/components/layout/collapsible-card';
 import { CATEGORY_PHOTO_GUIDANCE, CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { ListingCategory, ListingCondition } from '@/features/listings/types/listing';
 import styles from './condition-selector.module.scss';
@@ -10,6 +10,9 @@ interface ConditionSelectorProps {
   value: ListingCondition | null;
   onChange: (value: ListingCondition) => void;
   category?: ListingCategory;
+  /** Marks the first choice as where focus goes, and names the message that says why. */
+  invalid?: boolean;
+  describedBy?: string;
 }
 
 function toCategoryDisplayName(category: string): string {
@@ -19,71 +22,50 @@ function toCategoryDisplayName(category: string): string {
     .join(' ');
 }
 
-export default function ConditionSelector({ value, onChange, category }: ConditionSelectorProps) {
-  const [accordionOpen, setAccordionOpen] = useState(false);
-
+export default function ConditionSelector({
+  value,
+  onChange,
+  category,
+  invalid = false,
+  describedBy,
+}: ConditionSelectorProps) {
   const guidanceKey = category && CATEGORY_PHOTO_GUIDANCE[category] ? category : '_default';
   const guidanceText = category ? CATEGORY_PHOTO_GUIDANCE[guidanceKey] : null;
   const categoryDisplayName = category ? toCategoryDisplayName(category) : null;
 
   return (
-    <fieldset className={styles.fieldset} aria-required="true">
-      <legend className="sr-only">Select item condition</legend>
+    <div className={styles.selector}>
+      {/* The shared RadioButton's card list: radiogroup + aria-required (audit A-N10), each tier's
+          description associated with its radio, and the error-focus hook the wizard looks for. */}
+      <RadioButton
+        name="condition"
+        id="condition"
+        label="Select Item Condition"
+        hideLabel
+        variant="cards"
+        isRequired
+        className={styles.tiers}
+        options={CONDITION_TIERS.map(({ value: tier, label, description }) => ({
+          value: tier,
+          label,
+          description,
+        }))}
+        value={value ?? ''}
+        onChange={(next) => onChange(next as ListingCondition)}
+        errorFocus={invalid}
+        describedBy={describedBy}
+      />
 
-      <div className={styles.tierList}>
-        {CONDITION_TIERS.map((tier) => {
-          const inputId = `condition-${tier.value}`;
-          const isSelected = value === tier.value;
-
-          return (
-            <label
-              key={tier.value}
-              htmlFor={inputId}
-              className={`${styles.tierRow}${isSelected ? ` ${styles.tierRowSelected}` : ''}`}
-            >
-              <input
-                type="radio"
-                id={inputId}
-                name="condition"
-                value={tier.value}
-                checked={isSelected}
-                onChange={() => onChange(tier.value)}
-                className={styles.radioInput}
-              />
-              <span className={styles.radioCircle} aria-hidden="true" />
-              <span className={styles.tierContent}>
-                <span className={styles.tierName}>{tier.label}</span>
-                <span className={styles.tierDescription}>{tier.description}</span>
-              </span>
-            </label>
-          );
-        })}
-      </div>
-
+      {/* The design system's one accordion, as the card the wizard's other guide ("What box should
+          I use?") is: the flat variant's rule sat a few pixels above the footer's own rule. */}
       {category && guidanceText && (
-        <div className={styles.accordion}>
-          <button
-            type="button"
-            className={styles.accordionToggle}
-            aria-expanded={accordionOpen}
-            onClick={() => setAccordionOpen((prev) => !prev)}
-          >
-            <span>What does this mean for {categoryDisplayName}?</span>
-            <HiChevronDown
-              className={`${styles.accordionChevron}${accordionOpen ? ` ${styles.accordionChevronOpen}` : ''}`}
-              aria-hidden="true"
-            />
-          </button>
-
-          <div
-            className={`${styles.accordionBody}${accordionOpen ? ` ${styles.accordionBodyOpen}` : ''}`}
-          >
-            <div className={styles.accordionInner}>
-              <p className={styles.accordionContent}>{guidanceText}</p>
-            </div>
-          </div>
-        </div>
+        <CollapsibleCard
+          title={`What does this mean for ${categoryDisplayName}?`}
+          className={styles.guidance}
+        >
+          <p className={styles.guidanceText}>{guidanceText}</p>
+        </CollapsibleCard>
       )}
-    </fieldset>
+    </div>
   );
 }

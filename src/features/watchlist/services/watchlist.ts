@@ -12,3 +12,7 @@ export const getWatchStatus = async (listingId: string): Promise<WatchStatus> =>
 
 export const getWatchedListings = async (): Promise<WatchedListing[]> =>
   get<WatchedListing[]>('/api/watchlist');
+
+/** The ids of every listing the member watches; shared by every card through one query. */
+export const getWatchedListingIds = async (): Promise<string[]> =>
+  (await get<{ listing_ids: string[] }>('/api/watchlist/ids')).listing_ids;

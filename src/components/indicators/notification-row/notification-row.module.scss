@@ -1,113 +1,168 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Notification Row — DS anatomy: icon circle + title + description + right-aligned timestamp
+/// + unread dot. Rendered on the --surface-raised activity list, and on --surface-page in the
+/// component showcase, so nothing here may depend on which ground it lands on.
+////////////////////
+
 .root {
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-300);
   width: 100%;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-400);
   background: none;
   border: none;
   border-radius: var(--radius-300);
   cursor: pointer;
   text-align: left;
-  transition: background-color 0.15s ease;
 
-  &:hover {
-    background-color: var(--color-neutral-100);
-  }
+  // The warm state layer, composited over whichever ground the list sits on, so the row darkens
+  // by the same step as every other row in the app (it used to LIGHTEN to --surface-overlay).
+  @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
-.unread {
-  background-color: var(--color-surface-100);
-}
+// Unread is one mark and one weight: the accent dot under the time, and the title in the
+// stronger weight (the half that survives a color-blind read). The row used to carry an accent
+// bar down its left edge as well: two orange markers for one state, and on a rounded row the
+// bar bent into a bracket at both ends.
 
 .iconCircle {
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: var(--size-icon-disc);
+  height: var(--size-icon-disc);
   border-radius: var(--radius-circle);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+
+  @include cluster(null, $justify: center);
 }
 
 .icon {
-  font-size: var(--font-size-600);
-  color: var(--color-white);
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
+  color: var(--text-on-fill);
 }
 
-.sale {
-  background-color: var(--color-success-500);
+// One circle per NotificationType. Every fill clears 3:1 against the white glyph it carries.
+.message {
+  background-color: var(--fill-info); // 9.96:1
 }
 
 .offer {
-  background-color: var(--color-primary-500);
+  background-color: var(--fill-primary); // 9.96:1
 }
 
-.message {
-  background-color: var(--color-info-500);
+.offerAccepted {
+  background-color: var(--fill-success); // 6.51:1
 }
 
-.price-drop {
-  background-color: var(--color-accent-500);
+.offerDeclined {
+  background-color: var(--fill-error); // 6.47:1
+}
+
+// --color-neutral-500 gave the white glyph 2.70:1 — under 1.4.11. neutral-600 is 4.59:1 and still
+// reads as the muted circle an expired offer wants.
+.offerExpired {
+  background-color: var(--fill-muted); // 4.59:1
+}
+
+.sale {
+  background-color: var(--fill-success); // 6.51:1
+}
+
+.orderShipped {
+  background-color: var(--fill-info); // 9.96:1
+}
+
+.orderDelivered {
+  background-color: var(--fill-success); // 6.51:1
+}
+
+.orderProblem {
+  background-color: var(--fill-error); // 6.47:1
 }
 
 .review {
-  background-color: var(--color-warning-500);
+  background-color: var(--fill-warning); // 3.98:1
+}
+
+// accent-500 fills, accent-800 writes: this is a fill behind a non-text glyph, at 3.03:1.
+.priceDrop {
+  background-color: var(--fill-accent);
+}
+
+.listingWatched {
+  background-color: var(--fill-primary); // 9.96:1
 }
 
 .body {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+
+  @include stack(var(--spacing-50));
 }
 
 .title {
   font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-800);
+  font-weight: var(--font-weight-400);
+  color: var(--text-strong);
   line-height: var(--line-height-200);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+// Weight is the non-color half of the unread signal, so unread survives a color-blind read.
+.titleUnread {
+  font-weight: var(--font-weight-600);
+}
+
+// --color-neutral-600 measures 3.95:1 on the raised list — under the 4.5:1 AA bar for 12px body
+// text. neutral-700 is 7.01:1 and reads as the same quiet gray.
 .description {
+  // Two lines, not one: on a phone a single line cut the sentence before it said anything
+  // ("Plano 3700 tackle box set is on its …").
+  @include line-clamp(2);
+
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-600);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .meta {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
+
+  @include stack(var(--spacing-100));
+
   align-items: flex-end;
-  gap: var(--spacing-100);
   padding-top: var(--spacing-50);
 }
 
-.timestamp {
+// Two classes deep on purpose: this has to beat DateTimeDisplay's own single-class root without
+// depending on which module the bundler emits first.
+.meta .timestamp {
   font-size: var(--font-size-300);
-  font-weight: var(--font-weight-400);
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
   white-space: nowrap;
+
+  // The DS anatomizes this slot as bare 11px text. The shared clock's glyph earns its place on a
+  // listing card; in a 44px row that already leads with a colored type icon it is noise.
+  svg {
+    display: none;
+  }
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: var(--size-dot);
+  height: var(--size-dot);
   border-radius: var(--radius-circle);
-  background-color: var(--color-accent-500);
+  background-color: var(--fill-accent-strong);
   flex-shrink: 0;
 }

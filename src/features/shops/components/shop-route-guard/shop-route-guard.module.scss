@@ -1,0 +1,9 @@
+@use '@/styles/ds' as *;
+
+.page {
+  @include dashboard-form-page;
+}
+
+.title {
+  @include page-title;
+}

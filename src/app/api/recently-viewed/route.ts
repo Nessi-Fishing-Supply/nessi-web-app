@@ -27,7 +27,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching recently viewed:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch recently viewed' },
+      { error: 'Couldn’t fetch recently viewed' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -54,7 +54,7 @@ export async function DELETE() {
   } catch (error) {
     console.error('Error clearing recently viewed:', error);
     return NextResponse.json(
-      { error: 'Failed to clear recently viewed' },
+      { error: 'Couldn’t clear recently viewed' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

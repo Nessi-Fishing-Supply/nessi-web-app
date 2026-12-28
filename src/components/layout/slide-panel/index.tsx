@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef, useSyncExternalStore, useCallback } from 'react';
+import React from 'react';
 import ReactDOM from 'react-dom';
+import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
+import { useMediaQuery, LG_MEDIA_QUERY } from '@/features/shared/hooks/use-media-query';
+import { useOverlay } from '@/features/shared/hooks/use-overlay';
 import styles from './slide-panel.module.scss';
 
 interface SlidePanelProps {
@@ -11,127 +14,55 @@ interface SlidePanelProps {
   ariaLabel: string;
 }
 
-const FOCUSABLE_SELECTOR =
-  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-
-const LG_QUERY = '(min-width: 1024px)';
-
-function subscribeToMediaQuery(callback: () => void) {
-  const mq = window.matchMedia(LG_QUERY);
-  mq.addEventListener('change', callback);
-  return () => mq.removeEventListener('change', callback);
-}
-
-function getIsDesktop() {
-  return window.matchMedia(LG_QUERY).matches;
-}
-
-function getIsDesktopServer() {
-  return false;
-}
-
 const SlidePanel: React.FC<SlidePanelProps> = ({ isOpen, onClose, children, ariaLabel }) => {
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
-  const isDesktop = useSyncExternalStore(subscribeToMediaQuery, getIsDesktop, getIsDesktopServer);
-  const mounted = typeof window !== 'undefined';
+  const isDesktop = useMediaQuery(LG_MEDIA_QUERY);
+  const isMounted = useIsMounted();
 
-  // Store trigger element and focus panel on open
-  useEffect(() => {
-    if (isOpen && !isDesktop) {
-      triggerRef.current = document.activeElement as HTMLElement;
-      requestAnimationFrame(() => panelRef.current?.focus());
-    }
-  }, [isOpen, isDesktop]);
+  // At lg and up the panel is a static column, not a dialog: no trap, no scroll lock, no Escape.
+  // Not before mount either: while a server-rendered page hydrates, the breakpoint still reads
+  // "phone". A panel that is open on arrival (an order link) would open as a dialog for that one
+  // commit and close when the breakpoint resolved, and closing hands focus back to the page
+  // heading, which drew a focus ring around the `<h1>` on every fresh desktop load.
+  const isOverlayOpen = isOpen && isMounted && !isDesktop;
+  const { containerRef, portalTarget } = useOverlay<HTMLDivElement>({
+    isOpen: isOverlayOpen,
+    onClose,
+  });
 
-  // Restore focus on close (mobile only)
-  useEffect(() => {
-    if (!isOpen && triggerRef.current && !isDesktop) {
-      triggerRef.current.focus();
-      triggerRef.current = null;
-    }
-  }, [isOpen, isDesktop]);
-
-  // Escape key + focus trap (mobile only)
-  useEffect(() => {
-    if (!isOpen || isDesktop) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-        return;
-      }
-
-      if (event.key === 'Tab' && panelRef.current) {
-        const focusableElements = panelRef.current.querySelectorAll(FOCUSABLE_SELECTOR);
-        if (focusableElements.length === 0) return;
-
-        const firstElement = focusableElements[0] as HTMLElement;
-        const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
-
-        if (event.shiftKey && document.activeElement === firstElement) {
-          event.preventDefault();
-          lastElement.focus();
-        } else if (!event.shiftKey && document.activeElement === lastElement) {
-          event.preventDefault();
-          firstElement.focus();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isDesktop, onClose]);
-
-  // Scrim click handler
-  const handleScrimClick = useCallback(
-    (event: React.MouseEvent<HTMLDivElement>) => {
-      if (panelRef.current && !panelRef.current.contains(event.target as Node)) {
-        onClose();
-      }
-    },
-    [onClose],
-  );
-
-  // Body scroll lock (mobile only)
-  useEffect(() => {
-    if (isOpen && !isDesktop) {
-      document.body.style.overflow = 'hidden';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isOpen, isDesktop]);
-
-  // Desktop: render inline
+  // Desktop: render inline, as a named region — the same name the phone's dialog carries, so the
+  // panel is a landmark a screen reader can jump to rather than an anonymous column.
   if (isDesktop) {
     if (!isOpen) return null;
-    return <div className={styles.desktopPanel}>{children}</div>;
+    return (
+      <section className={styles.desktopPanel} aria-label={ariaLabel}>
+        {children}
+      </section>
+    );
   }
 
-  // SSR / pre-mount: render nothing
-  if (!mounted) return null;
-
-  const modalRoot = document.getElementById('modal-root');
-  if (!modalRoot) return null;
+  // Pre-mount, or no #modal-root to portal into
+  if (!portalTarget) return null;
 
   return ReactDOM.createPortal(
     <div
       className={`${styles.overlay} ${isOpen ? styles.overlayVisible : ''}`}
-      onClick={handleScrimClick}
+      aria-hidden={!isOpen}
     >
+      {/* Stays mounted while closed so consumer state survives — inert plus visibility:hidden keep
+          a keyboard user from reaching the off-screen panel. */}
       <div
         className={`${styles.panel} ${isOpen ? styles.panelOpen : ''}`}
-        ref={panelRef}
+        ref={containerRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel}
+        inert={!isOpen}
       >
         {children}
       </div>
     </div>,
-    modalRoot,
+    portalTarget,
   );
 };
 

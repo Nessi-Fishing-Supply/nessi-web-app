@@ -1,0 +1,18 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Spinner — the one loading ring (control.scss `spinner` mixin)
+////////////////////
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// The size token arrives inline from the `size` prop; this is the default it overrides.
+.ring {
+  --spinner-size: var(--size-icon-200);
+
+  @include spinner(var(--spinner-size));
+}

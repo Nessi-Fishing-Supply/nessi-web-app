@@ -1,0 +1,61 @@
+@use '@/styles/ds' as *;
+
+.list {
+  @include list-reset;
+  @include stack(var(--spacing-100));
+}
+
+.option {
+  @include cluster(var(--spacing-300));
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-300);
+  border-radius: var(--radius-300);
+  cursor: pointer;
+
+  @include interactive-surface;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The identity in force: the soft brand wash the account navigation gives its current page, with
+// the check at the row's end as the second cue. It was `--surface-raised` plus an inset bar; on
+// the Paper ground that fill is the sheet's own white (1.02:1), so all that showed was the bar
+// bending round the row's corners, a bracket on one side of the row.
+.selected {
+  background: var(--surface-brand-soft);
+}
+
+.text {
+  @include stack(null);
+
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  @include truncate;
+
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
+}
+
+.hint {
+  font-size: var(--font-size-400);
+  color: var(--text-secondary);
+}
+
+.check {
+  width: var(--spacing-500);
+  height: var(--spacing-500);
+  flex-shrink: 0;
+  color: var(--text-brand);
+}

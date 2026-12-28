@@ -1,0 +1,367 @@
+@use '@/styles/ds' as *;
+
+// What a route shows while it loads, in the shape of the page it becomes. Three placeholders, used
+// the same way on every route: a FRAME (the sunken well a photo loads into, or the green plate a
+// hero's white type sits on: the page's own frame, so nothing changes tone when the photo lands), a
+// CARD (the white hairlined shell of a row or panel) and the Skeleton primitive's breathing bones
+// for text and controls. A layout the page's own stylesheet already has is imported from it by the
+// composition, never restated here.
+
+////////////////////
+/// Shared pieces
+////////////////////
+
+// The generic route and every account page: the dashboard column.
+.page {
+  @include dashboard-page;
+}
+
+.form {
+  @include dashboard-form-page;
+}
+
+// The page title's own line box (`page-title`: 28px, 40px from md, at line-height 1.2), so what
+// follows starts where it will start under the real heading.
+.title {
+  @include cluster(null);
+
+  flex-shrink: 0;
+  height: calc(var(--font-size-1300) * var(--line-height-100));
+
+  @include breakpoint(md) {
+    height: calc(var(--font-size-1400) * var(--line-height-100));
+  }
+}
+
+// A row as tall as a control, holding a bone the size of what will sit in it.
+.row {
+  @include cluster(var(--spacing-200));
+
+  min-height: var(--min-touch-target);
+}
+
+.rowEnds {
+  justify-content: space-between;
+}
+
+.stack {
+  @include stack(var(--spacing-300));
+}
+
+.lines {
+  @include stack(var(--spacing-300));
+
+  max-width: var(--width-prose);
+}
+
+.frame {
+  display: block;
+  background: var(--surface-sunken);
+  border-radius: var(--radius-card);
+}
+
+.card {
+  @include surface-card($border: true);
+  @include stack(var(--spacing-300));
+}
+
+// A wide cover: a frame at the shape of what loads into it.
+.cover {
+  aspect-ratio: 2 / 1;
+}
+
+.rule {
+  padding-bottom: var(--spacing-600);
+  border-bottom: var(--hairline);
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+////////////////////
+/// Hero pages: category, sell, buying, the shop directory
+////////////////////
+
+// The green plate under a hero's type. The category plate is the short one.
+.plate {
+  min-height: var(--height-hero-tall);
+  background: var(--surface-nav);
+
+  // The category header: a short band on the band ground, not a dark photo plate.
+  &[data-size='compact'] {
+    min-height: var(--height-hero-compact);
+    background: var(--surface-band);
+  }
+}
+
+// A tinted band sized to its copy (the shop directory's header, and its padding).
+.band {
+  padding-block: var(--spacing-400);
+  background: var(--surface-band);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-600);
+  }
+}
+
+.section {
+  @include stack(var(--spacing-600));
+
+  padding-block: var(--spacing-800);
+
+  @include breakpoint(lg) {
+    padding-block: var(--spacing-1000);
+  }
+}
+
+// The band's copy with its figures: under it on a phone, at its right from lg.
+.bandInner {
+  @include stack(var(--spacing-600));
+
+  @include breakpoint(lg) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+}
+
+// Under the directory's band: the count and sort row, then the shop cards.
+.directory {
+  @include stack(var(--spacing-600));
+
+  padding-block: var(--spacing-600) var(--spacing-900);
+
+  @include breakpoint(lg) {
+    padding-top: var(--spacing-700);
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-600);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+////////////////////
+/// Shop and member profiles
+////////////////////
+
+.profile {
+  @include stack(var(--spacing-600));
+
+  padding-block: var(--spacing-600) var(--spacing-1000);
+
+  @include breakpoint(md) {
+    padding-top: var(--spacing-800);
+  }
+}
+
+// A shop opens on its banner: edge to edge on a phone, a rounded panel in the column at lg.
+.storefront {
+  padding-top: 0;
+
+  @include breakpoint(lg) {
+    padding-top: var(--spacing-600);
+  }
+}
+
+.banner {
+  margin-inline: calc(-1 * var(--gutter-page-sm));
+  aspect-ratio: 2 / 1;
+  border-radius: 0;
+
+  @include breakpoint(md) {
+    margin-inline: calc(-1 * var(--gutter-page-md));
+  }
+
+  @include breakpoint(lg) {
+    margin-inline: 0;
+    aspect-ratio: 7 / 2;
+    border-radius: var(--radius-panel);
+  }
+
+  @include breakpoint(xl) {
+    aspect-ratio: 4;
+  }
+}
+
+.identity {
+  @include cluster(var(--spacing-400), $align: flex-start);
+
+  @include breakpoint(lg) {
+    gap: var(--spacing-700);
+  }
+}
+
+.avatar {
+  width: var(--size-avatar-xl);
+  height: var(--size-avatar-xl);
+  flex-shrink: 0;
+  border-radius: var(--radius-circle);
+
+  @include breakpoint(lg) {
+    width: var(--size-avatar-3xl);
+    height: var(--size-avatar-3xl);
+  }
+
+  // A shop's logo stands on the banner's lower edge, ringed in the page's own ground.
+  .storefront & {
+    box-sizing: content-box;
+    width: var(--size-avatar-2xl);
+    height: var(--size-avatar-2xl);
+    margin-top: calc(-1 * var(--spacing-1100));
+    border: var(--spacing-200) solid var(--surface-page);
+
+    @include breakpoint(lg) {
+      width: var(--size-avatar-3xl);
+      height: var(--size-avatar-3xl);
+      margin-left: var(--spacing-500);
+    }
+  }
+}
+
+// On a phone a shop's name sits under its logo, not beside it.
+.storefront .identity {
+  flex-direction: column;
+  align-items: stretch;
+
+  @include breakpoint(lg) {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+.facts {
+  @include cluster(var(--spacing-700));
+
+  padding-block: var(--spacing-400);
+  border-block: var(--hairline);
+}
+
+////////////////////
+/// The account area
+////////////////////
+
+// Orders and sales: the list beside the detail panel at lg, as the pages lay themselves out.
+.split {
+  @include stack;
+
+  // The pages' own grid gap is a step wider than the column's, so the list starts a step lower.
+  @include breakpoint(lg) {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    align-items: start;
+    gap: var(--spacing-600);
+    margin-top: var(--spacing-100);
+  }
+}
+
+.panel {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: flex;
+    justify-content: center;
+    min-height: var(--dimension-xs);
+    padding: var(--spacing-600);
+  }
+}
+
+.rows {
+  @include stack(var(--spacing-200));
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-400);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// One row of a list inside a card: a disc and two lines.
+.item {
+  @include cluster(var(--spacing-300));
+
+  padding: var(--spacing-300) var(--spacing-400);
+}
+
+.list {
+  gap: 0;
+  padding: var(--spacing-100);
+}
+
+// The inbox: the thread list, and at lg the conversation beside it. Full-bleed, as the page is.
+.inbox {
+  display: flex;
+  min-height: calc(100dvh - var(--shell-top-inset) - var(--shell-bottom-inset));
+  background: var(--surface-raised);
+}
+
+.threads {
+  flex: 1;
+  min-width: 0;
+  padding-block: var(--spacing-300);
+
+  @include breakpoint(lg) {
+    flex: 0 0 var(--width-thread-list-lg);
+    border-right: var(--hairline);
+  }
+}
+
+// The list's title and its filter tabs, above the rows.
+.threadsHead {
+  @include stack(var(--spacing-100));
+
+  padding: var(--spacing-200) var(--spacing-400) 0;
+}
+
+.chat {
+  display: none;
+
+  @include breakpoint(lg) {
+    @include stack(var(--spacing-400));
+
+    flex: 1;
+    padding: var(--spacing-600);
+    background: var(--surface-page);
+  }
+}
+
+// A conversation open on a phone: the bubbles are the page.
+.inbox[data-thread='true'] {
+  .threads {
+    display: none;
+
+    @include breakpoint(lg) {
+      display: block;
+    }
+  }
+
+  .chat {
+    @include stack(var(--spacing-400));
+
+    flex: 1;
+    padding: var(--spacing-400);
+
+    @include breakpoint(lg) {
+      padding: var(--spacing-600);
+    }
+  }
+}
+
+.bubble {
+  align-self: flex-start;
+
+  &:nth-child(even) {
+    align-self: flex-end;
+  }
+}

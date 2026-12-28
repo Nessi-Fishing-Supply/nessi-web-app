@@ -1,20 +1,33 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-800);
+  @include stack(var(--spacing-800));
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .heading {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-  color: var(--color-neutral-900);
+  @include section-title;
+}
+
+// A step's own error, beside the choice it is about. The summary above the step announces it.
+.error {
+  @include text-error(var(--font-size-600));
+
+  font-weight: var(--font-weight-500);
+}
+
+// After a category change cleared the item details: what happened, and the way to the fix.
+.changedNote {
+  @include cluster(var(--spacing-300), $wrap: true);
+  @include surface-card($padding: var(--spacing-300));
+}
+
+.changedText {
+  flex: 1 1 auto;
   margin: 0;
+  font-size: var(--font-size-600);
+  color: var(--text-primary);
 }

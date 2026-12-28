@@ -3,7 +3,7 @@ import { getListingByIdServer } from '@/features/listings/services/listing-serve
 import CreateWizard from '@/features/listings/components/create-wizard';
 
 export const metadata: Metadata = {
-  title: 'Create Listing',
+  title: 'Create a Listing',
 };
 
 export default async function Page({
@@ -18,5 +18,5 @@ export default async function Page({
     initialDraft = await getListingByIdServer(draftId);
   }
 
-  return <CreateWizard initialDraft={initialDraft} />;
+  return <CreateWizard initialDraft={initialDraft} requestedDraftId={draftId ?? null} />;
 }

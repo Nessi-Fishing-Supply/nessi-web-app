@@ -1,153 +1,113 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
+// The offer card (DS: white ground, 1.5px orange border, md radius). One object with four parts:
+// what it is and where it stands (eyebrow + status chip), the figure (amount, discount, asking
+// price), the clock, and whose turn it is (a line, or the answers). Its controls are the shared
+// Button, so they are pills like every other button in the app.
 .bubble {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-400);
-  background-color: var(--color-white);
-  border: 1.5px solid var(--color-accent-500);
-  border-radius: var(--radius-500);
-  max-width: 280px;
+  @include stack(var(--spacing-200));
+  @include surface-card(var(--surface-overlay), $radius: var(--radius-400));
+
+  width: 100%;
+  border: var(--border-width-field) solid var(--border-default);
 }
 
+// Live: it can still be answered or checked out. Only this one wears the DS's orange edge.
+.live {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-200);
+}
+
+// History: answered, expired or used. The amount steps back to the secondary ink.
+.settled .amount {
+  color: var(--text-secondary);
+}
+
+.head {
+  @include section-header(var(--spacing-200));
+
+  min-height: calc(var(--spacing-500) + var(--spacing-50));
+}
+
+// accent-500 fills, accent-800 writes: the eyebrow is small uppercase text, so it needs 4.5:1.
 .label {
-  font-size: var(--font-size-200);
-  font-weight: 700;
-  letter-spacing: var(--letter-spacing-500);
-  text-transform: uppercase;
-  color: var(--color-accent-500);
+  @include micro-label;
+
+  color: var(--text-accent);
+}
+
+.status {
+  margin: 0;
+  border-radius: var(--radius-pill);
+}
+
+.figure {
+  @include cluster(var(--spacing-200), $wrap: true);
 }
 
 .amount {
-  font-size: var(--font-size-1100);
-  font-weight: 700;
-  color: var(--color-neutral-900);
   margin: 0;
+  font-size: var(--font-size-1100);
+  font-weight: var(--font-weight-700);
   line-height: var(--line-height-100);
+  color: var(--text-primary);
 }
 
 .note {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
 }
 
 .expiry {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  @include cluster(var(--spacing-100));
+
   margin: 0;
-}
-
-.statusBadge {
-  font-size: var(--font-size-400);
-  font-weight: 600;
-  margin: 0;
-}
-
-.accepted {
-  color: var(--color-success-500);
-}
-
-.declined {
-  color: var(--color-error-500);
-}
-
-.countered {
-  color: var(--color-accent-500);
-}
-
-.expired {
-  color: var(--color-neutral-500);
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  flex-wrap: wrap;
-  margin-top: var(--spacing-100);
-}
-
-.btnAccept {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-200) var(--spacing-400);
   font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-white);
-  background-color: var(--color-success-500);
-  border: none;
-  border-radius: var(--radius-300);
-  cursor: pointer;
-  transition: var(--transition-basic);
-  min-height: 44px;
-
-  &:hover {
-    background-color: var(--color-success-700);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-success-500);
-    outline-offset: 2px;
-  }
-}
-
-.btnCounter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-700);
-  background-color: transparent;
-  border: 1.5px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
-  cursor: pointer;
-  transition: var(--transition-basic);
-  min-height: 44px;
-
-  &:hover {
-    border-color: var(--color-neutral-500);
-    background-color: var(--color-neutral-100);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.btnDecline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-100);
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-destructive-500);
-  background-color: transparent;
-  border: 1.5px solid var(--color-destructive-300);
-  border-radius: var(--radius-300);
-  cursor: pointer;
-  transition: var(--transition-basic);
-  min-height: 44px;
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
 
   svg {
-    width: 14px;
-    height: 14px;
+    flex-shrink: 0;
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+    color: var(--icon-muted);
   }
+}
 
-  &:hover {
-    background-color: var(--color-destructive-100);
-    border-color: var(--color-destructive-500);
-  }
+// Whose turn it is, under a rule: a line for the side that waits, the answers for the side
+// that decides.
+.footer {
+  @include stack(var(--spacing-300));
+  @include hairline(top);
 
-  &:focus-visible {
-    outline: 2px solid var(--color-destructive-500);
-    outline-offset: 2px;
+  margin-top: var(--spacing-100);
+  padding-top: var(--spacing-300);
+}
+
+.turn {
+  margin: 0;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
+}
+
+.problem {
+  @include text-error(var(--font-size-400));
+}
+
+// Three answers on one row, sharing it equally; on the narrowest phone the last one takes its
+// own row instead of squeezing its label.
+.actions {
+  @include cluster(var(--spacing-200), $wrap: true);
+
+  > * {
+    flex: 1 1 auto;
   }
+}
+
+// Decline is the quiet third answer: the danger ink on its label, a soft danger outline around
+// it, so the row's weight stays on Accept.
+.bubble .actions .decline {
+  border-color: var(--border-danger);
 }

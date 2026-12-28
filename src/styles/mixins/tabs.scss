@@ -1,0 +1,53 @@
+@use 'interaction' as *;
+
+////////////////////////
+/// Tabs
+////////////////////////
+///
+/// Signatures:
+///   @include chip-tab($active, $count);   a status filter chip and its selected state
+///
+/// The underline row (the DS Tabs) is the shared Tabs component; both rows take their hover from
+/// `interactive-tab` in interaction.scss, so their state layers share one shape.
+
+/// The chip tab (a status filter row: Listings, Sales): a hairline pill that fills green when
+/// selected, its count a Pill tightened to a number. `$active` is the module's selected class,
+/// `$count` the count's. Writes the tab and its selected state, so every chip row is one row.
+@mixin chip-tab($active, $count) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  padding: var(--spacing-100) var(--spacing-300);
+  min-height: var(--min-touch-target);
+  background: none;
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+
+  @include interactive-tab($not: $active);
+  @include focus-ring;
+
+  // Two classes, so it outranks the Pill's own variant whatever order the stylesheets load in.
+  #{$count} {
+    min-width: var(--spacing-500);
+    padding-inline: var(--spacing-100);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &#{$active} {
+    background-color: var(--fill-primary);
+    border-color: var(--border-selected);
+    color: var(--text-on-fill);
+    cursor: default;
+
+    #{$count} {
+      border-color: transparent;
+      background-color: var(--fill-light);
+      color: var(--text-brand);
+    }
+  }
+}

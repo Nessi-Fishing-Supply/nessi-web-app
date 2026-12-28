@@ -1,53 +1,23 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { createAdminClient } from '@/libs/supabase/admin';
-import { sendEmail } from '@/features/email/services/send-email';
+import type { EmailCategory } from '@/features/notifications/utils/email-preferences';
 
+/**
+ * Email a member about messaging or offer activity, unless they switched that email off
+ * (`community_messages` by default). Never throws.
+ */
 export async function sendNotificationEmail({
   recipientId,
   subject,
   html,
+  category = 'community_messages',
 }: {
   recipientId: string;
   subject: string;
   html: string;
+  category?: EmailCategory;
 }): Promise<void> {
-  try {
-    const supabase = createAdminClient();
-
-    const { data: member } = await supabase
-      .from('members')
-      .select('notification_preferences')
-      .eq('id', recipientId)
-      .single();
-
-    const prefs = member?.notification_preferences;
-    let communityMessages = true;
-
-    if (prefs && typeof prefs === 'object' && !Array.isArray(prefs)) {
-      const email = (prefs as Record<string, unknown>)['email'];
-      if (email && typeof email === 'object' && !Array.isArray(email)) {
-        const e = email as Record<string, unknown>;
-        if (typeof e['community_messages'] === 'boolean') {
-          communityMessages = e['community_messages'];
-        }
-      }
-    }
-
-    if (!communityMessages) {
-      return;
-    }
-
-    const { data: authData } = await supabase.auth.admin.getUserById(recipientId);
-    const userEmail = authData?.user?.email;
-
-    if (!userEmail) {
-      return;
-    }
-
-    await sendEmail({ to: userEmail, subject, html });
-  } catch (err) {
-    console.error('[sendNotificationEmail] failed:', err);
-  }
+  const { sendMemberEmail } = await import('@/features/notifications/services/member-email-server');
+  await sendMemberEmail({ memberId: recipientId, category, subject, html });
 }
 
 export async function getOfferEmailContext({

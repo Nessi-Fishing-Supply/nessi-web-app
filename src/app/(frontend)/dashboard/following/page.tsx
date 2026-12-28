@@ -1,16 +1,14 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { HiOutlineHeart } from 'react-icons/hi';
-
-import Button from '@/components/controls/button';
+import EmptyState from '@/components/layout/empty-state';
+import { FollowingDoodle } from '@/components/media/doodle/following';
 import ErrorState from '@/components/indicators/error-state';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useFollowing, FollowingCard } from '@/features/follows';
 
 import styles from './following.module.scss';
 
 export default function FollowingPage() {
-  const router = useRouter();
   const { data: following, isLoading, isError, refetch } = useFollowing();
 
   if (isLoading) {
@@ -19,11 +17,13 @@ export default function FollowingPage() {
         <div className={styles.header}>
           <h1 className={styles.heading}>Following</h1>
         </div>
-        <div className={styles.skeletonList} role="status" aria-label="Loading following list">
+        <SkeletonGroup className={styles.skeletonList} label="Loading your following list">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className={styles.skeletonCard} />
+            <span key={i} className={styles.skeletonCard}>
+              <Skeleton height="100%" />
+            </span>
           ))}
-        </div>
+        </SkeletonGroup>
       </div>
     );
   }
@@ -36,8 +36,8 @@ export default function FollowingPage() {
         </div>
         <ErrorState
           variant="banner"
-          message="Failed to load your following list."
-          action={{ label: 'Try again', onClick: () => refetch() }}
+          message="Couldn’t load the sellers you follow"
+          action={{ label: 'Try Again', onClick: () => refetch() }}
         />
       </div>
     );
@@ -52,13 +52,13 @@ export default function FollowingPage() {
       </div>
 
       {isEmpty ? (
-        <div className={styles.empty}>
-          <HiOutlineHeart className={styles.emptyIcon} aria-hidden="true" />
-          <p className={styles.emptyText}>You are not following anyone yet</p>
-          <Button style="primary" onClick={() => router.push('/')}>
-            Browse
-          </Button>
-        </div>
+        <EmptyState
+          icon={<FollowingDoodle />}
+          message="Not Following Anyone Yet"
+          description="Follow a seller whose gear you like. What they list next turns up on your front page."
+          ctaLabel="Browse Gear"
+          ctaHref="/search"
+        />
       ) : (
         <div className={styles.list}>
           {following.map((item) => (

@@ -32,13 +32,14 @@ export function useListing(id: string | undefined) {
   });
 }
 
-export function useSellerListings(status?: string) {
+export function useSellerListings(status?: string, enabled = true) {
   const activeContext = useContextStore.use.activeContext();
   const contextKey = activeContext.type === 'shop' ? `shop:${activeContext.shopId}` : 'member';
 
   return useQuery({
     queryKey: ['listings', 'seller', contextKey, status],
     queryFn: () => getSellerListings(status),
+    enabled,
   });
 }
 

@@ -4,6 +4,7 @@ import type {
   ListingWithPhotos,
   SellerIdentity,
 } from '@/features/listings/types/listing';
+import { LISTING_CARD_SELECT, attachSellers } from '@/features/listings/services/listing-seller';
 
 export async function getListingByIdServer(id: string): Promise<ListingWithPhotos | null> {
   const supabase = await createClient();
@@ -36,7 +37,9 @@ export async function getListingWithSellerServer(id: string): Promise<ListingDet
   if (listing.shop_id) {
     const { data: shop } = await supabase
       .from('shops')
-      .select('shop_name, avatar_url, slug, created_at, is_verified')
+      .select(
+        'shop_name, avatar_url, slug, created_at, is_verified, average_rating, review_count, total_transactions',
+      )
       .eq('id', listing.shop_id)
       .is('deleted_at', null)
       .single();
@@ -49,7 +52,9 @@ export async function getListingWithSellerServer(id: string): Promise<ListingDet
   if (!seller) {
     const { data: member } = await supabase
       .from('members')
-      .select('first_name, last_name, avatar_url, slug, created_at, is_seller')
+      .select(
+        'first_name, last_name, avatar_url, slug, created_at, is_seller, average_rating, review_count, total_transactions, home_state',
+      )
       .eq('id', listing.seller_id)
       .single();
 
@@ -65,7 +70,7 @@ export async function getListingsByMemberServer(memberId: string): Promise<Listi
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('listings')
-    .select('*, listing_photos(*)')
+    .select(LISTING_CARD_SELECT)
     .eq('member_id', memberId)
     .eq('status', 'active')
     .is('deleted_at', null)
@@ -73,17 +78,17 @@ export async function getListingsByMemberServer(memberId: string): Promise<Listi
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch listings by member: ${error.message}`);
+    throw new Error(`Couldn’t fetch listings by member: ${error.message}`);
   }
 
-  return (data ?? []) as ListingWithPhotos[];
+  return attachSellers(data);
 }
 
 export async function getListingsByShopServer(shopId: string): Promise<ListingWithPhotos[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('listings')
-    .select('*, listing_photos(*)')
+    .select(LISTING_CARD_SELECT)
     .eq('shop_id', shopId)
     .eq('status', 'active')
     .is('deleted_at', null)
@@ -91,27 +96,27 @@ export async function getListingsByShopServer(shopId: string): Promise<ListingWi
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch listings by shop: ${error.message}`);
+    throw new Error(`Couldn’t fetch listings by shop: ${error.message}`);
   }
 
-  return (data ?? []) as ListingWithPhotos[];
+  return attachSellers(data);
 }
 
 export async function getActiveListingsServer(): Promise<ListingWithPhotos[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('listings')
-    .select('*, listing_photos(*)')
+    .select(LISTING_CARD_SELECT)
     .eq('status', 'active')
     .is('deleted_at', null)
     .order('created_at', { ascending: false })
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch active listings: ${error.message}`);
+    throw new Error(`Couldn’t fetch active listings: ${error.message}`);
   }
 
-  return (data ?? []) as ListingWithPhotos[];
+  return attachSellers(data);
 }
 
 export async function getFollowedSellerListingsServer(
@@ -126,7 +131,7 @@ export async function getFollowedSellerListingsServer(
     .eq('follower_id', userId);
 
   if (followsError) {
-    throw new Error(`Failed to fetch follows: ${followsError.message}`);
+    throw new Error(`Couldn’t fetch follows: ${followsError.message}`);
   }
 
   const memberIds = (follows ?? [])
@@ -140,7 +145,7 @@ export async function getFollowedSellerListingsServer(
 
   let query = supabase
     .from('listings')
-    .select('*, listing_photos(*)')
+    .select(LISTING_CARD_SELECT)
     .eq('status', 'active')
     .is('deleted_at', null);
 
@@ -158,10 +163,10 @@ export async function getFollowedSellerListingsServer(
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch followed seller listings: ${error.message}`);
+    throw new Error(`Couldn’t fetch followed seller listings: ${error.message}`);
   }
 
-  return (data ?? []) as ListingWithPhotos[];
+  return attachSellers(data);
 }
 
 export async function getListingsByIdsServer(ids: string[]): Promise<ListingWithPhotos[]> {
@@ -170,15 +175,15 @@ export async function getListingsByIdsServer(ids: string[]): Promise<ListingWith
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('listings')
-    .select('*, listing_photos(*)')
+    .select(LISTING_CARD_SELECT)
     .in('id', ids)
     .eq('status', 'active')
     .is('deleted_at', null)
     .order('position', { referencedTable: 'listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to fetch listings by ids: ${error.message}`);
+    throw new Error(`Couldn’t fetch listings by ids: ${error.message}`);
   }
 
-  return (data ?? []) as ListingWithPhotos[];
+  return attachSellers(data);
 }

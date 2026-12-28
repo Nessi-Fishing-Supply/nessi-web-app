@@ -1,10 +1,10 @@
 import { notFound } from 'next/navigation';
-import { getListingWithSellerServer } from '@/features/listings/services/listing-server';
 import { formatPrice } from '@/features/shared/utils/format';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
-import { createClient } from '@/libs/supabase/server';
-import { isBlockedByServer } from '@/features/blocks';
+import { ViewerTimeZoneProvider } from '@/components/indicators/local-date';
+import { getViewerTimeZone } from '@/features/shared/services/viewer-time-zone';
 import ListingDetail from './listing-detail';
+import { loadListingPage } from './load-listing-page';
 import type { Metadata } from 'next';
 
 export async function generateMetadata({
@@ -13,21 +13,13 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const listing = await getListingWithSellerServer(id);
-
-  if (!listing) {
+  // The same per-request lookup the page makes, so a listing hidden by a block (from the shop's
+  // owner, for a shop listing) has no title either.
+  const loaded = await loadListingPage(id);
+  if (!loaded) {
     return { title: 'Listing Not Found' };
   }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const blocked = await isBlockedByServer(user?.id ?? null, listing.seller_id);
-
-  if (blocked) {
-    return { title: 'Listing Not Found' };
-  }
+  const { listing } = loaded;
 
   const conditionTier = CONDITION_TIERS.find((t) => t.value === listing.condition);
   const conditionLabel = conditionTier?.label ?? listing.condition;
@@ -53,24 +45,25 @@ export async function generateMetadata({
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const listing = await getListingWithSellerServer(id);
-
-  if (!listing || (listing.status !== 'active' && listing.status !== 'sold')) {
-    notFound();
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const currentUserId = user?.id ?? null;
-
-  const blocked = await isBlockedByServer(currentUserId, listing.seller_id);
-  if (blocked) {
-    notFound();
-  }
+  // The layout has already 404'd a missing listing; this is the same cached lookup.
+  const loaded = await loadListingPage(id);
+  if (!loaded) notFound();
+  const { listing, currentUserId, offersUnavailable } = loaded;
 
   const { seller, ...listingData } = listing;
 
-  return <ListingDetail listing={listingData} seller={seller} currentUserId={currentUserId} />;
+  const viewerTimeZone = await getViewerTimeZone();
+
+  return (
+    // "Listed" and "Sold" dates paint in the viewer's own zone on the server, so hydration never
+    // changes them (they used to read "Nov 20" and then "Nov 19").
+    <ViewerTimeZoneProvider zone={viewerTimeZone}>
+      <ListingDetail
+        listing={listingData}
+        seller={seller}
+        currentUserId={currentUserId}
+        offersUnavailable={offersUnavailable}
+      />
+    </ViewerTimeZoneProvider>
+  );
 }

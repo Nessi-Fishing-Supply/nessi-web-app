@@ -1,0 +1,598 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:selector';
+
+////////////////////////
+/// Interaction — the one place hover, press, focus and state motion are written
+////////////////////////
+///
+/// Hover used to be written by hand in 135 stylesheets, with 47 different hover colors, 234 rules
+/// that stuck on touch and 21 transitions the browser silently dropped
+/// (docs/audits/2026-12-03-hover-interaction-audit.md). Components no longer write `:hover`:
+/// stylelint (`nessi/interaction-states`) rejects it anywhere but this file.
+///
+/// The language, one line each:
+///   - Tone, not color. A hover moves one step along its own ramp or adds a state layer; it never
+///     switches hue, and a link never changes color. Fills darken (orange too: --fill-accent-hover
+///     is the 500/600 mix, pressed 600, the darkest steps its dark label passes on); an outline
+///     never fills with a tint of its hue, only its ink steps and a neutral --state-* layer.
+///   - One property per hover where possible; nothing that moves layout; no scale on hover.
+///   - 100ms for controls, 180ms for surfaces and fields, 300ms for photographs; one easing.
+///   - Hover is a pointer affordance only: gated on `(hover: hover)`, so a tap never leaves it on.
+///   - Disabled, busy and selected/current controls do not hover.
+///   - Focus is a ring, never a hover look-alike. Press is the DS Active state: one step darker
+///     and scale(0.98), the scale skipped under prefers-reduced-motion.
+///
+/// Tokens: `tokens.scss` (state layers, fills, field borders, link underline, disabled
+/// opacity) and its motion section (motion speeds, the easing, scale steps).
+
+/// Never reacts to the pointer.
+$inert-states: ":disabled, [aria-disabled='true'], [aria-busy='true']";
+
+/// Already shows its state: selected absorbs hover.
+$held-states: ":checked, [aria-pressed='true'], [aria-current]:not([aria-current='false']), [aria-selected='true'], [aria-checked='true']";
+$transitions: (
+  control: (
+    var(--transition-control),
+    var(--motion-quick),
+  ),
+  surface: (
+    var(--transition-surface),
+    var(--motion-settle),
+  ),
+  media: (
+    var(--transition-media),
+    var(--motion-media),
+  ),
+);
+$fills: (
+  primary: (
+    var(--fill-primary),
+    var(--fill-primary-hover),
+    var(--fill-primary-pressed),
+  ),
+  accent: (
+    var(--fill-accent),
+    var(--fill-accent-hover),
+    var(--fill-accent-pressed),
+  ),
+  accent-glyph: (
+    var(--fill-accent-glyph),
+    var(--fill-accent-glyph-hover),
+    var(--fill-accent-glyph-pressed),
+  ),
+  danger: (
+    var(--fill-danger),
+    var(--fill-danger-hover),
+    var(--fill-danger-pressed),
+  ),
+  dark: (
+    var(--fill-dark),
+    var(--fill-dark-hover),
+    var(--fill-dark-pressed),
+  ),
+  light: (
+    var(--fill-light),
+    var(--fill-light-hover),
+    var(--fill-light-pressed),
+  ),
+);
+
+////////////////////////
+/// Gates
+////////////////////////
+
+/// Pointer hover only. Excludes disabled, aria-disabled and busy controls, and (unless
+/// `$held: false`) selected, pressed, checked and current ones. `$not` adds exclusions — a
+/// module's own selected class, or `:focus` for a field whose focus border must win.
+///
+/// The held and `$not` exclusions sit inside `:where()`, so every hover rule carries the same
+/// specificity as its `pressed` rule (element + two pseudo-classes) and the press, written after
+/// it, wins while both match.
+@mixin hover($held: true, $not: null) {
+  $quiet: null;
+
+  @if $held {
+    $quiet: $held-states;
+  }
+
+  @if $not {
+    $quiet: joined-list($quiet, $not);
+  }
+
+  @media (hover: hover) {
+    @if $quiet {
+      &:hover:not(#{$inert-states}):not(:where(#{$quiet})) {
+        @content;
+      }
+    } @else {
+      &:hover:not(#{$inert-states}) {
+        @content;
+      }
+    }
+  }
+}
+
+@function joined-list($a, $b) {
+  @if $a {
+    @return '#{$a}, #{$b}';
+  }
+
+  @return $b;
+}
+
+/// Resolve `$ancestor` inside the current selector to `$ancestor` + `$state`; when the ancestor is
+/// not part of it (a top-level rule), nest the current selector under `$ancestor$state`.
+@function ancestor-state($current, $ancestor, $state) {
+  $replaced: selector.replace($current, $ancestor, '#{$ancestor}#{$state}');
+
+  @if $replaced == $current {
+    @return selector.nest('#{$ancestor}#{$state}', $current);
+  }
+
+  @return $replaced;
+}
+
+/// Style this element while an ANCESTOR is hovered — a card title that underlines when the whole
+/// card is under the pointer. Pointer-only, like `hover`.
+@mixin hover-from($ancestor) {
+  $target: ancestor-state(&, $ancestor, ':hover');
+
+  @media (hover: hover) {
+    @at-root #{$target} {
+      @content;
+    }
+  }
+}
+
+/// Style this element while an ANCESTOR has keyboard focus — or, with `$descendant`, while that
+/// descendant of the ancestor does (`:has()`), e.g. a card whose title link is focused.
+@mixin focus-from($ancestor, $descendant: null) {
+  $state: ':focus-visible';
+
+  @if $descendant {
+    $state: ':has(#{$descendant}:focus-visible)';
+  }
+
+  $target: ancestor-state(&, $ancestor, $state);
+
+  @at-root #{$target} {
+    @content;
+  }
+}
+
+/// The DS Active state. `$scale` (default the DS's 0.98) is skipped under reduced motion; pass
+/// `null` for an element whose own `transform` positions it.
+@mixin pressed($scale: var(--scale-press), $not: null) {
+  $selector: '&:active:not(#{$inert-states})';
+
+  @if $not {
+    $selector: '#{$selector}:not(:where(#{$not}))';
+  }
+
+  #{$selector} {
+    @content;
+  }
+
+  @if $scale {
+    @media (prefers-reduced-motion: no-preference) {
+      #{$selector} {
+        transform: scale($scale);
+      }
+    }
+  }
+}
+
+////////////////////////
+/// Motion
+////////////////////////
+
+/// `control` (100ms), `surface` (180ms) or `media` (300ms) — explicit property lists, never `all`.
+/// `$also` appends more properties at the same speed, e.g. `motion(control, opacity)`.
+@mixin motion($kind: control, $also: ()) {
+  $entry: map.get($transitions, $kind);
+  $list: list.nth($entry, 1);
+
+  @each $property in $also {
+    $list: list.append(
+      $list,
+      #{$property} list.nth($entry, 2) var(--ease-standard),
+      $separator: comma
+    );
+  }
+
+  transition: $list;
+}
+
+////////////////////////
+/// Families
+////////////////////////
+
+/// A filled control: `primary`, `accent` (dark label), `accent-glyph` (white icon), `danger`,
+/// `dark` or `light`. Rest, hover and pressed
+/// steps on the fill's own ramp (`--fill-*`). `$border: true` keeps a same-color border in step.
+/// `$held: false` keeps a pressed toggle (aria-pressed) responsive to the pointer.
+@mixin interactive-fill($tone, $border: false, $held: true) {
+  $fill: map.get($fills, $tone);
+  $rest: list.nth($fill, 1);
+  $hover: list.nth($fill, 2);
+  $press: list.nth($fill, 3);
+
+  background-color: $rest;
+
+  @if $border {
+    border-color: $rest;
+  }
+
+  @include motion(control);
+
+  @include hover($held: $held) {
+    background-color: $hover;
+
+    @if $border {
+      border-color: $hover;
+    }
+  }
+
+  @include pressed {
+    background-color: $press;
+
+    @if $border {
+      border-color: $press;
+    }
+  }
+}
+
+/// A quiet control (ghost, outline, icon-only, text button): a wash in its own ink on light
+/// grounds, a white wash on dark ones (`inverse`). The resting ground stays transparent.
+@mixin interactive-tint($ground: light, $scale: var(--scale-press), $not: null) {
+  $hover: var(--tint-hover);
+  $press: var(--tint-pressed);
+
+  @if $ground == inverse {
+    $hover: var(--state-hover-inverse);
+    $press: var(--state-pressed-inverse);
+  }
+
+  @include motion(control);
+
+  @include hover($not: $not) {
+    background-color: $hover;
+  }
+
+  @include pressed($scale, $not) {
+    background-color: $press;
+  }
+}
+
+/// Rows, list items, menu items, option cards and chips: the warm state layer composited over
+/// the element's own ground. Pass that ground (a token) so the layer can be mixed into it and
+/// fade; transparent grounds need nothing. `$not` names a module's own selected class.
+/// `$inverse: true` uses the white layer, for a translucent field on the green bar.
+@mixin interactive-surface($ground: transparent, $not: null, $inverse: false) {
+  $ink: var(--state-ink);
+  $hover: var(--state-hover-mix);
+  $press: var(--state-pressed-mix);
+
+  @if $inverse {
+    $ink: var(--state-ink-inverse);
+    $hover: var(--state-hover-inverse-mix);
+    $press: var(--state-pressed-inverse-mix);
+  }
+
+  @include motion(surface);
+
+  @include hover($not: $not) {
+    background-color: color-mix(in srgb, #{$ink} #{$hover}, #{$ground});
+  }
+
+  @include pressed(null, $not) {
+    background-color: color-mix(in srgb, #{$ink} #{$press}, #{$ground});
+  }
+}
+
+/// Every tab, whichever shape its set draws (the underline row, the chip row): the warm state
+/// layer under the pointer and pressed, and the ink one step up. The selected tab (aria-selected
+/// or aria-current, or the module's `$not` class) absorbs both. One mixin, so no tab set is
+/// missing a hover another one has.
+///
+/// `$shape: underline` (the DS Tabs row) draws the layer as a pill floating inside the tab, clear
+/// of the 2px underline, so its hover has the same shape as a chip tab's instead of a square
+/// block standing on the rail.
+@mixin interactive-tab($ground: transparent, $not: null, $shape: fill) {
+  @if $shape == underline {
+    position: relative;
+    isolation: isolate;
+
+    @include motion(surface);
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: var(--spacing-100);
+      z-index: -1;
+      border-radius: var(--radius-pill);
+
+      @include motion(surface);
+    }
+
+    @include hover($not: $not) {
+      &::before {
+        background-color: color-mix(in srgb, var(--state-ink) var(--state-hover-mix), transparent);
+      }
+    }
+
+    @include pressed(null, $not) {
+      &::before {
+        background-color: color-mix(
+          in srgb,
+          var(--state-ink) var(--state-pressed-mix),
+          transparent
+        );
+      }
+    }
+  } @else {
+    @include interactive-surface($ground, $not);
+  }
+
+  @include hover($not: $not) {
+    color: var(--text-primary);
+  }
+}
+
+/// The one sanctioned lift: a discrete raised card that is itself the click target. Shadow only,
+/// never a translate. Never on a row, a field, a photo card or a control.
+@mixin interactive-lift {
+  @include motion(surface);
+
+  @include hover {
+    box-shadow: var(--shadow-200);
+  }
+
+  @include pressed(null) {
+    box-shadow: var(--shadow-100);
+  }
+}
+
+/// One underline family. `prose`: always underlined, the line firms from 40% to full ink on
+/// hover. `standalone` / `inverse`: underline appears on hover and keyboard focus. The color of
+/// the text never changes. `$from` underlines on an ANCESTOR's hover (a card title).
+@mixin link-underline($kind: standalone, $from: null) {
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--link-underline-thickness);
+  text-underline-offset: var(--link-underline-offset);
+
+  @if $kind == prose {
+    text-decoration-color: var(--link-underline-rest);
+  } @else {
+    text-decoration-color: transparent;
+  }
+
+  @include motion(control);
+
+  @if $from {
+    @include hover-from($from) {
+      text-decoration-color: currentcolor;
+    }
+
+    @include focus-from($from) {
+      text-decoration-color: currentcolor;
+    }
+
+    &:focus-visible {
+      text-decoration-color: currentcolor;
+    }
+  } @else {
+    @include hover {
+      text-decoration-color: currentcolor;
+    }
+
+    &:focus-visible {
+      text-decoration-color: currentcolor;
+    }
+  }
+}
+
+/// A muted control steps one ink up on hover: --text-secondary to --text-primary. Same neutral
+/// hue; never used on a link.
+@mixin ink-step {
+  @include motion(control);
+
+  @include hover {
+    color: var(--text-primary);
+  }
+}
+
+/// Fields (input, select, textarea, checkbox, radio, OTP): the border darkens one step on hover.
+/// Focus (primary-500 + --shadow-focus-primary) and an invalid border always win.
+@mixin field-border($not: null) {
+  $quiet: ":focus, :focus-within, [aria-invalid='true']";
+
+  @if $not {
+    $quiet: '#{$quiet}, #{$not}';
+  }
+
+  @include motion(surface);
+
+  @include hover($not: $quiet) {
+    border-color: var(--border-field-hover);
+  }
+}
+
+/// A photograph inside a clipped frame zooms slightly while `$trigger` (the card or tile) is
+/// hovered or has keyboard focus — or, with `$focus-target`, while that descendant (the card's
+/// title link) has it. Skipped under reduced motion.
+@mixin media-zoom($trigger, $focus-target: null) {
+  transition: var(--transition-media);
+
+  @media (prefers-reduced-motion: no-preference) {
+    @include hover-from($trigger) {
+      transform: scale(var(--scale-media-zoom));
+    }
+
+    @include focus-from($trigger, $focus-target) {
+      transform: scale(var(--scale-media-zoom));
+    }
+  }
+}
+
+/// A secondary control that appears when `$trigger` is hovered or holds focus. Where there is no
+/// hover (touch), it is always visible: hover is never the only way to reach something. Add
+/// `opacity` to the element's motion (`motion(control, opacity)`) for the fade.
+@mixin reveal($trigger) {
+  $on-hover: ancestor-state(&, $trigger, ':hover');
+  $on-focus: ancestor-state(&, $trigger, ':focus-within');
+
+  @media (hover: hover) {
+    // A nested `&` because a declaration may not sit directly inside a mixin's at-rule.
+    // stylelint-disable-next-line block-no-redundant-nested-style-rules
+    & {
+      opacity: 0;
+    }
+
+    @at-root #{$on-hover},
+      #{$on-focus} {
+      &:not(#{$inert-states}) {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+/// The focus ring: `light` grounds (primary-500), `dark` grounds (surface-100), or `inset` for an
+/// element inside a scroller or a clipped box that would cut an outset ring. The color is
+/// --focus-ring-color, which the ground sets (`focus-ground`); `dark` forces the inverse color for
+/// a control whose own fill is dark on a light ground.
+@mixin focus-ring($ground: light) {
+  &:focus-visible {
+    @if $ground == dark {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    } @else {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    }
+
+    @if $ground == inset {
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    } @else {
+      outline-offset: var(--focus-ring-offset);
+    }
+  }
+}
+
+/// Declare the ground a subtree sits on, for focus: `dark` on a photo, a film, the green bar, the
+/// toast or a dark band, so every ring inside (the global one, `focus-ring`, any rule reading
+/// --focus-ring-color) turns to the inverse color; `light` on a light card nested inside one.
+@mixin focus-ground($ground: dark) {
+  @if $ground == dark {
+    --focus-ring-color: var(--focus-ring-color-inverse);
+  } @else {
+    --focus-ring-color: var(--focus-ring-color-light);
+  }
+}
+
+/// The ring for anything on an arbitrary photograph (the save heart, the condition chip, a card's
+/// photo strip): two solid rings, white against the control and the dark ring color outside it.
+/// One of the two clears 3:1 on any photograph (worst case, a mid-gray: 3.2:1 each). A single
+/// color cannot, and the 28% halo this used to add was 1.6:1 on a pale photo. The dark ring is
+/// the outline, so forced colors (which drop box-shadow) still show one. Write it inside the
+/// caller's focus selector; `inset` draws both rings inside the edge, for a frame that clips.
+@mixin ring-on-photo($shape: outset) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color-light);
+
+  @if $shape == inset {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+    box-shadow: inset 0 0 0 calc(var(--focus-ring-width) * 2) var(--border-on-fill);
+  } @else {
+    outline-offset: var(--focus-ring-width);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--border-on-fill);
+  }
+}
+
+/// `ring-on-photo` on this element's own keyboard focus.
+@mixin focus-ring-on-photo {
+  &:focus-visible {
+    @include ring-on-photo;
+  }
+}
+
+/// Draw the ring on this element while `$descendant` has keyboard focus, for a link whose own ring
+/// would be clipped (a line-clamped card title whose stretched link covers the card). Pair with
+/// `focus-ring-handed-off` on the descendant. Inset, so a clipping parent cannot cut it.
+@mixin focus-ring-within($descendant) {
+  &:has(#{$descendant}:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+}
+
+/// This element's ring is drawn by an ancestor (`focus-ring-within`).
+@mixin focus-ring-handed-off {
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+/// THE field focus (input, select, text area, the thread composer, every search field): the border
+/// takes the ring color, an opaque ring of --focus-ring-width hugs it, the DS halo sits behind,
+/// and a transparent outline survives forced colors (which drop box-shadow). The halo alone is
+/// not an indicator (28% alpha composites to ~1.6:1); the opaque ring measures 7.65:1 (primary)
+/// and 4.97:1 (error / success) on the page. Write it inside the caller's focus selector:
+/// `&:focus-visible { @include field-focus; }`, `&.error:focus-visible { @include
+/// field-focus(error); }`. A field never takes the plain outline ring, or a border-and-glow of
+/// its own. `inverse` is a field on the forest bar, where the primary ring is the bar's own
+/// ground: the border stays at rest and the inverse ring sits outside it (9.96:1).
+@mixin field-focus($tone: primary) {
+  $ink: var(--focus-ring-color);
+  $halo: var(--shadow-focus-primary);
+
+  @if $tone == error {
+    $ink: var(--border-error);
+    $halo: var(--shadow-focus-error);
+  } @else if $tone == success {
+    $ink: var(--border-success);
+    $halo: var(--shadow-focus-success);
+  }
+
+  @if $tone == inverse {
+    border-color: var(--border-field);
+    box-shadow: none;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+  } @else if $tone == soft {
+    // A pill that is its own landmark (the site search): the border takes the ink and the halo
+    // carries the rest, with no second hard line around the pill.
+    border-color: $ink;
+    box-shadow: $halo;
+  } @else if $tone == soft-inverse {
+    // The same on the forest bar: a white halo (3.3:1 on the bar), the border dropped.
+    border-color: transparent;
+    box-shadow: var(--shadow-focus-inverse);
+  } @else {
+    border-color: $ink;
+    box-shadow:
+      0 0 0 var(--focus-ring-width) $ink,
+      $halo;
+  }
+
+  @if $tone == primary {
+    outline: var(--focus-ring-width) solid transparent;
+  }
+
+  @if $tone == primary or $tone == inverse {
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/// The DS disabled treatment: opacity, never a color change. Busy keeps full opacity and says so
+/// with the cursor.
+@mixin disabled-state {
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+
+  &[aria-busy='true'] {
+    opacity: 1;
+    cursor: wait;
+  }
+}

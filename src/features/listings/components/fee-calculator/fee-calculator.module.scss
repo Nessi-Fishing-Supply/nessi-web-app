@@ -1,43 +1,86 @@
+@use '@/styles/ds' as *;
+
+.calculator {
+  @include stack(var(--spacing-500));
+
+  width: 100%;
+}
+
+.header {
+  @include stack(var(--spacing-200));
+}
+
+// DS serif rule: section headers are DM Serif Display at 400, never a price and never
+// anything interactive (docs/design/v1/components/extraction.md:349-353).
+
+.title {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1100);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1200);
+  }
+}
+
+.description {
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+
+  // neutral-600 measures 4.30:1 on --surface-overlay and less on the sand page ground,
+  // under the 4.5:1 floor. --text-secondary clears it on both.
+  color: var(--text-secondary);
+}
+
+// The shared field's own bottom margin is this column's gap to give.
+.field > * {
+  margin-bottom: 0;
+}
+
+////////////////////
+/// Breakdown card — the DS anatomy
+////////////////////
+
 .card {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
-  padding: var(--spacing-500);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
+
+  // The card ground with the DS hairline: on the Paper page and on the Oat band alike it is the
+  // edge, not the fill, that separates it. The DS names 20px padding for this card specifically.
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-500), $border: true);
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
+  @include section-header(var(--spacing-200));
 }
 
 .label {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
-  font-size: var(--font-size-600);
-  font-weight: 400;
-  color: var(--color-neutral-700);
+  @include cluster(var(--spacing-100), $align: baseline);
+  @include meta-text(var(--font-size-600));
+
+  font-weight: var(--font-weight-400);
 }
 
 .rateHint {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  // neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor; --text-secondary 7.63:1.
+  @include meta-text;
 }
 
 .value {
   font-size: var(--font-size-600);
-  font-weight: 500;
-  color: var(--color-neutral-800);
+  font-weight: var(--font-weight-500);
+  color: var(--text-strong);
+  font-variant-numeric: tabular-nums;
 }
 
-.divider {
-  height: 1px;
-  background-color: var(--color-neutral-300);
+// The shared Divider stretches by default so it can flank a label. Inside this column
+// it is a plain rule, so it must not absorb the card's free space.
+
+.card .divider {
+  flex: 0 0 auto;
   margin: var(--spacing-100) 0;
 }
 
@@ -46,33 +89,120 @@
 }
 
 .labelNet {
-  font-size: var(--font-size-600);
-  font-weight: 600;
-  color: var(--color-neutral-900);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
 }
+
+// DS: "net payout (success green, 20px bold)". This used to render at 13px — smaller
+// than its own label — which inverted the hierarchy the DS asks for.
 
 .valueNet {
-  font-size: var(--font-size-500);
-  font-weight: 700;
-  color: var(--color-success-500);
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-100);
+  color: var(--text-success);
+  font-variant-numeric: tabular-nums;
 }
 
+.placeholder {
+  margin: auto 0;
+  font-size: var(--font-size-600);
+  text-align: center;
+
+  // Real content, not a placeholder attribute: neutral-400 measures 1.60:1 here.
+  color: var(--text-secondary);
+}
+
+// Placement only: the DS's "info banner about shop discount" is the shared InlineBanner.
 .shopBanner {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-200);
-  background-color: var(--color-info-100);
-  border-radius: var(--radius-200);
-  padding: var(--spacing-200) var(--spacing-300);
   margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-info-500);
-  line-height: var(--line-height-300);
 }
 
-.bannerIcon {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  margin-top: 1px;
+////////////////////
+/// Fee comparison table
+////////////////////
+
+// One card: the caption is its header, the rows are ruled, Nessi's row is the tinted one. The
+// global table styles (a block table with margins, zebra rows and a second header rule) are
+// undone here: this is a three-column ledger, not a data grid.
+.comparisonWrapper {
+  @include surface-card(var(--surface-overlay), $padding: null, $border: true);
+
+  overflow: hidden;
+}
+
+.table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: var(--font-size-600);
+}
+
+.tableCaption {
+  @include micro-label;
+
+  padding: var(--spacing-400) var(--spacing-500) var(--spacing-200);
+  caption-side: top;
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.th {
+  padding: var(--spacing-200) var(--spacing-500) var(--spacing-300);
+  white-space: nowrap;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+
+  // The seller's own fee breakdown: neutral-500 measures 2.53:1 on this ground.
+  color: var(--text-secondary);
+
+  @include hairline;
+
+  .table &::after {
+    content: none;
+  }
+}
+
+.td {
+  padding: var(--spacing-300) var(--spacing-500);
+  vertical-align: middle;
+  font-size: var(--font-size-600);
+  color: var(--text-secondary);
+}
+
+.thNumeric,
+.tdNumeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.table .trCompetitor {
+  @include hairline;
+
+  background: none;
+}
+
+.table .trNessi {
+  background: var(--surface-brand-soft);
+}
+
+.tdNessi {
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand-strong);
+}
+
+.badge {
+  @include chip-label;
+
+  display: inline-block;
+  margin-left: var(--spacing-200);
+  padding: var(--spacing-100) var(--spacing-200);
+  background: var(--fill-primary);
+
+  // White survives as a text color on a saturated ground.
+  color: var(--text-on-fill);
+  border-radius: var(--radius-pill);
+  vertical-align: middle;
 }

@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { isBlockedEitherWayServer } from '@/features/blocks/services/block-server';
 import type {
   Follow,
   FollowTargetType,
@@ -18,6 +19,20 @@ export async function createFollowServer(
 
   const supabase = await createClient();
 
+  // Nobody follows a member they have blocked or who blocked them; a shop counts as its owner.
+  let personId = targetId;
+  if (targetType === 'shop') {
+    const { data: shop } = await supabase
+      .from('shops')
+      .select('owner_id')
+      .eq('id', targetId)
+      .maybeSingle();
+    personId = shop?.owner_id ?? '';
+  }
+  if (personId && (await isBlockedEitherWayServer(followerId, [personId]))) {
+    throw new Error('Cannot follow this member');
+  }
+
   const { data: follow, error } = await supabase
     .from('follows')
     .insert({ follower_id: followerId, target_type: targetType, target_id: targetId })
@@ -28,7 +43,7 @@ export async function createFollowServer(
     if (error.code === '23505') {
       throw new Error('Already following');
     }
-    throw new Error(`Failed to create follow: ${error.message}`);
+    throw new Error(`Couldn’t create follow: ${error.message}`);
   }
 
   return follow as Follow;
@@ -50,7 +65,7 @@ export async function deleteFollowServer(
     .select();
 
   if (error) {
-    throw new Error(`Failed to delete follow: ${error.message}`);
+    throw new Error(`Couldn’t delete follow: ${error.message}`);
   }
 
   return { success: Array.isArray(data) && data.length > 0 };
@@ -72,7 +87,7 @@ export async function getFollowStatusServer(
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Failed to get follow status: ${error.message}`);
+    throw new Error(`Couldn’t get follow status: ${error.message}`);
   }
 
   return { is_following: !!data };
@@ -93,7 +108,7 @@ export async function getFollowerCountServer(
     .single();
 
   if (error) {
-    throw new Error(`Failed to get follower count: ${error.message}`);
+    throw new Error(`Couldn’t get follower count: ${error.message}`);
   }
 
   return { count: (data as { follower_count: number } | null)?.follower_count ?? 0 };
@@ -118,7 +133,7 @@ export async function getFollowingServer(
   const { data: follows, error } = await query;
 
   if (error) {
-    throw new Error(`Failed to get following: ${error.message}`);
+    throw new Error(`Couldn’t get following: ${error.message}`);
   }
 
   if (!follows || follows.length === 0) {
@@ -141,7 +156,7 @@ export async function getFollowingServer(
       .in('id', memberIds);
 
     if (membersError) {
-      throw new Error(`Failed to get member details: ${membersError.message}`);
+      throw new Error(`Couldn’t get member details: ${membersError.message}`);
     }
 
     for (const member of members ?? []) {
@@ -159,7 +174,7 @@ export async function getFollowingServer(
       .in('id', shopIds);
 
     if (shopsError) {
-      throw new Error(`Failed to get shop details: ${shopsError.message}`);
+      throw new Error(`Couldn’t get shop details: ${shopsError.message}`);
     }
 
     for (const shop of shops ?? []) {

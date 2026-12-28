@@ -1,0 +1,40 @@
+@use '@/styles/ds' as *;
+
+.band {
+  &[data-space='md'] {
+    padding-block: var(--spacing-800);
+
+    @include breakpoint(md) {
+      padding-block: var(--spacing-1000);
+    }
+  }
+
+  &[data-space='lg'] {
+    padding-block: var(--spacing-900);
+
+    @include breakpoint(md) {
+      padding-block: var(--spacing-1100);
+    }
+  }
+
+  &[data-tone='page'] {
+    background: var(--surface-page);
+  }
+
+  // The explanatory band: the same ground as `Panel tone="band"`, so the two always agree.
+  &[data-tone='raised'] {
+    background: var(--surface-band);
+  }
+
+  &[data-tone='sunken'] {
+    background: var(--surface-sunken);
+  }
+
+  // Sets the ink once, so children on the dark ground do not each have to know they landed on it.
+  &[data-tone='forest'] {
+    @include focus-ground(dark);
+
+    background: var(--surface-nav);
+    color: var(--text-on-fill);
+  }
+}

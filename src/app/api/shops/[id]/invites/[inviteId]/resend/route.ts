@@ -3,7 +3,11 @@ import { createAdminClient } from '@/libs/supabase/admin';
 import { requireShopPermission } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { sendEmail } from '@/features/email/services/send-email';
+import { deliverEmail } from '@/features/shops/utils/deliver-email';
+import { inviteUrl } from '@/features/shops/utils/invite-url';
 import { inviteToShop } from '@/features/email/templates/invite-to-shop';
+import { repointNotificationsServer } from '@/features/notifications/services/resolve-notifications';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
 
 // Resends a shop invite email with a refreshed token and expiry.
 export async function POST(
@@ -66,6 +70,13 @@ export async function POST(
       );
     }
 
+    // The invitee's in-app notification follows the new token: the same one, unread again, so
+    // they hold one live invite rather than one per send, and the old link is not left behind.
+    await repointNotificationsServer(
+      { types: ['shop_invite'], link: notificationLinks.shopInvite(invite.token) },
+      notificationLinks.shopInvite(newToken),
+    );
+
     // Get shop name, inviter name, and role name for email
     const [{ data: shop }, { data: inviter }, { data: role }] = await Promise.all([
       admin.from('shops').select('shop_name').eq('id', shopId).single(),
@@ -73,7 +84,8 @@ export async function POST(
       admin.from('shop_roles').select('name').eq('id', invite.role_id).single(),
     ]);
 
-    // Resend email (failure does not block response)
+    // Resend the email and report whether it went (audit SS-S10)
+    let emailSent = false;
     if (shop && inviter && role) {
       const inviterName =
         `${inviter.first_name ?? ''} ${inviter.last_name ?? ''}`.trim() || 'A shop member';
@@ -83,17 +95,16 @@ export async function POST(
         roleName: role.name,
         token: newToken,
       });
-      try {
-        await sendEmail({ to: invite.email, ...template });
-      } catch (emailError) {
-        console.error('[api/shops/invites/resend] Failed to resend invite email', {
-          error: String(emailError),
-          inviteId,
-        });
-      }
+      emailSent = await deliverEmail(
+        () => sendEmail({ to: invite.email, ...template }),
+        'api/shops/invites/resend',
+      );
     }
 
-    return NextResponse.json(updatedInvite, { headers: AUTH_CACHE_HEADERS });
+    return NextResponse.json(
+      { ...updatedInvite, emailSent, inviteUrl: inviteUrl(request, newToken) },
+      { headers: AUTH_CACHE_HEADERS },
+    );
   } catch (error) {
     return NextResponse.json(
       { error: (error as Error).message },

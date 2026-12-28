@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 
 import Button from '@/components/controls/button';
+import InlineBanner from '@/components/indicators/inline-banner';
 import Modal from '@/components/layout/modal';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import { formatPrice } from '@/features/shared/utils/format';
@@ -15,6 +16,8 @@ interface MarkSoldModalProps {
   onClose: () => void;
   onConfirm: (soldPriceCents?: number) => void;
   loading?: boolean;
+  /** Why the server refused, e.g. a buyer checking out with it. Shown in the dialog. */
+  error?: string | null;
 }
 
 function displayToCents(display: string): number {
@@ -29,6 +32,7 @@ export default function MarkSoldModal({
   onClose,
   onConfirm,
   loading = false,
+  error = null,
 }: MarkSoldModalProps) {
   const titleId = useId();
   const [priceDisplay, setPriceDisplay] = useState('');
@@ -48,9 +52,9 @@ export default function MarkSoldModal({
   return (
     <Modal isOpen={isOpen} onClose={onClose} ariaLabelledBy={titleId}>
       <div className={styles.content}>
-        <h3 id={titleId} className={styles.title}>
+        <h2 id={titleId} className={styles.title}>
           Mark as Sold
-        </h3>
+        </h2>
         <p className={styles.listingTitle}>{listing.title}</p>
         <p id={`${titleId}-listed-price`} className={styles.listedPrice}>
           Listed at {formatPrice(listing.price_cents)}
@@ -78,17 +82,14 @@ export default function MarkSoldModal({
           </div>
         </div>
 
+        {/* The server's refusal (a buyer's checkout hold, for one), in the dialog that asked. */}
+        {error && <InlineBanner variant="error" title={error} />}
+
         <div className={styles.actions}>
-          <Button
-            style="primary"
-            fullWidth
-            onClick={handleConfirm}
-            loading={loading}
-            disabled={loading}
-          >
+          <Button variant="primary" fullWidth onClick={handleConfirm} loading={loading}>
             Mark as Sold
           </Button>
-          <Button style="secondary" fullWidth outline onClick={onClose} disabled={loading}>
+          <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>
             Cancel
           </Button>
         </div>

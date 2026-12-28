@@ -1,38 +1,45 @@
+@use '@/styles/ds' as *;
+
 .indicator {
+  min-height: var(--size-icon-600);
   padding: 0 var(--spacing-400);
-  min-height: 24px;
 }
 
+// The quieter neutral-500 was 2.33:1 on the message area's --surface-raised ground.
 .text {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  @include meta-text(var(--font-size-400));
+
   font-style: italic;
 }
 
 .dots {
   display: inline-flex;
-  gap: 2px;
+  gap: var(--spacing-50);
   margin-left: var(--spacing-100);
   vertical-align: middle;
 }
 
 .dot {
-  width: 4px;
-  height: 4px;
+  width: var(--size-track);
+  height: var(--size-track);
   border-radius: var(--radius-circle);
-  background-color: var(--color-neutral-400);
-  animation: bounce 1.4s infinite ease-in-out both;
+  background-color: var(--icon-subtle);
+
+  // A keyframe period and its stagger, not a transition duration — the motion scale has
+  // no token for either, so the raw values stay. `bounce` is excused by name in
+  // .stylelintrc.json's ignoreAnimations, which covers the nested offsets below too.
+  animation: bounce var(--duration-typing) infinite ease-in-out both;
 
   &:nth-child(1) {
     animation-delay: 0s;
   }
 
   &:nth-child(2) {
-    animation-delay: 0.16s;
+    animation-delay: var(--delay-typing-step);
   }
 
   &:nth-child(3) {
-    animation-delay: 0.32s;
+    animation-delay: calc(var(--delay-typing-step) * 2);
   }
 }
 

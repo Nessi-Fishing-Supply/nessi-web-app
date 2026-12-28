@@ -1,46 +1,50 @@
+@use '@/styles/ds' as *;
+
 .root {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+
   padding: var(--spacing-300) var(--spacing-400);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   width: 100%;
   text-align: left;
 }
 
 .icon {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+
+  @include cluster(null, $justify: center);
+
   font-size: var(--font-size-700);
-  color: var(--color-neutral-600);
+
+  /* neutral-600 is 4.30:1 on --surface-overlay and 3.95:1 on --surface-raised — under 4.5:1 on
+     every warm ground. The whole row moves to neutral-700 (7.63 / 7.01) so the icon and the
+     value read as the same rank of ink. */
+  color: var(--text-secondary);
 }
 
 .label {
   flex: 1;
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   line-height: var(--line-height-300);
 }
 
 .trailing {
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+
+  @include cluster(var(--spacing-100));
 }
 
 .value {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-400);
-  color: var(--color-neutral-600);
+  color: var(--text-secondary);
 }
 
 .chevron {
   font-size: var(--font-size-700);
-  color: var(--color-neutral-400);
+  color: var(--icon-subtle);
 }
 
 .nav {
@@ -48,15 +52,14 @@
   border: none;
   cursor: pointer;
   border-radius: var(--radius-200);
-  transition: background-color 0.15s ease;
 
-  &:hover {
-    background-color: var(--color-neutral-100);
-  }
+  /* The row is transparent over whatever panel holds it, so the hover is the warm state layer
+     composited over that ground: the same step every row in the app takes. */
+  @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -72,38 +75,47 @@
 
 .switchTrack {
   position: relative;
-  width: 44px;
-  height: 26px;
-  border-radius: var(--radius-800);
-  background-color: var(--color-neutral-300);
+  width: var(--size-toggle-track-width);
+  height: var(--size-toggle-track-height);
+  border-radius: var(--radius-pill);
+
+  /* neutral-300 is a cold gray and measured 1.146:1 against the --surface-raised hub panel, so
+     the OFF state of the switch was not identifiable (WCAG 1.4.11). This is the track Toggle
+     already worked out: --color-surface-500 with a hairline that gives the off state a 3.14:1
+     boundary against its own fill and 3.81-4.64:1 against the surfaces around it. */
+  background-color: var(--surface-sunken-strong);
+  box-shadow: var(--ring-field);
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition:
+    background-color var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out);
   flex-shrink: 0;
   padding: 0;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .switchOn {
-  background-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
+  box-shadow: none;
 }
 
 .switchThumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 20px;
-  height: 20px;
+  top: var(--size-toggle-knob-inset);
+  left: var(--size-toggle-knob-inset);
+  width: var(--size-toggle-knob);
+  height: var(--size-toggle-knob);
   border-radius: var(--radius-circle);
-  background-color: var(--color-white);
+  background-color: var(--surface-knob);
   box-shadow: var(--shadow-100);
-  transition: transform 0.2s ease;
+  transition: transform var(--duration-200) var(--easing-out);
 }
 
 .switchOn .switchThumb {
-  transform: translateX(18px);
+  transform: translateX(var(--size-toggle-knob-travel));
 }

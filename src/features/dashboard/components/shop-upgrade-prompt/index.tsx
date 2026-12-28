@@ -2,6 +2,8 @@
 
 import { HiCheck } from 'react-icons/hi';
 import styles from './shop-upgrade-prompt.module.scss';
+import Button from '@/components/controls/button';
+import { countLabel } from '@/features/shared/utils/format';
 
 interface ShopUpgradePromptProps {
   listingCount: number;
@@ -11,11 +13,12 @@ interface ShopUpgradePromptProps {
   className?: string;
 }
 
+// Only what a shop gets today (audit SS-S19). Nothing here is sold: a shop is free.
 const benefits = [
-  'Custom shop page with your branding',
-  'Bulk listing tools and price editor',
-  'Shop analytics and performance insights',
-  'Priority search placement',
+  'A shop page with its own name, handle, photo and banner',
+  'Up to five people on your team, each with a role',
+  'One shared inbox for buyer messages and offers',
+  'Shop sales kept apart from your personal ones',
 ];
 
 export default function ShopUpgradePrompt({
@@ -27,13 +30,13 @@ export default function ShopUpgradePrompt({
 }: ShopUpgradePromptProps) {
   return (
     <div className={`${styles.prompt}${className ? ` ${className}` : ''}`}>
-      <span className={styles.pill}>Upgrade Available</span>
+      <span className={styles.pill}>Free to Open</span>
       <h2 className={styles.headline}>Open Your Shop</h2>
       <p className={styles.subtext}>
-        You have {listingCount} listing{listingCount !== 1 ? 's' : ''} and {totalSales} sale
-        {totalSales !== 1 ? 's' : ''}. Take your selling to the next level.
+        You have {countLabel(listingCount, 'listing')} and {countLabel(totalSales, 'sale')}. A shop
+        is free and your current listings stay on your profile.
       </p>
-      <ul className={styles.benefits} aria-label="Shop benefits">
+      <ul className={styles.benefits} aria-label="Shop Benefits">
         {benefits.map((benefit) => (
           <li key={benefit} className={styles.benefitItem}>
             <HiCheck className={styles.benefitIcon} aria-hidden="true" />
@@ -42,12 +45,12 @@ export default function ShopUpgradePrompt({
         ))}
       </ul>
       <div className={styles.actions}>
-        <button type="button" className={styles.btnUpgrade} onClick={onUpgrade}>
+        <Button variant="light" onClick={onUpgrade}>
           Open My Shop
-        </button>
-        <button type="button" className={styles.btnDismiss} onClick={onDismiss}>
+        </Button>
+        <Button variant="inverse" onClick={onDismiss}>
           Later
-        </button>
+        </Button>
       </div>
     </div>
   );

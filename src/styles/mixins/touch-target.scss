@@ -1,0 +1,16 @@
+/// A 44px hit area around a control that is visibly smaller (a one-line text link or button),
+/// without changing its size or the layout around it. The `::after` grows to at least
+/// `--min-touch-target` on each axis, centered on the control, and never shrinks it.
+///
+/// Not for an element that clips its overflow (`overflow: hidden` cuts the pseudo-element off) or
+/// that already uses `::after`. Accessibility audit A-M10 (2026-12-02).
+@mixin touch-target {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: min(0%, calc((100% - var(--min-touch-target)) / 2));
+    inset-inline: min(0%, calc((100% - var(--min-touch-target)) / 2));
+  }
+}

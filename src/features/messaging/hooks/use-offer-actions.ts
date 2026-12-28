@@ -11,6 +11,7 @@ type UseOfferActionsOptions = {
 export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActionsOptions) {
   const queryClient = useQueryClient();
   const offerKey = ['messages', 'offers', offerId];
+  const offersKey = ['messages', 'offers'];
   const threadsKey = ['messages', 'threads'];
 
   const accept = useMutation({
@@ -27,13 +28,14 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       if (context?.previous !== undefined) {
         queryClient.setQueryData(offerKey, context.previous);
       }
-      onError?.(error instanceof Error ? error : new Error('Failed to accept offer'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t accept offer'));
     },
     onSuccess: () => {
       onSuccess?.();
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: offerKey });
+      // Every offer cache (this offer, the thread's offer list) and the thread's messages.
+      queryClient.invalidateQueries({ queryKey: offersKey });
       queryClient.invalidateQueries({ queryKey: threadsKey });
     },
   });
@@ -52,13 +54,14 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       if (context?.previous !== undefined) {
         queryClient.setQueryData(offerKey, context.previous);
       }
-      onError?.(error instanceof Error ? error : new Error('Failed to decline offer'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t decline offer'));
     },
     onSuccess: () => {
       onSuccess?.();
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: offerKey });
+      // Every offer cache (this offer, the thread's offer list) and the thread's messages.
+      queryClient.invalidateQueries({ queryKey: offersKey });
       queryClient.invalidateQueries({ queryKey: threadsKey });
     },
   });
@@ -77,14 +80,15 @@ export function useOfferActions({ offerId, onSuccess, onError }: UseOfferActions
       if (context?.previous !== undefined) {
         queryClient.setQueryData(offerKey, context.previous);
       }
-      onError?.(error instanceof Error ? error : new Error('Failed to counter offer'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t counter offer'));
     },
     onSuccess: (newOffer: Offer) => {
       queryClient.setQueryData(['messages', 'offers', newOffer.id], newOffer);
       onSuccess?.();
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: offerKey });
+      // Every offer cache (this offer, the thread's offer list) and the thread's messages.
+      queryClient.invalidateQueries({ queryKey: offersKey });
       queryClient.invalidateQueries({ queryKey: threadsKey });
     },
   });

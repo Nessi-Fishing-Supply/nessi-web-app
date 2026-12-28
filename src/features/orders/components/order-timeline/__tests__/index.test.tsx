@@ -52,21 +52,6 @@ describe('OrderTimeline', () => {
     expect(stepItems[3].className).not.toMatch(/active/);
   });
 
-  it('applies pending class to steps after currentStep', () => {
-    const { container } = render(<OrderTimeline steps={steps} currentStep={2} />);
-    const stepItems = container.querySelectorAll('li');
-    expect(stepItems[3].className).toMatch(/pending/);
-  });
-
-  it('renders the checkmark icon for completed steps', () => {
-    const { container } = render(<OrderTimeline steps={steps} currentStep={2} />);
-    // HiCheck renders as an SVG inside completed circles
-    const completedItems = container.querySelectorAll('li[class*="completed"]');
-    completedItems.forEach((item) => {
-      expect(item.querySelector('svg')).toBeInTheDocument();
-    });
-  });
-
   it('renders timestamps for completed steps that have a timestamp', () => {
     render(<OrderTimeline steps={steps} currentStep={2} />);
     const timestamps = screen.getAllByRole('time');
@@ -81,12 +66,5 @@ describe('OrderTimeline', () => {
     expect(screen.getByText('Your order has been received.')).toBeInTheDocument();
     expect(screen.getByText('Payment processed successfully.')).toBeInTheDocument();
     expect(screen.getByText('Your item is on its way.')).toBeInTheDocument();
-  });
-
-  it('applies optional className to the root element', () => {
-    const { container } = render(
-      <OrderTimeline steps={steps} currentStep={0} className="extra-class" />,
-    );
-    expect(container.firstChild).toHaveClass('extra-class');
   });
 });

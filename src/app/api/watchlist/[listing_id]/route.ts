@@ -26,7 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ listing
   } catch (error) {
     console.error('Error fetching watch status:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch watch status' },
+      { error: 'Couldn’t fetch watch status' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

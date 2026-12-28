@@ -1,0 +1,104 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Skeleton — Design System v1 (silent surface, designed in the DS idiom)
+///
+/// The DS names no skeleton, so this is built from what it does define. Two rules shaped it.
+///
+/// It is WARM. Every skeleton this replaces mixed a cool neutral gradient — the same gray bones
+/// every framework ships — which on a sand page reads as a dead patch rather than as missing
+/// content. The bone is a step off the sand ramp instead, so it sits in the page like a shadow
+/// of the content that is coming.
+///
+/// It does NOT sweep. The DS has no gradient anywhere, and a shimmer sweep is a gradient by
+/// construction. So the bone breathes on opacity instead of sliding a highlight across itself:
+/// flat warm fill, one animated property, no new visual vocabulary. It is also the cheaper of
+/// the two — opacity composites, a moving `background-position` repaints every frame, and a
+/// listing grid puts thirty-two of these on screen at once.
+////////////////////
+
+.bone {
+  display: block;
+
+  /* Placeholders keep the size they were given. A bone that shrinks stops standing in for the
+     thing it is measuring out. */
+  flex-shrink: 0;
+  background-color: var(--fill-skeleton);
+  animation: skeleton-breathe var(--duration-500) var(--easing-linear) infinite alternate;
+}
+
+////////////////////
+/// Radius
+////////////////////
+
+.radiusSm {
+  border-radius: var(--radius-100);
+}
+
+.radiusMd {
+  border-radius: var(--radius-300);
+}
+
+.radiusLg {
+  border-radius: var(--radius-500);
+}
+
+.radiusPill {
+  border-radius: var(--radius-pill);
+}
+
+////////////////////
+/// Text
+///
+/// Line heights come from the SPACING ramp, never the type ramp. A bar sized off a font-size
+/// token is one typo away from resolving to `auto`, and `auto` on an empty span is 0px — the
+/// listing grid shipped exactly that and rendered nothing at all while it loaded.
+////////////////////
+
+.text {
+  border-radius: var(--radius-100);
+}
+
+.textSm {
+  height: var(--spacing-300);
+}
+
+.textMd {
+  height: var(--spacing-400);
+}
+
+.textLg {
+  height: var(--spacing-600);
+}
+
+////////////////////
+/// Circle
+////////////////////
+
+.circle {
+  border-radius: var(--radius-circle);
+}
+
+@keyframes skeleton-breathe {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: var(--opacity-muted);
+  }
+}
+
+////////////////////
+/// Reduced motion
+///
+/// Killing the animation alone would freeze the bone wherever the cycle happened to be, so the
+/// opacity is pinned back to full: a static warm tint, which is the strongest state anyway.
+////////////////////
+
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+    opacity: 1;
+  }
+}

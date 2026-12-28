@@ -1,63 +1,69 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-.banner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-200) var(--spacing-400);
-  background-color: var(--color-accent-300);
-  color: var(--color-neutral-900);
-}
+/* Chrome shell only. The banner's own anatomy — 16px warning icon, 13px semibold title,
+   44px pill action, live region — belongs to InlineBanner and is not restated here.
 
-.text {
-  margin: 0;
-  font-size: var(--font-size-500);
-  text-align: center;
-}
+   What this file adds is the two things an InlineBanner is deliberately not:
 
-.link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-100);
-  color: var(--color-primary-700);
-  font-weight: 700;
-  text-decoration: underline;
+   1. FULL BLEED. The DS banner is a tinted rectangle with a 10px radius and a 1px border,
+      sitting inside page padding. This one spans the viewport above every route, so the
+      radius and the side borders come off and only the bottom hairline survives — the same
+      --color-warning-200 edge, drawn on the shell so it runs under the dismiss button too.
+      The warning ramp itself is unchanged: warning-700 ink on warning-100 ground, 6.97:1.
 
-  &:hover {
-    color: var(--color-primary-500);
+   2. DISMISSAL. Nav chrome the owner shipped deliberately, kept outside the live region. */
+.shell {
+  @include cluster(var(--spacing-100));
+
+  padding-right: var(--spacing-200);
+  border-bottom: var(--border-width-hairline) solid var(--border-warning);
+  background-color: var(--surface-warning);
+  color: var(--text-warning);
+
+  @include breakpoint(md) {
+    padding-right: var(--spacing-400);
   }
+}
 
-  > svg {
-    width: 14px;
-    height: 14px;
+/* Doubled deliberately. This has to beat InlineBanner's own `.root` (one class, another
+   stylesheet), and CSS Modules give no guarantee about which file loads first — a single
+   class would win or lose depending on import order. */
+.banner.banner {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  padding: var(--spacing-200) var(--spacing-300) var(--spacing-200) var(--spacing-400);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+
+  @include breakpoint(md) {
+    padding-left: var(--spacing-600);
   }
 }
 
 .close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  @include cluster(null, $justify: center);
+
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200);
-  background: none;
   border: none;
+  border-radius: var(--radius-200);
+  background: none;
+  color: inherit;
   cursor: pointer;
-  color: var(--color-neutral-900);
   flex-shrink: 0;
 
   > svg {
-    width: 16px;
-    height: 16px;
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 
-  &:hover {
-    color: var(--color-neutral-700);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid currentcolor;
+    outline-offset: var(--focus-ring-offset);
   }
 }

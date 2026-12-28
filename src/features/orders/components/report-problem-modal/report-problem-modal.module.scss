@@ -1,0 +1,36 @@
+@use '@/styles/ds' as *;
+
+// The sheet's own inset and home-indicator clearance, as in every other form in a BottomSheet
+// (without it Cancel sat on the dialog's bottom edge, and on the phone's home indicator).
+// One 16px step between the intro, the reasons and the description. The description field brings
+// 16px of its own below it, which with the step is the air above the actions.
+.form {
+  @include stack(var(--spacing-400));
+
+  padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
+}
+
+.intro {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+  line-height: var(--line-height-300);
+}
+
+.error {
+  @include text-error;
+
+  margin: 0;
+}
+
+// Cancel under the action on a phone; side by side, right-aligned, in the dialog from md.
+.actions {
+  @include stack(var(--spacing-200));
+
+  flex-direction: column-reverse;
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

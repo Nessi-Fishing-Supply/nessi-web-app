@@ -1,0 +1,42 @@
+@use '@/styles/ds' as *;
+
+// A row of facts joined by middots. Each part is a flex item that wraps as a unit (a long part
+// still wraps inside itself) and draws the middot introducing it in a gutter on its left.
+
+// The row is pulled left by one gutter and the line clips horizontally, so the first part of every
+// line, whichever line it is, has its gutter (and its middot) outside the box. That is the only
+// way to hide a separator at a wrap: CSS cannot otherwise tell which item starts a line.
+// The gutter suits small meta text. A line set in larger type passes a wider one through
+// `--meta-line-gutter` on its own class (the sold date on a listing), or its middot touches the
+// words on both sides.
+.line {
+  --meta-gutter: var(--meta-line-gutter, var(--spacing-300));
+
+  display: block;
+  margin: 0;
+
+  // `clip` on one axis leaves the other visible (unlike `hidden`), so descenders and focus rings
+  // above and below are untouched.
+  overflow-x: clip;
+}
+
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: calc(-1 * var(--meta-gutter));
+}
+
+.part {
+  position: relative;
+  min-width: 0;
+  padding-left: var(--meta-gutter);
+}
+
+// Inherits the line's ink: a middot is visible text and must meet the same contrast (1.4.3).
+.separator {
+  position: absolute;
+  left: 0;
+  width: var(--meta-gutter);
+  color: inherit;
+  text-align: center;
+}

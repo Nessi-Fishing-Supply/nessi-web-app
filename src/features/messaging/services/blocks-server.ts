@@ -21,7 +21,7 @@ export async function blockMemberServer(
     if (error.code === '23505') {
       throw new Error('Already blocked');
     }
-    throw new Error(`Failed to block member: ${error.message}`);
+    throw new Error(`Couldn’t block member: ${error.message}`);
   }
 
   return block;
@@ -41,7 +41,7 @@ export async function unblockMemberServer(
     .select();
 
   if (error) {
-    throw new Error(`Failed to unblock member: ${error.message}`);
+    throw new Error(`Couldn’t unblock member: ${error.message}`);
   }
 
   return { success: Array.isArray(data) && data.length > 0 };

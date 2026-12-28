@@ -5,28 +5,36 @@ type ListingCondition = Database['public']['Enums']['listing_condition'];
 export type ConditionTier = {
   value: ListingCondition;
   label: string;
+  /**
+   * The form every card and badge shows. One vocabulary, not two: it used to be "NWT" on grid
+   * cards and "NEW WITH TAGS" on shop cards, with "PARTS" for poor. `label` stays the long form
+   * for filters, forms and accessible names.
+   */
   shortLabel: string;
   description: string;
-  color: string;
-  textColor: string;
 };
 
+/**
+ * Tier order is best -> worst and is load-bearing: `getRecommendationsServer` slices this array
+ * to find adjacent conditions, and `ConditionBadge` reads it as a ramp.
+ *
+ * The per-tier colors used to live here as hex pairs. They now live in
+ * `components/condition-badge/condition-badge.module.scss` as variant classes, because every one
+ * of them is a design token and token names written in SCSS are validated by stylelint at build
+ * time — the same names as TypeScript strings were not checked by anything.
+ */
 export const CONDITION_TIERS: ConditionTier[] = [
   {
     value: 'new_with_tags',
     label: 'New with Tags',
-    shortLabel: 'NWT',
+    shortLabel: 'New with Tags',
     description: 'Brand new, never used. Original tags, packaging, and warranty intact.',
-    color: '#1b7340',
-    textColor: '#ffffff',
   },
   {
     value: 'new_without_tags',
-    label: 'New without Tags',
-    shortLabel: 'NWoT',
+    label: 'New Without Tags',
+    shortLabel: 'New, No Tags',
     description: 'Brand new and unused, but original tags or packaging have been removed.',
-    color: '#0e7c6b',
-    textColor: '#ffffff',
   },
   {
     value: 'like_new',
@@ -34,16 +42,12 @@ export const CONDITION_TIERS: ConditionTier[] = [
     shortLabel: 'Like New',
     description:
       'Used once or twice with no visible wear. Looks and performs like it just came out of the box.',
-    color: '#456b7a',
-    textColor: '#ffffff',
   },
   {
     value: 'good',
     label: 'Good',
     shortLabel: 'Good',
     description: 'Regular use with normal wear. Fully functional with minor cosmetic signs of use.',
-    color: '#8a6d00',
-    textColor: '#ffffff',
   },
   {
     value: 'fair',
@@ -51,17 +55,13 @@ export const CONDITION_TIERS: ConditionTier[] = [
     shortLabel: 'Fair',
     description:
       'Noticeable wear and cosmetic imperfections. Works but may need minor maintenance.',
-    color: '#b35900',
-    textColor: '#ffffff',
   },
   {
     value: 'poor',
     label: 'Poor / For Parts',
-    shortLabel: 'Parts',
+    shortLabel: 'For Parts',
     description:
       'Heavy wear, damage, or missing parts. Best suited for parts, repair, or a project.',
-    color: '#c0392b',
-    textColor: '#ffffff',
   },
 ];
 

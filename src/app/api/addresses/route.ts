@@ -3,6 +3,7 @@ import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import {
   getAddressesServer,
   createAddressServer,
+  AddressConflictError,
 } from '@/features/addresses/services/address-server';
 import { addressSchema } from '@/features/addresses/validations/address';
 import type { AddressFormData } from '@/features/addresses/types/address';
@@ -30,7 +31,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching addresses:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch addresses' },
+      { error: 'Couldn’t fetch addresses' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const validated = (await addressSchema.validate(body, {
       abortEarly: false,
+      stripUnknown: true,
     })) as AddressFormData;
 
     const address = await createAddressServer(user.id, validated);
@@ -66,6 +68,15 @@ export async function POST(req: Request) {
         { status: 400, headers: AUTH_CACHE_HEADERS },
       );
     }
+    if (error instanceof AddressConflictError) {
+      return NextResponse.json(
+        {
+          error: error.message,
+          code: error.field === 'label' ? 'address_label_taken' : 'address_duplicate',
+        },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
+      );
+    }
     if (error instanceof Error && error.message.includes('Maximum of')) {
       return NextResponse.json(
         { error: error.message },
@@ -74,7 +85,7 @@ export async function POST(req: Request) {
     }
     console.error('Error creating address:', error);
     return NextResponse.json(
-      { error: 'Failed to create address' },
+      { error: 'Couldn’t create address' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

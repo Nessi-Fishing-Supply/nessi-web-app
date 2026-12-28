@@ -1,18 +1,14 @@
-import Link from 'next/link';
-import styles from './not-found.module.scss';
+import React from 'react';
+
+import ErrorState from '@/components/indicators/error-state';
 
 export default function NotFound() {
   return (
-    <div className={styles.page}>
-      <div className={styles.card}>
-        <h1 className={styles.title}>Transfer Not Found</h1>
-        <p className={styles.description}>
-          This transfer link is invalid or has already been used.
-        </p>
-        <Link href="/dashboard" className={styles.link}>
-          Back to dashboard
-        </Link>
-      </div>
-    </div>
+    <ErrorState
+      variant="404"
+      headline="That transfer link is done."
+      message="Transfer links only work once, and they expire. Ask the shop owner to send you a new one."
+      action={{ label: 'Back to Dashboard', href: '/dashboard' }}
+    />
   );
 }

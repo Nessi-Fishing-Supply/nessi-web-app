@@ -1,4 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .wrapper {
   width: 100%;
@@ -15,27 +15,24 @@
 }
 
 .inCartLink {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include cluster(null, $justify: center);
+
   min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-600);
+  border: var(--border-width-strong) solid var(--border-control);
   border-radius: var(--radius-300);
-  border: 2px solid var(--color-neutral-400);
-  color: var(--color-neutral-600);
+
+  // The quieter neutral-600 was 3.53:1 on the sand page ground.
+  color: var(--text-secondary);
   font-size: var(--font-size-700);
   text-decoration: none;
-  transition: var(--transition-basic);
 
-  &:hover,
-  &:focus-visible {
-    border-color: var(--color-neutral-600);
-    color: var(--color-neutral-800);
-  }
+  // An outlined quiet control: a wash in its own ink. Focus is the ring alone.
+  @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   @include breakpoint(md) {

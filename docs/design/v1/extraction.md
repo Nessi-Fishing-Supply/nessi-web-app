@@ -1,6 +1,6 @@
 # Nessi Design System v2.0 — Full Token Extraction
 
-**Source:** https://0m34aamgen-7200.hosted.obvious.ai/design-system.html
+**Source:** ~~`https://0m34aamgen-7200.hosted.obvious.ai/design-system.html`~~ — **dead**, HTTP 503 (checked 2026-09-05). The live DS is <https://folio.obvious.ai/obvious/nessi-design-system>; read § Provenance at the end of this file before citing anything here.
 **Extracted:** 2026-03-23
 **Version:** v1 (first sync)
 
@@ -24,7 +24,7 @@
 
 ## Color System
 
-Every token follows `--color-{name}-{scale}` where scale runs 100-900. Scale 500 is always the brand value. Legacy `--c-*` aliases still work but are deprecated.
+Every token follows `--color-{name}-{scale}` where scale runs 100-900. Scale 500 is always the brand value. Legacy `--c-*` aliases still work on the saved v2.0 page (`docs/design/component-showcase-reference.html:275-306`), but **they were never adopted in this codebase** — `grep -rn 'var(--c-' src/` returns 0, and writing one now fails the `nessi/no-undefined-custom-properties` stylelint rule. See § Semantic Aliases below.
 
 ### CSS Custom Properties — `:root`
 
@@ -580,7 +580,7 @@ Mobile-first. Base CSS targets 375px. Desktop overrides: `@media (min-width: 102
 
 ## Semantic Aliases (Deprecated `--c-*` layer)
 
-These are convenience aliases that map to the primitive tokens above. The design system notes these are deprecated in favor of direct primitive usage, but they are still defined.
+These are convenience aliases that map to the primitive tokens above. The design system notes these are deprecated in favor of direct primitive usage, and the saved v2.0 page still defines them (`docs/design/component-showcase-reference.html:275-306`). **None of them is defined in `src/`** — this section records what the source shipped, not tokens you may use. The eleven `--c-*` references in § Component Specifications below are the DS's own shorthand; translate them to the primitives above before writing a line of CSS.
 
 ### Color Aliases
 
@@ -784,3 +784,40 @@ White surface (one of the few white surfaces in the app).
 - All pills: 999px radius, DM Sans Medium, uppercase, +0.05em tracking
 - Condition badges, listing status pills, shop pills, filter chips, member badges
 - SHOP pill: always --c-orange fill / white text
+
+---
+
+## Provenance — read this before citing anything above
+
+**The source host is gone; the page is not.**
+`https://0m34aamgen-7200.hosted.obvious.ai/design-system.html` returns HTTP 503 (checked 2026-09-05),
+but the page it served is saved in this repo at `docs/design/component-showcase-reference.html`
+(344KB, prettier-ignored). So this file _can_ be checked against its source, and where it has been
+checked it holds: `component-showcase-reference.html:262-273` is § Fixed Component Heights verbatim,
+`:275-306` is the `--c-*` layer, and `:307-344` is the rest of the alias table. The live DS has since
+moved to <https://folio.obvious.ai/obvious/nessi-design-system>, which is **v2.1**. This file is v2.0.
+
+**Fidelity is not this file's problem — version is.**
+[`components/live-ds-structural-diff-2026-09-04.md`](./components/live-ds-structural-diff-2026-09-04.md)
+is the verbatim record of the live v2.1 page (fetched 2026-09-04, HTTP 200, CSS and markup copied
+rather than summarized), and it is what to build against. Every color, radius and shadow token that
+page still defines matches the value recorded here. **§ Fixed Component Heights is where it parts
+company:** v2.1 defines no height token at all and its component CSS ships buttons at 48/40/32px and
+inputs at 40px, against the 52/44/36/28 and 48 at lines 549-577. The structural diff calls those
+numbers "prose output" with "a provenance that does not exist" — that part is wrong, and the evidence
+is `component-showcase-reference.html:262-273`. They are v2.0 values v2.1 dropped. Keep ours either
+way: `components/exceptions.md` ruling 1 holds them at the 44px touch-target requirement.
+
+**§ Component Specifications (lines 678-786) is the token page's ten-item appendix, not the component
+reference.** The full per-component extraction — 69 components with variants, states, tokens and a11y
+— is [`components/extraction.md`](./components/extraction.md), which covers all ten of these in more
+depth plus 59 more. Where the two disagree the per-component file wins, because it is the section
+written about the component rather than about the token family it is filed under: `exceptions.md`
+already settled one such clash that way (bottom sheet radius — `:756` here against § Bottom Sheet
+there). That file is v2.0 too, and carries its own warning; the structural diff outranks both.
+
+**Nothing above this note may be renumbered.** It is appended rather than inserted for that reason.
+`src/styles/variables/z-index.scss:39`, `src/styles/AGENTS.md:135`,
+`src/components/layout/bottom-sheet/bottom-sheet.module.scss:9`,
+`src/features/shared/utils/format.ts:5-7`, `docs/design/v1/spec.md` and `components/exceptions.md`
+all cite line numbers inside this file.

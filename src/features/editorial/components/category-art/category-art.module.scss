@@ -1,0 +1,118 @@
+@use '@/styles/ds' as *;
+
+// The plate fills whatever frames it. It may draw past its box: the waterline runs on to the
+// edges of a tile wider than the plate, and the tile clips it.
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--text-brand);
+  fill: none;
+  stroke: currentcolor;
+
+  // A doodle's line. The tile says how heavy (`--art-line`), in screen pixels: the stroke does
+  // not scale with the plate, so each tile size gets the weight that reads as bold there.
+  stroke-width: var(--art-line, var(--border-width-heavy));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  * {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.water {
+  stroke: var(--border-brand-soft);
+}
+
+// The body of the thing: the paper it is drawn on, so it reads as line and hides what is behind.
+.mass {
+  fill: var(--art-ground, var(--surface-overlay));
+}
+
+// A line drawn across an inked part, in the paper's color.
+.cut {
+  stroke: var(--art-ground, var(--surface-overlay));
+}
+
+.accent {
+  fill: var(--fill-accent);
+}
+
+.ink {
+  fill: currentcolor;
+}
+
+// Motion. Each moving part carries its own pose and pivot (index.tsx). The tile around a drawing
+// is a link, and a part moves only while that link is under the pointer, has keyboard focus or
+// is held down. Nothing plays at rest, on load or under reduced motion.
+@mixin plays($animation) {
+  transform-box: fill-box;
+  transform-origin: center;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @include hover-from('a') {
+      animation: $animation;
+    }
+
+    @include focus-from('a') {
+      animation: $animation;
+    }
+
+    @at-root a:active & {
+      animation: $animation;
+    }
+  }
+}
+
+.move {
+  --art-pose: none;
+  --art-back: none;
+  --art-speed: 1;
+
+  @include plays(
+    art-pose calc(var(--duration-reveal-slow) * var(--art-speed)) ease-in-out infinite
+  );
+}
+
+.turn {
+  @include plays(art-turn calc(var(--duration-reveal-slow) * 2) linear infinite);
+}
+
+.ping {
+  @include plays(art-ping var(--duration-reveal-slow) ease-in-out infinite);
+}
+
+// The second of two pings answers the first.
+.late {
+  animation-delay: calc(var(--duration-reveal-slow) * -0.4);
+}
+
+// Out to the pose, back through rest to the return pose (rest itself, for a one-way motion).
+@keyframes art-pose {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  30% {
+    transform: var(--art-pose);
+  }
+
+  70% {
+    transform: var(--art-back);
+  }
+}
+
+@keyframes art-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes art-ping {
+  50% {
+    opacity: 0.2;
+  }
+}

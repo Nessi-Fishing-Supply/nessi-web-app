@@ -1,0 +1,75 @@
+@use '@/styles/ds' as *;
+
+.fab {
+  // Vertically centred in the pill: 64px bar − 48px FAB leaves 8px above and below.
+  // This previously carried translateY(-14px), derived as (60 − 48) / 2 + 8 back when
+  // --height-nav-bottom was 60px, which floated the FAB 8px proud of the pill's top edge and left
+  // 20px of empty pill beneath it — it read as misaligned rather than deliberate. The DS calls for a
+  // 64px bar and only a slight raise ("48px orange circle, +6px above baseline"), so the old lift was
+  // compounding a wrong bar height with an over-large offset. Centred is the balanced reading; to
+  // restore a deliberate float, add a translateY here and pass `$scale: null` to the fill mixin's
+  // press, so the composed transform never snaps back.
+
+  // The orange with a WHITE glyph: rest accent-500, hover accent-600, pressed accent-700 plus the
+  // DS's scale(0.98). No scale on hover — the DS's scale(1.08) is a recorded departure
+  // (docs/design/v1/components/exceptions.md, "Interaction states").
+  @include interactive-fill(accent-glyph);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-fab);
+  height: var(--size-fab);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-circle);
+  color: var(--text-on-fill);
+  box-shadow: var(--shadow-sell);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.icon {
+  width: var(--spacing-600);
+  height: var(--spacing-600);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-100);
+  height: var(--min-touch-target);
+
+  // Optically centred, matching the nav items beside it. Even 16px padding measures
+  // symmetric but reads left-heavy: the plus glyph's ink sits ~3px inside its own box,
+  // while "Sell" runs to its glyph edge — 19px left against 16px right by measurement.
+  // --spacing-50 (2px) is the nearest real token; there is no 3px step, and it leaves the
+  // same ~1px left bias the nav items carry, so the whole row stays consistent.
+  padding: 0 calc(var(--spacing-400) + var(--spacing-50)) 0 var(--spacing-400);
+  border: none;
+  border-radius: var(--radius-pill);
+
+  // The one orange treatment for a dark label: accent-500 / 400 / 600.
+  @include interactive-fill(accent);
+
+  color: var(--text-primary); // 5.6:1 (white on accent measures 3.03:1)
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.pillIcon {
+  width: var(--spacing-500);
+  height: var(--spacing-500);
+}

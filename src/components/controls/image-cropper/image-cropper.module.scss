@@ -1,73 +1,128 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
+
   width: 100%;
 }
 
 .cropArea {
   position: relative;
   width: 100%;
-  height: 300px;
-  background: var(--color-neutral-900);
+  height: var(--height-crop-area);
+  background: var(--surface-inverse);
   border-radius: var(--radius-300);
   overflow: hidden;
 
-  @include breakpoint(md) {
-    height: 400px;
+  // With previews to show as well, the crop stays short enough for both to fit a laptop screen.
+  &:not([data-compact]) {
+    @include breakpoint(md) {
+      height: var(--height-crop-area-lg);
+    }
   }
 }
 
 .controls {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+
   padding: 0 var(--spacing-200);
 }
 
+/* Secondary text: neutral-600 measures 4.30:1 on --surface-overlay and 3.95:1 on
+   --surface-raised — both short of WCAG 1.4.3's 4.5:1. neutral-700 is 7.63 / 7.01. */
 .zoomLabel {
   font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
 
+// The input is as tall as a touch target; the 4px rail is drawn by its track pseudo-element. The
+// rail used to BE the input, which left a finger 4px to land on.
 .slider {
   flex: 1;
-  height: 4px;
+  min-width: 0;
+  height: var(--min-touch-target);
+  margin: 0;
   appearance: none;
-  background: var(--color-neutral-300);
-  border-radius: var(--radius-100);
+  background: transparent;
+  cursor: pointer;
   outline: none;
+
+  &::-webkit-slider-runnable-track {
+    height: var(--size-track);
+    background: var(--fill-track);
+    border-radius: var(--radius-100);
+  }
+
+  &::-moz-range-track {
+    height: var(--size-track);
+    background: var(--fill-track);
+    border-radius: var(--radius-100);
+  }
 
   &::-webkit-slider-thumb {
     appearance: none;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--color-primary-500);
-    cursor: pointer;
+    width: var(--size-slider-thumb);
+    height: var(--size-slider-thumb);
+    margin-top: calc((var(--size-track) - var(--size-slider-thumb)) / 2);
+    border-radius: var(--radius-circle);
+    background: var(--fill-primary);
   }
 
   &::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--color-primary-500);
-    cursor: pointer;
+    width: var(--size-slider-thumb);
+    height: var(--size-slider-thumb);
+    border-radius: var(--radius-circle);
+    background: var(--fill-primary);
     border: none;
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 4px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--border-width-ring) * -1);
+    border-radius: var(--radius-100);
   }
 }
 
+.hint {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+}
+
+// Why the crop cannot be made (the photograph is too small): said plainly, on a quiet plate.
+.notice {
+  margin: 0;
+  padding: var(--spacing-300);
+  border: var(--border-width-hairline) solid var(--border-warning);
+  border-radius: var(--radius-200);
+  background-color: var(--surface-warning);
+  font-size: var(--font-size-500);
+  color: var(--text-primary);
+}
+
+// The middle of a 3:1 banner that every screen shows: a phone trims a sixth off each side (2:1),
+// a wide desktop an eighth off the top and the bottom (4:1).
+.bannerGuide::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% / 8) calc(100% / 6);
+  border: var(--border-width-hairline) dashed var(--border-on-fill);
+  pointer-events: none;
+}
+
+// Pinned to the bottom of the dialog's scroll area: with previews under the crop the dialog is
+// taller than a laptop screen, and the button that finishes the job must not be the part cut off.
 .actions {
+  position: sticky;
+
+  // Through the dialog's own bottom padding, so nothing scrolls past underneath the buttons.
+  bottom: calc(var(--spacing-650) * -1);
+  z-index: var(--z-sticky);
   display: flex;
-  gap: var(--spacing-300);
   justify-content: flex-end;
+  gap: var(--spacing-300);
+  padding-block: var(--spacing-300);
+  background: var(--surface-overlay);
 }

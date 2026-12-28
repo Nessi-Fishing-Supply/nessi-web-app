@@ -1,242 +1,332 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
+
+// The order page, for both people on it: the buyer's `OrderDetailPanel` and the seller's
+// `SellerOrderPanel` render from this one stylesheet, so the header, the blocks, the money
+// receipt and the progress track are the same thing on both sides. Top to bottom: where it
+// stands and what to do (status block), the item, where it goes, then progress and the money.
+// Blocks are separated by hairlines, not boxes, at the listing page's density; the one box is
+// the money receipt, a sunken well.
 
 .panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
+  @include stack(var(--spacing-500));
+
   padding: var(--spacing-400);
-}
-
-.header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--spacing-300);
-}
-
-.headerLeft {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.heading {
-  margin: 0;
-  font-size: var(--font-size-1000);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-}
-
-.closeBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: var(--radius-100);
-  color: var(--color-neutral-600);
-  font-size: var(--font-size-800);
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color var(--transition-color);
-
-  &:hover {
-    color: var(--color-neutral-900);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.listingCard {
-  display: flex;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-200);
-}
-
-.listingThumb {
-  position: relative;
-  width: 80px;
-  height: 80px;
-  border-radius: var(--radius-100);
-  overflow: hidden;
-  flex-shrink: 0;
-  background-color: var(--color-neutral-100);
 
   @include breakpoint(md) {
-    width: 100px;
-    height: 100px;
+    padding: var(--spacing-500);
+  }
+}
+
+.topRow {
+  @include section-header;
+}
+
+// Placement only: the ink and glyph size of the quiet `Button` close.
+.closeBtn {
+  color: var(--text-secondary);
+  font-size: var(--font-size-800);
+}
+
+// ---- Status: headline, next step, actions ----
+
+.status {
+  @include stack(var(--spacing-300));
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1100);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.nextStep {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+  line-height: var(--line-height-400);
+}
+
+// One full-width primary, then secondaries at the same width: the hierarchy is the variant,
+// never the size.
+.actions {
+  @include stack(var(--spacing-200));
+
+  margin-top: var(--spacing-200);
+}
+
+.reportNote {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+  line-height: var(--line-height-400);
+}
+
+// A text button: it opens the report form rather than going anywhere.
+.reportLink {
+  @include button-reset;
+
+  min-height: var(--min-touch-target);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+
+  @include link-underline(prose);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// ---- Item ----
+
+.item {
+  @include hairline(top);
+
+  display: flex;
+  gap: var(--spacing-300);
+  padding-top: var(--spacing-500);
+}
+
+.itemThumb {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: var(--size-thumb-lg);
+  height: var(--size-thumb-lg);
+  border-radius: var(--radius-300);
+  overflow: hidden;
+
+  // The well: the frame behind a photo that has not arrived has to read on the white panel.
+  background-color: var(--surface-sunken);
+
+  @include breakpoint(md) {
+    width: var(--size-thumb-xl);
+    height: var(--size-thumb-xl);
   }
 }
 
 .placeholder {
+  display: block;
   width: 100%;
   height: 100%;
-  background-color: var(--color-neutral-200);
+  background-color: var(--surface-sunken);
 }
 
-.listingInfo {
-  display: flex;
-  flex-direction: column;
+.itemInfo {
+  @include stack(var(--spacing-100));
+
   justify-content: center;
-  gap: var(--spacing-100);
   min-width: 0;
 }
 
-.listingTitle {
+.itemTitle {
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+
+  @include touch-target;
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// The title when the listing page is not reachable for the buyer (after a block): plain text.
+.itemTitleStatic {
   margin: 0;
   font-size: var(--font-size-700);
-  font-weight: 600;
-  color: var(--color-neutral-900);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.soldBy {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
 }
 
 .sellerName {
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.sellerLink {
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+
+  @include touch-target;
+  @include link-underline(prose);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// ---- Delivery, progress, price ----
+
+.block {
+  @include stack(var(--spacing-300));
+  @include hairline(top);
+
+  padding-top: var(--spacing-500);
+}
+
+.blockTitle {
+  @include micro-label;
+
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
 }
 
-.sellerLabel {
-  color: var(--color-neutral-700);
-  font-weight: 500;
-}
+.blockText {
+  @include cluster(var(--spacing-100) var(--spacing-200), $wrap: true);
 
-.section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
-}
-
-.sectionTitle {
   margin: 0;
-  font-size: var(--font-size-700);
-  font-weight: 600;
-  color: var(--color-neutral-900);
+  font-size: var(--font-size-600);
+  color: var(--text-primary);
 }
 
+.inlineIcon {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.blockHint {
+  @include meta-text(var(--font-size-500));
+
+  flex-basis: 100%;
+  line-height: var(--line-height-400);
+}
+
+.address {
+  @include stack(var(--spacing-50));
+
+  font-size: var(--font-size-600);
+  font-style: normal;
+  color: var(--text-primary);
+}
+
+.tracking {
+  @include cluster(var(--spacing-200), $wrap: true);
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+}
+
+.trackingLabel {
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.trackingLink {
+  @include cluster(var(--spacing-100));
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  color: var(--text-brand);
+
+  @include link-underline(prose);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// The money as a receipt: a sunken well, label left and figure right on one baseline, the total
+// under a rule and one step larger. (It was bare rows of gray text straight on the panel.)
 .priceList {
+  @include stack(var(--spacing-200));
+  @include surface-card(var(--surface-sunken), $padding: var(--spacing-300) var(--spacing-400));
+
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
 }
 
 .priceRow {
+  @include meta-text(var(--font-size-600));
+
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+  gap: var(--spacing-300);
 
   dt,
   dd {
     margin: 0;
   }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
 }
 
 .priceTotal {
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  border-top: 1px solid var(--color-neutral-200);
-  padding-top: var(--spacing-200);
-}
+  @include hairline(top);
 
-.trackingInfo {
-  margin: 0;
-  display: flex;
-  gap: var(--spacing-200);
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
-  flex-wrap: wrap;
-}
+  margin-top: var(--spacing-100);
+  padding-top: var(--spacing-300);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
 
-.carrier {
-  font-weight: 600;
-}
-
-.trackingLink {
-  color: var(--color-primary-500);
-  text-decoration: underline;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  dd {
+    font-size: var(--font-size-700);
+    font-weight: var(--font-weight-700);
   }
 }
 
-.shippingAddress {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
-  font-style: normal;
+.orderMeta {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
 }
 
-.verificationNotice {
-  margin: 0;
-  padding: var(--spacing-300);
-  background-color: var(--color-warning-50);
-  border: 1px solid var(--color-warning-200);
-  border-radius: var(--radius-200);
+// ---- The seller's side only ----
+
+.blockHeader {
+  @include section-header;
+}
+
+// A quiet text button beside the heading: copying the address is the seller's next move. A 44px
+// target whose negative margins keep the heading row at the label's own height, with its text
+// ending on the panel's right edge.
+.copyBtn {
+  @include button-reset;
+  @include cluster(var(--spacing-100));
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  margin-block: calc(-1 * var(--spacing-300));
+  margin-right: calc(-1 * var(--spacing-200));
+  padding: 0 var(--spacing-200);
+  border-radius: var(--radius-control);
   font-size: var(--font-size-500);
-  color: var(--color-warning-700);
-}
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
 
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
-  align-items: flex-start;
-}
-
-.acceptBtn {
-  padding: var(--spacing-300) var(--spacing-500);
-  min-height: 44px;
-  background-color: var(--color-success-500);
-  color: var(--color-white);
-  border: none;
-  border-radius: var(--radius-200);
-  font-size: var(--font-size-600);
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color var(--transition-color);
-
-  &:hover {
-    background-color: var(--color-success-600);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-success-500);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
-.disputeNote {
+// Where the seller's money is, in a sentence, above the receipt.
+.moneyLine {
   margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
-}
-
-.disputeLink {
-  color: var(--color-primary-500);
-  text-decoration: underline;
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--text-primary);
 }

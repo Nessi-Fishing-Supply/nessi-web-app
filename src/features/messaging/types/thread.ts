@@ -16,7 +16,12 @@ export type ThreadListingDetails = {
   title: string;
   price_cents: number;
   image_url: string | null;
+  /** The cover's focal point (percent from the left / top); absent when it is the center. */
+  image_focus?: { x: number; y: number };
   condition: string | null;
+  /** `listing_status`; with `deleted_at`, says whether an accepted offer can still be used. */
+  status?: string | null;
+  deleted_at?: string | null;
 };
 
 export type ThreadWithParticipants = MessageThread & {
@@ -40,6 +45,17 @@ export type ThreadWithParticipants = MessageThread & {
   })[];
   my_unread_count: number;
   listing?: ThreadListingDetails | null;
+  /**
+   * Single-thread reads only: false when a block either way stops either side from writing. Says
+   * nothing about who blocked whom; the composer shows `THREAD_UNAVAILABLE_MESSAGE`.
+   */
+  can_send?: boolean;
+  /**
+   * Single-thread reads only: true when a block would close this conversation but an order between
+   * the two is still in flight, so it stays open for that order. The thread shows
+   * `ORDER_ONLY_THREAD_NOTICE` to both sides.
+   */
+  order_only?: boolean;
 };
 
 export type CreateThreadResult = {

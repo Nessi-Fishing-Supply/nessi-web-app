@@ -62,7 +62,7 @@ export default async function TransferPage({ params }: Props) {
 
   const transferData: TransferAcceptData = {
     token: transfer.token,
-    shopName: shop?.shop_name ?? 'Unknown Shop',
+    shopName: shop?.shop_name ?? 'Former Shop',
     fromMemberName,
     expiresAt: transfer.expires_at,
     status: effectiveStatus,

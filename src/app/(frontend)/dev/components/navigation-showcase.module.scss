@@ -1,0 +1,249 @@
+@use '@/styles/ds' as *;
+
+.root {
+  display: grid;
+
+  // minmax(0, 1fr), never a bare single-column grid: a grid item's default `min-width: auto` is its
+  // min-content width, and TopBar's is ~467px. Without this the blocks refuse to shrink and the
+  // section overflows the viewport on a phone — invisibly, because html/body carry overflow-x: clip.
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-700);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+}
+
+.label {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-300);
+  color: var(--text-secondary);
+
+  code {
+    font-size: var(--font-size-400);
+    background: var(--surface-raised);
+    border: var(--hairline);
+    padding: 0 var(--spacing-100);
+    border-radius: var(--radius-100);
+  }
+}
+
+// A sticky TopBar inside an overflow-hidden frame sticks to the frame, not the viewport.
+
+.shellFrame {
+  position: relative;
+
+  // The bars inside carry the shell's own stacking order (the top bar is z 400). Left to escape,
+  // a specimen bar painted OVER the real top bar and this page's row of links as it scrolled
+  // under them. The frame is its own stacking context, so nothing inside outranks the page.
+  isolation: isolate;
+  overflow: hidden;
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-page);
+
+  // TopBar switches to its lg composition on the *viewport*, but this frame is only as wide as the
+  // showcase's content column (~786px at 1280). .primaryNav and .actions are both flex-shrink: 0,
+  // so with no free space between them the nav butts straight into the search icon — a frame
+  // artifact the real bar never hits, because lg implies a viewport of at least 1024px. Scroll the
+  // frame instead of lying about the spacing.
+  @include breakpoint(lg) {
+    overflow-x: auto;
+  }
+}
+
+.shellFrame > :first-child {
+  @include breakpoint(lg) {
+    min-width: var(--width-desktop-frame); // the lg breakpoint the composition is designed against
+  }
+}
+
+.frameBody {
+  height: var(--spacing-1000);
+}
+
+.logo {
+  height: var(--spacing-600);
+  width: auto;
+  fill: var(--text-on-fill);
+}
+
+.actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-200);
+}
+
+// Mirrors SiteSearch: a 44x44 icon toggle below lg, a field from lg. Decorative — see the comment
+// at its call site.
+
+.searchStandIn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  color: var(--text-on-fill);
+
+  svg {
+    flex-shrink: 0;
+    width: var(--spacing-500);
+    height: var(--spacing-500);
+  }
+
+  // From lg it fills the bar's search slot and gives way like the real field does. Sized by its
+  // words instead, it could not shrink and ran under the cart icon.
+  @include breakpoint(lg) {
+    justify-content: flex-start;
+    gap: var(--spacing-200);
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    padding: 0 var(--spacing-300);
+
+    // The real field's own fill and edge (site-search.module.scss): it was pure white here, a
+    // different field from the one in the bar at the top of this very page.
+    border: var(--border-width-hairline) solid var(--border-field);
+    border-radius: var(--radius-pill);
+    background: var(--surface-sunken);
+    color: var(--text-secondary);
+
+    svg {
+      width: var(--spacing-400);
+      height: var(--spacing-400);
+    }
+  }
+}
+
+.searchStandInText {
+  display: none;
+  font-size: var(--font-size-600);
+
+  // Zero wide, then grown to the room there is: the words never set the field's width, so the
+  // field can give way to the cart and the account beside it.
+  @include breakpoint(lg) {
+    @include truncate;
+
+    display: block;
+    flex: 1 1 0;
+    width: 0;
+  }
+}
+
+// Matches AppShell's own .sellAction: the pill is an lg-only entry point, because below lg the
+// BottomTabBar's FAB is the one that exists.
+
+.sellAction {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: flex;
+    align-items: center;
+  }
+}
+
+// contain: paint makes the frame the containing block for the fixed pill and clips it.
+
+.phoneFrame {
+  position: relative;
+  contain: paint;
+  height: var(--spacing-1200);
+
+  // width is load-bearing, not redundant with max-width. The only child is the fixed pill, which is
+  // out of flow, so the box has no in-flow content — and an `auto` cross-axis margin suppresses the
+  // flex `stretch` that would otherwise size it. Without this the frame collapses to its 2px borders
+  // and the pill renders 18px wide.
+  width: 100%;
+  max-width: var(--width-phone-frame);
+  margin: 0 auto;
+  border: var(--hairline);
+  border-radius: var(--radius-600);
+  background: var(--surface-page);
+
+  @include breakpoint(md) {
+    height: calc(var(--spacing-1200) + var(--spacing-1000));
+  }
+}
+
+// Two classes beat the module's single-class `display: none` at lg.
+
+.phoneFrame .pill {
+  display: flex;
+}
+
+.triggers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-200);
+}
+
+.trigger {
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  border: var(--border-width-hairline) solid var(--border-brand);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text-brand);
+  font: inherit;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  cursor: pointer;
+
+  @include interactive-surface(var(--surface-raised));
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.greenStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--spacing-600);
+  padding: var(--spacing-400);
+  background: var(--surface-nav);
+  border-radius: var(--radius-500);
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-200);
+  margin: 0;
+}
+
+.swatchCaption {
+  font-size: var(--font-size-300);
+  color: var(--text-on-fill);
+  text-align: center;
+}
+
+.guestGhost {
+  display: block;
+  width: var(--spacing-800);
+  height: var(--spacing-800);
+  border-radius: var(--radius-circle);
+  background: var(--surface-sunken-strong);
+}
+
+// Member ring on the green bar: the default green gradient is ~1:1 against --surface-nav.
+
+.memberRing {
+  display: inline-flex;
+  border-radius: var(--radius-circle);
+  box-shadow: 0 0 0 var(--spacing-50) var(--surface-page);
+}

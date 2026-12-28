@@ -1,4 +1,22 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Condition Badge
+///
+/// A DS tinted chip: a pale ground carrying dark ink of the SAME hue, fully rounded, small
+/// uppercase — the same idiom as the shared Pill (`src/components/indicators/pill`). It replaces
+/// six saturated dark fills with white text, which read as heavy SaaS badges next to the DS's
+/// pale chips.
+///
+/// Six hues, not the DS's four. Condition is the most-scanned attribute on a used-gear listing:
+/// a buyer sorts a grid by it before anything else, so collapsing six tiers onto four DS variants
+/// would trade a real affordance for consistency. The DS distinguishes its own pills by HUE
+/// rather than by weight, so keeping six hues in the DS's treatment costs nothing.
+///
+/// Shape and typography stay the DS pill's: 999px radius, small uppercase with tracking, 22px
+/// tall at `sm`. Everything the DS has no opinion about — the tooltip popover, the 44px mobile
+/// touch target — stays.
+////////////////////
 
 .wrapper {
   position: relative;
@@ -6,110 +24,256 @@
 }
 
 .badge {
+  @include chip-label;
+  @include cluster(null, center);
+
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border: none;
-  border-radius: var(--radius-100);
+  border: var(--border-width-field) solid var(--condition-badge-border);
+  border-radius: var(--radius-pill);
   background-color: var(--condition-badge-bg);
   color: var(--condition-badge-text);
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
   cursor: pointer;
 
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  /* It opens a popover, so it answers the pointer: a wash in its own ink over its own fill, 6% on
+     hover and 10% pressed (worst label, "Good": 5.23 at rest, 4.84 hover, 4.57 pressed). */
+  @include motion(control);
+
+  @include hover {
+    background-color: color-mix(
+      in srgb,
+      var(--condition-badge-text) var(--state-hover-mix),
+      var(--condition-badge-bg)
+    );
+  }
+
+  @include pressed(null) {
+    background-color: color-mix(
+      in srgb,
+      var(--condition-badge-text) var(--state-pressed-mix),
+      var(--condition-badge-bg)
+    );
+  }
+
+  // At `sm` the chip sits on a listing photo, where the plain green ring measured 2.00:1.
+  @include focus-ring-on-photo;
+
+  /* The DS chip is 22px tall; a tap target must be 44x44. An overlay grows the target without
+     inflating the chip.
+
+     It grows UPWARD, anchored to the chip's bottom edge. This rule used to grow downward from the
+     top edge and its comment claimed "nothing clips it" — measured on a compact card at 375px,
+     the real target was 45x31. On the listing card the chip sits 8px above the base of
+     `.carousel`, which is `overflow: hidden`, so 22px of a 44px downward box falls outside the
+     well and is clipped away. Above the chip is photograph all the way up, and the well is never
+     shorter than 85px, so upward is the direction that actually fits.
+
+     Desktop drops it — pointers do not need the slop. */
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: var(--min-touch-target);
+    min-height: var(--min-touch-target);
+    transform: translateX(-50%);
   }
 
   @include breakpoint(md) {
-    min-height: unset;
+    &::after {
+      content: none;
+    }
   }
 }
+
+////////////////////
+/// Tier variants — fill, ink and edge, one hue each
+///
+/// The pairing lives here rather than in CONDITION_TIERS because every value is a design token,
+/// and tokens named in SCSS are checked by `nessi/no-undefined-custom-properties` at build time.
+/// The same names written as strings in a TS constant are invisible to that rule: a typo would
+/// render a transparent chip in production rather than fail the build. The component still picks
+/// the variant from the tier, so the mechanism stays data-driven — `ConditionBadge` maps every
+/// `listing_condition` enum member to exactly one class, and TypeScript fails the build if a new
+/// tier is added without one.
+///
+/// Ink is measured against its OWN chip. 9px/11px uppercase is small text, so the bar is 4.5:1
+/// (WCAG 1.4.3), not 3:1. Ratios are recorded per variant.
+///
+/// Each chip also carries a 1.5px edge in a mid step of its own hue. The DS gives its parchment
+/// pill a sand-500 border for exactly one reason — a chip whose ground is near the page ground
+/// has no edge of its own — and every chip here needs that, because at `sm` this badge sits on
+/// an arbitrary listing PHOTO, where a pale fill can land on a blown-out sky. The five colored
+/// edges are held near 2.1–2.7:1 against their own fill so they read as one chip anatomy in five
+/// hues; `.likeNew` is deliberately stronger, because it is the only chip whose fill can equal
+/// its ground, which makes its edge the only thing identifying the control (see there).
+////////////////////
+
+/* Ink 7.07:1. The deepest mint on the ramp: strongest green reads as the best tier. */
+.newWithTags {
+  --condition-badge-bg: var(--condition-new-tags-ground);
+  --condition-badge-text: var(--condition-new-tags-ink);
+  --condition-badge-border: var(--condition-new-tags-edge);
+}
+
+/* Ink 7.89:1 — the DS `verygood` pairing exactly. Same green family as the tier above, one step
+   paler, because "new with tags" and "new without tags" ARE siblings and should look it. */
+.newWithoutTags {
+  --condition-badge-bg: var(--condition-new-ground);
+  --condition-badge-text: var(--condition-new-ink);
+  --condition-badge-border: var(--condition-new-edge);
+}
+
+/* Ink 14.66:1 — the DS `new` chip: parchment ground, near-black ink.
+   Its edge is the one on this list that is genuinely load-bearing, so it is also the one held to
+   3:1 (WCAG 1.4.11) rather than to the 2.1-2.7 band. surface-200 IS `--surface-raised`, so on the
+   two surfaces this badge ships on that are raised cards — `cart-item-card .card` and the create
+   wizard's `.previewCard` — the fill is byte-identical to its ground (dE00 0.0) and the border is
+   the entire chip. surface-500 (the DS's own choice) is 1.36:1 there and surface-700 is 2.56:1;
+   both leave a `<button>` with no discernible boundary. surface-800 clears the bar on every ground
+   this chip meets: 4.27:1 on a raised card, 3.81:1 on the sand page, 4.96:1 on a blown-out sky. */
+.likeNew {
+  --condition-badge-bg: var(--condition-like-new-ground);
+  --condition-badge-text: var(--condition-like-new-ink);
+  --condition-badge-border: var(--condition-like-new-edge);
+}
+
+/* Ink 5.23:1. warning-500 is 2.71:1 on this ground and fails AA, so the ink drops to warning-700. */
+.good {
+  --condition-badge-bg: var(--condition-good-ground);
+  --condition-badge-text: var(--condition-good-ink);
+  --condition-badge-border: var(--condition-good-edge);
+}
+
+/* Ink 5.83:1. accent-700 (2.34:1) and accent-800 (3.70:1) both fail on this ground; accent-900 is
+   the first step down the ramp that clears 4.5:1. */
+.fair {
+  --condition-badge-bg: var(--condition-fair-ground);
+  --condition-badge-text: var(--condition-fair-ink);
+  --condition-badge-border: var(--condition-fair-edge);
+}
+
+/* Ink 7.67:1. Maroon, the DS's own hue for "For parts". */
+.poor {
+  --condition-badge-bg: var(--condition-poor-ground);
+  --condition-badge-text: var(--condition-poor-ink);
+  --condition-badge-border: var(--condition-poor-edge);
+}
+
+////////////////////
+/// Sizes
+///
+/// The DS is explicit about this badge's type size: "Always 9px on photo overlay, 11px in the
+/// condition section" (docs/design/v1/components/extraction.md, Pills & Badges). `sm` is the photo
+/// overlay, so it takes 9px with the DS small pill's ~8px inline padding.
+/// This is also load-bearing, not cosmetic: at 11px the "NEW WITH TAGS" chip measures 115.3px
+/// inside a 114px carousel on a 320px viewport, and `.carousel { overflow: hidden }` cuts the
+/// label off. At 9px it measures 94px — 97px once the 1.5px edges are counted — leaving 9px of
+/// slack after the 8px left offset, so it fits at 320px and every width above it.
+/// Chip height stays 22px so it still reads as the same chip as the shared Pill; `box-sizing`
+/// is border-box globally, so the edge sits inside that 22px rather than growing it.
+////////////////////
 
 .sm {
-  font-size: var(--font-size-200);
-  padding: var(--spacing-100) var(--spacing-200);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-100) var(--spacing-200);
-  }
+  min-height: calc(var(--spacing-500) + var(--spacing-50));
+  padding-inline: var(--spacing-200);
+  font-size: var(--font-size-100);
 }
 
+/* The DS's "11px in condition section" — the listing detail page, where there is room. */
 .md {
-  font-size: var(--font-size-500);
-  padding: var(--spacing-200) var(--spacing-300);
+  min-height: var(--height-btn-xs);
+  padding-inline: var(--spacing-300);
+  font-size: var(--font-size-300);
 }
 
-// Popover panel
+////////////////////
+/// Popover panel
+///
+/// Parchment, not white. The DS's first non-negotiable is that surfaces float above the ground
+/// and are never white; this popover opens over the sand page and over listing cards, both light
+/// grounds, so it takes `--surface-overlay`. --text-secondary goes 8.15:1 -> 7.63:1 on it.
+///
+/// Fixed, and rendered on the body (see the component): as a child of the badge it was clipped
+/// by the listing card's photo well and by a phone's scroll rows. The component writes `top` and
+/// `left` inline from the badge's rect (`left` is the badge's center, which the transform centers
+/// the panel on) and `data-side` for the side it landed on. The tooltip tier puts it above the
+/// photo, a card's stretched link, the top bar and an open dialog.
+////////////////////
+
+// `--popover-shift` is set inline when the centered panel would overflow the viewport; the arrow
+// moves back by the same amount so it still points at the badge.
 .popover {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
+  --popover-shift: 0%;
+
+  position: fixed;
+  transform: translateX(calc(-50% + var(--popover-shift)));
+  z-index: var(--z-tooltip);
   width: max-content;
-  max-width: 280px;
+  max-width: var(--width-measure-narrow);
   padding: var(--spacing-200) var(--spacing-300);
-  background: var(--color-white);
-  border: 1px solid var(--color-neutral-300);
+  background: var(--surface-overlay);
+  border: var(--hairline);
   border-radius: var(--radius-300);
   box-shadow: var(--shadow-400);
   font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  pointer-events: none;
+  line-height: var(--line-height-300);
+  color: var(--text-secondary);
 }
 
-.top {
-  bottom: calc(100% + 10px);
-}
+////////////////////
+/// Arrow triangle
+///
+/// The inner triangle is the popover's fill rendered as a border, so it has to track the panel
+/// exactly — it moves to `--surface-overlay` with it or the arrow shows as a white notch.
+////////////////////
 
-.bottom {
-  top: calc(100% + 10px);
-}
-
-// Arrow triangle
 .arrow {
+  /* The outer triangle is the popover's hairline, one border-width wider than the fill triangle
+     inside it (--size-arrow is the DS's 5px tooltip arrow). */
+  --badge-arrow-edge: calc(var(--size-arrow) + var(--border-width-hairline));
+
   position: absolute;
-  left: 50%;
+  left: calc(50% - var(--popover-shift));
   transform: translateX(-50%);
   width: 0;
   height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
+  border-left: var(--badge-arrow-edge) solid transparent;
+  border-right: var(--badge-arrow-edge) solid transparent;
 
-  .top & {
-    bottom: -6px;
-    border-top: 6px solid var(--color-neutral-300);
+  .popover[data-side='top'] & {
+    bottom: calc(var(--badge-arrow-edge) * -1);
+    border-top: var(--badge-arrow-edge) solid var(--border-default);
 
     &::after {
       content: '';
       position: absolute;
-      left: -5px;
-      bottom: 1px;
+      left: calc(var(--size-arrow) * -1);
+      bottom: var(--border-width-hairline);
       width: 0;
       height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-top: 5px solid var(--color-white);
+      border-left: var(--size-arrow) solid transparent;
+      border-right: var(--size-arrow) solid transparent;
+      border-top: var(--size-arrow) solid var(--surface-overlay);
     }
   }
 
-  .bottom & {
-    top: -6px;
-    border-bottom: 6px solid var(--color-neutral-300);
+  .popover[data-side='bottom'] & {
+    top: calc(var(--badge-arrow-edge) * -1);
+    border-bottom: var(--badge-arrow-edge) solid var(--border-default);
 
     &::after {
       content: '';
       position: absolute;
-      left: -5px;
-      top: 1px;
+      left: calc(var(--size-arrow) * -1);
+      top: var(--border-width-hairline);
       width: 0;
       height: 0;
-      border-left: 5px solid transparent;
-      border-right: 5px solid transparent;
-      border-bottom: 5px solid var(--color-white);
+      border-left: var(--size-arrow) solid transparent;
+      border-right: var(--size-arrow) solid transparent;
+      border-bottom: var(--size-arrow) solid var(--surface-overlay);
     }
   }
 }

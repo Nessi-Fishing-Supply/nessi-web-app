@@ -1,0 +1,176 @@
+@use '@/styles/ds' as *;
+
+.page {
+  padding-block: var(--spacing-700) var(--spacing-900);
+}
+
+.panel {
+  @include centered-state(var(--spacing-400));
+  @include surface-card(
+    $radius: var(--radius-600),
+    $padding: var(--spacing-700) var(--spacing-500),
+    $border: true
+  );
+
+  max-width: var(--dimension-4xl);
+  margin-inline: auto;
+}
+
+// The panel's illustration: a doodle at the empty state's size and line weight, on the card.
+.mark {
+  --art-ground: var(--surface-raised);
+  --art-line: calc(var(--border-width-strong) * 1.25);
+
+  display: block;
+  width: var(--size-thumb-xl);
+  height: var(--size-thumb-xl);
+}
+
+// The spinner that turns while the payment is being confirmed.
+.markPending {
+  color: var(--text-brand);
+}
+
+.title {
+  @include page-title;
+}
+
+.lead {
+  @include meta-text(var(--font-size-600));
+
+  max-width: var(--measure-md);
+  margin: 0;
+  line-height: var(--line-height-400);
+}
+
+// The receipt: the new orders, then where they ship, in one card. The same shell as a seller's
+// card in the cart and on the review step: lines, a row rule, a footer in the well.
+.receipt {
+  @include surface-card(
+    var(--surface-overlay),
+    $radius: var(--radius-500),
+    $padding: null,
+    $border: true
+  );
+
+  align-self: stretch;
+  text-align: left;
+}
+
+.orders {
+  @include list-reset;
+  @include stack(null);
+
+  li + li {
+    border-top: var(--border-width-hairline) solid var(--border-faint);
+  }
+}
+
+.order {
+  display: flex;
+  gap: var(--spacing-300);
+  padding: var(--spacing-400);
+}
+
+.orderThumb {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--size-thumb-line);
+  height: var(--size-thumb-line);
+  overflow: hidden;
+  border-radius: var(--radius-300);
+  background-color: var(--surface-sunken);
+}
+
+.orderBody {
+  @include stack(var(--spacing-100));
+
+  flex: 1;
+  min-width: 0;
+}
+
+.orderHead {
+  @include cluster(var(--spacing-300), $justify: space-between, $align: baseline);
+}
+
+.orderLink {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+
+  @include link-underline(prose);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.orderPrice {
+  flex-shrink: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.orderMeta,
+.orderNext {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+  line-height: var(--line-height-400);
+}
+
+.sellerLink {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-500);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.shipTo {
+  @include stack(var(--spacing-100));
+  @include hairline(top);
+
+  padding: var(--spacing-300) var(--spacing-400);
+  border-radius: 0 0 var(--radius-500) var(--radius-500);
+  background-color: var(--surface-sunken);
+}
+
+.shipToTitle {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.address {
+  @include stack(null);
+
+  font-size: var(--font-size-500);
+  font-style: normal;
+  line-height: var(--line-height-400);
+  color: var(--text-primary);
+}
+
+.actions {
+  @include stack(var(--spacing-300));
+
+  align-self: stretch;
+
+  @include breakpoint(sm) {
+    flex-direction: row;
+    justify-content: center;
+    align-self: center;
+  }
+}
+
+.protection {
+  max-width: var(--dimension-4xl);
+  margin: var(--spacing-500) auto 0;
+}

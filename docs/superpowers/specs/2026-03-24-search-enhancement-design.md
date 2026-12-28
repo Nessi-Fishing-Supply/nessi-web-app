@@ -1,8 +1,25 @@
 # Search Enhancement & UI Facelift
 
 **Date:** 2026-03-24
-**Status:** Draft
+**Status:** Shipped 2026-03-24 — historical record
 **Closes:** #134, #135, #136, #137
+
+> **Status: shipped — historical record.** The work landed the same day in `51fd5a4b`
+> (PR #227): `use-recent-searches.ts`, `desktop-search-dropdown/`, `search-quick-categories/`,
+> `recent-searches/`, and the 2-char threshold. For how search behaves today read
+> `src/features/listings/CLAUDE.md` (hooks, API, dropdown components) and
+> `src/features/shell/CLAUDE.md` (the chrome that hosts the field).
+>
+> **`Navbar` no longer exists**, so every `src/components/navigation/navbar/` path below is dead. Its
+> search moved to `src/features/shell/components/site-search/`, which is where the threshold guard,
+> the `DesktopSearchDropdown` wiring and the field styles now live. `src/components/navigation/top-bar/`
+> is a 100-line presentational shell that renders whatever node it is handed in its `search` slot — it
+> holds no search logic and no search styles.
+>
+> **The pill in §2 was superseded.** SP1 replaced the pill-with-orange-button with a 44x44 icon toggle
+> that discloses a parchment field row (`site-search/index.tsx:25-34`). The pill survives only as
+> `SearchPill` (`src/features/shell/components/search-pill/`), rendered on the Browse landing, where
+> it opens the full-screen search overlay.
 
 ## Summary
 
@@ -66,14 +83,14 @@ Returns: {
 
 - `src/features/listings/hooks/use-autocomplete.ts`: change `>= 3` to `>= 2`
 - `src/app/api/listings/autocomplete/route.ts`: change `< 3` to `< 2`
-- `src/components/navigation/navbar/index.tsx`: change `searchQuery.length >= 3` to `>= 2` (line 82 guard)
+- `src/components/navigation/navbar/index.tsx`: change `searchQuery.length >= 3` to `>= 2` (line 82 guard) — today this guard is `src/features/shell/components/site-search/index.tsx:51` and `:110`
 - `src/features/listings/components/search-overlay/index.tsx`: change `query.length >= 3` to `>= 2` (line 29 guard)
 
 **Important:** There are 4 places where the threshold is hardcoded. All must be updated together.
 
 ### 2. Search Bar Redesign (Desktop Navbar)
 
-**Modify:** `src/components/navigation/navbar/` (index.tsx + navbar.module.scss)
+**Modify:** `src/components/navigation/navbar/` (index.tsx + navbar.module.scss) — now `src/features/shell/components/site-search/` (index.tsx + site-search.module.scss)
 
 Current state: plain bordered input with primary-colored placeholder, search icon button inside. Autocomplete renders as a flat unstyled list below.
 
@@ -309,8 +326,8 @@ New: full-width content with toggle sidebar. When sidebar closed, grid gets an e
 | Create | `src/features/listings/components/recent-searches/recent-searches.module.scss`                 | Styles                                  |
 | Modify | `src/features/listings/hooks/use-autocomplete.ts`                                              | `>= 3` → `>= 2`                         |
 | Modify | `src/app/api/listings/autocomplete/route.ts`                                                   | `< 3` → `< 2`                           |
-| Modify | `src/components/navigation/navbar/index.tsx`                                                   | Search bar redesign, integrate dropdown |
-| Modify | `src/components/navigation/navbar/navbar.module.scss`                                          | Pill-shaped search bar styles           |
+| Modify | `src/features/shell/components/site-search/index.tsx`                                          | Search bar redesign, integrate dropdown |
+| Modify | `src/features/shell/components/site-search/site-search.module.scss`                            | Pill-shaped search bar styles           |
 | Modify | `src/features/listings/components/search-overlay/index.tsx`                                    | Add on-focus content                    |
 | Modify | `src/features/listings/components/search-overlay/search-overlay.module.scss`                   | Styles for new sections                 |
 | Modify | `src/app/(frontend)/search/search-results.tsx`                                                 | Filter bar + toggle sidebar layout      |

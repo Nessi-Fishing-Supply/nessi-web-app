@@ -1,35 +1,96 @@
-.selectWrapper {
-  margin-bottom: 16px;
-  display: flex;
-  flex-direction: column;
+@use '@/styles/ds' as *;
+
+.wrapper {
+  @include field;
+}
+
+.label {
+  @include field-label;
+}
+
+.container {
+  position: relative;
+
+  @include cluster(null);
 }
 
 .select {
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  background-color: #f9fafb;
-  color: #111827;
-  font-size: 16px;
+  width: 100%;
+
+  /* The DS default field height. Its 40px --height-input-sm variant is not
+     used here: it sits below --min-touch-target. */
+  height: var(--height-input);
+
+  /* The right inset clears the chevron. */
+  padding: 0 var(--spacing-900) 0 var(--spacing-400);
+  appearance: none;
+
+  /* Matches input/input.module.scss exactly — see the measured border note
+     there for why the DS's sand hue is not used at 3:1. */
+  @include field-shell;
+
+  font-family: var(--font-family-sans);
+  cursor: pointer;
   outline: none;
 
-  &:focus {
-    border-color: #3b82f6;
+  @include field-text;
+
+  /* The native dropdown list stays full-strength even while the closed
+     control is showing dimmed placeholder text. */
+  > option {
+    color: var(--text-primary);
   }
 
-  &:hover {
-    border-color: #3b82f6;
+  &.error {
+    border-color: var(--border-error);
+  }
+
+  &.unselected {
+    color: var(--text-secondary);
+  }
+
+  // Hover darkens the border one step; green is reserved for focus.
+  @include field-border('.error');
+
+  &:disabled {
+    @include field-disabled;
+  }
+
+  /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
+     The halo alone is not a focus indicator: --shadow-focus-primary is 28%
+     alpha and composites to 1.56-1.63:1 against every surface a field renders
+     on, and --shadow-focus-error to 1.39-1.45:1. The border's own
+     unfocused-to-focused change is only 2.01:1 (surface-800 to primary-500),
+     and on an .error field the border color does not change at all — so
+     without this ring, focusing an invalid select gave no perceivable
+     indicator (WCAG 2.4.7). The opaque ring measures 7.65:1 (primary) and
+     4.97:1 (error) against the page. Matches input/input.module.scss.
+
+     The transparent outline is invisible normally but is repainted by the OS
+     in Windows High Contrast Mode, where box-shadow is dropped. */
+  &:focus-visible {
+    @include field-focus;
+  }
+
+  /* Validity outranks focus: a focused invalid field stays red, not green. */
+  &.error:focus-visible {
+    @include field-focus(error);
   }
 }
 
-.errorText {
-  color: #ef4444;
-  font-size: 12px;
-  margin-top: 4px;
+.chevron {
+  position: absolute;
+  right: var(--spacing-400);
+  width: var(--size-icon-500);
+  height: var(--size-icon-500);
+  color: var(--text-secondary);
+  pointer-events: none;
 }
 
 .helperText {
-  color: #6b7280;
-  font-size: 12px;
-  margin-top: 4px;
+  @include field-help;
+}
+
+.errorText {
+  @include field-error;
 }

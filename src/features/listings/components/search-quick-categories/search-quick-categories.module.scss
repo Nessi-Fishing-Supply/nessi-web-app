@@ -1,22 +1,21 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .container {
   padding: var(--spacing-200) var(--spacing-400) var(--spacing-300);
 }
 
+// On the --surface-overlay search panel the bar at 10px uppercase is 4.5:1: --text-secondary is
+// 7.63:1 (neutral-500 was 2.53:1).
 .title {
-  font-size: var(--font-size-200);
-  font-weight: 600;
-  color: var(--color-neutral-500);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  @include micro-label;
+
+  color: var(--text-secondary);
   margin: 0 0 var(--spacing-200);
 }
 
 .list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include list-reset;
+
   display: flex;
   flex-wrap: nowrap;
   gap: var(--spacing-200);
@@ -29,35 +28,34 @@
 }
 
 .chip {
+  @include cluster(var(--spacing-100));
+
   display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-100);
   padding: var(--spacing-200) var(--spacing-300);
-  background-color: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-200);
+
+  // neutral-100 is 1.006:1 against the --surface-overlay search panel, so only the border drew
+  // these chips. --surface-raised gives them the fill they were designed with.
+  background-color: var(--surface-raised);
+  border: var(--hairline);
   border-radius: var(--radius-700);
   cursor: pointer;
   font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   white-space: nowrap;
-  min-height: 44px;
-  transition:
-    border-color 0.15s ease,
-    color 0.15s ease;
+  min-height: var(--min-touch-target);
 
-  &:hover {
-    border-color: var(--color-primary-500);
-    color: var(--color-primary-500);
-  }
+  // A chip: the warm state layer over its raised ground; border and ink stay put (they used to
+  // turn green).
+  @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .chipIcon {
-  width: var(--spacing-400);
-  height: var(--spacing-400);
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
   flex-shrink: 0;
 }

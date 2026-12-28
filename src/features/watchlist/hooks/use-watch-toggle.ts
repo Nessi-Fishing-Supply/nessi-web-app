@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/features/auth/context';
 import { FetchError } from '@/libs/fetch-error';
 import { watchListing, unwatchListing } from '@/features/watchlist/services/watchlist';
-import type { WatchStatus } from '@/features/watchlist/types/watcher';
+import { watchedIdsKey } from '@/features/watchlist/hooks/use-watch-status';
 
 type UseWatchToggleOptions = {
   listingId: string;
@@ -11,7 +12,8 @@ type UseWatchToggleOptions = {
 
 export function useWatchToggle({ listingId, onSuccess, onError }: UseWatchToggleOptions) {
   const queryClient = useQueryClient();
-  const statusKey = ['watchlist', 'status', listingId];
+  const { user } = useAuth();
+  const idsKey = watchedIdsKey(user?.id);
 
   return useMutation({
     mutationFn: async (isCurrentlyWatching: boolean) => {
@@ -21,15 +23,20 @@ export function useWatchToggle({ listingId, onSuccess, onError }: UseWatchToggle
       return watchListing(listingId);
     },
     onMutate: async (isCurrentlyWatching: boolean) => {
-      await queryClient.cancelQueries({ queryKey: statusKey });
+      await queryClient.cancelQueries({ queryKey: idsKey });
 
-      const previousStatus = queryClient.getQueryData<WatchStatus>(statusKey);
+      const previousIds = queryClient.getQueryData<string[]>(idsKey);
 
-      queryClient.setQueryData<WatchStatus>(statusKey, {
-        is_watching: !isCurrentlyWatching,
-      });
+      // Every card reads the same list, so editing it flips this card's heart at once.
+      queryClient.setQueryData<string[]>(idsKey, (ids = []) =>
+        isCurrentlyWatching
+          ? ids.filter((id) => id !== listingId)
+          : ids.includes(listingId)
+            ? ids
+            : [...ids, listingId],
+      );
 
-      return { previousStatus };
+      return { previousIds };
     },
     onError: (error, _isCurrentlyWatching, context) => {
       // 409/404 means the server is already in the desired state — no rollback needed
@@ -38,17 +45,17 @@ export function useWatchToggle({ listingId, onSuccess, onError }: UseWatchToggle
         return;
       }
 
-      if (context?.previousStatus !== undefined) {
-        queryClient.setQueryData(statusKey, context.previousStatus);
+      if (context?.previousIds !== undefined) {
+        queryClient.setQueryData(idsKey, context.previousIds);
       }
 
-      onError?.(error instanceof Error ? error : new Error('Failed to toggle watch'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t toggle watch'));
     },
     onSuccess: () => {
       onSuccess?.();
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: statusKey });
+      // Also refreshes the ids list (['watchlist', 'ids', …]) and the Saved page.
       queryClient.invalidateQueries({ queryKey: ['watchlist'] });
     },
   });

@@ -1,139 +1,94 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-  padding: var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-700);
-    max-width: 960px;
-    margin: 0 auto;
-    width: 100%;
-  }
+  @include dashboard-page;
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
 }
 
 .heading {
-  margin: 0;
-  font-size: var(--font-size-1000);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  @include page-title;
 }
 
-.tabs {
-  overflow: hidden;
-}
-
+// Wraps rather than scrolls, like the Sales tabs: every status stays in view on a phone, and a
+// scroller hid the last ones behind an edge with nothing to say they were there.
 .tabScroller {
-  display: flex;
-  gap: var(--spacing-100);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: var(--spacing-100);
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  @include cluster($wrap: true, $align: null);
 }
 
+// The one chip tab (interaction.scss), shared with the other status filter row.
 .tab {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
-  padding: var(--spacing-100) var(--spacing-300);
-  min-height: 44px;
-  background: none;
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-500);
-  font-weight: 500;
-  color: var(--color-neutral-600);
-  cursor: pointer;
-  white-space: nowrap;
-  scroll-snap-align: start;
-  transition:
-    background-color var(--transition-color),
-    border-color var(--transition-color),
-    color var(--transition-color);
-
-  &:hover {
-    background-color: var(--color-neutral-100);
-    border-color: var(--color-neutral-400);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-}
-
-.tabActive {
-  background-color: var(--color-primary-500);
-  border-color: var(--color-primary-500);
-  color: var(--color-white);
-
-  &:hover {
-    background-color: var(--color-primary-500);
-    border-color: var(--color-primary-500);
-  }
-
-  .tabCount {
-    background-color: rgb(255 255 255 / 20%);
-    color: var(--color-white);
-  }
-}
-
-.tabCount {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 var(--spacing-100);
-  border-radius: var(--radius-full);
-  background-color: var(--color-neutral-200);
-  font-size: var(--font-size-200);
-  font-weight: 600;
-  color: var(--color-neutral-600);
+  @include chip-tab('.tabActive', '.tabCount');
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
-.loading {
-  text-align: center;
-  color: var(--color-neutral-500);
-  padding: var(--spacing-800) 0;
+////////////////////
+/// Toolbar — search by title and sort. Stacked on a phone, one row from md.
+////////////////////
+
+.toolbar {
+  @include stack;
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    align-items: flex-end;
+  }
 }
 
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-400);
-  padding: var(--spacing-800) var(--spacing-400);
-  text-align: center;
+.search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
 }
 
-.emptyText {
-  margin: 0;
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-500);
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: var(--spacing-300);
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  transform: translateY(-50%);
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+// The same field as the Sort select beside it: its height, border, ground and corner, so the two
+// read as one row of controls. The glyph marks it as search; a pill beside a square-cornered
+// select was two shapes for one kind of thing.
+.searchInput {
+  @include field-shell;
+  @include field-border;
+
+  width: 100%;
+  height: var(--height-input);
+  padding: 0 var(--spacing-300) 0 var(--spacing-800);
+
+  /* 16px: anything smaller makes iOS zoom the page when the field takes focus. */
+  font-size: var(--font-size-750);
+  color: var(--text-primary);
+
+  &::placeholder {
+    color: var(--text-secondary);
+  }
+
+  &:focus-visible {
+    @include field-focus;
+  }
+}
+
+.sort {
+  // The Select's field wrapper carries the form's gap below it; in the toolbar the row's gap does
+  // that, and the margin would lift the select off the search field's baseline.
+  > * {
+    margin-bottom: 0;
+  }
+
+  @include breakpoint(md) {
+    flex: 0 0 calc(var(--width-menu) * 0.75);
+  }
 }

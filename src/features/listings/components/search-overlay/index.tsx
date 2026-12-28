@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import ReactDOM from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { HiSearch, HiOutlineX } from 'react-icons/hi';
+import Button from '@/components/controls/button';
 import { useAutocomplete } from '../../hooks/use-autocomplete';
 import { useRecentSearches } from '../../hooks/use-recent-searches';
+import { SEARCH_OVERLAY_INPUT_ID } from '../../constants/search';
 import Autocomplete from '../autocomplete';
 import RecentSearches from '../recent-searches';
 import SearchQuickCategories from '../search-quick-categories';
@@ -169,21 +171,31 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
         tabIndex={-1}
       >
         <div className={styles.header}>
-          <button
+          <Button
+            iconOnly
+            variant="quiet"
             className={styles.closeButton}
             onClick={onClose}
-            aria-label="Close search"
-            type="button"
-          >
-            <HiOutlineX aria-hidden="true" />
-          </button>
+            ariaLabel="Close Search"
+            icon={<HiOutlineX aria-hidden="true" />}
+          />
         </div>
-        <form onSubmit={handleSubmit} className={styles.searchForm}>
+        <form
+          onSubmit={handleSubmit}
+          className={styles.searchForm}
+          role="search"
+          aria-label="Site Search"
+        >
+          <label htmlFor={SEARCH_OVERLAY_INPUT_ID} className="sr-only">
+            Search Fishing Gear
+          </label>
           <div className={styles.inputWrapper}>
             <HiSearch className={styles.searchIcon} aria-hidden="true" />
             <input
               ref={inputRef}
+              id={SEARCH_OVERLAY_INPUT_ID}
               type="search"
+              role="combobox"
               className={styles.input}
               placeholder="Search fishing gear..."
               value={query}
@@ -193,6 +205,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
               }}
               onKeyDown={handleKeyDown}
               aria-autocomplete="list"
+              aria-expanded={showSuggestions}
               aria-controls={showSuggestions ? 'search-overlay-suggestions' : undefined}
               aria-activedescendant={
                 activeIndex >= 0 ? `search-overlay-suggestions-option-${activeIndex}` : undefined
@@ -200,14 +213,14 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
               autoComplete="off"
             />
             {query && (
-              <button
-                type="button"
+              <Button
+                iconOnly
+                variant="quiet"
                 className={styles.clearButton}
                 onClick={clearInput}
-                aria-label="Clear search"
-              >
-                <HiOutlineX aria-hidden="true" />
-              </button>
+                ariaLabel="Clear Search"
+                icon={<HiOutlineX aria-hidden="true" />}
+              />
             )}
           </div>
           <Autocomplete

@@ -1,73 +1,60 @@
 'use client';
 
-import { useSearchParams, useRouter } from 'next/navigation';
-import ListingCard from '@/features/listings/components/listing-card';
-import ListingGrid from '@/features/listings/components/listing-grid';
-import ListingSkeleton from '@/features/listings/components/listing-skeleton';
-import InfiniteScroll from '@/features/listings/components/infinite-scroll';
-import SortSelect from '@/features/listings/components/sort-select';
-import EmptyState from '@/features/listings/components/empty-state';
-import { useListingsInfinite } from '@/features/listings/hooks/use-listings-infinite';
-import { RecentlyViewedStrip } from '@/features/recently-viewed';
+import Container from '@/components/layout/container';
+import EmptyState from '@/components/layout/empty-state';
+import { NetDoodle } from '@/components/media/doodle/net';
+import FilteredResults from '@/features/listings/components/results-grid/filtered-results';
+import type { ListingCategory } from '@/features/listings/types/listing';
+import type { SearchNearBasis } from '@/features/listings/types/search';
+import type { ProfileFacets } from '@/features/personalization/utils/profile-facets';
 import styles from './category-browse.module.scss';
+import { countLabel } from '@/features/shared/utils/format';
 
 type CategoryBrowseProps = {
-  slug: string;
+  slug: ListingCategory;
   label: string;
+  /** The visitor's picks and stored place, read from their cookie by the page. */
+  profile?: ProfileFacets | null;
+  viewerLocation?: SearchNearBasis | null;
 };
 
-export default function CategoryBrowse({ slug, label }: CategoryBrowseProps) {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const sort = searchParams.get('sort') || 'newest';
+/** "142 rods" reads wrong at one, and the count is the first thing a browser looks at. */
+function describeCount(total: number, label: string): string {
+  return `${countLabel(total, 'listing')} in ${label}`;
+}
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } = useListingsInfinite({
-    category: slug,
-    sort,
-    limit: 24,
-  });
-
-  const listings = data?.pages.flatMap((page) => page.listings) ?? [];
-
-  const handleSortChange = (value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('sort', value);
-    router.replace(`?${params.toString()}`);
-  };
-
+/**
+ * The results half of a category page. The plate above it is a server component — this one exists
+ * only because the grid is a client query.
+ *
+ * It renders the same `FilteredResults` as `/search`: the labeled Filters trigger, the panel, the
+ * removable chips and the sort, all in the URL, minus the Category group because the page already
+ * is one (audit M1). An empty category shows none of them, only the way out (audit P4).
+ */
+export default function CategoryBrowse({
+  slug,
+  label,
+  profile,
+  viewerLocation,
+}: CategoryBrowseProps) {
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>{label}</h1>
-        <SortSelect value={sort} onChange={handleSortChange} />
-      </div>
-
-      <RecentlyViewedStrip />
-
-      {isLoading ? (
-        <ListingGrid>
-          <ListingSkeleton count={8} />
-        </ListingGrid>
-      ) : listings.length === 0 ? (
-        <EmptyState
-          message={`No ${label.toLowerCase()} listed yet`}
-          description="Check back soon — new gear is posted every day."
-          ctaLabel="Browse all listings"
-          ctaHref="/"
-        />
-      ) : (
-        <InfiniteScroll
-          onLoadMore={fetchNextPage}
-          hasMore={!!hasNextPage}
-          isLoading={isFetchingNextPage}
-        >
-          <ListingGrid>
-            {listings.map((listing, index) => (
-              <ListingCard key={listing.id} listing={listing} priority={index === 0} />
-            ))}
-          </ListingGrid>
-        </InfiniteScroll>
-      )}
-    </div>
+    <Container className={styles.results}>
+      <FilteredResults
+        category={slug}
+        profile={profile}
+        viewerLocation={viewerLocation}
+        describeCount={(total) => describeCount(total, label)}
+        empty={() => (
+          <EmptyState
+            headingLevel={3}
+            icon={<NetDoodle />}
+            message={`No ${label} Listed Right Now`}
+            description="Gear turns over quickly here — worth checking back, or look through everything that is listed."
+            ctaLabel="Browse All Gear"
+            ctaHref="/search"
+          />
+        )}
+      />
+    </Container>
   );
 }

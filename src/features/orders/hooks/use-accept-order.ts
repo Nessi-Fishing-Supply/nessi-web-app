@@ -15,7 +15,7 @@ export function useAcceptOrder({ onSuccess, onError }: UseAcceptOrderOptions = {
       onSuccess?.();
     },
     onError: (error) => {
-      onError?.(error instanceof Error ? error : new Error('Failed to accept order'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t accept order'));
     },
   });
 }

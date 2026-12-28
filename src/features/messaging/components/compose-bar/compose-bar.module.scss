@@ -1,129 +1,97 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .composeBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--spacing-150);
-  padding: var(--spacing-200) var(--spacing-300);
-  background-color: var(--color-white);
-  border-top: 1px solid var(--color-neutral-200);
+  @include cluster(var(--spacing-200), $wrap: true, $align: flex-end);
+
   position: sticky;
   bottom: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
+  padding: var(--spacing-200) var(--spacing-200);
+  padding-bottom: calc(var(--spacing-200) + var(--shell-bottom-safe));
+  border-top: var(--hairline);
+  background-color: var(--surface-overlay);
   overflow: visible;
 
   @include breakpoint(md) {
-    padding: var(--spacing-250) var(--spacing-500);
-    gap: var(--spacing-200);
+    padding: var(--spacing-300) var(--spacing-400);
+    padding-bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
   }
 }
 
+// Placement only: the ink and the glyph size of a quiet `Button`.
 .actionBtn {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: var(--radius-circle);
-  background-color: transparent;
-  color: var(--color-neutral-400);
-  cursor: not-allowed;
-  transition: all 150ms ease;
-  font-size: var(--font-size-700);
+  color: var(--text-secondary);
 
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  svg {
+    width: var(--size-icon-500);
+    height: var(--size-icon-500);
   }
 }
 
-.actionBtnEnabled {
-  color: var(--color-primary-500);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--color-primary-600);
-    background-color: var(--color-primary-100);
-  }
-}
-
+// A rounded well one step below the white bar. A single line reads as a pill beside the round
+// send button; as the message grows the same corners make a rounded box. Focus is the soft field
+// treatment (the border takes the ink, a halo behind it): this field is the bar's whole purpose,
+// so it needs no second hard ring.
 .textarea {
+  // 16px on a phone: under that, iPhone Safari zooms the page when the field takes focus. The
+  // larger line takes a tighter inset there, so one line is still exactly the 44px of the buttons
+  // beside it. From md it is the 14px of the messages above it. The row cap follows both.
+  --compose-font-size: var(--font-size-750);
+  --compose-inset: var(--spacing-200);
+
+  display: block;
   flex: 1;
-  min-height: 44px;
-  max-height: 120px;
-  padding: var(--spacing-250) var(--spacing-350);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-500);
-  background-color: var(--color-neutral-100);
-  color: var(--color-neutral-900);
-  font-size: var(--font-size-500);
-  line-height: 1.5;
+  width: 100%;
+  min-height: var(--min-touch-target);
+
+  // Five rows of text plus the padding: the same cap MAX_ROWS sets in the component.
+  max-height: calc(
+    5 * var(--compose-font-size) * var(--line-height-300) + 2 * var(--compose-inset)
+  );
+  padding: var(--compose-inset) var(--spacing-400);
+
+  // The well is 1.17:1 on the bar, so the border is the field's edge: the field hue (3:1 and
+  // over), at a hairline, as the site search pill draws its own.
+  border: var(--border-width-hairline) solid var(--border-field);
+  border-radius: var(--radius-700);
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+  font-size: var(--compose-font-size);
+  line-height: var(--line-height-300);
+
+  @include breakpoint(md) {
+    --compose-font-size: var(--font-size-600);
+    --compose-inset: var(--spacing-300);
+  }
+
   resize: none;
   overflow: hidden;
+  outline: none;
   transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    box-shadow 150ms ease;
-  display: block;
-  width: 100%;
+    border-color var(--duration-200) var(--easing-out),
+    background-color var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out);
 
   &::placeholder {
-    color: var(--color-neutral-400);
+    color: var(--text-secondary);
   }
 
+  // The ground lifts to white while typing.
   &:focus {
-    outline: none;
-    border-color: var(--color-primary-400);
-    background-color: var(--color-white);
-    box-shadow: 0 0 0 3px rgb(30 74 64 / 8%);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-.sendBtn {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border: none;
-  border-radius: var(--radius-circle);
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  cursor: pointer;
-  transition: all 150ms ease;
-
-  &:hover:not(:disabled) {
-    background-color: var(--color-primary-600);
-    transform: scale(1.04);
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.96);
+    background-color: var(--surface-overlay);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    @include field-focus(soft);
   }
 
   &:disabled {
-    background-color: var(--color-neutral-300);
-    color: var(--color-neutral-400);
+    opacity: var(--opacity-faint);
     cursor: not-allowed;
   }
 }
 
 .sendIcon {
-  font-size: var(--font-size-600);
   transform: rotate(90deg);
 }
 
@@ -133,53 +101,42 @@
 }
 
 .actionMenu {
-  min-width: 200px;
-  background-color: var(--color-white);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-300);
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-100) 0, $border: true);
+
+  z-index: var(--z-sticky-raised);
+  min-width: var(--width-popover);
   box-shadow: var(--shadow-400);
-  padding: var(--spacing-100) 0;
-  z-index: 20;
 
   @include breakpoint(md) {
-    min-width: 220px;
+    min-width: var(--dimension-xs);
   }
 }
 
 .menuItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  width: 100%;
-  min-height: 44px;
-  padding: var(--spacing-250) var(--spacing-400);
-  background: none;
-  border: none;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 150ms ease;
+  @include button-reset;
+  @include cluster(var(--spacing-200));
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-neutral-100);
-  }
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-400);
+  font-size: var(--font-size-500);
+  color: var(--text-primary);
+  text-align: left;
+
+  @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
-  }
-
-  &:disabled {
-    color: var(--color-neutral-400);
-    cursor: not-allowed;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
 .menuItemIcon {
-  font-size: var(--font-size-600);
   flex-shrink: 0;
-  color: var(--color-neutral-600);
+  font-size: var(--font-size-600);
+
+  // Matches the label it sits beside; the quieter neutral-600 was 4.30:1 on the menu.
+  color: var(--text-secondary);
 }
 
 .hiddenFileInput {
@@ -192,9 +149,17 @@
 }
 
 .imageError {
+  @include text-error(var(--font-size-300));
+
+  width: 100%;
+  padding: var(--spacing-100) var(--spacing-300);
+}
+
+// Why the composer is off (a block either way). Neutral, not an error: nothing the member did.
+.unavailable {
+  @include meta-text(var(--font-size-300));
+
   width: 100%;
   margin: 0;
   padding: var(--spacing-100) var(--spacing-300);
-  font-size: var(--font-size-300);
-  color: var(--color-error-500);
 }

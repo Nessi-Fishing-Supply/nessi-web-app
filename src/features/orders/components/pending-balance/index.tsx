@@ -1,7 +1,8 @@
 'use client';
 
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import { useSellerOrders } from '@/features/orders/hooks/use-seller-orders';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 
 import styles from './pending-balance.module.scss';
 
@@ -13,20 +14,20 @@ export default function PendingBalance() {
 
   if (isLoading) {
     return (
-      <div className={styles.card}>
-        <div className={styles.skeleton} />
-      </div>
+      <SkeletonGroup className={styles.card} label="Loading held money">
+        <Skeleton height="thumb-lg" radius="sm" />
+      </SkeletonGroup>
     );
   }
 
   return (
     <div className={styles.card}>
-      <p className={styles.label}>Pending Escrow</p>
-      <p className={styles.amount}>{formatPrice(pendingTotal)}</p>
+      <p className={styles.label}>Held for Buyers</p>
+      <p className={styles.amount}>{formatPriceExact(pendingTotal)}</p>
       <p className={styles.detail}>
         {heldOrders.length === 0
-          ? 'No pending funds'
-          : `${heldOrders.length} order${heldOrders.length !== 1 ? 's' : ''} in escrow`}
+          ? 'Nothing held'
+          : `${heldOrders.length} order${heldOrders.length !== 1 ? 's' : ''} held`}
       </p>
     </div>
   );

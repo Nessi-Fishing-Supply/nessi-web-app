@@ -1,0 +1,249 @@
+@use '@/styles/ds' as *;
+
+/* The bar owns its own height. It never reads --shell-top-inset (0 before
+   hydration); consumers offset from the top with --shell-top-inset instead.
+   Surface and text colour live on the per-breakpoint variant classes below —
+   every key of MOBILE_CLASS / DESKTOP_CLASS in index.tsx has a real rule here,
+   so no map entry resolves to undefined — never on .header itself.
+
+   z-index: `position: sticky` always creates its own stacking context (independent of the
+   z-index value), so anything nested inside this header — the account popover, the
+   DesktopSearchDropdown search suggestions — is capped at THIS element's root-level tier no
+   matter what z-index it declares locally (--z-800 for both). This must therefore outrank
+   BottomTabBar's real, root-level --z-600 (300), or those two nested overlays render behind
+   the bottom pill wherever the two are visible together on screen (md–lg, before the pill
+   hides at lg — e.g. the inline search combobox open on a tablet-width viewport). See the
+   z-index tier table in src/styles/tokens.scss for the full trace. */
+.header {
+  --top-bar-height: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+
+  position: sticky;
+  top: 0;
+  z-index: var(--z-top-bar);
+  height: var(--top-bar-height);
+
+  /* Unitless 0 fallback (stylelint length-zero-no-unit); the calc() above keeps
+     0px because calc() rejects a bare 0 next to a length. */
+  padding-top: env(safe-area-inset-top, 0);
+}
+
+/* ── Below lg: the mobile variant decides ── */
+
+/* Brand chrome. minimal shares it: the spec's top-bar row defines minimal as
+   "brand background + logo link only" (linear flows). */
+.mobileBrand,
+.mobileMinimal {
+  background: var(--surface-nav);
+  color: var(--text-on-fill);
+}
+
+.mobileNone {
+  display: none;
+}
+
+.mobileDetail {
+  background: var(--surface-page);
+  color: var(--text-primary);
+  box-shadow: inset 0 calc(var(--border-width-hairline) * -1) 0 var(--border-default); /* 1px rule without changing the 56px row */
+}
+
+.brandRow {
+  @include cluster(var(--spacing-300));
+
+  height: var(--height-nav-top);
+  padding: 0 var(--gutter-page-sm);
+
+  /* Shares the page content column, so the wordmark sits directly above the page's first column
+     of content instead of hugging the viewport edge on a wide screen. Gutters come from the same
+     `--gutter-page-*` tokens `Container` uses, so the two cannot drift apart. */
+  width: 100%;
+  max-width: var(--width-page-max);
+  margin-inline: auto;
+
+  /* Guard, not decoration: SiteSearch's expanded .row is `position: absolute;
+     top: 100%`, resolved against .header (position: sticky) — that only works
+     while every element between .row and .header, this one included, stays
+     un-positioned. Do not add `position` here. */
+  position: static;
+
+  @include breakpoint(md) {
+    padding: 0 var(--gutter-page-md);
+  }
+
+  @include breakpoint(lg) {
+    gap: var(--spacing-500);
+    padding: 0 var(--gutter-page-lg);
+  }
+}
+
+.mobileDetail .brandRow {
+  display: none;
+}
+
+.brandSlot {
+  @include cluster(null);
+
+  flex-shrink: 0;
+}
+
+.primaryNav {
+  display: none;
+}
+
+/* A way back, below lg only — the listing page has no tab bar to leave by. */
+.brandBack {
+  @include cluster(null, $justify: center);
+
+  flex-shrink: 0;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+
+  /* Pulls the chevron's visual weight to the gutter edge, so it lines up with the page's content
+     column rather than floating a half-step in. */
+  margin-left: calc(var(--spacing-200) * -1);
+  border-radius: var(--radius-circle);
+  color: var(--text-on-fill);
+  font-size: var(--size-icon-500);
+
+  // The one white wash on the green bar: 10% hover, 16% pressed.
+  @include interactive-tint(inverse);
+
+  &:focus-visible {
+    /* The global ring is --color-primary-500, which IS this bar's ground. */
+    outline: var(--focus-ring-width) solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+/* Search then the caller's actions, as one right-aligned cluster below lg. At lg it dissolves
+   (`display: contents`) so its two children become flex items of the row itself: the search field
+   takes the room between the nav and the actions, which a nested box could not do. */
+.trailing {
+  @include cluster;
+
+  margin-left: auto;
+  flex-shrink: 0;
+
+  /* Same guard as .brandRow above — do not add `position` here. */
+  position: static;
+}
+
+.search {
+  @include cluster(null);
+
+  min-width: 0;
+}
+
+.actions {
+  @include cluster;
+
+  flex-shrink: 0;
+
+  /* Same guard as .brandRow above — do not add `position` here. */
+  position: static;
+}
+
+.mobileMinimal .trailing {
+  display: none;
+}
+
+.detailRow {
+  display: flex;
+  height: var(--height-nav-top);
+
+  /* Same column as .brandRow above. */
+  width: 100%;
+  max-width: var(--width-page-max);
+  margin-inline: auto;
+}
+
+.detailRow .detail {
+  flex: 1;
+  height: var(--height-nav-top);
+  background: transparent;
+}
+
+.detail > p {
+  /* DS detail title: DM Sans 500 at 16px — use --font-size-750 */
+  font-size: var(--font-size-750);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
+  text-align: center;
+
+  /* Balances the 44px back link AND PageHeader's own --spacing-300 row gap
+     (measured from page-header.module.scss .header, not assumed) — padding
+     shifts a centred box by HALF the padding, so without the gap term (12px
+     of the 56px total) the title would sit 6px right of true centre. */
+  padding-right: calc(var(--min-touch-target) + var(--spacing-300));
+}
+
+/* ── lg and up: the desktop variant decides ── */
+@include breakpoint(lg) {
+  .mobileNone {
+    display: block;
+  }
+
+  .mobileDetail {
+    box-shadow: none; /* surface + colour come from .desktopBrand / .desktopMinimal below */
+  }
+
+  .mobileDetail .brandRow {
+    display: flex;
+  }
+
+  .trailing,
+  .mobileMinimal .trailing {
+    display: contents;
+  }
+
+  /* wordmark | nav | search field | actions. The wordmark and the actions are content-sized and
+     the field takes the room between them, up to the width the suggestions dropdown is designed
+     to (--width-search-dropdown); any surplus sits left of the actions, which stay pinned to the
+     bar's right edge. The cluster changes width when a member signs in, which is why the field
+     flexes rather than being given a fixed size. */
+  .brandSlot {
+    flex: 0 0 auto;
+  }
+
+  .search {
+    flex: 1 1 auto;
+    max-width: var(--width-search-dropdown);
+    margin-left: var(--spacing-300);
+  }
+
+  .actions {
+    margin-left: auto;
+  }
+
+  .primaryNav {
+    @include cluster(null);
+
+    flex-shrink: 0;
+  }
+
+  .detailRow {
+    display: none;
+  }
+
+  /* Declared after the base .mobileDetail rule so, at equal specificity, the
+     desktop surface wins for detail-below-lg / brand-at-lg routes. */
+  .desktopBrand,
+  .desktopMinimal {
+    background: var(--surface-nav);
+    color: var(--text-on-fill);
+  }
+
+  .desktopMinimal .primaryNav,
+  .desktopMinimal .search,
+  .desktopMinimal .actions {
+    display: none;
+  }
+
+  .desktopNone {
+    display: none;
+  }
+}

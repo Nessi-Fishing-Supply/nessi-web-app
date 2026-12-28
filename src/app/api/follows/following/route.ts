@@ -36,7 +36,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('Error fetching following:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch following' },
+      { error: 'Couldn’t fetch following' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

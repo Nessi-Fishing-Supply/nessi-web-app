@@ -1,92 +1,191 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-// Page container
+/* Container owns the width and the inline gutters; this only sets the rhythm down the page. The
+   bottom padding is the reserve for the floating purchase bar (StickyBuyBar: 72px above the home
+   indicator), which is why it is larger than any spacing step, why it adds the safe area, and why
+   it goes away at lg where that bar does not render. */
+
 .page {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 72px;
+  @include stack(null);
+
+  padding-bottom: calc(var(--height-purchase-bar) + var(--shell-bottom-safe));
 
   @include breakpoint(lg) {
     padding-bottom: var(--spacing-800);
-    max-width: 1200px;
-    margin: 0 auto;
-    width: 100%;
   }
 }
 
-// Two-column layout at lg
-.layout {
-  display: flex;
-  flex-direction: column;
+// Breadcrumbs: Home / category / title. Hierarchy is carried by more than one shade step, which
+// the darker secondary text made almost invisible: the links are secondary text at regular weight
+// (underlined on hover), and the current page is primary text at semibold.
+.breadcrumbs {
+  padding-top: var(--spacing-300);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-400);
+  color: var(--text-secondary);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--min-touch-target);
+    color: inherit;
+
+    @include link-underline;
+
+    &:focus-visible {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+      outline-offset: var(--focus-ring-offset);
+      border-radius: var(--radius-100);
+    }
+  }
 
   @include breakpoint(lg) {
-    flex-direction: row;
-    gap: var(--spacing-800);
-    padding: var(--spacing-600) var(--spacing-400);
+    padding-top: var(--spacing-400);
+  }
+}
+
+.crumbList {
+  @include list-reset;
+  @include cluster(null);
+
+  li {
+    flex: 0 0 auto;
+  }
+
+  li:not(:last-child)::after {
+    content: '/';
+    margin-inline: var(--spacing-200);
+    color: var(--text-secondary);
+  }
+}
+
+// The current page is the one crumb that shortens, so a 145-character title never wraps the trail.
+.crumbCurrent {
+  @include truncate;
+
+  flex: 1 1 0 !important;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-600);
+}
+
+/* One column on a phone in reading order: gallery, buy column, then the description and specs.
+   At lg a grid: the gallery and everything below it stack in the left 58%, and the buy column
+   spans both of those rows on the right. From xl the buy column stops growing (a price, two
+   buttons and a short panel gain nothing from more width) and the photographs take the rest of
+   the page column: an 804px stage at 1440 where the old 1200px page gave 573px.
+   The row pair is as tall as the whole left
+   column, which is what gives the sticky buy column room to stay in view while the description
+   and specs scroll past it — when the row held only the gallery, the column left with it after
+   one screen. It still cannot outrun its rows, so it never overlaps the strips or the footer. */
+.layout {
+  @include stack(null);
+
+  // Below lg the strips follow the last section's rule directly, and a strip pads its own top by
+  // less than a section does (16px, 20px from md). This makes the rule-to-heading gap the same
+  // 24px every section above keeps.
+  margin-bottom: var(--spacing-200);
+
+  @include breakpoint(md) {
+    margin-bottom: var(--spacing-100);
+  }
+
+  @include breakpoint(lg) {
+    display: grid;
+    margin-bottom: 0;
+    grid-template-columns: minmax(0, var(--width-detail-gallery)) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--spacing-800);
+    padding-block: var(--spacing-600);
+  }
+
+  @include breakpoint(xl) {
+    grid-template-columns: minmax(0, 1fr) var(--width-buy-column);
   }
 }
 
 // Gallery column — left side on desktop
 .galleryColumn {
   @include breakpoint(lg) {
-    flex: 0 0 58%;
-    max-width: 58%;
+    grid-column: 1;
+    grid-row: 1;
   }
 }
 
-// Wrapper to position WatchButton over the gallery
-.galleryWrapper {
-  position: relative;
+/* A sold listing's Similar listings strip. On a phone it follows the sold notice; at lg it is a
+   third row across both columns, under the description and specs, where the strip's row of five
+   whole cards has the page column to itself. */
+.soldAlternatives {
+  min-width: 0;
+
+  @include breakpoint(lg) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
 }
 
-// WatchButton overlay — top-right corner of gallery
+// Wrapper to position WatchButton over the gallery. Isolated, so the gallery's own controls and
+// the overlay stack among themselves and never over the page's fixed purchase bar.
+.galleryWrapper {
+  position: relative;
+  isolation: isolate;
+}
+
+// WatchButton overlay — top-right corner of gallery. It shares the gallery controls' tier and wins
+// by coming later in the DOM.
 .watchButtonOverlay {
   position: absolute;
   top: var(--spacing-200);
   right: var(--spacing-200);
-  z-index: 21;
+  z-index: var(--z-sticky-raised);
 }
 
 // Details column — right side, sticky on desktop
 .detailsColumn {
-  padding: var(--spacing-400);
+  padding-block: var(--spacing-500);
 
   @include breakpoint(lg) {
-    flex: 1;
+    grid-column: 2;
+    grid-row: 1 / span 2;
     position: sticky;
-    top: var(--spacing-600);
-    align-self: flex-start;
+    top: calc(var(--shell-top-inset) + var(--spacing-600));
+    align-self: start;
     padding: 0;
   }
 }
 
 // Condition badge row
 .conditionRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
+
   margin-bottom: var(--spacing-200);
 }
 
+// "8 available": plain meta text beside the condition badge. It was a 10px label on a white chip
+// with no edge, which the Paper ground swallowed.
 .quantityBadge {
-  font-size: var(--font-size-200);
-  color: var(--color-neutral-600);
-  background-color: var(--color-neutral-100);
-  padding: var(--spacing-50) var(--spacing-200);
-  border-radius: var(--radius-100);
-  font-weight: 500;
+  @include meta-text(var(--font-size-500));
+
+  font-weight: var(--font-weight-500);
 }
 
-// Title
+/* The title is the subject of the page, and it was set smaller than the price — 20/22px sans-600
+   against a 24/32px sans-700 number. Serif now, and the same size as the price: the two are the
+   page's two headline facts, and it is the change of FAMILY that separates them rather than a
+   size contest. That pairing is the design system's own — DM Serif Display for the thing, DM Sans
+   in bold for the figure. */
+
 .title {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-200);
-  line-height: 1.3;
+  @include page-title;
+
+  margin: 0 0 var(--spacing-300);
+}
+
+// A long title steps down a size so it reads as a title rather than a wall of display serif.
+.titleLong {
+  font-size: var(--font-size-1000);
 
   @include breakpoint(md) {
-    font-size: var(--font-size-1000);
+    font-size: var(--font-size-1100);
   }
 }
 
@@ -96,200 +195,173 @@
 }
 
 .price {
-  font-size: var(--font-size-1100);
-  font-weight: 700;
-  color: var(--color-neutral-900);
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-100);
+  color: var(--text-primary);
+}
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1300);
-  }
+// "Sold · Dec 3, 2026" sits where the live price was. Nothing follows it but the seller, one
+// block gap below (the gap every block in this column keeps to the next).
+.soldRow {
+  margin-bottom: var(--spacing-600);
+}
+
+.soldLine {
+  // Display-size type: the default meta gutter left "Sold·Dec 20" with no air around the middot.
+  --meta-line-gutter: var(--spacing-600);
+
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-100);
+  color: var(--text-secondary);
 }
 
 // Shipping
 .shippingRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
-  margin-bottom: var(--spacing-600);
+  @include cluster(var(--spacing-100));
+
+  margin-bottom: var(--spacing-300);
+}
+
+// Listed date and watcher count, closing the price block with its own rule.
+.metaLine {
+  @include hairline;
+  @include meta-text(var(--font-size-500));
+
+  margin: 0 0 var(--spacing-600);
   padding-bottom: var(--spacing-600);
-  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.protection {
+  margin-bottom: var(--spacing-600);
 }
 
 .shippingIcon {
   flex-shrink: 0;
   font-size: var(--font-size-800);
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
 }
 
 .shippingLabel {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  @include meta-text(var(--font-size-500));
 }
 
 .shippingFree {
   font-size: var(--font-size-500);
-  color: var(--color-success-500);
-  font-weight: 600;
-}
-
-// Sold banner
-.soldBanner {
-  padding: var(--spacing-600);
-  background-color: var(--color-neutral-100);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
-  text-align: center;
-  margin-bottom: var(--spacing-600);
-}
-
-.soldText {
-  font-weight: 600;
-  color: var(--color-neutral-600);
-  font-size: var(--font-size-700);
+  color: var(--text-success);
+  font-weight: var(--font-weight-600);
 }
 
 // Shop context notice
 .shopContextNotice {
-  padding: var(--spacing-400);
-  background-color: var(--color-neutral-50);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-300);
-  text-align: center;
+  @include centered-state;
+  @include surface-card($border: true);
+
   margin-bottom: var(--spacing-600);
 }
 
 .shopContextText {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
-  font-weight: 500;
+  font-weight: var(--font-weight-500);
+  color: var(--text-secondary);
 }
 
 // Action buttons
 .actionButtons {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack;
+
   margin-bottom: var(--spacing-600);
 }
 
+// Why "Make an offer" cannot go ahead, said under the button instead of failing after submit.
+.offerNote {
+  margin: 0;
+  font-size: var(--font-size-300);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
+/* A text button: its 44px tap target is an invisible hit area, so the visible box (and the focus
+   ring) stays the size of the words. */
 .messageLink {
+  @include button-reset;
+  @include cluster(null, center);
+
+  // Its own width, centered in the column, and only as tall as its line, so the focus ring hugs
+  // the words. The 44px target is the touch-target ::after around it; the block margin keeps the
+  // band the 44px box used to take, so nothing around it moves.
+  @include touch-target;
+
+  align-self: center;
+  margin-block: var(--spacing-200);
   text-align: center;
   font-size: var(--font-size-500);
-  font-weight: 500;
-  color: var(--color-primary-600);
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: var(--spacing-200) 0;
-  transition: color 0.15s ease;
+  font-weight: var(--font-weight-500);
+  color: var(--text-brand-strong);
+  padding: var(--spacing-50) var(--spacing-100);
+  border-radius: var(--radius-100);
 
-  &:hover:not(:disabled) {
-    color: var(--color-primary-700);
-    text-decoration: underline;
-  }
+  // Underline on hover and focus; the color stays put.
+  @include link-underline;
 
   &:disabled {
-    color: var(--color-neutral-400);
+    color: var(--text-disabled);
     cursor: not-allowed;
   }
 }
 
-// Seller section
-.sellerSection {
-  padding-top: var(--spacing-300);
-}
-
 // Below-fold content
+
+/* Inline padding removed with the move to Container — it was duplicating the page gutter one level
+   in, so the below-fold copy sat 32px from the edge on a phone where everything else sat at 16. */
+
 .belowFold {
-  padding: 0 var(--spacing-400);
+  min-width: 0;
 
   @include breakpoint(lg) {
-    padding: 0 var(--spacing-400);
-    max-width: 58%;
+    grid-column: 1;
+    grid-row: 2;
   }
 }
 
 // Content sections with visual separation
 .contentSection {
+  @include hairline;
+
   padding: var(--spacing-600) 0;
-  border-bottom: 1px solid var(--color-neutral-200);
 }
+
+/* Section heads on the redesigned surfaces are 20/24px at weight 500 — the size the owner settled
+   on for "Shop by category" after 10px read as small and 48px read as shouting. These were 17/20px
+   at 700, which is the old weight-as-hierarchy habit rather than the system's. */
 
 .sectionTitle {
-  font-size: var(--font-size-800);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-300);
+  @include section-title;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-900);
-  }
+  margin: 0 0 var(--spacing-400);
 }
 
+/* The seller's own words, and the most carefully read text on the page — the voice guide's whole
+   listing-description section is about getting this paragraph right. It was 13px on a phone, the
+   ramp's SMALL step, which is the size for metadata rather than for prose. */
+
 .descriptionText {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-  line-height: 1.6;
+  // The reading measure: the column it sits in is as wide as the photographs above it.
+  max-width: var(--measure-lg);
   margin: 0;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
   white-space: pre-line;
 
   @include breakpoint(md) {
-    font-size: var(--font-size-700);
+    font-size: var(--font-size-800);
   }
 }
 
-// Product specs table
-.specsTable {
-  display: flex;
-  flex-direction: column;
-}
-
-.specRow {
-  display: flex;
-  padding: var(--spacing-200) 0;
-  border-bottom: 1px solid var(--color-neutral-100);
-  font-size: var(--font-size-500);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.specLabel {
-  flex: 0 0 140px;
-  color: var(--color-neutral-500);
-  font-weight: 500;
-}
-
-.specValue {
-  flex: 1;
-  color: var(--color-neutral-900);
-}
-
-// Sticky bar — mobile only
-.stickyBar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
-  padding: var(--spacing-200) var(--spacing-400);
-  background-color: var(--color-white);
-  border-top: 1px solid var(--color-neutral-200);
-  box-shadow: var(--shadow-400);
-
-  @include breakpoint(lg) {
-    display: none;
-  }
-}
-
-.stickyPrice {
-  font-size: var(--font-size-900);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  white-space: nowrap;
+// The tier's name, leading the sentence that says what it means.
+.conditionName {
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
 }

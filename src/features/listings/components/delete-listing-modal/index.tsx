@@ -3,6 +3,7 @@
 import { useId } from 'react';
 
 import Button from '@/components/controls/button';
+import InlineBanner from '@/components/indicators/inline-banner';
 import Modal from '@/components/layout/modal';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 
@@ -14,6 +15,8 @@ interface DeleteListingModalProps {
   onClose: () => void;
   onConfirm: () => void;
   loading?: boolean;
+  /** Why the server refused, e.g. a buyer checking out with it. Shown in the dialog. */
+  error?: string | null;
 }
 
 export default function DeleteListingModal({
@@ -22,25 +25,38 @@ export default function DeleteListingModal({
   onClose,
   onConfirm,
   loading = false,
+  error = null,
 }: DeleteListingModalProps) {
   const titleId = useId();
+  const isDraft = listing.status === 'draft';
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} ariaLabelledBy={titleId}>
+    // A destructive confirm: an alertdialog, and a stray click on the scrim cannot dismiss it.
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      ariaLabelledBy={titleId}
+      role="alertdialog"
+      dismissOnScrim={false}
+    >
       <div className={styles.content}>
-        <h3 id={titleId} className={styles.title}>
-          Delete this listing?
-        </h3>
+        <h2 id={titleId} className={styles.title}>
+          {isDraft ? 'Delete this draft?' : 'Delete this listing?'}
+        </h2>
         <p className={styles.listingTitle}>{listing.title}</p>
         <p className={styles.warning}>
-          This listing will be permanently removed from your dashboard.
+          {isDraft
+            ? 'The draft and its photos are removed. This cannot be undone.'
+            : 'Buyers can no longer find it, and it leaves your dashboard. This cannot be undone.'}
         </p>
+        {/* The server's refusal (a buyer's checkout hold, for one), in the dialog that asked. */}
+        {error && <InlineBanner variant="error" title={error} />}
 
         <div className={styles.actions}>
-          <Button style="danger" fullWidth onClick={onConfirm} loading={loading} disabled={loading}>
-            Delete
+          <Button variant="danger" fullWidth onClick={onConfirm} loading={loading}>
+            {isDraft ? 'Delete Draft' : 'Delete Listing'}
           </Button>
-          <Button style="secondary" fullWidth outline onClick={onClose} disabled={loading}>
+          <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>
             Cancel
           </Button>
         </div>

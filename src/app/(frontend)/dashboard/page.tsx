@@ -1,104 +1,43 @@
-'use client';
+import type { Metadata } from 'next';
+import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import AccountHub from '@/features/dashboard/components/account-hub';
+import { getServerUser } from '@/features/auth/services/server-user';
+import { readServerContextType } from '@/features/context/services/server-context';
+import {
+  prefetchDashboardSummary,
+  prefetchIdentity,
+} from '@/features/dashboard/services/dashboard-prefetch';
+import { makeServerQueryClient } from '@/libs/query-client-server';
 
-import { useState, useSyncExternalStore } from 'react';
-import { useRouter } from 'next/navigation';
-import AppLink from '@/components/controls/app-link';
-import Button from '@/components/controls/button';
-import { useAuth } from '@/features/auth/context';
-import { useMember } from '@/features/members/hooks/use-member';
-import { formatMemberName } from '@/features/members/utils/format-name';
-import StartSellingCta from '@/features/members/components/start-selling-cta';
-import SellerOnboardingModal from '@/features/members/components/seller-onboarding-modal';
-import CreateShopCta from '@/features/shops/components/create-shop-cta';
-import useContextStore from '@/features/context/stores/context-store';
-import { useShop, useShopsByMember } from '@/features/shops/hooks/use-shops';
-import styles from './dashboard.module.scss';
+export const metadata: Metadata = {
+  title: 'Your Account',
+};
 
-export default function Dashboard() {
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-
-  const router = useRouter();
-  const { user } = useAuth();
-  const { data: member, isLoading: memberLoading } = useMember(user?.id ?? '', !!user);
-
-  const [isSellerModalOpen, setIsSellerModalOpen] = useState(false);
-
-  const activeContext = useContextStore.use.activeContext();
-  const shopId = activeContext.type === 'shop' ? activeContext.shopId : '';
-  const { data: shop } = useShop(shopId, activeContext.type === 'shop');
-  const { data: memberShops, isLoading: shopsLoading } = useShopsByMember(user?.id ?? '', !!user);
-  const hasShops = shopsLoading || (memberShops?.length ?? 0) > 0;
-
-  const handleModalComplete = (path: 'free' | 'shop') => {
-    setIsSellerModalOpen(false);
-    if (path === 'shop') {
-      router.push('/dashboard/shop/create');
-    }
-  };
-
-  const isShopContext = mounted && activeContext.type === 'shop' && !!shop;
-  const welcomeName = isShopContext
-    ? shop.shop_name
-    : memberLoading
-      ? null
-      : member
-        ? formatMemberName(member.first_name ?? '', member.last_name ?? '')
-        : null;
+/**
+ * The hub's first paint is two reads made here, in parallel: who the member is (row and shops)
+ * and the dashboard summary (one `get_dashboard_summary` round trip: tiles, badges, section
+ * order, activity). Both go into the query cache under the keys the hub reads, so the hub lays
+ * out once from data already present (audit P-4) instead of from sixteen browser requests.
+ *
+ * Member context only: a shop context lives in the browser, so a shop's hub fetches its own
+ * summary after mount. When the context cookie says `member`, the hub renders in the server
+ * HTML; otherwise it renders on mount from the same prefetched data.
+ */
+export default async function DashboardPage() {
+  const [user, contextType] = await Promise.all([getServerUser(), readServerContextType()]);
+  const queryClient = makeServerQueryClient();
+  if (user && contextType !== 'shop') {
+    await Promise.all([
+      prefetchIdentity(queryClient, user.id),
+      prefetchDashboardSummary(queryClient, user.id),
+    ]);
+  } else if (user) {
+    await prefetchIdentity(queryClient, user.id);
+  }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>
-          {welcomeName ? `Welcome back, ${welcomeName}` : 'Welcome back'}
-        </h1>
-        {isShopContext && member && (
-          <p className={styles.contextHint}>
-            Logged in as{' '}
-            <strong>{formatMemberName(member.first_name ?? '', member.last_name ?? '')}</strong>
-          </p>
-        )}
-      </div>
-
-      {mounted && activeContext.type === 'member' && (
-        <>
-          <div className={styles.ctaGrid}>
-            {!memberLoading && member?.is_seller === false && (
-              <StartSellingCta onStartSelling={() => setIsSellerModalOpen(true)} />
-            )}
-            {!hasShops && <CreateShopCta />}
-          </div>
-
-          {!memberLoading && member?.is_seller === true && (
-            <div className={styles.sellerSection}>
-              <h2 className={styles.sellerHeading}>Your listings</h2>
-              <Button onClick={() => router.push('/dashboard/listings/new')}>Create Listing</Button>
-              <AppLink href="/dashboard/listings">Manage your listings</AppLink>
-            </div>
-          )}
-
-          {user && (
-            <SellerOnboardingModal
-              isOpen={isSellerModalOpen}
-              onClose={() => setIsSellerModalOpen(false)}
-              userId={user.id}
-              onComplete={handleModalComplete}
-            />
-          )}
-        </>
-      )}
-
-      {mounted && activeContext.type === 'shop' && shop && (
-        <div className={styles.shopPlaceholder}>
-          <p>
-            <strong>{shop.shop_name}</strong> — Shop dashboard coming soon
-          </p>
-          <Button onClick={() => router.push('/dashboard/listings/new')}>Create Listing</Button>
-        </div>
-      )}
-    </div>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <AccountHub serverContext={user && contextType === 'member' ? 'member' : undefined} />
+    </HydrationBoundary>
   );
 }

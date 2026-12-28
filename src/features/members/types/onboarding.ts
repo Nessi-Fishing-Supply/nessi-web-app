@@ -106,3 +106,29 @@ export const US_STATES = [
   { value: 'WI', label: 'Wisconsin' },
   { value: 'WY', label: 'Wyoming' },
 ] as const;
+
+/**
+ * Label for a stored species or technique value.
+ *
+ * The public member profile rendered these raw, inside a `Pill` that uppercases its content — so a
+ * stored `largemouth-bass` reached the reader as "LARGEMOUTH-BASS", a database slug with its
+ * hyphen intact. The options above have always carried the labels; nothing looked them up.
+ *
+ * The fallback humanizes rather than passing the slug through, because stored values outlive the
+ * option list: `largemouth-bass` is in the seed and is not in SPECIES_OPTIONS, and an unrecognized
+ * value is exactly the case where showing raw data is worst.
+ */
+function labelFor(options: readonly { value: string; label: string }[], value: string): string {
+  const match = options.find((option) => option.value === value);
+  if (match) return match.label;
+  const words = value.replace(/[-_]+/g, ' ').trim();
+  return words.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
+}
+
+export function speciesLabel(value: string): string {
+  return labelFor(SPECIES_OPTIONS, value);
+}
+
+export function techniqueLabel(value: string): string {
+  return labelFor(TECHNIQUE_OPTIONS, value);
+}

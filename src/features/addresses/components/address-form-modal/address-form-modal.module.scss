@@ -1,73 +1,30 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-.container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
-  padding: var(--spacing-600) var(--spacing-500);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-700);
-    min-width: 480px;
-  }
-}
-
-.heading {
-  font-size: var(--font-size-900);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  margin: 0;
-}
-
+// Each field closes with the form field's own 16px margin; the stack adds none of its own (it
+// used to add a second 16px, so eight fields ran to two phone screens).
 .form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(null);
+
+  padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
 }
 
-.cityStateZip {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-
-  @include breakpoint(sm) {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--spacing-300);
-  }
-}
-
-.cityField {
-  flex: 1 1 auto;
-
-  @include breakpoint(sm) {
-    flex: 2 1 0;
-  }
-}
-
-.stateField {
-  flex: 1 1 auto;
-
-  @include breakpoint(sm) {
-    flex: 1 1 0;
-  }
-}
-
-.zipField {
-  flex: 1 1 auto;
-
-  @include breakpoint(sm) {
-    flex: 1 1 0;
-  }
+/* State and ZIP share a row at every width: two equal halves on a phone (each wide enough for
+   "AL" and "36602-1234" with room to spare); from md the sheet is a dialog no wider than
+   --width-modal, so the halves stay the same sensible size. City always has a row of its own. */
+.stateZip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--spacing-300);
+  align-items: start;
 }
 
 .actions {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: var(--spacing-300);
-  padding-top: var(--spacing-200);
+  @include stack;
 
-  @include breakpoint(sm) {
+  flex-direction: column-reverse;
+  padding-top: var(--spacing-500);
+
+  @include breakpoint(md) {
     flex-direction: row;
     justify-content: flex-end;
   }

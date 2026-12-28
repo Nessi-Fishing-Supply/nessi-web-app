@@ -1,88 +1,117 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 // Full-screen wizard layout — mobile-first, stacks vertically
 .wizard {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   min-height: 100dvh;
-  background-color: var(--color-surface-100);
+
+  // Semantic layer, not the raw palette (AGENTS.md). Same value as before
+  // (--surface-overlay resolves to --color-surface-100), so this repaints nothing — it just makes
+  // the ladder below legible: every card in this flow is one step UP from an overlay ground.
+  background-color: var(--surface-overlay);
 }
 
-// Header: back link | progress | save draft
+// Header. On a phone the six-step stepper cannot share a 390px row with Back and "Save draft and
+// exit" (six 44px pips alone are 264px; the row measured 455px and pushed the page sideways), so
+// it takes a row of its own under them, with "Step 2 of 6" naming the step between. From md the
+// three sit in one row, and the stepper's own labels name the steps.
 .header {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'back count save'
+    'stepper stepper stepper';
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-white);
-  border-bottom: 1px solid var(--color-neutral-200);
+  column-gap: var(--spacing-200);
+  padding: var(--spacing-200) var(--spacing-400) 0;
+
+  // .wizard is already --surface-overlay, so this sticky chrome takes --surface-raised to stay a
+  // distinct band (1.088:1 against the body, where white gave 1.069:1).
+  @include hairline;
+
+  background-color: var(--surface-raised);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
 
   @include breakpoint(md) {
+    grid-template-areas: 'back stepper save';
     padding: var(--spacing-300) var(--spacing-700);
   }
 }
 
+.stepCount {
+  grid-area: count;
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
+.stepper {
+  grid-area: stepper;
+  min-width: 0;
+}
+
 // Text-link style button — Back
 .backLink {
-  flex-shrink: 0;
-  background: none;
-  border: none;
+  @include button-reset;
+
+  grid-area: back;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
-  font-weight: 500;
-  color: var(--color-neutral-600);
-  cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
+  font-weight: var(--font-weight-500);
+
+  // --text-secondary is 7.01:1 on --surface-raised (neutral-600 was 3.95:1, under the floor).
+  color: var(--text-secondary);
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
   text-align: left;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-500);
-    text-decoration: underline;
-  }
+  // A text button: underline on hover and focus, the color never changes (it used to turn green).
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
 // Invisible spacer so progress stays centered when Back is hidden
 .backPlaceholder {
-  flex-shrink: 0;
-  min-width: 44px;
+  grid-area: back;
+  min-width: var(--min-touch-target);
 }
 
 // Text-link style button — Save draft and exit
 .saveDraftLink {
-  flex-shrink: 0;
-  background: none;
-  border: none;
+  @include button-reset;
+
+  grid-area: save;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
-  font-weight: 500;
-  color: var(--color-neutral-600);
-  cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
+  font-weight: var(--font-weight-500);
+
+  // --text-secondary is 7.01:1 on --surface-raised (neutral-600 was 3.95:1, under the floor).
+  color: var(--text-secondary);
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
   text-align: right;
   white-space: nowrap;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-500);
-    text-decoration: underline;
-  }
+  // A text button: underline on hover and focus, the color never changes (it used to turn green).
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
@@ -93,13 +122,15 @@
   padding: var(--spacing-600) var(--spacing-400);
 
   // Reserve space for fixed footer (48px button + padding)
-  padding-bottom: calc(48px + var(--spacing-700) + var(--spacing-600));
+  padding-bottom: calc(var(--spacing-900) + var(--spacing-700) + var(--spacing-600));
   overflow-y: auto;
 
   @include breakpoint(md) {
     padding: var(--spacing-700) var(--spacing-700);
-    padding-bottom: calc(48px + var(--spacing-800));
-    max-width: 680px;
+
+    // The footer is in flow from md, so only the gap above its hairline is reserved.
+    padding-bottom: var(--spacing-600);
+    max-width: var(--width-wizard);
     margin: 0 auto;
     width: 100%;
   }
@@ -109,24 +140,27 @@
 .stepForm {
   width: 100%;
   will-change: transform, opacity;
+
+  // 0.3s is --duration-300 exactly. The raw curve was Material's standard easing; --easing-out is
+  // the DS's, and it is what every other transition in this flow already runs.
   transition:
-    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.3s ease;
+    transform var(--duration-300) var(--easing-out),
+    opacity var(--duration-300) var(--easing-out);
 }
 
 // Forward slide — new step enters from right
 .slideLeft {
-  animation: slide-in-from-right 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: slide-in-from-right var(--duration-300) var(--easing-out) forwards;
 }
 
 // Backward slide — new step enters from left
 .slideRight {
-  animation: slide-in-from-left 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  animation: slide-in-from-left var(--duration-300) var(--easing-out) forwards;
 }
 
 @keyframes slide-in-from-right {
   from {
-    transform: translateX(24px);
+    transform: translateX(var(--spacing-600));
     opacity: 0;
   }
 
@@ -138,7 +172,7 @@
 
 @keyframes slide-in-from-left {
   from {
-    transform: translateX(-24px);
+    transform: translateX(calc(var(--spacing-600) * -1));
     opacity: 0;
   }
 
@@ -150,14 +184,8 @@
 
 // Sticky footer — fixed bottom on mobile
 .footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-white);
-  border-top: 1px solid var(--color-neutral-200);
-  z-index: 10;
+  // Same band as .header — see the note there.
+  @include sticky-action-bar(false, var(--surface-raised));
 
   // Button is 48px tall — enforced via Button's internal styles
   // Full-width is passed as prop; this ensures the container fills width
@@ -165,73 +193,64 @@
     width: 100%;
   }
 
+  // Desktop: no floating box. The actions sit at the foot of the form column, on its exact
+  // measure and side padding, under a hairline that spans the content width, primary on the right.
   @include breakpoint(md) {
+    @include cluster(var(--spacing-300), flex-end, true);
+
     position: static;
-    padding: var(--spacing-300) var(--spacing-700);
-    max-width: 680px;
-    margin: 0 auto var(--spacing-600);
+    width: 100%;
+    max-width: var(--width-wizard);
+    margin: 0 auto var(--spacing-800);
+    padding: 0 var(--spacing-700);
+    background-color: transparent;
     border-top: none;
-    border-radius: var(--radius-300);
+
+    &::before {
+      content: '';
+      flex-basis: 100%;
+      height: var(--border-width-hairline);
+      margin-bottom: var(--spacing-300);
+      background-color: var(--border-default);
+    }
 
     > * {
       width: auto;
+      min-width: calc(var(--spacing-800) * 4);
     }
-  }
-}
-
-// Review step footer — two stacked buttons
-.reviewActions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  width: 100%;
-
-  @include breakpoint(md) {
-    flex-direction: row-reverse;
-    gap: var(--spacing-300);
-    width: auto;
   }
 }
 
 // Saving/publishing overlay
 .savingOverlay {
+  @include cluster(null, center);
+
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgb(255 255 255 / 90%);
-  backdrop-filter: blur(4px);
+  z-index: var(--z-modal);
+
+  // A 90% white veil over a warm wizard reads blue-gray. Mixing the same veil from
+  // --surface-overlay keeps the flow in the sand palette while it saves.
+  background-color: color-mix(in srgb, var(--surface-overlay) 90%, transparent);
+  backdrop-filter: blur(var(--blur-scrim));
 }
 
 .savingContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-600);
-  text-align: center;
+  @include centered-state(var(--spacing-600));
 }
 
 .savingSpinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--color-neutral-300);
-  border-top-color: var(--color-primary-500);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
+  // The shared ring at 40px on the fast spinner period, drawn as a green arc on the meter track.
+  @include spinner(var(--spacing-800), var(--border-width-heavy), var(--duration-spin-fast));
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  border-color: var(--fill-track);
+  border-top-color: var(--fill-primary);
 }
 
 .savingText {
   font-size: var(--font-size-700);
-  font-weight: 500;
-  color: var(--color-neutral-900);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
   margin: 0;
 }
 

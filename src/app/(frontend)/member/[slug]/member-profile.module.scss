@@ -1,156 +1,145 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
+/* The public member profile: the storefront's family, lighter, because a member is a person and
+   not a business. `Container` owns the width and the gutters (the page column). */
+
+/* The page's one rhythm: the gap is the only space between the header and each section (48px,
+   64px from lg; the shop page's is one step larger). minmax(0, 1fr), never a bare 1fr: a
+   listing card's photo strip reports a large min-content width. */
 .page {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: var(--spacing-600) var(--spacing-300);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-800) var(--spacing-600);
-  }
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin-bottom: var(--spacing-700);
-}
-
-.avatarContainer {
-  position: relative;
-  width: 120px;
-  height: 120px;
-  border-radius: var(--radius-800);
-  overflow: hidden;
-  margin-bottom: var(--spacing-300);
-  background-color: var(--color-neutral-300);
-
-  @include breakpoint(md) {
-    width: 160px;
-    height: 160px;
-  }
-}
-
-.avatarFallback {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-primary-500);
-  color: white;
-  font-size: var(--font-size-1100);
-  font-weight: 600;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1300);
-  }
-}
-
-.displayName {
-  font-size: var(--font-size-1000);
-  margin-bottom: var(--spacing-50);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
-}
-
-.handle {
-  color: var(--color-neutral-500);
-  font-size: var(--font-size-500);
-  margin-bottom: var(--spacing-50);
-}
-
-.memberSince {
-  color: var(--color-neutral-500);
-  font-size: var(--font-size-500);
-}
-
-.profileActions {
-  display: flex;
-  gap: var(--spacing-200);
-  align-items: center;
-  justify-content: center;
-  margin-top: var(--spacing-300);
-}
-
-.preferences {
-  margin-bottom: var(--spacing-700);
-
-  > h2 {
-    font-size: var(--font-size-800);
-    margin-bottom: var(--spacing-300);
-  }
-}
-
-.pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-200);
-  margin-bottom: var(--spacing-200);
-}
-
-.homeState {
-  color: var(--color-neutral-600);
-  font-size: var(--font-size-500);
-}
-
-.stats {
-  display: flex;
-  gap: var(--spacing-600);
-  margin-bottom: var(--spacing-700);
-  padding: var(--spacing-600);
-  background-color: var(--color-neutral-200);
-  border-radius: var(--radius-300);
-
-  @include breakpoint(md) {
-    gap: var(--spacing-700);
-  }
-}
-
-.statItem {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.statValue {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1000);
-  }
-}
-
-.statLabel {
-  color: var(--color-neutral-500);
-  font-size: var(--font-size-200);
-}
-
-.listings {
-  > h2 {
-    font-size: var(--font-size-800);
-    margin-bottom: var(--spacing-300);
-  }
-}
-
-.listingGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 300px));
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--spacing-900);
+  padding-block: var(--spacing-600) var(--spacing-1000);
+
+  @include breakpoint(md) {
+    padding-top: var(--spacing-800);
+  }
+
+  @include breakpoint(lg) {
+    row-gap: var(--spacing-1000);
+    padding-bottom: var(--spacing-1100);
+  }
+}
+
+.section {
+  @include stack(var(--spacing-400));
+
+  min-width: 0;
+}
+
+.sectionHead {
+  @include stack(var(--spacing-100));
+}
+
+// The Reviews section below sets its heading and count the same way.
+.sectionHeading {
+  @include section-title;
+}
+
+.sectionCount {
+  color: var(--text-secondary);
+}
+
+.sectionNote {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+}
+
+.shopList {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-300);
 
   @include breakpoint(md) {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 300px));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.emptyState {
-  color: var(--color-neutral-500);
-  font-size: var(--font-size-500);
-  text-align: center;
-  padding: var(--spacing-800) 0;
+/* The member-to-shop link: a whole-card target, because "this person runs a shop" is the most
+   useful thing on a seller's personal page and should not hide in a line of text. A white card
+   on the near-white page, so the hairline and the lowest shadow are what separate it. */
+.shopCard {
+  @include cluster(var(--spacing-400));
+  @include surface-card($radius: var(--radius-500), $border: true, $elevation: var(--shadow-100));
+  @include interactive-surface(var(--surface-raised));
+  @include focus-ring;
+
+  color: inherit;
+  text-decoration: none;
+}
+
+.shopText {
+  @include stack(var(--spacing-50));
+
+  flex: 1;
+  min-width: 0;
+}
+
+.shopName {
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-900);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.shopMeta {
+  @include meta-text(var(--font-size-500));
+}
+
+// "Visit shop" beside the chevron from md; on a phone the chevron alone, so a long shop name
+// keeps its line.
+.shopVisit {
+  @include cluster(var(--spacing-100));
+
+  flex: none;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+
+  svg {
+    font-size: var(--size-icon-500);
+  }
+}
+
+.shopVisitLabel {
+  display: none;
+
+  @include breakpoint(md) {
+    display: inline;
+  }
+}
+
+// A ListingCard pads its own photo (8px, 12px from md). Pulled out by that much, the first and
+// last photographs sit on the column's edges, in line with the headings (the shop page's rule).
+.grid {
+  margin-inline: calc(-1 * var(--spacing-200));
+
+  @include breakpoint(md) {
+    margin-inline: calc(-1 * var(--spacing-300));
+  }
+}
+
+.empty {
+  @include surface-card($radius: var(--radius-500), $padding: null, $border: true);
+}
+
+// Report and Block: a ruled, quiet row that closes the page. The report control carries its own
+// top margin, so the two sit on one baseline from their bottom edges.
+.foot {
+  @include cluster(var(--spacing-200) var(--spacing-500), $wrap: true, $align: flex-end);
+  @include hairline(top);
+
+  &:empty {
+    display: none;
+  }
+
+  // The report control pads its own text; pulled out by that much, its icon sits on the column edge.
+  > :first-child {
+    margin-inline-start: calc(-1 * var(--spacing-400));
+  }
 }

@@ -27,7 +27,7 @@ export async function PATCH(
 
     return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Failed to mark notification as read';
+    const message = error instanceof Error ? error.message : 'Couldn’t mark notification as read';
 
     if (message === 'Notification not found') {
       return NextResponse.json(
@@ -36,9 +36,9 @@ export async function PATCH(
       );
     }
 
-    console.error('Failed to mark notification as read:', error);
+    console.error('Couldn’t mark notification as read:', error);
     return NextResponse.json(
-      { error: 'Failed to mark notification as read' },
+      { error: 'Couldn’t mark notification as read' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

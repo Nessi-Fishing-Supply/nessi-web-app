@@ -3,7 +3,11 @@
 import ListingScrollStrip from '@/components/layout/listing-scroll-strip';
 import { useRecentlyViewedListings } from '@/features/recently-viewed/hooks/use-recently-viewed-listings';
 
-export default function RecentlyViewedStrip() {
+/**
+ * `contained`: inside a page that already has its column and gutters (the account hub), so the
+ * strip takes no gutter of its own; it sat 40px in from the hub's content edge.
+ */
+export default function RecentlyViewedStrip({ contained = false }: { contained?: boolean }) {
   const { listings, isLoading } = useRecentlyViewedListings();
 
   if (!isLoading && listings.length === 0) {
@@ -14,8 +18,9 @@ export default function RecentlyViewedStrip() {
     <ListingScrollStrip
       title="Recently Viewed"
       listings={listings}
-      ariaLabel="Recently viewed listings"
+      ariaLabel="Recently Viewed Listings"
       isLoading={isLoading}
+      contained={contained}
     />
   );
 }

@@ -1,0 +1,49 @@
+@use '@/styles/ds' as *;
+
+// The inbox column. Its title, the tab rail and every row share one left edge (--spacing-400);
+// the rail is the Tabs' own, running the column's full width, so there is one rule under the
+// tabs and not two.
+.panel {
+  @include stack(null);
+
+  flex: 1;
+  min-height: 0;
+  background-color: var(--surface-overlay);
+}
+
+.header {
+  padding: var(--spacing-400) var(--spacing-400) var(--spacing-200);
+
+  @include breakpoint(lg) {
+    padding-top: var(--spacing-500);
+  }
+}
+
+.heading {
+  @include page-title;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.skeleton {
+  @include stack(null);
+}
+
+// The divider matches the real thread row so the list does not redraw its rules on arrival.
+.skeletonRow {
+  @include cluster(var(--spacing-300));
+  @include hairline;
+
+  padding: var(--spacing-300) var(--spacing-400);
+}
+
+.skeletonBody {
+  @include stack(var(--spacing-200));
+
+  flex: 1;
+  min-width: 0;
+}

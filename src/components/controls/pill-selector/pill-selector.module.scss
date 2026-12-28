@@ -1,4 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .container {
   display: flex;
@@ -8,6 +8,10 @@
   -webkit-overflow-scrolling: touch;
   padding-bottom: var(--spacing-200);
   scrollbar-width: none;
+
+  // The last pills cannot reach their start snap point, so a focused one was pulled back off the
+  // right edge.
+  @include snap-to-focus;
 
   &::-webkit-scrollbar {
     display: none;
@@ -20,38 +24,38 @@
   }
 }
 
+.wrap {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  scroll-snap-type: none;
+}
+
 .pill {
   scroll-snap-align: start;
   flex-shrink: 0;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-400);
-  border-radius: var(--radius-800);
-  border: 1px solid var(--color-neutral-300);
-  background: var(--color-white);
-  color: var(--color-neutral-700);
+  border-radius: var(--radius-pill);
+  border: var(--hairline);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
   font-size: var(--font-size-500);
   cursor: pointer;
-  transition: var(--transition-basic);
   white-space: nowrap;
 
-  &:hover {
-    border-color: var(--color-primary-400);
-    background: var(--color-surface-100);
-  }
+  // The warm state layer over the raised ground; the border stays put. A selected pill absorbs
+  // hover (it used to darken to primary-700 and look pressed).
+  @include interactive-surface(var(--surface-raised), '.selected');
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .selected {
-  background: var(--color-primary-500);
-  color: var(--color-white);
-  border-color: var(--color-primary-500);
-
-  &:hover {
-    background: var(--color-primary-700);
-    border-color: var(--color-primary-700);
-  }
+  background: var(--fill-primary);
+  color: var(--text-on-fill);
+  border-color: var(--border-brand);
+  cursor: default;
 }

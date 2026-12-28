@@ -1,7 +1,39 @@
 # Component Extraction -- Nessi Design System v2.0
 
-Source: `https://0m34aamgen-7200.hosted.obvious.ai/design-system.html`
+Source: ~~`https://0m34aamgen-7200.hosted.obvious.ai/design-system.html`~~ — **dead**, HTTP 503
+(verified 2026-09-05). The live DS is <https://folio.obvious.ai/obvious/nessi-design-system>.
 Extracted: 2026-03-23
+
+> **This is a paraphrase, and of a superseded version.** It summarizes the v2.0 design system page
+> saved at `docs/design/component-showcase-reference.html`. The live DS is v2.1, and it has moved.
+>
+> **§ Navigation System is the case that matters.** Lines 47-48 — top nav parchment on Home/Browse,
+> forest green only when Browse is active — transcribe the v2.0 page faithfully
+> (`component-showcase-reference.html:957` and `:972`), so fidelity is not the problem here; version
+> is. The live v2.1 page composes the top as two stacked rows instead: a green 56px `.n-topnav` with
+> a _separate parchment row underneath it_ carrying the search pill. Our shell ships the green row
+> (`src/styles/variables/colors.scss:92` → `src/components/navigation/top-bar/top-bar.module.scss:36`)
+> and not the second row — the structural diff calls that a still-live structural error (§ 1.2).
+>
+> **Where this file and the structural diff disagree, the diff wins.**
+> [`live-ds-structural-diff-2026-09-04.md`](./live-ds-structural-diff-2026-09-04.md) is the only
+> verbatim record of the live DS in this repo — fetched 2026-09-04, HTTP 200, CSS and markup copied
+> rather than summarized, and it records v2.1 where this file records v2.0.
+>
+> **It also contradicts itself.** The bottom sheet is 16px at `:429` and 24px at `:436`; the toast is
+> z-700 at `:431` and z-600 at `:472`. Both are settled — see the BottomSheet and PhotoViewer rows in
+> [`exceptions.md`](./exceptions.md) and `src/styles/variables/z-index.scss:34-41` — do not
+> re-litigate them from here.
+>
+> **On what we actually ship, `exceptions.md` outranks it.** Its program-wide rulings move secondary
+> text off `--c-text-2` to `--color-neutral-700`, take the white surfaces out, and keep the toast's
+> own anchor and 8000ms duration (`src/components/indicators/toast/index.tsx:45`) against `:472`.
+> Ruling 1 runs the other way and is worth knowing: it rejects the _live_ DS's button and input
+> heights and keeps the ones stated here, on the 44px touch-target requirement.
+>
+> **Line numbers here are load-bearing** — 26 files cite this one by line. Adding this header on
+> 2026-09-05 moved every line below it down by 32; those citations were bumped in the same change. Do
+> not renumber again without doing the same.
 
 ---
 

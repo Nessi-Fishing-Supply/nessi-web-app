@@ -1,0 +1,36 @@
+@use '@/styles/ds' as *;
+
+/* Toggle field: label and one-line help on the left, the switch on the right. The label is as
+   tall as the row, so the row (not the 24px track) is the touch target. */
+
+.row {
+  @include section-header(var(--spacing-400));
+
+  min-height: var(--min-touch-target);
+}
+
+.text {
+  @include stack(var(--spacing-50));
+
+  flex: 1;
+  align-self: stretch;
+  justify-content: center;
+  min-width: 0;
+  cursor: pointer;
+
+  .rowDisabled & {
+    cursor: not-allowed;
+  }
+}
+
+.label {
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
+}
+
+.help {
+  font-size: var(--font-size-500);
+  color: var(--text-secondary);
+  line-height: var(--line-height-300);
+}

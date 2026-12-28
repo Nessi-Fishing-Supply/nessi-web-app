@@ -5,22 +5,15 @@
 // Normalize
 @use '~normalize.css/normalize' as *;
 
-// Variables
-@use 'variables/animations' as *;
-@use 'variables/colors' as *;
-@use 'variables/spacing' as *;
-@use 'variables/typography' as *;
-@use 'variables/shadows' as *;
-@use 'variables/radius' as *;
-@use 'variables/z-index' as *;
-@use 'variables/heights' as *;
+// Tokens — the master library, emitted once as custom properties on :root
+@use 'tokens';
 
 // Mixins
 @use 'mixins/breakpoints' as *;
+@use 'mixins/a11y' as *;
 
 // Utilities
 @use 'utilities/forms' as *;
-@use 'utilities/swiper' as *;
 @use 'utilities/tables' as *;
 @use 'utilities/typography' as *;
 
@@ -29,22 +22,249 @@
   box-sizing: border-box;
 }
 
-// Global focus-visible ring for keyboard navigation (WCAG 2.4.7)
-:focus-visible {
-  outline: 2px solid var(--color-primary-500);
-  outline-offset: 2px;
-  border-radius: 2px;
+// Anchor reset. normalize.css deliberately leaves link color alone, so before this rule any
+// `<a>` without its own class rendered as browser-default blue with an underline.
+
+// That is not an edge case in this app: most anchors here are STRUCTURAL, wrapping a whole card,
+// tile, logo or avatar rather than a run of text. The listing card is the clearest example — the
+// entire card is an `<a href>`, so its title and price inherited link blue and the underline
+// propagated down through them, on the busiest surface in the marketplace.
+
+// Anchors therefore inherit by default and carry no decoration. A link that should LOOK like a
+// link opts in, via `AppLink` or its own component styles.
+
+// Two constraints this must not break, both verified against the palette:
+
+//   1. Text still needs 4.5:1 against its background (WCAG 1.4.3). Inheriting solves this by
+//      construction — the anchor takes the color its container already proved.
+//   2. A link inside a run of text needs a non-color cue (WCAG 1.4.1). In this palette no single
+//      color clears both 4.5:1 on the sand page AND 3:1 against near-black body text, so color
+//      alone can never satisfy that rule here. An underline is the only compliant answer, which is
+//      why `AppLink` owns it rather than this reset.
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-// Screen reader only — visually hidden but accessible to assistive technology
+// Global focus-visible ring for keyboard navigation (WCAG 2.4.7)
+
+// Deliberately no `border-radius` here. `outline` already follows the element's own
+// border-radius, so setting one on :focus-visible does not round the RING -- it reshapes the
+// ELEMENT, and only while it has focus. That squared off every pill button, circular avatar and
+// rounded card at the exact moment a keyboard user arrived on it, which is the one moment the
+// shape most needs to stay put.
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+// Global reduced-motion reset (WCAG 2.3.3 / 2.2.2).
+
+// The one raw media query this codebase permits. It is here rather than in eleven stylesheets
+// because eleven stylesheets ship INFINITE animations with no guard of their own — the Button
+// spinner, inline-edit, avatar-upload, the thread page (two), the account hero's `swim`,
+// social-proof-strip, recently-sold-ticker, edit-wizard, hero-banner-upload, role-select and
+// typing-indicator. A per-component guard only helps the components that remember to write one,
+// and a looping animation is exactly the case a vestibular-sensitive user cannot escape.
+
+// Near-zero rather than `none`: an animation set to `none` never fires its `animationend`, so any
+// component that waits for one to unmount or advance would hang forever. 0.01ms completes
+// immediately AND still fires the event.
+
+// This is a floor, not a ceiling. A component whose motion should degrade to something other than
+// "instant" still writes its own `prefers-reduced-motion` block, and a later, more specific rule
+// wins over this one — BottomSheet already does, dropping `transition: none` on the sheet and scrim
+// so the slide-up is cancelled outright rather than merely run at 0.01ms.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+
+    // Delays too: a delayed transition shortened to 0.01ms still waits out its delay, so a
+    // staggered entrance landed late and all at once, a pop instead of a fade (perf audit
+    // 2026-12-03, section 1.2). Instant means instant.
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Screen reader only — visually hidden but accessible to assistive technology. Modules use the
+// same idiom through `@include visually-hidden` (mixins/a11y.scss); never copy its declarations.
 .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border-width: 0;
+  @include visually-hidden;
+}
+
+// Global keyframes. CSS Modules scope a keyframe name declared in a module, so a module cannot
+// reach these; they serve global stylesheets and the `Spinner` primitive's fallbacks.
+
+/* Progress bar fill — width grows from 0 */
+@keyframes progress-fill {
+  from {
+    width: 0%;
+  }
+}
+
+/* Spinner rotation */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// Early actions (src/features/shell/early-actions). A tap made before the page is interactive is
+// recorded by the head script, which marks the control until its island mounts and runs it. The
+// control holds the DS press (one step in, the scale skipped under reduced motion) and breathes
+// at the DS loading opacity, so the shopper sees the tap was taken. Global because the head
+// script, not a module, sets the attribute.
+[data-early-pressed='true'] {
+  cursor: progress;
+  animation: early-pressed var(--duration-reveal) var(--ease-standard) infinite alternate;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-early-pressed='true'] {
+    transform: scale(var(--scale-press));
+  }
+}
+
+@keyframes early-pressed {
+  to {
+    opacity: var(--opacity-dim);
+  }
+}
+
+// Horizontal-overflow containment for the fixed shell.
+// On mobile (and in Chrome DevTools device mode) a document wider than the viewport makes the
+// browser widen the LAYOUT viewport to fit it. `position: fixed` anchors to that layout viewport,
+// not to the visual viewport the user sees — so one overflowing element anywhere silently drags
+// the whole shell (bottom pill, TopBar) off-screen. Measured: a runaway grid track took the layout
+// viewport to 1560x3376 at a 390x844 visual viewport and put the pill at y=3296.
+
+// `clip` rather than `hidden`: `hidden` on html/body creates a scroll container and breaks every
+// `position: sticky` descendant (the SideNav, filter panel and purchase bar all rely on it).
+// It is set on BOTH elements deliberately — overflow on `html` alone only propagates to the
+// viewport and clips nothing; with `html` non-visible, `body`'s own value finally applies.
+// Safari < 16 drops `clip` and simply goes unguarded, which is the safe degradation.
+
+// This is containment, not a license to overflow: it stops one page's bug taking the chrome down
+// with it, but an overflowing element is still a bug and is still cut off. Fix the source.
+html,
+body {
+  overflow-x: clip;
+}
+
+/* The app's ground.
+   Nothing painted a background here, so the page's color came only from whatever component
+   happened to set one — a Band, the dashboard layout — and every gap between them fell through to
+   the browser's white. Any page shorter than the viewport ended in a white slab, which is most of
+   the dashboard: at 375 the Listings page is 337px tall in an 812px viewport, so more than half
+   the screen was white.
+
+   The design system's first stated non-negotiable is "surfaces float above it — never white, never
+   chrome", and this is that ground. `Band tone="page"` paints the same token, so a band and the
+   body it sits on agree rather than differing by an accident of coverage. */
+
+body {
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+}
+
+// Shell insets — toggled by AppShell through body classes from step 4; until then the :root defaults hold
+:root {
+  // distance a fixed element must sit above the viewport bottom to clear the pill
+  --shell-bottom-inset: 0px;
+
+  // safe-area padding a bottom-anchored element adds itself (0 when the pill already covers it)
+  --shell-bottom-safe: env(safe-area-inset-bottom, 0px);
+
+  // route-aware TopBar offset for sticky / top-anchored content (the TopBar never reads this)
+  --shell-top-inset: 0px;
+
+  // pill height + its 16px bottom offset + 12px breathing room (kept short so Prettier never wraps it)
+  --shell-pill-clearance: calc(var(--height-nav-bottom) + var(--spacing-400) + var(--spacing-300));
+
+  // a page's fixed action bar plus 8px and the home indicator, for the document's scroll padding
+  // (see data-action-bar below)
+  --action-bar-height: calc(var(--height-purchase-bar) + var(--spacing-200));
+  --action-bar-clearance: calc(var(--action-bar-height) + env(safe-area-inset-bottom, 0px));
+}
+
+body.hasBottomBar {
+  --shell-bottom-inset: calc(var(--shell-pill-clearance) + env(safe-area-inset-bottom, 0px));
+  --shell-bottom-safe: 0px;
+
+  @include breakpoint(lg) {
+    --shell-bottom-inset: 0px;
+    --shell-bottom-safe: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+body.hasTopBar {
+  --shell-top-inset: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+}
+
+@include breakpoint(lg) {
+  // same specificity as body.hasTopBar, later in source — wins at lg
+  body:not(.hasTopBarDesktop) {
+    --shell-top-inset: 0px;
+  }
+
+  body.hasTopBarDesktop {
+    --shell-top-inset: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+  }
+}
+
+// The document scroller stops a focused or anchor-scrolled element clear of the sticky TopBar and
+// the floating tab bar. The insets live on body, which html cannot read, hence :has().
+html:has(> body.hasTopBar) {
+  scroll-padding-top: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+}
+
+html:has(> body.hasBottomBar) {
+  scroll-padding-bottom: calc(var(--shell-pill-clearance) + env(safe-area-inset-bottom, 0px));
+}
+
+@include breakpoint(lg) {
+  html:has(> body:not(.hasTopBarDesktop)) {
+    scroll-padding-top: 0;
+  }
+
+  html:has(> body.hasTopBarDesktop) {
+    scroll-padding-top: calc(var(--height-nav-top) + env(safe-area-inset-top, 0px));
+  }
+
+  html:has(> body.hasBottomBar) {
+    scroll-padding-bottom: 0;
+  }
+}
+
+// A page's own fixed action bar (the `sticky-action-bar` mixin: purchase bar, cart, checkout, the
+// listing wizards) covers the viewport floor too, above the tab bar where there is one. Chrome
+// decides whether a focused control needs scrolling from this padding alone (a `scroll-margin` on
+// the control is ignored for that test), so the bar has to be counted here or a focused link can
+// sit underneath it. The bar marks itself with `data-action-bar`: `md` or `lg`, the breakpoint
+// where it stops being fixed.
+html:has(> body [data-action-bar]) {
+  scroll-padding-bottom: var(--action-bar-clearance);
+}
+
+html:has(> body.hasBottomBar [data-action-bar]) {
+  scroll-padding-bottom: calc(var(--shell-pill-clearance) + var(--action-bar-clearance));
+}
+
+@include breakpoint(md) {
+  html:has(> body [data-action-bar='md']) {
+    scroll-padding-bottom: 0;
+  }
+}
+
+@include breakpoint(lg) {
+  html:has(> body [data-action-bar]),
+  html:has(> body.hasBottomBar [data-action-bar]) {
+    scroll-padding-bottom: 0;
+  }
 }

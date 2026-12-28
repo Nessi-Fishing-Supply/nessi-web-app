@@ -1,11 +1,11 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 // ─── Shell: 3-panel layout ──────────────────────────
 
 .shell {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--color-white);
+  @include stack(null);
+
+  background-color: var(--surface-overlay);
   overflow: clip;
 
   @include breakpoint(lg) {
@@ -14,52 +14,32 @@
   }
 }
 
-// ─── Left: Thread list panel (desktop only) ─────────
+// ─── Left: the inbox column (desktop only) ──────────
+// The same measure as the inbox page's own column, so the list does not change width when a
+// conversation opens.
 
 .listPanel {
   display: none;
 
   @include breakpoint(lg) {
-    display: flex;
-    flex-direction: column;
-    width: 280px;
-    flex-shrink: 0;
-    border-right: 1px solid var(--color-neutral-200);
+    @include stack(null);
+    @include hairline(right);
+
+    flex: none;
+    width: var(--width-thread-list);
     min-height: 0;
   }
 
   @include breakpoint(xl) {
-    width: 320px;
+    width: var(--width-thread-list-lg);
   }
-}
-
-.listHeader {
-  padding: var(--spacing-500) var(--spacing-400) var(--spacing-200);
-}
-
-.heading {
-  font-size: var(--font-size-900);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  margin: 0;
-}
-
-.tabsWrap {
-  padding: 0 var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-200);
-}
-
-.listContent {
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0;
 }
 
 // ─── Center: Chat panel ─────────────────────────────
 
 .chatPanel {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   flex: 1;
   min-width: 0;
   min-height: 0;
@@ -67,61 +47,50 @@
 
 // Mobile header (visible < lg)
 .mobileHeader {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  height: 52px;
+  @include cluster;
+  @include hairline;
+
+  height: var(--height-row);
   padding: 0 var(--spacing-200);
-  background-color: var(--color-white);
-  border-bottom: 1px solid var(--color-neutral-200);
+  background-color: var(--surface-overlay);
 
   @include breakpoint(lg) {
     display: none;
   }
 }
 
+// Ink and glyph size only; the 44px quiet icon control is Button's.
 .backBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  border-radius: var(--radius-200);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
 
-  > svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  &:hover {
-    background-color: var(--color-neutral-100);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  svg {
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
   }
 }
 
 .mobileHeaderInfo {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
+
   flex: 1;
   min-width: 0;
+  min-height: var(--min-touch-target);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-200);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
 }
 
 .mobileHeaderName {
+  @include truncate;
+
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
 }
 
 // Desktop chat header (visible lg+)
@@ -129,85 +98,88 @@
   display: none;
 
   @include breakpoint(lg) {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    @include section-header(null);
+    @include hairline;
+
     padding: var(--spacing-300) var(--spacing-400);
-    border-bottom: 1px solid var(--color-neutral-200);
-    background-color: var(--color-white);
-    min-height: 64px;
+    background-color: var(--surface-overlay);
+    min-height: var(--height-row-tall);
   }
 }
 
 .chatHeaderInner {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
 }
 
 .chatHeaderMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+  @include stack(var(--spacing-50));
 }
 
 .chatHeaderName {
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  line-height: 1.3;
+  color: var(--text-primary);
+  line-height: var(--line-height-200);
 }
 
 .chatHeaderStatus {
-  font-size: var(--font-size-300);
-  color: var(--color-neutral-500);
-  line-height: 1.3;
+  @include meta-text(var(--font-size-300));
+
+  line-height: var(--line-height-200);
+}
+
+.chatHeaderActions {
+  @include cluster;
 }
 
 .chatHeaderProfileLink {
   font-size: var(--font-size-400);
-  color: var(--color-primary-600);
-  text-decoration: none;
+  color: var(--text-brand-strong);
   white-space: nowrap;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
-// Context bar — listing + offer inline below header
+// Context bar: what the conversation is about, and where the offer stands.
+// Below md the listing takes the first row and the offer the second. Side by side at 390, the
+// offer (amount + status chip, never shrinking) left the listing title about 3px: one letter.
 .contextBar {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-200) var(--spacing-400), $wrap: true);
+  @include hairline;
+
   padding: var(--spacing-200) var(--spacing-400);
-  background-color: var(--color-white);
-  border-bottom: 1px solid var(--color-neutral-200);
+  background-color: var(--surface-overlay);
   flex-shrink: 0;
 }
 
 .contextBarListing {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-300));
+
   text-decoration: none;
   color: inherit;
   min-width: 0;
-  flex: 1;
+  min-height: var(--min-touch-target);
+  flex: 1 1 100%;
 
-  &:hover {
-    text-decoration: underline;
+  // From md the listing and the offer share a row when the pane has room for both. The listing
+  // keeps a floor: beside the thread list at 1024 the pane is about 440px, and without the floor
+  // the title shrank to nothing and the price was drawn over the offer. There the offer wraps
+  // to its own row, as it does on a phone.
+  @include breakpoint(md) {
+    flex: 1 1 var(--dimension-sm);
   }
 
+  @include link-underline;
+
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
@@ -215,100 +187,102 @@
 .contextBarThumb {
   position: relative;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-100);
+  width: var(--size-thumb-2xs);
+  height: var(--size-thumb-2xs);
+  border-radius: var(--radius-300);
   overflow: hidden;
-  background-color: var(--color-neutral-100);
+
+  // The photo well behind the listing thumbnail, until the image loads.
+  background-color: var(--surface-sunken);
 }
 
 .contextBarListingTitle {
-  font-size: var(--font-size-400);
+  @include truncate;
+
+  flex: 0 1 auto;
+  font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-700);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: var(--text-primary);
 }
 
 .contextBarListingPrice {
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  @include meta-text(var(--font-size-600));
+
   flex-shrink: 0;
 }
 
+// The offer's line: the amount and its chip together on the left; a settled offer's link to the
+// order sits at the far end of the row on a phone.
 .contextBarOffer {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  flex-shrink: 0;
-  margin-left: auto;
+  @include cluster(var(--spacing-200));
+
+  flex: 1 1 100%;
+
+  @include breakpoint(md) {
+    flex: 0 1 auto;
+  }
 }
 
 .contextBarOfferAmount {
-  font-size: var(--font-size-400);
+  font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
-.contextBarOfferStatus {
-  font-size: var(--font-size-200);
+.contextBarOfferLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  margin-left: auto;
+  font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  padding: var(--spacing-50) var(--spacing-150);
-  border-radius: var(--radius-pill);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  background-color: var(--color-neutral-200);
-  color: var(--color-neutral-600);
+  color: var(--text-brand-strong);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+
+  @include breakpoint(md) {
+    margin-left: var(--spacing-200);
+  }
 }
 
 // Message area
 .messageArea {
+  @include stack(null);
+
   flex: 1;
   overflow-y: auto;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
   justify-content: flex-end;
-  background-color: var(--color-neutral-100);
+  background-color: var(--surface-overlay);
   position: relative;
 }
 
 .emptyChat {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include cluster(null, center);
+
   flex: 1;
   padding: var(--spacing-600);
 }
 
 .emptyChatText {
-  color: var(--color-neutral-400);
-  font-size: var(--font-size-500);
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
 }
 
+/* The bespoke spinner is gone — Pagination's loading slot takes the shared Skeleton, so this is
+   only the strip it sits in. */
 .loadingMore {
-  display: flex;
-  justify-content: center;
-  padding: var(--spacing-300) 0;
-  flex-shrink: 0;
-}
+  @include cluster(null, center);
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.spinner {
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--color-neutral-200);
-  border-top-color: var(--color-neutral-500);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  width: 100%;
+  padding: var(--spacing-300) var(--spacing-400);
 }
 
 .newMessagePill {
@@ -318,129 +292,46 @@
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
-  padding: var(--spacing-150) var(--spacing-400);
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
+  padding: var(--spacing-200) var(--spacing-400);
+  background-color: var(--fill-primary);
+  color: var(--text-on-fill);
   border: none;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-300);
   font-weight: var(--font-weight-600);
   cursor: pointer;
   box-shadow: var(--shadow-300);
-  z-index: 10;
+  z-index: var(--z-sticky);
 
-  &:hover {
-    background-color: var(--color-primary-600);
+  // The primary fill steps (500 / 600 / 700). No press scale: the translateX that centers the
+  // pill would be replaced by it.
+  @include motion(control);
+
+  @include hover {
+    background-color: var(--fill-primary-hover);
+  }
+
+  @include pressed(null) {
+    background-color: var(--fill-primary-pressed);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .inactiveBanner {
+  @include hairline(top);
+
   padding: var(--spacing-200) var(--spacing-400);
-  background-color: var(--color-white);
-  border-top: 1px solid var(--color-neutral-200);
+  background-color: var(--surface-overlay);
 }
 
+// Centers the shared Spinner in the message area; the ring takes this green ink.
 .chatSkeleton {
+  @include cluster(null, center);
+
   flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  &::after {
-    content: '';
-    width: 28px;
-    height: 28px;
-    border: 3px solid var(--color-neutral-200);
-    border-top-color: var(--color-primary-500);
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-  }
-}
-
-// Offer status badges (reused in context bar)
-.offerStatus_pending {
-  background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
-}
-
-.offerStatus_accepted {
-  background-color: var(--color-success-100);
-  color: var(--color-success-700);
-}
-
-.offerStatus_declined {
-  background-color: var(--color-error-100);
-  color: var(--color-error-700);
-}
-
-// ─── Skeleton (thread list) ──────────────────────────
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-%shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--color-neutral-100) 25%,
-    var(--color-neutral-200) 50%,
-    var(--color-neutral-100) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-  border-radius: var(--radius-100);
-}
-
-.skeleton {
-  display: flex;
-  flex-direction: column;
-}
-
-.skeletonRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300) var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-100);
-}
-
-.skeletonAvatar {
-  @extend %shimmer;
-
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-}
-
-.skeletonBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-150);
-  flex: 1;
-}
-
-.skeletonLine {
-  @extend %shimmer;
-
-  height: 14px;
-  width: 55%;
-}
-
-.skeletonLineShort {
-  @extend %shimmer;
-
-  height: 12px;
-  width: 75%;
+  color: var(--text-brand);
 }

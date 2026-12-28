@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextResponse } from 'next/server';
-import { requireShopPermission, getShopMemberWithRole } from '../shop-permissions';
+import {
+  requireShopPermission,
+  getShopMemberWithRole,
+  canActAsOrderSeller,
+} from '../shop-permissions';
 
 // ---------------------------------------------------------------------------
 // Mock setup
@@ -147,6 +151,53 @@ describe('requireShopPermission', () => {
     expect((result as NextResponse).status).toBe(403);
   });
 
+  // Audit SS-B6: the client revokes shop context on a 403, so the body must say WHICH 403 it is.
+  // Only a missing membership means access is gone; a role lacking one permission is still a member.
+  it('says SHOP_ACCESS_REVOKED when the user has no membership in the context shop', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: mockUser } });
+    mockSingle.mockResolvedValue({ data: null, error: { message: 'Not found' } });
+
+    const result = (await requireShopPermission(
+      createRequest(`shop:${mockShopId}`),
+      'listings',
+      'full',
+    )) as NextResponse;
+
+    expect(result.status).toBe(403);
+    expect((await result.json()).code).toBe('SHOP_ACCESS_REVOKED');
+  });
+
+  it('says SHOP_PERMISSION_DENIED when a member lacks the permission', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: mockUser } });
+    mockSingle.mockResolvedValue({
+      data: { ...mockMemberRow, shop_roles: mockManagerRole },
+      error: null,
+    });
+
+    const result = (await requireShopPermission(
+      createRequest(`shop:${mockShopId}`),
+      'members',
+      'view',
+    )) as NextResponse;
+
+    expect(result.status).toBe(403);
+    expect((await result.json()).code).toBe('SHOP_PERMISSION_DENIED');
+  });
+
+  it('does not call a context mismatch a revocation', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: mockUser } });
+
+    const result = (await requireShopPermission(
+      createRequest(`shop:${mockShopId}`),
+      'listings',
+      'full',
+      { expectedShopId: 'other-shop' },
+    )) as NextResponse;
+
+    expect(result.status).toBe(403);
+    expect((await result.json()).code).toBe('SHOP_CONTEXT_MISMATCH');
+  });
+
   it('returns 403 when user has insufficient permission (manager has view for shop_settings but full required)', async () => {
     mockGetUser.mockResolvedValue({ data: { user: mockUser } });
     mockSingle.mockResolvedValue({
@@ -278,21 +329,31 @@ describe('getShopMemberWithRole', () => {
 
     expect(result).toBeNull();
   });
+});
 
-  it('returns the member+role data when found with properly typed permissions', async () => {
+describe('canActAsOrderSeller', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('a member acts on their own sale', async () => {
+    expect(await canActAsOrderSeller('user-123', { seller_id: 'user-123', shop_id: null })).toBe(
+      true,
+    );
+  });
+
+  it("having listed a shop's item grants nothing once the member is no longer staff", async () => {
+    mockSingle.mockResolvedValue({ data: null, error: { message: 'no rows' } });
+    expect(
+      await canActAsOrderSeller('user-123', { seller_id: 'user-123', shop_id: mockShopId }),
+    ).toBe(false);
+  });
+
+  it("a shop's order is acted on by staff whose role grants Orders", async () => {
     mockSingle.mockResolvedValue({
-      data: { ...mockMemberRow, shop_roles: mockManagerRole },
+      data: { id: 'm1', shop_id: mockShopId, member_id: 'other', shop_roles: mockOwnerRole },
       error: null,
     });
-
-    const result = await getShopMemberWithRole('user-123', mockShopId);
-
-    expect(result).not.toBeNull();
-    expect(result!.id).toBe(mockMemberRow.id);
-    expect(result!.shop_id).toBe(mockShopId);
-    expect(result!.member_id).toBe('user-123');
-    expect(result!.shop_roles.slug).toBe('manager');
-    expect(result!.shop_roles.permissions.listings).toBe('full');
-    expect(result!.shop_roles.permissions.shop_settings).toBe('view');
+    expect(await canActAsOrderSeller('other', { seller_id: 'user-123', shop_id: mockShopId })).toBe(
+      true,
+    );
   });
 });

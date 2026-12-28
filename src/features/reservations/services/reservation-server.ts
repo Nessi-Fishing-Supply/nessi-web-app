@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { isHoldLive } from '@/features/reservations/utils/checkout-hold';
 import { createAdminClient } from '@/libs/supabase/admin';
 import type {
   Reservation,
@@ -17,8 +18,37 @@ export async function cleanupExpiredReservationsServer(): Promise<void> {
   }
 }
 
+/**
+ * The live checkout hold on a listing, if any: unexpired, whoever holds it. Read with the admin
+ * client because a seller cannot see a buyer's reservation row. Used to refuse the seller's own
+ * mark-sold, deactivate and delete while a buyer may be paying (`utils/checkout-hold.ts`).
+ */
+export async function getLiveCheckoutHoldServer(
+  listingId: string,
+): Promise<{ reservedUntil: string } | null> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('reservations')
+    .select('reserved_until')
+    .eq('listing_id', listingId)
+    .gt('reserved_until', new Date().toISOString())
+    .maybeSingle();
+  if (error) throw new Error(`Couldn’t read the hold on ${listingId}: ${error.message}`);
+  return data && isHoldLive(data.reserved_until) ? { reservedUntil: data.reserved_until } : null;
+}
+
 // ---------- Reserve ----------
 
+const HOLD_MINUTES = 10;
+
+const FAILURE_REASONS = new Set(['sold', 'not_active', 'already_reserved']);
+
+/**
+ * Hold each listing for the buyer, one at a time, through `try_reserve_listing()`: it locks the
+ * listing row, drops a lapsed hold (anyone's) and the buyer's own earlier hold, and refuses a
+ * listing that is sold, off sale or held live by someone else. A listing left `reserved` by a hold
+ * that lapsed is treated as on sale, so availability never waits on the sweep.
+ */
 export async function reserveListingsServer(
   userId: string,
   listingIds: string[],
@@ -27,58 +57,24 @@ export async function reserveListingsServer(
   const result: ReservationResult = { reserved: [], failed: [] };
 
   for (const listingId of listingIds) {
-    const { data: listing, error: listingError } = await admin
-      .from('listings')
-      .select('id, status')
-      .eq('id', listingId)
-      .is('deleted_at', null)
-      .single();
-
-    if (listingError || !listing) {
-      result.failed.push({ listingId, reason: 'not_active' });
-      continue;
-    }
-
-    if (listing.status !== 'active') {
-      const reason = listing.status === 'sold' ? 'sold' : 'not_active';
-      result.failed.push({ listingId, reason });
-      continue;
-    }
-
-    const reservedUntil = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-
-    const { error: insertError } = await admin.from('reservations').insert({
-      listing_id: listingId,
-      reserved_by: userId,
-      reserved_until: reservedUntil,
+    const { data, error } = await admin.rpc('try_reserve_listing', {
+      p_listing_id: listingId,
+      p_buyer_id: userId,
+      p_minutes: HOLD_MINUTES,
     });
+    const row = Array.isArray(data) ? data[0] : null;
 
-    if (insertError) {
-      if (insertError.code === '23505') {
-        result.failed.push({ listingId, reason: 'already_reserved' });
-      } else {
-        result.failed.push({ listingId, reason: 'not_active' });
-      }
-      continue;
-    }
-
-    const { error: statusError } = await admin
-      .from('listings')
-      .update({ status: 'reserved' })
-      .eq('id', listingId);
-
-    if (statusError) {
-      // Roll back the reservation insert to avoid inconsistent state
-      await admin
-        .from('reservations')
-        .delete()
-        .eq('listing_id', listingId)
-        .eq('reserved_by', userId);
+    if (error || !row) {
+      if (error) console.error(`[reserveListingsServer] ${listingId}:`, error.message);
       result.failed.push({ listingId, reason: 'not_active' });
-      continue;
+    } else if (row.failure || !row.reserved_until) {
+      const reason = FAILURE_REASONS.has(row.failure ?? '')
+        ? (row.failure as ReservationResult['failed'][number]['reason'])
+        : 'not_active';
+      result.failed.push({ listingId, reason });
+    } else {
+      result.reserved.push({ listingId, reservedUntil: row.reserved_until });
     }
-
-    result.reserved.push({ listingId, reservedUntil });
   }
 
   return result;
@@ -146,7 +142,7 @@ export async function getActiveReservationsServer(
     .order('created_at', { ascending: false });
 
   if (error) {
-    throw new Error(`Failed to fetch reservations: ${error.message}`);
+    throw new Error(`Couldn’t fetch reservations: ${error.message}`);
   }
 
   return (data ?? []) as ReservationWithListing[];
@@ -199,7 +195,7 @@ export async function extendReservationServer(
     .single();
 
   if (updateError || !updated) {
-    throw new Error(`Failed to extend reservation: ${updateError?.message}`);
+    throw new Error(`Couldn’t extend reservation: ${updateError?.message}`);
   }
 
   return updated as Reservation;
@@ -219,7 +215,7 @@ export async function isListingReservedServer(listingId: string): Promise<Reserv
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Failed to check reservation status: ${error.message}`);
+    throw new Error(`Couldn’t check reservation status: ${error.message}`);
   }
 
   if (!data) {
@@ -231,4 +227,59 @@ export async function isListingReservedServer(listingId: string): Promise<Reserv
     reservedBy: data.reserved_by,
     reservedUntil: data.reserved_until,
   };
+}
+
+// ---------- Checkout helpers ----------
+
+/**
+ * Release the buyer's holds on specific listings (a checkout's lines), reverting each to `active`.
+ * Unlike `releaseReservationServer`, a listing the buyer no longer holds is not an error — the
+ * hold may already have lapsed and been swept.
+ */
+export async function releaseReservationsForListingsServer(
+  userId: string,
+  listingIds: string[],
+): Promise<void> {
+  if (listingIds.length === 0) return;
+  const admin = createAdminClient();
+
+  const { data: released } = await admin
+    .from('reservations')
+    .delete()
+    .eq('reserved_by', userId)
+    .in('listing_id', listingIds)
+    .select('listing_id');
+
+  const ids = (released ?? []).map((r) => r.listing_id);
+  if (ids.length === 0) return;
+
+  await admin.from('listings').update({ status: 'active' }).in('id', ids).eq('status', 'reserved');
+}
+
+/**
+ * Give each of the buyer's holds on these listings its one 10-minute extension (holds already
+ * extended are left alone). Returns the earliest expiry among the holds that remain, or null.
+ */
+export async function extendReservationsForListingsServer(
+  userId: string,
+  listingIds: string[],
+): Promise<string | null> {
+  for (const listingId of listingIds) {
+    try {
+      await extendReservationServer(userId, listingId, 10);
+    } catch {
+      // Already extended, or the hold is gone; the expiry read below tells the truth either way.
+    }
+  }
+
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from('reservations')
+    .select('reserved_until')
+    .eq('reserved_by', userId)
+    .in('listing_id', listingIds)
+    .order('reserved_until', { ascending: true })
+    .limit(1);
+
+  return data?.[0]?.reserved_until ?? null;
 }

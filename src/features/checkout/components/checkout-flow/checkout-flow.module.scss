@@ -1,0 +1,194 @@
+@use '@/styles/ds' as *;
+
+/* Same measure and rhythm as the cart. The bottom padding is clearance for the fixed action bar
+   below lg, which is why it shrinks where that bar stops rendering. */
+
+.page {
+  padding-block: var(--spacing-500) var(--spacing-1200);
+
+  @include breakpoint(lg) {
+    padding-block: var(--spacing-600) var(--spacing-800);
+  }
+}
+
+.header {
+  @include section-header;
+
+  margin-bottom: var(--spacing-400);
+}
+
+.pageTitle {
+  @include page-title;
+}
+
+.backLink {
+  @include button-reset;
+  @include cluster(var(--spacing-100));
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-200);
+  margin-right: calc(-1 * var(--spacing-200));
+  border-radius: var(--radius-200);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-secondary);
+
+  @include ink-step;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+// From lg the steps stand over the step's own column, not across the order summary beside it.
+.stepper {
+  margin-bottom: var(--spacing-500);
+
+  @include breakpoint(lg) {
+    max-width: calc(100% - var(--width-order-summary) - var(--spacing-700));
+  }
+
+  @include breakpoint(xl) {
+    max-width: calc(100% - var(--width-buy-column) - var(--spacing-800));
+  }
+}
+
+// Under the stepper on a phone, where its labels are hidden: why the first step is a dash. From md
+// the stepper's own "Not needed" label says it.
+.stepNote {
+  @include meta-text(var(--font-size-500));
+
+  margin: calc(var(--spacing-300) * -1) 0 var(--spacing-500);
+  text-align: center;
+
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
+.banners {
+  @include stack(var(--spacing-300));
+
+  margin-bottom: var(--spacing-500);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.layout {
+  @include stack(var(--spacing-500));
+
+  @include breakpoint(lg) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--spacing-700);
+  }
+
+  @include breakpoint(xl) {
+    gap: var(--spacing-800);
+  }
+}
+
+.main {
+  @include stack(var(--spacing-400));
+
+  min-width: 0;
+
+  @include breakpoint(lg) {
+    flex: 1 1 auto;
+  }
+}
+
+.aside {
+  @include breakpoint(lg) {
+    flex: 0 0 var(--width-order-summary);
+    position: sticky;
+    top: calc(var(--shell-top-inset) + var(--spacing-600));
+  }
+
+  // The purchase column, as on the listing page and in the cart.
+  @include breakpoint(xl) {
+    flex-basis: var(--width-buy-column);
+  }
+}
+
+/* The step's one action, always in reach of the thumb below lg. At lg it moves into the summary. */
+.bar {
+  @include sticky-action-bar;
+  @include section-header(var(--spacing-400));
+
+  box-shadow: var(--shadow-200);
+
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+.barTotal {
+  @include stack(null);
+
+  flex-shrink: 0;
+}
+
+.barLabel {
+  @include meta-text(var(--font-size-400));
+}
+
+.barValue {
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-700);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.barAction {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  min-width: 0;
+
+  > * {
+    width: 100%;
+    max-width: var(--width-measure-narrow);
+  }
+}
+
+.skeletonTitle {
+  display: block;
+  width: var(--dimension-2xs);
+  height: var(--height-btn-sm);
+  margin-bottom: var(--spacing-600);
+}
+
+// Pickup-only checkout: in place of the address list while the hold is placed.
+.pickupStart {
+  @include cluster(var(--spacing-300), $align: flex-start);
+  @include surface-card($padding: var(--spacing-500));
+}
+
+.pickupStartIcon {
+  flex-shrink: 0;
+  width: var(--size-icon-600);
+  height: var(--size-icon-600);
+  color: var(--text-brand);
+}
+
+.pickupStartTitle {
+  @include card-title;
+
+  margin: 0 0 var(--spacing-100);
+}
+
+.pickupStartText {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+  line-height: var(--line-height-300);
+}

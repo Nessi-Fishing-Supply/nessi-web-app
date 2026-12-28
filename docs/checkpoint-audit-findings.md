@@ -1,5 +1,29 @@
 # Nessi Checkpoint Audit — Findings
 
+> **HISTORICAL RECORD — read the corrections below before trusting any row.**
+> This is the March 2026 audit. It is kept, rather than archived, because three things in it are still
+> live: the **Service Pattern Boundary Rule** (when a write may go direct-to-Supabase vs. when it must be
+> an API route) exists nowhere else in the repo; `docs/superpowers/plans/2026-03-22-checkpoint-audit-remediation.md`
+> cites it as its source of truth and references its findings as `#N` throughout; and
+> `src/app/api/listings/[id]/status/route.ts:8` encodes finding #12 as a code comment.
+>
+> **Status as of 2026-09-05:** of the 36 action items, the large majority shipped in the remediation.
+> The two still open with no other home — #9 (the `slugs` table has no foreign key, so member deletion
+> can orphan slug rows) and #28 (API route test coverage) — have been carried onto
+> `docs/launch-checklist.md`, which is the live register.
+>
+> **Six statements below were INVERTED by feature work that shipped after March.** They are marked
+> SUPERSEDED in place rather than deleted, because the remediation plan references these rows by number:
+>
+> | March claim                                          | Reality on 2026-09-05                                                                                                                                                      |
+> | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+> | `search_suggestions` "UNUSED — zero code references" | Queried and written at `src/app/api/listings/search-suggestions/route.ts:23,30,34` and `src/app/api/listings/autocomplete/route.ts:25`                                     |
+> | `last_seen_at` "never written"                       | Written at `src/app/api/members/heartbeat/route.ts:22`; drives presence in `thread-page.tsx:307`                                                                           |
+> | `watcher_count` "displayed but never written"        | A `watchers` table exists; ordered by at `src/app/api/listings/route.ts:101` and `search/route.ts:73`; aggregated in `src/features/dashboard/utils/derive-hub-stats.ts:70` |
+> | `reserved` status "removed from app code"            | Written by `src/features/reservations/services/reservation-server.ts:67`, read at `:108` and `:131`                                                                        |
+> | `listing_drafts` "DROPPED"                           | Complete — the table is absent from `src/types/database.ts` entirely                                                                                                       |
+> | The 8-table schema table                             | `src/types/database.ts` now defines 31 tables                                                                                                                              |
+
 > **Date:** 2026-03-22
 > **Branch:** main (a396af2)
 > **Domains audited:** auth, members, shops, listings, context, shared
@@ -10,16 +34,16 @@
 
 ### Tables
 
-| Table                | Status  | Decision                                                 |
-| -------------------- | ------- | -------------------------------------------------------- |
-| `members`            | ACTIVE  | KEEP — full CRUD                                         |
-| `shops`              | ACTIVE  | KEEP — full CRUD                                         |
-| `shop_members`       | ACTIVE  | KEEP — full CRUD                                         |
-| `listings`           | ACTIVE  | KEEP — renamed from `products`                           |
-| `listing_photos`     | ACTIVE  | KEEP — renamed from `product_images`                     |
-| `listing_drafts`     | DROPPED | REMOVE — drafts are now `listings` with `status='draft'` |
-| `slugs`              | ACTIVE  | KEEP — cross-entity uniqueness via RPCs                  |
-| `search_suggestions` | UNUSED  | DEFER — zero code references, future search autocomplete |
+| Table                | Status  | Decision                                                    |
+| -------------------- | ------- | ----------------------------------------------------------- |
+| `members`            | ACTIVE  | KEEP — full CRUD                                            |
+| `shops`              | ACTIVE  | KEEP — full CRUD                                            |
+| `shop_members`       | ACTIVE  | KEEP — full CRUD                                            |
+| `listings`           | ACTIVE  | KEEP — renamed from `products`                              |
+| `listing_photos`     | ACTIVE  | KEEP — renamed from `product_images`                        |
+| `listing_drafts`     | REMOVED | DONE — dropped; drafts are `listings` with `status='draft'` |
+| `slugs`              | ACTIVE  | KEEP — cross-entity uniqueness via RPCs                     |
+| `search_suggestions` | ACTIVE  | SUPERSEDED — no longer unused; see the note below           |
 
 ### Columns — Unused / Schema-Only
 
@@ -29,7 +53,7 @@
 - `average_rating`, `review_count` — KEEP (read on public profile, reviews planned)
 - `response_time_hours` — KEEP (read on public profile, messaging planned)
 - `total_transactions` — KEEP (read on public profile, orders planned)
-- `last_seen_at` — KEEP (never written — needs implementation or removal decision)
+- `last_seen_at` — KEEP (SUPERSEDED: it is written now — see the note below)
 
 **Shops:**
 
@@ -47,17 +71,17 @@
 - `inquiry_count` — SCHEMA-ONLY, KEEP (messaging not built)
 - `weight_oz`, `shipping_paid_by`, `shipping_price_cents` — ACTIVE
 - `published_at`, `sold_at` — ACTIVE (auto-set on status transitions)
-- `watcher_count` — DEFERRED (displayed but never written) — placeholder for future favorites/watchlist feature. Display handles zero gracefully.
+- `watcher_count` — SUPERSEDED: written and read now; the watchlist feature shipped — see the note below.
 - `member_id` vs `seller_id` — Both needed: `seller_id` = auth user (authorization), `member_id` = member identity context (null when selling under a shop)
 
 ### Enums
 
-| Enum                | Issue                                                                                                                                          | Tag      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `listing_status`    | `reserved` value unreachable — removed from app code (state machine, labels, UI). Retained in DB enum for future checkout/reservation feature. | RESOLVED |
-| `shipping_paid_by`  | `split` value blocked by validation — form only allows buyer/seller. Kept in DB enum for future shipping options expansion.                    | RESOLVED |
-| `listing_category`  | Photo guidance has keys `lures_hard`/`lures_soft` that don't match `lures` enum                                                                | FIX      |
-| `listing_condition` | All 6 values fully integrated                                                                                                                  | PASS     |
+| Enum                | Issue                                                                                                                       | Tag        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `listing_status`    | `reserved` was unreachable in March. SUPERSEDED: the reservations feature shipped and writes it — see the note below.       | SUPERSEDED |
+| `shipping_paid_by`  | `split` value blocked by validation — form only allows buyer/seller. Kept in DB enum for future shipping options expansion. | RESOLVED   |
+| `listing_category`  | Photo guidance has keys `lures_hard`/`lures_soft` that don't match `lures` enum                                             | FIX        |
+| `listing_condition` | All 6 values fully integrated                                                                                               | PASS       |
 
 ### RPCs
 

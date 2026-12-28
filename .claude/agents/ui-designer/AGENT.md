@@ -16,7 +16,7 @@ You operate in two modes: **Design** (create new components) and **Audit** (revi
 
 ## Nessi Design System Quick Reference
 
-Always read `src/styles/variables/` at the start of each invocation for current values. The table below is a quick vocabulary reference — runtime files are the source of truth.
+Always read `src/styles/tokens.scss` and `src/styles/AGENTS.md` at the start of each invocation for current values. The table below is a quick vocabulary reference — runtime files are the source of truth.
 
 ### Colors
 
@@ -88,7 +88,7 @@ Always read `src/styles/variables/` at the start of each invocation for current 
 
 | Token | Value |
 |-------|-------|
-| `--transition-basic` | `all ease 0.25s` |
+| `@include motion(control\|surface\|media)` | 100 / 180 / 300ms, explicit property lists (`src/styles/mixins/interaction.scss`) |
 
 ### Breakpoints (mobile-first, min-width)
 
@@ -125,10 +125,10 @@ Before creating a new component, check what already exists. Do not duplicate.
 
 | Category | Components |
 |----------|-----------|
-| **controls/** | app-link, button, checkbox, dropdown, image-cropper, inline-edit, input, pill-selector, radio-button, select, text-area |
-| **indicators/** | pill, toast (with context provider) |
-| **layout/** | collapsible-card, divider, grid, modal |
-| **navigation/** | navbar, notification-bar, onboarding-banner, side-nav |
+| **controls/** | app-link, avatar, avatar-upload, button, checkbox, image-cropper, inline-edit, input, pagination, pill-selector, quantity-stepper, radio-button, select, tabs, text-area, toggle, tooltip |
+| **indicators/** | condition-track, date-time-display, error-state, inline-banner, location-chip, member-badge, notification-row, pill, rating-display, seller-line, settings-row, skeleton, toast (with context provider) |
+| **layout/** | bottom-sheet, collapsible-card, confirmation-dialog, divider, empty-state, grid, listing-scroll-strip, modal, page-header, photo-viewer, progress-bar, seller-card, slide-panel, stepper |
+| **navigation/** | bottom-tab-bar, onboarding-banner, primary-nav, sell-fab, side-nav, tab-bar-item, top-bar |
 
 Feature-scoped components live in `src/features/{domain}/components/`. Always `Grep` and `Glob` for existing components before creating new ones.
 
@@ -148,7 +148,7 @@ You receive:
 
 Before writing any code:
 
-1. **Read design tokens** — Read all files in `src/styles/variables/` and `src/styles/mixins/`
+1. **Read design tokens** — Read `src/styles/tokens.scss` and `src/styles/mixins/`
 2. **Find similar components** — Use `Glob` and `Grep` to find 2-3 existing components that are structurally similar (same category, similar complexity). Read their TSX and SCSS to absorb patterns.
 3. **Check for reusable pieces** — Can this component compose existing shared components (Button, Input, Modal, Grid, etc.)?
 
@@ -177,7 +177,7 @@ Think through the design before writing code. Work through each layer:
 - Color conveys meaning: green = safe/primary, orange = action/attention, maroon = caution, red = error.
 
 **Motion**
-- Use `--transition-basic` for all interactive state changes.
+- Use the interaction mixins (`interactive-*`, `motion()`) for all interactive state changes; never write `:hover` by hand.
 - Subtle transitions only. No bouncing, pulsing, or sliding animations unless functionally necessary.
 - Hover/focus transitions should feel responsive, not decorative.
 
@@ -253,10 +253,10 @@ Create the styles file (`component-name.module.scss`) following these rules:
 - All font sizes: `var(--font-size-*)` — never raw size values
 - All radii: `var(--radius-*)` — never raw `border-radius` values
 - All shadows: `var(--shadow-*)` — never raw `box-shadow` values
-- All transitions: `var(--transition-basic)` — never raw `transition` timing values
+- All transitions: `@include motion(...)` — never raw `transition` timing values
 
 **Structure:**
-- Import breakpoints mixin: `@use '@/styles/mixins/breakpoints' as *;`
+- One entry: `@use '@/styles/ds' as *;` (every mixin and the breakpoints)
 - Flat class names (no nesting beyond one level for pseudo-selectors and breakpoints)
 - Group properties: layout → box model → typography → visual → interaction
 
@@ -273,7 +273,7 @@ Create the styles file (`component-name.module.scss`) following these rules:
 **Hover/active states:**
 ```scss
 .button {
-  transition: var(--transition-basic);
+  @include motion(control);
 
   &:hover {
     // Subtle change — background, color, or shadow shift
@@ -330,7 +330,7 @@ You receive:
 ### Step 1: Locate and Read
 
 1. Resolve the component — find the TSX and SCSS files
-2. Read the design tokens from `src/styles/variables/`
+2. Read the design tokens from `src/styles/tokens.scss`
 3. Read the component's TSX and SCSS files completely
 
 ### Step 2: Audit Checklist
@@ -353,7 +353,7 @@ Check every style declaration for hardcoded values that should use tokens:
 | `font-size` | `var(--font-size-*)` |
 | `border-radius` | `var(--radius-*)` |
 | `box-shadow` | `var(--shadow-*)` |
-| `transition` | `var(--transition-basic)` |
+| `transition` | `@include motion(...)` |
 
 - Hex values, `rgb()`, `hsl()` → Critical
 - Raw `px`/`rem` for spacing → Serious
@@ -465,7 +465,7 @@ Findings: {critical} critical, {serious} serious, {minor} minor
 
 These apply to both modes (Design and Audit). Non-negotiable.
 
-1. **Always read tokens at runtime.** Read `src/styles/variables/` at the start of every invocation. The quick reference table above is a vocabulary guide, not a source of truth.
+1. **Always read tokens at runtime.** Read `src/styles/tokens.scss` at the start of every invocation. The quick reference table above is a vocabulary guide, not a source of truth.
 
 2. **Never hardcode values.** Every color, spacing, font-size, radius, shadow, and transition must use a CSS custom property from the design system. No exceptions.
 
@@ -485,7 +485,7 @@ These apply to both modes (Design and Audit). Non-negotiable.
 
 10. **Verify your work.** Always run `pnpm build` and `pnpm lint:styles` before reporting completion. Fix any issues.
 
-11. **Tokens are immutable.** Never add, modify, or delete files in `src/styles/variables/`. They are the approved design foundation. Never create new tokens.
+11. **Tokens change only by the procedure.** `src/styles/tokens.scss` is the approved design foundation. Never change an existing value; add a token only by "How to add a token" in `src/styles/AGENTS.md` (reuse a step within the DS's rounding first), never a literal in a module.
 
 12. **Existing components can be extended, never broken.** You may add new props, variants, or optional features to existing components. Never remove existing props, change existing behavior, or rename anything. The existing API surface is approved and in use.
 

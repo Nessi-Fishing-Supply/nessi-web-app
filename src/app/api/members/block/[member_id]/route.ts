@@ -34,9 +34,9 @@ export async function DELETE(
 
     return NextResponse.json({ success: true }, { status: 200, headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to unblock member:', error);
+    console.error('Couldn’t unblock member:', error);
     return NextResponse.json(
-      { error: 'Failed to unblock member' },
+      { error: 'Couldn’t unblock member' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

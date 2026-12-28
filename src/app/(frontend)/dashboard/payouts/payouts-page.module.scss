@@ -1,71 +1,133 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
+
+/* Payouts answers one question: where is my money. A notice when payouts are not connected (the
+   shared InlineBanner), the figures as KPI tiles (the hub's), then each figure's sales as rows in
+   a white, hairlined card, each linking to the sale. */
 
 .page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-  padding: var(--spacing-400);
+  @include dashboard-page;
 
-  @include breakpoint(md) {
-    padding: var(--spacing-700);
-    max-width: 960px;
-    margin: 0 auto;
-    width: 100%;
-  }
+  gap: var(--spacing-600);
 }
 
 .heading {
-  margin: 0;
-  font-size: var(--font-size-1000);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1100);
-  }
+  @include page-title;
 }
 
-.loading {
-  text-align: center;
-  color: var(--color-neutral-500);
-  padding: var(--spacing-800) 0;
-}
-
-.balanceRow {
-  display: flex;
-  flex-direction: column;
+// The figures side by side, whatever their number (three, or four with "Under review"): equal
+// columns across the page from md. On a phone two to a row, and an odd last tile takes the full
+// row, so nothing is left hanging beside an empty cell.
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-300);
 
-  @include breakpoint(md) {
-    flex-direction: row;
+  > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 
-    > * {
-      flex: 1;
+  @include breakpoint(md) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--spacing-400);
+
+    > :last-child:nth-child(odd) {
+      grid-column: auto;
     }
   }
 }
 
-.onboardingCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-500);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-200);
-  background-color: var(--color-neutral-50);
-  text-align: center;
+.tilesNote {
+  @include meta-text(var(--font-size-500));
+
+  margin: calc(-1 * var(--spacing-400)) 0 0;
 }
 
-.onboardingTitle {
-  margin: 0;
-  font-size: var(--font-size-800);
-  font-weight: 700;
-  color: var(--color-neutral-900);
+.section {
+  @include stack(var(--spacing-200));
 }
 
-.onboardingText {
+.sectionHeader {
+  @include cluster(var(--spacing-300), space-between, $align: baseline);
+}
+
+.sectionTitle {
+  @include section-title;
+
   margin: 0;
+}
+
+.sectionCount {
+  @include meta-text(var(--font-size-500));
+
+  flex-shrink: 0;
+}
+
+.sectionLead {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+  max-width: var(--measure-lg);
+  line-height: var(--line-height-400);
+}
+
+.orderList {
+  @include list-reset;
+  @include stack(null);
+  @include surface-card($padding: null, $border: true);
+
+  // The rows' hover layer and focus ring stay inside the card's corners.
+  overflow: hidden;
+
+  > li + li {
+    @include hairline(top);
+  }
+}
+
+.orderRow {
+  @include section-header;
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-400);
+  color: inherit;
+  text-decoration: none;
+
+  // A row: the warm state layer, and the title underlines.
+  @include interactive-surface;
+
+  .orderTitle {
+    @include link-underline($from: '.orderRow');
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+}
+
+.orderText {
+  @include stack(var(--spacing-50));
+
+  min-width: 0;
+}
+
+.orderTitle {
+  @include truncate;
+
   font-size: var(--font-size-600);
-  color: var(--color-neutral-600);
-  line-height: 1.5;
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.orderMeta {
+  @include meta-text(var(--font-size-500));
+}
+
+.orderAmount {
+  flex-shrink: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
 }

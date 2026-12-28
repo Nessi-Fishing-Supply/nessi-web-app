@@ -1,8 +1,26 @@
-# OTP Auth Refactor — Email Link to 6-Digit Code Verification
+# OTP Auth Refactor — Email Link to One-Time Code Verification
 
 **Date:** 2026-03-23
-**Status:** Approved
+**Status:** Shipped 2026-03-23 — historical record
 **Scope:** Registration verification, password reset, onboarding gating
+
+> **Status: shipped — historical record.** `OtpInput` (`8a1b5237`) and the multi-step
+> `/auth/reset-password` page (`d908a799`) both landed on 2026-03-23. Several things read differently
+> today and are corrected inline below. For how auth behaves now, read `src/features/auth/CLAUDE.md` —
+> the repo is the source of truth, not this document.
+>
+> **The code is 8 digits, not 6.** This document specified 6, and 6 is what shipped — wrongly. The
+> hosted Supabase project emails 8-digit codes, so `OtpInput` rendered six boxes and auto-submitted
+> after six digits; in the words of the fix, signup, password reset and email change "could never
+> accept a real code". `a5c58b6e` (2026-09-01) corrected it by extracting `OTP_LENGTH = 8`
+> (`src/features/auth/constants.ts:11`), which now drives every box, the paste slice and the
+> aria-label. It must match Authentication → Email → "Email OTP Length" in the hosted project and
+> `[auth.email] otp_length` in `supabase/config.toml:211`. Every "6" below now reads `OTP_LENGTH`
+> rather than a hardcoded 8, because the number is a project setting, not a design choice.
+>
+> **`Navbar` no longer exists.** Its session-wide hooks, auth modals and `?login`/`?register` URL
+> contract are `src/features/shell/`; the visible chrome is `src/components/navigation/top-bar/`.
+> The `navbar` paths in §Navbar Changes are historical.
 
 ## Problem
 
@@ -10,13 +28,13 @@ Nessi uses email link-based verification for both signup and password reset. Use
 
 ## Solution
 
-Replace link-based email verification with 6-digit OTP codes for both signup and password reset. Users stay in the app the entire time. Registration becomes a two-step modal (form then code input). Password reset becomes a multi-step page. Onboarding is no longer forced after login — a persistent banner nudges users instead.
+Replace link-based email verification with emailed one-time codes for both signup and password reset. Users stay in the app the entire time. Registration becomes a two-step modal (form then code input). Password reset becomes a multi-step page. Onboarding is no longer forced after login — a persistent banner nudges users instead.
 
 ## Design Decisions
 
 | Decision            | Choice                                        | Rationale                                                                           |
 | ------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Verification method | 6-digit OTP code                              | Modern UX standard, user stays in-app                                               |
+| Verification method | Emailed OTP code                              | Modern UX standard, user stays in-app                                               |
 | Both flows          | OTP for signup AND password reset             | Consistent UX, one pattern to learn                                                 |
 | Registration UI     | Modal with in-place step transition           | User never leaves their current page (critical for checkout conversion)             |
 | Password reset UI   | Standalone page at `/auth/reset-password`     | Infrequent flow, benefits from a dedicated URL                                      |
@@ -32,15 +50,15 @@ Replace link-based email verification with 6-digit OTP codes for both signup and
 2. Switches to Register modal, fills out form (first name, last name, email, password, terms)
 3. Submits → `POST /api/auth/register` creates user via admin client
 4. Modal transitions in-place from form to OTP verification step
-5. User sees: their email displayed, 6 input fields for the code, "Resend code" link
-6. User checks email, receives 6-digit code (Supabase template uses `{{ .Token }}`)
-7. User enters or pastes code → auto-submits when all 6 digits are entered
+5. User sees: their email displayed, `OTP_LENGTH` input fields for the code, "Resend code" link
+6. User checks email, receives the code (Supabase template uses `{{ .Token }}`)
+7. User enters or pastes code → auto-submits when every digit is entered
 8. Client calls `supabase.auth.verifyOtp({ email, token, type: 'signup' })`
 9. Session established automatically (Supabase sets cookies via browser client)
 10. Modal closes, `AuthProvider` picks up session via `onAuthStateChange`
 11. Toast: "Welcome to Nessi! Your account is ready."
 12. User stays on current page (product page, cart, homepage — wherever they were)
-13. Persistent "Complete your profile" banner appears in `NotificationBar`
+13. Persistent "Complete your profile" banner appears in `OnboardingBanner`
 
 ### Error Handling
 
@@ -70,7 +88,7 @@ Internal state (`step: 'form' | 'otp'`) manages which content is displayed. The 
 
 - User enters email, clicks "Send Code"
 - Calls `supabase.auth.resetPasswordForEmail(email)` (no `redirectTo` needed)
-- Supabase sends 6-digit code email (template uses `{{ .Token }}`)
+- Supabase sends the code by email (template uses `{{ .Token }}`)
 - Form advances to step 2
 
 **Step 2 — OTP:**
@@ -106,12 +124,12 @@ Internal state (`step: 'form' | 'otp'`) manages which content is displayed. The 
 
 ### Behavior
 
-- 6 individual input fields, one digit each
+- `OTP_LENGTH` individual input fields, one digit each
 - Auto-focus first field on mount
 - Auto-advance to next field on digit entry
 - Backspace moves to previous field and clears it
-- Full paste support — paste "123456" and all fields populate
-- Auto-submit when all 6 digits entered (no button needed)
+- Full paste support — paste "12345678" and all fields populate
+- Auto-submit when all `OTP_LENGTH` digits entered (no button needed)
 - Loading spinner while verifying
 - Error state clears fields and refocuses first input
 - "Resend code" link with 60-second cooldown timer (shows countdown: "Resend code in 47s")
@@ -121,7 +139,7 @@ Internal state (`step: 'form' | 'otp'`) manages which content is displayed. The 
 ```typescript
 interface OtpInputProps {
   email: string;
-  type: 'signup' | 'recovery';
+  type: 'signup' | 'recovery' | 'email_change';
   onSuccess: () => void;
   onResend: () => Promise<void>;
 }
@@ -129,11 +147,11 @@ interface OtpInputProps {
 
 ### Accessibility
 
-- `aria-label="Verification code digit N of 6"` on each input
+- `aria-label` on each input, reading "Verification code digit N of `OTP_LENGTH`" (`src/features/auth/components/otp-input/index.tsx:179`)
 - `inputMode="numeric"` + `pattern="[0-9]"` for mobile number keyboard
 - `autocomplete="one-time-code"` on a hidden input that captures the full code (iOS/Android auto-fill targets a single input), then distributes digits to visual inputs programmatically
 - Inputs wrapped in a `role="group"` with `aria-label="Verification code"`
-- `aria-describedby` linking to instruction text ("Enter the 6-digit code sent to your email")
+- `aria-describedby` linking to instruction text ("Enter each digit of the {OTP_LENGTH}-digit verification code below.")
 - Error messages with `role="alert"` and `aria-live="assertive"`
 - Screen reader announcement on auto-submit: "Verifying code..."
 - Minimum 44x44px tap target on each input field (mobile)
@@ -149,9 +167,9 @@ interface OtpInputProps {
 
 ### Persistent Banner
 
-`NotificationBar` component gains a "Complete your profile" message when the authenticated user's `onboarding_completed_at` is null. Links to `/onboarding`. Dismissible per session (via `sessionStorage`) but reappears on next visit.
+`OnboardingBanner` (`src/components/navigation/onboarding-banner/`) shows a "Complete your profile" message when the authenticated user's `onboarding_completed_at` is null. Links to `/onboarding`. Dismissible per session (via `sessionStorage`) but reappears on next visit. The `NotificationBar` this was designed against was retired with the `Navbar`; only its dismissal key survived (`onboarding-banner/index.tsx:11`).
 
-**Data source:** The navbar already calls `useMember()` which returns `onboarding_completed_at`. Pass an `onboardingComplete` boolean prop from the navbar to `NotificationBar` rather than adding auth hooks to the notification bar directly. This keeps `NotificationBar` a presentational component.
+**Data source — decision reversed.** The design said to pass an `onboardingComplete` boolean down from the navbar so the bar stayed presentational. The shipped banner is self-contained instead: it calls `useAuth()` and `useMember()` itself and takes no props, and the app shell renders it bare (`src/features/shell/components/app-shell/index.tsx`). There is no parent left to hold that state.
 
 ### Action Gating (Out of Scope)
 
@@ -162,11 +180,11 @@ Seller-specific actions (create listing, open shop) will check onboarding status
 ### New Functions in `auth.ts`
 
 ```typescript
-// Verify a 6-digit OTP code (used by both signup and recovery flows)
+// Verify an OTP code (used by the signup, recovery and email-change flows)
 export const verifyOtp = async (data: {
   email: string;
   token: string;
-  type: 'signup' | 'recovery';
+  type: 'signup' | 'recovery' | 'email_change';
 }) => { ... };
 ```
 
@@ -180,7 +198,7 @@ export const verifyOtp = async (data: {
 
 - `checkOnboardingComplete()` call removed from `LoginForm`
 - `emailRedirectTo` removed from `/api/auth/register` route
-- `onboarding.ts` service — no longer called from auth flows. Keep the file for now; it will be used by the `NotificationBar` onboarding banner and future action-gating logic.
+- `onboarding.ts` service — no longer called from auth flows. Keep the file for now; it will be used by the onboarding banner and future action-gating logic. **Neither happened:** `src/features/auth/services/onboarding.ts` still exists but `checkOnboardingComplete()` has no caller outside its own test — `OnboardingBanner` reads `onboarding_completed_at` off `useMember()` directly.
 
 ## Navbar Changes
 
@@ -218,14 +236,14 @@ export const verifyOtp = async (data: {
 - `src/features/auth/services/auth.ts` — add `verifyOtp()`, rename `forgotPassword()` to `sendResetCode()`, remove `emailRedirectTo`
 - `src/features/auth/components/registration-form/index.tsx` — add OTP step transition
 - `src/features/auth/components/login-form/index.tsx` — remove `checkOnboardingComplete`, remove `banner` prop, update forgot password link, clean up banner/resend styles from `login-form.module.scss`
-- `src/components/navigation/navbar/index.tsx` — remove resend modal state, remove query param handling, update register success handler
+- `src/features/shell/` — the session-wide hooks, auth modals and `?login`/`?register` URL contract that used to live in `Navbar`: remove resend modal state, remove query param handling, update register success handler. The visible chrome is `src/components/navigation/top-bar/`.
 - `src/app/api/auth/register/route.ts` — remove `emailRedirectTo` from `signUp()` options
 - `src/app/api/auth/callback/route.ts` — simplify for backwards compat. Update recovery redirect target from `/auth/callback?status=recovery` to `/auth/reset-password` (since the callback page is deleted). Keep handling old signup links gracefully (redirect to homepage with login prompt).
 - `src/proxy.ts` — update route guard from `/auth/forgot-password` to `/auth/reset-password`
 - `src/features/auth/validations/auth.ts` — add OTP validation schema if needed
 - `src/features/auth/types/forms.ts` — add OTP-related form types, remove orphaned `ForgotPasswordFormData`
 - `src/features/auth/CLAUDE.md` — update documentation
-- `src/components/navigation/notification-bar/` — add onboarding banner logic
+- `src/components/navigation/onboarding-banner/` — onboarding banner logic
 
 ### Deleted Files
 
@@ -242,7 +260,7 @@ export const verifyOtp = async (data: {
 
 These must be done by the developer in the Supabase Dashboard before testing:
 
-1. **Authentication > Email Templates > "Confirm signup"** — change template body to show `{{ .Token }}` (the 6-digit code) instead of the confirmation link
+1. **Authentication > Email Templates > "Confirm signup"** — change template body to show `{{ .Token }}` (the one-time code) instead of the confirmation link
 2. **Authentication > Email Templates > "Reset password"** — change template body to show `{{ .Token }}` instead of the reset link
 3. **Authentication > Settings** — review OTP expiry duration (default: 1 hour). Consider reducing to 10-15 minutes for security.
 4. **Authentication > Rate Limits** — note the default 60-second rate limit between emails for the same user. The OTP component's 60-second resend cooldown matches this. Auto-resend on expiration should also respect this limit and handle rate-limit errors gracefully ("Please wait before requesting a new code").
@@ -260,7 +278,7 @@ These must be done by the developer in the Supabase Dashboard before testing:
 
 - `login-form` tests: remove `checkOnboardingComplete` assertions, remove banner tests
 - `registration-form` tests: add OTP step transition assertions
-- `navbar` tests (if any): remove resend modal assertions, remove query param handling
+- shell tests (`src/features/shell/components/auth-modals/__tests__/`, `auth-query-listener/__tests__/`): remove resend modal assertions, remove query param handling
 - `/api/auth/register` route tests: verify `emailRedirectTo` is no longer in the signUp call
 - `proxy.test.ts`: update `/auth/forgot-password` tests to `/auth/reset-password`, update `/auth/callback` page tests for the deleted page
 - `onboarding.test.ts`: keep as-is (service is retained for banner/action-gating use)

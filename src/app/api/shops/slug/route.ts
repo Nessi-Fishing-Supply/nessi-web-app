@@ -1,3 +1,4 @@
+import { findRefusedField } from '@/libs/moderation';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
@@ -22,6 +23,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: AUTH_CACHE_HEADERS });
   }
 
+  const refused = findRefusedField(
+    { handle: String(slug).replaceAll('-', ' ') },
+    { labels: { handle: 'handle' }, context: 'shop', memberId: null },
+  );
+  if (refused) {
+    return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+  }
+
   const admin = createAdminClient();
 
   const { error: rpcError } = await admin.rpc('reserve_slug', {
@@ -33,7 +42,7 @@ export async function POST(request: Request) {
   if (rpcError) {
     if (rpcError.code === '23505') {
       return NextResponse.json(
-        { error: 'Slug is already taken' },
+        { error: 'That handle is taken. Try another.', code: 'SLUG_TAKEN' },
         { status: 409, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -47,7 +56,7 @@ export async function POST(request: Request) {
 
     console.error('Slug update error:', rpcError);
     return NextResponse.json(
-      { error: 'Failed to update slug' },
+      { error: 'Couldn’t update slug' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

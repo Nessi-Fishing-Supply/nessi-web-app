@@ -14,7 +14,11 @@ interface InlineEditProps {
   validating?: boolean;
   ariaLabel?: string;
   compact?: boolean;
+  /** The keyboard a phone shows for the compact field (`numeric` for a count of years). */
+  inputMode?: 'text' | 'numeric';
   readOnly?: boolean;
+  /** Returns a message when the trimmed draft cannot be saved; the edit stays open and says so. */
+  validate?: (value: string) => string | null;
 }
 
 export default function InlineEdit({
@@ -27,27 +31,41 @@ export default function InlineEdit({
   validating = false,
   ariaLabel,
   compact = false,
+  inputMode,
   readOnly = false,
+  validate,
 }: InlineEditProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState(value);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  // Set when an edit ends (Escape, Cancel, Save): the field unmounts, and focus would otherwise
+  // fall to <body>. It goes back to the button that opened the edit.
+  const returnFocus = useRef(false);
+
+  // While not editing, the draft follows the value. Adjusted during render (compare with the
+  // previous inputs) rather than in an effect, so there is no extra committed render.
+  const [prevInputs, setPrevInputs] = useState({ value, isEditing });
+  if (prevInputs.value !== value || prevInputs.isEditing !== isEditing) {
+    setPrevInputs({ value, isEditing });
+    if (!isEditing) setDraft(value);
+  }
 
   useEffect(() => {
     if (!isEditing) {
-      setDraft(value);
-    }
-  }, [value, isEditing]);
-
-  useEffect(() => {
-    if (isEditing) {
-      if (multiline) {
-        textareaRef.current?.focus();
-      } else {
-        inputRef.current?.focus();
+      if (returnFocus.current) {
+        returnFocus.current = false;
+        triggerRef.current?.focus();
       }
+      return;
+    }
+    if (multiline) {
+      textareaRef.current?.focus();
+    } else {
+      inputRef.current?.focus();
     }
   }, [isEditing, multiline]);
 
@@ -57,22 +75,35 @@ export default function InlineEdit({
     setIsEditing(true);
   };
 
+  const finishEditing = () => {
+    returnFocus.current = true;
+    setIsEditing(false);
+  };
+
   const handleCancel = () => {
+    setError(null);
     setDraft(value);
     onChange?.('');
-    setIsEditing(false);
+    finishEditing();
   };
 
   const handleSave = async () => {
     const trimmed = draft.trim();
+    const invalid = validate?.(trimmed) ?? null;
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
+    setError(null);
     if (trimmed === value) {
-      setIsEditing(false);
+      // The compact field is never "editing"; leaving it must not pull focus anywhere.
+      if (isEditing) finishEditing();
       return;
     }
     setSaving(true);
     try {
       await onSave(trimmed);
-      setIsEditing(false);
+      if (isEditing) finishEditing();
     } finally {
       setSaving(false);
     }
@@ -97,6 +128,7 @@ export default function InlineEdit({
     }
   };
 
+  const errorId = `inline-edit-error-${(ariaLabel ?? 'value').replace(/\s+/g, '-')}`;
   const charCount = draft.length;
   const isOverLimit = maxLength !== undefined && charCount > maxLength;
   const showCounter = multiline && maxLength !== undefined;
@@ -115,6 +147,7 @@ export default function InlineEdit({
       <div className={styles.compactContainer}>
         <input
           type="text"
+          inputMode={inputMode}
           className={styles.compactInput}
           value={draft}
           onChange={(e) => {
@@ -125,7 +158,7 @@ export default function InlineEdit({
           onBlur={handleSave}
           maxLength={maxLength}
           placeholder={placeholder}
-          aria-label={ariaLabel ?? 'Edit value'}
+          aria-label={ariaLabel ?? 'Edit Value'}
           disabled={saving}
         />
       </div>
@@ -135,10 +168,11 @@ export default function InlineEdit({
   if (!isEditing) {
     return (
       <button
+        ref={triggerRef}
         type="button"
         className={styles.displayValue}
         onClick={handleActivate}
-        aria-label={`Edit ${ariaLabel ?? 'value'}`}
+        aria-label={`Edit ${ariaLabel ?? 'Value'}`}
       >
         <span className={styles.displayText}>
           {value || <span className={styles.placeholder}>{placeholder}</span>}
@@ -159,12 +193,15 @@ export default function InlineEdit({
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
+            setError(null);
             onChange?.(e.target.value);
           }}
           onKeyDown={handleKeyDown}
           maxLength={maxLength !== undefined ? maxLength + 1 : undefined}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
           placeholder={placeholder}
-          aria-label={ariaLabel ?? 'Edit value'}
+          aria-label={ariaLabel ?? 'Edit Value'}
           aria-multiline="true"
           disabled={isDisabled}
           rows={3}
@@ -177,12 +214,15 @@ export default function InlineEdit({
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value);
+            setError(null);
             onChange?.(e.target.value);
           }}
           onKeyDown={handleKeyDown}
           maxLength={maxLength}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? errorId : undefined}
           placeholder={placeholder}
-          aria-label={ariaLabel ?? 'Edit value'}
+          aria-label={ariaLabel ?? 'Edit Value'}
           disabled={isDisabled}
         />
       )}
@@ -194,6 +234,12 @@ export default function InlineEdit({
         >
           {charCount} / {maxLength}
         </span>
+      )}
+
+      {error && (
+        <p id={errorId} className={styles.error} role="alert">
+          {error}
+        </p>
       )}
 
       <div className={styles.actions}>

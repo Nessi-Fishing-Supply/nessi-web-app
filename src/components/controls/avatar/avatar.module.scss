@@ -1,3 +1,5 @@
+@use '@/styles/ds' as *;
+
 .avatar {
   position: relative;
   display: inline-flex;
@@ -13,17 +15,16 @@
 }
 
 .initials {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include cluster(null, $justify: center);
+
   width: 100%;
   height: 100%;
   border-radius: var(--radius-circle);
   overflow: hidden;
-  color: var(--color-white);
+  color: var(--text-on-fill);
   font-family: var(--font-family-sans);
   font-weight: var(--font-weight-600);
-  line-height: 1;
+  line-height: var(--line-height-none);
   user-select: none;
 }
 
@@ -31,16 +32,69 @@
   position: absolute;
   bottom: 0;
   right: 0;
-  width: 10px;
-  height: 10px;
+  width: var(--size-dot-lg);
+  height: var(--size-dot-lg);
   border-radius: var(--radius-circle);
-  background-color: var(--color-success-500);
-  border: 2px solid var(--color-white);
+  background-color: var(--fill-success);
+  border: var(--border-width-strong) solid var(--surface-overlay);
 }
 
 .shop {
-  outline: 2px solid var(--color-accent-500);
-  outline-offset: 1px;
+  outline: var(--border-width-strong) solid var(--border-accent);
+  outline-offset: var(--border-width-hairline);
+
+  // At profile scale (2xl / 3xl) the ring and its gap grow with the mark, so a shop still reads
+  // as a shop beside a 112-144px circle.
+  &.xxl,
+  &.xxxl {
+    outline-width: var(--border-width-heavy);
+    outline-offset: var(--border-width-heavy);
+  }
+}
+
+// A size that steps up at md (`size={{ base, md }}`): the circle reads both steps from custom
+// properties the component sets inline, and the initials take the md step's type size.
+.responsive {
+  --avatar-size: var(--size-avatar-md);
+  --avatar-size-md: var(--avatar-size);
+
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  min-width: var(--avatar-size);
+
+  @include breakpoint(md) {
+    width: var(--avatar-size-md);
+    height: var(--avatar-size-md);
+    min-width: var(--avatar-size-md);
+
+    &[data-size-md='xl'] .initials {
+      font-size: var(--font-size-1000);
+    }
+
+    &[data-size-md='2xl'] .initials {
+      font-size: var(--font-size-1300);
+    }
+
+    &[data-size-md='3xl'] .initials {
+      font-size: var(--font-size-1500);
+    }
+  }
+}
+
+.dot {
+  position: absolute;
+  top: calc(var(--spacing-50) * -1);
+  right: calc(var(--spacing-50) * -1);
+  width: var(--size-dot-lg);
+  height: var(--size-dot-lg);
+  border-radius: var(--radius-circle);
+  background-color: var(--fill-accent);
+  border: var(--border-width-strong) solid var(--surface-page);
+}
+
+.shop .dot {
+  top: calc(var(--spacing-50) * -1.5);
+  right: calc(var(--spacing-50) * -1.5);
 }
 
 .xs {
@@ -63,7 +117,27 @@
 
 .lg {
   .initials {
-    /* DS spec: 18px — no token exists at 18px; nearest is --font-size-800 (17px) */
-    font-size: 18px;
+    /* DS spec: 18px. No token carries 18px and the ramp is frozen, so this takes the nearest
+       existing step, --font-size-800 (17px). Recorded as a handoff: a 1px shortfall on avatar
+       initials, not a new token. */
+    font-size: var(--font-size-800);
+  }
+}
+
+.xl {
+  .initials {
+    font-size: var(--font-size-1000);
+  }
+}
+
+.xxl {
+  .initials {
+    font-size: var(--font-size-1300);
+  }
+}
+
+.xxxl {
+  .initials {
+    font-size: var(--font-size-1500);
   }
 }

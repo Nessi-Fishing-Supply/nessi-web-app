@@ -19,7 +19,7 @@ export function useFlagTarget({ target_type, target_id }: UseFlagTargetParams) {
   const openFlagSheet = useCallback(() => {
     if (duplicateCheck.data?.exists) {
       showToast({
-        message: 'Already reported',
+        message: 'Already Reported',
         description: `You have already reported this ${target_type}.`,
         type: 'error',
       });

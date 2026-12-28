@@ -1,0 +1,33 @@
+////////////////////////
+/// Accessibility helpers
+////////////////////////
+///
+/// Signatures:
+///   @include visually-hidden;            hide visually, keep for assistive technology
+///   @include visually-hidden-focusable;  hidden until it (or a descendant) takes focus — skip links
+///
+/// The global `.sr-only` class is `@include visually-hidden`. Before this mixin the idiom was copied
+/// by hand into ten modules (avatar-upload, toast, the four filters, flag-bottom-sheet,
+/// condition-selector, hero-banner-upload, app-shell), each a chance to drop a declaration.
+///
+/// The 1px clip rectangle and the -1px margin below are the accessibility idiom itself, not design
+/// values: they are the one place those literals are allowed (stylelint `nessi/no-literal-values`
+/// skips the body of this mixin).
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+@mixin visually-hidden-focusable {
+  &:not(:focus, :focus-within) {
+    @include visually-hidden;
+  }
+}

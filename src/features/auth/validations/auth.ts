@@ -14,11 +14,16 @@ export const loginSchema = Yup.object().shape({
 });
 
 export const registerSchema = Yup.object().shape({
-  firstName: Yup.string().required('First Name is required'),
-  lastName: Yup.string().required('Last Name is required'),
-  email: Yup.string().email('Invalid email').required('Email is required'),
+  firstName: Yup.string().trim().required('Enter your first name'),
+  lastName: Yup.string().trim().required('Enter your last name'),
+  email: Yup.string()
+    .trim()
+    .email('Enter a valid email address')
+    .required('Enter your email address'),
   password: passwordSchema,
-  terms: Yup.boolean().oneOf([true], 'Terms must be accepted').required(),
+  terms: Yup.boolean()
+    .oneOf([true], 'Agree to the terms to create an account')
+    .required('Agree to the terms to create an account'),
 });
 
 export const changeEmailSchema = Yup.object().shape({

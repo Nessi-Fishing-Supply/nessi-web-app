@@ -1,134 +1,193 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .card {
+  // A line inside its seller's card (cart-page `.sellerGroup`), which owns the ground, the corner
+  // and the hairline. Lines are told apart by the quiet row rule.
   position: relative;
   display: flex;
-  flex-direction: row;
   gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  border-radius: var(--radius-300);
-  background-color: var(--color-neutral-100);
+  padding: var(--spacing-400);
+
+  & + & {
+    border-top: var(--border-width-hairline) solid var(--border-faint);
+  }
 }
 
 .thumbnail {
   position: relative;
+  display: block;
   flex-shrink: 0;
-  width: 80px;
-  height: 80px;
+  width: var(--size-thumb-lg);
+  height: var(--size-thumb-lg);
   border-radius: var(--radius-200);
   overflow: hidden;
-  background-color: var(--color-neutral-200);
+
+  // The photo frame is a well: it holds the space, and an empty one still reads on a white card.
+  background-color: var(--surface-sunken);
+
+  // The line is as wide as the page allows from xl, so its photograph grows with it.
+  @include breakpoint(xl) {
+    width: var(--size-thumb-2xl);
+    height: var(--size-thumb-2xl);
+  }
 }
 
 .thumbnailPlaceholder {
   width: 100%;
   height: 100%;
-  background-color: var(--color-neutral-200);
+  background-color: var(--surface-sunken);
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
+
   flex: 1;
   min-width: 0;
   padding-right: var(--spacing-600);
 }
 
 .title {
+  // Two lines before truncating: a one-line ellipsis made "Shimano Stradic FL 2500…" and
+  // "Shimano Stradic FL 4000…" the same row on a phone.
+  @include line-clamp(2);
+
   font-size: var(--font-size-600);
-  font-weight: 500;
-  color: var(--color-neutral-900);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
   text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
-.meta {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  gap: var(--spacing-200);
+.meta,
+.quantityRow {
+  @include cluster(var(--spacing-200), $wrap: true);
+}
+
+.quantityRow {
+  margin-top: var(--spacing-100);
 }
 
 .pricing {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
 }
 
 .currentPrice {
   font-size: var(--font-size-600);
-  font-weight: 600;
-  color: var(--color-neutral-900);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
 }
 
 .oldPrice {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  @include meta-text(var(--font-size-500));
 }
 
 .priceChangedNotice {
   margin-top: var(--spacing-50);
 }
 
+// Same slot and pill as "Price changed", with the reason beside it.
+.heldNotice {
+  @include cluster(var(--spacing-100), $wrap: true);
+
+  margin-top: var(--spacing-50);
+}
+
+.heldText,
+.available {
+  @include meta-text(var(--font-size-400));
+}
+
+.lineTotal {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+
+  strong {
+    font-weight: var(--font-weight-600);
+    color: var(--text-primary);
+  }
+}
+
+// Placement only: the corner, the ink and the glyph size of a quiet `Button`.
 .removeButton {
   position: absolute;
   top: var(--spacing-300);
   right: var(--spacing-300);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: var(--spacing-200);
-  border: none;
-  border-radius: var(--radius-200);
-  background-color: transparent;
-  color: var(--color-neutral-500);
-  cursor: pointer;
-  transition: var(--transition-basic);
+  color: var(--text-secondary);
 
   svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  &:hover:not(:disabled) {
-    background-color: var(--color-neutral-200);
-    color: var(--color-neutral-800);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 
   @include breakpoint(sm) {
-    width: 32px;
-    height: 32px;
-
     svg {
-      width: 18px;
-      height: 18px;
+      width: var(--size-icon-300);
+      height: var(--size-icon-300);
     }
+  }
+}
+
+// Ship-or-collect choice for a listing that offers both (audit M4). Two segmented options that
+// wrap on a narrow phone; each is a 44px tap target with a visible focus ring.
+.fulfillment {
+  @include cluster(var(--spacing-200), $wrap: true, $align: null);
+
+  margin-top: var(--spacing-100);
+  min-width: 0;
+}
+
+.fulfillmentOption {
+  @include cluster(var(--spacing-200));
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-100) var(--spacing-300);
+  border: var(--border-width-hairline) solid var(--border-control);
+  border-radius: var(--radius-circle);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
+  cursor: pointer;
+
+  // An option: the warm state layer; the border stays put (green means selected).
+  @include interactive-surface($not: '.fulfillmentOptionSelected');
+
+  &:has(.fulfillmentInput:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.fulfillmentOptionSelected {
+  border-color: var(--border-selected);
+  background-color: color-mix(in srgb, var(--fill-primary) 8%, transparent);
+}
+
+.fulfillmentInput {
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  margin: 0;
+  accent-color: var(--fill-primary);
+}
+
+.pickupLine {
+  @include cluster(var(--spacing-100));
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+
+  svg {
+    flex-shrink: 0;
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 }

@@ -1,0 +1,13 @@
+@use '@/styles/ds' as *;
+
+.root {
+  @include stack(var(--spacing-200));
+
+  margin-bottom: var(--spacing-300);
+}
+
+.note {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+}

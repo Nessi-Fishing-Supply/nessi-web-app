@@ -1,10 +1,66 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .container {
   display: grid;
-  gap: var(--spacing-200);
   width: 100%;
-  grid-template-columns: 1fr;
+
+  // minmax(0, …), never a bare `1fr`: `1fr` means minmax(auto, 1fr), and that `auto`
+  // minimum is the item's min-content width. A wide item (the listing card's Swiper
+  // carousel) then grows the track without bound — on mobile that ballooned the
+  // document to 2^25px and pushed every position:fixed shell element off-screen.
+  grid-template-columns: minmax(0, 1fr);
+
+  &[data-gap='xs'] {
+    gap: var(--spacing-100);
+  }
+
+  &[data-gap='sm'] {
+    gap: var(--spacing-200);
+  }
+
+  &[data-gap='md'] {
+    gap: var(--spacing-400);
+  }
+
+  &[data-gap='lg'] {
+    gap: var(--spacing-600);
+  }
+
+  // The marketplace listing schedule, and the one place it lives: TWO cards per row below md,
+  // three at md, four from lg. Every listings grid in the app renders through this preset, so a
+  // phone never shows more than two. Three-up on a 390px phone gave ~98px photos with a heart
+  // covering a third of each and titles cut to a few letters (audit B7). Tracks are uncapped, so
+  // the grid fills the content column at every desktop width.
+  &[data-preset='listings'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include breakpoint(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include breakpoint(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  // The listing schedule for a grid with the whole page column (a storefront, a member's
+  // profile): `listings` up to xl, where four cards grow with the column (346px at 1440), then
+  // five across from xxl. `listings` itself stays at four for a grid beside a side nav.
+  &[data-preset='listings-wide'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include breakpoint(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include breakpoint(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @include breakpoint(xxl) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
 
   @include breakpoint(md) {
     &[data-columns='2'] {

@@ -1,6 +1,8 @@
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
+import { getSellerPreconditionsServer } from '@/features/members/services/seller-preconditions-server';
+import { countLabel } from '@/features/shared/utils/format';
 
 // Enables or disables seller mode on the member's account.
 export async function POST(req: Request) {
@@ -25,6 +27,22 @@ export async function POST(req: Request) {
         { error: 'is_seller must be a boolean' },
         { status: 400, headers: AUTH_CACHE_HEADERS },
       );
+    }
+
+    // A sale in progress blocks turning selling off: a buyer is waiting on this seller.
+    if (!is_seller) {
+      const { canDisable, activeOrdersCount } = await getSellerPreconditionsServer(
+        supabase,
+        user.id,
+      );
+      if (!canDisable) {
+        return NextResponse.json(
+          {
+            error: `You have ${countLabel(activeOrdersCount, 'sale')} in progress. Finish them before turning selling off.`,
+          },
+          { status: 409, headers: AUTH_CACHE_HEADERS },
+        );
+      }
     }
 
     // When disabling seller mode, archive all member-owned active listings
@@ -64,7 +82,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Toggle seller error:', error);
     return NextResponse.json(
-      { error: 'Failed to toggle seller status' },
+      { error: 'Couldn’t toggle seller status' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

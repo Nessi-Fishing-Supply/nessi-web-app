@@ -1,24 +1,27 @@
+@use '@/styles/ds' as *;
+
 .triggerButton {
+  @include button-reset;
+
+  // The quiet secondary line, at the size every other one has (12px). It was 10px, the size of a
+  // count badge, and the smallest text on the page.
+  @include meta-text;
+
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
+
+  // Only the words are the target, 44px tall: a stretching parent made the whole row tappable.
+  width: fit-content;
   margin-block-start: var(--spacing-600);
   padding: var(--spacing-200) var(--spacing-400);
-  min-height: 44px;
-  color: var(--color-neutral-500);
-  font-size: var(--font-size-200);
-  cursor: pointer;
-  background: none;
-  border: none;
+  min-height: var(--min-touch-target);
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-neutral-600);
-    text-decoration: underline;
-  }
+  // Underline on hover and focus; the color stays put.
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }

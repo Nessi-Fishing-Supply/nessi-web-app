@@ -1,26 +1,35 @@
-.container {
-  padding: var(--spacing-200) var(--spacing-300);
-}
+@use '@/styles/ds' as *;
 
-.label {
-  display: block;
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
-  margin-bottom: var(--spacing-100);
+// The DS select: the field shell, its hover border and its focus ring, at the filter rail's size.
+.field {
+  @include cluster(null);
+
+  position: relative;
 }
 
 .select {
+  @include field-shell;
+
   width: 100%;
-  padding: var(--spacing-200) var(--spacing-300);
-  border: 2px solid var(--color-neutral-300);
-  border-radius: var(--radius-100);
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
-  background-color: var(--color-white);
-  appearance: auto;
+  height: var(--min-touch-target);
+  padding: 0 var(--spacing-800) 0 var(--spacing-300);
+  font-family: var(--font-family-sans);
+  appearance: none;
+  cursor: pointer;
+
+  @include field-border;
+  @include field-text;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    @include field-focus;
   }
+}
+
+.chevron {
+  position: absolute;
+  right: var(--spacing-300);
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  color: var(--text-secondary);
+  pointer-events: none;
 }

@@ -1,16 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
 import { useRouter } from 'next/navigation';
-import { Input, Button } from '@/components/controls';
+import Input from '@/components/controls/input';
+import Button from '@/components/controls/button';
 import { sendResetCode, resetPassword } from '@/features/auth/services/auth';
 import { resetPasswordSchema } from '@/features/auth/validations/auth';
 import { useFormState } from '@/features/shared/hooks/use-form-state';
 import { useToast } from '@/components/indicators/toast/context';
 import OtpInput from '@/features/auth/components/otp-input';
+import PasswordChecklist from '@/features/auth/components/password-checklist';
+import { useAuth } from '@/features/auth/context';
 import styles from './reset-password.module.scss';
 
 type Step = 'email' | 'otp' | 'password';
@@ -37,8 +40,7 @@ function EmailStep({ onSuccess }: { onSuccess: (email: string) => void }) {
       setError(null);
       onSuccess(data.email);
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+      const message = err instanceof Error ? err.message : 'Check your connection and try again.';
       setError(message);
     } finally {
       setLoading(false);
@@ -47,9 +49,9 @@ function EmailStep({ onSuccess }: { onSuccess: (email: string) => void }) {
 
   return (
     <FormProvider {...methods}>
-      <h1>Reset your password</h1>
-      <p>Enter your email address and we&apos;ll send you a code to reset your password.</p>
-      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm">
+      <h1>Reset Your Password</h1>
+      <p>Enter the email you signed up with and we&apos;ll send you a code.</p>
+      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error && (
           <div className="errorMessage" role="alert">
             {error}
@@ -57,7 +59,7 @@ function EmailStep({ onSuccess }: { onSuccess: (email: string) => void }) {
         )}
         <Input name="email" label="Email" type="email" isRequired autoComplete="email" />
         <Button type="submit" fullWidth loading={isLoading}>
-          Send reset code
+          Send Reset Code
         </Button>
       </form>
     </FormProvider>
@@ -79,8 +81,7 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
       setError(null);
       onSuccess();
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+      const message = err instanceof Error ? err.message : 'Check your connection and try again.';
       setError(message);
     } finally {
       setLoading(false);
@@ -89,9 +90,9 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <FormProvider {...methods}>
-      <h1>Set a new password</h1>
+      <h1>Set a New Password</h1>
       <p>Choose a strong password for your account.</p>
-      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm">
+      <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error && (
           <div className="errorMessage" role="alert">
             {error}
@@ -102,9 +103,9 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
           label="New Password"
           type="password"
           isRequired
-          showPasswordStrength
           autoComplete="new-password"
         />
+        <PasswordChecklist name="password" id="reset-password-rules" />
         <Input
           name="confirmPassword"
           label="Confirm Password"
@@ -113,18 +114,30 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
           autoComplete="new-password"
         />
         <Button type="submit" fullWidth loading={isLoading}>
-          Update password
+          Update Password
         </Button>
       </form>
     </FormProvider>
   );
 }
 
+const noSubscribe = () => () => {};
+const linkStepSnapshot = () =>
+  new URLSearchParams(window.location.search).get('step') === 'password';
+const linkStepServerSnapshot = () => false;
+
 export default function ResetPassword() {
-  const [step, setStep] = useState<Step>('email');
+  const [chosenStep, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const { showToast } = useToast();
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
+
+  // The link in the reset email lands on /api/auth/callback, which verifies it, signs the member
+  // in and sends them here with ?step=password: they skip straight to choosing a new password.
+  const arrivedByLink = useSyncExternalStore(noSubscribe, linkStepSnapshot, linkStepServerSnapshot);
+  const step: Step =
+    chosenStep === 'email' && arrivedByLink && isAuthenticated ? 'password' : chosenStep;
 
   return (
     <div className={styles.container}>
@@ -139,9 +152,10 @@ export default function ResetPassword() {
         )}
         {step === 'otp' && (
           <>
-            <h1>Check your email</h1>
+            <h1>Check Your Email</h1>
             <OtpInput
               email={email}
+              mentionLink
               type="recovery"
               onSuccess={() => setStep('password')}
               onResend={async () => {
@@ -155,8 +169,8 @@ export default function ResetPassword() {
             onSuccess={() => {
               showToast({
                 type: 'success',
-                message: 'Password updated!',
-                description: 'You are now logged in.',
+                message: 'Password Updated',
+                description: 'You are signed in with your new password.',
               });
               router.push('/');
             }}

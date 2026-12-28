@@ -1,0 +1,18 @@
+@use '@/styles/ds' as *;
+
+// Moved verbatim from navbar.module.scss `.modalHeader` (the Navbar is deleted in step 7).
+.modalHeader {
+  @include section-header(var(--spacing-300));
+
+  margin-top: var(--spacing-200);
+  margin-bottom: var(--spacing-400);
+}
+
+// One line under the sheet title saying what the account is for (the gate's benefit).
+.reason {
+  // The form's own gap between fields, so the reason line is not tighter than what follows it.
+  margin: 0 0 var(--spacing-500);
+  color: var(--text-secondary);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+}

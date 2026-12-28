@@ -1,18 +1,22 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  background-color: rgb(0 0 0 / 50%);
+  z-index: var(--z-sheet);
+
+  // --scrim is this same 50% wash mixed from neutral-900 instead of pure black, which is what
+  // every other overlay in the app dims with.
+  background-color: var(--scrim);
 }
 
 .content {
+  @include stack(null);
+
   position: absolute;
   inset: 0;
-  background-color: var(--color-white);
-  display: flex;
-  flex-direction: column;
+  z-index: var(--z-sheet-panel);
+  background-color: var(--surface-overlay);
   outline: none;
 
   @include breakpoint(md) {
@@ -20,10 +24,10 @@
     top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 600px;
-    max-height: 80vh;
+    width: var(--width-prose);
+    max-height: var(--height-viewport-major);
     border-radius: 0 0 var(--radius-300) var(--radius-300);
-    box-shadow: 0 8px 32px rgb(0 0 0 / 20%);
+    box-shadow: var(--shadow-400);
   }
 }
 
@@ -33,70 +37,70 @@
   padding: var(--spacing-300);
 }
 
+// Placement, ink and glyph size for the quiet icon-only Buttons below.
 .closeButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  background: none;
-  border: none;
-  border-radius: var(--radius-300);
-  cursor: pointer;
-  color: var(--color-neutral-700);
-  font-size: 1.25rem;
+  color: var(--text-secondary);
 
-  &:hover {
-    background-color: var(--color-neutral-100);
-    color: var(--color-neutral-900);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
   }
 }
 
 .searchForm {
+  @include stack(null);
+
   flex: 1;
-  display: flex;
-  flex-direction: column;
   padding: 0 var(--spacing-400) var(--spacing-400);
   overflow-y: auto;
 }
 
 .inputWrapper {
+  @include cluster(null);
+
   position: relative;
-  display: flex;
-  align-items: center;
 }
 
+// neutral-500 is 2.53:1 on the --surface-overlay panel and this glyph labels the field it sits
+// in. --text-secondary is 7.63:1 — and 7.01:1 once the input takes its own --surface-raised fill.
 .searchIcon {
   position: absolute;
   left: var(--spacing-300);
-  color: var(--color-neutral-500);
-  font-size: 1.25rem;
+  color: var(--text-secondary);
+  font-size: var(--font-size-900);
   pointer-events: none;
 }
 
 .input {
   width: 100%;
-  padding: var(--spacing-300) var(--spacing-900) var(--spacing-300) var(--spacing-900);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
-  background-color: var(--color-neutral-100);
+  min-height: var(--height-input);
+  padding: var(--spacing-300) calc(var(--min-touch-target) + var(--spacing-200)) var(--spacing-300)
+    var(--spacing-900);
+  border: var(--hairline);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+
+  // The field was neutral-100 at rest — 1.006:1 from the --surface-overlay panel, so the fill
+  // contributed nothing and only the 1px border drew the input — and then switched to
+  // --surface-overlay on focus, at which point the fill vanished outright. Focusing REMOVED what
+  // little differentiation the field had. This is compose-bar's shape instead: a --surface-raised
+  // well at rest, lifting to --surface-overlay on focus, so the transition reads as a lift.
+  background-color: var(--surface-raised);
   appearance: none;
 
+  @include field-text;
+
   &::placeholder {
-    color: var(--color-neutral-500);
+    // neutral-500 is 2.33:1 on the --surface-raised well; --text-secondary is 7.01:1.
+    color: var(--text-secondary);
   }
 
   &:focus {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
-    background-color: var(--color-white);
+    background-color: var(--surface-overlay);
+  }
+
+  &:focus-visible {
+    @include field-focus;
   }
 
   // Remove native clear button in webkit
@@ -105,29 +109,16 @@
   }
 }
 
+// Icon-only clear control sitting ON the input: --text-secondary is 7.01:1 against the well's
+// --surface-raised (neutral-500 was 2.33:1, below even the 3:1 non-text floor).
 .clearButton {
   position: absolute;
-  right: var(--spacing-200);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  background: none;
-  border: none;
-  border-radius: var(--radius-100);
-  cursor: pointer;
-  color: var(--color-neutral-500);
-  font-size: 1rem;
+  right: var(--spacing-100);
+  color: var(--text-secondary);
 
-  &:hover {
-    color: var(--color-neutral-900);
-    background-color: var(--color-neutral-200);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  svg {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 }
 

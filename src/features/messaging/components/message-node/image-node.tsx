@@ -17,9 +17,9 @@ export default function ImageNode({ images, onImageClick }: ImageNodeProps) {
   const gridClass =
     count === 1
       ? styles.imageGridSingle
-      : count === 2
-        ? styles.imageGridDouble
-        : styles.imageGridQuad;
+      : count === 3
+        ? styles.imageGridTriple
+        : styles.imageGridDouble;
 
   const cellClass = count === 1 ? styles.imageCellWide : styles.imageCell;
   const sizes = count === 1 ? '(max-width: 480px) 100vw, 280px' : '(max-width: 480px) 50vw, 140px';
@@ -40,7 +40,6 @@ export default function ImageNode({ images, onImageClick }: ImageNodeProps) {
             fill
             sizes={sizes}
             style={{ objectFit: 'cover' }}
-            priority={index === 0}
           />
         </button>
       ))}

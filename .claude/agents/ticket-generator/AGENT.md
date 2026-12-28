@@ -154,7 +154,7 @@ If a ticket fails the ready check, fix it before returning.
 ## Writing Rules
 
 **Be explicit.** Avoid vague language:
-- NOT "improve the product page" → "Add image carousel to product detail page at src/app/(frontend)/item/[id]/ItemIdPage.tsx using Swiper"
+- NOT "improve the product page" → "Add image carousel to product detail page at src/app/(frontend)/listing/[id]/listing-detail.tsx using Swiper"
 - NOT "support auth" → "Add Supabase auth check to GET /api/products/user route, returning 401 if no valid session"
 
 **Acceptance criteria must be:**

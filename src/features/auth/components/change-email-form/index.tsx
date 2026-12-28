@@ -5,13 +5,15 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { changeEmailSchema } from '@/features/auth/validations/auth';
 import { useFormState } from '@/features/shared/hooks/use-form-state';
-import { Input, Button } from '@/components/controls';
+import Input from '@/components/controls/input';
+import Button from '@/components/controls/button';
 import {
   changeEmail,
   checkEmailAvailable,
   resendEmailChangeCode,
 } from '@/features/auth/services/auth';
 import OtpInput from '@/features/auth/components/otp-input';
+import { OTP_LENGTH } from '@/features/auth/constants';
 import styles from './change-email-form.module.scss';
 
 interface ChangeEmailFormProps {
@@ -60,7 +62,7 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
           setError(err.message);
         }
       } else {
-        setError('Something went wrong. Please try again.');
+        setError('Check your connection and try again.');
       }
     } finally {
       setLoading(false);
@@ -82,8 +84,10 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
   if (step === 'otp') {
     return (
       <div className={styles.container}>
-        <h2 className={styles.heading}>Verify your new email</h2>
-        <p className={styles.description}>We sent a 6-digit code to your new email address.</p>
+        <h2 className={styles.heading}>Verify Your New Email</h2>
+        <p className={styles.description}>
+          Check your new email address for the {OTP_LENGTH}-digit code we sent.
+        </p>
         <OtpInput
           email={newEmail}
           type="email_change"
@@ -96,7 +100,7 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
 
   return (
     <div className={styles.container}>
-      <h2 className={styles.heading}>Change your email</h2>
+      <h2 className={styles.heading}>Change Your Email</h2>
       <p className={styles.description}>
         Enter your new email address. We&#39;ll send a verification code to confirm it.
       </p>
@@ -111,14 +115,14 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
 
           <Input
             name="email"
-            label="New email address"
+            label="New Email Address"
             type="email"
             isRequired
             autoComplete="email"
           />
 
           <Button type="submit" fullWidth loading={isLoading} aria-busy={isLoading}>
-            Send verification code
+            Send Verification Code
           </Button>
         </form>
       </FormProvider>

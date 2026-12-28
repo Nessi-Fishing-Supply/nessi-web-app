@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/libs/supabase/admin';
-import { sendEmail } from '@/features/email/services/send-email';
+import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
+import { dispatchNotification } from '@/features/notifications/utils/dispatch-notification';
+import { notificationLinks } from '@/features/notifications/utils/notification-links';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import { priceDrop } from '@/features/email/templates/price-drop';
 
 // Process price drop notifications and email watchers about reduced prices
@@ -20,7 +23,7 @@ export async function GET(request: Request) {
     .limit(100);
 
   if (notifError) {
-    return NextResponse.json({ error: 'Failed to fetch notifications' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch notifications' }, { status: 500 });
   }
 
   let processed = 0;
@@ -44,12 +47,14 @@ export async function GET(request: Request) {
 
     for (const watcher of watchers ?? []) {
       try {
-        const {
-          data: { user },
-          error: userError,
-        } = await admin.auth.admin.getUserById(watcher.user_id);
-
-        if (userError || !user?.email) continue;
+        dispatchNotification({
+          userId: watcher.user_id,
+          type: 'price_drop',
+          title: `Price Drop: ${formatPriceExact(notification.new_price_cents)}`,
+          body: `${listingTitle} was ${formatPriceExact(notification.old_price_cents)}.`,
+          data: { listing_id: notification.listing_id },
+          link: notificationLinks.listing(notification.listing_id),
+        });
 
         const { subject, html } = priceDrop({
           listingTitle,
@@ -58,8 +63,17 @@ export async function GET(request: Request) {
           listingId: notification.listing_id,
         });
 
-        await sendEmail({ to: user.email, subject, html });
-        emailsSent++;
+        // Gated by the member's "Listing activity" email switch.
+        if (
+          await sendMemberEmail({
+            memberId: watcher.user_id,
+            category: 'listing_activity',
+            subject,
+            html,
+          })
+        ) {
+          emailsSent++;
+        }
 
         await admin
           .from('watchers')

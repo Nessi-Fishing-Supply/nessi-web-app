@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
-import { getStripe } from '@/libs/stripe/client';
+import { getStripe, isStripeConfigured } from '@/libs/stripe/client';
+import { isTestPaymentsEnabled } from '@/libs/stripe/test-mode';
+import { getSellerEarningsServer } from '@/features/orders/services/seller-earnings-server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 
 // Fetch the authenticated seller's Stripe Connect available and pending balance
@@ -31,6 +33,18 @@ export async function GET() {
       );
     }
 
+    // No Stripe to ask (local test payments, or no keys): the balance is what the orders say.
+    if (isTestPaymentsEnabled() || !isStripeConfigured()) {
+      const earnings = await getSellerEarningsServer();
+      return NextResponse.json(
+        {
+          available: earnings?.released.cents ?? 0,
+          pending: (earnings?.held.cents ?? 0) + (earnings?.releasing.cents ?? 0),
+        },
+        { headers: AUTH_CACHE_HEADERS },
+      );
+    }
+
     const stripe = getStripe();
     const balance = await stripe.balance.retrieve({}, { stripeAccount: member.stripe_account_id });
 
@@ -47,7 +61,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching Stripe balance:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch balance' },
+      { error: 'Couldn’t fetch balance' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

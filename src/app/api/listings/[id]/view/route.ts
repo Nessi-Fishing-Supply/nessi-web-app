@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { createAdminClient } from '@/libs/supabase/admin';
 import { NextResponse } from 'next/server';
 
 // Records a listing view and updates the user's recently-viewed history.
@@ -27,7 +28,9 @@ export async function POST(_: Request, context: { params: Promise<{ id: string }
       return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
     }
 
-    await supabase
+    // view_count is a platform counter: members cannot write it directly (the listings guard
+    // trigger keeps it), so the server records the view.
+    await createAdminClient()
       .from('listings')
       .update({ view_count: (listing.view_count || 0) + 1 })
       .eq('id', id);
@@ -48,6 +51,6 @@ export async function POST(_: Request, context: { params: Promise<{ id: string }
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('View count error:', error);
-    return NextResponse.json({ error: 'Failed to increment view count' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t increment view count' }, { status: 500 });
   }
 }

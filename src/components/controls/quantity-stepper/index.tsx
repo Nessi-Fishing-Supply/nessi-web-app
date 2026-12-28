@@ -36,7 +36,7 @@ export default function QuantityStepper({
         className={styles.btn}
         onClick={decrement}
         disabled={isAtMin}
-        aria-label="Decrease quantity"
+        aria-label="Decrease Quantity"
       >
         &minus;
       </button>
@@ -48,7 +48,7 @@ export default function QuantityStepper({
         className={styles.btn}
         onClick={increment}
         disabled={isAtMax}
-        aria-label="Increase quantity"
+        aria-label="Increase Quantity"
       >
         &#43;
       </button>

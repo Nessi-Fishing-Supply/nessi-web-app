@@ -17,3 +17,14 @@ export const shipOrder = async (
 
 export const acceptOrder = async (id: string): Promise<OrderWithListing> =>
   post<OrderWithListing>(`/api/orders/${id}/accept`);
+
+export const confirmDelivery = async (id: string): Promise<OrderWithListing> =>
+  post<OrderWithListing>(`/api/orders/${id}/deliver`);
+
+export const markPickedUp = async (id: string): Promise<OrderWithListing> =>
+  post<OrderWithListing>(`/api/orders/${id}/picked-up`);
+
+export const reportProblem = async (
+  id: string,
+  data: { reason: string; description: string },
+): Promise<OrderWithListing> => post<OrderWithListing>(`/api/orders/${id}/report-problem`, data);

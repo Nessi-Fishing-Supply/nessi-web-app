@@ -24,7 +24,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching followed seller listings:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch followed seller listings' },
+      { error: 'Couldn’t fetch followed seller listings' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

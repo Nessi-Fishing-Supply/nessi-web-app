@@ -1,15 +1,40 @@
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
 import type { Metadata } from 'next';
-import { getShopBySlugServer } from '@/features/shops/services/shop-server';
+import { ViewerTimeZoneProvider } from '@/components/indicators/local-date';
+import { getViewerTimeZone } from '@/features/shared/services/viewer-time-zone';
+import { getShopOwnerProfileServer } from '@/features/shops/services/shop-server';
 import { getListingsByShopServer } from '@/features/listings/services/listing-server';
-import { createClient } from '@/libs/supabase/server';
-import { isBlockedByServer } from '@/features/blocks';
-import { FlagTrigger } from '@/features/flags';
-import { FollowButton } from '@/features/follows';
-import MessageButton from '@/features/messaging/components/message-button';
-import ListingCard from '@/features/listings/components/listing-card';
-import styles from './shop-page.module.scss';
+import Storefront from '@/features/shops/components/storefront';
+import {
+  applyShopListingQuery,
+  getStockedCategories,
+  parseShopListingQuery,
+} from '@/features/shops/utils/shop-listing-query';
+import { getReviewsForSubjectServer } from '@/features/reviews/services/review-server';
+import type { Shop } from '@/features/shops/types/shop';
+import { loadShopPage } from './load-shop-page';
+
+/**
+ * The page's address on the public site, for the canonical link and the structured data. Null
+ * when the app's public URL is not configured: there is no `metadataBase`, so a relative
+ * canonical would resolve against whatever host served the request.
+ */
+function shopUrl(slug: string): string | null {
+  const base = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '');
+  return base ? `${base}/shop/${slug}` : null;
+}
+
+/**
+ * What a search result or a shared link says about the shop: its own description, else its
+ * tagline, else a plain line. Never invented copy about what it sells.
+ */
+function shopSummary(shop: Shop): string {
+  return (
+    shop.description?.trim() ||
+    shop.tagline?.trim() ||
+    `${shop.shop_name} on Nessi: browse fishing gear and tackle.`
+  );
+}
 
 export async function generateMetadata({
   params,
@@ -17,154 +42,112 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const shop = await getShopBySlugServer(slug);
+  // The same cached lookup as the layout and the page: a missing shop, or one whose owner and
+  // the viewer have blocked each other, has no metadata to leak.
+  const loaded = await loadShopPage(slug);
+  if (!loaded) return { title: 'Shop Not Found' };
+  const { shop } = loaded;
 
-  if (!shop) {
-    return { title: 'Shop Not Found' };
-  }
-
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const blocked = await isBlockedByServer(user?.id ?? null, shop.owner_id);
-
-  if (blocked) {
-    return { title: 'Shop Not Found' };
-  }
-
-  const description = shop.description
-    ? shop.description
-    : `${shop.shop_name} on Nessi — browse fishing gear and tackle.`;
+  const description = shopSummary(shop);
+  const tagline = shop.tagline?.trim();
+  // The banner is the page's picture; the logo stands in for a shop that has none.
+  const image = shop.hero_banner_url ?? shop.avatar_url;
+  // The share card leads with the shop's own line when it has one.
+  const cardDescription = tagline || description;
+  // A sorted or filtered view (`?sort=`, `?category=`) is the same page as the plain shop URL.
+  const url = shopUrl(shop.slug);
 
   return {
     title: shop.shop_name,
     description,
+    ...(url && { alternates: { canonical: url } }),
     openGraph: {
       title: shop.shop_name,
-      description,
-      ...((shop.hero_banner_url || shop.avatar_url) && {
-        images: [{ url: shop.hero_banner_url ?? shop.avatar_url! }],
-      }),
+      description: cardDescription,
+      ...(url && { url }),
+      ...(image && { images: [{ url: image, alt: `${shop.shop_name} on Nessi` }] }),
+    },
+    twitter: {
+      card: image ? 'summary_large_image' : 'summary',
+      title: shop.shop_name,
+      description: cardDescription,
+      ...(image && { images: [image] }),
     },
   };
 }
 
-export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+/**
+ * schema.org `Store` for the shop: name, description, image, URL, and the aggregate rating only
+ * when it has reviews (a rating with no reviews is invalid markup and an invented score).
+ */
+function storeJsonLd(shop: Shop): string {
+  const reviews = shop.review_count ?? 0;
+  const image = shop.hero_banner_url ?? shop.avatar_url;
+  const url = shopUrl(shop.slug);
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Store',
+    name: shop.shop_name,
+    description: shopSummary(shop),
+    ...(url && { url }),
+    ...(image && { image }),
+    ...(shop.avatar_url && { logo: shop.avatar_url }),
+    ...(reviews > 0 &&
+      typeof shop.average_rating === 'number' && {
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: Number(shop.average_rating.toFixed(2)),
+          reviewCount: reviews,
+          bestRating: 5,
+          worstRating: 1,
+        },
+      }),
+  };
+  // `<` is escaped so shop-written text can never close the script element.
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { slug } = await params;
-  const shop = await getShopBySlugServer(slug);
+  // The layout has already 404'd a missing shop; this is the same cached lookup.
+  const loaded = await loadShopPage(slug);
+  if (!loaded) notFound();
+  const { shop, currentUserId } = loaded;
 
-  if (!shop) {
-    notFound();
-  }
+  const [allListings, owner, firstReviews, rawQuery, viewerTimeZone] = await Promise.all([
+    getListingsByShopServer(shop.id),
+    getShopOwnerProfileServer(shop.owner_id),
+    getReviewsForSubjectServer('shop', shop.id),
+    searchParams,
+    getViewerTimeZone(),
+  ]);
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const currentUserId = user?.id ?? null;
-
-  const blocked = await isBlockedByServer(currentUserId, shop.owner_id);
-  if (blocked) {
-    notFound();
-  }
-
-  const isOwnShop = currentUserId === shop.owner_id;
-
-  const listings = await getListingsByShopServer(shop.id);
-
-  const shopSince = new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(shop.created_at));
-
-  const initials = shop.shop_name.charAt(0).toUpperCase();
+  // In-shop sort and category filter (M6), carried in the URL. The chips and the collection
+  // tiles are built from what this shop actually stocks, so neither can empty the grid.
+  const stocked = getStockedCategories(allListings);
+  const query = parseShopListingQuery(rawQuery, stocked);
+  const listings = applyShopListingQuery(allListings, query);
 
   return (
-    <div className={styles.page}>
-      {shop.hero_banner_url && (
-        <div className={styles.heroBanner}>
-          <Image
-            src={shop.hero_banner_url}
-            alt={`${shop.shop_name} banner`}
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 1000px"
-            style={{ objectFit: 'cover' }}
-          />
-        </div>
-      )}
-
-      <div className={styles.header}>
-        <div className={styles.avatarContainer}>
-          {shop.avatar_url ? (
-            <Image
-              src={shop.avatar_url}
-              alt={`${shop.shop_name} logo`}
-              fill
-              sizes="120px"
-              style={{ objectFit: 'cover' }}
-            />
-          ) : (
-            <div className={styles.avatarFallback} aria-hidden="true">
-              {initials}
-            </div>
-          )}
-        </div>
-        <div className={styles.headerInfo}>
-          <h1 className={styles.shopName}>{shop.shop_name}</h1>
-          <p className={styles.handle}>@{shop.slug}</p>
-          <p className={styles.shopSince}>Shop since {shopSince}</p>
-          {shop.description && <p className={styles.description}>{shop.description}</p>}
-          {!isOwnShop && (
-            <div className={styles.profileActions}>
-              <FollowButton
-                targetType="shop"
-                targetId={shop.id}
-                targetName={shop.shop_name}
-                initialFollowerCount={shop.follower_count}
-                size="sm"
-              />
-              <MessageButton participantId={shop.owner_id} participantName={shop.shop_name} />
-            </div>
-          )}
-        </div>
-      </div>
-
-      <section className={styles.stats}>
-        <div className={styles.statItem}>
-          <span className={styles.statValue}>{shop.total_transactions ?? 0}</span>
-          <span className={styles.statLabel}>Sales</span>
-        </div>
-        <div className={styles.statItem}>
-          <span className={styles.statValue}>{shop.review_count ?? 0}</span>
-          <span className={styles.statLabel}>Reviews</span>
-        </div>
-        <div className={styles.statItem}>
-          <span className={styles.statValue}>{shop.follower_count ?? 0}</span>
-          <span className={styles.statLabel}>Followers</span>
-        </div>
-      </section>
-
-      <section className={styles.listings}>
-        <h2 className={styles.sectionHeading}>Listings</h2>
-        {listings.length > 0 ? (
-          <div className={styles.listingGrid}>
-            {listings.map((listing) => (
-              <ListingCard key={listing.id} listing={listing} />
-            ))}
-          </div>
-        ) : (
-          <p className={styles.emptyState}>No listings yet</p>
-        )}
-      </section>
-
-      <FlagTrigger
+    // Dates paint in the viewer's own zone on the server, so hydration never changes them.
+    <ViewerTimeZoneProvider zone={viewerTimeZone}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: storeJsonLd(shop) }} />
+      <Storefront
+        shop={shop}
+        owner={owner}
+        allListings={allListings}
+        listings={listings}
+        query={query}
+        stocked={stocked}
+        firstReviews={firstReviews}
         currentUserId={currentUserId}
-        isOwnEntity={isOwnShop}
-        targetType="shop"
-        targetId={shop.id}
       />
-    </div>
+    </ViewerTimeZoneProvider>
   );
 }

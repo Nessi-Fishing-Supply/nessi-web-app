@@ -1,0 +1,197 @@
+@use '@/styles/ds' as *;
+
+// The picker fills the section's panel. One column on a phone and a tablet: the heading, the
+// questions, the map, then the actions. From lg the heading runs the panel's width and the map
+// takes the right-hand side under it, for all three questions.
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-500);
+
+  @include breakpoint(lg) {
+    grid-template:
+      'intro intro' auto
+      'lead map' auto
+      'actions map' 1fr / minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--spacing-800);
+  }
+}
+
+.intro {
+  @include breakpoint(lg) {
+    grid-area: intro;
+  }
+}
+
+.lead {
+  @include stack(var(--spacing-400));
+
+  @include breakpoint(lg) {
+    grid-area: lead;
+  }
+}
+
+// Below lg the map belongs to the first question only (`data-quiet` on the other two).
+.mapCell {
+  &[data-quiet] {
+    display: none;
+  }
+
+  @include breakpoint(lg) {
+    grid-area: map;
+    align-self: center;
+
+    &[data-quiet] {
+      display: block;
+    }
+  }
+}
+
+.question {
+  @include section-title;
+}
+
+.hint {
+  max-width: var(--measure-lg);
+  margin: var(--spacing-100) 0 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+  color: var(--text-secondary);
+}
+
+// The two ways to say where: the button, and the state field beside it from md. The field carries
+// a label above it, so the two sit on one baseline by their bottom edges: the button takes the
+// field's height, and the field gives up the margin it keeps for a form's next row.
+.where {
+  display: grid;
+  gap: var(--spacing-400);
+  justify-items: start;
+
+  > div {
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  @include breakpoint(md) {
+    grid-template-columns: auto minmax(0, 1fr);
+    place-items: end stretch;
+  }
+}
+
+.locateButton {
+  min-height: var(--height-input);
+}
+
+// What we keep, and what came of asking. The result line keeps its height while empty, so
+// nothing below it moves when the answer arrives.
+.locate {
+  @include stack(var(--spacing-100));
+
+  align-items: flex-start;
+}
+
+.status {
+  min-height: var(--spacing-500);
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+// A fishing style or a gear type: the lightest ground at rest so it lifts off the panel, solid
+// green when chosen. `--tile-ground` carries the ground so the hover layer mixes into it.
+.tile {
+  --tile-ground: var(--surface-overlay);
+
+  @include button-reset;
+
+  position: relative;
+  border: var(--hairline);
+  border-radius: var(--radius-300);
+  background: var(--tile-ground);
+  color: var(--text-primary);
+
+  @include interactive-surface(var(--tile-ground));
+
+  &[aria-pressed='true'] {
+    --tile-ground: var(--fill-primary);
+
+    border-color: var(--border-selected);
+    color: var(--text-on-fill);
+    font-weight: var(--font-weight-700);
+  }
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--dimension-3xs), 1fr));
+  gap: var(--spacing-200);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(auto-fill, minmax(var(--dimension-2xs), 1fr));
+  }
+}
+
+.option {
+  @include cluster(var(--spacing-200));
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-600) var(--spacing-300) var(--spacing-300);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-200);
+  text-align: start;
+}
+
+.optionIcon {
+  flex: none;
+  font-size: var(--size-icon-400);
+}
+
+.optionLabel {
+  display: block;
+  font-weight: var(--font-weight-600);
+}
+
+// What the style shops for. Room for it from md; on a phone the label alone keeps two columns.
+.optionHint {
+  display: none;
+  font-size: var(--font-size-400);
+
+  @include breakpoint(md) {
+    display: block;
+  }
+}
+
+// The tick in a chosen tile's corner: the second sign, beside the fill, that it is selected.
+.check {
+  position: absolute;
+  inset-block-start: var(--spacing-100);
+  inset-inline-end: var(--spacing-100);
+  font-size: var(--size-icon-200);
+}
+
+.groupLabel {
+  @include micro-label;
+
+  margin: 0 0 var(--spacing-200);
+  color: var(--text-secondary);
+}
+
+.actions {
+  @include stack(var(--spacing-300));
+
+  @include breakpoint(lg) {
+    grid-area: actions;
+  }
+}
+
+.buttons {
+  @include cluster(var(--spacing-300), flex-end);
+  @include hairline(top);
+
+  padding-top: var(--spacing-400);
+}
+
+.cancel {
+  margin-inline-end: auto;
+}

@@ -1,0 +1,38 @@
+@use '@/styles/ds' as *;
+
+.head {
+  @include cluster(var(--spacing-400), space-between, $align: flex-end);
+
+  margin-bottom: var(--spacing-500);
+}
+
+.eyebrow {
+  @include micro-label;
+
+  display: block;
+  margin-bottom: var(--spacing-200);
+  color: var(--text-secondary);
+}
+
+.title {
+  &[data-size='lg'] {
+    @include band-title;
+  }
+
+  &[data-size='md'] {
+    @include section-title;
+  }
+}
+
+.link {
+  @include touch-target;
+
+  flex: none;
+  padding-bottom: var(--spacing-100);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--text-brand);
+  white-space: nowrap;
+
+  @include link-underline;
+}

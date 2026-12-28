@@ -14,10 +14,19 @@ describe('PriceDisplay', () => {
     expect(screen.getByText('or offer')).toBeInTheDocument();
   });
 
-  it('renders below-avg label in below-avg variant', () => {
+  it('writes a whole-dollar price the way the design system does — no cents, with separators', () => {
+    const { rerender } = render(<PriceDisplay price={14000} />);
+    expect(screen.getByText('$140')).toBeInTheDocument();
+
+    rerender(<PriceDisplay price={140000} />);
+    expect(screen.getByText('$1,400')).toBeInTheDocument();
+  });
+
+  it('renders below-avg label and still offers to negotiate', () => {
     render(<PriceDisplay price={1500} variant="below-avg" />);
     expect(screen.getByText('below avg resale')).toBeInTheDocument();
-    expect(screen.queryByText('or offer')).not.toBeInTheDocument();
+    // Below average is a signal ADDED to the standard price, not a replacement for it.
+    expect(screen.getByText('or offer')).toBeInTheDocument();
   });
 
   it('renders strikethrough original price and drop badge in price-drop variant', () => {
@@ -29,19 +38,41 @@ describe('PriceDisplay', () => {
     expect(badge.textContent).toMatch(/-\d+%/);
   });
 
-  it('renders watcher count with singular/plural label', () => {
-    const { rerender } = render(<PriceDisplay price={999} watcherCount={1} />);
-    expect(screen.getByText(/1 watcher$/)).toBeInTheDocument();
+  it('replaces "or offer" with the percentage badge on a price drop', () => {
+    render(<PriceDisplay price={1999} originalPrice={2999} variant="price-drop" />);
+    expect(screen.queryByText('or offer')).not.toBeInTheDocument();
+  });
 
-    rerender(<PriceDisplay price={999} watcherCount={5} />);
-    expect(screen.getByText(/5 watchers/)).toBeInTheDocument();
+  it('renders the watcher count as the design system badge reading "N watching"', () => {
+    const { rerender } = render(<PriceDisplay price={999} watcherCount={1} />);
+    expect(screen.getByText('1 watching')).toBeInTheDocument();
+
+    rerender(<PriceDisplay price={999} watcherCount={12} />);
+    expect(screen.getByText('12 watching')).toBeInTheDocument();
+  });
+
+  it('hides the decorative heart from assistive technology', () => {
+    const { container } = render(<PriceDisplay price={999} watcherCount={12} />);
+    const heart = container.querySelector('svg');
+    expect(heart).not.toBeNull();
+    expect(heart).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('does not render watcher row when watcherCount is 0 or undefined', () => {
     const { rerender } = render(<PriceDisplay price={999} watcherCount={0} />);
-    expect(screen.queryByText(/watcher/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/watching/)).not.toBeInTheDocument();
 
     rerender(<PriceDisplay price={999} />);
-    expect(screen.queryByText(/watcher/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/watching/)).not.toBeInTheDocument();
+  });
+
+  it('writes the same money in the card context as in the detail context', () => {
+    const { container: detail } = render(<PriceDisplay price={14000} />);
+    expect(detail.querySelector('span')?.textContent).toBe('$140');
+
+    cleanup();
+
+    const { container: card } = render(<PriceDisplay price={14000} context="card" />);
+    expect(card.querySelector('span')?.textContent).toBe('$140');
   });
 });

@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  scanText,
-  EXPLICIT_BLOCKLIST,
-  NUDGE_OFF_PLATFORM,
-  NUDGE_NEGOTIATION,
-} from '@/libs/moderation';
+import { scanText, EXPLICIT_BLOCKLIST } from '@/libs/moderation';
 
 describe('scanText', () => {
   describe('explicit language blocking', () => {
@@ -27,6 +22,136 @@ describe('scanText', () => {
     it('does not block a word that contains a blocklist term as a substring', () => {
       const result = scanText('we used to light firecrackers on the fourth', 'member');
       expect(result.action).not.toBe('block');
+    });
+  });
+
+  describe('sexual, trafficking, hateful and threatening language', () => {
+    it.each([
+      'Personal Sex Slave',
+      'sex slaves, two left',
+      'slave girl for sale',
+      'human trafficking',
+      'child porn',
+      'Amateur porn collection',
+      'blow job kit',
+      'escort services available',
+      'send nudes',
+      'white power',
+      'kill yourself',
+      'I will rape you',
+      "i'll kill you",
+      'cracker',
+      'Sex Slave Bitch',
+      'sexy slave',
+      'slave master',
+      'have sex with me',
+      'underage girls',
+      'girl for hire',
+      'kill all jews',
+      'death to muslims',
+      'kys',
+      'I hope you die',
+    ])('blocks "%s" everywhere', (text) => {
+      expect(scanText(text, 'listing').action).toBe('block');
+      expect(scanText(text, 'message').action).toBe('block');
+    });
+
+    it.each(['niggers', 'whores', 'fags', 'retarded'])('blocks the inflected form "%s"', (text) => {
+      expect(scanText(text, 'message').action).toBe('block');
+    });
+  });
+
+  describe('disguised spellings', () => {
+    it.each([
+      'S3X SL4VE',
+      'sex-slave',
+      'sexslave',
+      's e x slave',
+      's.e.x s.l.a.v.e',
+      'seeex slaaave',
+      'séx slàve',
+      'se\u200Bx sla\u200Bve',
+      'p0rn',
+      'wh0re!',
+      'c*nt',
+    ])('still blocks "%s"', (text) => {
+      expect(scanText(text, 'listing').action).toBe('block');
+    });
+  });
+
+  describe('profanity', () => {
+    it.each([
+      'hot sex',
+      'horny milf',
+      'big dick',
+      'tits',
+      'neo nazi',
+      'Hitler',
+      'fck this',
+      'fvcking',
+    ])('blocks "%s" where the public reads it', (text) => {
+      expect(scanText(text, 'listing').action).toBe('block');
+    });
+
+    const swearing = ['this fucking reel', 'f*ck off', 'total bullshit', 'what a bitch', 'asshole'];
+
+    it.each(swearing)('blocks "%s" where the public reads it', (text) => {
+      for (const context of ['listing', 'shop', 'member', 'review'] as const) {
+        expect(scanText(text, context).action).toBe('block');
+      }
+    });
+
+    it.each(swearing)('lets "%s" through in a private message', (text) => {
+      expect(scanText(text, 'message').action).toBe('pass');
+    });
+  });
+
+  describe('fishing words that only look offensive', () => {
+    it.each([
+      'Strike King 1.5 squarebill, Sexy Shad',
+      "Galloup's Sex Dungeon streamer, size 2",
+      'Butt Monkey streamer',
+      'Sweet Beaver soft plastics, 10 pack',
+      'Trailer brake slave cylinder',
+      'Great Slave Lake trophy trout photo',
+      'Bitch Creek nymphs, size 8',
+      'Zoom Horny Toad, watermelon',
+      'Books on salmon anatomy: the anal fin',
+      'Dick Cabela signed catalog',
+      'Dick Nite spoons, lot of 6',
+      'Rooster cock hackle, grizzly',
+      'Stripper guide and tip top set',
+      'Fly line stripping basket',
+      'Snatch block for the winch',
+      'Treble snatch hooks',
+      'Pure fish porn: a wall of reels',
+      'Fire cracker craw crankbait',
+      'Tranny fluid for the outboard',
+      'Coontail jig',
+      'Fighting butt for a saltwater fly rod',
+      'Unmolested vintage Ambassadeur 5000',
+      "Women's waders for sale",
+      'Life jackets for kids for sale',
+      'Trying to buy my kid a first rod',
+      'Unisex rain jacket, nude color line',
+      'Rapala Shad Rap, Rappahannock River special',
+      'Model S5X, 6ft6, 5** condition',
+      'Two crackers left in the dry box',
+      'White Power Pro braid, 30 lb',
+      'White Power Pole anchor, 8 ft',
+      'White Power Bait, two jars',
+      'Bait spices and dip',
+      'Stearns life vest, child, for sale',
+      'Only fans of old reels will want this',
+      'Outboard timing advance and retard lever',
+      'A chink in the wader seam, patched',
+      'Niger River perch print',
+    ])('passes "%s"', (text) => {
+      expect(scanText(text, 'listing').action).toBe('pass');
+    });
+
+    it('passes an accented first name that is only a slur without its accent', () => {
+      expect(scanText('Kiké Hernández', 'member').action).toBe('pass');
     });
   });
 
@@ -74,6 +199,23 @@ describe('scanText', () => {
       expect(matches.length).toBeGreaterThanOrEqual(2);
     });
 
+    it.each([
+      'Vintage Mitchell 300 Spinning Reel is on its way (UPS).',
+      'All 5 rods are on the way',
+      'I have 2 reels and a trolling drive',
+      'Put 10 lures in one place',
+      'Needs a 2 inch drive socket',
+    ])('does not mistake "%s" for a street address', (text) => {
+      expect(scanText(text, 'message').action).not.toBe('redact');
+    });
+
+    it.each(['meet at 88 Old Mill Road', '1420 NW Lake Shore Dr', '7 Fishermans Way'])(
+      'still redacts the address in "%s"',
+      (text) => {
+        expect(scanText(text, 'message').filteredContent).toContain('[removed]');
+      },
+    );
+
     it('redacts an address with mixed-case street suffix', () => {
       const result = scanText('come by 123 Oak Ave sometime', 'shop');
       expect(result.action).toBe('redact');
@@ -100,11 +242,6 @@ describe('scanText', () => {
       const result = scanText("let's meet in person to hand it off", 'message');
       expect(result.action).toBe('nudge_off_platform');
       expect(result.nudgeType).toBe('off_platform');
-    });
-
-    it('exports NUDGE_OFF_PLATFORM as a non-empty string', () => {
-      expect(typeof NUDGE_OFF_PLATFORM).toBe('string');
-      expect(NUDGE_OFF_PLATFORM.length).toBeGreaterThan(0);
     });
   });
 
@@ -136,11 +273,6 @@ describe('scanText', () => {
     it('does not nudge on casual "how about" without a dollar amount', () => {
       const result = scanText('how about the condition of the reel?', 'message');
       expect(result.action).toBe('pass');
-    });
-
-    it('exports NUDGE_NEGOTIATION as a non-empty string', () => {
-      expect(typeof NUDGE_NEGOTIATION).toBe('string');
-      expect(NUDGE_NEGOTIATION.length).toBeGreaterThan(0);
     });
   });
 
@@ -200,26 +332,6 @@ describe('scanText', () => {
   });
 
   describe('context passthrough', () => {
-    it('includes context in the result for listing', () => {
-      const result = scanText('clean text', 'listing');
-      expect(result.context).toBe('listing');
-    });
-
-    it('includes context in the result for member', () => {
-      const result = scanText('clean text', 'member');
-      expect(result.context).toBe('member');
-    });
-
-    it('includes context in the result for shop', () => {
-      const result = scanText('clean text', 'shop');
-      expect(result.context).toBe('shop');
-    });
-
-    it('includes context in the result for message', () => {
-      const result = scanText('clean text', 'message');
-      expect(result.context).toBe('message');
-    });
-
     it('preserves context on block action', () => {
       const term = EXPLICIT_BLOCKLIST[0];
       const result = scanText(term, 'listing');

@@ -1,18 +1,31 @@
-.container {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-200);
+@use '@/styles/ds' as *;
 
-  p {
-    color: var(--color-primary-500);
-    font-size: var(--font-size-500);
-  }
+.rule {
+  flex: 1 1 auto;
+  width: 100%;
+  height: var(--border-width-hairline);
+  border: none;
+  margin: 0;
+  background: var(--border-default);
+}
 
-  hr {
-    border: none;
-    width: 100%;
-    height: 1px;
-    background: var(--color-primary-500);
-  }
+.labeled {
+  @include cluster(var(--spacing-300), $justify: center);
+}
+
+/* Label color is a deliberate DS override — the DS's --color-neutral-500 measures
+   2.05:1 on the page ground and fails WCAG 1.4.3 at this size. See index.tsx. */
+.label {
+  @include micro-label;
+
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+}
+
+.vertical {
+  flex: 0 0 auto;
+  align-self: center;
+  width: var(--border-width-hairline);
+  height: var(--spacing-700);
+  background: var(--border-default);
 }

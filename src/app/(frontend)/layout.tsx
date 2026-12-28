@@ -1,45 +1,22 @@
-import React, { Suspense } from 'react';
-import { DM_Sans, DM_Serif_Display } from 'next/font/google';
-import '@/styles/globals.scss';
-import Navbar from '@/components/navigation/navbar';
-import OnboardingBanner from '@/components/navigation/onboarding-banner';
-import Providers from '@/libs/providers';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+import React from 'react';
+import type { Viewport } from 'next';
+import RootDocument from './root-document';
 
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-dm-sans',
-  weight: ['300', '400', '500', '600', '700'],
-});
+export { metadata } from './metadata';
 
-const dmSerif = DM_Serif_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-dm-serif',
-  weight: '400',
-});
+// viewportFit: 'cover' turns on env(safe-area-inset-*) on iOS. Every bottom-anchored element pads with
+// --shell-bottom-safe (src/styles/globals.scss) in this same change so nothing sits under the home indicator.
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#1e4a40', // --color-primary-500 (CSS tokens are not reachable from metadata)
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <html lang="en">
-      <body className={`${dmSans.variable} ${dmSans.className} ${dmSerif.variable}`}>
-        <Providers>
-          <Suspense fallback={<div>Loading...</div>}>
-            <Navbar />
-            <OnboardingBanner />
-          </Suspense>
-          {children}
-          <div id="modal-root"></div>
-        </Providers>
-        <Analytics />
-        <SpeedInsights />
-      </body>
-    </html>
-  );
+  return <RootDocument>{children}</RootDocument>;
 }

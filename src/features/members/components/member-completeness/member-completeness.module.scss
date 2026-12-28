@@ -1,20 +1,16 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Member Completeness — clean card with
-   gradient progress fill
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+// Profile completeness: a label, the figure, one bar and the sentence saying what is missing.
 
 .container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   width: 100%;
-  padding: var(--spacing-400);
-  background: var(--color-white);
-  border-radius: var(--radius-300);
-  border: 1px solid var(--color-neutral-200);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 4%);
+}
+
+// On its own (the account hub) it is a card; inside a settings section it is a ruled footer.
+.card {
+  @include surface-card($border: true, $elevation: var(--shadow-100));
 
   @include breakpoint(md) {
     padding: var(--spacing-600);
@@ -22,80 +18,58 @@
   }
 }
 
+.bare {
+  padding-top: var(--spacing-400);
+  border-top: var(--hairline);
+
+  @include breakpoint(md) {
+    padding-top: var(--spacing-500);
+  }
+}
+
 .labelRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300), $justify: space-between, $align: baseline);
 }
 
 .label {
-  font-size: var(--font-size-200);
-  font-weight: 700;
-  color: var(--color-primary-500);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  @include micro-label;
+
+  color: var(--text-brand);
 }
 
 .percentage {
   font-size: var(--font-size-900);
-  font-weight: 800;
-  color: var(--color-primary-500);
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-700);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-brand);
+  letter-spacing: var(--letter-spacing-100);
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-1000);
+  .bare & {
+    font-size: var(--font-size-700);
   }
 }
 
 .track {
   width: 100%;
-  height: var(--spacing-300);
-  background-color: var(--color-neutral-200);
-  border-radius: var(--radius-800);
+  height: var(--spacing-200);
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-pill);
   overflow: hidden;
-  position: relative;
-
-  @include breakpoint(md) {
-    height: var(--spacing-400);
-  }
 }
 
 .fill {
   height: 100%;
-  border-radius: var(--radius-800);
-  background: linear-gradient(
-    90deg,
-    var(--color-primary-700) 0%,
-    var(--color-primary-500) 35%,
-    var(--color-primary-400) 65%,
-    var(--color-accent-500) 100%
-  );
-  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-  animation: progress-fill 1.2s cubic-bezier(0.4, 0, 0.2, 1) both;
+  border-radius: var(--radius-pill);
+  background: var(--gradient-progress);
+
+  /* Reveal periods, slower than any UI transition (--duration-reveal*, tier 1). */
+  transition: width var(--duration-reveal) var(--ease-standard);
+  animation: progress-fill var(--duration-reveal-slow) var(--ease-standard) both;
 }
 
-.milestones {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 var(--spacing-100);
-}
+.missing {
+  @include meta-text(var(--font-size-500));
 
-.milestone {
-  width: var(--spacing-200);
-  height: var(--spacing-200);
-  border-radius: 50%;
-  background-color: var(--color-neutral-300);
-  transition: var(--transition-basic);
-  border: 2px solid var(--color-white);
-
-  @include breakpoint(md) {
-    width: var(--spacing-300);
-    height: var(--spacing-300);
-  }
-}
-
-.milestoneReached {
-  background-color: var(--color-primary-500);
-  border-color: var(--color-primary-400);
+  margin: 0;
+  line-height: var(--line-height-300);
 }

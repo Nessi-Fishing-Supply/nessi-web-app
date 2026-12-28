@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
-import { getStripe } from '@/libs/stripe/client';
+import { getStripe, isStripeConfigured } from '@/libs/stripe/client';
+import { isTestPaymentsEnabled } from '@/libs/stripe/test-mode';
+import { getSellerEarningsServer } from '@/features/orders/services/seller-earnings-server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 
 // Fetch paginated transfer history for the authenticated seller's Stripe Connect account
@@ -28,6 +30,15 @@ export async function GET(req: Request) {
       return NextResponse.json(
         { error: 'Stripe account not connected' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+
+    // No Stripe to ask: the recorded test transfers are the history (none without test payments).
+    if (isTestPaymentsEnabled() || !isStripeConfigured()) {
+      const earnings = await getSellerEarningsServer();
+      return NextResponse.json(
+        { transfers: earnings?.transfers ?? [], hasMore: false, nextCursor: null },
+        { headers: AUTH_CACHE_HEADERS },
       );
     }
 
@@ -74,7 +85,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('Error fetching Stripe transfers:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch transfers' },
+      { error: 'Couldn’t fetch transfers' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

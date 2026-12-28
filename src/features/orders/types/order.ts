@@ -1,4 +1,5 @@
 import type { Database } from '@/types/database';
+import { formatDate } from '@/features/shared/utils/dates';
 
 // Base types from database
 export type Order = Database['public']['Tables']['orders']['Row'];
@@ -17,11 +18,35 @@ export type OrderStatus =
 export type EscrowStatus = 'held' | 'released' | 'disputed' | 'refunded';
 export type Carrier = 'USPS' | 'UPS' | 'FedEx' | 'DHL' | 'Other';
 
+/** A buyer's "Report a problem" on an order (`order_disputes`), readable by buyer and seller. */
+export type OrderDispute = {
+  id: string;
+  reason: string;
+  description: string;
+  status: 'open' | 'resolved';
+  created_at: string;
+};
+
 // Enriched order type with joined data (for list/detail views)
 export type OrderWithListing = Order & {
+  /**
+   * Buyer reads only: false after a block either way with the seller, when the listing, profile
+   * and shop pages are not-found for the buyer. The order shows the item without linking to them.
+   */
+  listing_reachable?: boolean;
+  /** Problem reports, newest last. Absent on rows loaded without the embed. */
+  disputes?: OrderDispute[];
   listing: {
     title: string;
     cover_photo_url: string | null;
+    /** The cover's focal point (`coverFocus`). Absent on rows loaded without it. */
+    cover_focal_x?: number | null;
+    cover_focal_y?: number | null;
+    /** The listing's published pickup area ("City, ST"), never a street address. */
+    location_city?: string | null;
+    location_state?: string | null;
+    /** Set when a shop sold it: the buyer is shown the shop, not its owner. */
+    shop?: { shop_name: string; slug: string } | null;
   };
   buyer: {
     first_name: string;
@@ -32,6 +57,7 @@ export type OrderWithListing = Order & {
     first_name: string;
     last_name: string;
     avatar_url: string | null;
+    slug?: string | null;
     stripe_account_id: string | null;
   };
 };
@@ -49,18 +75,14 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
     key: 'paid',
     label: 'Payment Confirmed',
     getDescription: (order) =>
-      order.created_at
-        ? `Paid on ${new Date(order.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
-        : undefined,
+      order.created_at ? `Paid on ${formatDate(order.created_at)}` : undefined,
   },
   {
     key: 'shipped',
     label: 'Shipped',
     getDescription: (order) => {
       if (!order.shipped_at) return undefined;
-      const parts = [
-        `Shipped on ${new Date(order.shipped_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`,
-      ];
+      const parts = [`Shipped on ${formatDate(order.shipped_at)}`];
       if (order.carrier) parts.push(`via ${order.carrier}`);
       return parts.join(' ');
     },
@@ -69,9 +91,7 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
     key: 'delivered',
     label: 'Delivered',
     getDescription: (order) =>
-      order.delivered_at
-        ? `Delivered on ${new Date(order.delivered_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
-        : undefined,
+      order.delivered_at ? `Delivered on ${formatDate(order.delivered_at)}` : undefined,
   },
   {
     key: 'verification',
@@ -93,9 +113,7 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
     key: 'released',
     label: 'Funds Released',
     getDescription: (order) =>
-      order.released_at
-        ? `Released on ${new Date(order.released_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`
-        : undefined,
+      order.released_at ? `Released on ${formatDate(order.released_at)}` : undefined,
   },
 ];
 
@@ -120,6 +138,6 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   delivered: 'Delivered',
   verification: 'Verification',
   released: 'Released',
-  disputed: 'Disputed',
+  disputed: 'Under Review',
   refunded: 'Refunded',
 };

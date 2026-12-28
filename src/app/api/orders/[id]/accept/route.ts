@@ -1,11 +1,20 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
+import { getOrderByIdServer } from '@/features/orders/services/order-server';
+import { releaseOrderEscrow } from '@/features/orders/services/release-escrow';
+import { orderSellerRecipients } from '@/features/orders/services/order-recipients-server';
+import { notifyOrderReleased } from '@/features/notifications/utils/order-notifications';
+import { sendMemberEmail } from '@/features/notifications/services/member-email-server';
 import {
-  getOrderByIdServer,
-  updateOrderStatusServer,
-} from '@/features/orders/services/order-server';
-import { executeStripeTransfer } from '@/features/orders/services/stripe-transfer';
+  createEscrowReleaseStore,
+  stripeSellerTransfer,
+} from '@/features/orders/services/release-escrow-store';
+import {
+  acceptUpdate,
+  buyerAcceptStatuses,
+  canBuyerAccept,
+} from '@/features/orders/utils/lifecycle';
 
 // Buyer accepts delivery, releasing escrow funds to the seller
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -39,71 +48,81 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       );
     }
 
-    if (order.status !== 'delivered' && order.status !== 'verification') {
+    // From `shipped` too: a buyer whose gear arrived as described should not have to wait for
+    // the 30-day auto-deliver before they can say so.
+    if (!canBuyerAccept(order.status, order.fulfillment_method)) {
       return NextResponse.json(
         { error: 'Order cannot be accepted in current status' },
         { status: 400, headers: AUTH_CACHE_HEADERS },
       );
     }
 
-    const sellerStripeAccountId = order.seller?.stripe_account_id;
-    if (!sellerStripeAccountId) {
+    // Claim, transfer once (idempotency key per order), then mark released — see release-escrow.ts.
+    const release = await releaseOrderEscrow({
+      order: { ...order, seller_stripe_account_id: null },
+      fromStatuses: buyerAcceptStatuses(order.fulfillment_method),
+      update: acceptUpdate(order),
+      store: createEscrowReleaseStore(),
+      transfer: stripeSellerTransfer,
+    });
+
+    if (release.outcome === 'no_seller_account') {
       return NextResponse.json(
         { error: 'Seller Stripe account not configured' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
-
-    try {
-      await executeStripeTransfer({
-        stripePaymentIntentId: order.stripe_payment_intent_id,
-        amountCents: order.amount_cents,
-        nessiFeeCents: order.nessi_fee_cents,
-        sellerStripeAccountId,
-      });
-    } catch {
+    if (release.outcome === 'not_claimable') {
       return NextResponse.json(
-        { error: 'Could not retrieve payment charge' },
+        { error: 'This payment is already being released, or the order changed. Refresh it.' },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    if (release.outcome === 'transfer_failed') {
+      console.error(`Accept: transfer failed for order ${id}:`, release.error);
+      return NextResponse.json(
+        { error: 'We couldn’t release the payment just now. Try again.' },
+        { status: 502, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    if (release.outcome === 'transferred_not_recorded') {
+      return NextResponse.json(
+        { error: 'Couldn’t update order' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
 
-    const transferAmount = order.amount_cents - order.nessi_fee_cents;
-
-    const now = new Date().toISOString();
-    const updated = await updateOrderStatusServer(id, {
-      status: 'released',
-      escrow_status: 'released',
-      buyer_accepted_at: now,
-      released_at: now,
-    });
+    const transferAmount = release.amountCents;
+    const updated = await getOrderByIdServer(id);
 
     if (!updated) {
       return NextResponse.json(
-        { error: 'Failed to update order' },
+        { error: 'Couldn’t update order' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
 
+    const sellerIds = await orderSellerRecipients(order);
+    notifyOrderReleased({
+      orderId: id,
+      buyerId: order.buyer_id,
+      sellerIds,
+      listingTitle: order.listing?.title ?? 'your item',
+    });
+
     void (async () => {
       try {
-        const { createAdminClient } = await import('@/libs/supabase/admin');
-        const admin = createAdminClient();
-        const {
-          data: { user: sellerUser },
-        } = await admin.auth.admin.getUserById(order.seller_id);
-        if (!sellerUser?.email) return;
-
         const { orderReleased } = await import('@/features/email/templates/order-released');
-        const { sendEmail } = await import('@/features/email/services/send-email');
         const { subject, html } = orderReleased({
           sellerFirstName: order.seller?.first_name ?? 'there',
           listingTitle: order.listing?.title ?? 'your item',
           amountCents: transferAmount,
         });
-        await sendEmail({ to: sellerUser.email, subject, html });
+        for (const memberId of sellerIds) {
+          await sendMemberEmail({ memberId, category: 'order_updates', subject, html });
+        }
       } catch (emailError) {
-        console.error('Failed to send order released email:', emailError);
+        console.error('Couldn’t send order released email:', emailError);
       }
     })();
 
@@ -113,7 +132,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   } catch (error) {
     console.error('Error accepting order:', error);
     return NextResponse.json(
-      { error: 'Failed to accept order' },
+      { error: 'Couldn’t accept order' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -1,29 +1,25 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack(var(--spacing-300));
 }
 
 .heading {
-  margin: 0;
-  font-size: var(--font-size-800);
-  font-weight: 700;
-  color: var(--color-neutral-900);
+  @include section-title;
 }
 
 .tableWrapper {
+  @include hairline(all);
+
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid var(--color-neutral-200);
   border-radius: var(--radius-200);
 }
 
 .table {
   width: 100%;
+  min-width: var(--dimension-3xl);
   border-collapse: collapse;
-  min-width: 500px;
 
   th,
   td {
@@ -33,19 +29,19 @@
     white-space: nowrap;
   }
 
+  // Column headers on a payouts table: the --text-secondary ink on the --surface-raised band
+  // (the old neutral-500 was 2.08:1).
   th {
-    font-weight: 600;
-    color: var(--color-neutral-500);
-    font-size: var(--font-size-400);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-300);
-    border-bottom: 1px solid var(--color-neutral-200);
-    background-color: var(--color-neutral-50);
+    @include micro-label;
+    @include hairline(bottom);
+
+    color: var(--text-secondary);
+    background-color: var(--surface-raised);
   }
 
   td {
-    color: var(--color-neutral-900);
-    border-bottom: 1px solid var(--color-neutral-100);
+    color: var(--text-primary);
+    border-bottom: var(--border-width-hairline) solid var(--border-faint);
   }
 
   tbody tr:last-child td {
@@ -58,60 +54,36 @@
 }
 
 .orderLink {
-  color: var(--color-primary-500);
-  font-weight: 500;
-  text-decoration: none;
+  color: var(--text-brand);
+  font-weight: var(--font-weight-500);
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
-.noOrder {
-  color: var(--color-neutral-400);
-}
-
+.noOrder,
 .feeCell {
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
 }
 
 .netCell {
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 }
 
 .empty {
+  @include meta-text(var(--font-size-600));
+
   margin: 0;
   padding: var(--spacing-800) 0;
   text-align: center;
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-500);
 }
 
-.skeleton {
-  height: 48px;
-  border-radius: var(--radius-100);
-  background: linear-gradient(
-    90deg,
-    var(--color-neutral-100) 25%,
-    var(--color-neutral-200) 50%,
-    var(--color-neutral-100) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-
-  100% {
-    background-position: -200% 0;
-  }
+// Three table rows' worth of placeholder, stacked on the same rhythm as the table body.
+.skeletonList {
+  @include stack(var(--spacing-300));
 }

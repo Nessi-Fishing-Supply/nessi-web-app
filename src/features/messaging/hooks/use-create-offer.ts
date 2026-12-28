@@ -13,7 +13,7 @@ export function useCreateOffer({ onSuccess, onError }: UseCreateOfferOptions = {
   return useMutation({
     mutationFn: (params: CreateOfferParams) => createOffer(params),
     onError: (error) => {
-      onError?.(error instanceof Error ? error : new Error('Failed to create offer'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t create offer'));
     },
     onSuccess: (offer) => {
       onSuccess?.(offer);

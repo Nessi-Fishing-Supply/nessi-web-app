@@ -1,22 +1,61 @@
+@use '@/styles/ds' as *;
+
+// Button — Design System v1
+// The DS button is a 999px pill (--radius-800). That is the single most recognizable thing about
+// the component, so it is the DEFAULT here rather than the opt-in it used to be behind `round`.
+
+// Sizing is height-driven, not padding-driven: the DS sets a fixed height plus horizontal padding.
+// We keep the DS shape but reject its numbers — the DS steps are 40 / 32 / 48 and this project
+// requires a 44px minimum tap target, so the steps are --height-btn-md / -sm / -lg (44 / 36 / 52)
+// and `sm` only drops below 44px from the `md` breakpoint up, where a pointer is likely.
+
 .base {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-width: 2px;
-  border-style: solid;
-  border-radius: var(--radius-300);
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-600);
-  font-size: var(--font-size-700);
+  @include cluster(var(--spacing-200), $justify: center);
+
+  border: none;
+  border-radius: var(--radius-pill);
   background: none;
   box-shadow: none;
+  font-family: var(--font-family-sans);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  text-decoration: none;
   cursor: pointer;
-  transition: var(--transition-basic);
 
+  // Interaction states come from the variant's family mixin below (src/styles/mixins/interaction.scss):
+  // hover is pointer-only and skips disabled and busy buttons, press is one step darker plus the
+  // DS's scale(0.98), and focus is the global ring alone — it no longer paints the hover fill.
+  @include motion(control);
+
+  // The global :focus-visible rule in globals.scss forces a 2px radius on the focused element.
+  // Left alone it squares off the pill exactly when a keyboard user is looking at it, so the
+  // shape is re-asserted here (same workaround the thread-page module already uses).
+  &:focus-visible {
+    border-radius: var(--radius-pill);
+  }
+
+  // Disabled is the DS treatment — dimmed and inert, not recolored to gray.
   &:disabled {
     cursor: not-allowed;
-    background-color: var(--color-neutral-500);
-    border-color: var(--color-neutral-500);
+  }
+
+  // A loading button is aria-disabled, never natively disabled (it must keep keyboard focus), and
+  // keeps full opacity so the spinner stays visible. aria-busy separates the two states: a busy
+  // button keeps pointer events, so `cursor: wait` below can actually paint. The `:not` guard stays
+  // so a button that is both disabled and loading still shows the spinner undimmed.
+  // A disabled link button is an `<a aria-disabled>` with no href, which `:disabled` never
+  // matches: it rendered at full strength beside a dimmed `<button>`. It takes the same treatment
+  // by attribute; a busy link carries aria-busy as well and stays undimmed.
+  &[aria-disabled='true']:not([aria-busy='true']),
+  &:disabled:not([aria-busy='true']) {
+    opacity: var(--opacity-disabled);
+    pointer-events: none;
+  }
+
+  // Busy does not react to the pointer: every variant's hover fill below excludes it, so a button
+  // that is working does not light up as if it were waiting for a press.
+  &[aria-busy='true'] {
+    cursor: wait;
   }
 
   .icon {
@@ -24,141 +63,259 @@
     align-items: center;
   }
 
+  // currentcolor so the spinner reads on filled, ghost and outline alike — it used to be
+  // hardcoded white, which is invisible on every transparent variant.
   .loader {
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgb(255 255 255 / 40%);
-    border-top-color: var(--color-white);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+    @include spinner;
   }
 
-  // Set full width
   &.fullWidth {
     width: 100%;
   }
 
-  // Set border radius
+  // The pill is now the default, so `round` is a no-op. Kept because call sites still pass it and
+  // a shipped prop is not removed without an owner ruling.
   &.round {
-    border-radius: var(--radius-800);
+    border-radius: var(--radius-pill);
   }
 
-  // Set margin bottom {
+  // Icon-only — a square disc whose width equals its height at every step. The DS ships this as
+  // "square 44x44, always 44px min touch target even if visually smaller" and offers a subtle
+  // circle among its three icon-button treatments; the circle is what the app already draws
+  // everywhere (SellFAB, the favorite button, the photo-overlay controls), so that is the one
+  // taken here. The 44px floor is asserted on BOTH axes and is never traded away — the size
+  // classes below may grow the disc, never shrink it.
+  &.iconOnly {
+    gap: 0;
+    padding: 0;
+    min-width: var(--min-touch-target);
+    min-height: var(--min-touch-target);
+    border-radius: var(--radius-circle);
+
+    // Same reason as the pill above: the global :focus-visible rule squares the disc off at
+    // exactly the moment a keyboard user is looking at it.
+    &:focus-visible {
+      border-radius: var(--radius-circle);
+    }
+  }
+
   &.marginBottom {
     margin-bottom: var(--spacing-400);
   }
 
-  // Base Outline styles
+  // Outline — a modifier that composes with every variant. The DS has no equivalent (its ghost is
+  // a standalone variant, also provided below), but 16 call sites depend on this one.
   &.outline {
     background-color: transparent;
+    border: var(--border-width-field) solid currentcolor;
+  }
+}
 
-    &:disabled {
-      color: var(--color-neutral-500);
-    }
+////////////////////
+/// Sizes
+////////////////////
 
-    &:hover:not(:disabled) {
-      background-color: transparent;
+// Vertical padding is a wrap guard only. Single-line labels never reach it because min-height
+// dominates; a label that wraps gets breathing room instead of touching the edge.
+
+.sm {
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-400);
+  font-size: var(--font-size-500);
+
+  // The dense 36px step is for a mouse only. Gating it on the `md` breakpoint alone would shrink
+  // it on a 768px iPad in portrait — a touch device — and break the project's 44px tap-target rule.
+  // Requiring a fine pointer as well keeps every touch device at --min-touch-target.
+  @include breakpoint(md) {
+    @media (hover: hover) and (pointer: fine) {
+      min-height: var(--height-btn-sm);
     }
   }
 }
 
+.md {
+  min-height: var(--height-btn-md);
+  padding: var(--spacing-200) var(--spacing-500);
+  font-size: var(--font-size-600);
+}
+
+.lg {
+  min-height: var(--height-btn-lg);
+  padding: var(--spacing-200) var(--spacing-600);
+  font-size: var(--font-size-750);
+}
+
+// Icon-only squares. `sm` and `md` both rest on the 44px floor: the DS allows a visually smaller
+// icon button and this project's tap-target minimum does not, and a 36px disc with a 44px hit area
+// would need a second painted element to fake. Only `lg` grows past the floor. `.sm.iconOnly` is
+// two classes, so it outranks the `.sm` shrink above even from inside that rule's media query.
+.sm.iconOnly,
+.md.iconOnly {
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+}
+
+.lg.iconOnly {
+  width: var(--height-btn-lg);
+  height: var(--height-btn-lg);
+}
+
+////////////////////
+/// Variants
+////////////////////
+
+// Every label here is normal text for WCAG purposes — 13 / 14 / 16px at weight 500 — so all of them
+// answer to 4.5:1, never 3:1. Rest / hover / pressed, from the --fill-* tokens (tokens.scss):
+//   primary    #fff on #1e4a40  9.96   hover #163831 12.77   pressed #0e2822 15.61
+//   secondary  #1c1c1c on #e27739 5.63 hover #d77034  5.08   pressed #cc6830  4.54
+//   dark       #fff on #1c1c1c 17.04   hover #2e2c28 13.93   pressed #524f4a  8.15
+//   light      #1c1c1c on #faf7f2 15.95 hover #f5eddf 14.66  pressed #ede0cb 13.09
+//   danger     #fff on #681a19 12.00   hover #551414 14.03   pressed #410f0f 16.15
+// Quiet forms (ghost, outline) wash in their own ink: 8% hover, 14% pressed. Worst case is the
+// accent-800 outline label on the sand page: 5.09 hover, 4.68 pressed.
+// The `outline` forms are ink on whatever surface they sit on. Worst case across the four surfaces
+// this app paints (surface-100 through -400): secondary #8a4018 4.97, primary #1e4a40 6.66,
+// danger #681a19 8.1, dark/light #1c1c1c 11.40. All clear.
 .primary {
-  @extend .base;
+  @include interactive-fill(primary);
 
-  background-color: var(--color-primary-500);
-  border-color: var(--color-primary-500);
-  color: var(--color-white);
-
-  &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    background-color: var(--color-primary-700);
-    border-color: var(--color-primary-700);
-  }
+  color: var(--text-on-fill);
 
   &.outline {
-    color: var(--color-primary-500);
+    @include interactive-tint;
+
+    color: var(--text-brand);
   }
 }
 
+// Dark ink, not white, on the orange fill. The DS draws this button as accent-500 with white text
+// and that pairing cannot ship: #fff on #e27739 measures 3.03:1 against WCAG 1.4.3's 4.5:1 bar.
+// The 3:1 allowance is for LARGE text only — >=24px, or >=18.66px AND bold — and this label is
+// 13 / 14 / 16px at weight 500 across the three size steps, so none of them qualify. One of the
+// two colors has to move, and accessibility outranks the DS (exceptions register, ground A).
+// The FILL is the half worth keeping. Ruling 2 in the exceptions register — "accent-500 fills,
+// accent-800 writes" — already settles that #e27739 is right as a background and wrong as ink, and
+// the orange is the single most recognizable thing about this button. So the ink moves instead:
+//   --color-neutral-900 #1c1c1c on --color-accent-500 #e27739 = 5.63:1  (was #fff, 3.03:1)
+// Rejected alternative — keep white ink, darken the fill. The first accent step that carries white
+// at 4.5:1 is --color-accent-700 #b55a28 at 4.71:1, which no longer reads as the DS's orange; it is
+// a burnt brown, and it takes the brand hue with it.
+// Hover and press DARKEN, like the green fill: brightening toward accent-400 read as peach. Under
+// dark ink a darker fill loses contrast, so the steps are the darkest that still pass: hover is
+// half a step (the accent-500 / 600 mix, 5.08:1), pressed accent-600 (4.54:1). accent-700 would
+// be 3.62:1. This is the one orange treatment: every orange control uses
+// `interactive-fill(accent)`.
 .secondary {
-  @extend .base;
+  @include interactive-fill(accent);
 
-  background-color: var(--color-accent-500);
-  border-color: var(--color-accent-500);
-  color: var(--color-white);
+  color: var(--text-primary);
 
-  &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    background-color: var(--color-accent-600);
-    border-color: var(--color-accent-600);
-  }
-
+  // accent-500 fills, accent-800 writes. On a transparent ground #e27739 measures 2.84:1 on
+  // --surface-overlay, 2.61:1 on --surface-raised and 2.33:1 on --surface-page, all under the
+  // 4.5:1 bar for a label this size. accent-800 is the first step that still reads as the same
+  // orange and passes: 6.95 / 6.39 / 5.70 (4.97 on sunken).
+  // An outline stays an outline: under the pointer and pressed the ink (and the currentcolor
+  // border with it) moves one step to accent-900 over the faint neutral state layer. It never
+  // fills with peach — the owner's "weird color" was an accent-200 slab under orange text.
+  // Worst case, sunken sand: 7.17:1 hover, 6.74:1 pressed.
   &.outline {
-    color: var(--color-accent-500);
+    color: var(--text-accent);
+
+    @include motion(control);
+
+    @include hover {
+      color: var(--text-accent-strong);
+      background-color: var(--state-hover);
+    }
+
+    @include pressed {
+      color: var(--text-accent-strong);
+      background-color: var(--state-pressed);
+    }
+  }
+}
+
+// Ghost — the DS models this as a real variant (transparent, green text, 1.5px green border),
+// not as a modifier. Added alongside `outline` rather than replacing it.
+.ghost {
+  @include interactive-tint;
+
+  background-color: transparent;
+  border: var(--border-width-field) solid var(--border-brand);
+  color: var(--text-brand);
+}
+
+// Inverse — the ghost for a green or dark band (the /buying hero): a parchment label inside a soft
+// sand edge, washed in white under the pointer. Cream on the nav green is 7.0:1; the ring switches
+// to the inverse color because the global primary ring is invisible on green.
+.inverse {
+  @include interactive-tint(inverse);
+
+  background-color: transparent;
+  border: var(--border-width-hairline) solid var(--border-soft);
+  color: var(--text-on-fill-muted);
+
+  &:focus-visible {
+    outline-color: var(--focus-ring-color-inverse);
   }
 }
 
 .dark {
-  @extend .base;
+  @include interactive-fill(dark);
 
-  background-color: var(--color-neutral-900);
-  border-color: var(--color-neutral-900);
-  color: var(--color-white);
-
-  &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    background-color: var(--color-neutral-800);
-    border-color: var(--color-neutral-800);
-  }
+  color: var(--text-on-fill);
 
   &.outline {
-    color: var(--color-neutral-900);
+    @include interactive-tint;
+
+    color: var(--text-primary);
   }
 }
 
+// Light steps along the warm sand ramp (surface-100 / 200 / 300). It used to hover to the cool
+// neutral-200, the only cool gray ground in the app, which read as a gray smudge on sand.
 .light {
-  @extend .base;
+  @include interactive-fill(light);
 
-  background-color: var(--color-surface-100);
-  border-color: var(--color-surface-100);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
-  &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    background-color: var(--color-neutral-200);
-    border-color: var(--color-neutral-200);
-  }
-
+  // The outline form is a NEUTRAL outlined button, not a near-white one. It used to inherit
+  // `color: var(--color-surface-100)`, which is only legible on a dark surface — and both live
+  // call sites (offer-ui's "Decline") sit on a white card, where #faf7f2 text measured 1.07:1.
+  // Dark text on a neutral-600 border reads on every surface we ship: 17.0:1 text and 4.6:1
+  // border on white, 13.1:1 / 3.5:1 on the sand page.
   &.outline {
-    color: var(--color-surface-100);
+    @include interactive-tint;
+
+    color: var(--text-primary);
+    border-color: var(--border-contrast);
   }
 }
 
+// Quiet — no fill, no border, no ink of its own: a dialog's close X, a header's back arrow. The
+// caller's placement class sets the ink (it inherits otherwise) and the glyph size; the wash is
+// the icon's own ink, the same treatment ghost and outline take.
+.quiet {
+  @include interactive-tint;
+
+  background-color: transparent;
+}
+
+// Zero specificity, so a caller's placement class sets the ink without a source-order race.
+:where(.quiet) {
+  color: inherit;
+}
+
+// Danger sits on the DS's maroon destructive ramp (500 / 600 / 700). It used to rest on error-700
+// and brighten to error-500 under the pointer — a danger control that flared bright red.
 .danger {
-  @extend .base;
+  @include interactive-fill(danger);
 
-  background-color: var(--color-error-700);
-  border-color: var(--color-error-700);
-  color: var(--color-white);
-
-  &:hover:not(:disabled),
-  &:focus:not(:disabled) {
-    background-color: var(--color-error-700);
-    border-color: var(--color-error-700);
-  }
+  color: var(--text-on-fill);
 
   &.outline {
-    color: var(--color-error-700);
-  }
-}
+    @include interactive-tint;
 
-// Loading Animation
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-
-  100% {
-    transform: rotate(360deg);
+    color: var(--text-danger);
   }
 }

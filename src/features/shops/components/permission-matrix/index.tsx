@@ -1,5 +1,3 @@
-'use client';
-
 import { HiCheck, HiEye, HiMinus } from 'react-icons/hi';
 import type {
   ShopPermissions,
@@ -10,108 +8,49 @@ import styles from './permission-matrix.module.scss';
 
 interface PermissionMatrixProps {
   permissions: ShopPermissions;
-  disabled: boolean;
 }
 
-const FEATURES: ShopPermissionFeature[] = [
-  'listings',
-  'pricing',
-  'orders',
-  'messaging',
-  'shop_settings',
-  'members',
+/** Each area a role can reach, and what it covers in the dashboard's own words. */
+const FEATURES: { id: ShopPermissionFeature; label: string; covers: string }[] = [
+  { id: 'listings', label: 'Listings', covers: 'The shop’s listings' },
+  { id: 'pricing', label: 'Pricing', covers: 'Offers made to the shop' },
+  { id: 'orders', label: 'Orders', covers: 'Sales, shipping and payouts' },
+  { id: 'messaging', label: 'Messaging', covers: 'The shop’s messages' },
+  { id: 'shop_settings', label: 'Shop Settings', covers: 'Name, photos and description' },
+  { id: 'members', label: 'Members', covers: 'Invites, roles and removing people' },
 ];
 
-const LEVELS: ShopPermissionLevel[] = ['full', 'view', 'none'];
-
-const FEATURE_LABELS: Record<ShopPermissionFeature, string> = {
-  listings: 'Listings',
-  pricing: 'Pricing',
-  orders: 'Orders',
-  messaging: 'Messaging',
-  shop_settings: 'Shop Settings',
-  members: 'Members',
+const LEVELS: Record<ShopPermissionLevel, { label: string; icon: typeof HiCheck }> = {
+  full: { label: 'Full Access', icon: HiCheck },
+  view: { label: 'View Only', icon: HiEye },
+  none: { label: 'No Access', icon: HiMinus },
 };
 
-const LEVEL_LABELS: Record<ShopPermissionLevel, string> = {
-  full: 'Full',
-  view: 'View',
-  none: 'None',
-};
-
-function LevelIcon({ level }: { level: ShopPermissionLevel }) {
-  if (level === 'full') return <HiCheck aria-hidden="true" />;
-  if (level === 'view') return <HiEye aria-hidden="true" />;
-  return <HiMinus aria-hidden="true" />;
-}
-
-export default function PermissionMatrix({
-  permissions,
-  disabled: _disabled, // eslint-disable-line @typescript-eslint/no-unused-vars -- reserved for future custom role editing
-}: PermissionMatrixProps) {
+/**
+ * A role's access, one row per area: what the area is, and one mark saying full access, view
+ * only or no access. It is the same list at every width. From `md` it used to switch to a
+ * four-column table (Feature / Full / View / None) in which every row filled one cell and left
+ * two columns empty: a grid to read across for what one word says.
+ */
+export default function PermissionMatrix({ permissions }: PermissionMatrixProps) {
   return (
-    <div className={styles.matrix}>
-      {/* Mobile: stacked card layout */}
-      <ul className={styles.mobileList} aria-label="Permission matrix">
-        {FEATURES.map((feature) => {
-          const activeLevel = permissions[feature];
-          return (
-            <li key={feature} className={styles.mobileRow}>
-              <span className={styles.mobileFeatureLabel}>{FEATURE_LABELS[feature]}</span>
-              <span
-                className={`${styles.mobileLevelBadge} ${styles[`level-${activeLevel}`]}`}
-                aria-label={`${FEATURE_LABELS[feature]}: ${LEVEL_LABELS[activeLevel]} access`}
-              >
-                <LevelIcon level={activeLevel} />
-                {LEVEL_LABELS[activeLevel]}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-
-      {/* Desktop: grid/table layout */}
-      <div className={styles.table} role="table" aria-label="Permission matrix">
-        <div className={styles.headerRow} role="row">
-          <div className={styles.headerCell} role="columnheader">
-            Feature
-          </div>
-          {LEVELS.map((level) => (
-            <div key={level} className={styles.headerCell} role="columnheader">
-              {LEVEL_LABELS[level]}
-            </div>
-          ))}
-        </div>
-
-        {FEATURES.map((feature) => {
-          const activeLevel = permissions[feature];
-          return (
-            <div key={feature} className={styles.tableRow} role="row">
-              <div className={styles.featureCell} role="cell">
-                {FEATURE_LABELS[feature]}
-              </div>
-              {LEVELS.map((level) => {
-                const isActive = activeLevel === level;
-                return (
-                  <div
-                    key={level}
-                    role="cell"
-                    className={`${styles.levelCell} ${isActive ? styles[`active-${level}`] : styles.inactive}`}
-                    aria-label={`${FEATURE_LABELS[feature]}: ${LEVEL_LABELS[level]} access${isActive ? ' (current)' : ''}`}
-                  >
-                    {isActive && (
-                      <>
-                        <LevelIcon level={level} />
-                        <span className={styles.levelLabel}>{LEVEL_LABELS[level]}</span>
-                      </>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-    </div>
+    <ul className={styles.list} aria-label="Permissions">
+      {FEATURES.map(({ id, label, covers }) => {
+        const level = permissions[id];
+        const { label: levelLabel, icon: Icon } = LEVELS[level];
+        return (
+          <li key={id} className={styles.row}>
+            <span className={styles.area}>
+              <span className={styles.label}>{label}</span>
+              <span className={styles.covers}>{covers}</span>
+            </span>
+            <span className={styles.level} data-level={level}>
+              <Icon aria-hidden="true" />
+              {levelLabel}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

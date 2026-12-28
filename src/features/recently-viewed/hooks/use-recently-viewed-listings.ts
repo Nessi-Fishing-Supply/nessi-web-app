@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { getListingsByIds } from '@/features/listings/services/listing';
+import { getRecommendations } from '@/features/listings/services/recommendation';
 import { useRecentlyViewed } from './use-recently-viewed';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 
@@ -11,9 +11,12 @@ export function useRecentlyViewedListings(): { listings: ListingWithPhotos[]; is
   const ids = items.map((item) => item.listingId);
   const sortedIds = [...ids].sort();
 
+  // Through the strips endpoint: the server leaves out the reader's own listings and gear they
+  // already bought, as every other strip does.
   const { data, isLoading } = useQuery({
     queryKey: ['recently-viewed-listings', sortedIds],
-    queryFn: () => getListingsByIds(ids),
+    queryFn: async () =>
+      (await getRecommendations({ context: 'recently_viewed', listingIds: ids })).listings,
     enabled: ids.length > 0,
   });
 

@@ -1,0 +1,88 @@
+@use '@/styles/ds' as *;
+
+/* The fill is `--fill-accent-strong` (accent-700), the first accent step that clears 3:1 on every warm surface
+   (see rating-display.module.scss for the measurements). Filled and empty differ by glyph form,
+   solid against outline, so the choice survives grayscale. */
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.legend {
+  margin-bottom: var(--spacing-200);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.row {
+  @include cluster(var(--spacing-50));
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+}
+
+.radio {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-300);
+  font-size: var(--font-size-1000);
+  color: var(--text-warm-muted);
+  cursor: pointer;
+  transition:
+    color var(--motion-quick) var(--ease-standard),
+    transform var(--motion-quick) var(--ease-standard);
+
+  @include pressed;
+}
+
+.filled {
+  color: var(--fill-accent-strong);
+}
+
+.radio:focus-visible + .star {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+// An empty star steps one tone darker along its own sand ramp on hover. No scale (it used to grow
+// to 1.08, which nudged its neighbors).
+.star:not(.filled) {
+  @include hover {
+    color: var(--text-warm);
+  }
+}
+
+.fieldset:disabled .star {
+  cursor: default;
+  opacity: var(--opacity-disabled);
+}
+
+.caption {
+  margin-left: var(--spacing-200);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-500);
+  color: var(--text-secondary);
+}
+
+.error {
+  @include text-error(var(--font-size-400));
+
+  margin-top: var(--spacing-200);
+}

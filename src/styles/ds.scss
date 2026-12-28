@@ -1,0 +1,39 @@
+////////////////////////////////////////////////////////////////////////////////////////////////////
+/// The design-system entry — the ONE `@use` a stylesheet makes
+////////////////////////////////////////////////////////////////////////////////////////////////////
+///
+///   @use '@/styles/ds' as *;
+///
+/// It forwards every mixin and the breakpoint scale. It emits no CSS: the tokens themselves are
+/// custom properties on `:root`, emitted once by globals.scss from tokens.scss, and a module reads
+/// them with `var(--…)`. stylelint `nessi/ds-entry-only` rejects any other `@use` / `@import` of
+/// src/styles from a component or page stylesheet.
+///
+/// What each file holds (signatures are documented at the top of each file):
+///   breakpoints   breakpoint($name) — the only way to write a media query
+///   typography    page-title, display-title, section-title, band-title, card-title,
+///                 dialog-title, micro-label, chip-label
+///   text          truncate, line-clamp, meta-text, text-error
+///   field         field, field-label, field-shell, field-disabled, field-help, field-error
+///   layout        stack, cluster, section-header, centered-state, sticky-action-bar,
+///                 dashboard-page, dashboard-form-page
+///   surface       surface-card, hairline
+///   list          list-reset, scroll-row, snap-to-focus
+///   control       button-reset, icon-button, spinner
+///   a11y          visually-hidden, visually-hidden-focusable
+///   touch-target  touch-target — a 44px hit area around a smaller control
+///   interaction   hover, pressed, motion, interactive-*, link-underline, field-border, … (every
+///                 hover, press, focus ring and state transition; the only place `:hover` is written)
+
+@forward 'mixins/breakpoints';
+@forward 'mixins/typography';
+@forward 'mixins/text';
+@forward 'mixins/field';
+@forward 'mixins/layout';
+@forward 'mixins/surface';
+@forward 'mixins/list';
+@forward 'mixins/control';
+@forward 'mixins/a11y';
+@forward 'mixins/touch-target';
+@forward 'mixins/interaction';
+@forward 'mixins/tabs';

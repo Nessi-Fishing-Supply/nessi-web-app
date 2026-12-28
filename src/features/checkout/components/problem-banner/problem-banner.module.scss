@@ -1,0 +1,75 @@
+@use '@/styles/ds' as *;
+
+.banner {
+  @include cluster(var(--spacing-300), $align: flex-start);
+  @include surface-card(var(--surface-error));
+  @include hairline(all, var(--border-error-soft));
+}
+
+.icon {
+  flex-shrink: 0;
+  font-size: var(--font-size-900);
+  color: var(--text-error);
+}
+
+.body {
+  @include stack(var(--spacing-300));
+
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-error);
+}
+
+.list {
+  @include list-reset;
+  @include stack(var(--spacing-200));
+
+  li {
+    @include stack(var(--spacing-50));
+  }
+}
+
+.itemTitle {
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+}
+
+.reason {
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+}
+
+.actions {
+  @include cluster(var(--spacing-400), $wrap: true);
+}
+
+.cartLink {
+  @include cluster(null);
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+}

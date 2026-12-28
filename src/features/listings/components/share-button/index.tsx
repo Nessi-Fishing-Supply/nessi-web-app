@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import { HiOutlineShare } from 'react-icons/hi';
+import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
 import styles from './share-button.module.scss';
 
@@ -29,26 +30,26 @@ export default function ShareButton({ listingId, listingTitle }: Props) {
       await navigator.clipboard.writeText(url);
       showToast({
         type: 'success',
-        message: 'Link copied!',
+        message: 'Link Copied',
         description: 'The listing URL has been copied to your clipboard.',
       });
     } catch {
       showToast({
         type: 'error',
-        message: 'Unable to copy link',
-        description: 'Please copy the URL from your browser address bar.',
+        message: 'Couldn’t copy the link',
+        description: 'Copy the URL from your browser address bar.',
       });
     }
   }, [listingId, listingTitle, showToast]);
 
   return (
-    <button
-      type="button"
+    <Button
+      iconOnly
+      variant="quiet"
       className={styles.shareButton}
       onClick={handleShare}
-      aria-label="Share this listing"
-    >
-      <HiOutlineShare aria-hidden="true" />
-    </button>
+      ariaLabel="Share This Listing"
+      icon={<HiOutlineShare aria-hidden="true" />}
+    />
   );
 }

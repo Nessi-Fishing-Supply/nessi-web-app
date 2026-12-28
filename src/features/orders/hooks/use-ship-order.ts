@@ -23,7 +23,7 @@ export function useShipOrder({ onSuccess, onError }: UseShipOrderOptions = {}) {
       onSuccess?.();
     },
     onError: (error) => {
-      onError?.(error instanceof Error ? error : new Error('Failed to ship order'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t ship order'));
     },
   });
 }

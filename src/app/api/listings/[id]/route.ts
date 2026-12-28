@@ -1,7 +1,23 @@
 import { createClient } from '@/libs/supabase/server';
+import { settleListingOffersServer } from '@/features/messaging/services/settle-listing-offers';
+import { canManageListing } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
-import { scanText, logModerationFlag } from '@/libs/moderation';
+import { findRefusedField, scanText, logModerationFlag } from '@/libs/moderation';
+import { LISTING_TEXT_FIELDS } from '@/features/listings/constants/moderated-fields';
+import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
+import {
+  findChangedListingProblem,
+  listingRowToWizardData,
+} from '@/features/listings/validations/listing';
 import { NextResponse } from 'next/server';
+import {
+  cleanupExpiredReservationsServer,
+  getLiveCheckoutHoldServer,
+} from '@/features/reservations/services/reservation-server';
+import {
+  CHECKOUT_HOLD_CODE,
+  CHECKOUT_HOLD_MESSAGE,
+} from '@/features/reservations/utils/checkout-hold';
 
 function parseStoragePath(publicUrl: string): string | null {
   try {
@@ -13,6 +29,14 @@ function parseStoragePath(publicUrl: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** A buyer's live checkout hold refuses the seller's delete (`utils/checkout-hold.ts`). */
+function checkoutHoldResponse() {
+  return NextResponse.json(
+    { error: CHECKOUT_HOLD_MESSAGE, code: CHECKOUT_HOLD_CODE },
+    { status: 409, headers: AUTH_CACHE_HEADERS },
+  );
 }
 
 // Returns the full details of a single listing, including photos.
@@ -40,7 +64,7 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
         data: { user },
       } = await supabase.auth.getUser();
 
-      if (!user || listing.seller_id !== user.id) {
+      if (!user || !(await canManageListing(user.id, listing))) {
         return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
       }
     }
@@ -48,7 +72,7 @@ export async function GET(_: Request, context: { params: Promise<{ id: string }>
     return NextResponse.json(listing);
   } catch (error) {
     console.error('Error fetching listing:', error);
-    return NextResponse.json({ error: 'Failed to fetch listing' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch listing' }, { status: 500 });
   }
 }
 
@@ -71,7 +95,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 
     const { data: existing, error: fetchError } = await supabase
       .from('listings')
-      .select('seller_id')
+      .select('*, listing_photos(id)')
       .eq('id', id)
       .is('deleted_at', null)
       .single();
@@ -83,7 +107,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       );
     }
 
-    if (existing.seller_id !== user.id) {
+    if (!(await canManageListing(user.id, existing))) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
@@ -112,40 +136,73 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       'length_inches',
       'width_inches',
       'height_inches',
+      'attributes',
+      'local_pickup',
     ] as const;
 
-    const filteredBody = Object.fromEntries(
+    const whitelisted = Object.fromEntries(
       Object.entries(body).filter(([key]) => (ALLOWED_FIELDS as readonly string[]).includes(key)),
     );
 
-    if (Object.keys(filteredBody).length === 0) {
+    if (Object.keys(whitelisted).length === 0) {
       return NextResponse.json(
         { error: 'No valid fields to update' },
         { status: 400, headers: AUTH_CACHE_HEADERS },
       );
     }
 
-    // Text moderation: scan title and description if present
+    // Gear attributes are checked against the category's schema; a category change clears them.
+    const checked = checkListingWriteFields(
+      whitelisted,
+      (existing as { category?: string | null }).category ?? null,
+    );
+    if (!checked.ok) {
+      return NextResponse.json(
+        { error: checked.error },
+        { status: 400, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    const filteredBody = checked.fields;
+
+    // First, so refused language is always recorded, whatever else is wrong with the write.
+    const refused = findRefusedField(filteredBody, {
+      labels: LISTING_TEXT_FIELDS,
+      context: 'listing',
+      memberId: user.id,
+      sourceId: id,
+    });
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+    }
+
+    // A live listing stays one the wizards would publish: the same per-step check the edit wizard
+    // runs, refusing what this write breaks (a cleared weight, an empty price) but not an older
+    // gap it leaves alone. Drafts are allowed to be incomplete.
+    if (existing.status === 'active' || existing.status === 'reserved') {
+      const photoCount = (existing.listing_photos ?? []).length;
+      const before = listingRowToWizardData({ ...existing, photoCount });
+      const after = listingRowToWizardData({
+        ...existing,
+        ...(filteredBody as Partial<typeof existing>),
+        photoCount,
+      });
+      const problem = findChangedListingProblem(before, after);
+      if (problem) {
+        const [field, message] = Object.entries(problem.errors)[0];
+        return NextResponse.json(
+          { error: message, field, step: problem.step },
+          { status: 400, headers: AUTH_CACHE_HEADERS },
+        );
+      }
+    }
+
+    // Contact details are taken out of the title and description if present
     const textFields = ['title', 'description'] as const;
     for (const field of textFields) {
       const value = filteredBody[field];
       if (typeof value !== 'string' || value.trim().length === 0) continue;
 
       const scanResult = scanText(value, 'listing');
-
-      if (scanResult.action === 'block') {
-        void logModerationFlag({
-          memberId: user.id,
-          context: 'listing',
-          action: 'block',
-          originalContent: scanResult.originalContent,
-          sourceId: id,
-        });
-        return NextResponse.json(
-          { error: `The ${field} contains content that violates our community guidelines.` },
-          { status: 422, headers: AUTH_CACHE_HEADERS },
-        );
-      }
 
       if (scanResult.action === 'redact') {
         filteredBody[field] = scanResult.filteredContent;
@@ -169,7 +226,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     if (updateError) {
       console.error('Listing update error:', updateError);
       return NextResponse.json(
-        { error: 'Failed to update listing' },
+        { error: 'Couldn’t update listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -185,7 +242,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     if (error) {
       console.error('Listing refetch error:', error);
       return NextResponse.json(
-        { error: 'Failed to update listing' },
+        { error: 'Couldn’t update listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -194,7 +251,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
   } catch (error) {
     console.error('Error updating listing:', error);
     return NextResponse.json(
-      { error: 'Failed to update listing' },
+      { error: 'Couldn’t update listing' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -219,7 +276,7 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
 
     const { data: existing, error: fetchError } = await supabase
       .from('listings')
-      .select('seller_id')
+      .select('seller_id, shop_id, status')
       .eq('id', id)
       .is('deleted_at', null)
       .single();
@@ -231,12 +288,47 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
       );
     }
 
-    if (existing.seller_id !== user.id) {
+    if (!(await canManageListing(user.id, existing))) {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
       );
     }
+
+    // A buyer's live checkout hold blocks the delete: they may be paying right now.
+    if (await getLiveCheckoutHoldServer(id)) return checkoutHoldResponse();
+    if (existing.status === 'reserved') {
+      // The hold lapsed but no sweep has run: the sweep reverts the listing to `active`.
+      await cleanupExpiredReservationsServer();
+    }
+
+    // Soft-delete first, conditional on no hold: `try_reserve_listing()` sets `reserved` under a
+    // row lock, so a hold taken since the check above makes this match nothing. Photos go only
+    // once the listing is really gone.
+    const { data: deleted, error } = await supabase
+      .from('listings')
+      .update({ deleted_at: new Date().toISOString(), status: 'deleted' })
+      .eq('id', id)
+      .in('status', ['draft', 'active', 'archived', 'sold'])
+      .select('id');
+
+    if (error) {
+      console.error('Listing delete error:', error);
+      return NextResponse.json(
+        { error: 'Couldn’t delete listing' },
+        { status: 500, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    if (!deleted?.length) {
+      if (await getLiveCheckoutHoldServer(id)) return checkoutHoldResponse();
+      return NextResponse.json(
+        { error: 'This listing changed. Refresh and try again.' },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+
+    // Off the market: its open offers have ended, and their notifications should say so.
+    await settleListingOffersServer(id, 'unavailable');
 
     // Clean up listing photos from storage (best-effort)
     try {
@@ -265,24 +357,11 @@ export async function DELETE(_: Request, context: { params: Promise<{ id: string
       console.error('Listing storage cleanup error (non-blocking):', storageError);
     }
 
-    const { error } = await supabase
-      .from('listings')
-      .update({ deleted_at: new Date().toISOString(), status: 'deleted' })
-      .eq('id', id);
-
-    if (error) {
-      console.error('Listing delete error:', error);
-      return NextResponse.json(
-        { error: 'Failed to delete listing' },
-        { status: 500, headers: AUTH_CACHE_HEADERS },
-      );
-    }
-
     return NextResponse.json({ success: true }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
     console.error('Error deleting listing:', error);
     return NextResponse.json(
-      { error: 'Failed to delete listing' },
+      { error: 'Couldn’t delete listing' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

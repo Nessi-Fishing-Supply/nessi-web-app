@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     }
     console.error('Error creating flag:', error);
     return NextResponse.json(
-      { error: 'Failed to create flag' },
+      { error: 'Couldn’t create flag' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

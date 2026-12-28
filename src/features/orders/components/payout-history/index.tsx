@@ -1,17 +1,11 @@
 'use client';
 
-import Link from 'next/link';
-import { formatPrice } from '@/features/shared/utils/format';
+import IntentLink from '@/components/navigation/intent-link';
+import { formatPriceExact } from '@/features/shared/utils/format';
 import { usePayoutHistory } from '@/features/orders/hooks/use-payout-history';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import styles from './payout-history.module.scss';
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
+import { formatDate } from '@/features/shared/utils/dates';
 
 export default function PayoutHistory() {
   const { data, isLoading } = usePayoutHistory();
@@ -21,9 +15,11 @@ export default function PayoutHistory() {
     return (
       <div className={styles.container}>
         <h2 className={styles.heading}>Payout History</h2>
-        <div className={styles.skeleton} />
-        <div className={styles.skeleton} />
-        <div className={styles.skeleton} />
+        <SkeletonGroup className={styles.skeletonList} label="Loading your payout history">
+          <Skeleton height="thumb-sm" radius="sm" />
+          <Skeleton height="thumb-sm" radius="sm" />
+          <Skeleton height="thumb-sm" radius="sm" />
+        </SkeletonGroup>
       </div>
     );
   }
@@ -32,7 +28,7 @@ export default function PayoutHistory() {
     return (
       <div className={styles.container}>
         <h2 className={styles.heading}>Payout History</h2>
-        <p className={styles.empty}>No payouts yet</p>
+        <p className={styles.empty}>No Payouts Yet</p>
       </div>
     );
   }
@@ -66,19 +62,24 @@ export default function PayoutHistory() {
                 <td>{formatDate(t.createdAt)}</td>
                 <td>
                   {t.orderId ? (
-                    <Link href={`/dashboard/orders/${t.orderId}`} className={styles.orderLink}>
-                      View order
-                    </Link>
+                    // A payout is for a sale: it opens in the seller's Sales, where every other
+                    // link to a sale goes. (`/dashboard/orders/<id>` is not a route.)
+                    <IntentLink
+                      href={`/dashboard/sales?orderId=${encodeURIComponent(t.orderId)}`}
+                      className={styles.orderLink}
+                    >
+                      View Order
+                    </IntentLink>
                   ) : (
                     <span className={styles.noOrder}>—</span>
                   )}
                 </td>
-                <td className={styles.alignRight}>{formatPrice(t.amount)}</td>
+                <td className={styles.alignRight}>{formatPriceExact(t.amount)}</td>
                 <td className={`${styles.alignRight} ${styles.feeCell}`}>
-                  {t.nessiFeeCents > 0 ? `-${formatPrice(t.nessiFeeCents)}` : '—'}
+                  {t.nessiFeeCents > 0 ? `-${formatPriceExact(t.nessiFeeCents)}` : '—'}
                 </td>
                 <td className={`${styles.alignRight} ${styles.netCell}`}>
-                  {formatPrice(t.netAmount)}
+                  {formatPriceExact(t.netAmount)}
                 </td>
               </tr>
             ))}

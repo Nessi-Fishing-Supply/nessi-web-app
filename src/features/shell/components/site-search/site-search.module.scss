@@ -1,0 +1,207 @@
+@use '@/styles/ds' as *;
+
+/* Below lg: icon-then-row disclosure on the green bar. The <form> itself carries no visual
+   chrome and no layout weight beyond the 44px toggle — the expanded row is an overlay (see .row
+   below), so this element's own in-flow footprint never changes between collapsed and expanded.
+   At lg and up the toggle is gone and the row is a permanent field in the bar (see the lg
+   overrides on .toggle, .row, .inner and .field). */
+.form {
+  @include cluster(null);
+
+  @include breakpoint(lg) {
+    width: 100%;
+    min-width: 0;
+
+    /* lg: the field is always there, so there is nothing to toggle. Two classes, so it outranks
+       the Button's own display whatever order the chunks load in. */
+    .toggle {
+      display: none;
+    }
+  }
+
+  /* Deliberately NOT position: relative. .row (below) is position: absolute with
+     top: 100%, and it must resolve that against .header — the sticky TopBar,
+     the nearest positioned ancestor — not against this form. top-bar.module.scss
+     carries the same guard, as a comment, on .brandRow and .actions: nothing
+     between .row and .header may become a positioned ancestor, or the row stops
+     tracking the bar's bottom edge. */
+}
+
+/* The quiet icon Button; this class sets the ink, the glyph and the bar's white wash. */
+.toggle {
+  flex-shrink: 0;
+  color: var(--text-on-fill); /* 9.96:1 on --surface-nav */
+
+  > svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
+  }
+
+  // The one white wash on the green bar: 10% hover, 16% pressed.
+  @include interactive-tint(inverse);
+
+  &:focus-visible {
+    /* The global :focus-visible ring (globals.scss) is --color-primary-500, which
+       IS --surface-nav (#1e4a40) — 1:1 on this bar, invisible. This override is
+       mandatory, matching the same pattern already used by the brand link and
+       the light-tone cart icon. */
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* ── Expanded row: an overlay, never a push ──
+   position: absolute so this paints OVER page content below the bar instead of
+   pushing it down. --shell-top-inset (and every sticky column keyed to it — the
+   SideNav, five sticky page columns) is derived from the 56px bar alone; if this
+   row pushed instead, the bar's effective height would change while it's open
+   and every one of those offsets would be wrong for as long as it stayed open. */
+.row {
+  /* Hidden until the phone toggle expands it (data-expanded); always shown at lg. */
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: var(--spacing-300) var(--spacing-400);
+  background: var(--surface-page);
+  box-shadow: var(--shadow-200); /* ours — the DS's row sits in-flow and needs none */
+  animation: search-row-in var(--duration-200) var(--easing-out);
+
+  &[data-expanded='true'] {
+    display: block;
+  }
+
+  /* Horizontal padding tracks .brandRow's own padding step at each breakpoint, so
+     the field's edges line up with the wordmark / actions above it. */
+  @include breakpoint(md) {
+    padding-inline: var(--spacing-600);
+  }
+
+  /* lg: no longer an overlay. The row stops being a drop-down sheet and becomes the bar's own
+     field — in flow, no ground of its own, no shadow, no entrance animation. */
+  @include breakpoint(lg) {
+    display: block;
+    position: static;
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: none;
+  }
+}
+
+@keyframes search-row-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing-100) * -1));
+  }
+}
+
+.inner {
+  /* Anchors the suggestions popup's absolute positioning (desktop-search-dropdown's
+     own .dropdown is `position: absolute; top: 100%`). */
+  position: relative;
+
+  @include breakpoint(md) {
+    max-width: var(--width-search-dropdown);
+    margin-inline: auto;
+  }
+
+  @include breakpoint(lg) {
+    max-width: none;
+    margin-inline: 0;
+  }
+}
+
+.field {
+  @include cluster(var(--spacing-200));
+
+  height: var(--height-btn-md); /* 44 — a real tap target, not the DS's ~33px pill */
+  padding-inline: var(--spacing-300);
+  border: var(--border-width-hairline) solid var(--border-field); /* 3.81:1 — the DS's own pill/row pair is 1.15:1 */
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+
+  @include motion(control, box-shadow);
+
+  /* Active: the field brightens a step and takes a soft halo, with no hard ring. It used to draw
+     a solid 2px outline against its own 1px border, two hard lines around a pill. The caret, the
+     lighter ground and the halo together are the focus signal; the halo alone is 3:1 or better on
+     both grounds it lands on (green ink at 28% on the light row, white at 45% on the forest bar). */
+  &:focus-within {
+    @include field-focus(soft);
+
+    background: var(--surface-overlay);
+
+    @include breakpoint(lg) {
+      @include field-focus(soft-inverse);
+    }
+  }
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary); /* 11.36:1 */
+
+  /* 16px, not the DS's 13px: below 16px iOS/iPadOS zooms the page on focus. */
+  font-size: var(--font-size-750);
+  line-height: var(--line-height-100);
+  appearance: none;
+
+  /* A hint that does not fit ends in an ellipsis, not half a letter (the bar at 1024). */
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    /* 6.82:1 — the DS's own #7a6e62 placeholder is 3.31:1, fails AA for text. */
+    color: var(--text-warm);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+/* Quiet icon Buttons inside the field: the warm ink and the 16px glyph. */
+.clear,
+.submit {
+  flex-shrink: 0;
+  color: var(--text-warm-muted);
+
+  > svg {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+}
+
+/* The two discs sit flush in the ends of the pill: each cancels the field's own inline padding,
+   so the glyph is the same distance from either end. The magnifier leads (and gives back part of
+   the gap so the text does not start a disc and a half in). */
+.submit {
+  order: -1;
+  margin-inline: calc(var(--spacing-300) * -1) calc(var(--spacing-200) * -1);
+}
+
+.clear {
+  margin-inline-end: calc(var(--spacing-300) * -1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    animation: none;
+  }
+
+  .toggle {
+    transition: none;
+  }
+}

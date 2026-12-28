@@ -1,0 +1,104 @@
+@use '@/styles/ds' as *;
+
+// The directory's toolbar. It dims while the server answers a change.
+.controls {
+  @include stack(var(--spacing-300));
+
+  transition: opacity var(--motion-settle) var(--ease-standard);
+
+  &[aria-busy='true'] {
+    opacity: var(--opacity-muted);
+  }
+}
+
+// A phone: the count and the Verified switch share a row, the sort takes the next one whole.
+// From md: one row, the count on the cards' left edge and the sort ending on their right edge.
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-200) var(--spacing-400);
+
+  @include breakpoint(md) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--spacing-700);
+  }
+}
+
+.count {
+  @include cluster(var(--spacing-200), $wrap: true);
+
+  margin: 0;
+  font-size: var(--font-size-600);
+  color: var(--text-secondary);
+}
+
+.clear {
+  @include button-reset;
+  @include link-underline(prose);
+  @include focus-ring;
+
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-200);
+  border-radius: var(--radius-200);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand-deep);
+}
+
+// The shared switch row, at toolbar scale: its label sits beside the switch, not across from it.
+.verified {
+  gap: var(--spacing-300);
+}
+
+.sort {
+  @include cluster;
+
+  grid-column: 1 / -1;
+
+  @include breakpoint(md) {
+    grid-column: auto;
+  }
+}
+
+.sortLabel {
+  @include meta-text(var(--font-size-600));
+
+  flex: none;
+}
+
+.selectWrap {
+  @include cluster(null);
+
+  position: relative;
+  flex: 1;
+}
+
+// The browse toolbar's sort (`SortSelect`), with this page's options.
+.select {
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-800) var(--spacing-200) var(--spacing-300);
+  border: var(--border-width-hairline) solid var(--border-control);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-overlay);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-750);
+  color: var(--text-primary);
+  appearance: none;
+  cursor: pointer;
+
+  @include field-border;
+
+  &:focus-visible {
+    @include field-focus;
+  }
+}
+
+.chevron {
+  position: absolute;
+  right: var(--spacing-300);
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  color: var(--text-secondary);
+  pointer-events: none;
+}

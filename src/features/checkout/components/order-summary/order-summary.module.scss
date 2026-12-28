@@ -1,0 +1,80 @@
+@use '@/styles/ds' as *;
+
+/* The cart's summary card, same surface, radius and rhythm, so the two read as one purchase. */
+
+.summary {
+  @include stack(var(--spacing-400));
+  @include surface-card(
+    var(--surface-overlay),
+    $radius: var(--radius-600),
+    $padding: var(--spacing-500),
+    $border: true
+  );
+}
+
+.heading {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.rows {
+  @include stack(var(--spacing-300));
+
+  margin: 0;
+}
+
+.row {
+  @include cluster(var(--spacing-300), $justify: space-between, $align: baseline);
+
+  font-size: var(--font-size-600);
+
+  dt {
+    color: var(--text-secondary);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--font-weight-600);
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+
+    &.free {
+      color: var(--text-success-strong);
+    }
+  }
+}
+
+.total {
+  @include hairline(top);
+
+  padding-top: var(--spacing-300);
+
+  dt {
+    font-size: var(--font-size-700);
+    font-weight: var(--font-weight-600);
+    color: var(--text-primary);
+  }
+
+  dd {
+    font-size: var(--font-size-900);
+    font-weight: var(--font-weight-700);
+  }
+}
+
+/* Below lg the step's action sits in the bottom bar, so the card does not repeat it. */
+.action {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: block;
+  }
+}
+
+.note {
+  @include meta-text(var(--font-size-400));
+
+  margin: 0;
+  line-height: var(--line-height-400);
+}

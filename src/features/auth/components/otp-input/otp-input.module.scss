@@ -1,110 +1,108 @@
+@use '@/styles/ds' as *;
+
 .container {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-600));
+
   align-items: center;
-  gap: var(--spacing-600);
 }
 
 .emailText {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  @include meta-text(var(--font-size-500));
+
   text-align: center;
 }
 
 .emailAddress {
-  font-weight: 700;
-  color: var(--color-neutral-900);
+  font-weight: var(--font-weight-700);
+  color: var(--text-primary);
 }
 
-.instructions {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
-  text-align: center;
-}
-
+// Mobile-first: OTP_LENGTH boxes must fit a 320-375px viewport, so boxes flex to
+// the available width at the base breakpoint and take fixed sizes from tablet up.
 .digitGroup {
-  display: flex;
-  flex-direction: row;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-100), $justify: center, $align: null);
+
+  width: 100%;
+
+  @include breakpoint(md) {
+    gap: var(--spacing-200);
+    width: auto;
+  }
 }
 
 .digitInput {
-  width: 48px;
-  height: 56px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: var(--spacing-800);
+  height: var(--height-input);
   text-align: center;
-  font-size: var(--font-size-1000);
+  font-size: var(--font-size-900);
   font-family: var(--font-family-sans);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   background: transparent;
-  border: 2px solid var(--color-neutral-400);
-  border-radius: var(--radius-300);
+  border: var(--border-width-strong) solid var(--border-control);
+  border-radius: var(--radius-control);
   outline: none;
-  transition: var(--transition-color);
 
   &:focus {
-    border-color: var(--color-primary-500);
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 0;
+    @include field-focus;
   }
 
-  &:hover:not(:focus) {
-    border-color: var(--color-primary-400);
+  // Hover darkens the border one step; green is reserved for focus.
+  @include field-border;
+
+  @include breakpoint(md) {
+    flex: 0 0 var(--height-input);
+    max-width: var(--height-input);
+    height: var(--height-input-lg);
+    font-size: var(--font-size-1000);
   }
 }
 
 .digitInputError {
-  border-color: var(--color-error-500);
+  border-color: var(--border-error);
 
   &:focus {
-    border-color: var(--color-error-500);
-    outline-color: var(--color-error-500);
+    @include field-focus(error);
   }
 }
 
 .error {
   font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  color: var(--text-error);
   text-align: center;
 }
 
 .resendContainer {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
 }
 
 .resendButton {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-primary-500);
-  text-decoration: underline;
-  cursor: pointer;
-  transition: var(--transition-color);
+  @include button-reset;
 
-  &:hover:not(:disabled) {
-    color: var(--color-primary-700);
-  }
+  font-size: var(--font-size-500);
+  color: var(--text-brand);
+
+  @include link-underline(prose);
 
   &:disabled {
-    color: var(--color-neutral-500);
-    text-decoration: none;
+    color: var(--text-secondary);
+    text-decoration-line: none;
     cursor: not-allowed;
   }
 }
 
 .cooldownText {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  @include meta-text(var(--font-size-500));
 }
 
 .spinner {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--spacing-200);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
+  @include cluster($justify: center);
+  @include meta-text(var(--font-size-500));
+
+  // The status region is always mounted (a live region must exist before its text changes). While
+  // it is empty it is taken out of the flow so it adds no gap to the column.
+  &:empty {
+    position: absolute;
+  }
 }

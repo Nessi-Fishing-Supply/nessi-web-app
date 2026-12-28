@@ -1,197 +1,348 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Listing Performance Row — Design System v1 (Dashboard)
+///
+/// DS anatomy: 52px square thumbnail at 6px radius, 13px semibold truncated title, a metric line
+/// (views, watching, age), a 14px bold price and a status pill. The numbers do NOT grow with the
+/// viewport — the DS pairs a 13px title with a 14px price deliberately, so the price reads as a
+/// peer of the title rather than a focal point.
+////////////////////
 
 .row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  background-color: var(--color-white);
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius-300);
-  border: 1px solid var(--color-neutral-200);
+
+  /* The ground the swipe panel is revealed against. */
+  background-color: var(--surface-raised);
+}
+
+////////////////////
+/// Swipe-to-reveal (mobile)
+///
+/// The DS's mobile affordance: drag the row left to expose edit and delete. It is touch-only by
+/// nature, so the overflow menu stays as the keyboard and pointer equivalent, and the panel is
+/// `inert` while closed so it never appears in the tab order or the accessibility tree.
+////////////////////
+
+.swipeActions {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: flex;
+
+  /* Shut, the panel is not painted at all: the surface's rounded corners and a sold row's
+     translucent content would otherwise show a sliver of red Delete behind every row. */
+  visibility: hidden;
+
+  &[data-revealed] {
+    visibility: visible;
+  }
+
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
+.swipeEdit,
+.swipeDelete {
+  @include button-reset;
+  @include stack(var(--spacing-50));
+
+  align-items: center;
+  justify-content: center;
+  width: var(--spacing-1000);
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-600);
+  text-decoration: none;
+
+  /* White ink on a saturated fill. */
+  color: var(--text-on-fill);
+
+  > svg {
+    width: var(--size-icon-300);
+    height: var(--size-icon-300);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--text-primary);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+}
+
+/* 9.96:1 */
+.swipeEdit {
+  background-color: var(--fill-primary);
+}
+
+/* 6.47:1 */
+.swipeDelete {
+  background-color: var(--fill-error);
+}
+
+////////////////////
+/// The row surface — the layer that slides
+////////////////////
+
+.surface {
+  @include cluster(var(--spacing-300));
+  @include surface-card(
+    var(--surface-overlay),
+    var(--radius-300),
+    var(--spacing-300),
+    $border: true
+  );
+
+  position: relative;
+  transition: transform var(--duration-200) var(--easing-out);
+
+  /* Vertical scrolling stays with the page; horizontal movement is ours. */
+  touch-action: pan-y;
 
   @include breakpoint(md) {
     gap: var(--spacing-400);
     padding: var(--spacing-300) var(--spacing-400);
+
+    /* The swipe panel is mobile-only, so the surface never sits offset on a wide viewport. */
+    transform: none !important;
   }
+}
+
+/* While a finger is on the row the transform must track it exactly, with no easing behind it. */
+.dragging {
+  transition: none;
 }
 
 .thumbnail {
   position: relative;
+  display: block;
   flex-shrink: 0;
-  width: 60px;
-  height: 60px;
-  border-radius: var(--radius-100);
-  overflow: hidden;
-  background-color: var(--color-neutral-100);
 
-  @include breakpoint(md) {
-    width: 80px;
-    height: 80px;
-  }
+  /* DS 52px. Composed from real steps (48 + 4) rather than a raw value. */
+  width: calc(var(--spacing-900) + var(--spacing-100));
+  height: calc(var(--spacing-900) + var(--spacing-100));
+  border-radius: var(--radius-200);
+  overflow: hidden;
+  background-color: var(--surface-neutral-soft);
 }
 
 .thumbnailEmpty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  @include cluster(null, center);
+
   width: 100%;
   height: 100%;
-  background-color: var(--color-neutral-200);
+  background-color: var(--surface-neutral);
+
+  /* The empty glyph is decorative, but it still clears the 3:1 non-text floor at 7.20:1. */
+  color: var(--text-secondary);
+
+  > svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
+  }
 }
 
 .info {
+  @include stack(var(--spacing-50));
+
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-}
-
-.thumbnailLink {
-  flex-shrink: 0;
-  border-radius: var(--radius-100);
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
 }
 
 .title {
   margin: 0;
   font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: var(--font-weight-600);
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-700);
-  }
-}
+  @include truncate;
 
-.titleLink {
-  font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-900);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
   text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   display: block;
 
-  &:hover {
-    color: var(--color-primary-500);
-  }
+  // Underline on hover and focus; the color stays near-black (it used to turn green, 15.95 to
+  // 9.32:1).
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-700);
-  }
-}
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-100);
-}
-
-.stat {
-  font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
-}
-
-.draftLink {
-  font-size: var(--font-size-200);
-  font-weight: 500;
-  color: var(--color-primary-500);
-  text-decoration: none;
-
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
-.actions {
-  display: flex;
-  flex-direction: column;
+/* The title link clips its text (ellipsis), so a ::after hit area would be cut off. Padding paired
+   with an equal negative margin grows the tappable box past 44px without moving anything
+   (audit A-M10: it measured 134x17). */
+a.title {
+  padding-block: var(--spacing-400);
+  margin-block: calc(var(--spacing-400) * -1);
+}
+
+////////////////////
+/// Metrics — views, watching, age, in the DS's order and rendered unconditionally.
+/// A zero is information: "0 views" is exactly what a seller opens this page to find out.
+////////////////////
+
+/* The stats line (MetaLine). neutral-500 is 2.53:1 on --surface-overlay, under the 4.5:1 floor;
+   --text-secondary is 7.63:1. The middot inherits it: aria-hidden does not exempt visible text from
+   1.4.3, a sanctioned departure from the DS's lighter separator. */
+.metrics {
+  @include meta-text(var(--font-size-300));
+
+  line-height: var(--line-height-200);
+}
+
+////////////////////
+/// Trailing — price and status pill, a distinct block rather than stats in the metric line.
+////////////////////
+
+.trailing {
+  @include stack(var(--spacing-100));
+
   align-items: flex-end;
-  gap: var(--spacing-100);
   flex-shrink: 0;
-
-  @include breakpoint(md) {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--spacing-300);
-  }
 }
 
 .price {
-  font-size: var(--font-size-700);
-  font-weight: 700;
-  color: var(--color-neutral-900);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
   background: none;
   border: none;
   padding: 0;
-  cursor: default;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-900);
-  }
+  white-space: nowrap;
 }
 
 .priceEditable {
-  cursor: pointer;
-  position: relative;
+  @include cluster(var(--spacing-100));
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-500);
+  display: inline-flex;
+  position: relative;
+  cursor: pointer;
+
+  /* The visible control is one line tall; this widens what a thumb can hit to 44px without
+     making the row taller. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--spacing-300) * -1) calc(var(--spacing-200) * -1);
   }
 
+  // The price underlines; the color never changes.
+  @include link-underline;
+
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
+/* Placement, ink and glyph size for the quiet icon-only Button. The glyph is the button's only
+   affordance, so it clears the 3:1 non-text floor: --text-secondary is 7.63:1 on the row
+   (neutral-500 was 2.53:1). */
 .menuButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: var(--radius-100);
-  cursor: pointer;
-  font-size: var(--font-size-1000);
-  color: var(--color-neutral-500);
-  letter-spacing: 1px;
+  color: var(--text-secondary);
 
-  &:hover {
-    background-color: var(--color-neutral-100);
-    color: var(--color-neutral-900);
+  svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
   }
+}
+
+////////////////////
+/// Sold — the DS's dimmed state, at 70% rather than the DS's 60%.
+///
+/// Group opacity composites the whole subtree against the sand ground, which costs contrast. At 0.6
+/// even neutral-900 measured 4.36:1 on the raised row in the accessibility audit (A-S6), under the
+/// 4.5:1 AA bar for the title, price, stats and Sold pill. At 0.7 neutral-900 measures 5.51:1 on
+/// the page and 5.83:1 on the raised row, and the row still reads as dimmed. neutral-700 cannot
+/// survive any dimming (3.23:1 at 0.7), so the text inside is re-weighted to neutral-900.
+/// Accessibility outranks the DS; here they can both be had.
+////////////////////
+
+/* The CONTENT dims, never the surface: a translucent surface let the swipe panel behind it show
+   through, painting Edit and Delete over a sold row's price. The ground stays opaque. */
+.sold .surface > * {
+  opacity: var(--opacity-dim);
+}
+
+.sold .metrics,
+.sold .menuButton {
+  color: var(--text-primary);
+}
+
+/* Clears 4.5:1 after the 0.7 composite; the tinted primary chip does not and cannot be used. */
+.soldPill {
+  background-color: var(--surface-overlay);
+  color: var(--text-primary);
+  border: var(--border-width-hairline) solid var(--border-control);
+}
+
+/* The pencil is what tells a seller the price is a control, not a label. */
+.priceIcon {
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  color: var(--text-secondary);
+  transition: color var(--motion-quick) var(--ease-standard);
+
+  // The pencil steps one ink up (it used to turn green).
+  @include hover-from('.priceEditable') {
+    color: var(--text-primary);
+  }
+
+  @include focus-from('.priceEditable') {
+    color: var(--text-primary);
+  }
+}
+
+/* A draft's one action, where a live listing shows its price. */
+.resume {
+  @include cluster(null);
+
+  display: inline-flex;
+  position: relative;
+  padding: var(--spacing-100) var(--spacing-300);
+  border-radius: var(--radius-pill);
+  border: var(--border-width-hairline) solid var(--border-brand);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--text-brand);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--spacing-200) * -1) 0;
+  }
+
+  // Button's ghost: a wash in its own green ink (it used to flip to a solid green fill).
+  @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
+}
+
+/* A buyer's checkout hold, in place of the metrics it interrupts. */
+.holdLine {
+  margin: 0;
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  color: var(--text-warning);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-300);
+  line-height: var(--line-height-200);
+  color: var(--text-warning);
 }

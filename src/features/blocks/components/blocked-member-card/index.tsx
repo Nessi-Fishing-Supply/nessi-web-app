@@ -30,8 +30,8 @@ export default function BlockedMemberCard({ item }: BlockedMemberCardProps) {
       },
       onError: () => {
         showToast({
-          message: 'Something went wrong',
-          description: 'Could not unblock this member. Please try again.',
+          message: 'Couldn’t unblock this member',
+          description: 'Check your connection and try again.',
           type: 'error',
         });
       },
@@ -45,20 +45,20 @@ export default function BlockedMemberCard({ item }: BlockedMemberCardProps) {
           <Avatar size="md" name={item.name} imageUrl={item.avatar_url ?? undefined} />
         </AppLink>
         <div className={styles.details}>
-          <AppLink href={profileHref} style="secondary">
+          <AppLink href={profileHref} variant="secondary">
             <span className={styles.name}>{item.name}</span>
           </AppLink>
           <div className={styles.meta}>
-            <DateTimeDisplay date={item.created_at} format="relative" />
+            <DateTimeDisplay date={item.created_at} format="relative" prefix="Blocked" />
           </div>
         </div>
       </div>
       <div className={styles.actions}>
         <Button
-          style="danger"
+          variant="light"
           outline
+          size="sm"
           loading={isPending}
-          disabled={isPending}
           onClick={handleUnblock}
           ariaLabel={`Unblock ${item.name}`}
         >

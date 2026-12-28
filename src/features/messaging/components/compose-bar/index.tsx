@@ -1,12 +1,14 @@
 'use client';
 
-import { useRef, useState, useCallback, useEffect, type KeyboardEvent } from 'react';
+import { useRef, useState, useCallback, useId, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { HiPaperAirplane, HiPlus, HiTag, HiShare, HiCamera } from 'react-icons/hi';
+import { HiPaperAirplane, HiPlus, HiTag, HiCamera } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import { useSendMessage } from '@/features/messaging/hooks/use-send-message';
 import { useSendImages } from '@/features/messaging/hooks/use-send-images';
 import ImagePreviewStrip from '@/features/messaging/components/image-preview-strip';
+import { useMenu } from '@/components/controls/menu';
+import Button from '@/components/controls/button';
 import type { ThreadType } from '@/features/messaging/types/thread';
 import type { ParticipantRole } from '@/features/messaging/types/thread';
 import styles from './compose-bar.module.scss';
@@ -14,6 +16,8 @@ import styles from './compose-bar.module.scss';
 interface ComposeBarProps {
   threadId: string;
   disabled?: boolean;
+  /** Shown above the composer while it is disabled, and read with the message box. */
+  disabledReason?: string;
   threadType?: ThreadType;
   currentUserRole?: ParticipantRole;
   onMakeOffer?: () => void;
@@ -28,6 +32,7 @@ const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gi
 export default function ComposeBar({
   threadId,
   disabled = false,
+  disabledReason,
   threadType,
   currentUserRole,
   onMakeOffer,
@@ -39,9 +44,24 @@ export default function ComposeBar({
   const [menuPosition, setMenuPosition] = useState<{ bottom: number; left: number } | null>(null);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [imageError, setImageError] = useState<string | null>(null);
+  // Why the last send failed, beside the composer. The draft stays in the box so nothing typed is
+  // lost; editing it clears the reason.
+  const [sendError, setSendError] = useState<string | null>(null);
+  const reasonId = useId();
+  const sendErrorId = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const actionBtnRef = useRef<HTMLButtonElement>(null);
+  // The "+" menu is a real menu (audit A-S7): focus moves to its first item, arrows / Home / End
+  // move within it, and Escape or Tab close it without dropping focus to <body>.
+  const {
+    triggerRef: actionBtnRef,
+    menuRef,
+    onTriggerKeyDown,
+    onMenuKeyDown,
+    closeAndFocusTrigger,
+  } = useMenu<HTMLButtonElement, HTMLDivElement>({
+    isOpen: menuOpen && !disabled,
+    onOpenChange: setMenuOpen,
+  });
   const fileInputRef = useRef<HTMLInputElement>(null);
   const lastTypingBroadcast = useRef(0);
 
@@ -50,10 +70,14 @@ export default function ComposeBar({
     currentUserId: user?.id ?? '',
     onSuccess: () => {
       setValue('');
+      setSendError(null);
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
         textareaRef.current.focus();
       }
+    },
+    onError: (error) => {
+      setSendError(error.message || 'Your message was not sent. Try again.');
     },
   });
 
@@ -82,6 +106,7 @@ export default function ComposeBar({
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       setValue(e.target.value);
+      setSendError(null);
       adjustHeight();
 
       // Throttle typing broadcasts to once per second
@@ -110,40 +135,12 @@ export default function ComposeBar({
     [handleSend],
   );
 
-  // Close menu on outside click
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(e.target as Node) &&
-        actionBtnRef.current &&
-        !actionBtnRef.current.contains(e.target as Node)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [menuOpen]);
-
-  // Close menu on Escape
-  useEffect(() => {
-    if (!menuOpen) return;
-    const handleEsc = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMenuOpen(false);
-        actionBtnRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleEsc);
-    return () => document.removeEventListener('keydown', handleEsc);
-  }, [menuOpen]);
-
   const handlePhotoSelect = useCallback(() => {
-    setMenuOpen(false);
+    // Focus goes back to the "+" button first, so it has somewhere to return to once the file
+    // picker closes rather than the unmounted menu item.
+    closeAndFocusTrigger();
     fileInputRef.current?.click();
-  }, []);
+  }, [closeAndFocusTrigger]);
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
@@ -188,22 +185,35 @@ export default function ComposeBar({
     sendImages(selectedFiles);
   }, [selectedFiles, isUploadPending, sendImages]);
 
-  const showMakeOffer = threadType === 'inquiry' && currentUserRole === 'buyer' && !!onMakeOffer;
+  // The buyer can make an offer from a question about the listing, or a new one in an offer thread.
+  const showMakeOffer =
+    (threadType === 'inquiry' || threadType === 'offer') &&
+    currentUserRole === 'buyer' &&
+    !!onMakeOffer;
 
   // Menu cannot be open while compose bar is disabled
   const isMenuOpen = menuOpen && !disabled;
 
   const handleMakeOffer = useCallback(() => {
-    setMenuOpen(false);
+    // The trigger takes focus first, so the offer sheet captures it as its opener and returns
+    // focus there when it closes.
+    closeAndFocusTrigger();
     onMakeOffer?.();
-  }, [onMakeOffer]);
+  }, [closeAndFocusTrigger, onMakeOffer]);
+
+  const menuId = useId();
+  const placeMenu = useCallback(() => {
+    const rect = actionBtnRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setMenuPosition({ bottom: window.innerHeight - rect.top + 8, left: rect.left });
+  }, [actionBtnRef]);
 
   const isSendDisabled = !value.trim() || isPending || isUploadPending || disabled;
 
   return (
     <form
       role="form"
-      aria-label="Compose message"
+      aria-label="Compose Message"
       className={styles.composeBar}
       aria-busy={isUploadPending}
     >
@@ -214,9 +224,21 @@ export default function ComposeBar({
         isPending={isUploadPending}
       />
 
+      {disabled && disabledReason && (
+        <p id={reasonId} className={styles.unavailable}>
+          {disabledReason}
+        </p>
+      )}
+
       {imageError && (
         <p className={styles.imageError} role="alert">
           {imageError}
+        </p>
+      )}
+
+      {sendError && !disabled && (
+        <p id={sendErrorId} className={styles.imageError} role="alert">
+          {sendError}
         </p>
       )}
 
@@ -231,37 +253,38 @@ export default function ComposeBar({
         tabIndex={-1}
       />
       <div className={styles.actionMenuAnchor}>
-        <button
+        <Button
           ref={actionBtnRef}
-          type="button"
-          className={`${styles.actionBtn}${!disabled ? ` ${styles.actionBtnEnabled}` : ''}`}
-          aria-label="Open action menu"
+          iconOnly
+          variant="quiet"
+          className={styles.actionBtn}
+          ariaLabel="Open Action Menu"
           aria-expanded={isMenuOpen}
           aria-haspopup="menu"
+          aria-controls={isMenuOpen ? menuId : undefined}
           disabled={disabled}
           onClick={() => {
-            setMenuOpen((prev) => {
-              if (!prev && actionBtnRef.current) {
-                const rect = actionBtnRef.current.getBoundingClientRect();
-                setMenuPosition({
-                  bottom: window.innerHeight - rect.top + 8,
-                  left: rect.left,
-                });
-              }
-              return !prev;
-            });
+            if (!menuOpen) placeMenu();
+            setMenuOpen((prev) => !prev);
+          }}
+          onKeyDown={(event) => {
+            if (!menuOpen && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) placeMenu();
+            onTriggerKeyDown(event);
           }}
         >
           <HiPlus aria-hidden="true" />
-        </button>
+        </Button>
 
         {isMenuOpen &&
           menuPosition &&
           createPortal(
             <div
               ref={menuRef}
+              id={menuId}
               className={styles.actionMenu}
               role="menu"
+              aria-label="Message Actions"
+              onKeyDown={onMenuKeyDown}
               style={{
                 position: 'fixed',
                 bottom: menuPosition.bottom,
@@ -286,17 +309,7 @@ export default function ComposeBar({
                 onClick={handlePhotoSelect}
               >
                 <HiCamera aria-hidden="true" className={styles.menuItemIcon} />
-                Send Photo
-              </button>
-              <button
-                type="button"
-                className={styles.menuItem}
-                role="menuitem"
-                disabled
-                aria-disabled="true"
-              >
-                <HiShare aria-hidden="true" className={styles.menuItemIcon} />
-                Share a Listing
+                Send a Photo
               </button>
             </div>,
             document.getElementById('modal-root') ?? document.body,
@@ -314,18 +327,21 @@ export default function ComposeBar({
         aria-multiline="true"
         rows={1}
         disabled={disabled}
+        aria-describedby={
+          disabled && disabledReason ? reasonId : sendError ? sendErrorId : undefined
+        }
+        aria-invalid={sendError && !disabled ? true : undefined}
       />
 
-      <button
-        type="button"
-        className={styles.sendBtn}
+      <Button
+        iconOnly
         onClick={handleSend}
         disabled={isSendDisabled}
-        aria-label="Send message"
-        aria-busy={isPending}
-      >
-        <HiPaperAirplane aria-hidden="true" className={styles.sendIcon} />
-      </button>
+        ariaLabel="Send Message"
+        loading={isPending}
+        loader={null}
+        icon={<HiPaperAirplane aria-hidden="true" className={styles.sendIcon} />}
+      />
     </form>
   );
 }

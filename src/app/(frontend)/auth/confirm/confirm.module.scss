@@ -1,0 +1,115 @@
+@use '@/styles/ds' as *;
+
+.container {
+  @include cluster(null, center);
+
+  min-height: var(--height-viewport-major);
+  padding: var(--spacing-700) var(--gutter-page-sm);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-800) var(--gutter-page-md);
+  }
+}
+
+.panel {
+  width: 100%;
+  max-width: var(--width-auth-card);
+
+  h1 {
+    @include page-title;
+
+    margin-bottom: var(--spacing-300);
+  }
+
+  p {
+    @include meta-text(var(--font-size-700));
+
+    margin-bottom: var(--spacing-500);
+    line-height: var(--line-height-400);
+  }
+}
+
+.account {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+
+.notice {
+  @include surface-card;
+}
+
+.form {
+  margin-bottom: var(--spacing-500);
+}
+
+.footnote {
+  font-size: var(--font-size-500);
+}
+
+.field {
+  @include stack(var(--spacing-200));
+
+  margin-bottom: var(--spacing-400);
+}
+
+.label {
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+// The Input primitive's field, restated for a plain form posted to the server (Input is bound to
+// react-hook-form): sunken ground, hairline, the primary focus ring.
+.input {
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  font-family: var(--font-family-sans);
+  color: var(--text-primary);
+  background: var(--surface-sunken);
+  border: var(--border-width-hairline) solid var(--border-strong);
+  border-radius: var(--radius-control);
+
+  @include field-text;
+
+  &:focus-visible {
+    @include field-focus;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--border-error-strong);
+  }
+}
+
+.panel .error {
+  @include text-error;
+
+  margin-bottom: var(--spacing-400);
+}
+
+.secondary {
+  @include hairline(top);
+
+  padding-top: var(--spacing-500);
+}
+
+.subtitle {
+  @include section-title;
+
+  margin-bottom: var(--spacing-300);
+}
+
+.textButton {
+  @include button-reset;
+
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+  text-decoration: underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

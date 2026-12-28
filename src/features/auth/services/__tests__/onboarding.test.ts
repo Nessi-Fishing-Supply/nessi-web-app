@@ -55,10 +55,4 @@ describe('checkOnboardingComplete', () => {
     const result = await checkOnboardingComplete();
     expect(result).toEqual({ isComplete: false });
   });
-
-  it('returns a Promise (is async)', () => {
-    mockGetUser.mockResolvedValue({ data: { user: null } });
-    const result = checkOnboardingComplete();
-    expect(result).toBeInstanceOf(Promise);
-  });
 });

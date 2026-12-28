@@ -1,0 +1,141 @@
+@use '@/styles/ds' as *;
+
+/* Non-modal popover anchored under the AccountTrigger inside the sticky header.
+   Sheet tier (--z-800) within the header's own stacking context. lg-only. */
+.menu {
+  position: absolute;
+  top: calc(100% + var(--spacing-200));
+  right: 0;
+  z-index: var(--z-sheet-panel);
+  display: none;
+  width: var(--width-menu);
+  max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-600));
+  overflow-y: auto;
+  padding: var(--spacing-300);
+  border: var(--hairline);
+  border-radius: var(--radius-600);
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-400);
+
+  @include breakpoint(lg) {
+    display: block;
+  }
+}
+
+.identity {
+  @include cluster(var(--spacing-300));
+
+  padding: var(--spacing-200) var(--spacing-300) var(--spacing-300);
+  border-bottom: var(--border-width-hairline) solid var(--border-soft);
+  margin-bottom: var(--spacing-200);
+}
+
+.identityText {
+  min-width: 0;
+}
+
+.name {
+  @include truncate;
+
+  margin: 0;
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.meta {
+  margin: var(--spacing-50) 0 0;
+  font-size: var(--font-size-500);
+  color: var(--text-secondary);
+}
+
+.section {
+  padding-bottom: var(--spacing-200);
+  border-bottom: var(--border-width-hairline) solid var(--border-soft);
+  margin-bottom: var(--spacing-200);
+}
+
+.list {
+  @include list-reset;
+}
+
+.item {
+  @include cluster(var(--spacing-300));
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-300);
+  border-radius: var(--radius-300);
+  color: var(--text-primary);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  text-decoration: none;
+
+  // The warm state layer over the popover's overlay ground (#efece7). The current-page row
+  // absorbs hover, so a hovered row can never look more "on" than the current page.
+  @include interactive-surface;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+
+  // Matches SideNav's own `&[aria-current='page']` background. The current row does not
+  // hover. What SideNav doesn't need but this popover does is a second cue beside the
+  // wash: an inset accent bar in --border-brand (primary-500), the same color already used for
+  // this row's text and for :focus-visible above (~8.6:1 on --surface-raised, well
+  // past the 3:1 WCAG 1.4.11 floor for a non-text UI indicator).
+  &[aria-current='page'] {
+    background: var(--surface-raised);
+    color: var(--text-brand);
+    font-weight: var(--font-weight-600);
+    box-shadow: inset var(--border-width-strong) 0 0 var(--border-brand);
+  }
+}
+
+.pill {
+  @include chip-label;
+
+  margin-left: auto;
+  padding: var(--spacing-50) var(--spacing-200);
+  border-radius: var(--radius-pill);
+  background: var(--fill-accent);
+  color: var(--text-primary);
+}
+
+.group + .group {
+  padding-top: var(--spacing-200);
+  margin-top: var(--spacing-200);
+  border-top: var(--border-width-hairline) solid var(--border-soft);
+}
+
+.groupLabel {
+  @include micro-label;
+
+  margin: 0;
+  padding: var(--spacing-100) var(--spacing-300);
+  color: var(--text-secondary);
+}
+
+.footer {
+  padding-top: var(--spacing-200);
+  border-top: var(--border-width-hairline) solid var(--border-soft);
+  margin-top: var(--spacing-200);
+}
+
+// "Sign out" as a quiet row in the item style, never a filled button.
+.signOut {
+  width: 100%;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-600);
+  color: var(--text-secondary);
+  text-align: left;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+    opacity: var(--opacity-muted);
+  }
+}

@@ -5,6 +5,7 @@ import {
   cancelOwnershipTransfer,
   getOwnershipTransferByToken,
   acceptOwnershipTransfer,
+  declineOwnershipTransfer,
 } from '@/features/shops/services/shop-ownership-transfer';
 
 export function useOwnershipTransfer(shopId: string | undefined) {
@@ -56,4 +57,8 @@ export function useAcceptOwnershipTransfer() {
       queryClient.invalidateQueries({ queryKey: ['shops'] });
     },
   });
+}
+
+export function useDeclineOwnershipTransfer() {
+  return useMutation({ mutationFn: (token: string) => declineOwnershipTransfer(token) });
 }

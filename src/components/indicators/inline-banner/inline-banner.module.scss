@@ -1,20 +1,55 @@
+@use '@/styles/ds' as *;
+
+/* THE alert: every boxed error, warning, notice and confirmation that sits in the page is this
+   component, or wears these four severity trios (ground, hairline, ink) on the card corner.
+
+   DS `.n-banner` — a PASTEL-TINTED RECTANGLE: the 10px card corner, a 1px border, colored text
+   on a light ground. Ambient, and the deliberate visual opposite of Toast, which is a
+   solid fill with white text. Keep the two apart: no solid fill on the banner. Both take
+   --radius-card, the corner cards and fields have.
+
+   Anatomy is the DS's three ROW siblings — Icon (16px, flex-shrink:0) + Content
+   (title 13px semibold + description 12px regular) + optional Action — not a stack.
+   The row wraps rather than crushing the content on a narrow phone, so the action
+   drops to its own right-aligned line when it no longer fits beside the copy.
+
+   EXCEPTION 1 — text sits on the -700 ramp, not the DS's -500. All four variants.
+   The DS's own warning pairing (warning-500 on warning-100) measures 3.62:1, which
+   fails WCAG 2.1 AA for body text. Accessibility outranks the DS.
+
+   EXCEPTION 2 — the action is a 44x44 minimum target, not the DS's bare text link.
+   The root AGENTS.md makes 44x44 a hard requirement on every interactive element.
+
+   KNOWN TOKEN COLLISION, for the owner rather than a silent fix: `--color-info-100`,
+   `-200`, `-500` and `-700` are byte-identical to `--color-primary-*` of the same step
+   (the info ramp in tokens.scss aliases the primary ramp). So the `info` variant renders in exactly the brand
+   forest green and is indistinguishable from a primary-tinted surface. Inventing a
+   new hue here would be inventing a token, so it is recorded, not fixed. */
 .root {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: var(--spacing-200);
-  border-radius: var(--radius-300);
+  gap: var(--spacing-200) var(--spacing-300);
+  border-radius: var(--radius-card);
   padding: var(--spacing-300) var(--spacing-400);
-  border: 1px solid transparent;
+  border: var(--border-width-hairline) solid var(--banner-edge);
+  background-color: var(--banner-fill);
+  color: var(--banner-ink);
+
+  // A title alone is one line: it, the icon and the action share a center line. With a
+  // description the icon and the action's row start at the title, as above.
+  &:has(.title:only-child) {
+    align-items: center;
+  }
 }
 
 .icon {
   flex-shrink: 0;
-  font-size: var(--font-size-600);
-  margin-top: 1px;
+  font-size: var(--font-size-750);
 }
 
 .body {
-  flex: 1;
+  flex: 1 1 60%;
   min-width: 0;
 }
 
@@ -32,68 +67,56 @@
 }
 
 .action {
-  margin-top: var(--spacing-200);
-  display: inline-block;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
+  max-width: 100%;
+  padding: 0 var(--spacing-300);
+  border: var(--border-width-hairline) solid currentcolor;
+  border-radius: var(--radius-pill);
   background: none;
-  border: none;
-  padding: 0;
+  color: inherit;
   cursor: pointer;
+  font-family: inherit;
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-600);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  line-height: var(--line-height-200);
+  white-space: nowrap;
+
+  // A wash in the banner's own ink, the quiet-button treatment.
+  @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid currentcolor;
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
+    outline: var(--focus-ring-width) solid currentcolor;
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .info {
-  background-color: var(--color-info-100);
-  border-color: var(--color-info-200);
-
-  .icon,
-  .title,
-  .description,
-  .action {
-    color: var(--color-info-500);
-  }
+  --banner-fill: var(--surface-info);
+  --banner-edge: var(--border-info);
+  --banner-ink: var(--text-info);
 }
 
 .success {
-  background-color: var(--color-success-100);
-  border-color: var(--color-success-200);
-
-  .icon,
-  .title,
-  .description,
-  .action {
-    color: var(--color-success-700);
-  }
+  --banner-fill: var(--surface-success);
+  --banner-edge: var(--border-success-soft);
+  --banner-ink: var(--text-success-strong);
 }
 
 .warning {
-  background-color: var(--color-warning-100);
-  border-color: var(--color-warning-200);
-
-  .icon,
-  .title,
-  .description,
-  .action {
-    color: var(--color-warning-700);
-  }
+  --banner-fill: var(--surface-warning);
+  --banner-edge: var(--border-warning);
+  --banner-ink: var(--text-warning);
 }
 
 .error {
-  background-color: var(--color-error-100);
-  border-color: var(--color-error-200);
-
-  .icon,
-  .title,
-  .description,
-  .action {
-    color: var(--color-error-700);
-  }
+  --banner-fill: var(--surface-error);
+  --banner-edge: var(--border-error-soft);
+  --banner-ink: var(--text-error);
 }

@@ -1,0 +1,89 @@
+@use '@/styles/ds' as *;
+
+// The header band of a category page: the shops directory's skeleton (eyebrow, display title, one
+// line of copy on the band ground) with the category's photograph in a small frame at the far end.
+
+.hero {
+  display: flex;
+  align-items: center;
+
+  // The loading placeholder reads the same token, so the grid does not move when the band arrives.
+  min-height: var(--height-hero-compact);
+  background-color: var(--surface-band);
+}
+
+// A phone: the heading and the photograph share a row, the copy runs full width beneath them.
+// From md the photograph stands beside both, so the band is as tall as the photograph.
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'heading photo'
+    'tagline tagline';
+  gap: var(--spacing-200) var(--spacing-400);
+  padding-block: var(--spacing-400);
+
+  @include breakpoint(md) {
+    grid-template-areas:
+      'heading photo'
+      'tagline photo';
+    column-gap: var(--spacing-700);
+    padding-block: var(--spacing-600);
+  }
+}
+
+.heading {
+  @include stack(var(--spacing-200));
+
+  grid-area: heading;
+  align-self: center;
+
+  // The two rows share the photograph's height: the heading sits on the copy, not apart from it.
+  @include breakpoint(md) {
+    align-self: end;
+  }
+}
+
+.eyebrow {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-accent);
+}
+
+.title {
+  @include display-title;
+
+  color: var(--text-primary);
+}
+
+.tagline {
+  grid-area: tagline;
+  align-self: start;
+  margin: 0;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-300);
+  color: var(--text-strong);
+  text-wrap: balance;
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-800);
+  }
+}
+
+// The frame is the placeholder the photograph arrives in, and it reserves the space.
+.frame {
+  position: relative;
+  grid-area: photo;
+  align-self: center;
+  height: var(--size-thumb-line);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background-color: var(--surface-sunken);
+
+  @include breakpoint(md) {
+    height: var(--size-thumb-2xl);
+    aspect-ratio: 4 / 3;
+  }
+}

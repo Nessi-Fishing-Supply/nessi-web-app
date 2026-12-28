@@ -1,4 +1,4 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .fieldset {
   width: 100%;
@@ -9,73 +9,69 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-200);
 
   @include breakpoint(md) {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   @include breakpoint(lg) {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 .tile {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-100);
-  padding: var(--spacing-300);
-  min-height: 80px;
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
-  background-color: var(--color-white);
-  cursor: pointer;
-  transition:
-    border-color var(--transition-color),
-    background-color var(--transition-color);
+  @include centered-state(var(--spacing-100));
 
-  &:hover {
-    border-color: var(--color-neutral-500);
-    background-color: var(--color-neutral-100);
-  }
+  justify-content: center;
+  padding: var(--spacing-300);
+  min-height: var(--size-thumb-lg);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+
+  // The wizard body is --surface-overlay, so these tiles take --surface-raised to stay a plane
+  // above it.
+  background-color: var(--surface-raised);
+  cursor: pointer;
+
+  // An option card: the warm state layer over its raised ground, border unchanged. A selected
+  // tile absorbs hover.
+  @include interactive-surface(var(--surface-raised), '.tileSelected');
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .tileSelected {
-  border-color: var(--color-primary-500);
-  border-width: 2px;
-  background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
+  border-color: var(--border-selected);
 
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-primary-500) 8%, transparent);
-  }
+  // The edge thickens to 2px inside the tile, so choosing one never nudges its icon and label.
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-selected);
+  background-color: color-mix(in srgb, var(--fill-primary) 8%, transparent);
 }
 
 .icon {
   font-size: var(--font-size-1000);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
 
   .tileSelected & {
-    color: var(--color-primary-500);
+    color: var(--text-brand);
   }
 }
 
 .label {
-  font-size: var(--font-size-200);
-  font-weight: 500;
-  color: var(--color-neutral-700);
+  // 13px: the tile's only words, and they were 10px.
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  color: var(--text-secondary);
   text-align: center;
-  line-height: 1.2;
+  line-height: var(--line-height-100);
 
   .tileSelected & {
-    color: var(--color-primary-500);
-    font-weight: 600;
+    color: var(--text-brand);
+    font-weight: var(--font-weight-600);
   }
 }

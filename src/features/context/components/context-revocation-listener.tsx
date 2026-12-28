@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/indicators/toast/context';
+import { revocationMessage } from '@/features/context/utils/revocation-message';
 
 export default function ContextRevocationListener() {
   const { showToast } = useToast();
@@ -15,7 +16,7 @@ export default function ContextRevocationListener() {
       showToast({
         type: 'error',
         message: 'Access Revoked',
-        description: `You no longer have access to ${shopName}.`,
+        description: revocationMessage(shopName),
       });
 
       router.push('/dashboard');

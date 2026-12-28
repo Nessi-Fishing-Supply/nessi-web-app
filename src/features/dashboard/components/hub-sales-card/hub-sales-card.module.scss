@@ -1,0 +1,31 @@
+@use '@/styles/ds' as *;
+
+.card {
+  @include stack(var(--spacing-200));
+  @include surface-card($border: true);
+}
+
+.label {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.row {
+  @include cluster(var(--spacing-400), $justify: space-between, $align: flex-end);
+}
+
+.value {
+  margin: 0;
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-100);
+  color: var(--text-primary);
+}
+
+.meta {
+  @include meta-text(var(--font-size-400));
+
+  margin: 0;
+}

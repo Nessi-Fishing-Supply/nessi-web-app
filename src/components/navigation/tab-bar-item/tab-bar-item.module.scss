@@ -1,0 +1,164 @@
+@use '@/styles/ds' as *;
+
+.item {
+  // Tab bar-specific aliases, built from tokens.
+  --tab-icon-size: var(--size-icon-500);
+  --tab-gap: var(--spacing-100); // 4px (DS spec: 3px) — 1px difference is visually immaterial
+  --tab-dot-top: calc(var(--spacing-200) - var(--spacing-50));
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-300);
+  color: var(--text-warm); // 7.85:1 on parchment (DS sand-800 fails AA at 9px)
+  font-family: var(--font-family-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--motion-quick) var(--ease-standard);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  // The press acknowledges a tap; there is no hover on the bottom bar (it is a touch surface).
+  @include pressed;
+}
+
+.active {
+  color: var(--text-brand);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--tab-icon-size);
+  height: var(--tab-icon-size);
+}
+
+.label {
+  @include micro-label(var(--font-size-100));
+
+  white-space: nowrap;
+}
+
+.dot {
+  position: absolute;
+  top: var(--tab-dot-top);
+  right: var(--spacing-300);
+  width: var(--size-dot);
+  height: var(--size-dot);
+  border-radius: var(--radius-circle);
+  background: var(--fill-accent-strong); // 3.61:1 on parchment (DS accent-500 fails 1.4.11)
+}
+
+.bar {
+  flex-direction: column;
+  gap: var(--tab-gap);
+  padding: 0 var(--spacing-100);
+}
+
+// lg text row inside the green TopBar (rendered from step 7).
+.row {
+  flex-direction: row;
+  gap: var(--spacing-200);
+  height: var(--min-touch-target);
+
+  // Optically centred, not geometrically. Equal 12px padding measures even but LOOKS
+  // left-heavy: the icon's ink sits ~2.5px inside its own 20px box (measured via getBBox
+  // against the viewBox), while the label's glyphs run to their edge with almost no side
+  // bearing. So the eye sees 14.5px on the left against 12px on the right. Adding the
+  // difference to the right restores the balance to ~14.5 vs 14.
+  padding: 0 var(--spacing-300);
+  color: var(--text-on-fill);
+  opacity: var(--opacity-dim);
+
+  // Between lg and xl the bar has room for the labels or for a usable search field, not both:
+  // with the glyphs in, the field shrank until its placeholder was cut off after two words. So
+  // the row is labels alone until xl, where the glyphs and the optical padding come back.
+  .icon {
+    display: none;
+  }
+
+  @include breakpoint(xl) {
+    padding: 0 calc(var(--spacing-300) + var(--spacing-50)) 0 var(--spacing-300);
+
+    .icon {
+      display: block;
+    }
+  }
+
+  // The shared :focus-visible above outlines in --color-primary-500, which is exactly what
+  // --surface-nav resolves to — so on the green TopBar that ring is the same colour as the bar
+  // behind it (1:1 contrast, invisible). White gives ~19:1 here. WCAG 2.4.7 / 1.4.11.
+  &:focus-visible {
+    outline-color: var(--border-on-fill);
+  }
+
+  // Pill geometry so the hover wash matches the bar's other controls (SearchPill,
+  // AccountTrigger) rather than the 8px rect inherited from the bottom-bar variant.
+  border-radius: var(--radius-pill);
+
+  @include motion(control, opacity);
+
+  // On the green bar the label steps from its resting 0.7 to full strength under the pointer:
+  // one property, and the active item (already at full strength) absorbs it. The press adds the
+  // inverse white wash.
+  @include hover($not: '.active') {
+    opacity: 1;
+  }
+
+  @include pressed {
+    opacity: 1;
+    background-color: var(--state-pressed-inverse);
+  }
+
+  // Active is carried by the item itself, never by a shape drawn around it. Three
+  // coordinated cues, none of which depends on the item's width: the glyph swaps to its
+  // solid variant (TabBarItem already picks item.activeIcon), the label steps up a weight,
+  // and the whole thing goes to full opacity against a resting 0.7.
+
+  // Earlier attempts each failed on shape, which is the lesson worth keeping. An inset
+  // box-shadow got clipped by the border-radius into a curled stub. A capsule underline
+  // could not be centred, because the item is [icon][gap][label] and any inset lands under
+  // the icon. A filled parchment pill worked geometrically but made the four different item
+  // widths (91 / 100 / 88 / 92px) impossible to unsee — filling a shape advertises it.
+
+  // Contrast holds without a fill: resting white at 0.7 over --surface-nav composites to
+  // rgb(188, 201, 198) = 6.44:1, active white is 9.96:1, both past the 4.5:1 text minimum,
+  // and the solid-vs-outline glyph is a non-colour cue for WCAG 1.4.1.
+  &.active {
+    opacity: 1;
+
+    .label {
+      font-weight: var(--font-weight-600);
+    }
+  }
+
+  .icon {
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
+  }
+
+  .label {
+    font-size: var(--font-size-750);
+    letter-spacing: var(--letter-spacing-200);
+    text-transform: none;
+  }
+
+  .dot {
+    top: var(--spacing-200);
+    right: var(--spacing-200);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item {
+    transition: none;
+  }
+}

@@ -1,9 +1,15 @@
+import { findRefusedField } from '@/libs/moderation';
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { SYSTEM_ROLE_IDS } from '@/features/shops/constants/roles';
 import { checkMemberShopLimit } from '@/features/shops/utils/check-member-shop-limit';
 import { NextResponse } from 'next/server';
+
+const SLUG_TAKEN = {
+  error: 'That handle is taken. Try another.',
+  code: 'SLUG_TAKEN',
+} as const;
 
 // Creates a new shop and registers the creator as its owner.
 export async function POST(request: Request) {
@@ -43,6 +49,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: AUTH_CACHE_HEADERS });
   }
 
+  const refused = findRefusedField(
+    { shopName, handle: String(slug).replaceAll('-', ' '), description },
+    {
+      labels: { shopName: 'shop name', handle: 'handle', description: 'description' },
+      context: 'shop',
+      memberId: user.id,
+    },
+  );
+  if (refused) {
+    return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+  }
+
   const admin = createAdminClient();
 
   // Step 1: Insert the shop row — reserve_slug will finalize the slug column
@@ -59,9 +77,13 @@ export async function POST(request: Request) {
     .single();
 
   if (insertError) {
+    // A live shop already holds this handle (the unique index covers live shops only).
+    if (insertError.code === '23505') {
+      return NextResponse.json(SLUG_TAKEN, { status: 409, headers: AUTH_CACHE_HEADERS });
+    }
     console.error('Shop insert error:', insertError);
     return NextResponse.json(
-      { error: 'Failed to create shop' },
+      { error: 'Couldn’t create shop' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -78,10 +100,7 @@ export async function POST(request: Request) {
     await admin.from('shops').delete().eq('id', shop.id);
 
     if (slugError.code === '23505') {
-      return NextResponse.json(
-        { error: 'Slug is already taken' },
-        { status: 409, headers: AUTH_CACHE_HEADERS },
-      );
+      return NextResponse.json(SLUG_TAKEN, { status: 409, headers: AUTH_CACHE_HEADERS });
     }
 
     if (slugError.message?.includes('Invalid slug format')) {
@@ -93,17 +112,21 @@ export async function POST(request: Request) {
 
     console.error('Shop slug reservation error:', slugError);
     return NextResponse.json(
-      { error: 'Failed to reserve slug' },
+      { error: 'Couldn’t reserve slug' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
 
-  // Step 3: Insert the shop_member row with Owner system role
-  const { error: memberError } = await admin.from('shop_members').insert({
-    shop_id: shop.id,
-    member_id: ownerId,
-    role_id: SYSTEM_ROLE_IDS.OWNER,
-  });
+  // Step 3: The owner's Owner membership. The database already adds it when the shop row is
+  // inserted (trigger on_shop_created_add_owner); the upsert keeps this step idempotent.
+  const { error: memberError } = await admin.from('shop_members').upsert(
+    {
+      shop_id: shop.id,
+      member_id: ownerId,
+      role_id: SYSTEM_ROLE_IDS.OWNER,
+    },
+    { onConflict: 'shop_id,member_id' },
+  );
 
   if (memberError) {
     // Rollback: release slug and delete shop row
@@ -112,7 +135,7 @@ export async function POST(request: Request) {
 
     console.error('Shop member insert error:', memberError);
     return NextResponse.json(
-      { error: 'Failed to add shop member' },
+      { error: 'Couldn’t add shop member' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

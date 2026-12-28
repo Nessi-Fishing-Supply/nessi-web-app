@@ -1,18 +1,29 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @include stack(var(--spacing-200));
+  @include hairline(top);
+  @include hairline(bottom);
+
   padding: var(--spacing-300) 0;
-  border-top: 1px solid var(--color-neutral-200);
-  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.top {
+  @include section-header(null);
+}
+
+.fact {
+  white-space: nowrap;
+}
+
+.stats {
+  @include cluster(var(--spacing-100) var(--spacing-300), $wrap: true);
+  @include meta-text(var(--font-size-500));
 }
 
 .info {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
+
   min-width: 0;
 
   @include breakpoint(md) {
@@ -20,49 +31,18 @@
   }
 }
 
-.avatar {
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  overflow: hidden;
-  position: relative;
-
-  @include breakpoint(md) {
-    width: 40px;
-    height: 40px;
-  }
-}
-
-.avatarImage {
-  border-radius: 50%;
-}
-
-.avatarFallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-neutral-300);
-  color: var(--color-neutral-600);
-  font-size: var(--font-size-200);
-  font-weight: 600;
-  line-height: 1;
-  border-radius: 50%;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-500);
-  }
+// A shop's avatar wears a ring outside its own box (Avatar: a 2px outline, 1px off the photo).
+// Inset by that much, the ring's outer edge sits on the column's edge instead of 3px past it.
+.infoShop {
+  padding-left: calc(var(--border-width-strong) + var(--border-width-hairline));
 }
 
 .name {
+  @include truncate;
+
   font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
 
   @include breakpoint(md) {
     font-size: var(--font-size-700);
@@ -72,49 +52,51 @@
 .newBadge {
   flex-shrink: 0;
   font-size: var(--font-size-200);
-  font-weight: 600;
-  color: var(--color-primary-500);
-  background-color: var(--color-neutral-100);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+  background-color: var(--surface-neutral-soft);
   padding: var(--spacing-50) var(--spacing-100);
   border-radius: var(--radius-100);
   white-space: nowrap;
 }
 
+// --text-secondary on this --surface-neutral chip is 7.08:1; the 10px label needs 4.5:1 (the old
+// neutral-600 was 3.99:1).
 .shopBadge {
+  @include cluster(var(--spacing-50));
+
   display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-50);
   flex-shrink: 0;
   font-size: var(--font-size-200);
-  font-weight: 600;
-  color: var(--color-neutral-600);
-  background-color: var(--color-neutral-200);
+  font-weight: var(--font-weight-600);
+  color: var(--text-secondary);
+  background-color: var(--surface-neutral);
   padding: var(--spacing-50) var(--spacing-100);
   border-radius: var(--radius-100);
   white-space: nowrap;
 
   svg {
-    width: 12px;
-    height: 12px;
+    width: var(--spacing-300);
+    height: var(--spacing-300);
   }
 }
 
 .viewLink {
+  @include touch-target;
+
   flex-shrink: 0;
   font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-primary-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
   text-decoration: none;
   white-space: nowrap;
   margin-left: var(--spacing-300);
 
-  &:hover {
-    text-decoration: underline;
-  }
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }

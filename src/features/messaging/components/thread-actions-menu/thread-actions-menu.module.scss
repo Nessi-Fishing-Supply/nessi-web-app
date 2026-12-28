@@ -1,0 +1,75 @@
+@use '@/styles/ds' as *;
+
+// The conversation header's ⋮ menu: the shop-members row menu's construction (raised panel,
+// hairline, shadow-300) with the DS's 44px tap floor on every row.
+
+.wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+// Placement only: the ink and glyph size of a quiet `Button`.
+.trigger {
+  color: var(--text-strong);
+
+  > svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
+  }
+}
+
+.menu {
+  @include stack(null);
+  @include surface-card(
+    var(--surface-overlay),
+    $radius: var(--radius-200),
+    $padding: var(--spacing-100) 0,
+    $elevation: var(--shadow-300)
+  );
+  @include hairline(all, var(--border-strong));
+
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: var(--z-sticky-raised);
+  min-width: var(--width-popover);
+}
+
+.item {
+  @include button-reset;
+  @include cluster(var(--spacing-200));
+
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  color: var(--text-strong);
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+
+  > svg {
+    flex-shrink: 0;
+    width: var(--size-icon-300);
+    height: var(--size-icon-300);
+  }
+
+  // A menu item: the warm state layer over the menu's ground.
+  @include interactive-surface;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+
+  &:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.danger {
+  color: var(--text-error);
+}

@@ -1,5 +1,5 @@
 import { get, post, patch } from '@/libs/fetch';
-import { FetchError } from '@/libs/fetch-error';
+import { FetchError, isShopAccessRevoked } from '@/libs/fetch-error';
 import { handleContextRevocation } from '@/features/context/utils/handle-context-revocation';
 import useContextStore from '@/features/context/stores/context-store';
 import type {
@@ -15,13 +15,18 @@ export const getThreads = async (type?: ThreadType): Promise<ThreadWithParticipa
 export const getThread = async (threadId: string): Promise<ThreadWithParticipants> =>
   get<ThreadWithParticipants>(`/api/messaging/threads/${threadId}`);
 
-export const createThread = async (data: {
-  type: ThreadType;
-  participantIds: string[];
-  roles: ParticipantRole[];
-  listingId?: string;
-  shopId?: string;
-}): Promise<ThreadWithParticipants> => {
+export const createThread = async (
+  data:
+    | {
+        type: ThreadType;
+        participantIds: string[];
+        roles: ParticipantRole[];
+        listingId?: string;
+        shopId?: string;
+      }
+    /** A conversation about an order: the server decides who it is with. */
+    | { orderId: string },
+): Promise<ThreadWithParticipants> => {
   const { activeContext } = useContextStore.getState();
   const contextHeader = activeContext.type === 'member' ? 'member' : `shop:${activeContext.shopId}`;
 
@@ -38,19 +43,22 @@ export const createThread = async (data: {
     return res.json() as Promise<ThreadWithParticipants>;
   }
 
-  if (res.status === 403) {
-    handleContextRevocation();
-  }
-
   let message = `Request failed with status ${res.status}`;
+  let code: string | undefined;
   try {
     const errorData = await res.json();
     if (errorData.error) message = errorData.error;
     else if (errorData.message) message = errorData.message;
+    if (typeof errorData.code === 'string') code = errorData.code;
   } catch {
     // Response body is not JSON — use default message
   }
-  throw new FetchError(message, res.status);
+  const error = new FetchError(message, res.status, code);
+  // Only a lost membership ends the shop context; a role lacking messaging does not (SS-B6).
+  if (isShopAccessRevoked(error)) {
+    handleContextRevocation();
+  }
+  throw error;
 };
 
 export const getMessages = async (

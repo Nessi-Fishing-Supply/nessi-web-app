@@ -1,13 +1,12 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Change Email Form — multi-step modal form
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .container {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
+  @include stack;
+
   padding: var(--spacing-300);
 
   @include breakpoint(md) {
@@ -16,14 +15,11 @@
 }
 
 .heading {
-  font-size: var(--font-size-700);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include dialog-title;
 }
 
 .description {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-600);
+  @include meta-text;
+
   margin: 0;
 }

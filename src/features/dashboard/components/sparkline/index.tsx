@@ -4,6 +4,7 @@ import styles from './sparkline.module.scss';
 
 interface SparklineProps {
   data: number[];
+  /** Any CSS colour, including var(--token) — applied through inline CSS so custom properties resolve. */
   color?: string;
   width?: number;
   height?: number;
@@ -12,7 +13,7 @@ interface SparklineProps {
 
 export default function Sparkline({
   data,
-  color = '#2E6B5E',
+  color = 'var(--fill-brand-mark)',
   width = 120,
   height = 32,
   className,
@@ -45,16 +46,15 @@ export default function Sparkline({
       height={height}
       className={`${styles.sparkline}${className ? ` ${className}` : ''}`}
       aria-hidden="true"
-      role="img"
     >
-      <polygon points={areaPoints} fill={color} fillOpacity={0.08} stroke="none" />
+      <polygon points={areaPoints} fillOpacity={0.08} stroke="none" style={{ fill: color }} />
       <polyline
         points={polylinePoints}
         fill="none"
-        stroke={color}
         strokeWidth="1.5"
         strokeLinejoin="round"
         strokeLinecap="round"
+        style={{ stroke: color }}
       />
     </svg>
   );

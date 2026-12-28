@@ -6,6 +6,7 @@ import {
   addToGuestCart,
   removeFromGuestCart,
   clearGuestCart,
+  setGuestCartQuantity,
   isInGuestCart,
   subscribe,
 } from '@/features/cart/utils/guest-cart';
@@ -41,6 +42,10 @@ export function useGuestCart() {
     removeFromGuestCart(listingId);
   }, []);
 
+  const setQuantity = useCallback((listingId: string, quantity: number) => {
+    setGuestCartQuantity(listingId, quantity);
+  }, []);
+
   const clear = useCallback(() => {
     clearGuestCart();
   }, []);
@@ -54,6 +59,7 @@ export function useGuestCart() {
     count: items.length,
     add,
     remove,
+    setQuantity,
     clear,
     isInCart,
   };

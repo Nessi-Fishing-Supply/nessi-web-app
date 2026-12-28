@@ -1,0 +1,163 @@
+@use '@/styles/ds' as *;
+
+.title {
+  @include display-title;
+
+  color: var(--text-primary);
+}
+
+.meta {
+  @include micro-label;
+
+  margin: var(--spacing-400) 0 0;
+  color: var(--text-secondary);
+}
+
+.intro {
+  margin: var(--spacing-500) 0 0;
+  font-size: var(--font-size-800);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
+.body {
+  margin-top: var(--spacing-800);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+
+  h2 {
+    scroll-margin-top: calc(var(--height-nav-top) + var(--spacing-500));
+    margin: var(--spacing-800) 0 var(--spacing-300);
+    font-size: var(--font-size-1000);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-200);
+    color: var(--text-primary);
+  }
+
+  p {
+    margin: 0 0 var(--spacing-500);
+  }
+
+  h3 {
+    margin: var(--spacing-600) 0 var(--spacing-200);
+    font-size: var(--font-size-800);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-200);
+    color: var(--text-primary);
+  }
+
+  ul,
+  ol {
+    margin: 0 0 var(--spacing-500);
+    padding-left: var(--spacing-500);
+  }
+
+  /* A blank left for counsel to fill. Marked, not hidden: a reader must see that the clause is
+     unfinished rather than read a guess as a fact. */
+  mark {
+    padding: 0 var(--spacing-100);
+    border-radius: var(--radius-100);
+    background: var(--surface-accent-soft);
+    color: var(--text-primary);
+  }
+
+  li {
+    margin-bottom: var(--spacing-200);
+  }
+
+  /* A nested list keeps the item rhythm: one item gap above it and none added below, where the
+     paragraph-sized list margin left a hole before the parent's next item. */
+  li > ul,
+  li > ol {
+    margin: var(--spacing-200) 0 0;
+
+    > li:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* Underlined, not just recolored. The link green and the body neutral are a shade apart at this
+     size, so color alone would be the only thing marking a link in running text — which is WCAG
+     1.4.1, and is unreadable for anyone who cannot tell the two apart. */
+  a {
+    @include link-underline(prose);
+
+    /* The color never changes on hover: it used to lighten to primary-400, 3.10:1 on the page. */
+    color: var(--text-brand);
+  }
+}
+
+/* A boxed aside for a status note the reader has to see before they act on the page. */
+.notice {
+  margin: var(--spacing-700) 0 0;
+  padding: var(--spacing-500);
+  border-left: var(--border-width-heavy) solid var(--border-accent);
+  border-radius: var(--radius-200);
+
+  // Nessi talking, in a short panel: the band tint, where the article itself is on the page.
+  background: var(--surface-band);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+
+  a {
+    @include link-underline(prose);
+
+    color: var(--text-brand);
+  }
+}
+
+.noticeLabel {
+  @include micro-label;
+
+  margin: 0 0 var(--spacing-200);
+  color: var(--text-accent);
+}
+
+.noticeText {
+  margin: 0;
+}
+
+/* Table of contents. It sits inside `.body`, so it restates only what differs from running text:
+   a card of its own, a tighter list, and links that read as a list rather than as prose. */
+.body .contents {
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-500), $border: true);
+
+  margin: 0 0 var(--spacing-800);
+}
+
+.contentsLabel {
+  @include micro-label;
+
+  margin: 0 0 var(--spacing-300);
+  color: var(--text-secondary);
+}
+
+.body .contentsList {
+  margin: 0;
+  padding-left: var(--spacing-600);
+
+  li {
+    margin: 0;
+  }
+
+  /* 44px rows on a phone: these are tap targets, not a paragraph of links. */
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--min-touch-target);
+
+    @include link-underline;
+  }
+
+  @include breakpoint(md) {
+    columns: 2;
+    column-gap: var(--spacing-700);
+
+    a {
+      min-height: 0;
+      padding: var(--spacing-100) 0;
+    }
+  }
+}

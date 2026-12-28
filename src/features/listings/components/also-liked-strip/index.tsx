@@ -29,8 +29,9 @@ export default function AlsoLikedStrip({ userId, excludeListingIds }: AlsoLikedS
     <ListingScrollStrip
       title="You Might Also Like"
       listings={listings}
-      ariaLabel="Recommendations based on your browsing history"
+      ariaLabel="Recommendations Based on Your Browsing History"
       isLoading={isLoading}
+      contained
     />
   );
 }

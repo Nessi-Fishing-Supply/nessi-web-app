@@ -1,10 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  filterMessageContent,
-  NUDGE_OFF_PLATFORM,
-  NUDGE_NEGOTIATION,
-  EXPLICIT_BLOCKLIST,
-} from '../safety-filter';
+import { filterMessageContent, EXPLICIT_BLOCKLIST } from '../safety-filter';
 
 describe('filterMessageContent', () => {
   describe('explicit language blocking', () => {
@@ -105,11 +100,6 @@ describe('filterMessageContent', () => {
       expect(result.action).toBe('nudge_off_platform');
       expect(result.nudgeType).toBe('off_platform');
     });
-
-    it('exports NUDGE_OFF_PLATFORM as a non-empty string', () => {
-      expect(typeof NUDGE_OFF_PLATFORM).toBe('string');
-      expect(NUDGE_OFF_PLATFORM.length).toBeGreaterThan(0);
-    });
   });
 
   describe('price negotiation detection', () => {
@@ -140,11 +130,6 @@ describe('filterMessageContent', () => {
     it('does not nudge on casual "how about" without a dollar amount', () => {
       const result = filterMessageContent('how about the condition of the reel?');
       expect(result.action).toBe('pass');
-    });
-
-    it('exports NUDGE_NEGOTIATION as a non-empty string', () => {
-      expect(typeof NUDGE_NEGOTIATION).toBe('string');
-      expect(NUDGE_NEGOTIATION.length).toBeGreaterThan(0);
     });
   });
 

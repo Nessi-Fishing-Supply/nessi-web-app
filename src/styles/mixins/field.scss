@@ -1,0 +1,84 @@
+@use 'breakpoints' as *;
+
+////////////////////////
+/// Form fields — the one field anatomy
+////////////////////////
+///
+/// Signatures:
+///   @include field;                       the wrapper: a column with the DS gap below the field
+///   @include field-label;                 the DS label: 12px / 600 / 0.04em, tight above the field
+///   @include field-shell;                 border, radius and ground of an input, select, text area
+///   @include field-disabled;              sunken ground, quieter border and ink
+///   @include field-help;                  helper text under a field
+///   @include field-error;                 error text under a field
+///   @include field-text($from-md);         the size of the text a person types (16px on a phone)
+///
+/// Input, Select, TextArea and Checkbox each restated all six of these before; the values are the
+/// DS's (docs/design/v1/components/extraction.md, Input) with the accessible border hue recorded in
+/// exceptions.md: the DS sand border measures 1.51:1 on the field ground, under WCAG 1.4.11's 3:1,
+/// so `--border-field` (surface-800, 4.69:1) draws the boundary in the DS's shape and weight.
+///
+/// Hover and focus are not here: hover is `field-border` in interaction.scss, focus is the opaque
+/// ring each control writes on its own focus selector.
+
+@mixin field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--spacing-400);
+}
+
+/// `> span` is the required-field asterisk. It stands a space off the label ("Email address *",
+/// not "Email address*"); a margin and not a typed space, so it never wraps to a line of its own.
+@mixin field-label {
+  margin-bottom: var(--spacing-200);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-300);
+  color: var(--text-primary);
+
+  > span {
+    color: var(--text-error);
+  }
+
+  > span[aria-hidden='true'] {
+    margin-inline-start: var(--spacing-100);
+  }
+}
+
+@mixin field-shell {
+  border: var(--border-width-field) solid var(--border-field);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-overlay);
+  color: var(--text-primary);
+}
+
+/// The text a person types into a field. 16px below md: iPhone Safari zooms the whole page on
+/// focus into any input, select or text area whose text is smaller, and does not zoom back out.
+/// From md it is the DS's 15px, or the size a compact control passes. Every text field uses this,
+/// shared or hand-drawn; a new one that sets its own `font-size` brings the zoom back.
+@mixin field-text($from-md: var(--font-size-700)) {
+  font-size: var(--font-size-750);
+
+  @include breakpoint(md) {
+    font-size: $from-md;
+  }
+}
+
+@mixin field-disabled {
+  background-color: var(--surface-sunken);
+  border-color: var(--border-strong);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+@mixin field-help {
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--text-primary);
+}
+
+@mixin field-error {
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--text-error);
+}

@@ -28,7 +28,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching cart:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch cart' },
+      { error: 'Couldn’t fetch cart' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { listingId, addedFrom } = await req.json();
+    const { listingId, addedFrom, quantity } = await req.json();
 
     if (!listingId || typeof listingId !== 'string') {
       return NextResponse.json(
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const item = await addToCartServer(user.id, listingId, 0, addedFrom);
+    const item = await addToCartServer(user.id, listingId, 0, addedFrom, quantity ?? 1);
 
     return NextResponse.json(item, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
@@ -81,10 +81,16 @@ export async function POST(req: Request) {
           { status: 403, headers: AUTH_CACHE_HEADERS },
         );
       }
-      if (error.message === 'Seller has blocked you') {
+      if (error.message === 'Listing not available to you') {
         return NextResponse.json(
           { error: 'You cannot purchase this listing' },
           { status: 403, headers: AUTH_CACHE_HEADERS },
+        );
+      }
+      if (error.message.startsWith('Only ') || error.message.startsWith('Quantity must')) {
+        return NextResponse.json(
+          { error: error.message },
+          { status: 422, headers: AUTH_CACHE_HEADERS },
         );
       }
       if (error.message === 'Cart is full (maximum 25 items)') {
@@ -96,7 +102,7 @@ export async function POST(req: Request) {
     }
     console.error('Error adding to cart:', error);
     return NextResponse.json(
-      { error: 'Failed to add item to cart' },
+      { error: 'Couldn’t add item to cart' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -123,7 +129,7 @@ export async function DELETE() {
   } catch (error) {
     console.error('Error clearing cart:', error);
     return NextResponse.json(
-      { error: 'Failed to clear cart' },
+      { error: 'Couldn’t clear cart' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

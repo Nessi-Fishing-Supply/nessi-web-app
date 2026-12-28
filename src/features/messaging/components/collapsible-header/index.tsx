@@ -1,7 +1,9 @@
 'use client';
 
+import BlockMemberButton from '@/features/blocks/components/block-member-button';
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 import Avatar from '@/components/controls/avatar';
 import Pill from '@/components/indicators/pill';
@@ -11,6 +13,8 @@ import OfferBubble from '@/features/messaging/components/offer-bubble';
 import type { ThreadWithParticipants } from '@/features/messaging/types/thread';
 import type { OfferWithDetails, OfferStatus } from '@/features/messaging/types/offer';
 import styles from './collapsible-header.module.scss';
+import { formatPrice } from '@/features/shared/utils/format';
+import { memberDisplayName, FORMER_MEMBER } from '@/features/members/utils/format-name';
 
 const OFFER_STATUS_PILL_COLOR: Record<OfferStatus, 'warning' | 'success' | 'error' | 'default'> = {
   pending: 'warning',
@@ -53,9 +57,7 @@ export default function CollapsibleHeader({
   onToggle,
 }: CollapsibleHeaderProps) {
   const otherParticipant = thread.participants.find((p) => p.member.id !== currentUserId);
-  const otherName = otherParticipant
-    ? `${otherParticipant.member.first_name} ${otherParticipant.member.last_name}`
-    : 'Unknown';
+  const otherName = memberDisplayName(otherParticipant?.member);
   const otherAvatarUrl = otherParticipant?.member.avatar_url ?? undefined;
   const otherSlug = otherParticipant?.member.slug ?? null;
   const otherIsOnline = isOnline(otherParticipant?.member.last_seen_at ?? null);
@@ -78,12 +80,13 @@ export default function CollapsibleHeader({
   const countdown = offer?.status === 'pending' ? getCountdown(offer.expires_at) : '';
 
   return (
-    <header className={styles.header} aria-expanded={!isCollapsed}>
+    // No aria-expanded on <header>: it means nothing there. The button carries it, and its name is
+    // its visible text plus what it opens, so a voice user can say what they see (A-M14, 2.5.3).
+    <header className={styles.header}>
       <button
         type="button"
         className={`${styles.toggle} ${isCollapsed ? styles.collapsed : styles.expanded}`}
         onClick={onToggle}
-        aria-label={isCollapsed ? 'Expand thread details' : 'Collapse thread details'}
         aria-expanded={!isCollapsed}
       >
         <div className={styles.toggleInner}>
@@ -94,11 +97,15 @@ export default function CollapsibleHeader({
             </Pill>
           )}
           <span className={styles.toggleName}>
-            {otherParticipant?.member.first_name ?? 'Unknown'}
+            {otherParticipant?.member.first_name || FORMER_MEMBER}
           </span>
+          <span className="sr-only">, thread details</span>
         </div>
+        {/* One glyph that rotates, not two that swap. `.chevron` has always carried
+            `transition: transform`, and nothing ever changed its transform — the animation the
+            stylesheet was written for could not fire. */}
         <span className={styles.chevron} aria-hidden="true">
-          {isCollapsed ? '▾' : '▴'}
+          ▾
         </span>
       </button>
 
@@ -133,8 +140,9 @@ export default function CollapsibleHeader({
               >
                 {thread.listing.image_url && (
                   <div className={styles.listingThumb}>
-                    <Image
-                      src={thread.listing.image_url}
+                    <Photo
+                      {...listingThumbnail(thread.listing.image_url)!}
+                      focus={thread.listing.image_focus}
                       alt={thread.listing.title}
                       fill
                       sizes="48px"
@@ -145,10 +153,7 @@ export default function CollapsibleHeader({
                 <div className={styles.listingMeta}>
                   <span className={styles.listingTitle}>{thread.listing.title}</span>
                   <span className={styles.listingPrice}>
-                    $
-                    {(thread.listing.price_cents / 100).toLocaleString('en-US', {
-                      minimumFractionDigits: 2,
-                    })}
+                    {formatPrice(thread.listing.price_cents)}
                   </span>
                 </div>
               </Link>
@@ -157,7 +162,7 @@ export default function CollapsibleHeader({
               <p className={styles.listingRef}>
                 About:{' '}
                 <Link href={`/listing/${thread.listing_id}`} className={styles.listingLink}>
-                  View listing
+                  View Listing
                 </Link>
               </p>
             )}
@@ -224,7 +229,16 @@ export default function CollapsibleHeader({
                 )}
               </div>
             </div>
-            <p className={styles.customRequestNote}>Custom gear request</p>
+            <p className={styles.customRequestNote}>Custom Gear Request</p>
+          </div>
+        )}
+
+        {otherParticipant && (
+          <div className={styles.section}>
+            <BlockMemberButton
+              memberId={otherParticipant.member.id}
+              name={otherParticipant.member.first_name}
+            />
           </div>
         )}
       </div>

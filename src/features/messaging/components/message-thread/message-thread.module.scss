@@ -1,21 +1,33 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
+// One conversation. Everything in it draws from one radius (the DS's md, --radius-400: bubbles,
+// photos, the offer card, the safety note) and two gaps: a run's bubbles sit --spacing-50 apart,
+// a change of speaker opens --spacing-300 (the DS's 12px).
 .thread {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  padding: var(--spacing-300) var(--spacing-300);
+  @include stack(null);
+
   min-height: 0;
+  padding: var(--spacing-400) var(--spacing-300);
 
   @include breakpoint(md) {
-    padding: var(--spacing-400) var(--spacing-500);
+    padding: var(--spacing-500);
+  }
+}
+
+.item {
+  margin-top: var(--spacing-300);
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  &.joined {
+    margin-top: var(--spacing-50);
   }
 }
 
 .row {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-200), $align: flex-end);
 
   &.sent {
     flex-direction: row-reverse;
@@ -26,20 +38,20 @@
   }
 }
 
+// The avatar's column is kept through a whole run, so its bubbles share one left edge; the
+// avatar itself shows beside the run's last bubble, level with it (not with the time below).
 .avatarWrap {
   flex-shrink: 0;
   align-self: flex-end;
+  width: var(--size-avatar-sm);
+  margin-bottom: calc(var(--font-size-300) * var(--line-height-300) + var(--spacing-100));
 }
 
 .bubbleGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
-  max-width: 75%;
+  @include stack(var(--spacing-100));
 
-  @include breakpoint(md) {
-    max-width: 65%;
-  }
+  min-width: 0;
+  max-width: var(--width-bubble);
 
   .sent & {
     align-items: flex-end;
@@ -50,67 +62,126 @@
   }
 }
 
-.bubble {
-  padding: var(--spacing-200) var(--spacing-300);
-  font-size: var(--font-size-500);
-  line-height: var(--line-height-300);
-  overflow-wrap: break-word;
+// The offer card keeps one width wherever it appears, so a thread's offers line up.
+.offerGroup {
+  width: var(--dimension-md);
+  max-width: 100%;
+
+  .sent &,
+  .received & {
+    align-items: stretch;
+  }
 }
 
+.bubble {
+  max-width: var(--dimension-3xl);
+  padding: var(--spacing-200) var(--spacing-300);
+  border-radius: var(--radius-400);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+// Flat on the white thread: the sunken well is the received bubble's own ground, so nothing
+// needs a shadow to separate it (a white bubble with a shadow blurred on the white ground).
 .bubbleReceived {
-  background-color: var(--color-white);
-  color: var(--color-neutral-900);
-  border-radius: var(--radius-400) var(--radius-400) var(--radius-400) var(--radius-100);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+  background-color: var(--surface-sunken);
+  color: var(--text-primary);
+
+  .runEnd & {
+    border-bottom-left-radius: var(--radius-100);
+  }
 }
 
 .bubbleSent {
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  border-radius: var(--radius-400) var(--radius-400) var(--radius-100) var(--radius-400);
+  background-color: var(--fill-primary);
+  color: var(--text-on-fill);
+
+  .runEnd & {
+    border-bottom-right-radius: var(--radius-100);
+  }
 }
 
-.timestamp {
-  order: -1;
-  font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+// The time, once per run, under its last bubble; "Read" follows it on the newest sent message.
+.meta {
+  @include cluster(var(--spacing-100));
+  @include meta-text(var(--font-size-300));
+
+  margin: 0;
   padding: 0 var(--spacing-50);
+  line-height: var(--line-height-300);
+
+  .sent & {
+    align-self: flex-end;
+  }
+
+  .received & {
+    align-self: flex-start;
+  }
+}
+
+.readReceipt {
+  font-weight: var(--font-weight-600);
+
+  &::before {
+    content: '·';
+    margin-right: var(--spacing-100);
+  }
 }
 
 .nodeRow {
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: var(--spacing-100) 0;
 }
 
+// The day, as a quiet label between two hairlines: no chip, so it never reads as a bubble.
 .dateSeparator {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-300) 0 var(--spacing-200);
+  @include cluster(var(--spacing-300), $justify: center);
+
+  padding: var(--spacing-200) 0 var(--spacing-400);
+
+  &::before,
+  &::after {
+    flex: 1;
+    height: var(--border-width-hairline);
+    background-color: var(--border-default);
+    content: '';
+  }
 
   span {
-    font-size: var(--font-size-200);
-    font-weight: var(--font-weight-500);
-    color: var(--color-neutral-500);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    background-color: var(--color-neutral-200);
-    padding: var(--spacing-50) var(--spacing-250);
-    border-radius: var(--radius-pill);
+    @include micro-label;
+
+    color: var(--text-secondary);
   }
 }
 
 .customRequest {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
+  @include meta-text(var(--font-size-400));
+
   font-style: italic;
 }
 
-.readReceipt {
-  font-size: var(--font-size-200);
-  color: var(--color-primary-400);
-  padding: 0 var(--spacing-50);
-  font-weight: var(--font-weight-500);
+// The safety filter's note, under the sender's own bubble only (audit SB-S13): the bubble's
+// radius, a shield, and text large enough to read.
+.filterNote {
+  @include cluster(var(--spacing-200), $align: flex-start);
+
+  max-width: var(--dimension-3xl);
+  margin: 0;
+  padding: var(--spacing-200) var(--spacing-300);
+  border-radius: var(--radius-400);
+  background: var(--surface-warning);
+  color: var(--text-warning);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-300);
+  text-align: left;
+}
+
+.filterNoteIcon {
+  flex-shrink: 0;
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  margin-top: var(--spacing-50);
 }

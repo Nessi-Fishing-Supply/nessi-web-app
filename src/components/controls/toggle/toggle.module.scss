@@ -1,51 +1,80 @@
+@use '@/styles/ds' as *;
+
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    Toggle — reusable switch (button-based)
+
+   DS geometry: 44x24 track, 18px knob, 3px inset, translateX(20px). That track
+   is only 24px tall, so the button carries a centered 44x44 pseudo-element hit
+   area to meet the project's minimum touch target without changing the visual.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .track {
   position: relative;
   display: inline-flex;
   align-items: center;
-  width: 52px;
-  height: 30px;
-  min-width: 52px;
-  min-height: 30px;
+  width: var(--size-toggle-track-width);
+  height: var(--size-toggle-track-height);
+  min-width: var(--size-toggle-track-width);
+  min-height: var(--size-toggle-track-height);
   padding: 0;
   border: none;
-  border-radius: var(--radius-800);
-  background: var(--color-neutral-400);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken-strong);
+
+  /* Sand track on a sand surface measures 1.36:1 (raised) / 1.21:1 (page). The
+     hairline gives the off state a boundary of 3.14:1 against the track it
+     encloses and 3.81-4.64:1 against the surfaces around it, so the control
+     stays identifiable (WCAG 1.4.11). */
+  box-shadow: var(--ring-field);
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.15s ease-out;
+  transition:
+    background var(--duration-200) var(--easing-out),
+    box-shadow var(--duration-200) var(--easing-out);
+
+  /* Invisible 44x44 hit area, centered on the track. Clicks on it land on the
+     button because it is the button's own generated content. */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--min-touch-target);
+    height: var(--min-touch-target);
+    transform: translate(-50%, -50%);
+  }
 
   &:focus-visible {
-    outline: 3px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--border-width-heavy) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &[aria-disabled='true'] {
-    opacity: 0.5;
+    opacity: var(--opacity-faint);
     cursor: not-allowed;
   }
 }
 
+/* Flat fill. The gradient this replaces was the only one in the system and the
+   DS has none anywhere. */
 .trackOn {
-  background: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-400) 100%);
+  background: var(--fill-primary);
+  box-shadow: none;
 }
 
 .thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--color-white);
+  top: var(--size-toggle-knob-inset);
+  left: var(--size-toggle-knob-inset);
+  width: var(--size-toggle-knob);
+  height: var(--size-toggle-knob);
+  border-radius: var(--radius-circle);
+  background: var(--surface-knob);
   box-shadow: var(--shadow-200);
-  transition: transform 0.15s ease-out;
+  transition: transform var(--duration-200) var(--easing-out);
   pointer-events: none;
 
   .trackOn & {
-    transform: translateX(22px);
+    transform: translateX(var(--size-toggle-knob-travel));
   }
 }

@@ -1,0 +1,47 @@
+////////////////////////
+/// Lists and rows of items
+////////////////////////
+///
+/// Signatures:
+///   @include list-reset;                                  no bullets, no indent, no margin
+///   @include scroll-row($snap: true, $gap: var(--spacing-300));  a horizontally scrolling strip
+///   @include snap-to-focus;                               the row follows keyboard focus
+///
+/// `list-reset` was typed by hand in 45 files; `scroll-row` in 14. `ListingScrollStrip` owns the
+/// listing-card case and is the component to reach for when the items are listings.
+
+@mixin list-reset {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/// A strip that scrolls sideways under a finger, hiding its scrollbar. With `$snap`, items snap to
+/// their start edge (give the children `scroll-snap-align: start`).
+@mixin scroll-row($snap: true, $gap: var(--spacing-300)) {
+  display: flex;
+  gap: $gap;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  @if $snap {
+    scroll-snap-type: x mandatory;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/// On a snapping row whose items hold links or buttons: the row scrolls to the item that has
+/// keyboard focus. Without it a card peeking in at the edge takes focus where it sits: the browser
+/// counts the sliver as in view, and mandatory snap pulls back any scroll it does make, so the
+/// focused card stays mostly off-screen (Home's 2.4-card rows, both Tab directions). While focus
+/// is visible inside the row, the focused item is its only snap point, so the browser re-snaps to
+/// it. `:focus-visible`, not `:focus`: a tapped Save button must not pin a row someone is swiping.
+/// Not for a carousel that scripts its own scrolling.
+@mixin snap-to-focus {
+  &:has(:focus-visible) > :not(:focus-within) {
+    scroll-snap-align: none;
+  }
+}

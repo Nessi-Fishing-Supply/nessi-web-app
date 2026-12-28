@@ -1,0 +1,115 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// FilterOptionList — one row per filter option, the whole row the tap target
+////////////////////
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* A row has no ground of its own: it sits on the rail or the sheet it is placed in, and only the
+   state layer shows under the pointer. It bleeds one step past the list on both sides, so the box
+   lines up with the group's title while the hover wash has air around the box and the count. */
+.row {
+  @include cluster(var(--spacing-300));
+
+  // Contains the hidden checkbox, so it scrolls with its row inside the filter sheet and focus
+  // can bring the row into view (same fault as Checkbox had in the address dialog).
+  position: relative;
+  min-height: var(--min-touch-target);
+  margin-inline: calc(var(--spacing-200) * -1);
+  padding: var(--spacing-100) var(--spacing-200);
+  border-radius: var(--radius-300);
+  cursor: pointer;
+
+  @include interactive-surface;
+
+  // A pointer does not need a thumb's 44px; the rail gets its density from here.
+  @include breakpoint(lg) {
+    min-height: var(--height-btn-sm);
+  }
+}
+
+// The native checkbox: hidden, still focusable and still the thing a screen reader reports.
+.input {
+  @include visually-hidden;
+
+  &:focus-visible + .box {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:checked + .box {
+    border-color: var(--border-selected);
+    background-color: var(--fill-primary);
+
+    &::after {
+      display: block;
+    }
+  }
+
+  // The chosen option reads as chosen from its label too, not only from its box.
+  &:checked ~ .label {
+    font-weight: var(--font-weight-600);
+  }
+}
+
+// The drawn box, with the tick drawn by two borders of a rotated rectangle.
+.box {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
+  border: var(--border-width-strong) solid var(--border-control);
+  border-radius: var(--radius-100);
+  background-color: var(--surface-overlay);
+
+  @include motion(control);
+
+  &::after {
+    content: '';
+    display: none;
+    position: absolute;
+    top: var(--filter-tick-top);
+    left: var(--filter-tick-left);
+    width: var(--filter-tick-width);
+    height: var(--filter-tick-height);
+    border: var(--border-width-strong) solid var(--border-on-fill);
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg);
+  }
+}
+
+// 14px label and 12px count for all four lists (decision V11; two of them were 13px / 10px).
+.label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+}
+
+.count {
+  @include meta-text(var(--font-size-400));
+
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+// "Show 4 more": a text control on the rows' own left edge.
+.more {
+  @include button-reset;
+  @include touch-target;
+  @include focus-ring;
+  @include link-underline;
+
+  margin-top: var(--spacing-200);
+  color: var(--text-brand);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+}

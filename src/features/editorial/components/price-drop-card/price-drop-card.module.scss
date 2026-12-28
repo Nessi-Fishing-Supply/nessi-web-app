@@ -1,0 +1,91 @@
+@use '@/styles/ds' as *;
+
+// A white card with an edge (white on the near-white page needs one), lifting under the pointer
+// as the product cards do.
+.card {
+  @include surface-card($padding: null, $border: true);
+  @include interactive-lift;
+
+  height: 100%;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing-400);
+  align-items: center;
+  height: 100%;
+  padding: var(--spacing-300);
+  border-radius: inherit;
+  color: inherit;
+  text-decoration: none;
+
+  @include focus-ring;
+}
+
+.photo {
+  position: relative;
+  width: var(--size-thumb-xl);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--surface-sunken);
+
+  @include breakpoint(md) {
+    width: var(--size-thumb-2xl);
+  }
+}
+
+.body {
+  @include stack(var(--spacing-100));
+
+  min-width: 0;
+}
+
+// The point of the card: how far the price came down.
+.saving {
+  @include micro-label;
+  @include cluster(var(--spacing-50));
+
+  margin: 0;
+  color: var(--text-accent);
+
+  > svg {
+    flex: none;
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+  }
+}
+
+.title {
+  @include card-title;
+  @include line-clamp(2);
+  @include link-underline(standalone, '.link');
+
+  font-size: var(--font-size-600);
+}
+
+.prices {
+  @include cluster(var(--spacing-200), $align: baseline);
+
+  margin: 0;
+}
+
+.price {
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-700);
+  color: var(--text-primary);
+}
+
+.was {
+  font-size: var(--font-size-500);
+  color: var(--text-secondary);
+}
+
+.place {
+  @include meta-text(var(--font-size-400));
+  @include truncate;
+
+  margin: 0;
+  white-space: nowrap;
+}

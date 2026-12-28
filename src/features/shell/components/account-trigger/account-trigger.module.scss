@@ -1,0 +1,121 @@
+@use '@/styles/ds' as *;
+
+.root {
+  @include cluster(null);
+
+  position: relative; /* anchors the AccountMenu popover */
+}
+
+/* Same footprint as every resolved control (--min-touch-target, 44px) so
+   identity resolving doesn't shift the bar — --spacing-800 is 40px, 4px short. */
+.placeholder {
+  display: inline-block;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border-radius: var(--radius-circle);
+}
+
+/* The guest control is the shared quiet icon Button; this class keeps the bar's own white wash
+   and the parchment focus ring a green ground needs. */
+.guest {
+  /* The one white wash on the green bar: 10% hover, 16% pressed. */
+  @include interactive-tint(inverse);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.ghost {
+  @include cluster(null, $justify: center);
+
+  width: var(--size-avatar-md);
+  height: var(--size-avatar-md);
+  border-radius: var(--radius-circle);
+  background: var(--surface-sunken-strong);
+  color: var(--text-brand-deep);
+
+  > svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
+  }
+}
+
+.belowLg,
+.lgUp {
+  @include button-reset;
+
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-circle);
+  transition: var(--transition-control);
+
+  /* NOT a background: the child avatar's own box (the .ring below, flush with
+     this 44px button's edge; Avatar's .shop outline, 1px beyond it for shops)
+     always paints AFTER this element's own background, since a descendant's box
+     decoration is painted in a later step than its ancestor's — a hover fill
+     here would be entirely invisible underneath both. An outer box-shadow on
+     THIS element instead starts at this element's own edge and grows outward,
+     so it is never occluded by anything inside it. --spacing-100 (4px) of
+     spread clears the shop outline's 1px overshoot with 3px of visible band
+     to spare. (.guest below has no ring to clear, so it keeps the plain fill.) */
+  @include hover {
+    box-shadow: 0 0 0 var(--spacing-100) var(--state-hover-inverse);
+  }
+
+  @include pressed(null) {
+    box-shadow: 0 0 0 var(--spacing-100) var(--state-pressed-inverse);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* The resting .ring below is the same colour as this focus outline, 2px apart
+   — together they read as one thicker ring rather than a distinct focus
+   state. Drop the resting ring while focused so the focus outline stands
+   alone; it returns once focus moves on. */
+.belowLg:focus-visible .ring,
+.lgUp:focus-visible .ring {
+  box-shadow: none;
+}
+
+.belowLg {
+  display: inline-flex;
+
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+.lgUp {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: inline-flex;
+  }
+}
+
+.avatarWrap {
+  display: inline-flex;
+  border-radius: var(--radius-circle);
+}
+
+/* Members get a parchment ring on the green bar (the green gradient is ~1:1
+   against --surface-nav); shops keep Avatar's own accent outline. */
+.ring {
+  box-shadow: 0 0 0 var(--border-width-strong) var(--surface-page);
+}

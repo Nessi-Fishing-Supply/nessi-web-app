@@ -9,7 +9,7 @@ export async function getShop(id: string): Promise<Shop | null> {
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch shop: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop: ${error.message}`);
   }
 
   return data;
@@ -26,7 +26,7 @@ export async function getShopBySlug(slug: string): Promise<Shop | null> {
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch shop by slug: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop by slug: ${error.message}`);
   }
 
   return data;
@@ -41,7 +41,7 @@ export async function getShopsByOwner(memberId: string): Promise<Shop[]> {
     .is('deleted_at', null);
 
   if (error) {
-    throw new Error(`Failed to fetch shops by owner: ${error.message}`);
+    throw new Error(`Couldn’t fetch shops by owner: ${error.message}`);
   }
 
   return data;
@@ -56,7 +56,7 @@ export async function getShopsByMember(memberId: string): Promise<Shop[]> {
     .eq('member_id', memberId);
 
   if (membershipError) {
-    throw new Error(`Failed to fetch shop memberships: ${membershipError.message}`);
+    throw new Error(`Couldn’t fetch shop memberships: ${membershipError.message}`);
   }
 
   if (!memberships || memberships.length === 0) {
@@ -72,7 +72,7 @@ export async function getShopsByMember(memberId: string): Promise<Shop[]> {
     .is('deleted_at', null);
 
   if (error) {
-    throw new Error(`Failed to fetch shops by member: ${error.message}`);
+    throw new Error(`Couldn’t fetch shops by member: ${error.message}`);
   }
 
   return data;
@@ -91,8 +91,8 @@ export async function createShop(data: {
   });
 
   if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error || 'Failed to create shop');
+    const body = await response.json().catch(() => ({}));
+    throw Object.assign(new Error(body.error || 'Couldn’t create shop'), { code: body.code });
   }
 
   const body = await response.json();
@@ -117,7 +117,7 @@ export async function updateShop(id: string, data: ShopUpdate): Promise<Shop> {
     .single();
 
   if (error) {
-    throw new Error(`Failed to update shop: ${error.message}`);
+    throw new Error(`Couldn’t update shop: ${error.message}`);
   }
 
   return updated;
@@ -141,7 +141,7 @@ export async function getShopMembers(shopId: string): Promise<ShopMember[]> {
     .eq('shop_id', shopId);
 
   if (error) {
-    throw new Error(`Failed to fetch shop members: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop members: ${error.message}`);
   }
 
   return data as unknown as ShopMember[];
@@ -166,40 +166,38 @@ export async function getMyShopRole(shopId: string): Promise<ShopMember | null> 
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch shop role: ${error.message}`);
+    throw new Error(`Couldn’t fetch shop role: ${error.message}`);
   }
 
   return data as unknown as ShopMember;
 }
 
-export async function addShopMember(
-  shopId: string,
-  memberId: string,
-  roleId: string,
-): Promise<ShopMember> {
-  const response = await fetch(`/api/shops/${shopId}/members`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ memberId, roleId }),
-  });
-
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error || 'Failed to add shop member');
-  }
-
-  return response.json();
+export async function removeShopMember(shopId: string, memberId: string): Promise<void> {
+  // Through the wrapper so the shop context header is sent (audit SS-B8).
+  await del(`/api/shops/${shopId}/members/${memberId}`);
 }
 
-export async function removeShopMember(shopId: string, memberId: string): Promise<void> {
-  const response = await fetch(`/api/shops/${shopId}/members/${memberId}`, {
-    method: 'DELETE',
-  });
+/** Same object path on every upload, so the URL carries a version or the old image stays cached. */
+function versioned(url: string): string {
+  return `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`;
+}
 
-  if (!response.ok) {
-    const body = await response.json();
-    throw new Error(body.error || 'Failed to remove shop member');
-  }
+async function uploadShopImage(path: string, shopId: string, image: Blob, fileName: string) {
+  const form = new FormData();
+  form.append('file', image, fileName);
+  form.append('shopId', shopId);
+  const { url } = await post<{ url: string }>(path, form);
+  return versioned(url);
+}
+
+/** Upload a cropped shop avatar; resolves to the new public URL. */
+export function uploadShopAvatar(shopId: string, image: Blob): Promise<string> {
+  return uploadShopImage('/api/shops/avatar', shopId, image, 'avatar.webp');
+}
+
+/** Upload a cropped shop hero banner; resolves to the new public URL. */
+export function uploadShopHeroBanner(shopId: string, image: Blob): Promise<string> {
+  return uploadShopImage('/api/shops/hero-banner', shopId, image, 'hero-banner.webp');
 }
 
 export async function transferOwnership(shopId: string, newOwnerId: string): Promise<void> {
@@ -226,7 +224,7 @@ export async function checkShopSlugAvailable(slug: string): Promise<boolean> {
   const { data, error } = await supabase.from('slugs').select('slug').eq('slug', slug).limit(1);
 
   if (error) {
-    throw new Error(`Failed to check shop slug availability: ${error.message}`);
+    throw new Error(`Couldn’t check shop slug availability: ${error.message}`);
   }
 
   return data.length === 0;

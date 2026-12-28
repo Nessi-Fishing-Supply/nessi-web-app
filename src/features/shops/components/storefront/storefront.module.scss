@@ -1,0 +1,67 @@
+@use '@/styles/ds' as *;
+
+/* The storefront page (features/shops/AGENTS.md, "Storefront"). `Container` owns the width and
+   the gutters: the page column. On a phone and a tablet the hero is full-bleed and
+   meets the top bar, so the page has no top padding there; from lg the hero is a panel in the
+   column and the page stands off the bar, as Home does. */
+
+.page {
+  padding-bottom: var(--spacing-1000);
+
+  @include breakpoint(lg) {
+    padding-block: var(--spacing-600) var(--spacing-1100);
+  }
+}
+
+/* The page's one rhythm below the nav: the gap is the only space between sections (64px, 80px
+   from lg), and a section that renders nothing leaves no grid item and so no gap. minmax(0, 1fr),
+   never a bare 1fr: a listing card's photo strip reports a large min-content width. */
+.sections,
+.shop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--spacing-1000);
+
+  @include breakpoint(lg) {
+    row-gap: var(--spacing-1100);
+  }
+}
+
+.sections {
+  margin-top: var(--spacing-700);
+
+  @include breakpoint(lg) {
+    margin-top: var(--spacing-800);
+  }
+}
+
+// An anchor jump stops a section clear of the sticky in-page nav (one 44px row and its rules);
+// the document's own scroll padding already clears the app's top bar.
+.shop,
+.anchor {
+  scroll-margin-top: calc(var(--min-touch-target) + var(--spacing-500));
+}
+
+.inventory {
+  @include stack(var(--spacing-400));
+}
+
+// A ListingCard pads its own photo (8px, 12px from md). Pulled out by that much, the first and
+// last photographs sit on the column's edges, in line with the heading, the chips and the sort
+// control above them and with the popular row's cards.
+.grid {
+  margin-inline: calc(-1 * var(--spacing-200));
+
+  @include breakpoint(md) {
+    margin-inline: calc(-1 * var(--spacing-300));
+  }
+}
+
+// The hairline is its edge: on the Paper ground a raised card is white on near-white.
+.empty {
+  @include surface-card($padding: var(--spacing-700) var(--spacing-400), $border: true);
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+  text-align: center;
+}

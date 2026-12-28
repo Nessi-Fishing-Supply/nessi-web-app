@@ -1,0 +1,82 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Empty State — Design System v1
+///
+/// Illustration (96px doodle) → serif headline (22px) → description (14px, max 280px) → primary CTA.
+/// The measure is deliberately narrow: an empty state is read in one glance, and a description
+/// running the full width of a browse grid stops being a glance.
+////////////////////
+
+.container {
+  @include centered-state;
+
+  justify-content: center;
+  padding: var(--spacing-1000) var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-1100) var(--spacing-600);
+  }
+}
+
+/// The illustration's frame: a doodle fills it, at full strength, in the line weight that reads
+/// as bold at this size (`--art-line`; the stroke does not scale with the drawing).
+.icon {
+  --art-line: calc(var(--border-width-strong) * 1.25);
+
+  display: block;
+  width: var(--size-thumb-xl);
+  height: var(--size-thumb-xl);
+  margin-bottom: var(--spacing-100);
+  color: var(--text-brand);
+
+  > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+/// The display serif ships a single weight, so this stays at 400. Asking for 600 would only
+/// synthesize a faux bold, which on a display face reads as a rendering fault.
+.message {
+  max-width: var(--measure-sm);
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1000);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-200);
+}
+
+.description {
+  max-width: var(--width-measure-narrow);
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+}
+
+/// The CTA (a `Button`, as a link when it navigates) or the caller's own action markup, set off
+/// from the copy above it.
+.action {
+  @include cluster(var(--spacing-300), $justify: center, $wrap: true);
+
+  margin-top: var(--spacing-200);
+}
+
+/// The dashboard density: an empty panel inside a page rather than a page of its own.
+.container[data-density='compact'] {
+  padding: var(--spacing-700) var(--spacing-400);
+
+  .icon {
+    --art-line: var(--border-width-strong);
+
+    width: var(--size-thumb-lg);
+    height: var(--size-thumb-lg);
+  }
+
+  .message {
+    font-size: var(--font-size-900);
+  }
+}

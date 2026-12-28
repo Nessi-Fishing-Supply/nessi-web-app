@@ -20,7 +20,7 @@ export async function createFlagServer(userId: string, data: FlagFormData): Prom
     if (error.code === '23505') {
       throw new Error('You have already flagged this item');
     }
-    throw new Error(`Failed to create flag: ${error.message}`);
+    throw new Error(`Couldn’t create flag: ${error.message}`);
   }
 
   return flag as Flag;
@@ -42,7 +42,7 @@ export async function getExistingFlagServer(
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Failed to check existing flag: ${error.message}`);
+    throw new Error(`Couldn’t check existing flag: ${error.message}`);
   }
 
   return (data as Flag) ?? null;

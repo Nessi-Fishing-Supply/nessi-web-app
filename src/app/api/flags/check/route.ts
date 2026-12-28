@@ -45,7 +45,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('Error checking flag:', error);
     return NextResponse.json(
-      { error: 'Failed to check flag' },
+      { error: 'Couldn’t check flag' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

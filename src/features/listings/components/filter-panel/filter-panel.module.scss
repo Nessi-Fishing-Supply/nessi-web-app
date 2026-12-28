@@ -1,160 +1,197 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-// Desktop sidebar — hidden by default, shown when isOpen=true (parent-controlled)
-.sidebar {
+/* ── The rail (lg and up) ────────────────────────────────────────
+   A card of its own: a raised ground inside a hairline, so it stands off the page whichever way
+   the page's ground goes. It stays in view under the top bar while the results scroll, and
+   scrolls inside itself when the window is shorter than it is; at either end of that scroll the
+   wheel carries on to the page, so the pointer resting on the rail never traps it. */
+
+.rail {
   display: none;
 
   @include breakpoint(lg) {
+    @include surface-card($padding: var(--spacing-100) var(--spacing-400), $border: true);
+
     display: block;
-    width: 260px;
-    min-width: 260px;
+    align-self: start;
     position: sticky;
-    top: var(--spacing-400);
-    max-height: calc(100vh - var(--spacing-900));
+    top: calc(var(--shell-top-inset) + var(--spacing-400));
+    max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-700));
     overflow-y: auto;
-    padding-right: var(--spacing-400);
-    border-right: 1px solid var(--color-neutral-200);
+    scrollbar-width: thin;
   }
 }
 
-.sidebarTitle {
-  font-size: var(--font-size-900);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-400);
-}
+/* ── Groups ──────────────────────────────────────────────────────
+   Three levels, each a step down: the group's header (the card title, 15px semibold), its
+   options (14px), their counts (12px, quiet). A hairline separates one group from the next, and
+   one switch row from the next: a switch is a filter of its own, set like a group's header. */
 
-// Clear all button
-.clearAll {
-  display: block;
-  width: 100%;
-  padding: var(--spacing-200) var(--spacing-300);
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-600);
-  color: var(--color-primary-500);
-  text-align: left;
-  font-weight: 600;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-// Collapsible filter group
-.group {
-  border-bottom: 1px solid var(--color-neutral-200);
-
-  &[open] > .groupTitle::after {
-    transform: rotate(180deg);
-  }
+.group:not(:first-of-type),
+.toggles,
+.toggles > :not(:first-child) {
+  @include hairline(top);
 }
 
 .groupTitle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-300);
-  font-size: var(--font-size-600);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  cursor: pointer;
+  @include cluster(var(--spacing-200));
+  @include card-title;
+
+  min-height: var(--min-touch-target);
   list-style: none;
-  min-height: 44px;
+  cursor: pointer;
 
   &::-webkit-details-marker {
     display: none;
   }
+}
 
-  &::after {
-    content: '▾';
-    font-size: var(--font-size-400);
-    color: var(--color-neutral-500);
-    transition: transform 0.2s ease;
+// How many options are chosen inside: the same badge the Filters button counts with.
+.groupCount {
+  @include cluster(null, center);
+
+  min-width: var(--size-count);
+  height: var(--size-count);
+  padding: 0 var(--spacing-100);
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-primary);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-none);
+}
+
+// A UI indicator, so its floor is 3:1; --text-secondary clears 7:1 on both grounds.
+.chevron {
+  flex-shrink: 0;
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  margin-left: auto;
+  color: var(--text-secondary);
+
+  @include motion(control);
+
+  .group[open] & {
+    transform: rotate(180deg);
   }
 }
 
-.toggleGroup {
-  border-bottom: 1px solid var(--color-neutral-200);
+.groupBody {
+  padding-bottom: var(--spacing-400);
 }
 
-// Mobile full-screen overlay
-.mobileOverlay {
+/* ── The sheet (below lg) ────────────────────────────────────────
+   The design system's bottom sheet: a grabber, a 17px title, 24px top corners, at most 85% of
+   the window, and its "Clear all (1fr) + Show N results (2fr)" footer. From md it is a centered
+   dialog, as BottomSheet is. On the modal tier, so the top bar is dimmed and inert behind it. */
+
+.scrim {
   position: fixed;
   inset: 0;
-  z-index: 100;
-  background-color: var(--color-white);
-  display: flex;
-  flex-direction: column;
-  outline: none;
+  z-index: var(--z-modal);
+  background: var(--scrim);
+  animation: scrim-in var(--duration-300) var(--easing-out);
 }
 
-.mobileHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-200);
+.sheet {
+  @include stack(null);
+
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-modal-panel);
+  max-height: var(--height-sheet-max);
+  border-radius: var(--radius-700) var(--radius-700) 0 0;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-500);
+  animation: sheet-up var(--duration-300) var(--easing-out);
+
+  &:focus {
+    outline: none;
+  }
+
+  @include breakpoint(md) {
+    inset: 50% auto auto 50%;
+    width: calc(100vw - 2 * var(--spacing-700));
+    max-width: var(--width-modal);
+    border-radius: var(--radius-500);
+    transform: translate(-50%, -50%);
+    animation-name: scrim-in;
+  }
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.grabber {
   flex-shrink: 0;
-}
+  width: var(--size-grabber-width);
+  height: var(--spacing-100);
+  margin: var(--spacing-300) auto var(--spacing-100);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
 
-.mobileTitle {
-  font-size: var(--font-size-900);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-}
-
-.resetButton {
-  background: none;
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-700);
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-700);
-  cursor: pointer;
-  min-height: 44px;
-
-  &:hover {
-    background-color: var(--color-neutral-100);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  @include breakpoint(md) {
+    display: none;
   }
 }
 
-.mobileBody {
+.sheetHeader {
+  @include section-header;
+
+  flex-shrink: 0;
+  padding: var(--spacing-100) var(--spacing-300) var(--spacing-100) var(--spacing-600);
+
+  @include breakpoint(md) {
+    padding-top: var(--spacing-400);
+  }
+}
+
+.sheetTitle {
+  @include dialog-title;
+}
+
+// Placement, ink and glyph size for the quiet icon-only Button.
+.close {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+
+  > svg {
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
+  }
+}
+
+.sheetBody {
   flex: 1;
+  padding: 0 var(--spacing-600);
   overflow-y: auto;
-  padding: var(--spacing-300) 0;
+  overscroll-behavior: contain;
 }
 
-.mobileFooter {
+.sheetFooter {
+  @include hairline(top);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   flex-shrink: 0;
-  padding: var(--spacing-400);
-  border-top: 1px solid var(--color-neutral-200);
-}
+  gap: var(--spacing-300);
+  padding: var(--spacing-400) var(--spacing-600);
 
-.showResultsButton {
-  width: 100%;
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  border: none;
-  border-radius: var(--radius-100);
-  font-size: var(--font-size-700);
-  font-weight: 700;
-  cursor: pointer;
-  min-height: 48px;
+  // The sheet covers the tab bar, so the home indicator is its own to clear: the shell's
+  // `--shell-bottom-safe` is 0 on a route with the tab bar, which is every route this is on.
+  padding-bottom: calc(var(--spacing-400) + env(safe-area-inset-bottom, 0px));
 
-  &:hover {
-    opacity: 0.9;
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  // From md the dialog is centered and its bottom edge is nowhere near the screen's.
+  @include breakpoint(md) {
+    padding-bottom: var(--spacing-400);
   }
 }

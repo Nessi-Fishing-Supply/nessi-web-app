@@ -1,0 +1,45 @@
+@use '@/styles/ds' as *;
+
+// One row of large cards, on Home's row geometry (merchandised-rows): a ListingCard pads its own
+// photo (8px, 12px from md), so below lg the track bleeds to the screen edges and is padded back
+// by the gutter less that padding, and from lg it is pulled out by the padding alone, so the
+// first and last photographs sit on the column's edges. The block padding is room for the card's
+// hover shadow, given back by the matching negative margin. 1.4 cards across a phone and 2.4
+// across a tablet (the part-card is the cue that the row scrolls), three whole cards from lg:
+// `CARD_PHOTO_SIZES.shopRow` is computed from exactly this.
+.track {
+  --row-card-pad: var(--spacing-200);
+  --row-bleed: var(--gutter-page-sm);
+
+  @include list-reset;
+  @include scroll-row($gap: var(--spacing-200));
+  @include snap-to-focus;
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--spacing-200)) / 1.4);
+  margin: calc(-1 * var(--spacing-300)) calc(-1 * var(--row-bleed));
+  padding: var(--spacing-300) calc(var(--row-bleed) - var(--row-card-pad));
+  scroll-padding-inline: calc(var(--row-bleed) - var(--row-card-pad));
+  overscroll-behavior-x: contain;
+
+  @include breakpoint(md) {
+    --row-card-pad: var(--spacing-300);
+    --row-bleed: var(--gutter-page-md);
+
+    grid-auto-columns: calc((100% - var(--spacing-200) * 2) / 2.4);
+  }
+
+  @include breakpoint(lg) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    margin-inline: calc(-1 * var(--row-card-pad));
+    padding-inline: 0;
+  }
+}
+
+.item {
+  min-width: 0;
+  scroll-snap-align: start;
+}

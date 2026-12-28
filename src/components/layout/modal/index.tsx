@@ -1,7 +1,10 @@
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useId } from 'react';
 import ReactDOM from 'react-dom';
-import styles from './modal.module.scss';
 import { HiOutlineX } from 'react-icons/hi';
+import { useOverlay } from '@/features/shared/hooks/use-overlay';
+import Button from '@/components/controls/button';
+
+import styles from './modal.module.scss';
 
 interface ModalProps {
   isOpen: boolean;
@@ -9,111 +12,87 @@ interface ModalProps {
   children: React.ReactNode;
   ariaLabelledBy?: string;
   ariaLabel?: string;
+  /**
+   * Rendered as the dialog's own DS header (17px / 600) and used as the accessible name.
+   * Prefer this over hand-rolling a heading in `children` — the header reserves the close
+   * button's footprint properly instead of relying on the sibling-padding fallback below.
+   */
+  title?: string;
+  /**
+   * `alertdialog` for a confirmation that interrupts the user and demands a decision. Callers
+   * pass this instead of nesting a second dialog role inside `children`.
+   */
+  role?: 'dialog' | 'alertdialog';
+  /**
+   * Dismiss when a mousedown lands outside the panel. The DS's first documented modal type is
+   * "confirm destructive — centered, NO scrim dismiss", so destructive confirmations pass false
+   * and a stray background click can no longer discard the decision.
+   */
+  dismissOnScrim?: boolean;
+  /**
+   * Element to focus when the modal closes; defaults to whatever was focused when it opened.
+   * Snapshotted while open, so a caller may clear it in the same commit that closes the modal.
+   */
+  returnFocusTo?: HTMLElement | null;
 }
 
-const FOCUSABLE_SELECTOR =
-  'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+const Modal: React.FC<ModalProps> = ({
+  isOpen,
+  onClose,
+  children,
+  ariaLabelledBy,
+  ariaLabel,
+  title,
+  role = 'dialog',
+  dismissOnScrim = true,
+  returnFocusTo,
+}) => {
+  const generatedTitleId = useId();
+  const titleId = title ? generatedTitleId : undefined;
 
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, children, ariaLabelledBy, ariaLabel }) => {
-  const modalRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLElement | null>(null);
+  const { containerRef, portalTarget } = useOverlay<HTMLDivElement>({
+    isOpen,
+    onClose,
+    dismissOnScrim,
+    returnFocusTo,
+  });
 
-  // Store the element that triggered the modal open
-  useEffect(() => {
-    if (isOpen) {
-      triggerRef.current = document.activeElement as HTMLElement;
-      // Focus the modal content on open
-      requestAnimationFrame(() => modalRef.current?.focus());
-    }
-  }, [isOpen]);
+  if (!isOpen || !portalTarget) return null;
 
-  // Restore focus when modal closes
-  useEffect(() => {
-    if (!isOpen && triggerRef.current) {
-      triggerRef.current.focus();
-      triggerRef.current = null;
-    }
-  }, [isOpen]);
+  // An explicit ariaLabelledBy from the caller still wins — 22 of the 24 call sites still supply
+  // their own heading (12 an <h2>, 8 an <h3>, 2 none at all) rather than passing `title`.
+  const labelledBy = ariaLabelledBy ?? titleId;
 
-  // Handle Escape key and focus trap
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-        return;
-      }
-
-      // Focus trap: keep Tab within the modal
-      if (event.key === 'Tab' && modalRef.current) {
-        const focusableElements = modalRef.current.querySelectorAll(FOCUSABLE_SELECTOR);
-        if (focusableElements.length === 0) return;
-
-        const firstElement = focusableElements[0] as HTMLElement;
-        const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
-
-        if (event.shiftKey && document.activeElement === firstElement) {
-          event.preventDefault();
-          lastElement.focus();
-        } else if (!event.shiftKey && document.activeElement === lastElement) {
-          event.preventDefault();
-          firstElement.focus();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
-  // Close on click outside
-  const handleClickOutside = useCallback(
-    (event: MouseEvent) => {
-      if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
-        onClose();
-      }
-    },
-    [onClose],
+  return ReactDOM.createPortal(
+    <div className={styles.modalOverlay}>
+      <div
+        className={`${styles.modalContent}${title ? '' : ` ${styles.untitled}`}`}
+        ref={containerRef}
+        tabIndex={-1}
+        role={role}
+        aria-modal="true"
+        aria-labelledby={labelledBy}
+        aria-label={!labelledBy ? ariaLabel || 'Dialog' : undefined}
+      >
+        <Button
+          variant="quiet"
+          iconOnly
+          className={styles.closeButton}
+          onClick={onClose}
+          ariaLabel="Close Dialog"
+        >
+          <HiOutlineX aria-hidden="true" />
+        </Button>
+        {title && (
+          <h2 id={titleId} className={styles.modalTitle}>
+            {title}
+          </h2>
+        )}
+        {children}
+      </div>
+    </div>,
+    portalTarget,
   );
-
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-      return () => document.removeEventListener('mousedown', handleClickOutside);
-    }
-  }, [isOpen, handleClickOutside]);
-
-  // Lock body scroll
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'auto';
-    }
-  }, [isOpen]);
-
-  return isOpen
-    ? ReactDOM.createPortal(
-        <div className={styles.modalOverlay}>
-          <div
-            className={styles.modalContent}
-            ref={modalRef}
-            tabIndex={-1}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={ariaLabelledBy}
-            aria-label={!ariaLabelledBy ? ariaLabel || 'Dialog' : undefined}
-          >
-            <button className={styles.closeButton} onClick={onClose} aria-label="Close dialog">
-              <HiOutlineX aria-hidden="true" />
-            </button>
-            {children}
-          </div>
-        </div>,
-        document.getElementById('modal-root') as HTMLElement,
-      )
-    : null;
 };
 
 export default Modal;

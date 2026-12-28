@@ -1,0 +1,189 @@
+@use '@/styles/ds' as *;
+
+// Product specs: one panel for the few specs a buyer decides on, then the details as one list.
+
+.title {
+  @include section-title;
+
+  margin-bottom: var(--spacing-400);
+}
+
+/* At a glance: ONE panel, its cells divided by hairlines, not a box per spec. The panel's ground
+   is the hairline color and the grid gap is one hairline wide, so the rules between cells are the
+   ground showing through; the cells are the card surface.
+
+   Six tracks, so every count ends its rows full and no value is squeezed: a cell spans three
+   (two across on a phone) or two (three across from md). Four is two rows of two; the odd cell
+   out on a phone, and the last two of five from md, widen to close their row. A cell is never
+   narrower than a third of the column, which holds the schema's longest option on one line or
+   breaks it at a space. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--border-width-hairline);
+  margin: 0;
+  overflow: hidden;
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--border-default);
+}
+
+.tile {
+  @include stack(var(--spacing-50));
+
+  grid-column: span 3;
+  min-width: 0;
+  padding: var(--spacing-300) var(--spacing-400);
+  background: var(--surface-overlay);
+
+  &:last-child:nth-child(odd) {
+    grid-column: span 6;
+  }
+
+  @include breakpoint(md) {
+    padding: var(--spacing-400) var(--spacing-500);
+
+    &,
+    &:last-child:nth-child(odd) {
+      grid-column: span 2;
+    }
+  }
+}
+
+.tiles[data-count='4'] .tile,
+.tiles[data-count='5'] .tile:nth-child(n + 4) {
+  @include breakpoint(md) {
+    grid-column: span 3;
+  }
+}
+
+.tileLabel {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-300);
+  color: var(--text-secondary);
+}
+
+// Breaks at a space or a hyphen; inside a word only when one word is wider than the cell.
+.tileValue {
+  margin: 0;
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+/* Details. One column on a phone; from md two rows sit side by side, in reading order, on the
+   same halves the panel's two-across rows use. A row is its label at the left edge and its value
+   at the right: both edges of a column are straight, a label is never squeezed into a share of
+   the row (so it never wraps), and a long value wraps on its own side. A hairline between rows
+   and nowhere else: the first row of each column has none above it. */
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+
+  .tiles ~ & {
+    margin-top: var(--spacing-300);
+  }
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--spacing-800);
+  }
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-400);
+  padding-block: var(--spacing-300);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+
+  @include hairline(top);
+
+  &:first-child {
+    border-top: 0;
+  }
+
+  @include breakpoint(md) {
+    &:nth-child(2) {
+      border-top: 0;
+    }
+  }
+
+  // `display: flex` would otherwise beat the attribute and show a folded row.
+  &[hidden] {
+    display: none;
+  }
+}
+
+// Folded in the one-column layout only. From md the two columns hold the same rows in half the
+// height, so they are shown whole and the button that would unfold them is not displayed.
+.row[data-fold] {
+  display: none;
+
+  @include breakpoint(md) {
+    display: flex;
+  }
+}
+
+.label {
+  flex: none;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.value {
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+// A value a buyer can browse by. Always underlined: color alone must not be what tells a link
+// from the plain values around it. The row is 44px tall and the hit area fills it.
+.link {
+  color: var(--text-brand-strong);
+  border-radius: var(--radius-100);
+
+  @include touch-target;
+  @include link-underline(prose);
+}
+
+// The same text button and chevron as the description's "Read more" (ExpandableSection).
+.toggle {
+  @include button-reset;
+  @include cluster(var(--spacing-100));
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  margin-top: var(--spacing-200);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+  border-radius: var(--radius-100);
+
+  @include link-underline;
+}
+
+.toggleCompact {
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
+.chevron {
+  flex-shrink: 0;
+  font-size: var(--font-size-750);
+  transition: transform var(--duration-200) var(--easing-out);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}

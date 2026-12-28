@@ -1,8 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Hero Banner Upload — landscape 3:1 aspect ratio
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+// The shop banner picker, at the banner's own 3:1. Empty, it is a dashed dropzone; filled, it is
+// the photograph in a solid hairline frame with a "Change banner" chip that is always on screen
+// (the dashes used to stay around a filled banner, and the only prompt was a hover film).
 
 .wrapper {
   width: 100%;
@@ -10,6 +10,9 @@
 }
 
 .button {
+  @include focus-ring;
+  @include motion(surface);
+
   width: 100%;
   aspect-ratio: 3 / 1;
   position: relative;
@@ -17,111 +20,101 @@
   overflow: hidden;
   cursor: pointer;
   padding: 0;
-  background: none;
-  border: 2px dashed var(--color-neutral-400);
-  border-radius: var(--radius-md, 8px);
-  transition: var(--transition-smooth);
-
-  &:hover:not(:disabled) {
-    border-color: var(--color-accent-400);
-
-    .hoverOverlay {
-      opacity: 1;
-    }
-  }
-
-  &:focus-visible {
-    outline: 3px solid var(--color-accent-500);
-    outline-offset: var(--spacing-100);
-  }
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-control);
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
   }
 }
 
+.empty {
+  border: var(--border-width-strong) dashed var(--border-control);
+
+  // The dashed border darkens one step along its own ramp.
+  @include hover {
+    border-color: var(--border-field-hover);
+  }
+}
+
+.filled {
+  border: var(--hairline);
+}
+
+// Read-only: the banner as a plain image, with nothing to press.
+.static {
+  cursor: default;
+  border: var(--hairline);
+}
+
 .placeholder {
+  @include stack(var(--spacing-200));
+
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-200);
-  background: var(--color-neutral-200);
 }
 
 .placeholderIcon {
   width: var(--spacing-800);
   height: var(--spacing-800);
-  color: var(--color-neutral-500);
-
-  @include breakpoint(md) {
-    width: var(--spacing-900);
-    height: var(--spacing-900);
-  }
+  color: var(--text-secondary);
 }
 
 .placeholderText {
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-600);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  @include micro-label;
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-700);
-  }
+  color: var(--text-secondary);
 }
 
-.hoverOverlay {
+// A white chip in the photograph's corner: dark ink on --surface-overlay, so it reads on any
+// banner without a film. It steps one tone when the banner is hovered.
+.change {
+  @include cluster(var(--spacing-100));
+  @include motion(control);
+
   position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-200);
-  background: rgb(0 0 0 / 45%);
-  opacity: 0;
-  transition: var(--transition-smooth);
-}
-
-.hoverIcon {
-  width: var(--spacing-800);
-  height: var(--spacing-800);
-  color: var(--color-white);
-}
-
-.hoverText {
-  font-size: var(--font-size-600);
+  right: var(--spacing-300);
+  bottom: var(--spacing-300);
+  min-height: var(--height-btn-sm);
+  padding-inline: var(--spacing-300);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-overlay);
+  box-shadow: var(--shadow-200);
+  font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-white);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--text-primary);
 
-  @include breakpoint(md) {
-    font-size: var(--font-size-700);
+  svg {
+    flex: none;
+    font-size: var(--font-size-800);
+    color: var(--text-secondary);
+  }
+
+  @include hover-from('.button:not(:disabled)') {
+    background-color: var(--surface-sunken);
   }
 }
 
+// The film under the spinner while the new banner uploads (--film-strong, the house value over
+// photography: white on it clears 4.5:1 even over a white photograph).
 .spinnerOverlay {
+  @include cluster(null, $justify: center);
+
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(0 0 0 / 45%);
+  background: var(--film-strong);
 }
 
 .spinner {
   width: var(--spacing-700);
   height: var(--spacing-700);
-  border: 3px solid rgb(255 255 255 / 35%);
-  border-top-color: var(--color-white);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  border: var(--border-width-heavy) solid var(--border-on-photo);
+  border-top-color: var(--border-on-fill);
+  border-radius: var(--radius-circle);
+  animation: spin var(--duration-spin-fast) var(--easing-linear) infinite;
 }
 
 @keyframes spin {
@@ -131,13 +124,5 @@
 }
 
 .hiddenInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
+  @include visually-hidden;
 }

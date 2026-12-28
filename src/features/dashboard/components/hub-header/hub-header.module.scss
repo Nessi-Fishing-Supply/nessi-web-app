@@ -1,0 +1,52 @@
+@use '@/styles/ds' as *;
+
+.root {
+  @include stack(var(--spacing-400));
+}
+
+.identity {
+  @include cluster(var(--spacing-400));
+}
+
+.text {
+  @include stack(var(--spacing-50));
+
+  min-width: 0;
+}
+
+.title {
+  @include page-title;
+
+  /* A member's own name goes here, and a long one with no spaces would otherwise push the hub
+     header wider than its column. */
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+}
+
+.link {
+  @include cluster(var(--spacing-100));
+
+  display: inline-flex;
+  align-self: flex-start;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--text-brand);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-200);
+  }
+}
+
+.switchRow {
+  @include surface-card($padding: null, $border: true);
+}

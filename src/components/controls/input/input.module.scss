@@ -1,49 +1,77 @@
+@use '@/styles/ds' as *;
+
 .wrapper {
-  margin-bottom: var(--spacing-400);
-  display: flex;
-  flex-direction: column;
+  @include field;
 }
 
+/* DS label: 12px / 600 / 0.04em tracking, sitting tight above the field. */
 .label {
-  margin-bottom: var(--spacing-200);
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  display: block;
 
-  > span {
-    color: var(--color-error-500);
-  }
+  @include field-label;
 }
 
+/* The field shell. The DS draws border, ground and radius on the input element
+   itself; we host the leading icon and the password-visibility button inside the
+   field, so those properties live on this wrapper instead. */
 .container {
   position: relative;
-  display: flex;
-  align-items: center;
-  border: 1px solid var(--color-neutral-900);
-  border-radius: var(--radius-300);
-  padding: var(--spacing-300) var(--spacing-400);
-  transition: border-color 0.2s ease;
 
-  &:hover {
-    border-color: var(--color-primary-400);
-  }
+  @include cluster(null);
 
-  &.focused {
-    border-color: var(--color-primary-400);
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 0;
-  }
+  min-height: var(--height-input);
+  padding: 0 var(--spacing-400);
+
+  /* DS INPUT BORDER — 1.5px, per the DS. The DS's own sand hue is NOT used.
+     The field ground (--surface-overlay #faf7f2) sits at only 1.23:1 against the
+     page (--surface-page #ede0cb), so the border IS the control boundary and has
+     to clear WCAG 1.4.11's 3:1. Measured on --surface-overlay:
+       --color-surface-400 (#e3d1b4, the DS sand)  1.41:1  FAIL
+       --color-surface-500 (#d9ccba)               1.51:1  FAIL
+       --color-surface-700 (#a89278)               2.84:1  FAIL
+       --color-surface-800 (#7a6e62)               4.69:1  PASS
+     surface-800 is the first step on the sand ramp that passes, so it stays.
+     Recorded as a written exception: DS shape and weight, accessible hue. */
+  @include field-shell;
+
+  // Hover darkens the border one step; green is reserved for focus.
+  @include field-border('.error, .success');
 
   &.error {
-    border-color: var(--color-error-500);
+    border-color: var(--border-error);
   }
 
   &.success {
-    border-color: var(--color-success-500);
+    border-color: var(--border-success);
   }
 
+  /* Sunken sand rather than the old --color-neutral-400: a cool gray reads as
+     browser chrome on a warm field, and the rule had never been reachable
+     because the component took no `disabled` prop until now. */
   &.disabled {
-    background-color: var(--color-neutral-400);
-    border-color: var(--color-neutral-400);
+    background-color: var(--surface-sunken);
+    border-color: var(--border-strong);
+  }
+
+  /* Focus is carried by an OPAQUE ring, with the DS halo kept behind it.
+     The halo alone is not a focus indicator: --shadow-focus-* are 28%/22% alpha,
+     which composite to 1.59-1.63:1 (primary) and 1.39-1.45:1 (error/success)
+     against every surface fields render on. The border's own unfocused-to-focused
+     change is only 2.01:1 (surface-800 to primary-500), and on an .error field the
+     border color does not change at all — so before this ring, focusing an invalid
+     field produced no perceivable indicator (WCAG 2.4.7). The opaque ring measures
+     7.65:1 (primary) and 4.97:1 / 5.00:1 (error / success) against the page. */
+  &.focused {
+    @include field-focus;
+  }
+
+  /* Validity outranks focus: a focused invalid field stays red, not green. */
+  &.error.focused {
+    @include field-focus(error);
+  }
+
+  &.success.focused {
+    @include field-focus(success);
   }
 }
 
@@ -52,29 +80,76 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 
+  @include field-text;
+
+  /* neutral-600 measured 4.30:1 on the new field ground — under the 4.5:1 that
+     placeholder text needs. neutral-700 measures 7.5:1. */
   &::placeholder {
-    color: var(--color-neutral-600);
+    color: var(--text-secondary);
   }
 
   &:disabled {
-    color: var(--color-neutral-400);
+    color: var(--text-disabled);
+    cursor: not-allowed;
+  }
+
+  // A number field is typed, never spun: the unit sits where the spinner would.
+  &[type='number'] {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+    }
+  }
+}
+
+// A unit inside the field ("$", "lb"): read with the value, so it takes the 4.5:1 secondary ink.
+.affix {
+  flex: 0 0 auto;
+  font-weight: var(--font-weight-500);
+  color: var(--text-secondary);
+  user-select: none;
+
+  @include field-text;
+
+  &:first-child {
+    margin-right: var(--spacing-200);
+  }
+
+  &:not(:first-child) {
+    margin-left: var(--spacing-200);
+  }
+}
+
+// The figure a page is about (a listing's price): a taller field and a larger value.
+.container[data-size='lg'] {
+  min-height: var(--height-input-lg);
+
+  .input,
+  .affix {
+    font-size: var(--font-size-1000);
+    font-weight: var(--font-weight-600);
+  }
+
+  // The hint is not a figure: at the value's weight "0.00" read as a price already typed.
+  .input::placeholder {
+    font-weight: var(--font-weight-400);
   }
 }
 
 .icon {
   position: absolute;
   right: var(--spacing-400);
-  display: flex;
-  align-items: center;
-  color: var(--color-neutral-900);
+
+  @include cluster(null);
+
+  color: var(--text-primary);
   cursor: pointer;
 
-  &:hover {
-    color: var(--color-primary-500);
-  }
+  @include interactive-tint;
 
   &:disabled {
     cursor: not-allowed;
@@ -82,31 +157,51 @@
 }
 
 .helperText {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+  @include field-help;
+
+  // Help can run to two lines (the wizard's shipping rate): running-text leading, not the 1.2 a
+  // <small> inherits.
+  line-height: var(--line-height-300);
 }
 
 .errorText {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  @include field-error;
 }
 
 // Password Specific Styles
 .toggleButton {
+  position: relative;
   background: none;
   border: none;
   padding: 0;
-  display: flex;
-  align-items: center;
+
+  @include cluster(null, $justify: center);
+
   margin-left: var(--spacing-200);
   cursor: pointer;
 
   > svg {
-    width: var(--spacing-400);
-    height: var(--spacing-400);
-    color: var(--color-primary-500);
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+    color: var(--text-brand);
+  }
+
+  /* The eye icon is 16px square. This invisible box gives it the 44x44 hit area
+     the project requires, without widening the field or moving the icon. */
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--min-touch-target);
+    height: var(--min-touch-target);
+    transform: translate(-50%, -50%);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
   }
 }
 
@@ -123,7 +218,7 @@
     left: 0;
     width: 100%;
     height: var(--spacing-300);
-    background-color: var(--color-neutral-300);
+    background-color: var(--fill-track);
     border-radius: var(--radius-100);
     z-index: 1;
   }
@@ -133,45 +228,55 @@
   height: var(--spacing-300);
   border-radius: var(--radius-100);
   position: relative;
-  z-index: 2;
-  transition: all 0.25s ease-in-out;
+  z-index: var(--z-local-2);
+  transition: width var(--duration-300) var(--easing-out);
 
   &.weak {
-    background-color: var(--color-error-500);
+    background-color: var(--fill-error);
   }
 
   &.fair {
-    background-color: var(--color-warning-500);
+    background-color: var(--fill-warning);
   }
 
   &.good {
-    background-color: var(--color-success-500);
+    background-color: var(--fill-success);
   }
 
   &.strong {
-    background-color: var(--color-success-500);
+    background-color: var(--fill-success);
   }
 }
 
+/* neutral-500 measured 2.08:1 against the page — this is real text ("Weak",
+   "Strong"), so it needs 4.5:1. neutral-700 measures 6.2:1. */
 .passwordStrengthText {
   margin-top: var(--spacing-200);
   font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
 }
 
 .passwordRequirements {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include list-reset;
 
   > li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    @include section-header(null);
+
     font-size: var(--font-size-500);
 
     svg {
-      color: var(--color-success-500);
+      color: var(--text-success);
     }
   }
+}
+
+/* The met-requirement tick in the password checklist. It has been rendering with no class at all —
+   raw react-icons default size and the inherited text color — so "met" read as the same gray as
+   "not met" and the check was doing the whole job alone. */
+
+.checkIcon {
+  flex-shrink: 0;
+  width: var(--font-size-600);
+  height: var(--font-size-600);
+  color: var(--text-success);
 }

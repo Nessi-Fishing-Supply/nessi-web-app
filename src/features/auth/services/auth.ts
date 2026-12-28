@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/client';
+import { authCallbackUrl } from '@/features/auth/constants';
 
 export const AUTH_TIMEOUT_MS = 8000;
 
@@ -6,7 +7,7 @@ export const withTimeout = <T>(promise: Promise<T>, ms: number): Promise<T> => {
   let timer: ReturnType<typeof setTimeout>;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
-      reject(new Error('Something went wrong. Check your connection and try again.'));
+      reject(new Error('Couldn’t reach Nessi. Check your connection and try again.'));
     }, ms);
   });
 
@@ -32,11 +33,11 @@ export const register = async (data: {
     });
 
     const json = await res.json();
-    if (!res.ok) throw new Error(json.error || 'Registration failed');
-    return json;
+    if (!res.ok) throw new Error(json.error || 'Couldn’t create your account. Try again.');
+    return json as { needsVerification: boolean };
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error('Something went wrong. Check your connection and try again.');
+      throw new Error('Couldn’t reach Nessi. Check your connection and try again.');
     }
     throw err;
   } finally {
@@ -77,12 +78,16 @@ export const getUserProfile = async () => {
 export const sendResetCode = async (data: { email: string }) => {
   const supabase = createClient();
   const { error } = await withTimeout(
-    supabase.auth.resetPasswordForEmail(data.email),
+    // The email carries the code and a link; the link lands on the callback, which opens
+    // /auth/reset-password at the new-password step.
+    supabase.auth.resetPasswordForEmail(data.email, {
+      redirectTo: authCallbackUrl(),
+    }),
     AUTH_TIMEOUT_MS,
   );
 
   if (error) throw new Error(error.message);
-  return { message: 'Reset code sent! Check your email.' };
+  return { message: 'Reset code sent. Check your email.' };
 };
 
 export const resetPassword = async (data: { newPassword: string; confirmNewPassword: string }) => {
@@ -99,7 +104,7 @@ export const resetPassword = async (data: { newPassword: string; confirmNewPassw
   );
 
   if (error) throw new Error(error.message);
-  return { message: 'Password updated successfully' };
+  return { message: 'Password Updated' };
 };
 
 export const verifyOtp = async (data: {
@@ -127,18 +132,19 @@ export const resendVerification = async (data: { email: string }) => {
     supabase.auth.resend({
       type: 'signup',
       email: data.email,
+      options: { emailRedirectTo: authCallbackUrl() },
     }),
     AUTH_TIMEOUT_MS,
   );
 
   if (error) throw new Error(error.message);
-  return { message: 'Verification email sent!' };
+  return { message: 'Verification email sent.' };
 };
 
 export const changeEmail = async (data: { newEmail: string }) => {
   const supabase = createClient();
   const { error } = await withTimeout(
-    supabase.auth.updateUser({ email: data.newEmail }),
+    supabase.auth.updateUser({ email: data.newEmail }, { emailRedirectTo: authCallbackUrl() }),
     AUTH_TIMEOUT_MS,
   );
 
@@ -167,7 +173,7 @@ export const checkEmailAvailable = async (data: { email: string }) => {
     return json;
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error('Something went wrong. Check your connection and try again.');
+      throw new Error('Couldn’t reach Nessi. Check your connection and try again.');
     }
     throw err;
   } finally {
@@ -178,7 +184,7 @@ export const checkEmailAvailable = async (data: { email: string }) => {
 export const resendEmailChangeCode = async (data: { newEmail: string }) => {
   const supabase = createClient();
   const { error } = await withTimeout(
-    supabase.auth.updateUser({ email: data.newEmail }),
+    supabase.auth.updateUser({ email: data.newEmail }, { emailRedirectTo: authCallbackUrl() }),
     AUTH_TIMEOUT_MS,
   );
 

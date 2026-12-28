@@ -1,0 +1,67 @@
+@use '@/styles/ds' as *;
+
+.block {
+  @include stack(var(--spacing-200));
+
+  padding: var(--spacing-400);
+  background-color: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-300);
+}
+
+.head {
+  @include cluster;
+}
+
+.icon {
+  flex-shrink: 0;
+  font-size: var(--font-size-900);
+  color: var(--text-brand-strong);
+}
+
+.title {
+  @include card-title;
+}
+
+.list {
+  @include stack(var(--spacing-100));
+  @include list-reset;
+
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+}
+
+.link {
+  @include touch-target;
+
+  align-self: flex-start;
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand-strong);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+}
+
+.compact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-200);
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
+.compactIcon {
+  flex-shrink: 0;
+  margin-top: var(--spacing-50);
+  font-size: var(--font-size-800);
+  color: var(--text-brand-strong);
+}

@@ -1,0 +1,64 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Seller Line — Design System v1
+///
+/// The product card's one small line about who is selling: a truncating name, and for a shop the
+/// shared SHOP pill inline after it (docs/design/v1/components/extraction.md, Product Cards —
+/// "Seller line (11px --c-text-2, SHOP pill inline)").
+///
+/// Laid out as a flex row rather than a run of inline text so the name can truncate while the pill
+/// stays whole. A shrunk pill next to an ellipsis is the wrong trade: the badge is the fact worth
+/// keeping when the line runs out of room.
+////////////////////
+
+.root {
+  @include cluster(var(--spacing-100));
+
+  min-width: 0;
+  max-width: 100%;
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-300);
+
+  /* Written exception to the DS, same shape as the one in location-chip.module.scss: the DS sets
+     this line in `--c-text-2`, which maps to --color-neutral-500 here. That measures 2.08:1 on the
+     card ground and fails WCAG 1.4.3 outright — and at 11px this is small text, so the bar is
+     4.5:1, not 3:1. --color-neutral-700 is the first step that clears it (6.26:1 on the page) and
+     still reads as the same quiet gray beside the title. Accessibility outranks the DS. */
+  color: var(--text-secondary);
+}
+
+.name {
+  @include truncate;
+}
+
+.sm {
+  font-size: var(--font-size-300);
+}
+
+.md {
+  font-size: var(--font-size-400);
+}
+
+////////////////////
+/// The card-scale pill
+///
+/// The DS shrinks the SHOP badge to `pill-sm` on a product card — 8px text, 2px/7px padding — so it
+/// reads as part of the 11px line instead of setting the line's height. Two of those three numbers
+/// have no token: the type ramp's smallest step is 9px (--font-size-100) and the spacing ramp has no
+/// 7px, so this takes the nearest existing steps, 9px and 8px. Both round upward, which is the safe
+/// direction for a badge already at the bottom of the scale.
+///
+/// Selected as `.root .badge` rather than `.badge` on purpose: it has to outrank `Pill`'s own
+/// single-class `.pill` rule, and equal specificity would leave the winner to bundle order.
+////////////////////
+
+.root .badge {
+  flex-shrink: 0;
+}
+
+.root.sm .badge {
+  min-height: var(--spacing-400);
+  padding-inline: var(--spacing-200);
+  font-size: var(--font-size-100);
+}

@@ -1,20 +1,15 @@
-.errorMessage {
-  // Inherits base error styling from global authForm utilities
-}
+@use '@/styles/ds' as *;
 
-.signInLink {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-primary-500);
-  text-decoration: underline;
-  cursor: pointer;
-  font-size: inherit;
-  font-family: inherit;
-  display: inline;
+/* The terms and privacy links sit inside the checkbox's label: ink, underlined, so they read as
+   links without pulling the eye off the button below. */
+.termsLink {
+  color: var(--text-brand-strong);
 
-  &:hover,
+  @include link-underline(prose);
+
   &:focus-visible {
-    color: var(--color-primary-700);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
   }
 }

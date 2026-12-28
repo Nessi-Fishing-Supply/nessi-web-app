@@ -1,0 +1,28 @@
+@use '@/styles/ds' as *;
+
+.container {
+  width: 100%;
+  margin-inline: auto;
+
+  /* The page gutter tokens, which exist for exactly this — 16 / 24 / 40. Do not substitute the
+     raw spacing ramp: `--gutter-page-*` is what every other page-level surface uses, and a
+     parallel set drifts out of alignment the moment one of them moves. */
+  padding-inline: var(--gutter-page-sm);
+
+  @include breakpoint(md) {
+    padding-inline: var(--gutter-page-md);
+  }
+
+  @include breakpoint(lg) {
+    padding-inline: var(--gutter-page-lg);
+  }
+
+  &[data-size='wide'] {
+    max-width: var(--width-page-max);
+  }
+
+  // The reading measure, for long-form copy where the page column would be unreadable.
+  &[data-size='prose'] {
+    max-width: var(--width-prose);
+  }
+}

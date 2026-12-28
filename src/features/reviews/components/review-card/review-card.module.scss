@@ -1,0 +1,62 @@
+@use '@/styles/ds' as *;
+
+/* A review is a white card with a hairline, like every other card on the profile pages (on the
+   white page a card with no edge was only text with an indent). The reviewer's line on top, the
+   stars at the right, and the item they bought as a quiet footnote on the card's last line: the
+   item is what makes a review read as a transaction rather than an opinion. */
+
+.card {
+  @include stack;
+  @include surface-card($border: true);
+
+  flex: 1;
+  min-width: 0;
+}
+
+.header {
+  @include cluster(var(--spacing-300));
+}
+
+.byline {
+  @include stack(null);
+
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.date {
+  @include meta-text(var(--font-size-300));
+}
+
+.body {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// Pinned to the card's foot under a faint rule, so the footnotes of two cards in a row line up.
+.item {
+  @include meta-text;
+  @include hairline(top);
+
+  margin: auto 0 0;
+  padding-top: var(--spacing-300);
+  overflow-wrap: anywhere;
+}
+
+.itemLabel {
+  @include micro-label;
+
+  margin-right: var(--spacing-100);
+  color: var(--text-secondary);
+}

@@ -2,7 +2,7 @@ import { requireShopPermission } from '@/libs/shop-permissions';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
-import { scanText, logModerationFlag } from '@/libs/moderation';
+import { findRefusedField, scanText, logModerationFlag } from '@/libs/moderation';
 
 // Update a shop's text fields (name, description) with content moderation
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
@@ -34,28 +34,22 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       );
     }
 
-    // Text moderation: scan text fields
+    const refused = findRefusedField(filteredBody, {
+      labels: { shop_name: 'shop name', description: 'description' },
+      context: 'shop',
+      memberId: user.id,
+      sourceId: shopId,
+    });
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+    }
+
+    // Contact details are taken out
     for (const field of ALLOWED_FIELDS) {
       const value = filteredBody[field];
       if (typeof value !== 'string' || value.trim().length === 0) continue;
 
       const scanResult = scanText(value, 'shop');
-
-      if (scanResult.action === 'block') {
-        void logModerationFlag({
-          memberId: user.id,
-          context: 'shop',
-          action: 'block',
-          originalContent: scanResult.originalContent,
-          sourceId: shopId,
-        });
-        return NextResponse.json(
-          {
-            error: `The ${field === 'shop_name' ? 'shop name' : field} contains content that violates our community guidelines.`,
-          },
-          { status: 422, headers: AUTH_CACHE_HEADERS },
-        );
-      }
 
       if (scanResult.action === 'redact') {
         filteredBody[field] = scanResult.filteredContent;
@@ -83,7 +77,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     if (error) {
       console.error('Shop profile update error:', error);
       return NextResponse.json(
-        { error: 'Failed to update shop' },
+        { error: 'Couldn’t update shop' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -92,7 +86,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
   } catch (error) {
     console.error('Error updating shop profile:', error);
     return NextResponse.json(
-      { error: 'Failed to update shop' },
+      { error: 'Couldn’t update shop' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

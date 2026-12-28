@@ -44,7 +44,7 @@ export async function GET(req: Request) {
   } catch (error) {
     console.error('Error checking follow status:', error);
     return NextResponse.json(
-      { error: 'Failed to check follow status' },
+      { error: 'Couldn’t check follow status' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

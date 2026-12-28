@@ -1,53 +1,111 @@
+@use '@/styles/ds' as *;
+
 .checkboxWrapper {
-  display: flex;
-  align-items: center;
+  @include cluster(null, $wrap: true);
+
+  // Contains the hidden input below. Without it the input's containing block was an ancestor
+  // outside any scrolling panel the checkbox sat in (the address dialog), so it never moved with
+  // the content and focusing it could not scroll the checkbox into view.
+  position: relative;
   margin-bottom: var(--spacing-400);
-  flex-wrap: wrap;
 }
 
-// Hide Input
+/* The real control is hidden but NOT removed: it keeps the checkbox in the tab
+   order and keeps the native checked semantics. `opacity: 0` is why the global
+   :focus-visible ring in globals.scss lands on nothing a sighted keyboard user
+   can see — the ring is repainted on `.customCheckbox` below instead. */
 .checkboxInput {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
 
+/* The row, not the 22px box, carries the touch target: the label fills the row
+   and activates the checkbox. Matches radio-button.module.scss. */
 .checkboxLabel {
-  display: flex;
-  align-items: center;
+  @include cluster(var(--spacing-300));
+
   width: 100%;
+  min-height: var(--min-touch-target);
   cursor: pointer;
 }
 
-.requiredIndicator {
-  color: var(--color-error-500);
+.labelText {
+  font-size: var(--font-size-700);
+  color: var(--text-primary);
 }
 
+// The same space off the label as every field's asterisk (`field-label`).
+.requiredIndicator {
+  margin-inline-start: var(--spacing-100);
+  color: var(--text-error);
+}
+
+/* Same border, radius family and ground as the other fields — 1.5px
+   --color-surface-800 (4.69:1 on --surface-overlay), sized to match the radio. */
 .customCheckbox {
-  width: var(--spacing-400);
-  height: var(--spacing-400);
-  border: 1px solid var(--color-neutral-900);
+  flex: 0 0 auto;
+
+  @include cluster(null, $justify: center);
+
+  width: var(--size-check);
+  height: var(--size-check);
+  border: var(--border-width-field) solid var(--border-field);
   border-radius: var(--radius-100);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-right: var(--spacing-200);
-  transition: all ease 0.25s;
+  background-color: var(--surface-overlay);
+  transition: var(--transition-surface);
+}
+
+/* Hover darkens the border one step (the DS: "border darkens"). It used to turn it green, which is
+   the focus color; a checked box keeps its green border. */
+.customCheckbox:not(.checked) {
+  @include hover-from('.checkboxLabel') {
+    border-color: var(--border-field-hover);
+  }
 }
 
 .customCheckbox.checked {
-  background-color: var(--color-primary-500);
-  border-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
+  border-color: var(--border-brand);
+}
+
+/* The keyboard focus indicator (WCAG 2.4.7). Before this rule the file had no
+   focus-visible declaration at all, and the global ring painted on the
+   opacity-0 input above — so a keyboard user reaching the mandatory terms
+   checkbox on the public sign-up route got no indication whatsoever. An
+   `outline` is used rather than a box-shadow so it survives forced-colors mode. */
+.checkboxInput:focus-visible + .checkboxLabel .customCheckbox {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 .checkIcon {
-  color: var(--color-white);
-  width: var(--spacing-400);
-  height: var(--spacing-400);
+  color: var(--text-on-fill);
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+}
+
+.checkboxInput:disabled + .checkboxLabel {
+  cursor: not-allowed;
+
+  .customCheckbox {
+    background-color: var(--surface-sunken);
+    border-color: var(--border-strong);
+  }
+
+  .labelText {
+    color: var(--text-disabled);
+  }
+}
+
+.helperText {
+  width: 100%;
+
+  @include field-help;
 }
 
 .errorText {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
+  width: 100%;
+
+  @include field-error;
 }

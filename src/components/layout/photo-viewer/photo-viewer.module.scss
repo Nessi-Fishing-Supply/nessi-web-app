@@ -1,0 +1,181 @@
+@use '@/styles/ds' as *;
+
+// The full-screen ground. `--scrim-strong` is true black at 95% — the one sanctioned deviation
+// from the DS's "never pure black" scrim, because a warm tint casts onto every photo shown here.
+// See src/styles/AGENTS.md, colors.scss.
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-viewer);
+  background: var(--scrim-strong);
+  display: flex;
+}
+
+// The dialog surface. Capped at the page maximum so the wide-viewport gutters are real scrim —
+// a mousedown there dismisses, via useOverlay.
+.viewer {
+  @include stack(null);
+  @include focus-ground(dark);
+
+  width: 100%;
+  max-width: var(--width-page-max);
+  margin-inline: auto;
+  min-height: 0;
+  outline: none;
+}
+
+// Three columns so the counter is optically centered and can never collide with the close
+// button, whatever the photo count grows to. Pads the notch: this is the top of the screen.
+.header {
+  display: grid;
+  grid-template-columns: var(--min-touch-target) 1fr var(--min-touch-target);
+  align-items: center;
+  flex-shrink: 0;
+  min-height: var(--height-nav-top);
+  padding: var(--spacing-200) var(--spacing-300);
+  padding-top: calc(var(--spacing-200) + env(safe-area-inset-top, 0px));
+
+  @include breakpoint(md) {
+    padding-inline: var(--spacing-400);
+  }
+}
+
+.counter {
+  grid-column: 2;
+  text-align: center;
+  color: var(--text-on-fill);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  letter-spacing: var(--letter-spacing-400);
+  font-variant-numeric: tabular-nums;
+}
+
+.close {
+  @include icon-button;
+
+  grid-column: 3;
+  color: var(--text-on-fill);
+
+  // A white wash on the black lightbox.
+  @include interactive-tint(inverse);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  > svg {
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
+  }
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+
+  // The strip is a keyboard stop; its ring is drawn inside the edge, where the screen cannot cut it.
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+}
+
+// At 1x a one-finger swipe is the strip's own scroll (`pan-x`); the browser takes no pinch or
+// double tap, so both reach `usePhotoZoom`. A zoomed photo is `none`: every touch on it is the
+// pan or pinch, and the strip cannot scroll away under it.
+.slide {
+  overflow: hidden;
+  touch-action: pan-x;
+
+  &[data-zoomed='true'] {
+    touch-action: none;
+  }
+}
+
+// The box that scales: the transform is written to it directly, per frame, by `usePhotoZoom`.
+.zoomBox {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+
+  [data-zoomed='true'] > & {
+    cursor: grab;
+  }
+
+  // The double tap, the keys and the settle back to 1x glide; a pinch or pan tracks the finger.
+  &[data-animate='true'] {
+    transition: var(--transition-media);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-animate='true'] {
+      transition: none;
+    }
+  }
+}
+
+// Real buttons at every width, so a keyboard user on a phone can always reach the second photo.
+.nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: var(--z-200);
+
+  @include icon-button;
+
+  background: var(--scrim);
+  color: var(--text-on-fill);
+
+  // The photo-control treatment: the scrim deepens one step. No press scale: the translateY that
+  // centers the button would be replaced by it.
+  @include motion(control);
+
+  @include hover {
+    background: var(--scrim-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  > svg {
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
+  }
+}
+
+.navPrev {
+  left: var(--spacing-200);
+
+  @include breakpoint(md) {
+    left: var(--spacing-400);
+  }
+}
+
+.navNext {
+  right: var(--spacing-200);
+
+  @include breakpoint(md) {
+    right: var(--spacing-400);
+  }
+}
+
+.caption {
+  flex-shrink: 0;
+  margin: 0;
+  padding: var(--spacing-300) var(--spacing-400);
+  padding-bottom: calc(var(--spacing-300) + env(safe-area-inset-bottom, 0px));
+  text-align: center;
+  color: var(--text-on-fill);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+}

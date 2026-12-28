@@ -1,13 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-300);
-  background-color: var(--color-white);
+  @include stack;
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-300), $border: true);
 
   @include breakpoint(md) {
     flex-direction: row;
@@ -17,39 +12,34 @@
 }
 
 .info {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+
   flex: 1;
   min-width: 0;
 }
 
 .details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include stack(var(--spacing-100));
+
   min-width: 0;
 }
 
 .name {
   font-size: var(--font-size-700);
+
+  @include truncate;
+
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--text-primary);
 }
 
 .meta {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  flex-wrap: wrap;
+  @include cluster($wrap: true);
 }
 
 .actions {
-  display: flex;
-  align-items: center;
+  @include cluster(null);
+
   padding-left: var(--spacing-200);
 
   @include breakpoint(md) {

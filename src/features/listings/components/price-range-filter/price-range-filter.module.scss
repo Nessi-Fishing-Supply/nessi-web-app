@@ -1,71 +1,187 @@
+@use '@/styles/ds' as *;
+
+/* The price slider. Everything you see (bars, rail, fill, discs) is drawn inside `.plot` and
+   placed by percentage; the plot's two edges are the lowest and the highest price. The discs
+   bracket the range instead of sitting on its ends: the minimum's disc hangs to the left of its
+   price and the maximum's to the right, so two bounds one stop apart are two whole discs side by
+   side, never one on top of the other, and the bars between them are exactly the ones in range.
+   The two native range inputs are an invisible layer over it: they take the keyboard and the
+   pointer, and their own thumbs are transparent 44px targets centered on each price, which
+   covers the disc beside it. */
+
 .fieldset {
-  width: 100%;
-  border: none;
-  padding: 0;
-  margin: 0;
-}
-
-.row {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--spacing-300);
-}
-
-.inputGroup {
-  flex: 1;
-}
-
-.label {
-  display: block;
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
-  margin-bottom: var(--spacing-100);
-}
-
-.inputWrapper {
-  display: flex;
-  align-items: center;
-  border: 2px solid var(--color-neutral-300);
-  border-radius: var(--radius-100);
-  overflow: hidden;
-  background-color: var(--color-white);
-
-  &:focus-within {
-    border-color: var(--color-primary-500);
-  }
-}
-
-.prefix {
-  padding-left: var(--spacing-300);
-  color: var(--color-neutral-500);
-  font-size: var(--font-size-600);
-}
-
-.input {
-  flex: 1;
-  border: none;
-  padding: var(--spacing-200) var(--spacing-300);
-  font-size: var(--font-size-600);
   min-width: 0;
-  background: transparent;
-
-  &:focus {
-    outline: none;
-  }
-
-  &::placeholder {
-    color: var(--color-neutral-400);
-  }
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-.separator {
-  padding-bottom: var(--spacing-200);
-  color: var(--color-neutral-400);
+.head {
+  @include section-header(var(--spacing-200));
+
+  margin-bottom: var(--spacing-200);
+}
+
+.readout {
+  margin: 0;
+  color: var(--text-primary);
   font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  font-variant-numeric: tabular-nums;
 }
 
-.error {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-400);
-  color: var(--color-error-500);
+.reset {
+  @include button-reset;
+  @include touch-target;
+  @include focus-ring;
+  @include link-underline;
+
+  color: var(--text-brand);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+}
+
+.plot {
+  margin-inline: var(--size-slider-thumb);
+}
+
+/* The bars stand on the rail: the chart is pulled down by half the track's height, so its
+   baseline is the rail's center line. */
+.bars {
+  @include cluster(var(--spacing-50), $align: flex-end);
+
+  height: var(--spacing-900);
+  margin-bottom: calc(var(--min-touch-target) * -0.5);
+}
+
+.bar {
+  flex: 1;
+  min-height: var(--border-width-hairline);
+  border-radius: var(--radius-100) var(--radius-100) 0 0;
+  background-color: var(--fill-track);
+
+  @include motion(surface, height);
+
+  &[data-in='true'] {
+    background-color: var(--fill-brand-mark);
+  }
+}
+
+.track {
+  position: relative;
+  height: var(--min-touch-target);
+}
+
+.rail,
+.fill {
+  position: absolute;
+  top: 50%;
+  height: var(--size-track);
+  border-radius: var(--radius-pill);
+  transform: translateY(-50%);
+}
+
+// Runs out under the discs at both ends, so a disc at an end still sits on the rail.
+.rail {
+  inset-inline: calc(var(--size-slider-thumb) * -1);
+  background-color: var(--fill-track);
+}
+
+.fill {
+  background-color: var(--fill-primary);
+}
+
+@mixin hit-area {
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: none;
+  appearance: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Wider than the plot by one hit area, so the center of its 44px thumb travels from the plot's
+   left edge to its right edge: the price the drawn disc sits beside. Only the thumbs take the
+   pointer; the rest of each input lets it through to the input underneath. */
+.input {
+  position: absolute;
+  top: 0;
+  left: calc(var(--min-touch-target) * -0.5);
+  width: calc(100% + var(--min-touch-target));
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  appearance: none;
+  pointer-events: none;
+
+  // The ring is drawn on the disc, which is what moves.
+  @include focus-ring-handed-off;
+
+  &::-webkit-slider-thumb {
+    @include hit-area;
+  }
+
+  &::-moz-range-thumb {
+    @include hit-area;
+  }
+
+  &::-moz-range-track {
+    background: none;
+  }
+
+  &:focus-visible + .thumb {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @include hover {
+    & + .thumb {
+      box-shadow:
+        var(--ring-selected),
+        0 0 0 var(--border-width-ring) var(--state-hover);
+    }
+  }
+
+  @include pressed(null) {
+    & + .thumb {
+      box-shadow:
+        var(--ring-selected),
+        0 0 0 var(--border-width-ring) var(--state-pressed);
+    }
+  }
+}
+
+.track[data-front='min'] .inputMin {
+  z-index: var(--z-local-1);
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  width: var(--size-slider-thumb);
+  height: var(--size-slider-thumb);
+  border-radius: var(--radius-circle);
+  background-color: var(--surface-knob);
+  box-shadow: var(--ring-selected), var(--shadow-200);
+  pointer-events: none;
+
+  @include motion(control);
+}
+
+.thumbMin {
+  transform: translate(-100%, -50%);
+}
+
+.thumbMax {
+  transform: translateY(-50%);
+}
+
+.ends {
+  @include section-header(null);
+  @include meta-text(var(--font-size-300));
+
+  margin-inline: calc(var(--size-slider-thumb) * -1);
 }

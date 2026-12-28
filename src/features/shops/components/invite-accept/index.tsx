@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { useAuth } from '@/features/auth/context';
 import { useAcceptInvite } from '@/features/shops/hooks/use-shop-invites';
+import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
+import InlineBanner from '@/components/indicators/inline-banner';
+import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useToast } from '@/components/indicators/toast/context';
 import type { InvitePageData } from '@/features/shops/types/invite';
 import styles from './invite-accept.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 interface Props {
   invite: InvitePageData;
@@ -31,7 +34,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       onSuccess: (data) => {
         showToast({
           type: 'success',
-          message: `You've joined ${data.shopName}!`,
+          message: `You've Joined ${data.shopName}`,
           description: 'You now have access to this shop.',
         });
         router.push('/dashboard');
@@ -44,17 +47,13 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
               ? 'This shop has reached its member limit.'
               : err.code === 'SHOP_LIMIT_REACHED'
                 ? 'You have reached the maximum number of shops you can join.'
-                : err.message || 'Failed to accept invitation. Please try again.';
+                : err.message || 'Couldn’t accept invitation. Try again.';
         setApiError(message);
       },
     });
   };
 
-  const expiryDate = new Date(invite.expiresAt).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const expiryDate = formatDate(invite.expiresAt, { style: 'long' });
 
   // Non-pending states
   if (invite.status === 'expired') {
@@ -64,7 +63,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
           <div className={styles.errorState}>
             <h1 className={styles.errorTitle}>Invitation Expired</h1>
             <p className={styles.errorMessage}>
-              This invitation has expired. Please ask the shop owner to send a new invite.
+              This invitation has expired. Ask the shop owner to send a new one.
             </p>
           </div>
         </div>
@@ -102,21 +101,12 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <div className={styles.avatarWrapper}>
-          {invite.shopAvatarUrl ? (
-            <Image
-              src={invite.shopAvatarUrl}
-              alt={invite.shopName}
-              fill
-              sizes="80px"
-              style={{ objectFit: 'cover' }}
-            />
-          ) : (
-            <span className={styles.avatarFallback} aria-hidden="true">
-              {invite.shopName.charAt(0).toUpperCase()}
-            </span>
-          )}
-        </div>
+        <Avatar
+          size="xl"
+          name={invite.shopName}
+          imageUrl={invite.shopAvatarUrl ?? undefined}
+          isShop
+        />
 
         <div className={styles.details}>
           <h1 className={styles.shopName}>{invite.shopName}</h1>
@@ -127,14 +117,12 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
           <p className={styles.expiry}>Expires {expiryDate}</p>
         </div>
 
-        {apiError && (
-          <div role="alert" aria-live="assertive" className={styles.apiError}>
-            {apiError}
-          </div>
-        )}
+        {apiError && <InlineBanner variant="error" title={apiError} className={styles.apiError} />}
 
         {authLoading ? (
-          <div className={styles.actionSkeleton} aria-hidden="true" />
+          <SkeletonGroup label="Checking your sign-in" className={styles.actionSkeleton}>
+            <Skeleton height="var(--min-touch-target)" radius="pill" />
+          </SkeletonGroup>
         ) : isAuthenticated ? (
           <Button onClick={handleAccept} loading={acceptMutation.isPending} fullWidth>
             Accept Invitation
@@ -150,9 +138,9 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
               }
               fullWidth
             >
-              Sign Up
+              Create an Account
             </Button>
-            <Button onClick={() => router.push('?login=true')} style="dark" outline fullWidth>
+            <Button onClick={() => router.push('?login=true')} variant="dark" outline fullWidth>
               Sign In
             </Button>
           </div>

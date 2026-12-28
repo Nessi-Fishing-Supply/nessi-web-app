@@ -1,22 +1,22 @@
+@use '@/styles/ds' as *;
+
 .banner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200), $justify: center);
+
   padding: var(--spacing-200) var(--spacing-400);
   font-size: var(--font-size-400);
   text-align: center;
-  animation: slide-down 0.2s ease-out;
+  animation: slide-down var(--duration-200) var(--easing-out);
 }
 
 .disconnected {
-  background-color: var(--color-warning-100);
-  color: var(--color-warning-700);
+  background-color: var(--surface-warning);
+  color: var(--text-warning);
 }
 
 .connected {
-  background-color: var(--color-success-100);
-  color: var(--color-success-700);
+  background-color: var(--surface-success);
+  color: var(--text-success-strong);
 }
 
 @keyframes slide-down {

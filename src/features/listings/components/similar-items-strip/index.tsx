@@ -30,10 +30,11 @@ export default function SimilarItemsStrip({
 
   return (
     <ListingScrollStrip
-      title="Similar Items"
+      title="Similar Listings"
       listings={listings}
-      ariaLabel="Similar items"
+      ariaLabel="Similar Listings"
       isLoading={isLoading}
+      contained
     />
   );
 }

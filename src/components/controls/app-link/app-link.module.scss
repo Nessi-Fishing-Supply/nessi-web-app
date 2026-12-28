@@ -1,13 +1,39 @@
+@use '@/styles/ds' as *;
+
 .link {
-  display: flex;
+  // Focus ring defaults. Each variant re-points these so the ring reads as part of the link it
+  // belongs to rather than a stray green halo on a red or muted link.
+  --app-link-focus-outline: var(--text-brand);
+  --app-link-focus-ring: var(--shadow-focus-primary);
+
+  display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
-  text-decoration: none;
-  transition: all 0.25s ease;
 
-  // Underline Optional
+  // Standalone links (a card title, a CTA on its own line) are not competing with surrounding
+  // text, so they carry no resting underline — but the interaction still needs a non-color cue:
+  // the underline appears on hover and keyboard focus. The color never changes.
+  @include link-underline(standalone);
+
+  // Underline for links that sit inside a run of text.
+
+  // Not cosmetic. WCAG 1.4.1 requires a link distinguished from its surrounding text to carry a
+  // cue that is not color, unless it clears 3:1 against that text. Measured against this palette,
+  // no color clears both 4.5:1 on the sand page background and 3:1 against near-black body text,
+  // so in prose the underline is the only compliant option.
   &.underline {
-    text-decoration: underline;
+    @include link-underline(prose);
+  }
+
+  // The DS draws focus as a box-shadow ring with `outline: none`. We keep the outline as well.
+  // The DS's ring is a 28%-alpha tint that does not clear WCAG 1.4.11's 3:1 bar for a non-text
+  // indicator on these sand surfaces, so it is additive here, not a replacement. Accessibility
+  // outranks the DS. No `border-radius` — see the note in globals.scss; setting one here would
+  // reshape the element on focus rather than round the ring.
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--app-link-focus-outline);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--app-link-focus-ring);
   }
 
   // Sizes
@@ -29,21 +55,55 @@
     justify-content: center;
   }
 
-  // Styles
-  &.primary {
-    color: var(--color-primary-500);
-
-    &:hover {
-      color: var(--color-primary-700);
-    }
+  // Disabled — the DS's own value. Paired with `role="link"` + `aria-disabled` in the component,
+  // which is what actually makes it inert; this is the visual half.
+  &.disabled {
+    opacity: var(--opacity-disabled);
+    pointer-events: none;
   }
 
-  &.secondary {
-    color: var(--color-accent-500);
+  // Styles
+  &.primary {
+    color: var(--text-brand);
+  }
 
-    &:hover {
-      color: var(--color-accent-600);
-    }
+  // accent-500 is the brand orange and is correct as a FILL, but as text it measures 2.33:1 on
+  // the page background and 3.03:1 on white — below 4.5:1 on every surface in this palette.
+  // accent-800 is the first step that reads as the same orange and passes (5.70 / 7.43).
+  &.secondary {
+    --app-link-focus-outline: var(--text-accent);
+    --app-link-focus-ring: var(--shadow-focus-accent);
+
+    color: var(--text-accent);
+  }
+
+  // The DS's "secondary muted" link — a de-emphasized neutral for a link that must not compete
+  // with the primary action beside it. neutral-700 is the lightest neutral that clears 4.5:1 on
+  // all three sand surfaces (7.63 overlay / 7.01 raised / 6.26 page). neutral-600 measures
+  // 4.30 / 3.95 / 3.53 and neutral-500 is worse, so neither may carry text on this palette.
+  &.muted {
+    color: var(--text-secondary);
+  }
+
+  // Destructive — "remove this", "delete my account". error-700 measures 10.29 on
+  // --surface-overlay, 9.46 on --surface-raised and 8.45 on --surface-page.
+  // A link never changes color on hover; it underlines like every other link.
+  &.destructive {
+    --app-link-focus-outline: var(--text-error);
+    --app-link-focus-ring: var(--shadow-focus-error);
+
+    color: var(--text-error);
+  }
+
+  // Inline body copy — a link inside a paragraph. It inherits the prose color instead of being
+  // forced to forest green, so the sentence reads as one voice, and it always carries the
+  // underline: with no color difference at all, the underline is the ONLY thing distinguishing
+  // it from the text around it (WCAG 1.4.1). Hover firms the underline from 40% to full ink; the
+  // thickness never changes, because a thicker line shifts the glyph ink.
+  &.inline {
+    @include link-underline(prose);
+
+    color: inherit;
   }
 }
 

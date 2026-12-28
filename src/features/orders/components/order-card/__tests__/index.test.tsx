@@ -6,8 +6,10 @@ import type { OrderWithListing } from '@/features/orders/types/order';
 
 vi.mock('next/image', () => ({
   default: (props: Record<string, unknown>) => {
-    const { fill, ...rest } = props;
-    return <img data-fill={fill ? 'true' : undefined} {...rest} />;
+    const { fill, alt, ...rest } = props;
+    // A stand-in for next/image itself, so the optimized-image rule does not apply here.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img alt={String(alt ?? '')} data-fill={fill ? 'true' : undefined} {...rest} />;
   },
 }));
 
@@ -78,16 +80,38 @@ describe('OrderCard', () => {
     expect(screen.getByText('$25.00')).toBeInTheDocument();
   });
 
-  it('renders OrderStatusBadge with correct status text', () => {
+  it("speaks the buyer's words for the status, not the escrow ledger", () => {
     render(<OrderCard order={createMockOrder({ status: 'shipped' })} />);
-    expect(screen.getByText('Shipped')).toBeInTheDocument();
+    expect(screen.getByText('On Its Way')).toBeInTheDocument();
+    cleanup();
+    render(
+      <OrderCard order={createMockOrder({ status: 'released', escrow_status: 'released' })} />,
+    );
+    expect(screen.getByText('Complete')).toBeInTheDocument();
+    expect(screen.queryByText(/released/i)).not.toBeInTheDocument();
   });
 
-  it('renders thumbnail image with sizes="80px"', () => {
+  it('names the shop, not its owner, when a shop sold it', () => {
+    render(
+      <OrderCard
+        order={createMockOrder({
+          listing: {
+            title: 'Plano 3700',
+            cover_photo_url: null,
+            shop: { shop_name: 'Ozark Bait & Barrel', slug: 'ozark' },
+          },
+        })}
+      />,
+    );
+    expect(screen.getByText('Ozark Bait & Barrel')).toBeInTheDocument();
+    expect(screen.queryByText('John Smith')).not.toBeInTheDocument();
+  });
+
+  it('renders thumbnail image with sizes="64px"', () => {
     render(<OrderCard order={createMockOrder()} />);
     const img = screen.getByAltText('Shimano Stradic FL 2500');
     expect(img).toBeInTheDocument();
-    expect(img).toHaveAttribute('sizes', '80px');
+    expect(img).toHaveAttribute('sizes', '64px');
   });
 
   it('renders placeholder when cover_photo_url is null', () => {
@@ -98,22 +122,24 @@ describe('OrderCard', () => {
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
-  it('has aria-pressed false by default', () => {
-    render(<OrderCard order={createMockOrder()} />);
-    const card = screen.getByRole('button');
-    expect(card).toHaveAttribute('aria-pressed', 'false');
+  it('is an article holding a real button, not an article claiming the button role (A-N2)', () => {
+    const { container } = render(<OrderCard order={createMockOrder()} />);
+    expect(container.querySelector('article')).not.toHaveAttribute('role');
+    const button = screen.getByRole('button', { name: 'Shimano Stradic FL 2500' });
+    expect(button.tagName).toBe('BUTTON');
+    expect(button).not.toHaveAttribute('aria-pressed');
+    expect(button).not.toHaveAttribute('aria-current');
   });
 
-  it('has aria-pressed true when isSelected is true', () => {
+  it('marks the open order with aria-current, not a pressed toggle', () => {
     render(<OrderCard order={createMockOrder()} isSelected />);
-    const card = screen.getByRole('button');
-    expect(card).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button')).toHaveAttribute('aria-current', 'true');
   });
 
-  it('aria-label contains the listing title', () => {
+  it('describes the button with the order status, keeping its content readable', () => {
     render(<OrderCard order={createMockOrder()} />);
-    const card = screen.getByRole('button');
-    expect(card.getAttribute('aria-label')).toContain('Shimano Stradic FL 2500');
+    const button = screen.getByRole('button');
+    expect(button).toHaveAccessibleDescription(/.+/);
   });
 
   it('calls onSelect callback when clicked', () => {
@@ -121,15 +147,5 @@ describe('OrderCard', () => {
     render(<OrderCard order={createMockOrder()} onSelect={onSelect} />);
     fireEvent.click(screen.getByRole('button'));
     expect(onSelect).toHaveBeenCalledOnce();
-  });
-
-  it('does not throw when clicked with no onSelect provided', () => {
-    render(<OrderCard order={createMockOrder()} />);
-    expect(() => fireEvent.click(screen.getByRole('button'))).not.toThrow();
-  });
-
-  it('applies selected CSS class when isSelected is true', () => {
-    const { container } = render(<OrderCard order={createMockOrder()} isSelected />);
-    expect((container.firstChild as HTMLElement).className).toContain('selected');
   });
 });

@@ -1,7 +1,16 @@
 /// <reference types="@testing-library/jest-dom" />
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
+import type { SVGProps } from 'react';
 import KpiStatTile from '../index';
+
+// react-icons renders bare, aria-hidden <svg> elements with no accessible name,
+// so the direction-to-icon map is unobservable without stable ids on the icons.
+vi.mock('react-icons/hi', () => ({
+  HiArrowUp: (props: SVGProps<SVGSVGElement>) => <svg data-testid="icon-arrow-up" {...props} />,
+  HiArrowDown: (props: SVGProps<SVGSVGElement>) => <svg data-testid="icon-arrow-down" {...props} />,
+  HiMinus: (props: SVGProps<SVGSVGElement>) => <svg data-testid="icon-minus" {...props} />,
+}));
 
 beforeEach(() => {
   cleanup();
@@ -32,36 +41,52 @@ describe('KpiStatTile', () => {
     expect(screen.getByText('vs last week')).toBeInTheDocument();
   });
 
-  it('applies trendUp class for up direction', () => {
-    const { container } = render(
-      <KpiStatTile
-        label="Revenue"
-        value="$500"
-        trend={{ direction: 'up', value: '+5%', period: 'vs last month' }}
-      />,
-    );
-    expect(container.querySelector('[class*="trendUp"]')).toBeInTheDocument();
+  it('renders without a trend row when trend is omitted', () => {
+    const { container } = render(<KpiStatTile label="Active Listings" value="12" />);
+    expect(screen.getByText('12')).toBeInTheDocument();
+    expect(container.querySelector('[class*="trend"]')).toBeNull();
   });
 
-  it('applies trendDown class for down direction', () => {
-    const { container } = render(
-      <KpiStatTile
-        label="Returns"
-        value="3"
-        trend={{ direction: 'down', value: '-2%', period: 'vs last month' }}
-      />,
-    );
-    expect(container.querySelector('[class*="trendDown"]')).toBeInTheDocument();
+  it('shows an em dash placeholder and aria-busy while loading', () => {
+    const { container } = render(<KpiStatTile label="To Ship" value="4" isLoading />);
+    expect(container.firstElementChild).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('—')).toBeInTheDocument();
+    expect(screen.queryByText('4')).not.toBeInTheDocument();
   });
 
-  it('applies trendFlat class for flat direction', () => {
-    const { container } = render(
+  it('is not busy once loaded', () => {
+    const { container } = render(<KpiStatTile label="To Ship" value="4" />);
+    expect(container.firstElementChild).not.toHaveAttribute('aria-busy');
+  });
+
+  it('renders the arrow matching the trend direction', () => {
+    render(
       <KpiStatTile
-        label="Views"
-        value="120"
-        trend={{ direction: 'flat', value: '0%', period: 'vs last week' }}
+        label="Sales"
+        value="1"
+        trend={{ direction: 'up', value: '+1%', period: 'wk' }}
       />,
     );
-    expect(container.querySelector('[class*="trendFlat"]')).toBeInTheDocument();
+    expect(screen.getByTestId('icon-arrow-up')).toBeInTheDocument();
+
+    cleanup();
+    render(
+      <KpiStatTile
+        label="Sales"
+        value="1"
+        trend={{ direction: 'down', value: '-1%', period: 'wk' }}
+      />,
+    );
+    expect(screen.getByTestId('icon-arrow-down')).toBeInTheDocument();
+
+    cleanup();
+    render(
+      <KpiStatTile
+        label="Sales"
+        value="1"
+        trend={{ direction: 'flat', value: '0%', period: 'wk' }}
+      />,
+    );
+    expect(screen.getByTestId('icon-minus')).toBeInTheDocument();
   });
 });

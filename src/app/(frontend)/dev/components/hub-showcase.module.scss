@@ -1,0 +1,25 @@
+@use '@/styles/ds' as *;
+
+.root {
+  display: grid;
+
+  // minmax(0, 1fr), never a bare single-column grid: a grid item's default `min-width: auto` is its
+  // min-content width, and TopBar's is ~467px. Without this the blocks refuse to shrink and the
+  // section overflows the viewport on a phone — invisibly, because html/body carry overflow-x: clip.
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-700);
+  margin-top: var(--spacing-800);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+}
+
+.label {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}

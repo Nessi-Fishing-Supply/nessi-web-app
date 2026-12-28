@@ -1,40 +1,73 @@
+@use '@/styles/ds' as *;
+
+// Watchlist Toggle — the DS's "on photo" variant (extraction.md, Watchlist Toggle).
+
+// The DS ships a frosted-glass circle at 32px with a white stroke when unsaved and an orange
+// heart when saved. Two deliberate departures, both forced by accessibility:
+
+// 1. 44px, not 32px — the project's hard minimum touch target.
+// 2. The frosted ground is a DARK scrim, and the saved state fills the circle with accent-500
+//    and keeps the heart white, rather than tinting an orange heart on a light frosted ground.
+//    This control floats over an arbitrary listing photo, so the ground behind the glass is
+//    unknown. A white stroke on a light frosted circle disappears over a bright photo; an orange
+//    heart on a dark scrim measures ~1.1:1 over a bright one. A dark scrim keeps the white heart
+//    at 3.3:1 and the accent-500 fill carries the white heart at 3.03:1 — both clear WCAG
+//    1.4.11's 3:1 bar for non-text UI in every photo. The DS's color semantics survive intact:
+//    orange still means saved.
+
 .button {
+  @include icon-button;
+
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--min-touch-target);
-  height: var(--min-touch-target);
-  border: none;
-  border-radius: var(--radius-circle);
-  background-color: rgb(0 0 0 / 40%);
-  cursor: pointer;
-  transition: var(--transition-color);
+  background-color: var(--scrim);
+  backdrop-filter: blur(var(--blur-glass)) saturate(1.2);
+  box-shadow: var(--shadow-200);
+  transition: var(--transition-control);
 
-  &:focus-visible {
-    outline: 2px solid var(--color-white);
-    outline-offset: 2px;
+  // Without the blur the scrim alone is thin over a busy photo — go opaque instead.
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: var(--surface-inverse);
   }
 
-  &:hover {
-    background-color: rgb(0 0 0 / 56%);
+  // One property on hover: the scrim deepens. No scale — growth on hover nudged the circle over
+  // the photo's edge. The press is the one physical cue, deeper than a button's because it sits
+  // on a busy photo.
+  @include hover($held: false) {
+    background-color: var(--scrim-hover);
   }
 
-  &:disabled {
+  @include pressed(var(--scale-press-photo));
+
+  // Two solid rings, white inside and dark outside, so the focus indicator survives on both a
+  // dark and a bright photo: neither alone is guaranteed to be visible over arbitrary imagery.
+  @include focus-ring-on-photo;
+
+  // aria-disabled, not :disabled: the button stays focusable while busy (audit A-S1).
+  &[aria-disabled='true'] {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
+    transform: none;
   }
 }
 
-.iconDefault {
-  width: var(--spacing-500);
-  height: var(--spacing-500);
-  color: var(--color-white);
-  transition: color var(--duration-200) var(--easing-out);
+// Saved: the orange with a white glyph (accent-500 / 600 / 700). `aria-pressed='true'` would
+// normally absorb hover; the heart stays responsive so un-saving reads as reachable.
+.watched {
+  background-color: var(--fill-accent-glyph);
+
+  @include hover($held: false) {
+    background-color: var(--fill-accent-glyph-hover);
+  }
+
+  @include pressed(var(--scale-press-photo)) {
+    background-color: var(--fill-accent-glyph-pressed);
+  }
 }
 
-.iconWatched {
+.icon {
   width: var(--spacing-500);
   height: var(--spacing-500);
-  color: var(--color-error-500);
-  transition: color var(--duration-200) var(--easing-out);
+  color: var(--text-on-fill);
+
+  @include motion(surface);
 }

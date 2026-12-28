@@ -1,61 +1,78 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-400);
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-200);
+  @include stack(var(--spacing-200));
+  @include surface-card($border: true);
+
+  // Tiles in a row end on one line; a tile whose label wraps keeps its figure on the row's line.
+  height: 100%;
 }
 
 .label {
-  font-size: var(--font-size-300);
-  font-weight: 600;
-  letter-spacing: var(--letter-spacing-400);
-  text-transform: uppercase;
-  color: var(--color-neutral-500);
+  @include micro-label;
+
   margin: 0;
+  color: var(--text-secondary);
+}
+
+// The figure and, beside it, its comparison. Every tile is a label and this one line, so the tile
+// with a trend is no taller than the others (the trend used to be a third line that stretched the
+// whole row). It wraps under the figure only when a long figure leaves no room.
+.figure {
+  @include cluster(var(--spacing-100) var(--spacing-300), $wrap: true);
+
+  margin-top: auto;
 }
 
 .value {
-  font-size: var(--font-size-1300);
-  font-weight: 700;
-  color: var(--color-neutral-900);
   margin: 0;
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-700);
   line-height: var(--line-height-100);
+  color: var(--text-primary);
 }
 
 .trend {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+  @include stack(0);
+
+  margin: 0;
   font-size: var(--font-size-400);
+  line-height: var(--line-height-200);
+}
+
+.trendDelta {
+  @include cluster(var(--spacing-50));
 }
 
 .trendIcon {
-  width: 14px;
-  height: 14px;
   flex-shrink: 0;
+  width: var(--size-icon-100);
+  height: var(--size-icon-100);
 }
 
 .trendValue {
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
 }
 
-.trendPeriod {
-  color: var(--color-neutral-500);
+.trendPeriod,
+.trendFlat {
+  color: var(--text-secondary);
 }
 
 .trendUp {
-  color: var(--color-success-500);
+  color: var(--text-success);
 }
 
 .trendDown {
-  color: var(--color-warning-500);
+  color: var(--text-warning);
 }
 
-.trendFlat {
-  color: var(--color-neutral-400);
+// Loading skeleton — the em dash stays in the DOM for assistive tech and tests
+.loading .value {
+  display: inline-block;
+  min-width: var(--measure-figure);
+  color: transparent;
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-200);
+  user-select: none;
 }

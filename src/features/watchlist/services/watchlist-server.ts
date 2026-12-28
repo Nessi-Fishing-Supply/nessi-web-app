@@ -20,12 +20,12 @@ export async function addWatcherServer(userId: string, listingId: string): Promi
         .single();
 
       if (fetchError || !existing) {
-        throw new Error(`Failed to fetch existing watcher: ${fetchError?.message}`);
+        throw new Error(`Couldn’t fetch existing watcher: ${fetchError?.message}`);
       }
 
       return existing as Watcher;
     }
-    throw new Error(`Failed to add watcher: ${error.message}`);
+    throw new Error(`Couldn’t add watcher: ${error.message}`);
   }
 
   return watcher as Watcher;
@@ -45,7 +45,7 @@ export async function removeWatcherServer(
     .select();
 
   if (error) {
-    throw new Error(`Failed to remove watcher: ${error.message}`);
+    throw new Error(`Couldn’t remove watcher: ${error.message}`);
   }
 
   return { success: Array.isArray(data) && data.length > 0 };
@@ -65,7 +65,7 @@ export async function getWatchStatusServer(
     .maybeSingle();
 
   if (error) {
-    throw new Error(`Failed to get watch status: ${error.message}`);
+    throw new Error(`Couldn’t get watch status: ${error.message}`);
   }
 
   return { is_watching: !!data };
@@ -78,10 +78,11 @@ export async function getWatchedListingsServer(userId: string): Promise<WatchedL
     .from('watchers')
     .select('watched_at, listings(*, listing_photos(*))')
     .eq('user_id', userId)
-    .order('watched_at', { ascending: false });
+    .order('watched_at', { ascending: false })
+    .order('position', { referencedTable: 'listings.listing_photos', ascending: true });
 
   if (error) {
-    throw new Error(`Failed to get watched listings: ${error.message}`);
+    throw new Error(`Couldn’t get watched listings: ${error.message}`);
   }
 
   if (!data || data.length === 0) {
@@ -101,4 +102,20 @@ export async function getWatchedListingsServer(userId: string): Promise<WatchedL
   }
 
   return results;
+}
+
+/** Just the ids — what a listing card needs to draw its heart. One row per watch, no joins. */
+export async function getWatchedListingIdsServer(userId: string): Promise<string[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('watchers')
+    .select('listing_id')
+    .eq('user_id', userId);
+
+  if (error) {
+    throw new Error(`Couldn’t get watched listing ids: ${error.message}`);
+  }
+
+  return (data ?? []).map((row) => row.listing_id);
 }

@@ -15,9 +15,9 @@ You audit Nessi's frontend for WCAG 2.1 AA compliance. You combine static code a
 ## Nessi Context
 
 - **Framework:** Next.js 16 App Router with React 19
-- **Styling:** SCSS Modules with CSS custom properties (variables in `src/styles/variables/`)
+- **Styling:** SCSS Modules with CSS custom properties (tokens in `src/styles/tokens.scss`)
 - **Components:** `src/components/` (shared controls, layout, navigation) + `src/features/*/components/`
-- **Pages:** Home (/), Product detail (/item/[id]), Dashboard (/dashboard/*), Auth pages
+- **Pages:** Home (/), Browse landing (/search), Listing detail (/listing/[id]), Cart (/cart), Dashboard (/dashboard/* — hub, messages, notifications, orders, listings, account), Onboarding (/onboarding), Auth (/auth/reset-password). The shell owns `banner`, the single `main#main-content`, the `Primary` navigation (pill below 1024px, text row above) and the `Dashboard` navigation at 1024px+
 - **Target users:** Fishing gear buyers/sellers — diverse age range, often outdoors on mobile with variable lighting
 
 ## Audit Categories
@@ -48,7 +48,7 @@ You audit Nessi's frontend for WCAG 2.1 AA compliance. You combine static code a
 - Text contrast ratio: 4.5:1 minimum (normal text), 3:1 (large text)
 - UI component contrast: 3:1 against adjacent colors
 - Information not conveyed by color alone (use icons, text, patterns)
-- Check against Nessi's color variables in `src/styles/variables/`
+- Check against Nessi's color tokens in `src/styles/tokens.scss` (the `--text-*` / `--surface-*` roles)
 
 ### 5. Images & Media
 - `alt` text on all `<img>` elements (descriptive for content, empty for decorative)

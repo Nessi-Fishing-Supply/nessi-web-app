@@ -1,137 +1,101 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .page {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: var(--spacing-700) var(--spacing-page-sm);
+  padding: var(--spacing-700) var(--gutter-page-sm);
+
+  /* Standalone route outside the dashboard shell, so nothing upstream paints a
+     ground and the card was floating on the browser default. The DS ground has
+     to be set here for the card to read as raised above it. */
+  background: var(--surface-page);
 }
 
 .card {
+  @include stack(var(--spacing-600));
+
   width: 100%;
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--spacing-600);
-  background: var(--color-white);
+  background: var(--surface-overlay);
   border-radius: var(--radius-500);
   box-shadow: var(--shadow-300);
-  border: 1px solid var(--color-neutral-200);
+  border: var(--border-width-hairline) solid var(--border-strong);
   padding: var(--spacing-700) var(--spacing-600);
 
   @include breakpoint(md) {
-    max-width: 480px;
+    max-width: var(--width-panel);
     padding: var(--spacing-800) var(--spacing-700);
   }
 }
 
-.avatarWrapper {
-  position: relative;
-  width: 80px;
-  height: 80px;
-  border-radius: var(--radius-circle);
-  overflow: hidden;
-  background: var(--color-surface-300);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.avatarFallback {
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-600);
-  user-select: none;
-}
-
 .details {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-200));
+
   align-items: center;
-  gap: var(--spacing-200);
   text-align: center;
 }
 
 .shopName {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-400);
-  color: var(--color-neutral-900);
-  margin: 0;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1200);
-  }
+  @include page-title;
 }
 
 .inviteMeta {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
   margin: 0;
 }
 
 .expiry {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
   margin: 0;
 }
 
+// Placement only: the shared error banner, the card's full width, its text read from the left.
 .apiError {
   width: 100%;
-  font-size: var(--font-size-500);
-  color: var(--color-error-500);
-  background: var(--color-error-100);
-  border-radius: var(--radius-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  text-align: center;
+  text-align: left;
 }
 
+/* Stands in for the pill-shaped accept Button while auth resolves. The height comes from the
+   Button's own minimum tap target rather than a literal 44, and the fill and the breathe
+   animation come from the shared Skeleton. */
 .actionSkeleton {
   width: 100%;
-  height: 44px;
-  border-radius: var(--radius-300);
-  background: var(--color-neutral-200);
 }
 
 .errorState {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-300));
+
   align-items: center;
-  gap: var(--spacing-300);
   text-align: center;
 }
 
 .errorTitle {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-400);
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include page-title;
 }
 
 .errorMessage {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-600);
+  color: var(--text-secondary);
   line-height: var(--line-height-300);
   margin: 0;
 }
 
 .unauthState {
-  display: flex;
-  flex-direction: column;
+  @include stack(var(--spacing-400));
+
   align-items: center;
-  gap: var(--spacing-400);
   width: 100%;
 }
 
 .unauthMessage {
   font-size: var(--font-size-600);
-  color: var(--color-neutral-600);
+  color: var(--text-secondary);
   margin: 0;
   text-align: center;
 }

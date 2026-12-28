@@ -1,0 +1,43 @@
+@use '@/styles/ds' as *;
+
+.help {
+  @include stack(var(--spacing-100));
+
+  margin-top: var(--spacing-200);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+}
+
+.message {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+  line-height: var(--line-height-400);
+}
+
+.options {
+  @include list-reset;
+  @include cluster(var(--spacing-200), null, true);
+
+  margin: var(--spacing-200) 0;
+}
+
+// A whole title can be longer than a phone is wide, so the text wraps inside its pill.
+.option {
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-400);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+  font-size: var(--font-size-600);
+  text-align: left;
+  cursor: pointer;
+
+  @include interactive-surface(var(--surface-raised));
+  @include focus-ring;
+}

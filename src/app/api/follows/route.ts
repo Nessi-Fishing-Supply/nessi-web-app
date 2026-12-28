@@ -46,6 +46,12 @@ export async function POST(req: Request) {
         { status: 400, headers: AUTH_CACHE_HEADERS },
       );
     }
+    if (error instanceof Error && error.message.includes('Cannot follow this member')) {
+      return NextResponse.json(
+        { error: 'You can’t follow this member.' },
+        { status: 403, headers: AUTH_CACHE_HEADERS },
+      );
+    }
     if (error instanceof Error && error.message.includes('Already following')) {
       return NextResponse.json(
         { error: error.message },
@@ -54,7 +60,7 @@ export async function POST(req: Request) {
     }
     console.error('Error creating follow:', error);
     return NextResponse.json(
-      { error: 'Failed to create follow' },
+      { error: 'Couldn’t create follow' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -106,7 +112,7 @@ export async function DELETE(req: Request) {
   } catch (error) {
     console.error('Error deleting follow:', error);
     return NextResponse.json(
-      { error: 'Failed to delete follow' },
+      { error: 'Couldn’t delete follow' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

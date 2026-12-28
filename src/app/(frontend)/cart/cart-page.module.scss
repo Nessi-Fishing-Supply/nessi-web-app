@@ -1,177 +1,154 @@
-@use '../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
+
+/* Container owns the width and the inline gutters. The generous bottom padding is clearance for
+   the sticky checkout bar below lg, which is why it shrinks where that bar stops rendering. */
 
 .page {
-  padding: var(--spacing-400);
-  padding-bottom: var(--spacing-1100);
+  padding-block: var(--spacing-500) var(--spacing-1200);
 
   @include breakpoint(lg) {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding-bottom: var(--spacing-800);
+    padding-block: var(--spacing-600) var(--spacing-800);
   }
 }
 
 .pageTitle {
-  font-size: var(--font-size-1100);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-500);
+  @include page-title;
 
-  @include breakpoint(lg) {
-    font-size: var(--font-size-1300);
-    margin-bottom: var(--spacing-600);
-  }
-}
-
-.loading {
-  padding: var(--spacing-800) 0;
-  text-align: center;
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-500);
+  margin-bottom: var(--spacing-600);
 }
 
 // Two-column layout
 .layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
+  @include stack(var(--spacing-500));
 
+  // Items left, a fixed-width order summary right. A grid, not 70/28 percentages, so the summary
+  // keeps one readable measure however wide the viewport gets.
   @include breakpoint(lg) {
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--width-cart-summary);
     gap: var(--spacing-700);
-    align-items: flex-start;
+    align-items: start;
+  }
+
+  // The summary takes the purchase column (where the listing page's buttons were); the lines keep
+  // the rest and show a larger photograph (cart-item-card).
+  @include breakpoint(xl) {
+    grid-template-columns: minmax(0, 1fr) var(--width-buy-column);
+    gap: var(--spacing-800);
   }
 }
 
 .itemsColumn {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-500);
+  @include stack(var(--spacing-500));
 
-  @include breakpoint(lg) {
-    flex: 0 0 calc(70% - var(--spacing-400));
-  }
+  min-width: 0;
 }
 
 .summaryColumn {
   @include breakpoint(lg) {
-    flex: 0 0 28%;
     position: sticky;
-    top: var(--spacing-600);
+    top: calc(var(--shell-top-inset) + var(--spacing-600));
     align-self: flex-start;
   }
 }
 
-// Seller groups
+// A seller's part of the cart is one card: who it is from, the lines, what that part costs. The
+// same shell the checkout review step gives a seller's lines, so the two read as one purchase.
 .sellerGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(null);
+  @include surface-card($radius: var(--radius-500), $padding: null, $border: true);
 }
 
 .sellerHeader {
-  display: flex;
-  align-items: center;
-  padding: var(--spacing-200) 0;
-  border-bottom: 1px solid var(--color-neutral-200);
+  @include cluster(null);
+  @include hairline;
+
+  padding: var(--spacing-300) var(--spacing-400);
 }
 
 .sellerLink {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
+
   text-decoration: none;
 
-  &:hover .sellerName,
-  &:focus-visible .sellerName {
-    text-decoration: underline;
+  .sellerName {
+    @include link-underline($from: '.sellerLink');
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
-.sellerAvatar {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-circle);
-  overflow: hidden;
-  background-color: var(--color-neutral-300);
-  flex-shrink: 0;
-}
-
-.sellerAvatarImage {
-  border-radius: var(--radius-circle);
-}
-
-.sellerAvatarFallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  font-size: var(--font-size-400);
-  font-weight: 600;
-  color: var(--color-neutral-700);
-  background-color: var(--color-neutral-200);
-}
-
 .sellerName {
   font-size: var(--font-size-600);
-  font-weight: 500;
-  color: var(--color-neutral-800);
+  font-weight: var(--font-weight-500);
+  color: var(--text-strong);
 }
 
 .sellerItems {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(null);
 }
 
-// Empty state
-.emptyState {
-  display: flex;
-  flex-direction: column;
+// Per-seller shipping and subtotal: the card's footer, in the well. It rounds its own lower
+// corners; the card does not clip, so a focus ring at its edge is never cut.
+.sellerTotals {
+  @include stack(var(--spacing-100));
+  @include meta-text(var(--font-size-500));
+  @include hairline(top);
+
+  margin: 0;
+  padding: var(--spacing-300) var(--spacing-400);
+  border-radius: 0 0 var(--radius-500) var(--radius-500);
+  background-color: var(--surface-sunken);
+}
+
+.sellerTotalsRow {
+  @include cluster(var(--spacing-300), space-between, $align: null);
+
+  dd {
+    margin: 0;
+    text-align: right;
+  }
+}
+
+.sellerTotalsStrong {
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.continueLink {
+  display: inline-flex;
   align-items: center;
-  text-align: center;
-  padding: var(--spacing-900) var(--spacing-400);
-  gap: var(--spacing-300);
-}
-
-.emptyIcon {
-  width: 48px;
-  height: 48px;
-  color: var(--color-neutral-400);
-}
-
-.emptyHeading {
-  font-size: var(--font-size-1000);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  margin: 0;
-}
-
-.emptyText {
+  align-self: flex-start;
+  gap: var(--spacing-200);
+  min-height: var(--min-touch-target);
   font-size: var(--font-size-600);
-  color: var(--color-neutral-600);
-  margin: 0;
+  font-weight: var(--font-weight-500);
+  color: var(--text-brand-strong);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
 }
 
 // Stale items banner
-.staleBanner {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300) var(--spacing-400);
+.mergeNotice {
   margin-bottom: var(--spacing-400);
-  background-color: var(--color-warning-100);
-  border: 1px solid var(--color-warning-200);
-  border-radius: var(--radius-300);
+}
+
+.staleBanner {
+  @include cluster(var(--spacing-300), space-between, $align: flex-start);
+  @include surface-card(var(--surface-warning), $padding: var(--spacing-300) var(--spacing-400));
+  @include hairline(all, var(--border-warning));
+
+  margin-bottom: var(--spacing-400);
 }
 
 .staleBannerContent {
@@ -180,7 +157,7 @@
   p {
     margin: 0;
     font-size: var(--font-size-500);
-    color: var(--color-warning-700);
+    color: var(--text-warning);
   }
 }
 
@@ -189,253 +166,94 @@
   padding: 0 0 0 var(--spacing-400);
   list-style: disc;
   font-size: var(--font-size-400);
-  color: var(--color-warning-600);
+  color: var(--text-warning);
 }
 
+// Placement and ink only; the 44px quiet icon control is Button's.
 .staleBannerDismiss {
-  background: none;
-  border: none;
-  padding: var(--spacing-100);
-  cursor: pointer;
-  color: var(--color-warning-600);
-  flex-shrink: 0;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-warning-800);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-warning-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
+  color: var(--text-warning);
 }
 
-// Skeleton animations
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-%skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--color-neutral-200) 25%,
-    var(--color-neutral-100) 50%,
-    var(--color-neutral-200) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: var(--radius-200);
-}
-
+// Skeleton — geometry only; the bones themselves come from the shared Skeleton primitive.
+// The heading placeholder mirrors the real <h1>, so the columns below it do not shift on arrival.
 .skeletonTitle {
-  @extend %skeleton;
-
-  height: 28px;
-  width: 160px;
+  display: block;
+  width: var(--measure-sm);
+  height: calc(var(--font-size-1300) * var(--line-height-100));
   margin-bottom: var(--spacing-500);
 
+  @include breakpoint(md) {
+    height: calc(var(--font-size-1400) * var(--line-height-100));
+  }
+
   @include breakpoint(lg) {
-    height: 36px;
-    width: 200px;
     margin-bottom: var(--spacing-600);
   }
 }
 
 .skeletonGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
 }
 
 .skeletonSellerHeader {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
+
   padding: var(--spacing-200) 0;
-}
-
-.skeletonAvatar {
-  @extend %skeleton;
-
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-circle);
-  flex-shrink: 0;
-}
-
-.skeletonSellerName {
-  @extend %skeleton;
-
-  height: 16px;
-  width: 120px;
-}
-
-.skeletonCard {
-  @extend %skeleton;
-
-  height: 96px;
-  width: 100%;
-}
-
-.skeletonSummary {
-  @extend %skeleton;
-
-  height: 240px;
-  width: 100%;
 }
 
 .recommendations {
   margin-top: var(--spacing-600);
 }
 
-// Mobile sticky checkout bar
+/* Mobile sticky checkout bar. `/cart` declares no tab bar (SHELL_ROUTES), so --shell-bottom-inset is 0 here and the bar docks
+   at the viewport bottom, padded clear of the home indicator by --shell-bottom-safe. */
 .stickyBar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background-color: var(--color-white);
-  border-top: 1px solid var(--color-neutral-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  z-index: 10;
+  @include sticky-action-bar;
+
+  box-shadow: var(--shadow-200);
 
   @include breakpoint(lg) {
     display: none;
   }
 }
 
+.stickyBarNote {
+  margin: 0 0 var(--spacing-200);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-300);
+  color: var(--text-secondary);
+}
+
 .stickyBarContent {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
+  @include section-header;
 }
 
 .stickyBarPrice {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
 }
 
 .stickyBarLabel {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-600);
+  @include meta-text;
 }
 
 .stickyBarValue {
   font-size: var(--font-size-700);
-  font-weight: 700;
-  color: var(--color-neutral-900);
+  font-weight: var(--font-weight-700);
+  color: var(--text-primary);
 }
 
-// Guest cart
+// Guest cart: placement only; the notice itself is InlineBanner.
 .guestNotice {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-300);
-  padding: var(--spacing-400);
   margin-bottom: var(--spacing-500);
-  background-color: var(--color-primary-100);
-  border: 1px solid var(--color-primary-200);
-  border-radius: var(--radius-300);
-
-  p {
-    margin: 0;
-    font-size: var(--font-size-600);
-    color: var(--color-primary-600);
-  }
-
-  @include breakpoint(sm) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
 }
 
-.guestItems {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  margin-bottom: var(--spacing-400);
-}
+/* Said when a guest's saved item has sold since they added it. The row is simply absent — the
+   signed-in cart reaches the same outcome through its validation pass — but silently dropping
+   something someone chose is worse than saying it went. */
 
-.guestItem {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-neutral-100);
-  border-radius: var(--radius-300);
-}
+.guestGoneNotice {
+  @include surface-card(var(--surface-overlay));
+  @include meta-text(var(--font-size-600));
 
-.guestItemInfo {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-}
-
-.guestItemLink {
-  font-size: var(--font-size-600);
-  color: var(--color-primary-500);
-  text-decoration: underline;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-600);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
-}
-
-.guestItemPrice {
-  font-size: var(--font-size-600);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-}
-
-.guestRemoveButton {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
-  cursor: pointer;
-  text-decoration: underline;
-  transition: var(--transition-basic);
-
-  &:hover,
-  &:focus-visible {
-    color: var(--color-neutral-700);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--radius-100);
-  }
-}
-
-.guestSubtotal {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-400);
-  background-color: var(--color-white);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-300);
-  font-size: var(--font-size-600);
-  font-weight: 600;
-  color: var(--color-neutral-900);
+  margin: 0 0 var(--spacing-500);
 }

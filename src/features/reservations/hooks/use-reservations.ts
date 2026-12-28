@@ -3,11 +3,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/context';
 import {
-  reserveListings,
   getActiveReservations,
   releaseAllReservations,
   releaseReservation,
-  extendReservation,
   checkReservation,
 } from '@/features/reservations/services/reservation';
 import type { ReservationWithListing } from '@/features/reservations/types/reservation';
@@ -20,19 +18,6 @@ export function useActiveReservations() {
     queryFn: getActiveReservations,
     enabled: !!user?.id,
     staleTime: 10 * 1000,
-  });
-}
-
-export function useReserveListings() {
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
-
-  return useMutation({
-    mutationFn: (listingIds: string[]) => reserveListings(listingIds),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['reservations', user?.id] });
-      queryClient.invalidateQueries({ queryKey: ['cart', user?.id] });
-    },
   });
 }
 
@@ -94,19 +79,6 @@ export function useReleaseAllReservations() {
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['reservations', user?.id] });
       queryClient.invalidateQueries({ queryKey: ['cart', user?.id] });
-    },
-  });
-}
-
-export function useExtendReservation() {
-  const queryClient = useQueryClient();
-  const { user } = useAuth();
-
-  return useMutation({
-    mutationFn: ({ listingId, minutes }: { listingId: string; minutes: number }) =>
-      extendReservation(listingId, minutes),
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['reservations', user?.id] });
     },
   });
 }

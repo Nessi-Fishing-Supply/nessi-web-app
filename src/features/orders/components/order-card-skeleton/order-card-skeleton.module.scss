@@ -1,88 +1,33 @@
-@use '@/styles/mixins/breakpoints' as *;
-
-@keyframes shimmer {
-  0% {
-    background-position: -200px 0;
-  }
-
-  100% {
-    background-position: calc(200px + 100%) 0;
-  }
-}
-
-$bone: linear-gradient(
-  90deg,
-  var(--color-neutral-200) 25%,
-  var(--color-neutral-100) 50%,
-  var(--color-neutral-200) 75%
-);
+@use '@/styles/ds' as *;
 
 .card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-300);
-  padding: var(--spacing-300);
-  border-radius: var(--radius-200);
-  border: 1px solid var(--color-neutral-200);
-  border-left: 3px solid transparent;
+  @include cluster(var(--spacing-300), $align: flex-start);
+
+  /* The real order card's shell (order-card.module.scss): a white card, the card corner, the
+     hairline on every side. This one had no ground, a 6px corner and a transparent left edge
+     reserved for a status stripe the card no longer draws, so it read as a box with a side
+     missing. */
+  @include surface-card($padding: var(--spacing-300), $border: true);
 
   @include breakpoint(md) {
     align-items: center;
-    padding: var(--spacing-400);
+    padding: var(--spacing-300) var(--spacing-400);
   }
 }
 
+/* The real `.thumbnail`: the line-item size, its corner and the sunken well the photo loads into
+   (it was 80px from md beside a 64px photo, so every row was taller than the order it became). */
 .thumbnail {
-  width: 60px;
-  height: 60px;
-  border-radius: var(--radius-100);
   flex-shrink: 0;
-  background: $bone;
-  background-size: 200px 100%;
-  animation: shimmer 1.5s infinite;
-
-  @include breakpoint(md) {
-    width: 80px;
-    height: 80px;
-  }
+  width: var(--size-thumb-line);
+  height: var(--size-thumb-line);
+  border-radius: var(--radius-300);
+  background-color: var(--surface-sunken);
 }
 
 .details {
+  @include stack(var(--spacing-100));
+
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-}
-
-.lineTitle,
-.lineSeller,
-.lineMeta {
-  height: 14px;
-  border-radius: var(--radius-100);
-  background: $bone;
-  background-size: 200px 100%;
-  animation: shimmer 1.5s infinite;
-}
-
-.lineTitle {
-  width: 70%;
-}
-
-.lineSeller {
-  width: 45%;
-}
-
-.lineMeta {
-  width: 30%;
-}
-
-.badge {
-  width: 72px;
-  height: 24px;
-  border-radius: var(--radius-100);
-  flex-shrink: 0;
-  background: $bone;
-  background-size: 200px 100%;
-  animation: shimmer 1.5s infinite;
 }

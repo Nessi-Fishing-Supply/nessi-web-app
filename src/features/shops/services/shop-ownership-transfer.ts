@@ -1,21 +1,22 @@
 import { del, get, post } from '@/libs/fetch';
-import { FetchError } from '@/libs/fetch-error';
 import type { OwnershipTransfer, OwnershipTransferWithDetails } from '@/features/shops/types/shop';
 
 export async function initiateOwnershipTransfer(
   shopId: string,
   newOwnerId: string,
-): Promise<{ success: true }> {
+): Promise<{
+  success: true;
+  expiresAt: string;
+  emailSent: boolean;
+  notified: boolean;
+  transferUrl: string;
+}> {
   return post(`/api/shops/${shopId}/ownership`, { newOwnerId });
 }
 
+/** The shop's pending transfer request, or null (the API answers 200 null; SS-P12). */
 export async function getOwnershipTransfer(shopId: string): Promise<OwnershipTransfer | null> {
-  try {
-    return await get<OwnershipTransfer>(`/api/shops/${shopId}/ownership-transfer`);
-  } catch (error) {
-    if (error instanceof FetchError && error.status === 404) return null;
-    throw error;
-  }
+  return get<OwnershipTransfer | null>(`/api/shops/${shopId}/ownership-transfer`);
 }
 
 export async function cancelOwnershipTransfer(shopId: string): Promise<{ success: true }> {
@@ -28,10 +29,19 @@ export async function getOwnershipTransferByToken(
   const res = await fetch(`/api/shops/ownership-transfer/${token}`);
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw Object.assign(new Error(data.error || 'Failed to fetch transfer details'), {
+    throw Object.assign(new Error(data.error || 'Couldn’t fetch transfer details'), {
       code: data.code,
       status: res.status,
     });
+  }
+  return res.json();
+}
+
+export async function declineOwnershipTransfer(token: string): Promise<{ success: true }> {
+  const res = await fetch(`/api/shops/ownership-transfer/${token}/decline`, { method: 'POST' });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || 'We couldn’t decline this request. Try again.');
   }
   return res.json();
 }
@@ -42,7 +52,7 @@ export async function acceptOwnershipTransfer(
   const res = await fetch(`/api/shops/ownership-transfer/${token}/accept`, { method: 'POST' });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw Object.assign(new Error(data.error || 'Failed to accept ownership transfer'), {
+    throw Object.assign(new Error(data.error || 'Couldn’t accept ownership transfer'), {
       code: data.code,
       status: res.status,
     });

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo } from 'react';
 import { HiOutlineX, HiPaperAirplane } from 'react-icons/hi';
+import Button from '@/components/controls/button';
 import styles from './image-preview-strip.module.scss';
 
 interface ImagePreviewStripProps {
@@ -30,7 +31,7 @@ export default function ImagePreviewStrip({
   if (files.length === 0) return null;
 
   return (
-    <div className={styles.strip} role="region" aria-label="Selected images">
+    <div className={styles.strip} role="region" aria-label="Selected Images">
       <ul className={styles.thumbnailList}>
         {files.map((file, index) => {
           const url = objectUrls[index];
@@ -45,7 +46,7 @@ export default function ImagePreviewStrip({
                   type="button"
                   className={styles.removeBtn}
                   onClick={() => onRemove(index)}
-                  aria-label="Remove image"
+                  aria-label="Remove Image"
                 >
                   <HiOutlineX aria-hidden="true" />
                 </button>
@@ -63,16 +64,15 @@ export default function ImagePreviewStrip({
           {files.length}/{maxFiles}
         </span>
 
-        <button
-          type="button"
-          className={styles.sendBtn}
+        <Button
+          iconOnly
           onClick={onSend}
           disabled={isPending}
-          aria-busy={isPending}
-          aria-label="Send images"
-        >
-          <HiPaperAirplane aria-hidden="true" className={styles.sendIcon} />
-        </button>
+          loading={isPending}
+          loader={null}
+          ariaLabel="Send Images"
+          icon={<HiPaperAirplane aria-hidden="true" className={styles.sendIcon} />}
+        />
       </div>
     </div>
   );

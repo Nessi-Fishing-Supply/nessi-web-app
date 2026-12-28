@@ -1,32 +1,36 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-800);
+  @include stack(var(--spacing-800));
 }
 
 .section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
+  @include stack(var(--spacing-400));
 }
 
 .heading {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include section-title;
 }
 
 .fieldGroup {
-  display: flex;
-  flex-direction: column;
+  position: relative;
+
+  @include stack(null);
+
+  // The field's own bottom margin would push the suggestions away from the title they are about.
+  > :first-child {
+    margin-bottom: 0;
+  }
 }
 
+// On the label's line, at the field's right edge, so nothing sits between a field and its help.
+// --text-secondary is 7.63:1 on the --surface-overlay wizard body (neutral-500 was 2.53:1).
 .counter {
-  margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
-  text-align: right;
+  @include meta-text(var(--font-size-400));
+
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }

@@ -1,12 +1,6 @@
-import React from 'react';
-import Link from 'next/link';
+import NotFoundPage from '@/features/shell/components/not-found-page';
 
+// A `notFound()` thrown from inside the app: a bad listing, shop or category id.
 export default function NotFound() {
-  return (
-    <div style={{ padding: 'var(--spacing-800)', textAlign: 'center' }}>
-      <h2>Page Not Found</h2>
-      <p>The page you&apos;re looking for doesn&apos;t exist.</p>
-      <Link href="/">Go back home</Link>
-    </div>
-  );
+  return <NotFoundPage />;
 }

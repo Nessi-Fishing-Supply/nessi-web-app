@@ -1,0 +1,97 @@
+@use '@/styles/ds' as *;
+
+// The same header language as Home's other sections (`SectionHeader`'s title, with the panel's
+// eyebrow saying what kind of block this is), through the same mixins: the heading here takes
+// focus, which that component's cannot.
+.eyebrow {
+  @include micro-label;
+
+  display: block;
+  margin-bottom: var(--spacing-200);
+  color: var(--text-secondary);
+}
+
+.title {
+  @include section-title;
+
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: var(--measure-lg);
+  margin: var(--spacing-300) 0 0;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-300);
+  color: var(--text-secondary);
+}
+
+/* The shelf: what this is and what it is based on, then ONE row of the same product cards as the
+   rest of the page. A ListingCard pads its own photo (8px, 12px from md), so the grid is pulled
+   out by that much and the intro is padded back in: heading and photographs share one edge. */
+.shelf {
+  --shelf-card-pad: var(--spacing-200);
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-400) var(--spacing-200);
+  margin-inline: calc(-1 * var(--shelf-card-pad));
+
+  @include breakpoint(md) {
+    --shelf-card-pad: var(--spacing-300);
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @include breakpoint(xl) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+// The intro runs the width of the panel: the heading on the left, the way to change the answers
+// on the right, where every section head on the page keeps its link.
+.intro {
+  @include cluster(var(--spacing-400), space-between, $align: flex-end);
+
+  grid-column: 1 / -1;
+  padding-inline: var(--shelf-card-pad);
+}
+
+/* Five cards are always rendered; the row shows as many as it has columns for (four on a phone,
+   as two rows of two), so it always ends full. The intro is the grid's first child, so the first
+   card is child 2. */
+.cell {
+  min-width: 0;
+
+  &:nth-child(n + 6) {
+    display: none;
+  }
+
+  @include breakpoint(md) {
+    &:nth-child(5) {
+      display: none;
+    }
+  }
+
+  @include breakpoint(lg) {
+    &:nth-child(5) {
+      display: block;
+    }
+  }
+
+  @include breakpoint(xl) {
+    &:nth-child(6) {
+      display: block;
+    }
+  }
+}
+
+// The section while its listings load: the band at about its own height, a few lines at its head.
+.fallback {
+  @include stack(var(--spacing-300));
+
+  min-height: var(--dimension-2xl);
+}

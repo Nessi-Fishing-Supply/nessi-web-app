@@ -1,21 +1,181 @@
-.radioButtonWrapper {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 16px;
+@use '@/styles/ds' as *;
+
+/* Fieldset carries the group semantics, so the UA chrome has to be reset. */
+.wrapper {
+  // The ground a card row rests on. A caller whose own ground is already --surface-overlay (the
+  // listing wizard) sets --surface-raised here so the rows stay a distinct plane.
+  --radio-card-ground: var(--surface-overlay);
+
+  display: block;
+  margin: 0 0 var(--spacing-400);
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+
+  // A card list is a block of its own; the page spaces it.
+  &[data-variant='cards'] {
+    margin: 0;
+  }
 }
 
-.radioGroupLabel {
-  margin-bottom: 8px;
-  font-size: 14px;
-  color: #111827;
+.label {
+  padding: 0;
+
+  @include field-label;
 }
 
-.radioOption {
-  display: flex;
-  align-items: center;
-  margin-bottom: 8px;
+.options {
+  @include stack(var(--spacing-100));
+}
+
+/* Row height, not control height, carries the touch target: the label fills
+   the row and activates the radio. */
+.option {
+  @include cluster(var(--spacing-300));
+
+  min-height: var(--min-touch-target);
 }
 
 .radio {
-  margin-right: 8px;
+  flex: 0 0 auto;
+  width: var(--size-check);
+  height: var(--size-check);
+  margin: 0;
+  appearance: none;
+
+  /* Matches input/input.module.scss exactly — see the measured border note
+     there for why the DS's sand hue is not used at 3:1. */
+  border: var(--border-width-field) solid var(--border-field);
+  border-radius: var(--radius-circle);
+  background-color: var(--surface-overlay);
+  cursor: pointer;
+
+  // Hover darkens the border one step; a checked radio keeps its green.
+  @include field-border;
+
+  &:disabled {
+    background-color: var(--surface-sunken);
+    border-color: var(--border-strong);
+    cursor: not-allowed;
+  }
+
+  /* The inset ring punches the white gap between dot and border. */
+  &:checked {
+    border-color: var(--border-brand);
+    background-color: var(--fill-primary);
+    box-shadow: inset 0 0 0 var(--spacing-100) var(--border-on-fill);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* Forced-colors mode discards background-color and box-shadow, which is all
+   that distinguishes a checked custom radio. Hand the control back to the OS,
+   which paints its own compliant checked state. */
+@media (forced-colors: active) {
+  .radio {
+    appearance: auto;
+  }
+}
+
+.optionText {
+  @include stack(null);
+
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.optionLabel {
+  @include cluster(null);
+
+  flex: 1 1 auto;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-700);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.optionDescription {
+  // 13px, the app's meta size: this is a sentence a seller reads to choose, and it was 10px.
+  @include meta-text(var(--font-size-500));
+
+  margin-top: var(--spacing-50);
+  line-height: var(--line-height-300);
+}
+
+/* ── Cards: a bordered list of option rows (the listing condition tiers, the report reasons) ── */
+
+.cards {
+  @include hairline(all);
+
+  width: 100%;
+
+  // The card corner, like the option tiles and choice cards this list sits beside.
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.card {
+  @include cluster(var(--spacing-300), $align: flex-start);
+  @include hairline;
+
+  position: relative;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300);
+  background-color: var(--radio-card-ground);
+  cursor: pointer;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  // The warm state layer over the row's ground; the chosen row absorbs hover.
+  @include interactive-surface(var(--radio-card-ground), '.cardSelected');
+
+  .radio {
+    margin-top: var(--spacing-50);
+  }
+
+  // The label is the option's name, and stretches over the whole row so the row is one target.
+  .optionLabel {
+    display: block;
+    min-height: 0;
+    font-size: var(--font-size-500);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-200);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+  }
+}
+
+.cardSelected {
+  border-left: var(--border-width-ring) solid var(--border-selected);
+  background-color: color-mix(in srgb, var(--fill-primary) 8%, transparent);
+  padding-left: calc(var(--spacing-300) - var(--border-width-ring));
+}
+
+.wrapper:disabled .optionLabel {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.helperText {
+  display: block;
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--text-primary);
+}
+
+.errorText {
+  display: block;
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-500);
+  color: var(--text-error);
 }

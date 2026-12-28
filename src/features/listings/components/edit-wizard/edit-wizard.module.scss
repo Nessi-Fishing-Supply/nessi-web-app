@@ -1,76 +1,117 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .wizard {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   min-height: 100dvh;
-  background-color: var(--color-surface-100);
+
+  // Semantic layer, not the raw palette (AGENTS.md). Same value as before, so this repaints
+  // nothing — see the note in create-wizard.module.scss.
+  background-color: var(--surface-overlay);
 }
 
+// Header: see create-wizard.module.scss. On a phone it names the section above the stepper; Save
+// and Cancel live only in the sticky footer there; from md only in the header. One pair at every
+// width.
 .header {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'count count count'
+    'stepper stepper stepper';
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-white);
-  border-bottom: 1px solid var(--color-neutral-200);
+  column-gap: var(--spacing-200);
+  padding: var(--spacing-200) var(--spacing-400) 0;
+
+  // .wizard is already --surface-overlay, so this sticky chrome takes --surface-raised to stay a
+  // distinct band.
+  @include hairline;
+
+  background-color: var(--surface-raised);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: var(--z-sticky);
 
   @include breakpoint(md) {
+    grid-template-areas: 'cancel stepper save';
     padding: var(--spacing-300) var(--spacing-700);
   }
 }
 
+.stepCount {
+  grid-area: count;
+  margin: 0;
+  padding-block: var(--spacing-200);
+  text-align: center;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+
+  @include breakpoint(md) {
+    display: none;
+  }
+}
+
+.stepper {
+  grid-area: stepper;
+  min-width: 0;
+}
+
 .cancelLink,
 .saveLink {
-  flex-shrink: 0;
-  background: none;
-  border: none;
+  @include button-reset;
+
+  display: none;
   padding: var(--spacing-100) 0;
   font-size: var(--font-size-500);
-  font-weight: 500;
-  color: var(--color-neutral-600);
-  cursor: pointer;
-  min-height: 44px;
-  min-width: 44px;
+  font-weight: var(--font-weight-500);
+
+  // --text-secondary is 7.01:1 on --surface-raised (neutral-600 was 3.95:1, under the floor).
+  color: var(--text-secondary);
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
   white-space: nowrap;
 
-  &:hover,
-  &:focus-visible {
-    color: var(--color-primary-500);
-    text-decoration: underline;
-  }
+  // A text button: underline on hover and focus, the color never changes (it used to turn green).
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
+  }
+
+  @include breakpoint(md) {
+    display: inline-block;
   }
 }
 
 .cancelLink {
+  grid-area: cancel;
   text-align: left;
 }
 
 .saveLink {
+  grid-area: save;
   text-align: right;
-  color: var(--color-primary-500);
-  font-weight: 600;
+  color: var(--text-brand);
+  font-weight: var(--font-weight-600);
 }
 
 .stepContainer {
   flex: 1;
   padding: var(--spacing-600) var(--spacing-400);
-  padding-bottom: calc(48px + 48px + var(--spacing-700) + var(--spacing-600) + var(--spacing-200));
+  padding-bottom: calc(
+    (2 * var(--spacing-900)) + var(--spacing-700) + var(--spacing-600) + var(--spacing-200)
+  );
   overflow-y: auto;
 
   @include breakpoint(md) {
     padding: var(--spacing-700);
-    padding-bottom: calc(48px + 48px + var(--spacing-800));
-    max-width: 680px;
+
+    // The footer is in flow from md, so only the gap above its hairline is reserved.
+    padding-bottom: var(--spacing-600);
+    max-width: var(--width-wizard);
     margin: 0 auto;
     width: 100%;
   }
@@ -81,66 +122,45 @@
 }
 
 .footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-white);
-  border-top: 1px solid var(--color-neutral-200);
-  z-index: 10;
+  // Same band as .header — see the note there.
+  @include sticky-action-bar(false, var(--surface-raised));
+  @include stack(var(--spacing-200));
 
+  // From md the header carries Save and Cancel. Two pairs of the same actions on one screen read as
+  // two choices.
   @include breakpoint(md) {
-    position: static;
-    flex-direction: row-reverse;
-    gap: var(--spacing-300);
-    padding: var(--spacing-300) var(--spacing-700);
-    max-width: 680px;
-    margin: 0 auto var(--spacing-600);
-    border-top: none;
+    display: none;
   }
 }
 
 .savingOverlay {
+  @include cluster(null, center);
+
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: rgb(255 255 255 / 90%);
-  backdrop-filter: blur(4px);
+  z-index: var(--z-modal);
+
+  // A 90% white veil over a warm wizard reads blue-gray. Mixing the same veil from
+  // --surface-overlay keeps the flow in the sand palette while it saves.
+  background-color: color-mix(in srgb, var(--surface-overlay) 90%, transparent);
+  backdrop-filter: blur(var(--blur-scrim));
 }
 
 .savingContent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-600);
-  text-align: center;
+  @include centered-state(var(--spacing-600));
 }
 
 .savingSpinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid var(--color-neutral-300);
-  border-top-color: var(--color-primary-500);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
+  // The shared ring at 40px on the fast spinner period, drawn as a green arc on the meter track.
+  @include spinner(var(--spacing-800), var(--border-width-heavy), var(--duration-spin-fast));
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  border-color: var(--fill-track);
+  border-top-color: var(--fill-primary);
 }
 
 .savingText {
   font-size: var(--font-size-700);
-  font-weight: 500;
-  color: var(--color-neutral-900);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
   margin: 0;
 }

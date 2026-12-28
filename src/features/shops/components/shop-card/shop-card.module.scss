@@ -1,0 +1,205 @@
+@use '@/styles/ds' as *;
+
+// A shop in a list of shops: the storefront's header in small (features/shops/AGENTS.md).
+
+// A white card on the near-white page: the hairline is what separates it at rest, and the card
+// elevation under the pointer or keyboard focus makes it one object (the listing card's hover).
+// Hover is written here, not with `interactive-lift`, for the reason the listing card gives: the
+// mixin's pressed step would dip the whole card on every press of Follow.
+.card {
+  @include stack(null);
+  @include surface-card($padding: null, $radius: var(--radius-600), $border: true);
+  @include motion(surface);
+  @include focus-ring-within('.nameLink');
+
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  overflow: hidden;
+
+  @include hover {
+    box-shadow: var(--shadow-200);
+  }
+
+  &:has(:focus-visible) {
+    box-shadow: var(--shadow-200);
+  }
+}
+
+// The banner's frame: it reserves the space and is the fill a photograph fades in from. A stored
+// banner is 3:1; a card is narrow, so the frame is 2:1 and crops the banner's sides.
+.cover {
+  position: relative;
+  flex: none;
+  aspect-ratio: 2;
+  background-color: var(--surface-sunken);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+// No banner: three of the shop's listing photographs, as on its storefront.
+.mosaic {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--spacing-100);
+  height: 100%;
+  background-color: var(--surface-raised);
+}
+
+.cell {
+  position: relative;
+  background-color: var(--surface-sunken);
+}
+
+.lead {
+  grid-row: 1 / -1;
+}
+
+// No banner and too few photographs: the shop's initials on the brand green.
+.wordmark {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background-color: var(--surface-nav);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1500);
+  line-height: var(--line-height-none);
+  letter-spacing: var(--letter-spacing-300);
+  color: var(--text-on-fill);
+}
+
+.body {
+  @include stack(var(--spacing-200));
+
+  flex: 1;
+  padding: 0 var(--spacing-400) var(--spacing-400);
+}
+
+// The logo and Follow share one row that rises into the cover. Both end on the row's floor, so
+// the name under them starts the same distance from each.
+.top {
+  @include cluster(var(--spacing-300), $justify: space-between, $align: flex-end);
+
+  margin-top: calc(var(--spacing-500) * -1);
+}
+
+// The shop's photo as a logo, on a ring of the card's own ground.
+.logo {
+  position: relative;
+  display: inline-flex;
+  padding: var(--spacing-100);
+  border-radius: var(--radius-circle);
+  background-color: var(--surface-raised);
+}
+
+// Above the name's stretched link, or the card would swallow the press.
+.follow {
+  position: relative;
+  z-index: var(--z-local-2);
+}
+
+.identity {
+  @include cluster(var(--spacing-100));
+
+  min-width: 0;
+}
+
+// One line: a long name is cut on screen and read in full by the link.
+.name {
+  @include truncate;
+
+  margin: 0;
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+}
+
+// The stretched link: the whole card is the target, and the card draws its focus ring.
+.nameLink {
+  color: inherit;
+
+  @include link-underline($from: '.card');
+  @include focus-ring-handed-off;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-local-1);
+  }
+}
+
+.verified {
+  display: inline-flex;
+  flex: none;
+  font-size: var(--font-size-900);
+  color: var(--text-brand);
+}
+
+// Two lines are held from md, where cards sit side by side: a one-line tagline next to a
+// two-line one would otherwise put every row under it out of step with its neighbor.
+.tagline {
+  @include line-clamp(2);
+
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+  color: var(--text-strong);
+
+  @include breakpoint(md) {
+    min-height: calc(var(--font-size-600) * var(--line-height-300) * 2);
+  }
+}
+
+.place {
+  @include cluster(var(--spacing-100));
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+}
+
+.placeText {
+  @include truncate;
+}
+
+.facts {
+  @include meta-text(var(--font-size-500));
+
+  font-variant-numeric: tabular-nums;
+}
+
+.rating {
+  @include cluster(var(--spacing-100), $align: baseline);
+
+  display: inline-flex;
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+// A graphic, so 3:1: --fill-accent-strong is the first orange that clears it on white (the rule
+// RatingDisplay and the storefront's facts follow).
+.star {
+  align-self: center;
+  font-size: var(--font-size-400);
+  color: var(--fill-accent-strong);
+}
+
+// Up to three of the shop's listings, on the card's floor whatever the text above them runs to.
+.thumbnails {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-200);
+  margin-top: auto;
+  padding-top: var(--spacing-200);
+}
+
+.thumbnail {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-300);
+  background-color: var(--surface-sunken);
+}

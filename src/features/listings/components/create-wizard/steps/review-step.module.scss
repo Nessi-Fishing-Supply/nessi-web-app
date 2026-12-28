@@ -1,116 +1,94 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-600);
+  @include stack(var(--spacing-600));
 }
 
 .heading {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  margin: 0;
+  @include section-title;
 }
 
-// ── Preview card ──────────────────────────────────────────────────────────────
+// ── Overview: the buyer's card beside the seller's money ───────────────────────
 
-.previewCard {
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-600);
-  overflow: hidden;
-  background-color: var(--color-white);
-  max-width: 280px;
+// Stacked on a phone; from md the card and the breakdown share a row, so the step opens on the
+// two things a seller checks before publishing instead of a lone card in an empty column.
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-600);
 
   @include breakpoint(md) {
-    max-width: 300px;
+    grid-template-columns: var(--dimension-sm) minmax(0, 1fr);
+    gap: var(--spacing-700);
   }
 }
 
-.previewPhoto {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  background-color: var(--color-neutral-100);
-}
+.preview,
+.earnings {
+  @include stack(var(--spacing-300));
 
-.previewPhotoEmpty {
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-neutral-200);
-}
-
-.previewBadge {
-  position: absolute;
-  top: var(--spacing-200);
-  left: var(--spacing-200);
-  z-index: 1;
-}
-
-.previewContent {
-  padding: var(--spacing-300);
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
-}
-
-.previewTitle {
-  font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.previewPrice {
-  font-size: var(--font-size-700);
-  font-weight: 700;
-  color: var(--color-primary-500);
+  min-width: 0;
   margin: 0;
 }
 
-.previewCondition {
-  font-size: var(--font-size-200);
-  color: var(--color-neutral-500);
+// The card's own grid column width. The card keeps a padding of its own for its hover ground, so
+// the frame is pulled out by that much: the photograph, not the padding, lines up with the label
+// above it and with the top of the breakdown beside it.
+.previewFrame {
+  width: min(100%, calc(var(--dimension-sm) + 2 * var(--spacing-200)));
+  margin: calc(var(--spacing-200) * -1);
+
+  @include breakpoint(md) {
+    width: calc(100% + 2 * var(--spacing-300));
+    margin: calc(var(--spacing-300) * -1);
+  }
+}
+
+// The small label over each block, and over the details card's own header.
+.label {
+  @include micro-label;
+
   margin: 0;
+  color: var(--text-secondary);
 }
 
 // ── Details summary ───────────────────────────────────────────────────────────
 
 .summary {
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-600);
-  background-color: var(--color-white);
+  @include surface-card($padding: null, $border: true);
+
   overflow: hidden;
 }
 
 .summaryHeading {
-  font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-700);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  @include micro-label;
+  @include hairline;
+
+  color: var(--text-secondary);
   margin: 0;
   padding: var(--spacing-300) var(--spacing-400);
-  background-color: var(--color-neutral-100);
-  border-bottom: 1px solid var(--color-neutral-200);
+
+  // The card is white on a white wizard body, so its header band takes the well: the page
+  // ground is 1.04:1 against the card on Paper and the band did not exist.
+  background-color: var(--surface-sunken);
 }
 
 .detailList {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   margin: 0;
   padding: 0;
 }
 
 .detailRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-50);
+  @include stack(var(--spacing-50));
+  @include hairline;
+
   padding: var(--spacing-300) var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-200);
+
+  &:last-child {
+    border-bottom: none;
+  }
 
   @include breakpoint(sm) {
     flex-direction: row;
@@ -119,75 +97,25 @@
   }
 }
 
+// --text-secondary is 7.01:1 on --surface-raised (neutral-500 was 2.33:1).
 .detailLabel {
-  font-size: var(--font-size-500);
-  font-weight: 500;
-  color: var(--color-neutral-500);
-  min-width: 140px;
+  @include meta-text(var(--font-size-500));
+
+  font-weight: var(--font-weight-500);
+  min-width: var(--dimension-3xs);
   flex-shrink: 0;
 }
 
 .detailValue {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   margin: 0;
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
+// --text-secondary is 7.01:1 on --surface-raised (neutral-500 was 2.33:1). The italic carries the
+// "shortened for preview" cue instead of the color.
 .truncated {
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
   font-style: italic;
-}
-
-// ── Fee breakdown ─────────────────────────────────────────────────────────────
-
-.feeBreakdown {
-  border-top: 1px solid var(--color-neutral-200);
-}
-
-.feeList {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-}
-
-.feeRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-300) var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-200);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.feeLabel {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
-}
-
-.feeValue {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-900);
-  margin: 0;
-}
-
-.feeRowNet {
-  background-color: var(--color-neutral-100);
-}
-
-.feeLabelNet {
-  font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-}
-
-.feeValueNet {
-  font-size: var(--font-size-700);
-  font-weight: 700;
-  color: var(--color-primary-500);
-  margin: 0;
 }

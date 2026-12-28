@@ -1,0 +1,16 @@
+@use '@/styles/ds' as *;
+
+// The one load-in motion a card has: its photo fading from the frame's fill when the bytes arrive.
+// Opacity only, so nothing moves and nothing shifts; the frame behind it (the caller's sized,
+// `--surface-sunken` box) is the placeholder. `motion(media, opacity)` keeps the media transform
+// transition, so a card's hover zoom (`media-zoom`) still animates on a faded photo.
+
+.photo {
+  &[data-photo='pending'] {
+    opacity: 0;
+  }
+
+  &[data-photo='loaded'] {
+    @include motion(media, opacity);
+  }
+}

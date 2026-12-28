@@ -1,25 +1,27 @@
 import { SiStripe } from 'react-icons/si';
 import Button from '@/components/controls/button';
-import CollapsibleCard from '@/components/layout/collapsible-card';
+import SettingsSection from '@/components/layout/settings-section';
 import styles from './linked-accounts.module.scss';
 
 export default function LinkedAccounts() {
   return (
-    <CollapsibleCard title="Linked Accounts">
+    <SettingsSection
+      id="payout-account"
+      title="Payout Account"
+      description="Where the money from your sales is sent."
+    >
       <div className={styles.row}>
-        <div className={styles.provider}>
-          <span className={styles.icon} aria-hidden="true">
-            <SiStripe />
-          </span>
-          <div className={styles.info}>
-            <span className={styles.name}>Stripe Connect</span>
-            <span className={styles.status}>Not connected</span>
-          </div>
+        <span className={styles.icon} aria-hidden="true">
+          <SiStripe />
+        </span>
+        <div className={styles.info}>
+          <span className={styles.name}>Stripe Connect</span>
+          <span className={styles.status}>Not Connected Yet</span>
         </div>
-        <Button style="secondary" disabled>
-          Connect
+        <Button href="/dashboard/payouts" variant="light" outline size="sm">
+          See Payouts
         </Button>
       </div>
-    </CollapsibleCard>
+    </SettingsSection>
   );
 }

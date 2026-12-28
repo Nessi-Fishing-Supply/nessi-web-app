@@ -24,7 +24,7 @@ export function priceDrop({
   const body = `
     <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">${safeTitle}</h2>
     <p style="margin: 0 0 24px; color: #374151; font-size: 16px; line-height: 1.6;">
-      Good news — this listing just dropped in price!
+      Good news — this listing just dropped in price.
     </p>
     <table cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 24px;">
       <tr>
@@ -54,7 +54,7 @@ export function priceDrop({
   `;
 
   return {
-    subject: `${safeTitle} just dropped in price!`,
+    subject: `${safeTitle} just dropped in price`,
     html: emailLayout(body),
   };
 }

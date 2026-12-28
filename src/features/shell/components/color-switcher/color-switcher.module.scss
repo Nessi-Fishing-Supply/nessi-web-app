@@ -1,0 +1,186 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Color switcher — a TEST TOOL (test/home-wide-1800), not product UI
+///
+/// Drawn on the toast's dark ground on purpose: it reads as a tool laid over the page rather than
+/// part of it, and it looks the same on every ground it switches in. It sits bottom-left, above
+/// page content and its sticky bars, level with the phone tab bar's tier and clear of it, and
+/// below every sheet, dialog and toast.
+////////////////////
+
+.root {
+  --switcher-lift: 0px;
+
+  position: fixed;
+  bottom: calc(
+    var(--shell-bottom-inset) + var(--shell-bottom-safe) + var(--spacing-400) + var(--switcher-lift)
+  );
+  left: calc(var(--spacing-400) + env(safe-area-inset-left, 0px));
+  z-index: var(--z-nav-bar);
+  display: flex;
+
+  // The chip comes first in the document (it is what a keyboard reaches) and sits under the panel.
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: var(--spacing-200);
+  font-family: var(--font-family-sans);
+  color: var(--text-on-fill);
+}
+
+// A page's own fixed action bar (purchase bar, cart, checkout, the wizards) owns this corner
+// while it is fixed: stand on top of it. The bar says where it stops being fixed (`md` or `lg`).
+body:has([data-action-bar]) .root {
+  --switcher-lift: var(--action-bar-height);
+
+  @include breakpoint(lg) {
+    --switcher-lift: 0px;
+  }
+}
+
+body:has([data-action-bar='md']) .root {
+  @include breakpoint(md) {
+    --switcher-lift: 0px;
+  }
+}
+
+.toggle {
+  @include button-reset;
+  @include touch-target;
+  @include cluster(var(--spacing-200));
+  @include interactive-fill(dark);
+
+  min-height: var(--height-btn-sm);
+  padding-inline: var(--spacing-300);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-300);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-on-fill);
+}
+
+// The chip shows what the tab is looking at: the page ground beside the band tint.
+.sample {
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.samplePage,
+.sampleBand {
+  width: var(--spacing-300);
+  height: var(--spacing-300);
+}
+
+.samplePage {
+  background: var(--surface-page);
+}
+
+.sampleBand {
+  background: var(--surface-band);
+}
+
+.panel {
+  @include focus-ground(dark);
+  @include stack(var(--spacing-400));
+
+  width: var(--dimension-lg);
+  max-width: calc(100vw - var(--spacing-700));
+  max-height: calc(100svh - var(--shell-bottom-inset) - var(--spacing-1200));
+  padding: var(--spacing-400);
+  overflow-y: auto;
+  border-radius: var(--radius-500);
+  background: var(--surface-inverse);
+  box-shadow: var(--shadow-400);
+}
+
+.heading {
+  @include stack(var(--spacing-50));
+
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+}
+
+.note {
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-400);
+  color: var(--text-on-dark-quiet);
+}
+
+.group {
+  @include stack(var(--spacing-200));
+}
+
+.groupLabel {
+  @include micro-label;
+
+  color: var(--text-on-dark-quiet);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-100);
+}
+
+// The color above its name, so "Driftwood" fits a third of the panel on a 320px phone.
+.swatch {
+  @include button-reset;
+  @include stack(var(--spacing-100));
+  @include interactive-tint(inverse, null);
+
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-100);
+  border-radius: var(--radius-300);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-on-dark);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-200);
+  color: var(--text-on-fill);
+
+  // The chosen one: a heavier white ring and a heavier label, so the cue is never color alone.
+  &[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 var(--border-width-strong) var(--border-on-fill);
+    font-weight: var(--font-weight-600);
+  }
+}
+
+.color {
+  width: var(--size-icon-600);
+  height: var(--size-icon-600);
+  border-radius: var(--radius-circle);
+}
+
+.readout {
+  @include stack(var(--spacing-100));
+
+  margin: 0;
+  padding-top: var(--spacing-300);
+  border-top: var(--border-width-hairline) solid var(--border-on-dark);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-300);
+}
+
+.row {
+  @include cluster(var(--spacing-200), $align: baseline);
+}
+
+.term {
+  flex: 0 0 var(--spacing-900);
+  color: var(--text-on-dark-quiet);
+}
+
+.value {
+  min-width: 0;
+  margin: 0;
+}
+
+// A literal the owner copies: the hex to quote, the query that reopens this choice in a new tab.
+.code {
+  font-family: var(--font-family-mono);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

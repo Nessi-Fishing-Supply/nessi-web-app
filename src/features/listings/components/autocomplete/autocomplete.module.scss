@@ -1,30 +1,33 @@
+@use '@/styles/ds' as *;
+
 .list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include list-reset;
 }
 
 .item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
   padding: var(--spacing-300) var(--spacing-400);
   cursor: pointer;
   font-size: var(--font-size-600);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   border-radius: var(--radius-200);
   margin: 0 var(--spacing-200);
 
-  &:hover,
+  // neutral-100 is 1.006:1 against the --surface-overlay search panel and dropdown, so the
+  // keyboard-active row had NO fill — arrowing through the list moved nothing visible.
+  // The keyboard-active row carries the selected treatment; the pointer gets the warm state
+  // layer. Neither recolors the text (it used to turn green).
+  @include interactive-surface($not: '.active');
+
   &.active {
-    background-color: var(--color-neutral-100);
-    color: var(--color-primary-500);
+    background-color: var(--surface-raised);
   }
 }
 
 .icon {
-  width: var(--spacing-400);
-  height: var(--spacing-400);
-  color: var(--color-neutral-400);
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  color: var(--icon-subtle);
   flex-shrink: 0;
 }

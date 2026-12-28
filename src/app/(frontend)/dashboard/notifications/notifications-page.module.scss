@@ -1,0 +1,79 @@
+@use '@/styles/ds' as *;
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   Notifications page — single column on the page surface
+   Gutters: 16 → 24 (md) → 32 (lg); list is a raised card
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+.page {
+  @include dashboard-page;
+}
+
+.header {
+  @include section-header;
+}
+
+.heading {
+  @include page-title;
+}
+
+.markAllRead {
+  @include button-reset;
+
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-100) var(--spacing-200);
+  border-radius: var(--radius-200);
+  color: var(--text-brand);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+
+  // A text button: the quiet wash in its own green ink; the color stays put.
+  @include interactive-tint;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.list {
+  @include list-reset;
+  @include surface-card($radius: var(--radius-500), $padding: var(--spacing-100), $border: true);
+
+  > li + li {
+    @include hairline(top, var(--border-soft));
+  }
+}
+
+.capNote {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+  text-align: center;
+}
+
+.empty {
+  @include surface-card($radius: var(--radius-500), $padding: null);
+}
+
+/* Skeleton — same footprint as a NotificationItem row. The bones are the shared Skeleton
+   primitive now, so only the row's own geometry lives here. */
+.skeletonRow {
+  @include cluster(var(--spacing-300), $align: flex-start);
+
+  padding: var(--spacing-300) var(--spacing-400);
+}
+
+.skeletonBody {
+  @include stack(var(--spacing-200));
+
+  flex: 1;
+  padding-top: var(--spacing-100);
+}

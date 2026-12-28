@@ -1,202 +1,391 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-.card {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--surface-raised);
-  border-radius: var(--radius-600);
-  overflow: hidden;
-  box-shadow: var(--shadow-200);
-}
+// The featured shop, inside a forest `Panel inset="flush"` (test/home-wide-1800).
 
-.hero {
-  position: relative;
-  height: 160px;
-  overflow: hidden;
-  flex-shrink: 0;
-}
+// Every ink here sits on --surface-nav (#1e4a40) and was measured against it:
+// --text-on-fill 9.96:1, --text-on-fill-muted 9.3:1, --text-on-nav 7.6:1, --text-on-nav-accent
+// (the eyebrow) 6.5:1, and the rating star, a graphic that needs 3:1, --icon-on-brand-accent at
+// 4.0:1 (accent-500 would be 3.3:1, accent-700 fails). The type on a photograph (a tile's price,
+// the lead listing's caption) sits on a solid --film-strong plate: over a pure-white photo that
+// is 6.98:1.
 
-.heroOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgb(0 0 0 / 60%) 0%, rgb(0 0 0 / 0%) 50%);
-  z-index: 1;
-}
+// It is short on purpose. Row by row (padding, identity, sentence + facts + quote, tiles):
+//   375   137 banner + 28 + 8 + 52 + 16 + 89 + 16 + 142 + 16 + 44 + 24        = 572
+//   1024  32 + 56 + 20 + 102 + 20 + 147 + 32                                  = 409
+//   1440  40 + 56 + 20 + 80 + 20 + 164 + 40                                   = 420
+//   1728  40 + 56 + 20 + 80 + 20 + 170 + 40                                   = 426
 
-.shopBadge {
-  position: absolute;
-  top: var(--spacing-300);
-  right: var(--spacing-300);
-  z-index: 2;
-  padding: var(--spacing-50) var(--spacing-200);
-  background-color: var(--color-accent-500);
-  color: var(--color-white);
-  font-size: var(--font-size-200);
-  font-weight: 700;
-  letter-spacing: var(--letter-spacing-400);
-  text-transform: uppercase;
-  border-radius: var(--radius-800);
-}
-
-.heroIdentity {
-  position: absolute;
-  bottom: var(--spacing-300);
-  left: var(--spacing-300);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-}
-
-.avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-circle);
-  overflow: hidden;
-  border: 2px solid var(--color-white);
-  flex-shrink: 0;
-  position: relative;
-}
-
-.avatarFallback {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background-color: var(--color-primary-400);
-  color: var(--color-white);
-  font-size: var(--font-size-600);
-  font-weight: 700;
-}
-
-.heroMeta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.heroName {
-  font-size: var(--font-size-600);
-  font-weight: 700;
-  color: var(--color-white);
-  margin: 0;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 40%);
-}
-
-.heroLocation {
-  font-size: var(--font-size-300);
-  color: rgb(255 255 255 / 80%);
-  margin: 0;
-}
-
-.body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-  padding: var(--spacing-400);
-}
-
-.quote {
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-700);
-  margin: 0;
-  line-height: var(--line-height-400);
-  font-style: italic;
-}
-
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-200);
-}
-
-.tag {
-  padding: var(--spacing-100) var(--spacing-300);
-  background-color: var(--color-primary-100);
-  color: var(--color-primary-600);
-  font-size: var(--font-size-400);
-  font-weight: 600;
-  border-radius: var(--radius-800);
-}
-
-.previewGrid {
+.feature {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-200);
+  grid-template-columns: minmax(0, 1fr);
+
+  // The panel is short and wide here, so the photograph takes a third and the goods get the rest.
+  @include breakpoint(lg) {
+    &[data-photo='true'] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
 }
 
-.previewItem {
+// A short banner until lg (5:2, then 4:1 on a tablet), then the panel's full height.
+.photo {
   position: relative;
-  aspect-ratio: 1;
-  border-radius: var(--radius-300);
+  display: block;
+  aspect-ratio: 5 / 2;
   overflow: hidden;
+
+  // The frame the photo fades in from: darker than the panel, so the edge reads before it loads.
+  background-color: var(--surface-nav-deep);
+
+  // The panel clips, so an outset ring on the linked photograph would be cut off.
+  @include focus-ring(inset);
+
+  @include breakpoint(md) {
+    aspect-ratio: 4;
+  }
+
+  @include breakpoint(lg) {
+    aspect-ratio: auto;
+  }
 }
 
-.previewPrice {
+.photoImage {
+  @include media-zoom('.photo');
+}
+
+// On a phone the avatar sits across the photograph's lower left, so the caption starts past it.
+.caption {
+  @include cluster(var(--spacing-400), space-between, $align: baseline);
+
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: var(--spacing-200) var(--spacing-500);
+  padding-inline-start: calc(var(--spacing-500) * 2 + var(--size-avatar-lg) + var(--spacing-200));
+  background: var(--film-strong);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-600);
+
+  @include breakpoint(md) {
+    padding-inline-start: var(--spacing-500);
+  }
+}
+
+.captionTitle {
+  @include truncate;
+}
+
+.captionPrice {
+  flex: none;
+  font-weight: var(--font-weight-700);
+}
+
+// Padding steps 20 / 32 / 32 / 40 / 48 inline: TILE_SIZES in index.tsx is derived from them. A
+// phone stacks the bands, with the button last; from md they are a grid, so the button can stand
+// at the end of the identity row while staying last in the markup.
+.body {
+  @include stack(var(--spacing-400));
+
+  min-width: 0;
+  padding: 0 var(--spacing-500) var(--spacing-600);
+
+  @include breakpoint(md) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--spacing-500) var(--spacing-600);
+    align-content: center;
+    padding: var(--spacing-700);
+  }
+
+  @include breakpoint(xl) {
+    padding: var(--spacing-800);
+  }
+
+  @include breakpoint(xxl) {
+    padding-inline: var(--spacing-900);
+  }
+}
+
+.identity {
+  @include stack(var(--spacing-200));
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-300);
+    grid-area: 1 / 1;
+  }
+}
+
+// The avatar in a ring of the panel's own green. On a phone it is lifted half its height onto
+// the photograph (the ring is what separates the two); with no photograph it just sits below the
+// panel's edge.
+.avatar {
+  position: relative;
+  display: flex;
+  align-self: flex-start;
+  margin-top: calc((var(--size-avatar-lg) + var(--spacing-200)) * -0.5);
+  padding: var(--spacing-100);
+  border-radius: var(--radius-circle);
+  background: var(--surface-nav);
+
+  [data-photo='false'] & {
+    margin-top: var(--spacing-600);
+  }
+
+  @include breakpoint(md) {
+    align-self: center;
+    margin-top: 0;
+
+    [data-photo='false'] & {
+      margin-top: 0;
+    }
+  }
+}
+
+.heading {
+  min-width: 0;
+  margin: 0;
+}
+
+.eyebrow {
+  @include micro-label;
+
+  display: block;
+  margin-bottom: var(--spacing-100);
+  color: var(--text-on-nav-accent);
+}
+
+// The serif display face a step down from `display-title`: 28px on a phone, 32px from md (the
+// token grows), so the name leads without setting the panel's height.
+.name {
+  display: block;
+  overflow-wrap: anywhere;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+  color: var(--text-on-fill);
+}
+
+.about {
+  @include stack(var(--spacing-300));
+
+  @include breakpoint(md) {
+    grid-column: 1 / -1;
+    gap: var(--spacing-200);
+  }
+}
+
+.intro {
+  @include line-clamp(2);
+
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+  color: var(--text-on-nav);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-700);
+  }
+}
+
+// The proof, in one row. On a phone each fact is a figure over its label; from md the facts run
+// in a single line ("4.7 9 REVIEWS · 5 FOR SALE · 220 SALES · JOINED 2025"), wrapping only if a
+// shop's numbers are long.
+.stats {
+  @include cluster(var(--spacing-100) var(--spacing-500), $wrap: true, $align: flex-start);
+
+  margin: 0;
+
+  @include breakpoint(md) {
+    column-gap: var(--spacing-600);
+  }
+}
+
+// The label comes first in the markup and second on screen, except where `data-lead` says the
+// label leads once the facts are set in a line.
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--spacing-50);
+
+  @include breakpoint(md) {
+    flex-direction: row-reverse;
+    align-items: baseline;
+    gap: var(--spacing-200);
+
+    &[data-lead='label'] {
+      flex-direction: row;
+    }
+  }
+}
+
+.statLabel {
+  @include micro-label;
+
+  color: var(--text-on-nav);
+}
+
+.statValue {
+  @include cluster(var(--spacing-100));
+
+  margin: 0;
+  font-size: var(--font-size-800);
+  font-weight: var(--font-weight-600);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-100);
+  color: var(--text-on-fill);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-700);
+    line-height: var(--line-height-200);
+  }
+}
+
+.star {
+  font-size: var(--font-size-500);
+  color: var(--icon-on-brand-accent);
+}
+
+// The shop's own line: two lines at most, and only where there is one to spare. A phone leaves
+// it to the shop's page.
+.quote {
+  display: none;
+  margin: 0;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-300);
+  color: var(--text-on-fill-muted);
+
+  @include breakpoint(md) {
+    @include line-clamp(2);
+  }
+}
+
+.shelf {
+  @include stack(var(--spacing-200));
+
+  @include breakpoint(md) {
+    grid-column: 1 / -1;
+  }
+}
+
+.shelfTitle {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-on-nav);
+}
+
+// A phone gets one row it can swipe: two tiles and a peek of the third (2.3 across), run out to
+// the panel's edges so the peek reads as more to come. From md the row stops scrolling: four
+// across, and five from xl for a shop that has a fifth (four larger tiles otherwise, never four
+// and a hole).
+.tiles {
+  @include list-reset;
+  @include scroll-row($gap: var(--spacing-300));
+  @include snap-to-focus;
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--spacing-300)) / 2.3);
+  margin-inline: calc(var(--spacing-500) * -1);
+  padding-inline: var(--spacing-500);
+  scroll-padding-inline: var(--spacing-500);
+  overscroll-behavior-x: contain;
+
+  @include breakpoint(md) {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow-x: visible;
+  }
+
+  @include breakpoint(xl) {
+    &[data-fill='five'] {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}
+
+// Rows end full: four across from md, so the fifth tile waits for xl. A hidden tile's photo is
+// lazy and is never requested.
+.tile {
+  min-width: 0;
+  scroll-snap-align: start;
+
+  &:nth-child(5) {
+    @include breakpoint(md) {
+      display: none;
+    }
+
+    @include breakpoint(xl) {
+      display: block;
+    }
+  }
+}
+
+.tileLink {
+  @include stack(var(--spacing-200));
+
+  border-radius: var(--radius-card);
+  color: var(--text-on-fill);
+
+  // The phone's scrolling row clips an outset ring, so the ring is drawn inside the tile.
+  @include focus-ring(inset);
+}
+
+.tilePhoto {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background-color: var(--surface-nav-deep);
+
+  // The tiles are at their widest here; 3:2 keeps the row, and the panel, short.
+  @include breakpoint(xxl) {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.tileImage {
+  @include media-zoom('.tileLink');
+}
+
+// The price rides on the photograph, on its own plate, so the tile needs one line of type under
+// it instead of two.
+.tilePrice {
   position: absolute;
   bottom: var(--spacing-100);
   left: var(--spacing-100);
-  right: var(--spacing-100);
-  font-size: var(--font-size-300);
-  font-weight: 700;
-  color: var(--color-white);
-  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
-  text-align: center;
+  padding: var(--spacing-50) var(--spacing-200);
+  border-radius: var(--radius-200);
+  background: var(--film-strong);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-200);
 }
 
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+.tileTitle {
+  @include truncate;
+  @include link-underline(inverse, '.tileLink');
 
-.stats {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-}
-
-.rating {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-100);
+  display: block;
   font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-neutral-800);
+  line-height: var(--line-height-200);
+  color: var(--text-on-fill-muted);
 }
 
-.starIcon {
-  width: 14px;
-  height: 14px;
-  color: var(--color-accent-500);
-}
-
-.sales {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-500);
-}
-
+// Placement only: the full width of a phone, last; from md at the end of the identity row.
 .cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-500);
-  font-weight: 600;
-  color: var(--color-white);
-  background-color: var(--color-primary-500);
-  text-decoration: none;
-  border-radius: var(--radius-800);
-  transition: var(--transition-basic);
-  min-height: 44px;
+  align-self: stretch;
 
-  &:hover {
-    background-color: var(--color-primary-600);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+  @include breakpoint(md) {
+    grid-area: 1 / 2;
+    align-self: center;
   }
 }

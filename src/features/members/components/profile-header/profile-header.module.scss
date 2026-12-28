@@ -1,0 +1,208 @@
+@use '@/styles/ds' as *;
+
+// The member profile's identity block (see index.tsx): the storefront's family, lighter.
+
+.header {
+  @include stack(var(--spacing-500));
+
+  @include breakpoint(md) {
+    gap: var(--spacing-600);
+  }
+}
+
+// Phone: the photo beside the name, then the about lines and the actions the full width.
+// From md the photo stands beside everything; from lg the actions move to the far end of the
+// name's row. The last row at md is flexible so the tall photo never stretches the text rows.
+.identity {
+  display: grid;
+  grid-template:
+    'avatar title' auto
+    'about about' auto
+    'actions actions' auto / auto minmax(0, 1fr);
+  gap: var(--spacing-300) var(--spacing-400);
+  align-items: center;
+
+  @include breakpoint(md) {
+    grid-template:
+      'avatar title' auto
+      'avatar about' auto
+      'avatar actions' auto
+      'avatar .' 1fr / auto minmax(0, 1fr);
+    column-gap: var(--spacing-700);
+    align-items: start;
+  }
+
+  @include breakpoint(lg) {
+    grid-template:
+      'avatar title actions' auto
+      'avatar about about' auto
+      'avatar . .' 1fr / auto minmax(0, 1fr) auto;
+  }
+}
+
+.avatar {
+  grid-area: avatar;
+  display: inline-flex;
+}
+
+.title {
+  @include stack(var(--spacing-50));
+
+  grid-area: title;
+  min-width: 0;
+}
+
+.name {
+  @include page-title;
+
+  overflow-wrap: anywhere;
+}
+
+.handle {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.about {
+  @include stack(var(--spacing-300));
+
+  grid-area: about;
+  min-width: 0;
+}
+
+// The member's own line, set as the lead: the shop's pitch one step quieter.
+.lead {
+  max-width: var(--width-prose);
+  margin: 0;
+  font-size: var(--font-size-750);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-800);
+  }
+}
+
+// Based in, years fishing, reply time: one line, wrapping to two on a narrow phone.
+.meta {
+  @include list-reset;
+  @include cluster(var(--spacing-100) var(--spacing-400), $wrap: true);
+}
+
+.metaItem {
+  @include cluster(var(--spacing-100));
+  @include meta-text(var(--font-size-600));
+}
+
+.metaIcon {
+  flex: none;
+  font-size: var(--font-size-750);
+}
+
+// "Fishes for" and its chips on one line; a second group follows on the same line when it fits.
+.interests {
+  @include cluster(var(--spacing-200) var(--spacing-500), $wrap: true);
+
+  margin: 0;
+}
+
+.interest {
+  @include cluster(var(--spacing-200), $wrap: true);
+}
+
+.interestLabel {
+  @include micro-label;
+
+  color: var(--text-secondary);
+}
+
+.interestItem {
+  display: inline-flex;
+  margin: 0;
+}
+
+.actions {
+  @include cluster(var(--spacing-200), $wrap: true);
+
+  grid-area: actions;
+
+  @include breakpoint(lg) {
+    justify-content: flex-end;
+  }
+}
+
+// One ruled row of figures, the storefront's: each fact takes its own width, so a label never
+// breaks. Five share a phone's line spread across it; fewer start from the left, and from md
+// they always do. The rule under it closes the header (the shop page's in-page nav does that
+// there).
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-300) var(--spacing-400);
+  margin: 0;
+  padding-block: var(--spacing-400);
+  border-block: var(--hairline);
+
+  &[data-count='5'] {
+    justify-content: space-between;
+  }
+
+  @include breakpoint(md) {
+    column-gap: var(--spacing-800);
+
+    &[data-count='5'] {
+      justify-content: flex-start;
+    }
+  }
+
+  @include breakpoint(lg) {
+    column-gap: var(--spacing-900);
+  }
+}
+
+// The label comes first in the markup and second on screen.
+.fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--spacing-100);
+}
+
+.factLabel {
+  @include micro-label;
+
+  color: var(--text-secondary);
+}
+
+.factValue {
+  @include cluster(var(--spacing-100));
+
+  margin: 0;
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-600);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-100);
+  color: var(--text-primary);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1100);
+  }
+}
+
+// A graphic, so 3:1: --fill-accent-strong is the first orange that clears it on the page ground
+// (the rule RatingDisplay follows).
+.star {
+  font-size: var(--font-size-800);
+  color: var(--fill-accent-strong);
+}
+
+.ratingLink {
+  @include cluster(var(--spacing-100));
+  @include touch-target;
+  @include link-underline;
+  @include focus-ring;
+
+  border-radius: var(--radius-200);
+  color: inherit;
+}

@@ -1,4 +1,5 @@
 import { createClient } from '@/libs/supabase/server';
+import { canManageListing } from '@/libs/shop-permissions';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
@@ -32,7 +33,7 @@ export async function GET() {
     if (error) {
       console.error('Drafts fetch error:', error);
       return NextResponse.json(
-        { error: 'Failed to fetch drafts' },
+        { error: 'Couldn’t fetch drafts' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -43,7 +44,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching drafts:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch drafts' },
+      { error: 'Couldn’t fetch drafts' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -110,7 +111,7 @@ export async function POST(req: Request) {
     if (error) {
       console.error('Draft create error:', error);
       return NextResponse.json(
-        { error: 'Failed to create draft' },
+        { error: 'Couldn’t create draft' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -122,7 +123,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error creating draft:', error);
     return NextResponse.json(
-      { error: 'Failed to create draft' },
+      { error: 'Couldn’t create draft' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -155,7 +156,7 @@ export async function DELETE(req: Request) {
 
     const { data: listing, error: fetchError } = await supabase
       .from('listings')
-      .select('id, seller_id, status')
+      .select('id, seller_id, shop_id, status')
       .eq('id', id)
       .single();
 
@@ -166,7 +167,7 @@ export async function DELETE(req: Request) {
       );
     }
 
-    if (listing.seller_id !== user.id || listing.status !== 'draft') {
+    if (!(await canManageListing(user.id, listing)) || listing.status !== 'draft') {
       return NextResponse.json(
         { error: 'Forbidden' },
         { status: 403, headers: AUTH_CACHE_HEADERS },
@@ -178,7 +179,7 @@ export async function DELETE(req: Request) {
     if (deleteError) {
       console.error('Draft delete error:', deleteError);
       return NextResponse.json(
-        { error: 'Failed to delete draft' },
+        { error: 'Couldn’t delete draft' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -187,7 +188,7 @@ export async function DELETE(req: Request) {
   } catch (error) {
     console.error('Error deleting draft:', error);
     return NextResponse.json(
-      { error: 'Failed to delete draft' },
+      { error: 'Couldn’t delete draft' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -66,7 +66,7 @@ export function useFollowToggle({
         queryClient.setQueryData(countKey, context.previousCount);
       }
 
-      onError?.(error instanceof Error ? error : new Error('Failed to toggle follow'));
+      onError?.(error instanceof Error ? error : new Error('Couldn’t toggle follow'));
     },
     onSuccess: () => {
       onSuccess?.();

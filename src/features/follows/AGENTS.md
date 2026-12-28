@@ -170,14 +170,13 @@ Reusable follow/unfollow button with optimistic count updates, auth gate, and fu
 2. **Following** (active) — filled primary background with white text
 3. **Unfollow** (hover on Following) — filled destructive background with white text
 
-**Auth gate:** Unauthenticated users see a sign-in toast instead of triggering the follow mutation. No redirect — the user stays on the current page.
+**Auth gate:** Unauthenticated users get the shared login modal (`useAuthModalStore.getState().openLogin()` from `@/features/shell/stores/auth-modal-store`) instead of triggering the follow mutation. No redirect and no toast — the user stays on the current page and can follow after signing in.
 
 **Toast messages:**
 
 - Follow success: "Following — You are now following {targetName}."
 - Unfollow success: "Unfollowed — You unfollowed {targetName}."
-- Auth gate: "Sign in to follow — Create an account or sign in to follow {targetName}."
-- Error: "Something went wrong — Please try again."
+- Error: "Couldn’t update who you follow" — "Check your connection and try again."
 
 **ARIA attributes:**
 
@@ -206,7 +205,7 @@ import { FollowButton } from '@/features/follows';
 - **409/404 handling** — `useFollowToggle` checks `error instanceof FetchError && (error.status === 409 || error.status === 404)` and routes to `onSuccess` instead of `onError`. These are not user-facing errors — they indicate the state was already correct.
 - **DELETE via query params** — The unfollow endpoint (`DELETE /api/follows`) reads `target_type` and `target_id` from `searchParams` (not the request body) because `DELETE` requests with bodies are unreliable in some clients. `unfollowTarget` in the client service builds the query string accordingly.
 - **Self-follow guard** — Blocking self-follows for `target_type = 'member'` is enforced at both the DB level (CHECK constraint) and the application layer (`createFollowServer` throws before the Supabase insert).
-- **Auth gate pattern** — `FollowButton` checks `useAuth().isAuthenticated` before calling the follow mutation. Unauthenticated users see a toast instead of being redirected — they stay on the current page. This pattern is reusable for any social action that requires auth.
+- **Auth gate pattern** — `FollowButton` runs the follow through `useMemberAction()` (`src/features/auth/hooks/use-member-action.ts`), which waits while the session is still resolving instead of treating the visitor as a guest. Unauthenticated users get the shared login modal (`useAuthModalStore.getState().openLogin()`) — never a toast as the gate, never a link to `/auth/login` — and stay on the current page. Reuse this for any social action that requires auth.
 
 ## Directory Structure
 
@@ -260,7 +259,7 @@ Displays a single followed entity in the `/dashboard/following` list. Self-conta
 - Avatar (with `isShop` flag for shop badge), linked name to profile, type Pill ("Member"/"Shop"), relative follow date, Unfollow button
 - Unfollow button uses `useFollowToggle` with `mutate(true)` — optimistic cache update removes item from following list
 - Toast on success: "Unfollowed — You unfollowed {name}."
-- Toast on error: "Something went wrong — Please try again."
+- Toast on error: "Couldn’t unfollow" — "Check your connection and try again."
 - `aria-label="Unfollow {name}"` on button
 - Mobile-first: stacks vertically on small screens, row layout on md+
 
@@ -270,7 +269,7 @@ Located at `src/app/(frontend)/dashboard/following/page.tsx`. Protected by `prox
 
 - Fetches all following items via `useFollowing()` — sorted by `created_at DESC` (newest first)
 - Renders `FollowingCard` for each item
-- Loading state: 4 shimmer skeleton cards with `role="status"` and `aria-label`
+- Loading state: 4 placeholder rows built from the shared `SkeletonGroup` primitive (`src/components/indicators/skeleton/`), which supplies the single `role="status"` region and an `.sr-only` "Loading your following list" announcement
 - Empty state: heart icon + "You are not following anyone yet" + Browse CTA
 - Error state: `ErrorState` component with `variant="banner"` and retry action
 - Metadata exported from `layout.tsx`: title "Following" → "Following | Nessi"

@@ -1,7 +1,13 @@
 import { createClient } from '@/libs/supabase/server';
-import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import {
+  LISTING_CARD_SELECT,
+  attachSeller,
+  attachSellers,
+} from '@/features/listings/services/listing-seller';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
-import { scanText, logModerationFlag } from '@/libs/moderation';
+import { findRefusedField, scanText, logModerationFlag } from '@/libs/moderation';
+import { LISTING_TEXT_FIELDS } from '@/features/listings/constants/moderated-fields';
+import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
 import { NextResponse } from 'next/server';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -26,6 +32,8 @@ const ALLOWED_CREATE_FIELDS = [
   'length_inches',
   'width_inches',
   'height_inches',
+  'attributes',
+  'local_pickup',
 ] as const;
 
 // Returns a paginated list of active listings, with optional filters and sorting.
@@ -79,10 +87,12 @@ export async function GET(req: Request) {
 
     if (countError) {
       console.error('Listing count error:', countError);
-      return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+      return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
     }
 
-    let dataQuery = buildQuery(supabase.from('listings').select('*, listing_photos(*)')).range(
+    // The grid renders a seller line under every card, so this select carries the seller embeds.
+    // See LISTING_CARD_SELECT for why `members` needs an explicit foreign-key hint.
+    let dataQuery = buildQuery(supabase.from('listings').select(LISTING_CARD_SELECT)).range(
       offset,
       offset + limit - 1,
     );
@@ -106,18 +116,18 @@ export async function GET(req: Request) {
 
     if (error) {
       console.error('Listing fetch error:', error);
-      return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+      return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
     }
 
     return NextResponse.json({
-      listings: (listings ?? []) as ListingWithPhotos[],
+      listings: attachSellers(listings),
       total: count ?? 0,
       page,
       limit,
     });
   } catch (error) {
     console.error('Error fetching listings:', error);
-    return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
   }
 }
 
@@ -167,34 +177,39 @@ export async function POST(req: Request) {
     }
 
     // Whitelist: only allow fields that sellers can set
-    const filteredBody: Record<string, unknown> = {};
+    const whitelisted: Record<string, unknown> = {};
     for (const key of ALLOWED_CREATE_FIELDS) {
       if (key in body) {
-        filteredBody[key] = body[key];
+        whitelisted[key] = body[key];
       }
     }
 
-    // Text moderation: scan title and description
+    // Gear attributes are checked against the category's schema (config/attributes.ts).
+    const checked = checkListingWriteFields(whitelisted, null);
+    if (!checked.ok) {
+      return NextResponse.json(
+        { error: checked.error },
+        { status: 400, headers: AUTH_CACHE_HEADERS },
+      );
+    }
+    const filteredBody = checked.fields;
+
+    const refused = findRefusedField(filteredBody, {
+      labels: LISTING_TEXT_FIELDS,
+      context: 'listing',
+      memberId: user.id,
+    });
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+    }
+
+    // Contact details are taken out of the title and description
     const textFields = ['title', 'description'] as const;
     for (const field of textFields) {
       const value = filteredBody[field];
       if (typeof value !== 'string' || value.trim().length === 0) continue;
 
       const scanResult = scanText(value, 'listing');
-
-      if (scanResult.action === 'block') {
-        // Fire-and-forget log
-        void logModerationFlag({
-          memberId: user.id,
-          context: 'listing',
-          action: 'block',
-          originalContent: scanResult.originalContent,
-        });
-        return NextResponse.json(
-          { error: `The ${field} contains content that violates our community guidelines.` },
-          { status: 422, headers: AUTH_CACHE_HEADERS },
-        );
-      }
 
       if (scanResult.action === 'redact') {
         filteredBody[field] = scanResult.filteredContent;
@@ -225,14 +240,14 @@ export async function POST(req: Request) {
     if (insertError) {
       console.error('Listing insert error:', insertError);
       return NextResponse.json(
-        { error: 'Failed to create listing' },
+        { error: 'Couldn’t create listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
 
     const { data: fullListing, error: fetchError } = await supabase
       .from('listings')
-      .select('*, listing_photos(*)')
+      .select(LISTING_CARD_SELECT)
       .eq('id', listing.id)
       .order('position', { referencedTable: 'listing_photos', ascending: true })
       .single();
@@ -240,19 +255,19 @@ export async function POST(req: Request) {
     if (fetchError) {
       console.error('Listing refetch error:', fetchError);
       return NextResponse.json(
-        { error: 'Failed to create listing' },
+        { error: 'Couldn’t create listing' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
 
-    return NextResponse.json(fullListing as ListingWithPhotos, {
+    return NextResponse.json(attachSeller(fullListing), {
       status: 201,
       headers: AUTH_CACHE_HEADERS,
     });
   } catch (error) {
     console.error('Error creating listing:', error);
     return NextResponse.json(
-      { error: 'Failed to create listing' },
+      { error: 'Couldn’t create listing' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

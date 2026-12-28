@@ -1,0 +1,58 @@
+@use '@/styles/ds' as *;
+
+/* The hub takes the dashboard's wide measure like every list page (it stopped at ~630px and left
+   half the screen empty at 1440). At lg it becomes two columns: what the member does (selling,
+   buying, their quick actions) on the left, what happened (activity) and the one invitation on
+   the right. Recently viewed and Sign out run full width beneath both. */
+
+.root {
+  @include dashboard-page;
+
+  gap: var(--spacing-700);
+}
+
+.columns {
+  @include stack(var(--spacing-700));
+
+  @include breakpoint(lg) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.main,
+.aside {
+  @include stack(var(--spacing-700));
+
+  min-width: 0;
+}
+
+.section {
+  @include stack(var(--spacing-300));
+}
+
+.sectionTitle {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.emptySeller {
+  @include stack(var(--spacing-300));
+  @include surface-card($border: true);
+
+  align-items: flex-start;
+  box-shadow: inset var(--border-width-heavy) 0 0 var(--border-accent);
+}
+
+.emptyText {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+}
+
+.logoutRow {
+  @include surface-card($padding: null, $border: true);
+}

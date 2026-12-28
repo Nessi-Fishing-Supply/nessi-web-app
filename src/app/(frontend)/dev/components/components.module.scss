@@ -1,75 +1,102 @@
-@use '@/styles/variables/colors' as *;
-@use '@/styles/variables/spacing' as *;
-@use '@/styles/variables/typography' as *;
-@use '@/styles/variables/radius' as *;
-@use '@/styles/variables/shadows' as *;
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
+
+// This page documents the rules, so it has to obey them: every value below is a token, text
+// clears 4.5:1 on the ground it sits on, and nothing here styles a component. If a specimen looks
+// wrong, the component is wrong, which is the point of the page.
+
+// The ground is Paper (`--surface-page`), specimen cards are white on a hairline
+// (`--surface-raised`), and a specimen that needs another ground is given one by name
+// (`.groundRaised`, `.groundForest`), never by a color written here.
 
 // ─── Page Shell ─────────────────────────────────────────────────
 .page {
   background: var(--surface-page);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
   font-family: var(--font-family-sans);
   min-height: 100vh;
+
+  // An in-page link lands its section below BOTH sticky bars: the document's own scroll padding
+  // clears the app's top bar, and this clears the library's row of links under it.
+  > section[id],
+  [data-anchor] {
+    scroll-margin-top: var(--height-nav-top);
+  }
 }
 
-// ─── Sticky Top Nav ─────────────────────────────────────────────
+// ─── Sticky row of section links ────────────────────────────────
+// Under the app's top bar at every width. On a phone the brand keeps its wordmark and the links
+// scroll sideways, so a phone can jump between sections too (they used to be hidden below md).
 .topNav {
+  @include cluster(var(--spacing-300));
+
   position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--spacing-400);
-  height: 56px;
+  top: var(--shell-top-inset);
+  z-index: var(--z-sticky);
+  height: var(--height-nav-top);
+  padding-left: var(--spacing-400);
   background: var(--surface-page);
-  border-bottom: 1px solid var(--color-surface-500);
+  border-bottom: var(--hairline);
 
   @include breakpoint(md) {
-    padding: 0 var(--spacing-600);
+    padding-left: var(--spacing-600);
   }
 }
 
 .navBrand {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
+  flex-shrink: 0;
 
   .navLogo {
     font-family: var(--font-family-serif);
     font-style: italic;
-    font-size: 20px;
-    font-weight: 400;
-    color: var(--color-primary-500);
+    font-size: var(--font-size-900);
+    font-weight: var(--font-weight-400);
+    color: var(--text-brand);
   }
 
   .navTitle {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--color-neutral-600);
+    @include micro-label;
+
+    display: none;
+    color: var(--text-secondary);
+
+    @include breakpoint(lg) {
+      display: inline;
+    }
   }
 }
 
 .navLinks {
-  display: none;
-  gap: var(--spacing-400);
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--spacing-400);
+  overflow-x: auto;
+  scrollbar-width: none;
 
   @include breakpoint(md) {
-    display: flex;
+    padding-right: var(--spacing-600);
   }
 
   a {
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--color-neutral-700);
-    text-decoration: none;
-    transition: color 120ms ease;
+    @include link-underline;
+    @include focus-ring(inset);
 
-    &:hover {
-      color: var(--color-primary-500);
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: var(--min-touch-target);
+    padding: 0 var(--spacing-200);
+    font-size: var(--font-size-500);
+    font-weight: var(--font-weight-500);
+    color: var(--text-secondary);
+    white-space: nowrap;
+
+    // The first link starts the row; from the second on the row is pushed to the right edge
+    // when there is room to spare.
+    &:first-child {
+      margin-left: auto;
     }
   }
 }
@@ -77,69 +104,40 @@
 // ─── Hero Section ───────────────────────────────────────────────
 .hero {
   position: relative;
-  min-height: 480px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   overflow: hidden;
-
-  @include breakpoint(md) {
-    min-height: 640px;
-  }
-}
-
-.heroBg {
-  position: absolute;
-  inset: 0;
-  background: url('/images/showcase-hero.jpg') center 40% / cover no-repeat;
-  background-color: var(--color-primary-700);
-}
-
-.heroOverlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgb(0 0 0 / 20%) 0%,
-    rgb(0 0 0 / 45%) 60%,
-    rgb(0 0 0 / 60%) 100%
-  );
+  background: var(--fill-primary-deep);
+  padding: var(--spacing-1000) 0 var(--spacing-800);
 }
 
 .heroContent {
   position: relative;
   z-index: 1;
-  padding: 48px 48px 0;
-  color: white;
-  max-width: 900px;
+  padding: 0 var(--spacing-400);
+  color: var(--text-on-fill);
+  max-width: var(--dimension-5xl);
   margin: 0 auto;
   width: 100%;
 
   @include breakpoint(md) {
-    padding: 80px 48px 0;
+    padding: 0 var(--spacing-600);
   }
 }
 
 .heroLabel {
-  font-size: 10px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: rgb(255 255 255 / 40%);
-  margin-bottom: 24px;
+  @include micro-label;
+
+  color: var(--text-on-brand-muted);
+  margin-bottom: var(--spacing-600);
 }
 
 .heroTitle {
-  font-family: var(--font-family-serif);
-  font-size: 48px;
-  font-weight: 400;
-  line-height: 1;
-  margin: 0 0 24px;
-  max-width: 700px;
+  @include display-title;
 
-  @include breakpoint(md) {
-    font-size: 80px;
-  }
+  margin: 0 0 var(--spacing-600);
+  max-width: var(--width-column);
 
   em {
     font-style: italic;
@@ -147,15 +145,11 @@
 }
 
 .heroDesc {
-  font-size: 18px;
-  line-height: 1.5;
-  color: rgb(255 255 255 / 70%);
-  max-width: 560px;
+  font-size: var(--font-size-750);
+  line-height: var(--line-height-400);
+  color: var(--text-on-nav);
+  max-width: var(--dimension-4xl);
   margin: 0;
-
-  @include breakpoint(md) {
-    font-size: 20px;
-  }
 }
 
 .heroMeta {
@@ -163,40 +157,40 @@
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  padding: 48px;
-  max-width: 900px;
-  margin: 48px auto 0;
+  gap: var(--spacing-400);
+  padding: 0 var(--spacing-400);
+  max-width: var(--dimension-5xl);
+  margin: var(--spacing-800) auto 0;
   width: 100%;
 
-  @include breakpoint(sm) {
+  // Two by two on a phone: four across squeezed "Mobile-first" onto two lines at 390px.
+  @include breakpoint(md) {
     grid-template-columns: repeat(4, 1fr);
+    padding: 0 var(--spacing-600);
   }
 }
 
 .heroMetaItem {
-  color: white;
+  color: var(--text-on-fill);
 
   .heroMetaLabel {
-    font-size: 9px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: rgb(255 255 255 / 40%);
-    margin-bottom: 4px;
+    @include micro-label;
+
+    color: var(--text-on-brand-muted);
+    margin-bottom: var(--spacing-100);
   }
 
   .heroMetaValue {
-    font-size: 14px;
-    font-weight: 500;
-    color: white;
+    font-size: var(--font-size-600);
+    font-weight: var(--font-weight-500);
+    color: var(--text-on-fill);
   }
 }
 
 // ─── Content Sections ───────────────────────────────────────────
 .section {
   padding: var(--spacing-800) var(--spacing-400);
-  max-width: 900px;
+  max-width: var(--dimension-5xl);
   margin: 0 auto;
 
   @include breakpoint(md) {
@@ -205,764 +199,475 @@
 }
 
 .sectionNumber {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-neutral-600);
+  @include micro-label;
+
+  color: var(--text-secondary);
   margin-bottom: var(--spacing-200);
 }
 
 .sectionTitle {
-  font-family: var(--font-family-serif);
-  font-size: 28px;
-  font-weight: 400;
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-300);
+  @include page-title;
 
-  @include breakpoint(md) {
-    font-size: 36px;
-  }
+  margin: 0 0 var(--spacing-300);
 }
 
 .sectionDesc {
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--color-neutral-600);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
   margin: 0 0 var(--spacing-600);
-  max-width: 720px;
+  max-width: var(--width-column);
 
   code {
-    font-size: 12px;
+    font-size: var(--font-size-400);
     background: var(--surface-raised);
-    border: 1px solid var(--color-surface-500);
-    padding: 1px 5px;
+    border: var(--hairline);
+    padding: var(--spacing-50) var(--spacing-100);
     border-radius: var(--radius-100);
-    font-family: monospace;
+    font-family: var(--font-family-mono);
   }
 
   strong {
-    font-weight: 600;
-    color: var(--color-neutral-800);
+    font-weight: var(--font-weight-600);
+    color: var(--text-strong);
   }
 }
 
-// ─── Color Swatches ─────────────────────────────────────────────
-.colorSection {
-  margin-bottom: var(--spacing-600);
-}
-
-.colorGroupLabel {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-neutral-600);
-  margin-bottom: var(--spacing-300);
-}
-
-.colorRow {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--spacing-200);
-}
-
-.colorSwatch {
-  border: 1px solid rgb(0 0 0 / 6%);
-  border-radius: var(--radius-300);
-  overflow: hidden;
-}
-
-.swatchFill {
-  height: 64px;
-
-  @include breakpoint(md) {
-    height: 80px;
-  }
-}
-
-.swatchInfo {
-  padding: var(--spacing-200) var(--spacing-200);
-  background: white;
-
-  .swatchName {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--color-neutral-800);
-  }
-
-  .swatchHex {
-    font-size: 10px;
-    font-family: monospace;
-    color: var(--color-neutral-500);
-    margin-top: 1px;
-  }
-}
-
-// ─── Quote Block ────────────────────────────────────────────────
-.quoteBlock {
-  font-family: var(--font-family-serif);
-  font-size: 22px;
-  line-height: 1.45;
-  color: var(--color-neutral-800);
-  margin: var(--spacing-600) 0;
-  max-width: 720px;
-
-  @include breakpoint(md) {
-    font-size: 28px;
-  }
-}
-
-// ─── Surface Tokens ─────────────────────────────────────────────
-.surfaceRow {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--spacing-200);
-}
-
-.surfaceSwatch {
-  border: 1px solid rgb(0 0 0 / 8%);
-  border-radius: var(--radius-300);
-  overflow: hidden;
-}
-
-.surfaceFill {
-  height: 64px;
-}
-
-.surfaceInfo {
-  padding: var(--spacing-200);
-  background: white;
-
-  .surfaceName {
-    font-size: 10px;
-    font-weight: 600;
-    font-family: monospace;
-    color: var(--color-neutral-700);
-  }
-
-  .surfaceDesc {
-    font-size: 10px;
-    color: var(--color-neutral-500);
-    margin-top: 1px;
-  }
-}
-
-// ─── Typography Section ─────────────────────────────────────────
-.typographySection {
-  background: var(--color-neutral-900);
-  color: white;
-  padding: var(--spacing-800) var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-1000) var(--spacing-600);
-  }
-}
-
-.typeRow {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-400);
-  padding: var(--spacing-500) 0;
-  border-bottom: 1px solid rgb(255 255 255 / 10%);
-  max-width: 900px;
-  margin: 0 auto;
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.typeMeta {
-  width: 160px;
-  flex-shrink: 0;
-
-  .typeFont {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: rgb(255 255 255 / 50%);
-  }
-
-  .typeUse {
-    font-size: 10px;
-    color: rgb(255 255 255 / 35%);
-    margin-top: 2px;
-  }
-}
-
-.typePreview {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-// ─── Spacing & Radius Section ───────────────────────────────────
-.spacingRadiusGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-600);
-
-  @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.spacingColumn,
-.radiusColumn {
-  h4 {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-neutral-600);
-    margin: 0 0 var(--spacing-400);
-  }
-}
-
-.spacingItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  margin-bottom: var(--spacing-300);
-}
-
-.spacingDot {
-  background: var(--color-primary-500);
-  border-radius: var(--radius-800);
-  flex-shrink: 0;
-}
-
-.spacingLabel {
-  font-size: 12px;
-  font-family: monospace;
-  color: var(--color-neutral-600);
-}
-
-.radiusItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  margin-bottom: var(--spacing-300);
-}
-
-.radiusBox {
-  width: 40px;
-  height: 40px;
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  flex-shrink: 0;
-}
-
-.radiusLabel {
-  font-size: 12px;
-  font-family: monospace;
-  color: var(--color-neutral-600);
-}
-
-.shadowSubsection {
-  margin-top: var(--spacing-600);
-
-  h4 {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-neutral-600);
-    margin: 0 0 var(--spacing-400);
-  }
-}
-
-.shadowRow {
-  display: flex;
-  gap: var(--spacing-400);
-  flex-wrap: wrap;
-}
-
-.shadowItem {
-  text-align: center;
-}
-
-.shadowBox {
-  width: 80px;
-  height: 56px;
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
-  margin-bottom: var(--spacing-100);
-}
-
-.shadowLabel {
-  font-size: 11px;
-  font-family: monospace;
-  color: var(--color-neutral-600);
-}
-
-// ─── Navigation Section ─────────────────────────────────────────
-.navDemo {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 32px;
-
-  @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.navCard {
-  h4 {
-    font-size: 11px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: #999;
-    margin: 0 0 16px;
-  }
-}
-
-.navCardInner {
-  background: var(--surface-page);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow:
-    0 4px 16px rgb(0 0 0 / 10%),
-    0 2px 4px rgb(0 0 0 / 6%);
-}
-
-.topNavDemo {
-  .topNavGreen {
-    background: var(--color-primary-500);
-    padding: 12px 16px;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .topNavBrand {
-    font-family: var(--font-family-serif);
-    font-style: italic;
-    font-size: 18px;
-    font-weight: 400;
-  }
-
-  .topNavIcons {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    svg {
-      width: 20px;
-      height: 20px;
-      opacity: 0.85;
-    }
-  }
-
-  .topNavNotifDot {
-    position: relative;
-
-    &::after {
-      content: '';
-      position: absolute;
-      top: -2px;
-      right: -2px;
-      width: 7px;
-      height: 7px;
-      background: var(--color-accent-500);
-      border-radius: 50%;
-    }
-  }
-
-  .topNavSearch {
-    background: var(--surface-page);
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: var(--color-neutral-500);
-
-    svg {
-      width: 16px;
-      height: 16px;
-      color: var(--color-neutral-400);
-      flex-shrink: 0;
-    }
-  }
-}
-
-.bottomNavDemo {
-  .bottomNavContent {
-    padding: 16px;
-    background: var(--surface-page);
-
-    .bottomNavContentInner {
-      height: 60px;
-      background: var(--surface-sunken);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-      color: var(--color-neutral-500);
-    }
-  }
-
-  .bottomNavBar {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-around;
-    padding: 8px 12px 12px;
-    background: var(--surface-raised);
-    border-top: 1px solid var(--color-surface-500);
-  }
-
-  .bottomNavItem {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
-    font-size: 9px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-neutral-500);
-    cursor: pointer;
-
-    svg {
-      width: 22px;
-      height: 22px;
-    }
-
-    &.bottomNavItemActive {
-      color: var(--color-primary-500);
-    }
-  }
-
-  .bottomNavSell {
-    width: 48px;
-    height: 48px;
-    background: var(--color-accent-500);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    margin-top: -16px;
-    box-shadow: var(--shadow-sell);
-    cursor: pointer;
-
-    svg {
-      width: 24px;
-      height: 24px;
-    }
-  }
-}
-
-// ─── Component Cards ────────────────────────────────────────────
+// ─── Specimen scaffolding ───────────────────────────────────────
+// Every component on this page renders inside a `.specimen`: a label, the real component, and an
+// optional note. Nothing here styles a component — if a specimen looks wrong, the component is
+// wrong, which is the entire point of the page.
 .componentCard {
   background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-500);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+  padding: var(--spacing-400);
   margin-bottom: var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-500);
+  }
 }
 
 .componentCardLabel {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-neutral-600);
+  @include micro-label;
+
+  color: var(--text-secondary);
   margin-bottom: var(--spacing-400);
 }
 
 .componentRow {
   display: flex;
-  gap: var(--spacing-200);
+  gap: var(--spacing-300);
   flex-wrap: wrap;
   align-items: center;
 }
 
-.componentGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-400);
+.specimen {
+  margin-bottom: var(--spacing-600);
 
-  @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
+  &:last-child {
+    margin-bottom: 0;
   }
 }
 
-// ─── Commerce Section ───────────────────────────────────────────
-.commerceGrid {
+.specimenLabel {
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  color: var(--text-strong);
+  margin: 0 0 var(--spacing-200);
+}
+
+.specimenNote {
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+  margin: var(--spacing-200) 0 0;
+  max-width: var(--measure-lg);
+}
+
+.specimenGrid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-400);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-600) var(--spacing-500);
+  margin-bottom: var(--spacing-600);
 
   @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  // The grid's own gap spaces its specimens.
+  > .specimen {
+    margin-bottom: 0;
   }
 }
 
-.productCardGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.stack {
+  display: flex;
+  flex-direction: column;
   gap: var(--spacing-300);
 }
 
-.miniProductCard {
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
-  overflow: hidden;
-  border: 1px solid var(--color-surface-500);
-
-  .miniCardImage {
-    height: 80px;
-    position: relative;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    padding: var(--spacing-200);
-
-    .miniCardEmoji {
-      font-size: 24px;
-    }
-  }
-
-  .miniCardBadge {
-    font-size: 8px;
-    font-weight: 600;
-    text-transform: uppercase;
-    padding: 2px 6px;
-    border-radius: var(--radius-800);
-  }
-
-  .miniCardHeart {
-    font-size: 16px;
-    color: white;
-    cursor: pointer;
-    opacity: 0.8;
-  }
-
-  .miniCardBody {
-    padding: var(--spacing-200) var(--spacing-200) var(--spacing-300);
-
-    .miniCardPrice {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--color-primary-500);
-    }
-
-    .miniCardTitle {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--color-neutral-800);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .miniCardSeller {
-      font-size: 10px;
-      color: var(--color-neutral-600);
-      margin-top: 2px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-  }
-}
-
-.shopBadge {
-  font-size: 8px;
-  font-weight: 700;
-  text-transform: uppercase;
-  background: var(--color-primary-500);
-  color: white;
-  padding: 1px 4px;
-  border-radius: var(--radius-100);
-}
-
-// ─── Seller Card Demo ───────────────────────────────────────────
-.sellerCardDemo {
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-400);
-}
-
-// ─── Condition Track Demo ───────────────────────────────────────
-.conditionTrack {
-  margin-top: var(--spacing-400);
-}
-
-.conditionBar {
-  height: 4px;
-  background: var(--color-surface-400);
-  border-radius: var(--radius-800);
-  position: relative;
-  margin-bottom: var(--spacing-300);
-}
-
-.conditionFill {
-  height: 100%;
-  background: var(--color-primary-500);
-  border-radius: var(--radius-800);
-}
-
-.conditionDots {
+.stackTight {
   display: flex;
-  justify-content: space-between;
-  position: relative;
-  margin-top: -12px;
-}
-
-.conditionDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-surface-400);
-
-  &.active {
-    background: var(--color-primary-500);
-  }
-}
-
-.conditionLabel {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-primary-500);
-  margin-top: var(--spacing-200);
-}
-
-.conditionDesc {
-  font-size: 13px;
-  color: var(--color-neutral-600);
-  margin-top: var(--spacing-100);
-}
-
-// ─── Offer & Fee Demo ───────────────────────────────────────────
-.offerCard {
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-400);
-}
-
-.offerLabel {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-accent-500);
-  margin-bottom: var(--spacing-100);
-}
-
-.offerAmount {
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--color-neutral-900);
-}
-
-.offerMeta {
-  font-size: 12px;
-  color: var(--color-neutral-600);
-  margin-top: var(--spacing-100);
-}
-
-.offerActions {
-  display: flex;
+  flex-direction: column;
   gap: var(--spacing-200);
+}
+
+// Specimen grounds. A component that only ever renders on one surface hides half its edges.
+// Each ground is drawn with a hairline: on Paper, a white or page-colored box with no edge is
+// invisible against the white card around it.
+.groundRaised,
+.groundOverlay,
+.groundForest {
+  border-radius: var(--radius-card);
+  padding: var(--spacing-400);
+}
+
+.groundRaised {
+  background: var(--surface-raised);
+  border: var(--hairline);
+}
+
+.groundOverlay {
+  background: var(--surface-overlay);
+  border: var(--hairline);
+}
+
+// The green of the top bar and the forest panels: where `light` and `inverse` controls live.
+.groundForest {
+  @include focus-ground(dark);
+
+  background: var(--surface-nav);
+}
+
+// 360px is the width the DS's wrapping accommodations were written for.
+.narrow {
+  max-width: var(--dimension-xl);
+}
+
+// Roughly one listing card, so a card-scale line's truncation is visible.
+.cardWidth {
+  max-width: var(--dimension-2xs);
+}
+
+// A form's column: a field, a switch row, a rate card.
+.formWidth {
+  max-width: var(--width-modal);
+}
+
+// The browse filter rail's width.
+.railWidth {
+  max-width: var(--width-filter-panel);
+}
+
+// The lines beside a skeleton avatar. They take the row's remaining width (a bare max-width
+// inside a flex row collapsed them to nothing).
+.skeletonLines {
+  @include stack(var(--spacing-200));
+
+  flex: 1;
+  min-width: 0;
+  max-width: var(--width-menu);
+}
+
+.rowGap {
+  margin-top: var(--spacing-300);
+}
+
+// ─── Divider demo: the DS's three-stat seller row ───────────────
+.statRow {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-400);
   margin-top: var(--spacing-400);
 }
 
-.feeRow {
+.statBlock {
+  text-align: center;
+}
+
+.statValue {
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-700);
+  color: var(--text-primary);
+}
+
+.statLabel {
+  font-size: var(--font-size-300);
+  color: var(--text-secondary);
+}
+
+// ─── Grid demo tiles ────────────────────────────────────────────
+.gridTile {
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-300);
+  min-height: var(--spacing-1000);
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  color: var(--text-secondary);
+}
+
+// ─── On-photo controls ──────────────────────────────────────────
+// WatchButton is designed to float over an arbitrary listing photo, so the showcase has to give
+// it one. Rendered on the sand ground it reads as a bug rather than as the component.
+.photoStage {
+  position: relative;
+  width: var(--spacing-1200);
+  height: var(--spacing-1200);
+  border-radius: var(--radius-500);
+  overflow: hidden;
+  background: var(--surface-sunken);
+}
+
+.photoStageImage {
+  object-fit: cover;
+}
+
+.photoStageControl {
+  position: absolute;
+  top: var(--spacing-200);
+  right: var(--spacing-200);
+}
+
+// ─── Toast demo ─────────────────────────────────────────────────
+// The real Toast is an in-flow pill; the fixed, bottom-anchored column belongs to ToastProvider.
+// That is what makes these safe to place inline.
+.toastStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+  align-items: flex-start;
+}
+
+// ─── Sheet / panel demo bodies ──────────────────────────────────
+.sheetList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-200);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheetListItem {
+  font-size: var(--font-size-600);
+  color: var(--text-strong);
   padding: var(--spacing-200) 0;
-  font-size: 13px;
-  color: var(--color-neutral-700);
-  border-bottom: 1px solid var(--color-surface-400);
+  border-bottom: var(--hairline);
 
   &:last-child {
     border-bottom: none;
-    font-weight: 700;
-    color: var(--color-neutral-900);
-    padding-top: var(--spacing-300);
   }
 }
 
-// ─── Editorial Section ──────────────────────────────────────────
-.editorialSection {
-  background: var(--color-neutral-900);
-  color: white;
-  padding: var(--spacing-800) var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-1000) var(--spacing-600);
-  }
+.dialogBody {
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+  margin: 0 0 var(--spacing-400);
 }
 
-.editorialInner {
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.editorialImage {
-  width: 100%;
-  border-radius: var(--radius-500);
-  margin: var(--spacing-600) 0;
-  object-fit: cover;
-  max-height: 400px;
-}
-
-.editorialQuote {
-  font-family: var(--font-family-serif);
-  font-size: 22px;
-  line-height: 1.45;
-  color: rgb(255 255 255 / 70%);
-  margin: var(--spacing-600) 0;
-  max-width: 720px;
-
-  @include breakpoint(md) {
-    font-size: 28px;
-  }
-}
-
-.editorialList {
-  list-style: none;
-  padding: 0;
-  margin: var(--spacing-600) 0 0;
-}
-
-.editorialListItem {
+.dialogActions {
   display: flex;
+  gap: var(--spacing-200);
+  flex-wrap: wrap;
+}
+
+.dialogHeading {
+  @include dialog-title;
+
+  margin: 0 0 var(--spacing-300);
+}
+
+// ─── Commerce / live component grids ────────────────────────────
+.liveComponentsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-400);
-  padding: var(--spacing-400) 0;
-  border-top: 1px solid rgb(255 255 255 / 10%);
 
-  .editorialListNum {
-    font-size: 12px;
-    font-weight: 600;
-    color: rgb(255 255 255 / 30%);
-    flex-shrink: 0;
-    width: 24px;
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .editorialListText {
-    font-size: 14px;
-    line-height: 1.5;
-    color: rgb(255 255 255 / 70%);
+// ─── The browse rail beside its results ─────────────────────────
+.railStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-500);
 
-    strong {
-      color: white;
-      font-weight: 600;
+  @include breakpoint(lg) {
+    grid-template-columns: var(--width-filter-panel) minmax(0, 1fr);
+    gap: var(--spacing-600);
+  }
+}
+
+.railColumn {
+  min-width: 0;
+}
+
+// Below lg the rail is the full-screen sheet, so the column holds only the button that opens it.
+.railOpener {
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+.railResults {
+  @include stack(var(--spacing-400));
+
+  min-width: 0;
+}
+
+// The results beside the rail: two rows of two on a phone, one row of three from md (the fourth
+// card is only there to finish the phone's second row).
+.railCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-200);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > :nth-child(n + 4) {
+      display: none;
     }
   }
+}
+
+// ─── A row of listing cards, as Home and a shop page lay them out ─
+// A sideways-scrolling row on a phone and a tablet; whole cards across from lg.
+.cardRow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--dimension-2xs);
+  gap: var(--spacing-200);
+  overflow-x: auto;
+
+  @include breakpoint(lg) {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+
+    &[data-across='3'] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &[data-across='5'] {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}
+
+.cardRowCell {
+  min-width: 0;
+}
+
+.liveCard {
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-500);
+  padding: var(--spacing-400);
+  overflow: hidden;
+}
+
+.liveCardLabel {
+  @include micro-label;
+
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-300);
+}
+
+// ─── Feedback stacks ────────────────────────────────────────────
+.bannerStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-300);
+}
+
+.tabsDemo {
+  margin-bottom: var(--spacing-400);
+}
+
+.toggleRow {
+  display: flex;
+  gap: var(--spacing-400);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.toggleItem {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  font-size: var(--font-size-500);
+  color: var(--text-strong);
+}
+
+// ─── Form demo ──────────────────────────────────────────────────
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-400);
+  max-width: var(--width-modal);
+
+  @include breakpoint(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.formItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-100);
+}
+
+// The five form controls x five states. One column per state so a reviewer can read down a state
+// instead of hunting for it.
+.controlMatrix {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-500);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.controlCell {
+  min-width: 0;
+}
+
+.controlCellLabel {
+  @include micro-label;
+
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-200);
+}
+
+// ─── Button rows ────────────────────────────────────────────────
+.buttonRow {
+  display: flex;
+  gap: var(--spacing-300);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pillRow {
+  display: flex;
+  gap: var(--spacing-200);
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 // ─── Principles Section ─────────────────────────────────────────
@@ -977,243 +682,68 @@
 }
 
 .principleItem {
-  h4 {
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-neutral-600);
+  padding-top: var(--spacing-400);
+  border-top: var(--hairline);
+
+  h3 {
+    @include card-title;
+
     margin: 0 0 var(--spacing-200);
   }
 
   p {
-    font-size: 14px;
-    line-height: 1.6;
-    color: var(--color-neutral-700);
+    font-size: var(--font-size-600);
+    line-height: var(--line-height-400);
+    color: var(--text-secondary);
     margin: 0;
+  }
+
+  code {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-400);
   }
 }
 
 // ─── Footer CTA ─────────────────────────────────────────────────
 .footerCta {
-  background: var(--color-primary-500);
-  color: white;
+  background: var(--fill-primary);
+  color: var(--text-on-fill);
   text-align: center;
   padding: var(--spacing-1000) var(--spacing-400);
 
   @include breakpoint(md) {
-    padding: 120px var(--spacing-600);
+    padding: var(--spacing-1100) var(--spacing-600);
   }
 }
 
 .footerTitle {
   font-family: var(--font-family-serif);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1.15;
+  font-size: var(--font-size-1400);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
   margin: 0 0 var(--spacing-400);
-
-  @include breakpoint(md) {
-    font-size: 48px;
-  }
 }
 
 .footerDesc {
-  font-size: 15px;
-  line-height: 1.6;
-  color: rgb(255 255 255 / 75%);
-  max-width: 560px;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-on-nav);
+  max-width: var(--dimension-4xl);
   margin: 0 auto var(--spacing-600);
 }
 
 .footerVersion {
-  font-size: 12px;
-  color: rgb(255 255 255 / 40%);
+  font-size: var(--font-size-400);
+  color: var(--text-on-nav-soft);
   padding: var(--spacing-400);
   text-align: center;
-  background: var(--color-primary-600);
+  background: var(--surface-nav-deep);
 }
 
-// ─── DS Component Showcases ─────────────────────────────────────
-.dsComponentSection {
-  margin-top: var(--spacing-600);
-}
-
-.dsComponentLabel {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-neutral-600);
-  margin-bottom: var(--spacing-300);
-}
-
-.dsComponentWrap {
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-400);
-  margin-bottom: var(--spacing-400);
-}
-
-// ─── Status Banners Demo ────────────────────────────────────────
-.bannerStack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-}
-
-// ─── Tabs Demo ──────────────────────────────────────────────────
-.tabsDemo {
-  margin-bottom: var(--spacing-400);
-}
-
-// ─── Toggle Demo ────────────────────────────────────────────────
-.toggleRow {
-  display: flex;
-  gap: var(--spacing-400);
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.toggleItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  font-size: 13px;
-  color: var(--color-neutral-700);
-}
-
-// ─── Form Demo ──────────────────────────────────────────────────
-.formGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-400);
-  max-width: 480px;
-
-  @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.formItem {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-}
-
-// ─── Accordion Demo ─────────────────────────────────────────────
-.accordionItem {
-  border-bottom: 1px solid var(--color-surface-500);
-  padding: var(--spacing-300) 0;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-neutral-900);
-}
-
-.accordionContent {
-  font-size: 13px;
-  color: var(--color-neutral-600);
-  line-height: 1.6;
-  padding: var(--spacing-200) 0 var(--spacing-400);
-}
-
-// ─── Button Row ─────────────────────────────────────────────────
-.buttonRow {
-  display: flex;
-  gap: var(--spacing-200);
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-// ─── Pill Row ───────────────────────────────────────────────────
-.pillRow {
-  display: flex;
-  gap: var(--spacing-200);
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-// ─── Toast Stack Demo ───────────────────────────────────────────
-.toastStack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-}
-
-.toastItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  border-radius: var(--radius-800);
-  font-size: 13px;
-  font-weight: 500;
-  color: white;
-
-  &.toastSuccess {
-    background: var(--color-primary-500);
-  }
-
-  &.toastInfo {
-    background: var(--color-primary-600);
-  }
-
-  &.toastError {
-    background: var(--color-destructive-500);
-  }
-}
-
-// ─── Dark Surface ───────────────────────────────────────────────
-.darkSurface {
-  background: var(--color-primary-500);
-  padding: var(--spacing-400);
-  border-radius: var(--radius-500);
-  display: flex;
-  gap: var(--spacing-200);
-  flex-wrap: wrap;
-}
-
-// ─── Spec Table Demo ────────────────────────────────────────────
-.specTableWrap {
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
-  overflow: hidden;
-}
-
-// ─── Live Components Section ────────────────────────────────────
-.liveComponentsGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-400);
-
-  @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  @include breakpoint(lg) {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-}
-
-.liveCard {
-  background: var(--surface-raised);
-  border: 1px solid var(--color-surface-500);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-400);
-  overflow: hidden;
-}
-
-.liveCardLabel {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-neutral-600);
-  margin-bottom: var(--spacing-300);
+// ─── Production guard ───────────────────────────────────────────
+.guard {
+  padding: var(--spacing-800);
+  text-align: center;
+  color: var(--text-strong);
+  font-family: var(--font-family-sans);
 }

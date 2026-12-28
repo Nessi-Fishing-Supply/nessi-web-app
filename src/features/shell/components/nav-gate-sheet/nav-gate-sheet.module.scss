@@ -1,0 +1,41 @@
+@use '@/styles/ds' as *;
+
+// Why the role cannot open the page: the route guard's own sentence, from the route table.
+.explanation {
+  margin: 0 0 var(--spacing-400);
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
+.actions {
+  @include stack(var(--spacing-300));
+
+  padding-bottom: var(--spacing-600);
+}
+
+// The two action buttons are the shared Button (primary / primary outline) — no button colour,
+// hover or focus rules live here.
+
+.textLink {
+  @include cluster(null, $justify: center);
+
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  cursor: pointer;
+
+  // Always underlined; the line firms on hover and the color stays put.
+  @include link-underline(prose);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+}

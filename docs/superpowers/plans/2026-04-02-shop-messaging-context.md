@@ -1,5 +1,7 @@
 # Shop Messaging Context Implementation Plan
 
+> **Status: shipped 2026-04-02 — historical record.** This plan was executed and its work is on `main`. It is kept for provenance, not as instructions: the repo is the source of truth for how this feature behaves today. Do not build from it or re-run its tasks, and read the unticked `- [ ]` boxes as the plan as written, not as outstanding work.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add shop-aware messaging so threads related to shop listings route to a shared shop inbox, separate from the member's personal inbox.

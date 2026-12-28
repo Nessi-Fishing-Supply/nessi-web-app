@@ -9,6 +9,11 @@ $breakpoints: (
   md: 768px,
   lg: 1024px,
   xl: 1280px,
+
+  // test/home-wide-1800: wide desktops. 1536 is the 125%-scaled 1920 laptop and the first width
+  // where the page column (--width-page-max) holds five listing cards larger than the four
+  // it replaces; a 16-inch MacBook Pro (1728) and a 1920 desktop both sit above it.
+  xxl: 1536px,
 ) !default;
 
 ////////////////////////

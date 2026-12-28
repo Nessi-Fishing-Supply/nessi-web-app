@@ -25,38 +25,33 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Onboarding redirect logic for authenticated users
-  if (user) {
-    const pathname = request.nextUrl.pathname;
+  // A member who has finished onboarding is sent from /onboarding to home. The members row is read
+  // only on that path: reading it on every request put a Supabase round trip in front of the first
+  // byte of every signed-in page, prefetch and API call (perf diagnosis 2026-12-09).
+  if (user && request.nextUrl.pathname === '/onboarding') {
+    const { data: member } = await supabase
+      .from('members')
+      .select('onboarding_completed_at')
+      .eq('id', user.id)
+      .single();
 
-    // Skip DB query for API routes, auth routes, and Next.js internals
-    const skipOnboardingCheck =
-      pathname.startsWith('/api/') ||
-      pathname.startsWith('/auth/') ||
-      pathname.startsWith('/_next/');
-
-    if (!skipOnboardingCheck) {
-      const { data: member } = await supabase
-        .from('members')
-        .select('onboarding_completed_at')
-        .eq('id', user.id)
-        .single();
-
-      const onboardingComplete = !!member?.onboarding_completed_at;
-
-      // Completed users visiting /onboarding → redirect to home
-      if (onboardingComplete && pathname === '/onboarding') {
-        return NextResponse.redirect(new URL('/', request.url));
-      }
+    if (member?.onboarding_completed_at) {
+      return NextResponse.redirect(new URL('/', request.url));
     }
   }
 
   if (
     !user &&
     (request.nextUrl.pathname.startsWith('/dashboard') ||
-      request.nextUrl.pathname.startsWith('/shop/transfer'))
+      request.nextUrl.pathname.startsWith('/shop/transfer') ||
+      request.nextUrl.pathname.startsWith('/checkout'))
   ) {
-    return NextResponse.redirect(new URL('/', request.url));
+    // Guests land on the home page with the login modal open and continue to the
+    // requested page after signing in (AuthQueryListener consumes both params).
+    const url = new URL('/', request.url);
+    url.searchParams.set('login', 'true');
+    url.searchParams.set('returnTo', request.nextUrl.pathname + request.nextUrl.search);
+    return NextResponse.redirect(url);
   }
 
   return response;

@@ -1,40 +1,36 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .card {
-  background: var(--color-white);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-200);
-  padding: var(--spacing-600) var(--spacing-400);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-200);
-  width: 100%;
+  @include cluster(var(--spacing-300), $wrap: true);
 
-  @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-600);
-  }
+  width: 100%;
+  padding: var(--spacing-400);
+  background: var(--surface-raised);
+  border-radius: var(--radius-300);
+  box-shadow: var(--shadow-100);
 }
 
 .icon {
-  font-size: var(--font-size-1300);
-  color: var(--color-primary-500);
+  flex-shrink: 0;
+  width: var(--spacing-600);
+  height: var(--spacing-600);
+  color: var(--text-brand);
+}
+
+.body {
+  @include stack(var(--spacing-100));
+
+  flex: 1 1 var(--dimension-sm);
+  min-width: 0;
 }
 
 .heading {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-  margin: 0;
+  @include card-title;
 }
 
 .description {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
   margin: 0;
-  max-width: 360px;
-}
-
-.action {
-  margin-top: var(--spacing-200);
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
 }

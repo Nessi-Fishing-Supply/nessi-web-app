@@ -1,46 +1,83 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-.wrapper {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
+/* One pill at the Filters button's height, shape, edge and type. The select inside has no box of
+   its own and fills the pill, so the whole pill opens the menu; the label and the two glyphs are
+   drawn over it and let the pointer through. */
+.pill {
+  @include cluster(null);
+
+  position: relative;
+  height: var(--min-touch-target);
+  border: var(--border-width-hairline) solid var(--border-control);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-overlay);
+
+  @include interactive-surface(var(--surface-overlay));
+
+  &:has(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.glyph,
+.label,
+.chevron {
+  position: absolute;
+  pointer-events: none;
+}
+
+.glyph,
+.chevron {
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  color: var(--text-secondary);
+}
+
+// A phone shows the glyph where a wider screen spells out "Sort by".
+.glyph {
+  left: var(--spacing-400);
+
+  @include breakpoint(md) {
+    display: none;
+  }
 }
 
 .label {
-  font-size: var(--font-size-sm);
-  color: var(--color-gray-600);
-  white-space: nowrap;
-  flex-shrink: 0;
+  display: none;
+
+  @include breakpoint(md) {
+    @include meta-text(var(--font-size-600));
+
+    display: block;
+    left: var(--spacing-400);
+    white-space: nowrap;
+  }
+}
+
+.chevron {
+  right: var(--spacing-300);
 }
 
 .select {
-  min-height: 44px;
-  padding: var(--space-xs) var(--space-sm);
-  font-size: var(--font-size-sm);
-  font-family: var(--font-family-primary);
-  color: var(--color-dark);
-  background-color: var(--color-white);
-  border: 1px solid var(--color-gray-200);
-  border-radius: var(--radius-md);
-  cursor: pointer;
+  height: 100%;
+  margin: 0;
+  padding: 0 var(--spacing-800) 0 var(--spacing-900);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-weight: var(--font-weight-600);
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23808080' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--space-sm) center;
-  padding-right: var(--space-xl);
-  transition: border-color var(--transition-color);
+  cursor: pointer;
 
-  &:hover {
-    border-color: var(--color-gray-400);
-  }
+  // The ring is the pill's.
+  @include focus-ring-handed-off;
+  @include field-text(var(--font-size-600));
 
-  &:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-    border-color: var(--color-primary);
-  }
-
+  // Room for "Sort by" in front of the value.
   @include breakpoint(md) {
-    font-size: var(--font-size-base);
+    padding-left: calc(var(--spacing-1000) + var(--spacing-200));
   }
 }

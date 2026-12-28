@@ -1,0 +1,124 @@
+@use '@/styles/ds' as *;
+
+.page {
+  padding-block: var(--spacing-1000);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-1100);
+  }
+}
+
+.inner {
+  @include stack(var(--spacing-400));
+
+  align-items: center;
+  text-align: center;
+}
+
+/* The illustration's frame: the bare-hook doodle, at the empty state's size and line weight. */
+.icon {
+  --art-line: calc(var(--border-width-strong) * 1.25);
+
+  display: block;
+  width: var(--size-thumb-xl);
+  height: var(--size-thumb-xl);
+}
+
+.eyebrow {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-accent);
+}
+
+.title {
+  @include page-title;
+
+  max-width: var(--measure-sm);
+}
+
+.message {
+  margin: 0;
+  max-width: var(--measure-md);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
+/* ── Search ── */
+
+.search {
+  @include cluster(var(--spacing-200));
+
+  width: 100%;
+  max-width: var(--width-search-dropdown);
+  margin-top: var(--spacing-300);
+  padding: var(--spacing-100) var(--spacing-100) var(--spacing-100) var(--spacing-400);
+  border: var(--border-width-hairline) solid var(--border-field);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+
+  &:focus-within {
+    @include field-focus;
+  }
+}
+
+.searchIcon {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--text-warm-muted);
+
+  > svg {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+  }
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--min-touch-target);
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-primary);
+
+  /* 16px: below it iOS zooms the page on focus. */
+  font-size: var(--font-size-750);
+  appearance: none;
+
+  &::placeholder {
+    color: var(--text-warm);
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+.searchSubmit {
+  flex-shrink: 0;
+  min-height: var(--min-touch-target);
+  padding-inline: var(--spacing-500);
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  cursor: pointer;
+
+  @include interactive-fill(primary);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* ── Ways back ── */
+
+.actions {
+  @include cluster(var(--spacing-300), $justify: center, $wrap: true);
+
+  margin-top: var(--spacing-300);
+}

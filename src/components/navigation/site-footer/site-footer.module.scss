@@ -1,0 +1,220 @@
+@use '@/styles/ds' as *;
+
+.footer {
+  @include focus-ground(dark);
+
+  background: var(--surface-nav);
+  color: var(--text-on-nav);
+  padding-top: var(--spacing-900);
+
+  /* The last in-flow element on the page, so the floating BottomTabBar's clearance is this
+     element's job. `AppShell`'s <main> hands the inset over whenever a footer follows it —
+     otherwise the two would both pay for it and open a band of dead page between them. */
+  padding-bottom: calc(var(--spacing-800) + var(--shell-bottom-inset));
+
+  @include breakpoint(md) {
+    padding-top: var(--spacing-1000);
+  }
+}
+
+/* ── Closing call to action ── */
+
+/* `--footer-cta-display` is set to `none` by AppShell's footer slot on routes whose registry row
+   says `sellBand: false` (cart, checkout, legal, /sell, /help, /buying, empty search). A custom
+   property rather than a prop: this footer is a server component handed to a client shell as a
+   slot, so the shell cannot pass it anything. */
+.cta {
+  display: var(--footer-cta-display, flex);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-500);
+  padding-bottom: var(--spacing-800);
+  border-bottom: var(--border-width-hairline) solid var(--border-on-nav);
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-700);
+  }
+}
+
+.ctaLine {
+  margin: 0;
+  max-width: var(--measure-sm);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+  color: var(--text-on-fill-muted);
+
+  /* The same one-line-broken-by-an-italic-tail the hero uses. It is the brand's voice, not
+     decoration — the design system sets its own headlines this way. */
+  em {
+    color: var(--text-on-nav-quiet);
+    font-style: italic;
+  }
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1400);
+    max-width: var(--measure-sm);
+  }
+}
+
+.ctaAction {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--min-touch-target);
+  padding-inline: var(--spacing-700);
+  border-radius: var(--radius-pill);
+
+  /* The one orange treatment: accent-500 / 400 / 600 (it used to go pale peach on hover). */
+  @include interactive-fill(accent);
+
+  /* Near-black on the brand orange. White measures 3.03:1 there — the defect Phase 0 found on
+     every secondary button. */
+  color: var(--text-primary);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-700);
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* ── Link columns ── */
+
+.columns {
+  display: grid;
+
+  /* Two columns even on the narrowest phone. Stacked, the eleven links run 44px each and push the
+     footer past 1200px — a single-column list that long is a scroll, not a footer. Side by side it
+     is the height of the longer of the two. The brand block spans both above them. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-600) var(--spacing-500);
+  padding-block: var(--spacing-800);
+
+  @include breakpoint(md) {
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-700);
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-900);
+  }
+}
+
+.brand {
+  grid-column: 1 / -1;
+
+  @include stack(var(--spacing-400));
+
+  align-items: flex-start;
+  padding-bottom: var(--spacing-300);
+
+  @include breakpoint(md) {
+    grid-column: auto;
+    padding-bottom: 0;
+  }
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-200);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.logo {
+  height: var(--spacing-800);
+  width: auto;
+  fill: var(--text-on-fill);
+}
+
+.blurb {
+  margin: 0;
+  max-width: var(--measure-md);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--text-on-nav-soft);
+}
+
+.column {
+  @include stack(var(--spacing-400));
+}
+
+.columnTitle {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-on-nav-accent);
+}
+
+.list {
+  @include stack(var(--spacing-50));
+  @include list-reset;
+}
+
+.link {
+  @include cluster(null);
+
+  /* On a phone the target is the whole row, not the four characters in it — a 44px-tall,
+     column-wide hit area, which is the project's floor and the right pattern for a thumb. At md
+     the pointer is precise, so the column tightens to the dense footer convention and the focus
+     ring hugs the label rather than ringing the entire column. */
+  min-height: var(--min-touch-target);
+  padding-block: var(--spacing-100);
+  font-size: var(--font-size-600);
+  color: var(--text-on-nav);
+
+  /* Underline only; the color stays put (it used to brighten to white). */
+  @include link-underline(inverse);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+
+  @include breakpoint(md) {
+    min-height: auto;
+    width: fit-content;
+    padding-block: var(--spacing-200);
+  }
+}
+
+/* ── Legal rule ── */
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-300);
+  padding-top: var(--spacing-600);
+  border-top: var(--border-width-hairline) solid var(--border-on-nav);
+}
+
+.copyright,
+.tagline {
+  margin: 0;
+  font-size: var(--font-size-500);
+  color: var(--text-on-nav-quiet);
+}
+
+.tagline {
+  font-family: var(--font-family-serif);
+  font-style: italic;
+  font-size: var(--font-size-600);
+}

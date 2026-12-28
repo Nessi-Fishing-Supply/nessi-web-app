@@ -1,5 +1,6 @@
 import { createClient } from '@/libs/supabase/server';
-import { LISTING_CATEGORIES } from '@/features/listings/constants/category';
+import { LISTING_CATEGORIES, getCategoryLabel } from '@/features/listings/constants/category';
+import { suggestSearchCorrection } from '@/features/listings/services/search-correction';
 import { NextResponse } from 'next/server';
 
 export type AutocompleteSuggestion = {
@@ -7,7 +8,7 @@ export type AutocompleteSuggestion = {
   type: 'suggestion' | 'listing' | 'category';
 };
 
-// Returns quick search suggestions combining popular terms, listings, and categories.
+// Returns quick search suggestions combining popular terms, listings, and categories; a misspelling that matches nothing gets what it most likely meant.
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -65,9 +66,31 @@ export async function GET(req: Request) {
       }
     }
 
+    // Nothing contains what was typed ("shimanno"): suggest what it was most likely meant to be,
+    // the same correction the results page would apply, and the listings that go with it.
+    if (combined.length === 0) {
+      const correction = await suggestSearchCorrection(supabase, q);
+      if (correction) {
+        combined.push(
+          correction.category
+            ? { term: getCategoryLabel(correction.category), type: 'category' }
+            : { term: correction.query, type: 'suggestion' },
+        );
+
+        const { data: corrected } = await supabase
+          .from('listings')
+          .select('title')
+          .ilike('title', `%${correction.query}%`)
+          .eq('status', 'active')
+          .is('deleted_at', null)
+          .limit(3);
+        for (const row of corrected ?? []) combined.push({ term: row.title, type: 'listing' });
+      }
+    }
+
     return NextResponse.json(combined);
   } catch (error) {
     console.error('Error fetching autocomplete suggestions:', error);
-    return NextResponse.json({ error: 'Failed to fetch suggestions' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch suggestions' }, { status: 500 });
   }
 }

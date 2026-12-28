@@ -1,13 +1,24 @@
 'use client';
 
-import Image from 'next/image';
+import { useId } from 'react';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import { coverFocus } from '@/features/listings/utils/photo-focus';
+import { HiOutlinePhotograph } from 'react-icons/hi';
 
-import { formatPrice } from '@/features/shared/utils/format';
-import OrderStatusBadge from '@/features/orders/components/order-status-badge';
-import { STATUS_LABELS } from '@/features/orders/types/order';
-import type { OrderStatus, OrderWithListing } from '@/features/orders/types/order';
+import Pill from '@/components/indicators/pill';
+import { formatPriceExact } from '@/features/shared/utils/format';
+import {
+  BUYER_TONE_PILL,
+  describeBuyerOrder,
+  orderSellerDisplay,
+  toBuyerOrderInput,
+} from '@/features/orders/utils/buyer-order-status';
+import type { OrderWithListing } from '@/features/orders/types/order';
 
+import MetaLine from '@/components/indicators/meta-line';
 import styles from './order-card.module.scss';
+import LocalDate from '@/components/indicators/local-date';
 
 interface OrderCardProps {
   order: OrderWithListing;
@@ -16,56 +27,57 @@ interface OrderCardProps {
 }
 
 export default function OrderCard({ order, isSelected = false, onSelect }: OrderCardProps) {
-  const status = order.status as OrderStatus;
   const title = order.listing?.title ?? 'Item';
-  const price = formatPrice(order.amount_cents);
-  const statusLabel = STATUS_LABELS[status] ?? status;
-  const sellerName = `${order.seller.first_name} ${order.seller.last_name}`;
-  const date = new Date(order.created_at).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const price = formatPriceExact(order.amount_cents);
+  // The same words the order page uses (utils/buyer-order-status.ts).
+  const view = describeBuyerOrder(toBuyerOrderInput(order));
+  const statusLabel = view.label;
+  const statusId = useId();
+  const sellerName = orderSellerDisplay(order).name;
+  // Server-rendered with the orders query: the viewer's own day from the first paint.
+  const date = <LocalDate value={order.created_at} />;
 
   return (
-    <article
-      role="button"
-      tabIndex={0}
-      className={`${styles.card} ${isSelected ? styles.selected : ''}`}
-      aria-pressed={isSelected}
-      aria-label={`Order: ${title}, ${statusLabel}, ${price}`}
-      onClick={onSelect}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onSelect?.();
-        }
-      }}
-    >
+    // A plain article with a real button inside: the whole card used to be
+    // <article role="button" aria-pressed>, whose label replaced its content and whose pressed
+    // state read "toggle button, pressed" for "this order is open" (audit A-N2). The button's
+    // ::after still makes the whole card the click target.
+    <article className={`${styles.card} ${isSelected ? styles.selected : ''}`}>
       <div className={styles.thumbnail}>
         {order.listing?.cover_photo_url ? (
-          <Image
-            src={order.listing.cover_photo_url}
+          <Photo
+            {...listingThumbnail(order.listing.cover_photo_url)!}
+            focus={coverFocus(order.listing)}
             alt={title}
             fill
-            sizes="80px"
+            sizes="64px"
             style={{ objectFit: 'cover' }}
           />
         ) : (
-          <div className={styles.placeholder} aria-hidden="true" />
+          <div className={styles.placeholder} aria-hidden="true">
+            <HiOutlinePhotograph />
+          </div>
         )}
       </div>
       <div className={styles.details}>
-        <p className={styles.title}>{title}</p>
-        <p className={styles.seller}>{sellerName}</p>
-        <p className={styles.meta}>
-          <span>{date}</span>
-          <span className={styles.dot}>·</span>
-          <span>{price}</span>
+        <p className={styles.title}>
+          <button
+            type="button"
+            className={styles.select}
+            onClick={onSelect}
+            aria-current={isSelected ? 'true' : undefined}
+            aria-describedby={statusId}
+          >
+            <span className={styles.titleText}>{title}</span>
+          </button>
         </p>
+        <p className={styles.seller}>{sellerName}</p>
+        <MetaLine className={styles.meta} parts={[date, price]} />
       </div>
       <div className={styles.status}>
-        <OrderStatusBadge status={status} />
+        <span id={statusId}>
+          <Pill color={BUYER_TONE_PILL[view.tone]}>{statusLabel}</Pill>
+        </span>
       </div>
     </article>
   );

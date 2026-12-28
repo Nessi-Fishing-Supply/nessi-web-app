@@ -1,0 +1,5 @@
+import ProfileLoading from '@/features/shell/components/route-loading/profile-loading';
+
+export default function Loading() {
+  return <ProfileLoading label="Loading the profile" />;
+}

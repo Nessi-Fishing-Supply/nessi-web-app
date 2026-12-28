@@ -1,0 +1,12 @@
+@use '@/styles/ds' as *;
+
+.wrap {
+  @include stack(var(--spacing-200));
+}
+
+.reason {
+  @include meta-text(var(--font-size-400));
+
+  margin: 0;
+  line-height: var(--line-height-300);
+}

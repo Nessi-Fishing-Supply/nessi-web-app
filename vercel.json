@@ -17,6 +17,10 @@
     {
       "path": "/api/cron/orders-deliver",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/reservations-release",
+      "schedule": "0 0 * * *"
     }
   ]
 }

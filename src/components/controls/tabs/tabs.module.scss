@@ -1,15 +1,41 @@
+@use '@/styles/ds' as *;
+
 .tabs {
   width: 100%;
 }
 
+// The rail is sand (--color-surface-500), not a cool gray. It is the 2px baseline the DS draws
+// under a tab row, and the active tab's own 2px border sits in the same band and covers it.
+
+// The rail is PAINTED INSIDE THE PADDING BOX, not drawn as `border-bottom`, and this is
+// load-bearing. A border sits outside the padding box, and the padding box is exactly where
+// `overflow-x: auto` clips. The previous construction drew the rail as a border and pulled each tab
+// down onto it with `margin-bottom: -2px`, which put the active tab's underline 2px below the
+// scrollport: measured scrollHeight 44 against clientHeight 42, with `scrollbar-width: none` hiding
+// the 2px of scroll that would have revealed it. The DS's primary active-state indicator was never
+// painted. Keeping the rail inside the padding box lets the tab's own underline land on it with
+// nothing clipped. An inset box-shadow is clipped to the padding box, so it satisfies that; it also
+// does not scroll with the content, which is what a rail spanning the visible row wants.
+
+// It used to be a `linear-gradient(surface-500, surface-500)` sized to `100% 2px` — a flat color
+// spelled as a gradient, because `background-color` cannot be size-limited to a 2px band. That
+// misleads every contrast tool that walks ancestors looking for a painted ground: it reads a
+// gradient on `.list` and either measures the label against a color that only covers the bottom 2px
+// of the row, or bails and measures against the page. `box-shadow` says what this actually is — a
+// 2px rule under the row — and leaves `.list` with no background for a tool to misread.
+
+// Horizontal scrolling with a hidden scrollbar is deliberate and is NOT in the DS. On a phone the
+// messaging row (five tabs carrying unread counts) is wider than the viewport, and a visible
+// scrollbar would sit on top of the 2px rail. Keyboard users still reach every tab: the arrow keys move focus, and
+// focusing an off-screen tab scrolls it into view.
 .list {
   display: flex;
   align-items: flex-end;
   gap: 0;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-bottom: 2px solid var(--color-neutral-300);
+
+  @include list-reset;
+
+  box-shadow: inset 0 calc(var(--border-width-strong) * -1) 0 var(--border-default);
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none; /* Firefox */
@@ -23,45 +49,121 @@
   display: flex;
 }
 
+// The DS pads a tab 10px / 18px. Neither is a step on our spacing scale. Vertical rounds up to
+// --spacing-300 (12px), which puts the intrinsic height at 12 + 12 + 18.2 = 42.2px, so the 44px
+// touch floor barely has to stretch it. Horizontal brackets the DS value: --spacing-400 (16px) on
+// a phone, where the row scrolls and every pixel of width costs a visible tab, and --spacing-500
+// (20px) from md up, where the DS's own desktop measurement was taken.
 .tab {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-100);
-  padding: var(--spacing-200) var(--spacing-400);
+  padding: var(--spacing-300) var(--spacing-400);
   background: none;
   border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
+  border-bottom: var(--border-width-strong) solid transparent;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  color: var(--color-neutral-600);
-  cursor: pointer;
-  transition:
-    color var(--transition-basic),
-    border-color var(--transition-basic);
-  white-space: nowrap;
-  min-height: 44px;
+  line-height: var(--line-height-200);
 
-  &:hover:not(.active) {
-    color: var(--color-neutral-800);
+  // The resting label is 14px at weight 500 — normal text, so it answers to 4.5:1, not 3:1. The
+  // 3:1 allowance needs >=24px, or >=18.66px AND bold, and this is neither.
+  // It used to be --color-surface-800 #7a6e62, which fails on every ground this row is ever drawn
+  // on: 3.14:1 against the rail sand #d9ccba, 3.32 on --surface-sunken, 3.81 on --surface-page,
+  // 4.27 on --surface-raised, 4.64 on --surface-overlay. Tabs are placed on all of them, so the
+  // color is chosen against the DARKEST of them and clears everything above it by construction.
+  // The sand ramp has no step between 800 and 900 — surface-900 #4a3f35 passes at 6.47:1, but it
+  // lands within 0.16 of the active green (#1e4a40, 6.31:1) and flattens the muted/selected
+  // hierarchy the DS builds this row on. --color-neutral-700 #524f4a is the DS's own text ramp,
+  // warm rather than cool (rgb 82 79 74), and it keeps resting visibly lighter than active:
+  //   resting  #524f4a on #d9ccba = 5.16:1   (worst ground; 6.26 on the page sand)
+  //   active   #1e4a40 on #d9ccba = 6.31:1
+  //   hover    #1c1c1c on #d9ccba = 10.79:1
+  // Color is never the only cue anyway — the active tab also carries SemiBold and the 2px green
+  // underline, which is what satisfies 1.4.1 on a phone where there is no hover at all.
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: var(--min-touch-target);
+
+  // The one tab treatment (interaction.scss), shared with the chip tabs on Listings and Sales:
+  // the warm state layer as a pill clear of the underline, and the ink one step up; the active
+  // tab absorbs it.
+  @include interactive-tab($not: '.active', $shape: underline);
+
+  // An inset ring, unlike the outward global one: this row is an overflow-x scroller, so an
+  // outward ring on the first or last tab is clipped by the container edge.
+
+  // No border-radius here. globals.scss explains why — a radius on :focus-visible does not round
+  // the ring, it reshapes the element, and only while it has focus.
+  // The ring is drawn on the hover pill (::before, inset inside the tab), so focus and hover share
+  // one rounded shape; a ring on the tab itself was a square box around a rounded hover.
+  &:focus-visible {
+    outline: none;
+
+    &::before {
+      outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    }
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
-    border-radius: var(--radius-100) var(--radius-100) 0 0;
+  @include breakpoint(md) {
+    padding: var(--spacing-300) var(--spacing-500);
   }
 }
 
+// Green text, a 2px green underline and SemiBold — all three, per the DS. The weight is the cue
+// that survives when the 2px underline is the only other signal and the row is 2px tall on a
+// phone, so it is not dropped for the reflow reason below; the reflow is paid for instead.
 .active {
-  color: var(--color-primary-500);
+  color: var(--text-brand);
+  border-bottom-color: var(--border-brand);
   font-weight: var(--font-weight-600);
-  border-bottom-color: var(--color-primary-500);
+}
+
+// The row scrolls horizontally, so a weight change on the active tab re-measures it and slides
+// the whole strip sideways under the user's thumb as the selection moves. Label and count
+// therefore reserve their SemiBold width at every weight: a zero-height, hidden copy of the same
+// text sits beneath each in a column, making the box as wide as bold will ever need it. The copy
+// is `visibility: hidden`, which keeps it out of the accessibility tree, so the tab's accessible
+// name is not doubled.
+.label,
+.count {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+
+  &::after {
+    content: attr(data-ghost);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: var(--font-weight-600);
+  }
 }
 
 .count {
   font-size: var(--font-size-500);
   color: inherit;
   font-weight: inherit;
+}
+
+// `fit`: the tabs split a narrow column. Each grows to an equal share and keeps the phone padding
+// (--spacing-300 a side) at every width, so four inbox tabs fit a 288px column.
+.fit {
+  .item {
+    flex: 1 0 auto;
+  }
+
+  .tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: var(--spacing-300);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
 }

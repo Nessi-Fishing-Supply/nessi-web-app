@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error merging guest recently viewed:', error);
     return NextResponse.json(
-      { error: 'Failed to merge guest recently viewed' },
+      { error: 'Couldn’t merge guest recently viewed' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

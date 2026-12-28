@@ -14,7 +14,7 @@ Items are capped at 30, deduplicated (re-added items move to the front with an u
 - **services/recently-viewed.ts** — Client-side fetch wrappers calling API routes: `getRecentlyViewedFromServer`, `clearRecentlyViewedOnServer`, `mergeGuestViewsOnServer`. No direct Supabase usage on the client.
 - **hooks/use-recently-viewed.ts** — Auth-aware dual-source hook. Returns `{ items, add, clear }`. For authenticated users, delegates to the Tanstack Query layer (`useRecentlyViewedQuery`). For guests, reads from localStorage via `useSyncExternalStore`. SSR-safe (empty array on server). Cross-tab sync via `storage` event, same-tab reactivity via custom event.
 - **hooks/use-recently-viewed-query.ts** — Tanstack Query hooks for the server-backed data layer. `useRecentlyViewedQuery` fetches from the DB (enabled only when authenticated), `useClearRecentlyViewed` clears the DB history, `useMergeGuestViews` merges a guest `RecentlyViewedItem[]` array into the DB and clears localStorage on success.
-- **hooks/use-recently-viewed-merge.ts** — Detects the transition from unauthenticated to authenticated (guest → logged in), reads the localStorage history, and fires `mergeGuestViews`. Fire-and-forget — no toast notification (recently viewed is passive tracking). Wired into the Navbar.
+- **hooks/use-recently-viewed-merge.ts** — Detects the transition from unauthenticated to authenticated (guest → logged in), reads the localStorage history, and fires `mergeGuestViews`. Fire-and-forget — no toast notification (recently viewed is passive tracking). Mounted once in `SessionEffects` (`src/features/shell/components/session-effects/`).
 
 ## API Routes
 
@@ -27,14 +27,14 @@ Items are capped at 30, deduplicated (re-added items move to the front with an u
 
 ## Hooks
 
-| Hook                          | Query Key                                    | Purpose                                                          | Notes                                                  |
-| ----------------------------- | -------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------ |
-| `useRecentlyViewed()`         | delegates (see below)                        | Auth-aware dual-source hook: DB for auth, localStorage for guest | Returns `{ items, add, clear }`                        |
-| `useRecentlyViewedQuery()`    | `['recently-viewed', userId]`                | Fetch DB-backed recently viewed listings (authenticated only)    | `enabled: !!user?.id`                                  |
-| `useClearRecentlyViewed()`    | mutation, invalidates query key              | Clear the DB history for the current user                        | Invalidates on settled                                 |
-| `useMergeGuestViews()`        | mutation, invalidates query key              | Merge guest `RecentlyViewedItem[]` into DB, clears localStorage  | Calls `clearRecentlyViewed()` on success               |
-| `useRecentlyViewedMerge()`    | side-effect (no own key)                     | Detects login transition, merges guest views silently            | No toast — passive tracking. Wired into Navbar         |
-| `useRecentlyViewedListings()` | `['recently-viewed-listings', ...sortedIds]` | Fetch full listing data for recently viewed IDs                  | Returns `{ listings: ListingWithPhotos[], isLoading }` |
+| Hook                          | Query Key                                    | Purpose                                                          | Notes                                                    |
+| ----------------------------- | -------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------- |
+| `useRecentlyViewed()`         | delegates (see below)                        | Auth-aware dual-source hook: DB for auth, localStorage for guest | Returns `{ items, add, clear }`                          |
+| `useRecentlyViewedQuery()`    | `['recently-viewed', userId]`                | Fetch DB-backed recently viewed listings (authenticated only)    | `enabled: !!user?.id`                                    |
+| `useClearRecentlyViewed()`    | mutation, invalidates query key              | Clear the DB history for the current user                        | Invalidates on settled                                   |
+| `useMergeGuestViews()`        | mutation, invalidates query key              | Merge guest `RecentlyViewedItem[]` into DB, clears localStorage  | Calls `clearRecentlyViewed()` on success                 |
+| `useRecentlyViewedMerge()`    | side-effect (no own key)                     | Detects login transition, merges guest views silently            | No toast — passive tracking. Mounted in `SessionEffects` |
+| `useRecentlyViewedListings()` | `['recently-viewed-listings', ...sortedIds]` | Fetch full listing data for recently viewed IDs                  | Returns `{ listings: ListingWithPhotos[], isLoading }`   |
 
 ## Components
 
@@ -45,7 +45,7 @@ Items are capped at 30, deduplicated (re-added items move to the front with an u
 
 - **Dual-source architecture** — `useRecentlyViewed()` is the single public-facing hook. Internally it branches: authenticated users get DB-backed data via Tanstack Query; guests get localStorage data via `useSyncExternalStore`. Consumers do not need to know which source is active.
 - **Add no-op for authenticated users** — When a user is authenticated, calling `add(listingId)` on `useRecentlyViewed()` does NOT write to localStorage. Instead it calls the `/api/recently-viewed` route (or the server tracking pattern). Writing to localStorage for authenticated users would pollute the guest merge on a subsequent logout/login.
-- **Silent merge on login** — `useRecentlyViewedMerge()` in the Navbar watches for the `null → user` transition on `useAuth()`. It reads localStorage, calls `mergeGuestViews`, and returns. No toast is shown because recently viewed tracking is passive — the user did not explicitly place items in a queue.
+- **Silent merge on login** — `useRecentlyViewedMerge()` in `SessionEffects` watches for the `null → user` transition on `useAuth()`. It reads localStorage, calls `mergeGuestViews`, and returns. No toast is shown because recently viewed tracking is passive — the user did not explicitly place items in a queue.
 - **localStorage cleared by mutation** — `useMergeGuestViews()` calls `clearRecentlyViewed()` in its `onSuccess` callback. The merge hook itself does not clear localStorage; this is handled by the mutation layer so partial failures leave the guest data intact for retry.
 - **Seller identity batch fetch** — `RecentlyViewedListingItem` includes seller identity data needed for listing cards (seller name, avatar). The server-side service fetches this in a single joined query rather than N+1 lookups.
 

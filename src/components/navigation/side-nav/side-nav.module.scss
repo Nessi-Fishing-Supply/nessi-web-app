@@ -1,111 +1,117 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   SideNav — clean white sidebar with green accents
-   Mobile: hidden (content only)
-   Tablet (md): slim 64px icon-only bar
-   Desktop (lg+): full 240px sidebar with labels
+   SideNav — dashboard navigation
+   < lg: hidden (the detail TopBar carries wayfinding; the md icon rail was
+         retired together with the detail bar in SP1 step 7)
+   lg+:  var(--width-sidebar) labelled sidebar, sticky under the route-aware top inset
+   Blocks: an unlabeled one (Dashboard, Inbox, Notifications), then Buying, Selling, Settings.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .sideNav {
   display: none;
 
-  @include breakpoint(md) {
-    display: flex;
-    flex-direction: column;
-    width: 64px;
-    min-height: 100vh;
-    background: var(--color-surface-100);
-    border-right: 1px solid var(--color-surface-300);
-    padding: var(--spacing-600) var(--spacing-200);
-    flex-shrink: 0;
-  }
-
   @include breakpoint(lg) {
-    width: 240px;
-    padding: var(--spacing-600) var(--spacing-300);
-  }
-
-  /* ── List reset ── */
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    position: sticky;
+    top: var(--shell-top-inset);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-100);
-  }
+    flex-shrink: 0;
+    width: var(--width-sidebar);
+    height: calc(100dvh - var(--shell-top-inset));
+    overflow-y: auto;
+    gap: var(--spacing-500);
+    padding: var(--spacing-600) var(--spacing-300);
 
-  /* ── Nav items ── */
-  li {
-    border-radius: var(--radius-300);
-    transition: var(--transition-color);
-
-    &:hover {
-      background: var(--color-surface-100);
-    }
-
-    /* Target the anchor/link inside each li —
-       !important needed to override AppLink's scoped .link.primary color */
-    a {
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-300);
-      padding: var(--spacing-300);
-      color: var(--color-neutral-700) !important;
-      text-decoration: none;
-      font-size: var(--font-size-500);
-      font-weight: 500;
-      border-radius: var(--radius-300);
-      transition: var(--transition-color);
-      min-height: 44px;
-
-      @include breakpoint(md) {
-        justify-content: center;
-      }
-
-      @include breakpoint(lg) {
-        justify-content: flex-start;
-        padding: var(--spacing-300) var(--spacing-400);
-      }
-
-      &:hover {
-        color: var(--color-primary-500) !important;
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--color-primary-500);
-        outline-offset: 2px;
-      }
-    }
-
-    /* Icon sizing within nav links */
-    a span {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: var(--spacing-600);
-      height: var(--spacing-600);
-      flex-shrink: 0;
-      color: var(--color-primary-500);
-
-      svg {
-        width: 100%;
-        height: 100%;
-      }
-    }
+    // The icons stand under the top bar's wordmark: the page gutter, less the link's own padding.
+    // They stood 132px to its left, on no line the page had.
+    padding-left: calc(var(--gutter-page-lg) - var(--spacing-400));
+    background: var(--surface-page);
+    border-right: var(--hairline);
   }
 }
 
-/* ── Hide link text on tablet, show on desktop ── */
+.group {
+  @include stack(var(--spacing-100));
+}
 
-/* stylelint-disable-next-line no-duplicate-selectors */
-.sideNav li a {
-  @include breakpoint(md) {
-    font-size: 0;
+// A block's name, on the icons' line.
+.groupLabel {
+  @include micro-label;
+
+  margin: 0;
+  padding: var(--spacing-200) var(--spacing-400);
+  color: var(--text-secondary);
+}
+
+.list {
+  @include stack(var(--spacing-100));
+  @include list-reset;
+}
+
+.link {
+  @include cluster(var(--spacing-300), $justify: flex-start);
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-400);
+  border-radius: var(--radius-300);
+  color: var(--text-secondary); /* 6.3:1 on --surface-page */
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  text-decoration: none;
+
+  // The warm state layer; the label keeps its color (it used to turn green). The current page
+  // absorbs hover.
+  @include interactive-surface;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
-  @include breakpoint(lg) {
-    font-size: var(--font-size-500);
+  &[aria-current='page'] {
+    background: var(--surface-brand-soft);
+    color: var(--text-brand-deep);
+    font-weight: var(--font-weight-600);
   }
+}
+
+/* Only the icon span is sized; the label span is plain text (there is no md
+   rail left to hide it for). */
+.icon {
+  @include cluster(null, $justify: center);
+
+  width: var(--spacing-600);
+  height: var(--spacing-600);
+  flex-shrink: 0;
+  color: var(--text-brand);
+
+  > svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.label {
+  @include truncate;
+
+  flex: 1;
+  min-width: 0;
+}
+
+// Unread, at the row's end: the count pill the Filters control uses, in the accent the tab bar's
+// unread dot uses.
+.count {
+  @include cluster(null, center);
+
+  flex-shrink: 0;
+  min-width: var(--size-count);
+  height: var(--size-count);
+  padding: 0 var(--spacing-100);
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-accent-strong);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-none);
 }

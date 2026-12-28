@@ -1,137 +1,244 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
+/* The stack container, owned by ToastProvider rather than by a Toast.
+
+   Below lg it is TOP-CENTER, under the TopBar: the DS's own placement (components/extraction.md:472,
+   "top-center mobile, bottom-right desktop"). Bottom-anchored, it covered whatever a phone puts at
+   the thumb: the tab bar, the listing purchase bar, cart and checkout's sticky "Review order" bar,
+   and the auth sheet's buttons (guest-to-buyer e2e). Every one of those bars hides at lg, which is
+   why the switch to the DS's bottom-right happens there and not at md, where they still show.
+   --shell-top-inset is 0 on routes without a TopBar, so the safe area takes over there.
+
+   While a dialog is open (`data-overlay-open`) the toasts that were up before it are held, and the
+   ones raised inside it (errors, "Marked as arrived") are pinned to the viewport edge the dialog
+   leaves free at every width (`data-overlay-edge`, measured by ToastProvider): the top above a
+   bottom sheet or a short centered dialog, the bottom over a full-height panel whose close button
+   and title sit at the top.
+
+   Newest is the last child; older ones sit above it on the --spacing-300 rhythm.
+
+   A banner directly under the top bar (`data-page-top-banner`: profile setup, the checkout hold,
+   a draft or no-access notice) would sit under the stack with its action covered, so below lg the
+   stack starts below the lowest one still on screen. ToastProvider measures it into
+   --toast-banner-clearance (0 when none is in view). */
 .overlay {
+  --toast-banner-clearance: 0px;
+
   position: fixed;
-  bottom: 0;
+  top: max(var(--shell-top-inset), env(safe-area-inset-top, 0px), var(--toast-banner-clearance));
+  left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: var(--z-toast);
+
+  @include stack;
+
+  align-items: center;
   padding: var(--spacing-300);
   pointer-events: none;
 
-  @include breakpoint(md) {
+  @include breakpoint(lg) {
+    top: auto;
+    bottom: var(--shell-bottom-inset);
+    align-items: flex-end;
     padding: var(--spacing-600);
+    padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
+  }
+
+  &[data-overlay-open] {
+    top: env(safe-area-inset-top, 0);
+    bottom: auto;
+    align-items: center;
+    padding: var(--spacing-300);
+  }
+
+  &[data-overlay-edge='bottom'] {
+    top: auto;
+    bottom: 0;
+    padding-bottom: calc(var(--spacing-300) + env(safe-area-inset-bottom, 0));
   }
 }
 
+/* The toast: a SOLID-FILLED CARD. Two records of the DS describe it and each gives half.
+
+   Shape and anatomy are the DS's toast molecule (components/extraction.md:466-472): icon 18px +
+   body (title 14px semibold, description 13px) + close X 18px, min 280px, max 380px,
+   --radius-400, --shadow-300. --radius-400 is the card and field corner (--radius-card), so a
+   toast sits in the same family as the card and the input beside it.
+
+   The fill is the live DS's `.n-toast` (live-ds-structural-diff-2026-09-04.md, 2.3): an opaque
+   ground with white text, against InlineBanner's pastel tint and hairline. That contrast is the
+   whole distinction: a toast interrupts, a banner is ambient. Do not reintroduce a tint or a
+   border here.
+
+   Not a pill. The live DS draws `.n-toast` at 999px around ONE line of text; every toast here
+   carries a title and a description, often an action, and a 999px corner on a box three or four
+   lines tall is a capsule that matches nothing else on the page (owner, 2026-12-28).
+
+   It hugs its message between the DS's two widths: the overlay is a flex column, so this box
+   shrink-to-fits on the cross axis. Do not give it `width: 100%`. */
 .toast {
+  // Every toast fill is dark (green, error, ink): its close and action take the inverse ring.
+  @include focus-ground(dark);
+
   pointer-events: auto;
-  width: 100%;
-  max-width: 420px;
-  border-radius: var(--radius-600);
-  padding: var(--spacing-300) var(--spacing-600);
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-300);
-  animation: slide-up 0.3s ease-out;
-  box-shadow: var(--shadow-400);
+  min-width: min(var(--width-toast-min), 100%);
+  max-width: min(var(--width-toast-max), 100%);
+  border-radius: var(--radius-card);
+  padding: var(--spacing-300) var(--spacing-400);
+  box-shadow: var(--shadow-300);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+
+  // DS motion table (extraction.md:465): --duration-400 is "modal entrance, toast slide-in".
+  animation: slide-down var(--duration-400) var(--easing-out);
+
+  @include breakpoint(lg) {
+    animation-name: slide-up;
+  }
 }
 
+/* Held behind an open dialog: still in the live region, so it is announced when it happens, but
+   not painted, not hit-testable and out of the way of the dialog (the global .sr-only idiom). */
+.held {
+  @include visually-hidden;
+
+  animation: none;
+}
+
+/* DS toast success is the BRAND green (--n-green-500), not the success ramp.
+   Only the banner uses the success ramp. */
 .success {
-  background: var(--color-success-100);
-  border: 1px solid var(--color-success-200);
+  background: var(--fill-primary);
 }
 
 .error {
-  background: var(--color-error-100);
-  border: 1px solid var(--color-error-200);
+  background: var(--fill-error);
 }
 
+/* The live DS ships `.n-toast-info { background: var(--n-neutral-900) }`, and it is right.
+   Success is already the brand green, so a primary-600 info toast sits 1.28:1 away from it —
+   the same hue, one ramp step apart, and a user cannot tell the two states apart at a glance.
+   The neutral ground is what makes info readable AS a different state. Being the one non-brand
+   surface in the set is the point, not a defect. */
+.info {
+  background: var(--surface-inverse);
+}
+
+/* A bare 18px glyph on the fill, level with the title's line. The old filled-circle icon badge
+   was banner language: a pale ground needs a chip, a solid one does not. */
 .icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
   flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-top: var(--spacing-50);
-  font-size: var(--font-size-500);
-  color: var(--color-white);
-}
-
-.iconSuccess {
-  background: var(--color-success-500);
-}
-
-.iconError {
-  background: var(--color-error-500);
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
 }
 
 .body {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .message {
-  margin: 0 0 var(--spacing-50);
-  font-size: var(--font-size-500);
-  font-weight: 600;
-}
-
-.messageSuccess {
-  color: var(--color-success-700);
-}
-
-.messageError {
-  color: var(--color-error-700);
+  margin: 0;
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
 }
 
 .description {
-  margin: 0;
-  font-size: var(--font-size-200);
-  line-height: 1.4;
-}
-
-.descriptionSuccess {
-  color: var(--color-success-700);
-}
-
-.descriptionError {
-  color: var(--color-error-700);
+  margin: var(--spacing-50) 0 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-300);
 }
 
 .subtitle {
   margin: var(--spacing-100) 0 0;
-  font-size: var(--font-size-200);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-300);
 }
 
-.subtitleSuccess {
-  color: var(--color-success-700);
-}
+/* The 44px target is taller than its 13px label; the negative margin gives the slack below the
+   label back, so the card's bottom padding reads the same as its top. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  margin-bottom: calc(var(--spacing-200) * -1);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-on-fill);
 
-.subtitleError {
-  color: var(--color-error-700);
-}
-
-.close {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: var(--spacing-100);
-  color: var(--color-neutral-600);
-  font-size: var(--font-size-800);
-  line-height: 1;
-  flex-shrink: 0;
-
-  &:hover {
-    color: var(--color-neutral-600);
-  }
+  // Always underlined; the line firms on hover. It used to dim to neutral-300, which read as
+  // "less available".
+  @include link-underline(prose);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
+  }
+}
+
+/* The dismiss control sits in the card's top right corner, the same 4px in from both edges: a
+   44px target pulled into the card's padding, so it never sets the card's height. */
+.close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
+  margin: calc(var(--spacing-200) * -1) calc(var(--spacing-300) * -1) calc(var(--spacing-200) * -1)
+    0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: var(--radius-circle);
+  color: var(--text-on-fill);
+  cursor: pointer;
+
+  > svg {
+    width: var(--size-icon-300);
+    height: var(--size-icon-300);
+  }
+
+  @include interactive-tint(inverse);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--border-on-fill);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--spacing-400) * -1));
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
 @keyframes slide-up {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(var(--spacing-400));
   }
 
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
   }
 }

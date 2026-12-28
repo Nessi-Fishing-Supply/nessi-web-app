@@ -1,39 +1,57 @@
+@use '@/styles/ds' as *;
+
 .link {
+  @include cluster(null, $justify: center);
+
   position: relative;
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   min-width: var(--min-touch-target);
   min-height: var(--min-touch-target);
-  color: var(--color-neutral-900);
+  border-radius: var(--radius-circle);
+  color: var(--text-primary);
   text-decoration: none;
 
-  &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-    border-radius: var(--spacing-100);
-  }
+  // An icon-only control: the quiet wash in its own ink, a white wash on the green bar (below).
+  // It had no hover at all.
+  @include interactive-tint;
+
+  // The ring follows the circle, the same shape as the account control beside it in the bar.
+  @include focus-ring;
 }
 
 .icon {
-  width: var(--spacing-700);
-  height: var(--spacing-700);
+  width: var(--size-icon-700);
+  height: var(--size-icon-700);
 }
 
 .badge {
+  @include cluster(null, $justify: center);
+
   position: absolute;
   top: var(--spacing-100);
   right: var(--spacing-100);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   min-width: var(--spacing-400);
   height: var(--spacing-400);
   padding: 0 var(--spacing-50);
-  background-color: var(--color-accent-500);
-  color: var(--color-neutral-900);
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-accent);
+  color: var(--text-primary);
   font-size: var(--font-size-100);
   font-weight: var(--font-weight-700);
-  line-height: 1;
-  border-radius: var(--spacing-300);
+  line-height: var(--line-height-none);
+}
+
+// White-on-green treatment for the TopBar; badge keeps accent-500 with neutral-900 text (5.6:1)
+.light {
+  color: var(--text-on-fill);
+
+  @include interactive-tint(inverse);
+
+  .icon {
+    opacity: var(--opacity-soft);
+  }
+
+  &:focus-visible {
+    outline-color: var(--surface-page);
+  }
 }

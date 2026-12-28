@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
+import Button from '@/components/controls/button';
+import RadioButton from '@/components/controls/radio-button';
 import BottomSheet from '@/components/layout/bottom-sheet';
 import { useToast } from '@/components/indicators/toast/context';
 import { FLAG_REASONS } from '@/features/flags/constants/reasons';
@@ -9,6 +11,16 @@ import { flagSchema } from '@/features/flags/validations/flag';
 import type { FlagReason, FlagTargetType } from '@/features/flags/types/flag';
 import styles from './flag-bottom-sheet.module.scss';
 
+/**
+ * DS overlay type #7 — "report listing (centered modal, radio options)"
+ * (`docs/design/v1/components/extraction.md:420`). This was the one overlay pointing the wrong way:
+ * a bottom sheet where the DS asks for a centered modal, which the owner's 2026-09-05 ruling
+ * reversed. The radio list `FLAG_REASONS` already renders is exactly what the DS describes.
+ *
+ * The component and its folder keep the `flag-bottom-sheet` name only because the barrel
+ * (`src/features/flags/index.ts`) and `flag-trigger` are outside this item's ownership — see the
+ * handoff note asking for the rename.
+ */
 interface FlagBottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
@@ -46,22 +58,22 @@ export default function FlagBottomSheet({
     onSuccess: () => {
       handleClose();
       showToast({
-        message: 'Report submitted',
+        message: 'Report Submitted',
         description: 'Thank you for helping keep Nessi safe.',
         type: 'success',
       });
     },
     onDuplicate: () => {
       showToast({
-        message: 'Already reported',
+        message: 'Already Reported',
         description: `You have already reported this ${targetType}.`,
         type: 'error',
       });
     },
     onError: () => {
       showToast({
-        message: 'Something went wrong',
-        description: 'Please try again later.',
+        message: 'Couldn’t send your report',
+        description: 'Try again in a few minutes.',
         type: 'error',
       });
     },
@@ -81,8 +93,8 @@ export default function FlagBottomSheet({
       await flagSchema.validate(formData);
     } catch {
       showToast({
-        message: 'Invalid report',
-        description: 'Please check your input and try again.',
+        message: 'Invalid Report',
+        description: 'Check your input and try again.',
         type: 'error',
       });
       return;
@@ -97,50 +109,27 @@ export default function FlagBottomSheet({
   const isNearLimit = descriptionLength > MAX_DESCRIPTION_LENGTH * 0.9;
   const isOverLimit = descriptionLength > MAX_DESCRIPTION_LENGTH;
   const isSubmitDisabled =
-    selectedReason === null ||
-    (isOther && descriptionLength === 0) ||
-    isOverLimit ||
-    submitFlag.isPending;
+    selectedReason === null || (isOther && descriptionLength === 0) || isOverLimit;
 
   return (
-    <BottomSheet title={`Report ${displayType}`} isOpen={isOpen} onClose={handleClose}>
-      <fieldset className={styles.fieldset}>
-        <legend className="sr-only">Why are you reporting this {targetType}?</legend>
-
-        <div className={styles.reasonList}>
-          {FLAG_REASONS.map((reason) => {
-            const inputId = `flag-reason-${reason.value}`;
-            const isSelected = selectedReason === reason.value;
-
-            return (
-              <label
-                key={reason.value}
-                htmlFor={inputId}
-                className={`${styles.reasonRow}${isSelected ? ` ${styles.reasonRowSelected}` : ''}`}
-              >
-                <input
-                  type="radio"
-                  id={inputId}
-                  name="flag-reason"
-                  value={reason.value}
-                  checked={isSelected}
-                  onChange={() => setSelectedReason(reason.value)}
-                  className={styles.radioInput}
-                />
-                <span className={styles.radioCircle} aria-hidden="true" />
-                <span className={styles.reasonContent}>
-                  <span className={styles.reasonName}>{reason.label}</span>
-                  <span className={styles.reasonDescription}>{reason.description}</span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+    <BottomSheet isOpen={isOpen} onClose={handleClose} title={`Report ${displayType}`}>
+      <RadioButton
+        name="flag-reason"
+        label={`Why are you reporting this ${targetType}?`}
+        hideLabel
+        variant="cards"
+        options={FLAG_REASONS.map(({ value, label, description }) => ({
+          value,
+          label,
+          description,
+        }))}
+        value={selectedReason ?? ''}
+        onChange={(next) => setSelectedReason(next as FlagReason)}
+      />
 
       <div className={styles.descriptionSection}>
         <label htmlFor="flag-description" className={styles.descriptionLabel}>
-          Additional details{isOther ? ' (required)' : ' (optional)'}
+          Additional Details{isOther ? ' (Required)' : ' (Optional)'}
         </label>
         <textarea
           id="flag-description"
@@ -163,15 +152,16 @@ export default function FlagBottomSheet({
       </div>
 
       <div className={styles.footer}>
-        <button
-          type="button"
-          className={styles.submitButton}
+        <Button
+          variant="primary"
+          size="lg"
+          fullWidth
+          loading={submitFlag.isPending}
           disabled={isSubmitDisabled}
-          aria-busy={submitFlag.isPending}
           onClick={handleSubmit}
         >
-          {submitFlag.isPending ? 'Submitting...' : 'Submit Report'}
-        </button>
+          Submit Report
+        </Button>
       </div>
     </BottomSheet>
   );

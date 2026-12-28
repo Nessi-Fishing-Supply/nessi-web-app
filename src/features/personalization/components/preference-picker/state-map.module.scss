@@ -1,0 +1,179 @@
+@use '@/styles/ds' as *;
+
+// How much a state has for sale, as an alpha of the brand green: three steps over the bare base.
+.map {
+  @include stack(var(--spacing-200));
+
+  [data-level='1'] {
+    --stock: var(--opacity-disabled);
+  }
+
+  [data-level='2'] {
+    --stock: var(--opacity-muted);
+  }
+
+  [data-level='3'] {
+    --stock: var(--opacity-soft);
+  }
+}
+
+// The frame holds the map's shape before the drawing arrives and clips the zoomed view.
+.frame {
+  position: relative;
+  aspect-ratio: 975 / 610;
+  overflow: hidden;
+}
+
+.drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+// The zoom is a transform on the drawing, so it eases with the app's media timing and is instant
+// under reduced motion like every other transition.
+.view {
+  transform-origin: 0 0;
+
+  @include motion(media, transform);
+}
+
+// Strokes are screen pixels at any zoom (non-scaling), in the panel's own ground so a border
+// reads as a gap between states.
+.state,
+.outline,
+.marker {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.state {
+  fill: var(--surface-sunken-strong);
+  stroke: var(--border-warm);
+  stroke-width: var(--border-width-hairline);
+  cursor: pointer;
+
+  &:not([data-level='0']) {
+    fill: var(--fill-primary);
+    fill-opacity: var(--stock);
+  }
+
+  // Keyboard focus: a heavy stroke in the ring color. Neighbors drawn later cover its outer half,
+  // so what shows is a ring just inside the state's own edge.
+  &:focus-visible {
+    outline: none;
+    stroke: var(--focus-ring-color);
+    stroke-width: var(--border-width-ring);
+  }
+}
+
+// Drawn over every state: the one under the pointer, and (heavier, darker) the chosen one.
+.outline,
+.marker {
+  fill: none;
+  pointer-events: none;
+}
+
+.outline {
+  stroke: var(--border-contrast);
+  stroke-width: var(--border-width-strong);
+
+  &[data-selected] {
+    stroke: var(--fill-dark);
+    stroke-width: var(--border-width-heavy);
+  }
+}
+
+// "You are here": a zero-length stroke with round caps is a dot that stays one size at any zoom.
+.marker {
+  stroke: var(--fill-accent);
+  stroke-width: var(--spacing-300);
+
+  &[data-halo] {
+    stroke: var(--surface-overlay);
+    stroke-width: var(--spacing-400);
+  }
+}
+
+// A state's name and count, above its top edge. It follows the zoom at the drawing's own pace.
+.label {
+  position: absolute;
+  z-index: var(--z-local-1);
+  padding: var(--spacing-100) var(--spacing-200);
+  border-radius: var(--radius-200);
+  background: var(--surface-inverse);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - var(--spacing-200)));
+
+  @include motion(media, (left, top));
+}
+
+// Chips for the Northeast's small states, docked in the Atlantic. From md: on a phone the frame
+// is too short for seven of them, and the State menu is the way to choose there.
+.callouts {
+  display: none;
+
+  @include breakpoint(md) {
+    position: absolute;
+    inset-inline-end: 0;
+    display: grid;
+    gap: var(--spacing-50);
+  }
+}
+
+.callout {
+  @include button-reset;
+
+  padding: var(--spacing-50) var(--spacing-200);
+  border: var(--hairline);
+  border-radius: var(--radius-200);
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+
+  @include hover {
+    border-color: var(--border-contrast);
+  }
+
+  &:not([data-level='0']) {
+    background: var(--surface-brand-soft);
+  }
+
+  &[data-selected] {
+    border-color: var(--fill-dark);
+    background: var(--fill-dark);
+    color: var(--text-on-fill);
+  }
+}
+
+.caption {
+  @include cluster(var(--spacing-300), space-between);
+
+  min-height: var(--min-touch-target);
+}
+
+.legend {
+  @include cluster(var(--spacing-200));
+  @include meta-text;
+
+  margin: 0;
+}
+
+.swatches {
+  display: flex;
+
+  span {
+    width: var(--spacing-300);
+    height: var(--spacing-300);
+    background: var(--fill-primary);
+    opacity: var(--stock);
+  }
+}

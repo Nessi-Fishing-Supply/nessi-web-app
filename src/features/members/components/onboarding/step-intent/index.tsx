@@ -8,7 +8,8 @@ import Button from '@/components/controls/button';
 import useOnboardingStore from '@/features/members/stores/onboarding-store';
 import type { OnboardingIntent } from '@/features/members/types/onboarding';
 
-import styles from './step-intent.module.scss';
+import StepShell from '@/features/members/components/onboarding/step-shell';
+import optionCard from '@/features/members/components/option-card/option-card.module.scss';
 
 const INTENT_OPTIONS: {
   value: OnboardingIntent;
@@ -19,13 +20,13 @@ const INTENT_OPTIONS: {
   {
     value: 'buyer',
     icon: <HiShoppingBag aria-hidden="true" />,
-    title: "I'm here to buy",
+    title: "I'm Here to Buy",
     description: 'Browse and purchase fishing gear from other anglers.',
   },
   {
     value: 'seller',
     icon: <HiCurrencyDollar aria-hidden="true" />,
-    title: 'I want to buy and sell',
+    title: 'I Want to Buy and Sell',
     description: 'List your gear for sale and shop from others.',
   },
 ];
@@ -72,21 +73,22 @@ export default function StepIntent() {
   };
 
   return (
-    <form className={styles.container} onSubmit={handleSubmit} noValidate>
-      <div className={styles.header}>
-        <button type="button" className={styles.back} onClick={prevStep}>
-          Back
-        </button>
-      </div>
-
-      <div className={styles.stepHeader}>
-        <h2 className={styles.stepTitle}>How do you plan to use Nessi?</h2>
-        <p className={styles.stepSubtitle}>
-          You can always change this later in your account settings.
-        </p>
-      </div>
-
-      <div className={styles.cards} role="radiogroup" aria-label="How do you plan to use Nessi?">
+    <StepShell
+      title="How do you plan to use Nessi?"
+      subtitle="You can change this any time in your account settings."
+      onBack={prevStep}
+      onSubmit={handleSubmit}
+      footer={
+        <Button type="submit" fullWidth disabled={!selected}>
+          Next
+        </Button>
+      }
+    >
+      <div
+        className={optionCard.cards}
+        role="radiogroup"
+        aria-label="How do you plan to use Nessi?"
+      >
         {INTENT_OPTIONS.map((option, index) => {
           const isSelected = selected === option.value;
           return (
@@ -95,26 +97,20 @@ export default function StepIntent() {
               ref={(el) => {
                 cardRefs.current[index] = el;
               }}
-              className={`${styles.card} ${isSelected ? styles.cardSelected : ''}`}
+              className={`${optionCard.card} ${isSelected ? optionCard.cardSelected : ''}`}
               role="radio"
               aria-checked={isSelected}
               tabIndex={isSelected || (!selected && index === 0) ? 0 : -1}
               onClick={() => handleSelect(option.value)}
               onKeyDown={(e) => handleKeyDown(e, index)}
             >
-              <span className={styles.cardIcon}>{option.icon}</span>
-              <span className={styles.cardTitle}>{option.title}</span>
-              <span className={styles.cardDescription}>{option.description}</span>
+              <span className={optionCard.cardIcon}>{option.icon}</span>
+              <span className={optionCard.cardTitle}>{option.title}</span>
+              <span className={optionCard.cardDescription}>{option.description}</span>
             </div>
           );
         })}
       </div>
-
-      <div className={styles.footer}>
-        <Button type="submit" fullWidth disabled={!selected}>
-          Next
-        </Button>
-      </div>
-    </form>
+    </StepShell>
   );
 }

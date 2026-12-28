@@ -1,0 +1,85 @@
+@use '@/styles/ds' as *;
+
+// One rod, left to right: butt cap, cork grip, reel seat, then the blank to the tip. Everything
+// is centered on one axis; the line and its hook hang from the tip into the space below, which
+// the margin reserves.
+.rod {
+  --rod-ink: var(--border-contrast);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--spacing-200);
+  margin-bottom: var(--spacing-900);
+  color: var(--rod-ink);
+}
+
+.butt {
+  flex: none;
+  width: var(--spacing-100);
+  height: 100%;
+  border-radius: var(--radius-100) 0 0 var(--radius-100);
+  background: var(--rod-ink);
+}
+
+// Cork: the warm sand of a chip's edge.
+.grip {
+  flex: none;
+  width: var(--spacing-1000);
+  height: 100%;
+  background: var(--border-warm);
+
+  @include breakpoint(md) {
+    width: var(--spacing-1100);
+  }
+}
+
+.seat {
+  flex: none;
+  width: var(--spacing-600);
+  height: calc(100% - var(--spacing-50));
+  border-radius: 0 var(--radius-100) var(--radius-100) 0;
+  background: var(--rod-ink);
+}
+
+// The blank tapers from three hairlines thick at the seat to one at the tip: a drawn taper
+// (`.taper`), stretched to the blank's length.
+.blank {
+  position: relative;
+  flex: 1;
+  height: var(--border-width-heavy);
+}
+
+.taper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--rod-ink);
+}
+
+// A guide: a small ring under the blank.
+.guide {
+  position: absolute;
+  top: 100%;
+  width: calc(var(--spacing-100) + var(--spacing-50));
+  height: calc(var(--spacing-100) + var(--spacing-50));
+  border: var(--border-width-hairline) solid var(--rod-ink);
+  border-radius: var(--radius-circle);
+  transform: translateX(-50%);
+}
+
+// The line off the tip, straight down, and the hook on the end of it.
+.drop {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--border-width-hairline);
+  height: var(--spacing-500);
+  background: var(--rod-ink);
+}
+
+.hook {
+  position: absolute;
+  top: 100%;
+  right: calc(-1 * var(--spacing-100));
+}

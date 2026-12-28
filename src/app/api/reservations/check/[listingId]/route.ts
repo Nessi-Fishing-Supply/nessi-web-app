@@ -9,6 +9,6 @@ export async function GET(req: Request, context: { params: Promise<{ listingId: 
     return NextResponse.json(result);
   } catch (error) {
     console.error('Error checking reservation status:', error);
-    return NextResponse.json({ error: 'Failed to check reservation status' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t check reservation status' }, { status: 500 });
   }
 }

@@ -1,19 +1,14 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
+// A focused flow on the plain page ground: the card is the only thing on it. (It used to sit on
+// a diagonal sand gradient tuned for the old page color.)
 .page {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   align-items: center;
   justify-content: center;
-  min-height: calc(100vh - 64px);
+  min-height: calc(100dvh - var(--shell-top-inset)); /* the minimal TopBar sets body.hasTopBar */
   padding: var(--spacing-400);
-  background: linear-gradient(
-    160deg,
-    var(--color-surface-100) 0%,
-    var(--color-surface-300) 50%,
-    var(--color-surface-100) 100%
-  );
-  position: relative;
 
   @include breakpoint(md) {
     padding: var(--spacing-900) var(--spacing-700);

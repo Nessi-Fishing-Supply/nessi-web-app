@@ -1,0 +1,85 @@
+@use '@/styles/ds' as *;
+
+.section {
+  @include stack(var(--spacing-400));
+}
+
+// Where "#reviews" stops when the page gives no offset of its own. The document's scroll padding
+// already clears the top bar (globals.scss); this is only air under it. (It used to add the bar's
+// height a second time, so the section landed lower than its siblings on the shop page.)
+.anchor {
+  scroll-margin-top: var(--spacing-400);
+}
+
+.header {
+  @include cluster(var(--spacing-200) var(--spacing-400), space-between, true);
+}
+
+.heading {
+  @include section-title;
+}
+
+.headingCount {
+  color: var(--text-secondary);
+}
+
+/* One column on a phone, two from md, three from xl. Reviews are prose: two across the page
+   column at xl would be 100-character lines, and three is the reading measure (443px a card at
+   1440). The first page is six, so the rows end full either way. */
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @include list-reset;
+
+  gap: var(--spacing-300);
+
+  // Two cards in a row end on one line, whichever of them has more to say.
+  > li {
+    display: flex;
+  }
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-400);
+  }
+
+  @include breakpoint(xl) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.more {
+  @include cluster(null, $justify: center, $align: null);
+}
+
+.error {
+  @include text-error(var(--font-size-400));
+}
+
+/* The empty-state anatomy at section scale: a doodle, a short serif line, one sentence. */
+.empty {
+  @include centered-state(var(--spacing-200));
+  @include surface-card($padding: var(--spacing-700) var(--spacing-400), $border: true);
+}
+
+.emptyIcon {
+  display: block;
+  width: var(--size-thumb-lg);
+  height: var(--size-thumb-lg);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-900);
+  color: var(--text-primary);
+}
+
+.emptyText {
+  @include meta-text(var(--font-size-500));
+
+  max-width: var(--width-prose);
+  margin: 0;
+  line-height: var(--line-height-400);
+}

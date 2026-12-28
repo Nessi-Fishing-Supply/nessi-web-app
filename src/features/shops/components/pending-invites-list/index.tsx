@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { useToast } from '@/components/indicators/toast/context';
-import Modal from '@/components/layout/modal';
+import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import Button from '@/components/controls/button';
 import Pill from '@/components/indicators/pill';
 import { useResendInvite, useRevokeInvite } from '@/features/shops/hooks/use-shop-invites';
 import { getRelativeTime } from '@/features/shops/utils/get-relative-time';
+import { copyText, inviteLink } from '@/features/shops/utils/copy-text';
 import type { ShopInviteWithInviter } from '@/features/shops/types/invite';
 import type { ShopRole } from '@/features/shops/types/permissions';
 import styles from './pending-invites-list.module.scss';
@@ -59,21 +60,47 @@ export default function PendingInvitesList({
     resendInvite.mutate(
       { shopId, inviteId: invite.id },
       {
-        onSuccess: () => {
-          showToast({
-            type: 'success',
-            message: 'Invitation resent',
-            description: `A new invite has been sent to ${invite.email}.`,
-          });
+        onSuccess: (result) => {
+          // Say what happened to the email, not what we hoped (audit SS-S10).
+          showToast(
+            result.emailSent
+              ? {
+                  type: 'success',
+                  message: 'Invitation Resent',
+                  description: `A new invite has been emailed to ${invite.email}.`,
+                }
+              : {
+                  type: 'error',
+                  message: 'We couldn’t email the invitation',
+                  description: `The invite is renewed. Use "Copy Link" and send it to ${invite.email} yourself.`,
+                },
+          );
         },
         onError: () => {
           showToast({
             type: 'error',
-            message: 'Failed to resend invitation',
-            description: 'Something went wrong. Please try again.',
+            message: 'Couldn’t resend invitation',
+            description: 'Check your connection and try again.',
           });
         },
       },
+    );
+  };
+
+  const handleCopy = async (invite: ShopInviteWithInviter) => {
+    const copied = await copyText(inviteLink(invite.token));
+    showToast(
+      copied
+        ? {
+            type: 'success',
+            message: 'Invite Link Copied',
+            description: `Send it to ${invite.email}. It works until the invite expires.`,
+          }
+        : {
+            type: 'error',
+            message: 'Couldn’t copy the link',
+            description: inviteLink(invite.token),
+          },
     );
   };
 
@@ -88,26 +115,29 @@ export default function PendingInvitesList({
         onSuccess: () => {
           showToast({
             type: 'success',
-            message: 'Invitation revoked',
+            message: 'Invitation Revoked',
             description: `The invitation to ${target.email} has been revoked.`,
           });
         },
         onError: () => {
           showToast({
             type: 'error',
-            message: 'Failed to revoke invitation',
-            description: 'Something went wrong. Please try again.',
+            message: 'Couldn’t revoke invitation',
+            description: 'Check your connection and try again.',
           });
         },
       },
     );
   };
 
+  // Nothing sent, nothing to show: the Members section already says how many places are taken.
+  if (!isLoading && !isError && invites.length === 0) return null;
+
   return (
-    <section className={styles.card} aria-labelledby="pending-invites-heading">
-      <h2 id="pending-invites-heading" className={styles.heading}>
-        Pending Invitations
-      </h2>
+    <div className={styles.block}>
+      <h3 id="pending-invites-heading" className={styles.heading}>
+        Invitations
+      </h3>
 
       {isLoading && (
         <p className={styles.stateMessage} role="status" aria-live="polite">
@@ -117,16 +147,12 @@ export default function PendingInvitesList({
 
       {isError && (
         <p className={styles.stateMessage} role="alert" aria-live="assertive">
-          Failed to load invitations. Please refresh and try again.
+          Couldn’t load invitations. Refresh and try again.
         </p>
       )}
 
-      {!isLoading && !isError && invites.length === 0 && (
-        <p className={styles.stateMessage}>No invitations sent yet.</p>
-      )}
-
       {!isLoading && !isError && invites.length > 0 && (
-        <ul className={styles.inviteList} aria-label="Pending invitations">
+        <ul className={styles.inviteList} aria-label="Pending Invitations">
           {invites.map((invite) => {
             const isExpired =
               invite.status !== 'accepted' &&
@@ -142,7 +168,7 @@ export default function PendingInvitesList({
                 <div className={styles.inviteInfo}>
                   <span className={styles.inviteEmail}>{invite.email}</span>
                   <div className={styles.inviteMeta}>
-                    <Pill color="secondary">{roleLabel}</Pill>
+                    <Pill color="default">{roleLabel}</Pill>
                     <Pill color={pillColor}>
                       {effectiveStatus.charAt(0).toUpperCase() + effectiveStatus.slice(1)}
                     </Pill>
@@ -152,12 +178,25 @@ export default function PendingInvitesList({
                   </div>
                 </div>
 
-                {isOwner && (
+                {isOwner && isActionable && (
                   <div className={styles.inviteActions}>
                     <Button
-                      style="secondary"
+                      variant="light"
+                      outline
+                      size="sm"
+                      onClick={() => handleCopy(invite)}
+                      ariaLabel={`Copy invite link for ${invite.email}`}
+                    >
+                      Copy Link
+                    </Button>
+                    <Button
+                      variant="light"
+                      outline
+                      size="sm"
                       onClick={() => handleResend(invite)}
-                      disabled={!isActionable || resendInvite.isPending}
+                      disabled={
+                        resendInvite.isPending && resendInvite.variables?.inviteId !== invite.id
+                      }
                       loading={
                         resendInvite.isPending && resendInvite.variables?.inviteId === invite.id
                       }
@@ -166,13 +205,11 @@ export default function PendingInvitesList({
                       Resend
                     </Button>
                     <Button
-                      style="danger"
+                      variant="danger"
+                      outline
+                      size="sm"
                       onClick={() => setRevokeTarget(invite)}
-                      disabled={
-                        invite.status === 'revoked' ||
-                        invite.status === 'accepted' ||
-                        revokeInvite.isPending
-                      }
+                      disabled={revokeInvite.isPending}
                       ariaLabel={`Revoke invitation to ${invite.email}`}
                     >
                       Revoke
@@ -185,30 +222,15 @@ export default function PendingInvitesList({
         </ul>
       )}
 
-      <Modal
+      <ConfirmationDialog
         isOpen={revokeTarget !== null}
         onClose={() => setRevokeTarget(null)}
-        ariaLabel="Confirm revoke invitation"
-      >
-        {revokeTarget !== null && (
-          <div className={styles.confirmModal}>
-            <h3 className={styles.confirmTitle}>Revoke invitation?</h3>
-            <p className={styles.confirmMessage}>
-              Are you sure you want to revoke the invitation to{' '}
-              <strong>{revokeTarget.email}</strong>? They will no longer be able to join this shop
-              using this invite link.
-            </p>
-            <div className={styles.confirmActions}>
-              <Button style="secondary" onClick={() => setRevokeTarget(null)}>
-                Cancel
-              </Button>
-              <Button style="danger" onClick={handleRevoke} loading={revokeInvite.isPending}>
-                Revoke Invitation
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
-    </section>
+        onConfirm={handleRevoke}
+        title="Revoke invitation?"
+        message={`The invite link sent to ${revokeTarget?.email ?? 'this person'} stops working. You can invite them again later.`}
+        confirmLabel="Revoke Invitation"
+        variant="destructive"
+      />
+    </div>
   );
 }

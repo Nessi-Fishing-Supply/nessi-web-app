@@ -1,0 +1,78 @@
+@use '@/styles/ds' as *;
+
+.root {
+  @include stack(var(--spacing-300));
+}
+
+.header {
+  @include section-header;
+}
+
+.title {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.seeAll {
+  @include cluster(null);
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-200);
+  margin-right: calc(var(--spacing-200) * -1);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  color: var(--text-brand);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-200);
+  }
+}
+
+// The list, the empty panel and the loading panel share one raised card.
+.list,
+.empty,
+.skeleton {
+  @include surface-card($padding: null, $border: true);
+}
+
+.list,
+.skeleton {
+  @include stack(var(--spacing-50));
+
+  padding: var(--spacing-100);
+}
+
+.list {
+  @include list-reset;
+
+  padding: var(--spacing-100);
+}
+
+////////////////////
+/// Loading state
+///
+/// Sits on the same raised card as the loaded list, with the row anatomy NotificationRow ships
+/// (icon circle, title line, description line), so nothing shifts or changes ground when the
+/// notifications arrive. The bone color and the breathe animation come from the shared Skeleton;
+/// this file no longer owns a second set of either.
+////////////////////
+
+.skeletonRow {
+  @include cluster(var(--spacing-300), $align: flex-start);
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-300) var(--spacing-400);
+}
+
+.skeletonLines {
+  @include stack(var(--spacing-200));
+
+  flex: 1;
+}

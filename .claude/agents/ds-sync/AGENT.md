@@ -80,7 +80,7 @@ docs/design-specs/
 
 ### Phase 2: Read Current Foundation
 
-Read all files in `src/styles/variables/`, `src/styles/mixins/`, and `src/styles/utilities/`. Parse every CSS custom property currently defined.
+Read `src/styles/tokens.scss` (the one token library), `src/styles/mixins/`, and `src/styles/utilities/`. Parse every CSS custom property currently defined.
 
 ### Phase 3: Generate Diff Report
 

@@ -1,35 +1,129 @@
+@use '@/styles/ds' as *;
+
+////////////////////
+/// Pill — Design System v1
+///
+/// A DS pill is a TINTED CHIP: a pale ground carrying dark ink, fully rounded, set in small
+/// uppercase. Only `shop` inverts to a solid fill with white text. It renders as an inline-flex
+/// <span> so it can sit inside a sentence.
+///
+/// Geometry is the DS's `pill-lg`: 11px uppercase, 12px of inline padding, 999px radius
+/// (docs/design/v1/components/extraction.md, Pills & Badges). 12px is `--spacing-300` exactly.
+/// The 22px height is the one number with no token of its own — DS `pill-lg` works out at ~23px
+/// from 5px padding plus a 13.2px line box — so it alone is composed from real steps (20 + 2).
+////////////////////
+
 .pill {
-  padding: var(--spacing-100) var(--spacing-300);
-  border-radius: var(--radius-100);
+  @include chip-label;
 
-  > p {
-    margin: auto;
-    font-size: var(--font-size-500);
-    color: var(--color-white);
-    text-align: center;
-  }
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  /* DS 22px. `min-height` rather than `height` so the chip grows instead of clipping
+     when the reader scales text up (WCAG 1.4.4). */
+  min-height: calc(var(--spacing-500) + var(--spacing-50));
+  padding-inline: var(--spacing-300);
+  border-radius: var(--radius-pill);
 }
 
+////////////////////
+/// DS variants
+///
+/// Every pairing below is measured against its own chip background. Uppercase 11px is small text,
+/// so the bar is 4.5:1 (WCAG 1.4.3), not 3:1.
+////////////////////
+
+/* 14.66:1 */
+.new {
+  background-color: var(--surface-raised);
+  color: var(--text-primary);
+  border: var(--border-width-field) solid var(--border-default);
+}
+
+/* 7.89:1 */
+.verygood {
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand);
+}
+
+/* 8.75:1. The well, not the page: a page-colored chip on a white card has no edge at all. */
+.good {
+  background-color: var(--surface-sunken);
+  color: var(--text-warm);
+}
+
+/* The DS pairs accent-500 ink with the accent-100 ground at 2.56:1, which fails AA outright.
+   Darkened to accent-800 — the first step down the ramp that clears 4.5:1 — at 6.28:1. */
+.fair {
+  background-color: var(--surface-accent-soft);
+  color: var(--text-accent);
+}
+
+/* 9.96:1 — the one DS variant that is a solid fill with white text. */
+.shop {
+  background-color: var(--fill-primary);
+  color: var(--text-on-fill);
+}
+
+/* 7.85:1 */
+.tag {
+  background-color: var(--surface-page);
+  color: var(--text-warm);
+  border: var(--hairline);
+}
+
+/* 7.89:1 */
+.active {
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand);
+  border: var(--border-width-field) solid var(--border-brand-soft);
+}
+
+////////////////////
+/// Semantic variants
+///
+/// Nessi's own set, kept because 25 call sites depend on it. Rebuilt from solid fills with white
+/// ink into tinted chips so they read as the same component as the DS set above. Each takes the
+/// LIGHTEST ramp step that still clears 4.5:1, so the hue stays legible as a hue.
+////////////////////
+
+/* 7.89:1 */
 .primary {
-  background-color: var(--color-primary-500);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand);
 }
 
+/* accent-500 is 2.56:1 on this ground and fails; accent-800 is 6.28:1. */
 .secondary {
-  background-color: var(--color-accent-500);
+  background-color: var(--surface-accent-soft);
+  color: var(--text-accent);
 }
 
+/* 5.51:1 */
 .error {
-  background-color: var(--color-error-500);
+  background-color: var(--surface-error);
+  color: var(--text-error);
 }
 
+/* 5.24:1 */
 .success {
-  background-color: var(--color-success-500);
+  background-color: var(--surface-success);
+  color: var(--text-success);
 }
 
+/* warning-500 is 3.62:1 on this ground and fails; warning-700 is 6.98:1. Edged in the warning
+   hairline: the pale ground is 1.06:1 on a white card, so without it the chip had no shape. */
 .warning {
-  background-color: var(--color-warning-500);
+  background-color: var(--surface-warning);
+  color: var(--text-warning);
+  border: var(--border-width-hairline) solid var(--border-warning);
 }
 
+/* 12.10:1. Bordered like the DS `tag`, since a neutral chip on the sand page has almost no
+   luminance step of its own to define its edge. */
 .default {
-  background-color: var(--color-neutral-500);
+  background-color: var(--surface-neutral);
+  color: var(--text-strong);
+  border: var(--hairline);
 }

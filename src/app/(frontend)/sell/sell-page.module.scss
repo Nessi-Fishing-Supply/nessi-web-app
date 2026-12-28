@@ -1,111 +1,226 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-.page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-800);
-  padding: var(--spacing-700) var(--spacing-page-sm);
-  max-width: 720px;
-  margin: 0 auto;
-
-  @include breakpoint(md) {
-    padding: var(--spacing-900) var(--spacing-page-md);
-    gap: var(--spacing-900);
-  }
-}
-
-// Hero
+/* ── Hero ───────────────────────────────────────────────────────── */
 
 .hero {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-300);
-  text-align: center;
-}
+  @include cluster(null, $align: flex-end);
 
-.heading {
-  font-size: var(--font-size-1300);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  margin: 0;
-  line-height: var(--line-height-200);
+  position: relative;
+  min-height: var(--height-hero-tall);
+  overflow: hidden;
+  isolation: isolate;
 
   @include breakpoint(md) {
-    font-size: var(--font-size-1400);
+    align-items: center;
   }
 }
 
-.subheading {
+.heroPhoto {
+  z-index: var(--z-local-under);
+}
+
+/* A translucent black film over photography is the sanctioned exception to the raw-value gate
+   (exceptions.md): a photograph is not a palette ground, and no alpha ramp is tokenized. This one
+   is heavier than the category plates because the image is a sunrise over open water — bright at
+   both edges, with no dark quarter for white text to sit in. */
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--film-hero-dense);
+
+  /* Flatter and heavier than the category plates. Those sit over a subject with dark ground
+     somewhere in frame; this is a sunrise over open water, bright from edge to edge, with a white
+     wake through the middle. Measured against a PURE WHITE photograph — the Phase 0 standard — the
+     first version of this gradient left the headline at 2.84:1 and the eyebrow at 1.64:1, because
+     it thinned to 34% right where the copy ends. Legibility wins over seeing more of the picture. */
+
+  @include breakpoint(md) {
+    background: var(--film-hero-dense-wide);
+  }
+}
+
+.heroInner {
+  @include stack(var(--spacing-400));
+
+  align-items: flex-start;
+  padding-block: var(--spacing-800);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-900);
+  }
+}
+
+.eyebrow {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-on-nav-accent);
+}
+
+.heroTitle {
+  @include display-title;
+
+  max-width: var(--measure-sm);
+  color: var(--text-on-fill-muted);
+
+  /* The italic tail, the same treatment the home hero and the footer use. Brand voice, not
+     decoration — the design system sets its own headlines this way. */
+  em {
+    display: block;
+    font-style: italic;
+    color: var(--text-on-nav-quiet);
+  }
+}
+
+.heroBody {
+  margin: 0;
+  max-width: var(--measure-md);
   font-size: var(--font-size-700);
-  color: var(--color-neutral-600);
-  margin: 0;
-  line-height: var(--line-height-300);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-800);
-  }
+  line-height: var(--line-height-400);
+  color: var(--text-on-nav);
 }
 
-// CTA
+/* A signed-in seller's version of the hero's ask: what is waiting for them, then the next
+   listing. Light on the dark scrim, like the rest of the hero copy. */
 
-.cta {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-300);
-  text-align: center;
-  background: var(--color-primary-100);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-700) var(--spacing-500);
+.sellerActions {
+  @include stack;
 
-  @include breakpoint(md) {
-    padding: var(--spacing-800) var(--spacing-700);
-  }
+  width: 100%;
+  max-width: var(--width-sell-actions);
 }
 
-.ctaHeading {
-  font-size: var(--font-size-1100);
-  font-weight: 700;
-  color: var(--color-primary-700);
-  margin: 0;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1200);
-  }
+.nextSteps {
+  @include list-reset;
+  @include stack(var(--spacing-200));
 }
 
-.ctaText {
+.nextStep {
+  @include section-header;
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-400);
+  border: var(--border-width-hairline) solid
+    color-mix(in srgb, var(--text-on-fill-muted) 35%, transparent);
+  border-radius: var(--radius-300);
+  background: color-mix(in srgb, var(--text-on-fill-muted) 10%, transparent);
   font-size: var(--font-size-600);
-  color: var(--color-primary-600);
-  margin: 0;
-  max-width: 480px;
-  line-height: var(--line-height-300);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-700);
-  }
-}
-
-.ctaButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--spacing-200) var(--spacing-600);
-  min-height: 44px;
-  background-color: var(--color-primary-500);
-  color: var(--color-white);
-  border-radius: var(--radius-200);
-  font-size: var(--font-size-600);
-  font-weight: 600;
+  font-weight: var(--font-weight-600);
+  color: var(--text-on-fill-muted);
   text-decoration: none;
-  transition: background-color var(--transition-color);
 
-  &:hover {
-    background-color: var(--color-primary-600);
-  }
+  // The white state layer over the row's own 10% film, like every control on a green ground.
+  @include interactive-surface(
+    color-mix(in srgb, var(--text-on-fill-muted) 10%, transparent),
+    $inverse: true
+  );
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    outline-offset: var(--focus-ring-offset);
   }
+}
+
+.sellerButtons {
+  @include cluster(var(--spacing-400), $wrap: true);
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-on-fill-muted);
+
+  @include link-underline(prose);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* ── Sections ───────────────────────────────────────────────────── */
+
+.sectionTitle {
+  @include section-title;
+}
+
+.sectionLead {
+  @include meta-text(var(--font-size-700));
+
+  margin: var(--spacing-300) 0 var(--spacing-600);
+  max-width: var(--measure-lg);
+  line-height: var(--line-height-400);
+}
+
+/* "What you keep": its heading on the page's left edge like the section above it, the calculator
+   held to the form measure. From lg the calculator stands beside the heading and its lead. */
+.split {
+  > * {
+    max-width: var(--width-prose);
+  }
+
+  @include breakpoint(lg) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--spacing-800);
+    align-items: start;
+
+    > * {
+      grid-column: 1;
+    }
+
+    > :last-child {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+}
+
+/* ── How a sale runs ────────────────────────────────────────────── */
+
+.steps {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-700);
+  margin-top: var(--spacing-700);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-800);
+  }
+}
+
+.step {
+  @include stack(var(--spacing-200));
+
+  padding-top: var(--spacing-400);
+  border-top: var(--border-width-strong) solid var(--border-brand);
+}
+
+.stepNumber {
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1100);
+  line-height: var(--line-height-100);
+
+  // A decorative 24px numeral (aria-hidden): the strong orange mark, not running text.
+  color: var(--fill-accent-strong);
+}
+
+.stepTitle {
+  @include card-title;
+}
+
+.stepBody {
+  @include meta-text(var(--font-size-700));
+
+  margin: 0;
+  line-height: var(--line-height-400);
 }

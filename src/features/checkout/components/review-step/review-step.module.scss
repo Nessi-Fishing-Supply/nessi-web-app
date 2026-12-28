@@ -1,0 +1,210 @@
+@use '@/styles/ds' as *;
+
+.review {
+  @include stack(var(--spacing-500));
+}
+
+.blockTitle {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+// Shipping to
+.shipTo {
+  @include stack(var(--spacing-200));
+  @include surface-card($radius: var(--radius-500), $border: true);
+}
+
+.shipToHead {
+  @include section-header(null);
+}
+
+.changeButton {
+  @include button-reset;
+
+  min-height: var(--min-touch-target);
+  min-width: var(--min-touch-target);
+  padding: 0 var(--spacing-200);
+  margin: calc(-1 * var(--spacing-300)) calc(-1 * var(--spacing-200));
+  border-radius: var(--radius-200);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand-strong);
+
+  @include link-underline(prose);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.address {
+  @include stack(null);
+
+  font-style: normal;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+}
+
+.addressName {
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+// Seller groups
+.groupsHead {
+  @include stack(var(--spacing-100));
+
+  margin-bottom: calc(-1 * var(--spacing-200));
+}
+
+.groupsNote {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+}
+
+.groups {
+  @include stack(var(--spacing-400));
+}
+
+.group {
+  @include surface-card($radius: var(--radius-500), $padding: null, $border: true);
+
+  overflow: hidden;
+}
+
+.sellerHead {
+  @include cluster(var(--spacing-200));
+  @include hairline(bottom);
+
+  padding: var(--spacing-300) var(--spacing-400);
+}
+
+.sellerLabel {
+  @include meta-text(var(--font-size-500));
+}
+
+.sellerFrom {
+  color: var(--text-secondary);
+}
+
+.sellerName {
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+}
+
+.lines {
+  @include list-reset;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: var(--size-thumb-line) minmax(0, 1fr) auto;
+  gap: var(--spacing-300);
+  align-items: start;
+  padding: var(--spacing-300) var(--spacing-400);
+
+  & + & {
+    border-top: var(--border-width-hairline) solid var(--border-faint);
+  }
+}
+
+.thumb {
+  position: relative;
+  width: var(--size-thumb-line);
+  height: var(--size-thumb-line);
+  border-radius: var(--radius-300);
+  overflow: hidden;
+  background-color: var(--surface-sunken);
+}
+
+.lineBody {
+  @include stack(var(--spacing-50));
+
+  min-width: 0;
+}
+
+.lineTitle {
+  @include line-clamp(2);
+
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+}
+
+.lineMeta {
+  @include meta-text(var(--font-size-400));
+}
+
+.priceChanged {
+  font-size: var(--font-size-400);
+  color: var(--text-warning);
+}
+
+.linePrice {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.delivery {
+  @include cluster(var(--spacing-200));
+  @include hairline(top);
+
+  padding: var(--spacing-300) var(--spacing-400);
+  background-color: var(--surface-sunken);
+  font-size: var(--font-size-500);
+}
+
+.deliveryIcon {
+  flex-shrink: 0;
+  font-size: var(--font-size-700);
+  color: var(--text-secondary);
+}
+
+.deliveryLabel {
+  flex: 1;
+  color: var(--text-strong);
+}
+
+.deliveryValue {
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.freeValue {
+  font-weight: var(--font-weight-600);
+  color: var(--text-success-strong);
+}
+
+// Pickup arrangement note: the body-copy ink that clears 4.5:1 on this surface.
+.pickupNote {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+  line-height: var(--line-height-300);
+}

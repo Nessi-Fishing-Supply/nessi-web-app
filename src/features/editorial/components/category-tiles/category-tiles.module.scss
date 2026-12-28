@@ -1,0 +1,199 @@
+@use '@/styles/ds' as *;
+
+/* Scrolls on a phone, settles into a row once there is room. `scroll-snap` rather than a carousel
+   library: native momentum, no JavaScript. */
+
+/* How much of a drawing's plate a tile shows. Whole: the plate fitted to the room the name
+   leaves. Above water, for Browse's short tile, which has no room for a whole plate and so shows
+   the part that matters, larger: from the subject's top (12 of the plate's 120 units, which are
+   drawn from -4) to just above its waterline (84), 72 units. What is under water is under the
+   name, and the rule over the name is the waterline, so the row keeps one horizon. */
+@mixin plate-whole {
+  --plate-top: 0;
+  --plate-height: 100%;
+  --tile-rule: transparent;
+  --art-line: var(--border-width-heavy);
+}
+
+@mixin plate-above-water {
+  --plate-top: calc(100% * -16 / 72);
+  --plate-height: calc(100% * 120 / 72);
+  --tile-rule: var(--border-brand-soft);
+
+  // A short tile's plate is small: the lighter of the two doodle weights.
+  --art-line: var(--border-width-strong);
+}
+
+.row {
+  @include plate-whole;
+  @include list-reset;
+  @include scroll-row;
+  @include snap-to-focus;
+
+  display: grid;
+  grid-auto-flow: column;
+
+  // 2.5 tiles across, never a whole number: the half tile at the edge is the cue that this row
+  // scrolls. Two gaps are visible at that width, so they come off before dividing.
+  grid-auto-columns: calc((100% - var(--spacing-300) * 2) / 2.5);
+  overscroll-behavior-x: contain;
+
+  // While it scrolls the row runs to the screen's edges, and a scroller clips on all four sides:
+  // the padding is the room a focused tile's ring needs, and the equal negative margin keeps
+  // every tile where it was.
+  margin: calc(var(--spacing-200) * -1) calc(var(--gutter-page-sm) * -1);
+  padding: var(--spacing-200) var(--gutter-page-sm);
+  scroll-padding-inline: var(--gutter-page-sm);
+
+  @include breakpoint(md) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    overflow-x: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+
+    // More than six categories: five across, so ten make two even rows and seven do not strand
+    // one tile on a second row of six.
+    &[data-dense='true'] {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  /* Browse: a short row above the results. It never stops part-way through a tile unless that
+     part is the cue that it scrolls: a phone shows 2.5 tiles and a tablet 5.5, and from lg every
+     tile is in view with nothing to scroll. `--tiles-lg` and `--tiles` are the column counts at
+     lg and from xl (index.tsx): ten categories make two rows of five at lg, where a tenth of the
+     column is too narrow for "Electronics", and one row of ten from xl. */
+  &[data-compact='true'] {
+    // The full set of ten; index.tsx sets both for the tiles it renders.
+    --tiles-lg: 5;
+    --tiles: 10;
+
+    @include plate-above-water;
+
+    @include breakpoint(md) {
+      grid-auto-flow: column;
+      grid-template-columns: none;
+      grid-auto-columns: calc((100% - var(--spacing-300) * 5) / 5.5);
+      overflow-x: auto;
+      margin-inline: calc(var(--gutter-page-md) * -1);
+      padding-inline: var(--gutter-page-md);
+      scroll-padding-inline: var(--gutter-page-md);
+    }
+
+    @include breakpoint(lg) {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(var(--tiles-lg), minmax(0, 1fr));
+      overflow-x: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+
+    @include breakpoint(xl) {
+      grid-template-columns: repeat(var(--tiles), minmax(0, 1fr));
+    }
+  }
+
+  // Two short rows at lg: the whole plate again, beside its name (`.tile`, `.art`).
+  &[data-rows='2'] {
+    @include breakpoint(lg) {
+      @include plate-whole;
+    }
+
+    @include breakpoint(xl) {
+      @include plate-above-water;
+    }
+  }
+}
+
+.item {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+
+// One link on the well's ground: the drawing, and under it the name in ink.
+.tile {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 4 / 5;
+
+  // The drawing's paper: a cream card (`CategoryArt` fills its shapes with it).
+  --art-ground: var(--surface-band);
+
+  border-radius: var(--radius-600);
+  overflow: hidden;
+  color: var(--text-primary);
+  text-decoration: none;
+  background-color: var(--art-ground);
+
+  @include interactive-surface(var(--surface-band));
+  @include focus-ring;
+
+  @include breakpoint(md) {
+    aspect-ratio: 1;
+  }
+
+  // Browse's row is short at every width; its two rows at lg are shorter still, so there the
+  // plate sits beside its name.
+  [data-compact='true'] & {
+    aspect-ratio: 4 / 3;
+  }
+
+  [data-rows='2'] & {
+    @include breakpoint(lg) {
+      flex-direction: row;
+      align-items: center;
+      aspect-ratio: 5 / 2;
+    }
+
+    @include breakpoint(xl) {
+      flex-direction: column;
+      align-items: stretch;
+      aspect-ratio: 4 / 3;
+    }
+  }
+}
+
+// The plate's window (see `plate-whole` and `plate-above-water`).
+.art {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+
+  > svg {
+    position: absolute;
+    inset: var(--plate-top) 0 auto;
+    width: auto;
+    height: var(--plate-height);
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  // Beside its name: a square at the tile's height, its waterline running on under the name.
+  [data-rows='2'] & {
+    @include breakpoint(lg) {
+      flex: none;
+      height: 100%;
+      aspect-ratio: 1;
+      overflow: visible;
+    }
+
+    @include breakpoint(xl) {
+      flex: 1 1 0;
+      height: auto;
+      aspect-ratio: auto;
+      overflow: hidden;
+    }
+  }
+}
+
+.label {
+  padding: var(--spacing-100) var(--spacing-200) var(--spacing-200);
+  border-top: var(--art-line) solid var(--tile-rule);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+  text-align: center;
+}

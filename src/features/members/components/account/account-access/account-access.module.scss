@@ -1,0 +1,30 @@
+@use '@/styles/ds' as *;
+
+// Sign-in: the account's email on the left, its two actions at the far end (under it on a phone).
+
+.row {
+  @include cluster(var(--spacing-300) var(--spacing-500), $justify: space-between, $wrap: true);
+}
+
+.text {
+  @include stack(null);
+
+  min-width: 0;
+}
+
+.label {
+  @include field-label;
+
+  margin: 0;
+}
+
+.value {
+  margin: var(--spacing-50) 0 0;
+  font-size: var(--font-size-700);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  @include cluster(var(--spacing-200), $wrap: true);
+}

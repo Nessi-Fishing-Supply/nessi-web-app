@@ -1,14 +1,27 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/context';
 import { getGuestCart } from '@/features/cart/utils/guest-cart';
 import { useMergeGuestCart } from '@/features/cart/hooks/use-cart';
+import { getCart } from '@/features/cart/services/cart';
+import { linesSavedEarlier, mergeNotice } from '@/features/cart/utils/merge-outcome';
+import useCartMergeStore from '@/features/cart/stores/cart-merge-store';
 import { useToast } from '@/components/indicators/toast/context';
 
+/**
+ * Merges the guest cart into the account's cart on sign-in (mounted once, in `SessionEffects`).
+ *
+ * The merged cart is fetched before the merge is reported finished, so checkout — which waits on
+ * `useCartMergeStore.merging` — never prices a cart from before the merge. If the account already
+ * held lines the guest did not choose, the store records a notice and `returnToCart`, and checkout
+ * sends the buyer back to the cart to see them rather than charging for them silently.
+ */
 export function useCartMerge(): void {
   const { user } = useAuth();
   const prevUserRef = useRef(user);
+  const queryClient = useQueryClient();
   const { mutate: mergeGuestCart } = useMergeGuestCart();
   const { showToast } = useToast();
 
@@ -22,37 +35,48 @@ export function useCartMerge(): void {
     if (guestItems.length === 0) return;
 
     const guestCount = guestItems.length;
+    const guestIds = guestItems.map((item) => item.listingId);
+    const store = useCartMergeStore.getState();
+    store.start();
 
     mergeGuestCart(guestItems, {
-      onSuccess: ({ merged }) => {
-        if (merged === guestCount) {
-          showToast({
-            message: 'Cart merged',
-            description: `${merged} item${merged === 1 ? '' : 's'} from your guest cart ${merged === 1 ? 'was' : 'were'} added.`,
-            type: 'success',
+      onSuccess: async ({ merged }) => {
+        let notice: string | null = null;
+        try {
+          const cart = await queryClient.fetchQuery({
+            queryKey: ['cart', user.id],
+            queryFn: getCart,
+            staleTime: 0,
           });
-        } else if (merged > 0) {
+          const saved = linesSavedEarlier(cart, guestIds);
+          notice = saved.length > 0 ? mergeNotice(saved) : null;
+        } catch {
+          // The merge itself worked; the cart page will load the cart on its own.
+        }
+        // A checkout opened before sign-in priced the guest's cart, not this one.
+        await queryClient.invalidateQueries({ queryKey: ['checkout', user.id] });
+        useCartMergeStore.getState().finish({ notice });
+
+        if (merged < guestCount) {
           const unavailable = guestCount - merged;
           showToast({
-            message: 'Cart partially merged',
-            description: `${merged} item${merged === 1 ? '' : 's'} added, ${unavailable} item${unavailable === 1 ? '' : 's'} no longer available.`,
-            type: 'success',
-          });
-        } else {
-          showToast({
-            message: 'Cart items unavailable',
-            description: 'Items in your guest cart are no longer available.',
-            type: 'error',
+            type: merged > 0 ? 'success' : 'error',
+            message: merged > 0 ? 'Some items didn’t carry over' : 'Cart Items Unavailable',
+            description:
+              merged > 0
+                ? `${unavailable} item${unavailable === 1 ? ' is' : 's are'} no longer available.`
+                : 'Items in your guest cart are no longer available.',
           });
         }
       },
       onError: () => {
+        useCartMergeStore.getState().fail();
         showToast({
-          message: 'Could not merge your guest cart',
-          description: 'Please try adding items again.',
+          message: 'Couldn’t merge your guest cart',
+          description: 'Try adding them again.',
           type: 'error',
         });
       },
     });
-  }, [user, mergeGuestCart, showToast]);
+  }, [user, mergeGuestCart, showToast, queryClient]);
 }

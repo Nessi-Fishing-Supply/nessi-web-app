@@ -1,0 +1,128 @@
+@use '@/styles/ds' as *;
+
+.hero {
+  // Controls here sit on a photo or a dark ground: every focus ring inside takes the inverse color.
+  @include focus-ground(dark);
+
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--height-hero);
+  overflow: hidden;
+  isolation: isolate;
+
+  // The ground under the photograph while it loads: dark, so the white headline over it reads
+  // from the first paint, not only once the hero image has arrived.
+  background-color: var(--surface-nav);
+
+  @include breakpoint(md) {
+    align-items: center;
+  }
+}
+
+.photo {
+  z-index: var(--z-local-under);
+}
+
+/* Plateau then fade. The copy sits ~32px off the base, so the scrim has to be at full strength
+   THERE rather than only at the very edge — a plain `to top` gradient is only opaque at the last
+   pixel row, which is how white text over a pale photograph ends up at 1:1 contrast.
+
+   A translucent BLACK film over photography is the sanctioned exception to the raw-value gate
+   (exceptions.md): a seller's photo is not a palette ground, and no alpha ramp is tokenized. */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--film-hero);
+
+  @include breakpoint(md) {
+    background: var(--film-hero-wide);
+  }
+}
+
+.inner {
+  @include stack;
+
+  align-items: flex-start;
+  padding-block: var(--spacing-700);
+
+  @include breakpoint(md) {
+    max-width: var(--width-page-max);
+    padding-block: var(--spacing-900);
+  }
+}
+
+.badges {
+  @include cluster;
+}
+
+.featured {
+  @include chip-label;
+
+  display: inline-flex;
+  align-items: center;
+  height: var(--spacing-600);
+  padding-inline: var(--spacing-300);
+  border-radius: var(--radius-pill);
+  background: var(--fill-accent);
+
+  // Near-black on the brand orange, not white: white measures 3.03:1 there, which is the defect
+  // Phase 0 found across every secondary button.
+  color: var(--text-primary);
+}
+
+.kicker {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-on-nav-accent);
+}
+
+.title {
+  margin: 0;
+  max-width: var(--measure-sm);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1400);
+  font-weight: var(--font-weight-400);
+  line-height: var(--line-height-100);
+  letter-spacing: var(--letter-spacing-100);
+  color: var(--text-on-fill-muted);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1500);
+    max-width: var(--measure-display);
+  }
+}
+
+.titleTail {
+  font-style: italic;
+  color: var(--text-on-nav-quiet);
+}
+
+.price {
+  @include cluster(var(--spacing-300), $align: baseline);
+
+  margin: 0;
+  font-size: var(--font-size-1300);
+  font-weight: var(--font-weight-700);
+  color: var(--text-on-fill-muted);
+}
+
+.priceNote {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-400);
+  color: var(--text-on-nav-quiet);
+}
+
+.footer {
+  @include cluster(var(--spacing-400), $wrap: true);
+
+  margin-top: var(--spacing-200);
+}
+
+.seller {
+  font-size: var(--font-size-600);
+  color: var(--text-on-nav-soft);
+}

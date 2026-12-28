@@ -17,10 +17,10 @@ export function orderDelivered({
 }: OrderDeliveredParams): EmailTemplate {
   const safeName = escapeHtml(buyerFirstName);
   const safeTitle = escapeHtml(listingTitle);
-  const orderUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders/${orderId}`;
+  const orderUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders?orderId=${orderId}`;
 
   const body = `
-    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Your order has been delivered</h2>
+    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Your Order Has Been Delivered</h2>
     <p style="margin: 0 0 16px; color: #374151; font-size: 16px; line-height: 1.6;">
       Hi ${safeName}, your order for <strong>${safeTitle}</strong> has been marked as delivered.
     </p>

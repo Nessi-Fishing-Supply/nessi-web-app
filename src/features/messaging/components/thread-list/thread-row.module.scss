@@ -1,37 +1,29 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
+// Rest on the overlay ground; hover is the warm state layer over it. The open conversation sits
+// on the sunken well with a brand edge: on the white ground a one-step lighter fill (what it
+// used to be) is the same white, and the open row could not be told from the rest.
 .row {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+  @include hairline(bottom);
+
+  min-height: var(--min-touch-target);
   padding: var(--spacing-300) var(--spacing-400);
-  min-height: 44px;
-  border-bottom: 1px solid var(--color-neutral-200);
   text-decoration: none;
   color: inherit;
-  background-color: var(--color-white);
-  transition: background-color 150ms ease;
+  background-color: var(--surface-overlay);
   cursor: pointer;
 
-  &:hover {
-    background-color: var(--color-neutral-100);
-  }
+  @include interactive-surface(var(--surface-overlay), '.active');
 
   &.active {
-    background-color: var(--color-neutral-100);
-
-    &:hover {
-      background-color: var(--color-neutral-150, var(--color-neutral-200));
-    }
+    background-color: var(--surface-sunken);
+    box-shadow: inset var(--border-width-heavy) 0 0 var(--fill-primary);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
-  }
-
-  @include breakpoint(md) {
-    padding: var(--spacing-400) var(--spacing-500);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
   }
 }
 
@@ -40,62 +32,71 @@
 }
 
 .content {
+  @include stack(var(--spacing-50));
+
   flex: 1;
   min-width: 0;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  margin-bottom: var(--spacing-50);
+.line {
+  @include cluster(var(--spacing-200));
+
+  min-width: 0;
 }
 
 .name {
+  @include truncate;
+
   font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
 
-.unread {
-  font-weight: var(--font-weight-600);
-}
-
-.preview {
-  display: block;
-  margin: 0;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.previewIcon {
-  flex-shrink: 0;
-  font-size: var(--font-size-600);
-}
-
-.meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--spacing-100);
-  flex-shrink: 0;
+  .unread & {
+    font-weight: var(--font-weight-700);
+  }
 }
 
 .timestamp {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-400);
+  @include meta-text(var(--font-size-400));
+
+  flex-shrink: 0;
+  margin-left: auto;
   white-space: nowrap;
 }
 
+// What the conversation is about: the listing's title (audit SB-S17).
+.listingTitle {
+  @include truncate;
+  @include meta-text(var(--font-size-400));
+
+  margin: 0;
+  font-weight: var(--font-weight-500);
+}
+
+.preview {
+  @include truncate;
+  @include meta-text(var(--font-size-500));
+
+  flex: 1;
+  margin: 0;
+
+  // Unread: the latest message steps up to the primary ink, with the name's weight above it.
+  .unread & {
+    color: var(--text-primary);
+    font-weight: var(--font-weight-500);
+  }
+}
+
+.previewIcon {
+  margin-right: var(--spacing-100);
+  font-size: var(--font-size-600);
+  vertical-align: text-bottom;
+}
+
 .dot {
-  display: block;
-  width: 8px;
-  height: 8px;
+  flex-shrink: 0;
+  width: var(--size-dot);
+  height: var(--size-dot);
   border-radius: var(--radius-circle);
-  background-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
 }

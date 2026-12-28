@@ -1,5 +1,8 @@
-import Image from 'next/image';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
+
+import { formatPrice } from '@/features/shared/utils/format';
 
 import styles from './message-node.module.scss';
 
@@ -13,15 +16,11 @@ interface ListingNodeProps {
   } | null;
 }
 
-function formatPrice(cents: number): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
-}
-
 export default function ListingNode({ metadata }: ListingNodeProps) {
   if (!metadata || !metadata.listing_id) {
     return (
       <div className={styles.listingNodeWrap}>
-        <div className={styles.listingNodeUnavailable}>Listing unavailable</div>
+        <div className={styles.listingNodeUnavailable}>Listing Unavailable</div>
       </div>
     );
   }
@@ -33,8 +32,8 @@ export default function ListingNode({ metadata }: ListingNodeProps) {
       <Link href={`/listing/${listing_id}`} className={styles.listingNode}>
         <div className={styles.listingNodeThumb}>
           {image_url ? (
-            <Image
-              src={image_url}
+            <Photo
+              {...listingThumbnail(image_url)!}
               alt={title ?? 'Listing'}
               fill
               sizes="60px"

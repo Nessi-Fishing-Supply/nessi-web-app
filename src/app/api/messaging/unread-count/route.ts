@@ -32,9 +32,9 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ count }, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to get unread count:', error);
+    console.error('Couldn’t get unread count:', error);
     return NextResponse.json(
-      { error: 'Failed to get unread count' },
+      { error: 'Couldn’t get unread count' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

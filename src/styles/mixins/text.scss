@@ -1,0 +1,45 @@
+////////////////////////
+/// Text treatments that are not headings
+////////////////////////
+///
+/// Signatures:
+///   @include truncate;                              one line, ellipsis, can shrink in a flex row
+///   @include line-clamp($lines);                    clamp to N lines with an ellipsis
+///   @include meta-text($size: var(--font-size-400)); quiet secondary text (dates, counts, helper)
+///   @include text-error($size: var(--font-size-500)); a page- or block-level error message
+///
+/// Headings live in typography.scss (page-title, section-title, card-title, …); field labels,
+/// helper and error text live in field.scss.
+
+/// One line with an ellipsis. `min-width: 0` lets it shrink inside a flex or grid row; without it
+/// a flex item's automatic minimum is its full text width and the ellipsis never appears.
+@mixin truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/// Clamp to `$lines` lines. The count is an argument, so it is not a literal in the module.
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+  line-clamp: $lines;
+}
+
+/// The quiet secondary line: a date, a count, a "Listed 3 days ago". 131 files wrote the same
+/// two declarations by hand, most with the raw neutral-700 instead of the semantic ink.
+@mixin meta-text($size: var(--font-size-400)) {
+  font-size: $size;
+  color: var(--text-secondary);
+}
+
+/// An error message that is not attached to a field: a failed load, a rejected action. Margins are
+/// zeroed because it is almost always a `<p>`. A field's own error uses `field-error`.
+@mixin text-error($size: var(--font-size-500)) {
+  margin: 0;
+  font-size: $size;
+  color: var(--text-error);
+}

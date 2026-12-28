@@ -1,11 +1,8 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+  @include list-reset;
+  @include stack(null);
 }
 
 .step {
@@ -14,85 +11,86 @@
 }
 
 .indicator {
-  display: flex;
-  flex-direction: column;
+  @include stack(null);
+
   align-items: center;
   flex-shrink: 0;
 }
 
+// The shared Stepper's circle size.
 .circle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-circle);
+  @include cluster(null, $justify: center);
+
   flex-shrink: 0;
+  width: var(--height-btn-xs);
+  height: var(--height-btn-xs);
+  border-radius: var(--radius-circle);
 
   .completed & {
-    background-color: var(--color-success-500);
+    background-color: var(--fill-success);
     border: none;
   }
 
   .active & {
-    background-color: var(--color-accent-500);
+    // accent-500 is 2.33-2.84:1 against the warm grounds this timeline sits on, under
+    // WCAG 1.4.11's 3:1 bar for a non-text indicator — and the accent-100 halo adds only
+    // 1.09:1, so the ACTIVE escrow step was the one marker in the sequence that did not
+    // read. accent-700 is 3.62:1 on the page and 4.41:1 on an overlay. The halo stays as
+    // decoration.
+    background-color: var(--fill-accent-strong);
     border: none;
-    box-shadow: 0 0 0 4px var(--color-accent-100);
+    box-shadow: 0 0 0 var(--border-width-ring) var(--surface-accent-soft);
   }
 
   .pending & {
     background-color: transparent;
-    border: 2px solid var(--color-neutral-300);
+    border: var(--border-width-strong) solid var(--border-default);
   }
 }
 
 .checkIcon {
-  width: 16px;
-  height: 16px;
-  color: var(--color-white);
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  color: var(--text-on-fill);
 }
 
 .stepIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-white);
+  @include cluster(null, $justify: center);
+
+  color: var(--text-on-fill);
 
   .pending & {
-    color: var(--color-neutral-400);
+    color: var(--icon-subtle);
   }
 
   svg {
-    width: 14px;
-    height: 14px;
+    width: var(--size-icon-100);
+    height: var(--size-icon-100);
   }
 }
 
 .line {
-  width: 2px;
   flex: 1;
+  width: var(--border-width-strong);
   min-height: var(--spacing-600);
   margin: var(--spacing-100) 0;
 
   .completed & {
-    background-color: var(--color-success-500);
+    background-color: var(--fill-success);
   }
 
-  .active & {
-    background-color: var(--color-neutral-200);
-  }
-
+  // The DS's stepper family draws its incomplete connector in sand-400, not a cold gray.
+  .active &,
   .pending & {
-    background-color: var(--color-neutral-200);
+    background-color: var(--surface-sunken);
   }
 }
 
 .content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  padding-bottom: var(--spacing-600);
+  @include stack(var(--spacing-100));
+
   padding-top: var(--spacing-50);
+  padding-bottom: var(--spacing-600);
 
   .step:last-child & {
     padding-bottom: 0;
@@ -100,27 +98,23 @@
 }
 
 .label {
-  font-size: var(--font-size-600);
-  font-weight: 600;
   margin: 0;
-  color: var(--color-neutral-900);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
 
+  // The old neutral-500 was 2.08-2.53:1 on the warm grounds.
   .pending & {
-    color: var(--color-neutral-500);
+    color: var(--text-secondary);
   }
 }
 
 .description {
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-600);
-  margin: 0;
+  @include meta-text(var(--font-size-500));
 
-  .pending & {
-    color: var(--color-neutral-400);
-  }
+  margin: 0;
 }
 
 .timestamp {
-  font-size: var(--font-size-300);
-  color: var(--color-neutral-500);
+  @include meta-text(var(--font-size-300));
 }

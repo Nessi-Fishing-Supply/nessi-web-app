@@ -46,9 +46,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: message }, { status: 409, headers: AUTH_CACHE_HEADERS });
     }
 
-    console.error('Failed to block member:', error);
+    console.error('Couldn’t block member:', error);
     return NextResponse.json(
-      { error: 'Failed to block member' },
+      { error: 'Couldn’t block member' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

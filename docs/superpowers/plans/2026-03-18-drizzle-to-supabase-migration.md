@@ -1,5 +1,9 @@
 # Drizzle/Neon to Supabase Migration — Implementation Plan
 
+> **Status: shipped 2026-03-18 — historical record.** This plan was executed and its work is on `main`. It is kept for provenance, not as instructions: the repo is the source of truth for how this feature behaves today. Do not build from it or re-run its tasks, and read the unticked `- [ ]` boxes as the plan as written, not as outstanding work.
+>
+> This is the migration that removed Drizzle ORM and renamed `profiles` to `members`. Anything elsewhere in `docs/` still describing Drizzle or a `profiles` table predates it.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace Drizzle ORM + Neon with Supabase for all data access and auth, using `@supabase/ssr` cookie-based sessions and Row Level Security.

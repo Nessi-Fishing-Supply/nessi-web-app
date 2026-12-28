@@ -1,0 +1,27 @@
+@use '@/styles/ds' as *;
+
+.button {
+  @include button-reset;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-200);
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-200);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-error);
+  border-radius: var(--radius-200);
+
+  @include link-underline;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--border-error-strong);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
+}

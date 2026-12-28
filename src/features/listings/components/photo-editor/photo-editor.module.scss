@@ -1,0 +1,170 @@
+@use '@/styles/ds' as *;
+
+.editor {
+  @include stack(var(--spacing-400));
+}
+
+.panel {
+  @include stack(var(--spacing-400));
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--font-size-600);
+  color: var(--text-primary);
+}
+
+// The three shapes buyers see. The card and the listing page share a row, their columns in the
+// proportion of their shapes (4:5) so they come out the same height; the wide strip runs under
+// them at the full width.
+.frames {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: var(--spacing-300);
+  align-items: start;
+
+  @include breakpoint(md) {
+    gap: var(--spacing-400);
+  }
+}
+
+.wideFrame {
+  grid-column: 1 / -1;
+}
+
+.tools {
+  @include cluster(var(--spacing-300));
+}
+
+.frameFigure {
+  @include stack(var(--spacing-200));
+
+  width: 100%;
+  margin: 0;
+}
+
+// A frame at the real shape of the place it stands for, cropping the photo exactly as the site
+// does. The fill is the placeholder while the photo decodes.
+.frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-300);
+  background-color: var(--surface-sunken);
+  cursor: grab;
+
+  // The finger drags the photo, not the dialog.
+  touch-action: none;
+  user-select: none;
+
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.framePhoto {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+// A plate on the photo saying it moves; gone while it is being moved.
+.frameHint {
+  @include chip-label(var(--font-size-200));
+
+  position: absolute;
+  left: 50%;
+  bottom: var(--spacing-200);
+  padding: var(--spacing-100) var(--spacing-300);
+  border-radius: var(--radius-pill);
+  background-color: var(--film-strong);
+  color: var(--text-on-fill);
+  transform: translateX(-50%);
+  pointer-events: none;
+
+  @include motion(control, opacity);
+
+  [data-dragging] > & {
+    opacity: 0;
+  }
+}
+
+.frameCaption {
+  @include stack(0);
+  @include meta-text(var(--font-size-500));
+
+  font-weight: var(--font-weight-600);
+}
+
+.frameNote {
+  font-weight: var(--font-weight-400);
+}
+
+.status {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-300);
+}
+
+// The crop tab's three live previews in one short row. The card and the listing page are in the
+// proportion of their shapes (4:5), so they are the same height; the wide strip gets what is left
+// and is half as tall, which keeps the two everyday shapes large enough to read on a phone.
+.previewBlock {
+  @include stack(var(--spacing-200));
+}
+
+.previewTitle {
+  @include micro-label;
+
+  margin: 0;
+}
+
+.previews {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 8fr);
+  gap: var(--spacing-200);
+  align-items: start;
+
+  @include breakpoint(md) {
+    gap: var(--spacing-300);
+  }
+}
+
+.preview {
+  @include stack(var(--spacing-100));
+
+  margin: 0;
+}
+
+.previewFrame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-200);
+  background-color: var(--surface-sunken);
+}
+
+// The whole photo behind the frame, sized and placed inline so the cropped part fills the frame.
+.previewPhoto {
+  position: absolute;
+
+  img {
+    object-fit: fill;
+  }
+}
+
+.previewCaption {
+  @include meta-text(var(--font-size-300));
+
+  text-align: start;
+}

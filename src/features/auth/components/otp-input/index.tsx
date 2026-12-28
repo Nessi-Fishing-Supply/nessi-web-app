@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { verifyOtp } from '@/features/auth/services/auth';
+import { OTP_LENGTH } from '@/features/auth/constants';
 import { acceptShopInvite } from '@/features/shops/services/shop-invites';
 import styles from './otp-input.module.scss';
 
@@ -12,10 +13,32 @@ interface OtpInputProps {
   onResend: () => Promise<void>;
   inviteToken?: string;
   onInviteAccepted?: (data: { shopName: string }) => void;
+  /**
+   * Adds that the same email carries a link. True where the link completes the same step
+   * (password reset): someone reading the email on their phone can tap instead of typing.
+   */
+  mentionLink?: boolean;
 }
 
-const OTP_LENGTH = 6;
 const RESEND_COOLDOWN_SECONDS = 60;
+
+/** The connection message `withTimeout` rejects with: shown as it is, never blamed on the code. */
+const CONNECTION_MESSAGE = 'Couldn’t reach Nessi. Check your connection and try again.';
+
+/**
+ * What a failed verification says. Supabase answers a wrong code and an expired one with the same
+ * error ("Token has expired or is invalid"), so only a message that says expired and nothing else
+ * is called expired; anything else is "didn't work", which is true either way.
+ */
+export function otpErrorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : '';
+  if (message === CONNECTION_MESSAGE) return CONNECTION_MESSAGE;
+  const lower = message.toLowerCase();
+  if (lower.includes('expired') && !lower.includes('invalid')) {
+    return 'Code expired. Request a new one.';
+  }
+  return 'That code didn’t work. Check it, or request a new one.';
+}
 
 const OtpInput: React.FC<OtpInputProps> = ({
   email,
@@ -24,6 +47,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
   onResend,
   inviteToken,
   onInviteAccepted,
+  mentionLink = false,
 }) => {
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
   const [error, setError] = useState<string | null>(null);
@@ -61,13 +85,10 @@ const OtpInput: React.FC<OtpInputProps> = ({
 
         onSuccess();
       } catch (err) {
-        const message =
-          err instanceof Error && err.message.toLowerCase().includes('expired')
-            ? 'Code expired. Please request a new one.'
-            : 'Invalid code. Please try again.';
-        setError(message);
+        setError(otpErrorMessage(err));
         setDigits(Array(OTP_LENGTH).fill(''));
-        setTimeout(() => inputRefs.current[0]?.focus(), 0);
+        // The boxes never unmounted, so the first one can take focus straight away.
+        inputRefs.current[0]?.focus();
       } finally {
         setIsVerifying(false);
       }
@@ -146,47 +167,49 @@ const OtpInput: React.FC<OtpInputProps> = ({
 
   return (
     <div className={styles.container}>
-      <p className={styles.emailText}>
-        Enter the code sent to <span className={styles.emailAddress}>{email}</span>
+      {/* One sentence says what happened and where: the dialog title already says "Check your
+          email", and the boxes say the rest. It also describes the digit group. */}
+      <p id="otp-instructions" className={styles.emailText}>
+        We sent an {OTP_LENGTH}-digit code to <span className={styles.emailAddress}>{email}</span>.
+        {mentionLink && ' You can also open the link in that email.'}
       </p>
 
-      <p id="otp-instructions" className={styles.instructions}>
-        Enter each digit of the 6-digit verification code below.
-      </p>
+      {/* The digit group stays mounted while the code is checked: swapping it for a status line
+          destroyed the focused box and dropped focus to <body> (audit A-M15a). The boxes go
+          read-only and the group busy; the status line is a persistent live region beside it. */}
+      <div
+        role="group"
+        aria-label="Verification Code"
+        aria-describedby="otp-instructions"
+        aria-busy={isVerifying}
+        className={styles.digitGroup}
+      >
+        {digits.map((digit, index) => (
+          <input
+            key={index}
+            ref={(el) => {
+              inputRefs.current[index] = el;
+            }}
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]"
+            maxLength={1}
+            value={digit}
+            readOnly={isVerifying}
+            aria-label={`Verification code digit ${index + 1} of ${OTP_LENGTH}`}
+            aria-invalid={hasError ? 'true' : 'false'}
+            className={`${styles.digitInput}${hasError ? ` ${styles.digitInputError}` : ''}`}
+            onChange={(e) => handleChange(index, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(index, e)}
+            onPaste={handlePaste}
+            autoComplete={index === 0 ? 'one-time-code' : 'off'}
+          />
+        ))}
+      </div>
 
-      {isVerifying ? (
-        <div className={styles.spinner} role="status" aria-live="polite">
-          Verifying code...
-        </div>
-      ) : (
-        <div
-          role="group"
-          aria-label="Verification code"
-          aria-describedby="otp-instructions"
-          className={styles.digitGroup}
-        >
-          {digits.map((digit, index) => (
-            <input
-              key={index}
-              ref={(el) => {
-                inputRefs.current[index] = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]"
-              maxLength={1}
-              value={digit}
-              aria-label={`Verification code digit ${index + 1} of ${OTP_LENGTH}`}
-              aria-invalid={hasError ? 'true' : 'false'}
-              className={`${styles.digitInput}${hasError ? ` ${styles.digitInputError}` : ''}`}
-              onChange={(e) => handleChange(index, e.target.value)}
-              onKeyDown={(e) => handleKeyDown(index, e)}
-              onPaste={handlePaste}
-              autoComplete={index === 0 ? 'one-time-code' : 'off'}
-            />
-          ))}
-        </div>
-      )}
+      <div className={styles.spinner} role="status" aria-live="polite">
+        {isVerifying ? 'Verifying code...' : ''}
+      </div>
 
       <input
         ref={hiddenInputRef}
@@ -196,7 +219,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
         tabIndex={-1}
         aria-hidden="true"
         onChange={handleHiddenInputChange}
-        style={{ position: 'absolute', opacity: 0, pointerEvents: 'none', width: 0, height: 0 }}
+        className="sr-only"
       />
 
       {error && (
@@ -207,7 +230,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
 
       <div className={styles.resendContainer}>
         {cooldown > 0 ? (
-          <span className={styles.cooldownText}>Resend code in {cooldown}s</span>
+          <span className={styles.cooldownText}>Resend Code in {cooldown}s</span>
         ) : (
           <button
             type="button"
@@ -215,7 +238,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
             onClick={handleResend}
             disabled={cooldown > 0}
           >
-            Resend code
+            Resend Code
           </button>
         )}
       </div>

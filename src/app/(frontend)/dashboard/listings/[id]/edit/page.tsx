@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { canManageListing } from '@/libs/shop-permissions';
 import { notFound } from 'next/navigation';
 import { getListingByIdServer } from '@/features/listings/services/listing-server';
 import { createClient } from '@/libs/supabase/server';
@@ -38,7 +39,7 @@ export default async function EditListingPage({ params }: { params: Promise<{ id
     notFound();
   }
 
-  if (listing.seller_id !== user.id) {
+  if (!(await canManageListing(user.id, listing))) {
     redirect('/');
   }
 

@@ -1,82 +1,30 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Dashboard Layout — responsive sidebar + main
-   Mobile: no sidebar, full-width content
-   Tablet (md): slim icon-only sidebar (64px)
-   Desktop (lg+): full sidebar with labels (240px)
+   Dashboard Layout
+   < lg: single column, document scroll (the detail TopBar + pill are the chrome;
+         no min-height so the messages shell can size itself to one viewport)
+   lg+:  sticky SideNav + content row, at least one viewport under the TopBar
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .dashboardLayout {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background: var(--color-surface-100);
+  @include stack(null);
 
-  @include breakpoint(md) {
+  background: var(--surface-page);
+
+  /* One frame with the top bar: both read the page measure, so the bar's wordmark and its Sell
+     button stand at the same edges as this frame, the wordmark over the navigation's icons and
+     Sell over the page's right edge. */
+  @include breakpoint(lg) {
     flex-direction: row;
+    width: 100%;
+    max-width: var(--width-page-max);
+    min-height: calc(100dvh - var(--shell-top-inset));
+    margin-inline: auto;
   }
 }
 
 .mainContent {
   flex: 1;
   min-width: 0;
-  overflow-y: auto;
-
-  @include breakpoint(md) {
-    height: 100vh;
-  }
-}
-
-.page {
-  max-width: 720px;
-  padding: var(--spacing-600) var(--spacing-300);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-600);
-  }
-}
-
-.header {
-  margin-bottom: var(--spacing-700);
-}
-
-.title {
-  font-size: var(--font-size-1000);
-}
-
-.contextHint {
-  color: var(--color-neutral-500);
-  font-size: var(--font-size-500);
-  margin-top: var(--spacing-50);
-}
-
-.ctaGrid {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-400);
-  margin-bottom: var(--spacing-700);
-
-  @include breakpoint(md) {
-    flex-direction: row;
-  }
-}
-
-.sellerSection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  margin-bottom: var(--spacing-700);
-}
-
-.sellerHeading {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-  margin: 0;
-}
-
-.shopPlaceholder {
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-600);
-  margin-bottom: var(--spacing-700);
 }

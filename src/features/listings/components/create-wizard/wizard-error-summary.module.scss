@@ -1,0 +1,22 @@
+@use '@/styles/ds' as *;
+
+.summary {
+  @include surface-card(var(--surface-error), $padding: var(--spacing-300) var(--spacing-400));
+
+  margin-bottom: var(--spacing-500);
+  border: var(--border-width-hairline) solid var(--border-error-soft);
+  color: var(--text-error);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+}
+
+.list {
+  margin: var(--spacing-100) 0 0;
+  padding-left: var(--spacing-500);
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+}

@@ -1,0 +1,74 @@
+@use '@/styles/ds' as *;
+
+.wrap {
+  @include stack(var(--spacing-200));
+}
+
+.list {
+  @include list-reset;
+  @include stack(null);
+  @include surface-card($padding: null, $border: true);
+
+  > li + li {
+    @include hairline(top);
+  }
+}
+
+.row {
+  @include stack(var(--spacing-100));
+
+  padding: var(--spacing-300) var(--spacing-400);
+  color: inherit;
+  text-decoration: none;
+
+  // A row: the warm state layer over the panel's ground, and the title underlines (below).
+  @include interactive-surface;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+}
+
+.top {
+  @include section-header;
+}
+
+.title {
+  @include truncate;
+
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+
+  @include link-underline($from: '.row');
+}
+
+.next {
+  @include meta-text(var(--font-size-500));
+
+  line-height: var(--line-height-400);
+}
+
+.empty {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+}
+
+.link {
+  @include cluster(null);
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+
+  @include link-underline(prose);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}

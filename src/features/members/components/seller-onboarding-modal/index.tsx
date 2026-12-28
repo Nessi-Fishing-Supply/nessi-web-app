@@ -3,11 +3,14 @@
 import React, { useState, useRef } from 'react';
 import { HiUser, HiOfficeBuilding } from 'react-icons/hi';
 
+import Link from 'next/link';
 import Modal from '@/components/layout/modal';
 import Button from '@/components/controls/button';
+import Checkbox from '@/components/controls/checkbox';
 import { useToast } from '@/components/indicators/toast/context';
 import { useUpdateMember } from '@/features/members/hooks/use-member';
 
+import optionCard from '@/features/members/components/option-card/option-card.module.scss';
 import styles from './seller-onboarding-modal.module.scss';
 
 interface SellerOnboardingModalProps {
@@ -28,14 +31,14 @@ const SELLER_OPTIONS: {
   {
     value: 'free',
     icon: <HiUser aria-hidden="true" />,
-    title: 'Sell on your profile',
-    description: 'List items for free with basic features. Great for casual sellers.',
+    title: 'Sell on Your Profile',
+    description: 'List under your own name. Nothing to set up.',
   },
   {
     value: 'shop',
     icon: <HiOfficeBuilding aria-hidden="true" />,
-    title: 'Create a shop',
-    description: 'Premium features, custom branding, and unlimited listings.',
+    title: 'Create a Shop',
+    description: 'A free shop page with its own name and banner, and a team of up to five.',
   },
 ];
 
@@ -106,16 +109,16 @@ export default function SellerOnboardingModal({
       {
         onSuccess: () => {
           showToast({
-            message: 'Welcome, seller!',
-            description: "You're all set to start listing your gear.",
+            message: 'Selling Is On',
+            description: 'List your first piece of gear whenever you’re ready.',
             type: 'success',
           });
           onComplete('free');
         },
         onError: () => {
           showToast({
-            message: 'Something went wrong',
-            description: 'Please try again.',
+            message: 'Couldn’t turn on selling',
+            description: 'Check your connection and try again.',
             type: 'error',
           });
         },
@@ -128,43 +131,42 @@ export default function SellerOnboardingModal({
       {step === 1 && (
         <div className={styles.container}>
           <h2 id="seller-onboarding-heading" className={styles.heading}>
-            Start selling on Nessi
+            Start Selling on Nessi
           </h2>
 
-          <div className={styles.body}>
-            <p className={styles.bodyText}>
-              Nessi is a community marketplace for fishing gear. When you become a seller, you can
-              list your used or new tackle, rods, reels, and more — reaching buyers across the
-              country.
-            </p>
-            <p className={styles.bodyText}>
-              All transactions are processed securely through our payment system. Funds are held
-              until the buyer confirms receipt, protecting both parties.
-            </p>
-            <p className={styles.bodyText}>
-              As a seller, you are responsible for accurate item descriptions, fair pricing, and
-              shipping within the agreed timeframe. Misrepresenting items may result in account
-              suspension.
-            </p>
-            <p className={styles.bodyText}>
-              Ready to get started? Choose how you want to sell — list on your profile for free or
-              set up a full shop with premium features.
-            </p>
-          </div>
+          {/* Three lines in the /sell voice: what it costs, where the money is, what you owe the
+              buyer. The second is the one nothing else said: payouts are not open yet. */}
+          <ul className={styles.points}>
+            <li className={styles.bodyText}>
+              <strong>Six percent when it sells</strong> (99&cent; under $15). Nothing to list,
+              nothing monthly.
+            </li>
+            <li className={styles.bodyText}>
+              <strong>Nessi holds the buyer’s payment</strong> until the gear arrives as described.
+              Payouts to your bank are coming soon; until then, your completed sales wait for you
+              here.
+            </li>
+            <li className={styles.bodyText}>
+              <strong>You describe it honestly</strong> and ship it promptly, or arrange the pickup.
+            </li>
+          </ul>
 
-          <div className={styles.termsRow}>
-            <input
-              id="seller-terms-checkbox"
-              type="checkbox"
-              checked={termsAccepted}
-              onChange={(e) => setTermsAccepted(e.target.checked)}
-              aria-required="true"
-              className={styles.checkbox}
-            />
-            <label htmlFor="seller-terms-checkbox" className={styles.termsLabel}>
-              I agree to Nessi&apos;s seller terms and marketplace policies
-            </label>
-          </div>
+          <Checkbox
+            name="seller-terms"
+            id="seller-terms-checkbox"
+            isRequired
+            checked={termsAccepted}
+            onChange={setTermsAccepted}
+            label={
+              <>
+                I agree to the{' '}
+                <Link href="/terms#selling" target="_blank" className={styles.termsLink}>
+                  seller terms
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </Link>
+              </>
+            }
+          />
 
           <div className={styles.footer}>
             <Button fullWidth disabled={!termsAccepted} onClick={handleNext}>
@@ -177,7 +179,7 @@ export default function SellerOnboardingModal({
       {step === 2 && (
         <div className={styles.container}>
           <div className={styles.backRow}>
-            <button type="button" className={styles.back} onClick={handleBack}>
+            <button type="button" className={optionCard.back} onClick={handleBack}>
               Back
             </button>
           </div>
@@ -186,7 +188,7 @@ export default function SellerOnboardingModal({
             How do you want to sell?
           </h2>
 
-          <div className={styles.cards} role="radiogroup" aria-label="How do you want to sell?">
+          <div className={optionCard.cards} role="radiogroup" aria-label="How do you want to sell?">
             {SELLER_OPTIONS.map((option, index) => {
               const isSelected = selected === option.value;
               return (
@@ -195,16 +197,16 @@ export default function SellerOnboardingModal({
                   ref={(el) => {
                     cardRefs.current[index] = el;
                   }}
-                  className={`${styles.card} ${isSelected ? styles.cardSelected : ''}`}
+                  className={`${optionCard.card} ${isSelected ? optionCard.cardSelected : ''}`}
                   role="radio"
                   aria-checked={isSelected}
                   tabIndex={isSelected || (!selected && index === 0) ? 0 : -1}
                   onClick={() => handleSelect(option.value)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                 >
-                  <span className={styles.cardIcon}>{option.icon}</span>
-                  <span className={styles.cardTitle}>{option.title}</span>
-                  <span className={styles.cardDescription}>{option.description}</span>
+                  <span className={optionCard.cardIcon}>{option.icon}</span>
+                  <span className={optionCard.cardTitle}>{option.title}</span>
+                  <span className={optionCard.cardDescription}>{option.description}</span>
                 </div>
               );
             })}
@@ -217,7 +219,7 @@ export default function SellerOnboardingModal({
               loading={updateMember.isPending}
               onClick={handleGetStarted}
             >
-              Get started
+              Get Started
             </Button>
           </div>
         </div>

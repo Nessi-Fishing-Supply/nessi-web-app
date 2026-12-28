@@ -1,0 +1,221 @@
+@use '@/styles/ds' as *;
+
+// DS "Stepper & Progress" (docs/design/v1/components/extraction.md):
+// Completed = green circle + checkmark, Active = green circle + number + glow ring,
+// Upcoming = bordered circle + grey number. Labels on desktop, numbers on mobile.
+// Connecting lines 2px, green for completed, sand-400 for pending.
+
+.nav {
+  width: 100%;
+  padding: var(--spacing-300) 0;
+}
+
+.list {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+
+  @include list-reset;
+
+  position: relative;
+}
+
+.item {
+  @include stack(null);
+
+  align-items: center;
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+
+// 2px rule between two steps, anchored to the center of the 44px circle slot.
+.connector {
+  position: absolute;
+  top: calc(var(--min-touch-target) / 2);
+  right: 50%;
+  left: calc(-50% + (var(--min-touch-target) / 2));
+  height: var(--border-width-strong);
+
+  // A pending connector is a line, so it takes the hairline's color: the well's fill (the DS's
+  // sand-400) is 1.17:1 on the Paper page and 1.03:1 on the band, where it disappeared.
+  background-color: var(--border-default);
+  z-index: 0;
+}
+
+// Both the static and the clickable circle occupy a 44px slot so the geometry —
+// and the connector's anchor — is identical either way. Accessibility outranks
+// the DS's 28px pip: the visual circle stays 28/32px inside a real tap target.
+.circle,
+.circleButton {
+  position: relative;
+  z-index: 1;
+
+  @include cluster(null, $justify: center);
+
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: var(--height-btn-xs);
+    height: var(--height-btn-xs);
+    border-radius: var(--radius-circle);
+    border: var(--border-width-strong) solid var(--border-control);
+
+    // The wizard header behind this is --surface-raised, so the pip takes the
+    // lighter --surface-overlay and reads as sitting on top of it.
+    background-color: var(--surface-overlay);
+
+    @include motion(surface);
+  }
+
+  @include breakpoint(md) {
+    &::before {
+      width: var(--size-icon-700);
+      height: var(--size-icon-700);
+    }
+  }
+}
+
+.circleButton {
+  cursor: pointer;
+
+  // Round at rest, so the ring and the state layer both follow the circle.
+  border-radius: var(--radius-circle);
+}
+
+.number,
+.checkIcon {
+  position: relative;
+  z-index: 1;
+}
+
+.number {
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-600);
+
+  // neutral-500 is 2.53:1 on the pip's --surface-overlay fill; neutral-700 is 7.63:1.
+  color: var(--text-secondary);
+  line-height: var(--line-height-none);
+}
+
+.checkIcon {
+  width: var(--size-icon-100);
+  height: var(--size-icon-100);
+  color: var(--text-on-fill);
+
+  @include breakpoint(md) {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+  }
+}
+
+// DS: labels on desktop, numbers on mobile.
+.label {
+  display: none;
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-200);
+
+  // neutral-500 is 2.33:1 on the --surface-raised header; neutral-700 is 7.01:1.
+  color: var(--text-secondary);
+  text-align: center;
+  white-space: nowrap;
+
+  @include breakpoint(md) {
+    display: block;
+  }
+}
+
+.completed {
+  .connector {
+    background-color: var(--fill-primary);
+  }
+
+  .circle::before,
+  .circleButton::before {
+    border-color: var(--border-brand);
+    background-color: var(--fill-primary);
+  }
+
+  .label {
+    color: var(--text-brand);
+  }
+}
+
+.current {
+  .circle::before,
+  .circleButton::before {
+    border-color: var(--border-brand);
+    box-shadow: 0 0 0 var(--border-width-heavy)
+      color-mix(in srgb, var(--border-brand) 15%, transparent);
+  }
+
+  .number {
+    color: var(--text-brand);
+  }
+
+  .label {
+    color: var(--text-brand);
+    font-weight: var(--font-weight-600);
+  }
+}
+
+// An upcoming step is not disabled, so its number holds the same 4.5:1 floor as the rest.
+.upcoming {
+  .circle::before,
+  .circleButton::before {
+    border-color: var(--border-control);
+  }
+}
+
+// A step the flow jumps over (checkout's address for a pickup order): settled, not pending. A
+// solid sunken pip with a dash, a quiet rule into it, and "Not needed" (or the flow's reason)
+// under the label; its name says "not needed". It used to be a dashed empty ring, which read as
+// a step still to do.
+.skipped {
+  .circle::before,
+  .circleButton::before {
+    border-color: var(--border-default);
+    background-color: var(--surface-sunken);
+  }
+
+  .label {
+    color: var(--text-secondary);
+  }
+}
+
+.skipIcon {
+  position: relative;
+  z-index: 1;
+  width: var(--size-icon-100);
+  height: var(--size-icon-100);
+  color: var(--text-secondary);
+
+  @include breakpoint(md) {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+  }
+}
+
+.skipNote {
+  display: block;
+
+  @include meta-text(var(--font-size-200));
+}
+
+/* Applied to every step when the Stepper is given `onStepClick`. Without a rule, a step you can
+   click looked and behaved exactly like one you cannot — no pointer, no hover, no focus ring.
+   The state layer is on the round button, not the step's column: a pressed step used to show a
+   rectangle behind the circle. */
+
+.clickable .circleButton {
+  border-radius: var(--radius-circle);
+
+  @include interactive-tint;
+}

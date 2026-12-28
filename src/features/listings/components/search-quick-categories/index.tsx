@@ -20,10 +20,8 @@ export default function SearchQuickCategories({ onSelect }: SearchQuickCategorie
               <button
                 type="button"
                 className={styles.chip}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  onSelect(entry.value);
-                }}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onSelect(entry.value)}
               >
                 <Icon className={styles.chipIcon} aria-hidden="true" />
                 <span>{entry.label}</span>

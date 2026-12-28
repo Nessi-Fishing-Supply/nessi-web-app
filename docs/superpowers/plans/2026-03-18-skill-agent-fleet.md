@@ -1,5 +1,7 @@
 # Nessi Skill & Agent Fleet — Implementation Plan
 
+> **Status: shipped 2026-03-18 — historical record.** This plan was executed and its work is on `main`. It is kept for provenance, not as instructions: the repo is the source of truth for how this feature behaves today. Do not build from it or re-run its tasks, and read the unticked `- [ ]` boxes as the plan as written, not as outstanding work.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a fleet of skills and agents that give Nessi's Conductor pipeline design intelligence, marketplace domain expertise, and development acceleration — replacing the need for design comps entirely.

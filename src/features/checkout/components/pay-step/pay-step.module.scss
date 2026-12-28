@@ -1,0 +1,25 @@
+@use '@/styles/ds' as *;
+
+.pay {
+  @include stack(var(--spacing-400));
+}
+
+.title {
+  @include section-title;
+}
+
+.card {
+  @include stack(var(--spacing-400));
+  @include surface-card(var(--surface-overlay), $radius: var(--radius-500), $border: true);
+}
+
+.secure {
+  @include cluster(var(--spacing-200));
+  @include meta-text(var(--font-size-400));
+
+  margin: 0;
+
+  svg {
+    flex-shrink: 0;
+  }
+}

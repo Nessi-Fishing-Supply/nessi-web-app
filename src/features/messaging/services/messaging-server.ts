@@ -1,4 +1,8 @@
 import { createClient } from '@/libs/supabase/server';
+import { createAdminClient } from '@/libs/supabase/admin';
+import { signMessageImages } from '@/features/messaging/services/message-images-server';
+import { threadAccessServer } from '@/features/blocks/services/trade-access-server';
+import { coverFocus } from '@/features/listings/utils/photo-focus';
 import type { Json } from '@/types/database';
 import type {
   CreateThreadResult,
@@ -10,6 +14,27 @@ import type {
   ParticipantContextType,
 } from '@/features/messaging/types/thread';
 import type { MessageType, MessageWithSender } from '@/features/messaging/types/message';
+import { orderParticipantsForViewer } from '@/features/messaging/utils/thread-counterpart';
+
+/**
+ * Reads run as the signed-in member, so row level security decides what they can see
+ * (`can_access_thread()`: their own threads and their shops' threads, with every participant of
+ * those threads). Writes run with the service role, and only after the function has confirmed the
+ * caller may make them — the tables have no INSERT policies for members by design.
+ */
+
+type ServerClient = Awaited<ReturnType<typeof createClient>>;
+
+/** True when the signed-in member can read this thread (a participant, or staff of its shop). */
+async function canAccessThread(supabase: ServerClient, threadId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('message_thread_participants')
+    .select('id')
+    .eq('thread_id', threadId)
+    .limit(1);
+  if (error) throw new Error(`Couldn’t verify thread participant: ${error.message}`);
+  return (data ?? []).length > 0;
+}
 
 async function buildThreadsWithParticipants(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -27,7 +52,7 @@ async function buildThreadsWithParticipants(
     .in('thread_id', threadIds);
 
   if (participantsError) {
-    throw new Error(`Failed to get thread participants: ${participantsError.message}`);
+    throw new Error(`Couldn’t get thread participants: ${participantsError.message}`);
   }
 
   // Collect shop context_ids and batch fetch shop details
@@ -65,7 +90,9 @@ async function buildThreadsWithParticipants(
   if (listingIds.length > 0) {
     const { data: listings } = await supabase
       .from('listings')
-      .select('id, title, price_cents, condition, cover_photo_url')
+      .select(
+        'id, title, price_cents, condition, cover_photo_url, cover_focal_x, cover_focal_y, status, deleted_at',
+      )
       .in('id', listingIds);
 
     for (const l of listings ?? []) {
@@ -74,7 +101,10 @@ async function buildThreadsWithParticipants(
         title: l.title,
         price_cents: l.price_cents,
         image_url: l.cover_photo_url ?? null,
+        image_focus: coverFocus(l),
         condition: l.condition ?? null,
+        status: l.status ?? null,
+        deleted_at: l.deleted_at ?? null,
       });
     }
   }
@@ -91,7 +121,8 @@ async function buildThreadsWithParticipants(
 
     return {
       ...thread,
-      participants: threadParticipants.map((p) => {
+      // Counterpart first: in a shop's inbox the buyer, in the buyer's the shop (verify-seller #5).
+      participants: orderParticipantsForViewer(threadParticipants, userId, context).map((p) => {
         const memberData = p.members as {
           id: string;
           first_name: string;
@@ -147,7 +178,7 @@ export async function getThreadsServer(
   const { data: myParticipantRows, error: participantError } = await participantQuery;
 
   if (participantError) {
-    throw new Error(`Failed to get threads: ${participantError.message}`);
+    throw new Error(`Couldn’t get threads: ${participantError.message}`);
   }
 
   if (!myParticipantRows || myParticipantRows.length === 0) return [];
@@ -160,7 +191,7 @@ export async function getThreadsServer(
     .eq('blocked_id', userId);
 
   if (blockError) {
-    throw new Error(`Failed to check blocks: ${blockError.message}`);
+    throw new Error(`Couldn’t check blocks: ${blockError.message}`);
   }
 
   const blockerSet = new Set((blockerIds ?? []).map((b) => b.blocker_id));
@@ -179,7 +210,7 @@ export async function getThreadsServer(
   const { data: threads, error: threadsError } = await query;
 
   if (threadsError) {
-    throw new Error(`Failed to get threads: ${threadsError.message}`);
+    throw new Error(`Couldn’t get threads: ${threadsError.message}`);
   }
 
   if (!threads || threads.length === 0) return [];
@@ -191,10 +222,24 @@ export async function getThreadsServer(
     context,
   );
 
-  return allThreads.filter((thread) => {
+  // A conversation with someone who blocked this member leaves the inbox — unless an order
+  // between them is still in flight: that conversation stays reachable until the order finishes.
+  const kept: ThreadWithParticipants[] = [];
+  for (const thread of allThreads) {
     const otherParticipants = thread.participants.filter((p) => p.member_id !== userId);
-    return !otherParticipants.some((p) => blockerSet.has(p.member_id));
-  });
+    if (!otherParticipants.some((p) => blockerSet.has(p.member_id))) {
+      kept.push(thread);
+      continue;
+    }
+    const access = await threadAccessServer({
+      actorId: userId,
+      actorContext: context ?? { type: 'member' },
+      threadType: thread.type,
+      participants: thread.participants,
+    });
+    if (access.state === 'order_only') kept.push(thread);
+  }
+  return kept;
 }
 
 export async function getThreadByIdServer(
@@ -223,7 +268,7 @@ export async function getThreadByIdServer(
     await participantVerifyQuery.maybeSingle();
 
   if (participantError) {
-    throw new Error(`Failed to verify thread participant: ${participantError.message}`);
+    throw new Error(`Couldn’t verify thread participant: ${participantError.message}`);
   }
 
   if (!myParticipant) return null;
@@ -235,7 +280,7 @@ export async function getThreadByIdServer(
     .single();
 
   if (threadError) {
-    throw new Error(`Failed to get thread: ${threadError.message}`);
+    throw new Error(`Couldn’t get thread: ${threadError.message}`);
   }
 
   const results = await buildThreadsWithParticipants(
@@ -244,7 +289,23 @@ export async function getThreadByIdServer(
     userId,
     context,
   );
-  return results[0] ?? null;
+  const built = results[0];
+  if (!built) return null;
+
+  // A block either way between the two sides ends the conversation for both — except the one
+  // about an order still in flight, which stays open for that order. The thread says only that
+  // sending is unavailable (or limited to the order), never who blocked whom.
+  const access = await threadAccessServer({
+    actorId: userId,
+    actorContext: context ?? { type: 'member' },
+    threadType: built.type,
+    participants: built.participants,
+  });
+  return {
+    ...built,
+    can_send: access.state !== 'closed',
+    ...(access.state === 'order_only' ? { order_only: true } : {}),
+  };
 }
 
 export async function createThreadServer(params: {
@@ -272,7 +333,7 @@ export async function createThreadServer(params: {
       .eq('type', 'inquiry');
 
     if (lookupError) {
-      throw new Error(`Failed to check existing inquiry thread: ${lookupError.message}`);
+      throw new Error(`Couldn’t check existing inquiry thread: ${lookupError.message}`);
     }
 
     if (existingThreads && existingThreads.length > 0) {
@@ -286,7 +347,7 @@ export async function createThreadServer(params: {
         .maybeSingle();
 
       if (partError) {
-        throw new Error(`Failed to check buyer participation: ${partError.message}`);
+        throw new Error(`Couldn’t check buyer participation: ${partError.message}`);
       }
 
       if (buyerParticipation) {
@@ -297,7 +358,7 @@ export async function createThreadServer(params: {
           .single();
 
         if (threadError) {
-          throw new Error(`Failed to get existing inquiry thread: ${threadError.message}`);
+          throw new Error(`Couldn’t get existing inquiry thread: ${threadError.message}`);
         }
 
         const results = await buildThreadsWithParticipants(
@@ -310,58 +371,71 @@ export async function createThreadServer(params: {
     }
   }
 
-  // Direct thread duplicate check — find threads shared by both participants
+  // Direct thread duplicate check — an existing direct thread between the same two identities
+  // (a member, or a shop), whichever of them started it.
   if (params.type === 'direct' && params.participantIds.length === 2) {
-    const [memberA, memberB] = params.participantIds;
+    const identities = params.participantIds.map((memberId, index) => ({
+      type: params.contextTypes?.[index] ?? 'member',
+      id: params.contextIds?.[index] ?? memberId,
+    }));
 
-    const { data: memberAParticipations, error: lookupError } = await supabase
+    const { data: mine, error: lookupError } = await supabase
       .from('message_thread_participants')
-      .select('thread_id')
-      .eq('member_id', memberA);
+      .select('thread_id, context_type, context_id, message_threads!inner(type)')
+      .eq('member_id', params.createdBy)
+      .eq('message_threads.type', 'direct');
 
     if (lookupError) {
-      throw new Error(`Failed to check existing direct thread: ${lookupError.message}`);
+      throw new Error(`Couldn’t check existing direct thread: ${lookupError.message}`);
     }
 
-    if (memberAParticipations && memberAParticipations.length > 0) {
-      const threadIds = memberAParticipations.map((p) => p.thread_id);
-
-      const { data: sharedThread, error: sharedError } = await supabase
+    const threadIds = (mine ?? []).map((p) => p.thread_id);
+    if (threadIds.length > 0) {
+      const { data: rows, error: rowsError } = await supabase
         .from('message_thread_participants')
-        .select('thread_id')
-        .eq('member_id', memberB)
-        .in('thread_id', threadIds)
-        .maybeSingle();
+        .select('thread_id, context_type, context_id')
+        .in('thread_id', threadIds);
 
-      if (sharedError) {
-        throw new Error(`Failed to check existing direct thread: ${sharedError.message}`);
+      if (rowsError) {
+        throw new Error(`Couldn’t check existing direct thread: ${rowsError.message}`);
       }
 
-      if (sharedThread) {
+      const byThread = new Map<string, string[]>();
+      for (const r of rows ?? []) {
+        const list = byThread.get(r.thread_id) ?? [];
+        list.push(`${r.context_type}:${r.context_id}`);
+        byThread.set(r.thread_id, list);
+      }
+      const wanted = identities.map((i) => `${i.type}:${i.id}`).sort();
+      const match = [...byThread.entries()].find(
+        ([, keys]) => keys.length === 2 && [...keys].sort().join() === wanted.join(),
+      );
+
+      if (match) {
         const { data: existingThread, error: threadError } = await supabase
           .from('message_threads')
           .select('*')
-          .eq('id', sharedThread.thread_id)
-          .eq('type', 'direct')
-          .maybeSingle();
+          .eq('id', match[0])
+          .single();
 
         if (threadError) {
-          throw new Error(`Failed to get existing direct thread: ${threadError.message}`);
+          throw new Error(`Couldn’t get existing direct thread: ${threadError.message}`);
         }
 
-        if (existingThread) {
-          const results = await buildThreadsWithParticipants(
-            supabase,
-            [existingThread as MessageThread],
-            params.createdBy,
-          );
-          return { thread: results[0], existing: true };
-        }
+        const results = await buildThreadsWithParticipants(
+          supabase,
+          [existingThread as MessageThread],
+          params.createdBy,
+        );
+        return { thread: results[0], existing: true };
       }
     }
   }
 
-  const { data: thread, error: threadError } = await supabase
+  // The caller (an API route) has authorized this thread; the service role writes it.
+  const admin = createAdminClient();
+
+  const { data: thread, error: threadError } = await admin
     .from('message_threads')
     .insert({
       type: params.type,
@@ -373,7 +447,7 @@ export async function createThreadServer(params: {
     .single();
 
   if (threadError) {
-    throw new Error(`Failed to create thread: ${threadError.message}`);
+    throw new Error(`Couldn’t create thread: ${threadError.message}`);
   }
 
   const participantRows = params.participantIds.map((memberId, index) => ({
@@ -384,12 +458,13 @@ export async function createThreadServer(params: {
     context_id: params.contextIds?.[index] ?? memberId,
   }));
 
-  const { error: participantsError } = await supabase
+  const { error: participantsError } = await admin
     .from('message_thread_participants')
     .insert(participantRows);
 
   if (participantsError) {
-    throw new Error(`Failed to create thread participants: ${participantsError.message}`);
+    await admin.from('message_threads').delete().eq('id', thread.id);
+    throw new Error(`Couldn’t create thread participants: ${participantsError.message}`);
   }
 
   // [B1] Return ThreadWithParticipants instead of raw MessageThread
@@ -409,18 +484,7 @@ export async function getMessagesServer(
 ): Promise<{ messages: MessageWithSender[]; nextCursor: string | null }> {
   const supabase = await createClient();
 
-  const { data: myParticipant, error: participantError } = await supabase
-    .from('message_thread_participants')
-    .select('id')
-    .eq('thread_id', threadId)
-    .eq('member_id', userId)
-    .maybeSingle();
-
-  if (participantError) {
-    throw new Error(`Failed to verify thread participant: ${participantError.message}`);
-  }
-
-  if (!myParticipant) {
+  if (!(await canAccessThread(supabase, threadId))) {
     throw new Error('Not a participant in this thread');
   }
 
@@ -439,7 +503,7 @@ export async function getMessagesServer(
       .single();
 
     if (cursorError) {
-      throw new Error(`Failed to resolve cursor: ${cursorError.message}`);
+      throw new Error(`Couldn’t resolve cursor: ${cursorError.message}`);
     }
 
     query = query.lt('created_at', cursorMessage.created_at);
@@ -448,7 +512,7 @@ export async function getMessagesServer(
   const { data: rawMessages, error: messagesError } = await query;
 
   if (messagesError) {
-    throw new Error(`Failed to get messages: ${messagesError.message}`);
+    throw new Error(`Couldn’t get messages: ${messagesError.message}`);
   }
 
   const messages = rawMessages ?? [];
@@ -468,7 +532,7 @@ export async function getMessagesServer(
     .in('id', senderIds);
 
   if (sendersError) {
-    throw new Error(`Failed to get message senders: ${sendersError.message}`);
+    throw new Error(`Couldn’t get message senders: ${sendersError.message}`);
   }
 
   const senderMap = new Map((senders ?? []).map((s) => [s.id, s]));
@@ -477,6 +541,8 @@ export async function getMessagesServer(
     const sender = senderMap.get(message.sender_id);
     return {
       ...message,
+      // What the safety filter took out is an audit trail, never shown to the other side.
+      original_content: message.sender_id === userId ? message.original_content : null,
       sender: {
         id: sender?.id ?? message.sender_id,
         first_name: sender?.first_name ?? '',
@@ -486,7 +552,8 @@ export async function getMessagesServer(
     } as MessageWithSender;
   });
 
-  return { messages: messagesWithSender, nextCursor };
+  // Photos are private: each reader gets short-lived signed URLs for the messages RLS let them read.
+  return { messages: await signMessageImages(messagesWithSender), nextCursor };
 }
 
 export async function createMessageServer(params: {
@@ -497,26 +564,22 @@ export async function createMessageServer(params: {
   metadata?: Record<string, unknown>;
   isFiltered?: boolean;
   originalContent?: string;
+  /**
+   * Skip the signed-in access check. Only for server jobs with no session (the offer-expiry
+   * cron), which have already chosen the thread themselves.
+   */
+  trusted?: boolean;
 }): Promise<MessageWithSender> {
-  const supabase = await createClient();
-
-  // [B3] Verify sender is a participant before inserting
-  const { data: participant, error: participantError } = await supabase
-    .from('message_thread_participants')
-    .select('id')
-    .eq('thread_id', params.threadId)
-    .eq('member_id', params.senderId)
-    .maybeSingle();
-
-  if (participantError) {
-    throw new Error(`Failed to verify thread participant: ${participantError.message}`);
+  if (!params.trusted) {
+    const supabase = await createClient();
+    if (!(await canAccessThread(supabase, params.threadId))) {
+      throw new Error('Not a participant in this thread');
+    }
   }
 
-  if (!participant) {
-    throw new Error('Not a participant in this thread');
-  }
+  const admin = createAdminClient();
 
-  const { data: message, error } = await supabase
+  const { data: message, error } = await admin
     .from('messages')
     .insert({
       thread_id: params.threadId,
@@ -531,45 +594,45 @@ export async function createMessageServer(params: {
     .single();
 
   if (error) {
-    throw new Error(`Failed to create message: ${error.message}`);
+    throw new Error(`Couldn’t create message: ${error.message}`);
   }
 
-  // [B4] Update thread metadata after inserting message
+  // The insert trigger stamps last_message_at; the preview is written here so it can be ellipsized.
+  // Unread counts are incremented by trg_increment_unread_count.
   const preview =
     params.content.length > 100 ? params.content.slice(0, 100) + '...' : params.content;
 
-  const { error: threadUpdateError } = await supabase
+  const { error: threadUpdateError } = await admin
     .from('message_threads')
     .update({ last_message_at: message.created_at, last_message_preview: preview })
     .eq('id', params.threadId);
 
   if (threadUpdateError) {
-    throw new Error(`Failed to update thread metadata: ${threadUpdateError.message}`);
+    throw new Error(`Couldn’t update thread metadata: ${threadUpdateError.message}`);
   }
 
-  // Unread count is incremented by DB trigger (trg_increment_unread_count)
-  // on message INSERT — no application-level increment needed
-
-  // [B5] Fetch sender and return MessageWithSender
-  const { data: sender, error: senderError } = await supabase
+  const { data: sender, error: senderError } = await admin
     .from('members')
     .select('id, first_name, last_name, avatar_url')
     .eq('id', params.senderId)
     .single();
 
   if (senderError) {
-    throw new Error(`Failed to get message sender: ${senderError.message}`);
+    throw new Error(`Couldn’t get message sender: ${senderError.message}`);
   }
 
-  return {
-    ...message,
-    sender: {
-      id: sender.id,
-      first_name: sender.first_name,
-      last_name: sender.last_name,
-      avatar_url: sender.avatar_url,
-    },
-  } as MessageWithSender;
+  const [withUrls] = await signMessageImages([
+    {
+      ...message,
+      sender: {
+        id: sender.id,
+        first_name: sender.first_name,
+        last_name: sender.last_name,
+        avatar_url: sender.avatar_url,
+      },
+    } as MessageWithSender,
+  ]);
+  return withUrls;
 }
 
 export async function markThreadReadServer(
@@ -594,14 +657,14 @@ export async function markThreadReadServer(
   const { data: myParticipant, error: participantError } = await verifyQuery.maybeSingle();
 
   if (participantError) {
-    throw new Error(`Failed to verify thread participant: ${participantError.message}`);
+    throw new Error(`Couldn’t verify thread participant: ${participantError.message}`);
   }
 
   if (!myParticipant) {
     throw new Error('Not a participant in this thread');
   }
 
-  let updateQuery = supabase
+  let updateQuery = createAdminClient()
     .from('message_thread_participants')
     .update({ last_read_at: new Date().toISOString(), unread_count: 0 })
     .eq('thread_id', threadId);
@@ -615,35 +678,24 @@ export async function markThreadReadServer(
   const { error } = await updateQuery;
 
   if (error) {
-    throw new Error(`Failed to mark thread as read: ${error.message}`);
+    throw new Error(`Couldn’t mark thread as read: ${error.message}`);
   }
 }
 
 export async function archiveThreadServer(userId: string, threadId: string): Promise<void> {
   const supabase = await createClient();
 
-  const { data: myParticipant, error: participantError } = await supabase
-    .from('message_thread_participants')
-    .select('id')
-    .eq('thread_id', threadId)
-    .eq('member_id', userId)
-    .maybeSingle();
-
-  if (participantError) {
-    throw new Error(`Failed to verify thread participant: ${participantError.message}`);
-  }
-
-  if (!myParticipant) {
+  if (!(await canAccessThread(supabase, threadId))) {
     throw new Error('Not a participant in this thread');
   }
 
-  const { error } = await supabase
+  const { error } = await createAdminClient()
     .from('message_threads')
     .update({ status: 'archived' })
     .eq('id', threadId);
 
   if (error) {
-    throw new Error(`Failed to archive thread: ${error.message}`);
+    throw new Error(`Couldn’t archive thread: ${error.message}`);
   }
 }
 
@@ -666,7 +718,7 @@ export async function getUnreadCountServer(
   const { data: myParticipantRows, error: participantError } = await participantQuery;
 
   if (participantError) {
-    throw new Error(`Failed to get unread count: ${participantError.message}`);
+    throw new Error(`Couldn’t get unread count: ${participantError.message}`);
   }
 
   if (!myParticipantRows || myParticipantRows.length === 0) return 0;
@@ -680,7 +732,7 @@ export async function getUnreadCountServer(
     .eq('status', 'active');
 
   if (threadsError) {
-    throw new Error(`Failed to get active threads for unread count: ${threadsError.message}`);
+    throw new Error(`Couldn’t get active threads for unread count: ${threadsError.message}`);
   }
 
   const activeThreadIds = new Set((activeThreads ?? []).map((t) => t.id));

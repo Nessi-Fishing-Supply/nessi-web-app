@@ -19,6 +19,15 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   });
   if (result instanceof NextResponse) return result;
 
+  // Deleting the shop is the Owner's alone, whatever a custom role grants for settings.
+  const role = result.member.shop_roles;
+  if (!(role.is_system && role.slug === 'owner')) {
+    return NextResponse.json(
+      { error: 'Only the shop owner can delete the shop.', code: 'SHOP_PERMISSION_DENIED' },
+      { status: 403, headers: AUTH_CACHE_HEADERS },
+    );
+  }
+
   const admin = createAdminClient();
 
   const { data: shop } = await admin
@@ -89,12 +98,21 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   const { error: deleteError } = await admin
     .from('shops')
-    .update({ deleted_at: new Date().toISOString() })
+    .update({ deleted_at: new Date().toISOString(), status: 'deleted' as const })
     .eq('id', shopId);
 
+  if (!deleteError) {
+    await admin
+      .from('shop_ownership_transfers')
+      .update({ status: 'cancelled' })
+      .eq('shop_id', shopId)
+      .eq('status', 'pending');
+  }
+
   if (deleteError) {
+    console.error('[api/shops] soft delete failed', deleteError.message);
     return NextResponse.json(
-      { error: deleteError.message },
+      { error: 'We couldn’t delete the shop. Try again.' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

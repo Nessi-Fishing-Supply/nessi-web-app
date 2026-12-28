@@ -1,0 +1,68 @@
+@use '@/styles/ds' as *;
+
+// Page sections: each piece is a label and a note in the page column, then the real block at the
+// width a page gives it. Nothing here styles a block.
+
+// The section's own heading sits on the same left edge as the pieces under it (the page column),
+// not in the library's narrower reading column: one edge down the whole section.
+.lead {
+  padding: var(--spacing-800) 0 var(--spacing-600);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-1000) 0 var(--spacing-700);
+  }
+}
+
+.piece {
+  padding-bottom: var(--spacing-800);
+
+  @include breakpoint(md) {
+    padding-bottom: var(--spacing-1000);
+  }
+}
+
+.pieceLabel {
+  @include card-title;
+
+  margin: 0 0 var(--spacing-100);
+}
+
+.pieceNote {
+  max-width: var(--measure-lg);
+  margin: 0 0 var(--spacing-400);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-400);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// The text inherits its ink from the panel: dark on band and raised, white on forest.
+.panelTitle {
+  margin: 0 0 var(--spacing-100);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+}
+
+.panelText {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+}
+
+.headers {
+  @include stack(var(--spacing-600));
+}
+
+.storefront {
+  @include stack(var(--spacing-800));
+}

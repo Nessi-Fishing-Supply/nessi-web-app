@@ -31,7 +31,7 @@ export async function PATCH(_req: Request, context: { params: Promise<{ id: stri
     }
     console.error('Error setting default address:', error);
     return NextResponse.json(
-      { error: 'Failed to set default address' },
+      { error: 'Couldn’t set default address' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

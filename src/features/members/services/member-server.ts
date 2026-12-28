@@ -12,7 +12,7 @@ export async function getMemberBySlugServer(slug: string): Promise<Member | null
 
   if (error) {
     if (error.code === 'PGRST116') return null;
-    throw new Error(`Failed to fetch member by slug: ${error.message}`);
+    throw new Error(`Couldn’t fetch member by slug: ${error.message}`);
   }
 
   return data;

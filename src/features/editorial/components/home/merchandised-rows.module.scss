@@ -1,0 +1,133 @@
+@use '@/styles/ds' as *;
+
+/* Home's rows: price drops, most watched, under $50. The two product rows share one track,
+   always ONE row: a scroll-snap strip below lg, a grid of whole cards from lg. Price drops is a
+   band of deals (`.deals`), further down. */
+
+/* A ListingCard pads its own photo (8px, 12px from md: the surface it lifts on under the
+   pointer), so a track flush with the column would set every photo inside the heading above it.
+   Below lg the track bleeds to the screen edges and is padded back by the gutter less that
+   padding: the first photo lines up under the heading and the row scrolls edge to edge. From lg
+   only the card's padding is pulled back, so the first and last photographs sit on the column's
+   edges.
+
+   The block padding is room for the card's hover shadow, which a scroller would otherwise cut
+   flat at the top and bottom; the matching negative margin gives the height back, so the row
+   sits where it did.
+
+   2.4 cards across a phone and 3.4 across a tablet (the part-card at the edge is the cue that
+   the row scrolls; the gaps in view come off before dividing), then four whole cards from lg and
+   five from xl. A row with only four listings (`data-fill`) stays four across: fewer, larger
+   cards, never a hole. */
+.track {
+  --row-card-pad: var(--spacing-200);
+  --row-bleed: var(--gutter-page-sm);
+
+  @include list-reset;
+  @include scroll-row($gap: var(--spacing-200));
+  @include snap-to-focus;
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--spacing-200) * 2) / 2.4);
+  overscroll-behavior-x: contain;
+  margin: calc(-1 * var(--spacing-300)) calc(-1 * var(--row-bleed));
+  padding: var(--spacing-300) calc(var(--row-bleed) - var(--row-card-pad));
+  scroll-padding-inline: calc(var(--row-bleed) - var(--row-card-pad));
+
+  @include breakpoint(md) {
+    --row-card-pad: var(--spacing-300);
+    --row-bleed: var(--gutter-page-md);
+
+    grid-auto-columns: calc((100% - var(--spacing-200) * 3) / 3.4);
+  }
+
+  @include breakpoint(lg) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+    margin-inline: calc(-1 * var(--row-card-pad));
+    padding-inline: 0;
+
+    > :nth-child(n + 5) {
+      display: none;
+    }
+  }
+
+  @include breakpoint(xl) {
+    &[data-fill='5'] {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+
+      > :nth-child(5) {
+        display: block;
+      }
+    }
+  }
+}
+
+.item {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* "Most watched" is a chart: each card sits under its place in the order, a serif numeral with a
+   hairline running out from it to the edge of the card. Padded by the card's own padding, so the
+   numeral stands on the photo's left edge. */
+.rank {
+  @include cluster(var(--spacing-300));
+
+  padding: 0 var(--row-card-pad) var(--spacing-100);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1100);
+  font-style: italic;
+  line-height: var(--line-height-200);
+  color: var(--text-secondary);
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: var(--border-width-hairline);
+    background: var(--border-default);
+  }
+}
+
+/* "Price drops": a short band of deals, not a row of product cards. Stacked on a phone (three),
+   two by two on a tablet (four), three across from lg. Never a hole: the count in view always
+   fills its rows. */
+.deals {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-300);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-400);
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-500);
+  }
+}
+
+.deal {
+  min-width: 0;
+
+  &:nth-child(n + 4) {
+    display: none;
+  }
+
+  @include breakpoint(md) {
+    &:nth-child(n + 4) {
+      display: block;
+    }
+  }
+
+  @include breakpoint(lg) {
+    &:nth-child(n + 4) {
+      display: none;
+    }
+  }
+}

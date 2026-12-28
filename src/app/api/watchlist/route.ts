@@ -28,7 +28,7 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching watched listings:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch watched listings' },
+      { error: 'Couldn’t fetch watched listings' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -59,19 +59,14 @@ export async function POST(req: Request) {
       );
     }
 
+    // Idempotent: watching a listing already watched returns the existing row (never a 409).
     const watcher = await addWatcherServer(user.id, listing_id);
 
     return NextResponse.json(watcher, { status: 201, headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    if (error instanceof Error && error.message.includes('Already watching')) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 409, headers: AUTH_CACHE_HEADERS },
-      );
-    }
     console.error('Error adding watcher:', error);
     return NextResponse.json(
-      { error: 'Failed to add watcher' },
+      { error: 'Couldn’t add watcher' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -115,7 +110,7 @@ export async function DELETE(req: Request) {
   } catch (error) {
     console.error('Error removing watcher:', error);
     return NextResponse.json(
-      { error: 'Failed to remove watcher' },
+      { error: 'Couldn’t remove watcher' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

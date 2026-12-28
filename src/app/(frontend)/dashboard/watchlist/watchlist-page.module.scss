@@ -1,93 +1,35 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .page {
-  padding: var(--spacing-700) var(--spacing-page-sm);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-800) var(--spacing-page-md);
-  }
-
-  @include breakpoint(lg) {
-    padding: var(--spacing-800) var(--spacing-page-lg);
-  }
+  @include dashboard-page;
 }
 
 .heading {
-  font-size: var(--font-size-1000);
-  font-weight: 700;
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-700);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1200);
-    margin-bottom: var(--spacing-800);
-  }
+  @include page-title;
 }
 
 .cardWrapper {
   position: relative;
 }
 
+/* The film covers the whole watched card, and the top of that card is the listing's own
+   photograph. "Sold" is 17px/700 — large text starts at 18.66px bold, so this is NORMAL text
+   and the bar is 4.5:1, not 3:1. Scored against a pure white photo, rgb(255 255 255), because
+   gear shot on a white sweep is ordinary here: a black film of opacity a composites to
+   255(1-a), so a must be >= 0.535. 48% measured 3.71:1. 65% — the house value over
+   photography — is 6.98:1. */
 .soldOverlay {
+  @include cluster(null, center);
+
   position: absolute;
   inset: 0;
-  background-color: rgb(0 0 0 / 48%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background-color: var(--film-strong);
   border-radius: var(--radius-300);
   pointer-events: none;
 }
 
 .soldLabel {
-  font-size: var(--font-size-800);
-  font-weight: 700;
-  color: var(--color-white);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
+  @include micro-label;
 
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: var(--spacing-1100) var(--spacing-400);
-  gap: var(--spacing-300);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-1200) var(--spacing-600);
-    gap: var(--spacing-500);
-  }
-}
-
-.emptyIcon {
-  width: var(--spacing-900);
-  height: var(--spacing-900);
-  color: var(--color-neutral-400);
-}
-
-.emptyHeading {
-  font-size: var(--font-size-800);
-  font-weight: 600;
-  color: var(--color-neutral-800);
-  margin: 0;
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1000);
-  }
-}
-
-.emptyText {
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-600);
-  margin: 0;
-  max-width: var(--spacing-1200);
-}
-
-.error {
-  font-size: var(--font-size-600);
-  color: var(--color-error-500);
-  margin: var(--spacing-700) 0 0;
+  color: var(--text-on-fill);
 }

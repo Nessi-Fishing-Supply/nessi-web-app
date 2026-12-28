@@ -39,6 +39,7 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
     register,
     watch,
     setValue,
+    setError,
     handleSubmit,
     formState: { errors, isValid },
   } = methods;
@@ -64,16 +65,31 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
   const isLoading = createShopMutation.isPending;
 
   const onSubmit = async (data: ShopCreationFormData) => {
-    const shop = await createShopMutation.mutateAsync({
-      shopName: data.shopName,
-      slug: data.slug,
-      description: data.description || null,
-      ownerId,
-    });
-    useContextStore.getState().switchToShop(shop.id);
+    let shop;
+    try {
+      shop = await createShopMutation.mutateAsync({
+        shopName: data.shopName,
+        slug: data.slug,
+        description: data.description || null,
+        ownerId,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      if ((error as { code?: string } | null)?.code === 'SLUG_TAKEN') {
+        setError('slug', { type: 'server', message }, { shouldFocus: true });
+        return;
+      }
+      showToast({
+        type: 'error',
+        message: 'We couldn’t create your shop',
+        description: message || 'Try again.',
+      });
+      return;
+    }
+    useContextStore.getState().switchToShop(shop.id, shop.shop_name);
     showToast({
       type: 'success',
-      message: 'Shop created!',
+      message: 'Shop Created',
       description: `${shop.shop_name} is ready to go.`,
     });
     router.push('/dashboard');
@@ -88,10 +104,11 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
   const descriptionId = 'shop-description-input';
   const descriptionErrorId = 'shop-description-error';
 
+  const slugHasProblem = !!errors.slug || slugIsTaken;
   const slugDescribedBy = [
     errors.slug ? slugErrorId : null,
     slugIsTaken ? slugTakenErrorId : null,
-    slugPreviewId,
+    slugHasProblem ? null : slugPreviewId,
   ]
     .filter(Boolean)
     .join(' ');
@@ -101,11 +118,8 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
         <div className={styles.fieldGroup}>
           <label htmlFor={shopNameId} className={styles.label}>
-            Shop name
-            <span className={styles.required} aria-hidden="true">
-              {' '}
-              *
-            </span>
+            Shop Name
+            <span aria-hidden="true">*</span>
           </label>
           <input
             {...register('shopName')}
@@ -116,7 +130,7 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
             aria-invalid={!!errors.shopName}
             aria-describedby={errors.shopName ? shopNameErrorId : undefined}
             autoComplete="organization"
-            placeholder="e.g. Bass Pro Kyle"
+            placeholder="e.g. Lakeside Tackle"
           />
           {errors.shopName && (
             <p id={shopNameErrorId} className={styles.errorText} role="alert">
@@ -128,10 +142,7 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
         <div className={styles.fieldGroup}>
           <label htmlFor={slugId} className={styles.label}>
             Handle
-            <span className={styles.required} aria-hidden="true">
-              {' '}
-              *
-            </span>
+            <span aria-hidden="true">*</span>
           </label>
           <div className={styles.inputRow}>
             <input
@@ -143,7 +154,7 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
               aria-invalid={!!(errors.slug || slugIsTaken)}
               aria-describedby={slugDescribedBy || undefined}
               autoComplete="off"
-              placeholder="e.g. bass-pro-kyle"
+              placeholder="e.g. lakeside-tackle"
             />
             {availabilityKnown && !errors.slug && (
               <span className={styles.availabilityIcon}>
@@ -171,9 +182,13 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
               That handle is already taken
             </p>
           )}
-          {watchedSlug.length > 0 && (
-            <p id={slugPreviewId} className={styles.slugPreview} aria-live="polite">
-              @{watchedSlug}
+          {/* The address the handle makes, not the handle said back with an @ in front. It gives
+              way to an error: a handle that cannot be used has no address to promise. */}
+          {!slugHasProblem && (
+            <p id={slugPreviewId} className={styles.help} aria-live="polite">
+              {watchedSlug.length > 0
+                ? `Your shop’s address will be /shop/${watchedSlug}`
+                : 'Lowercase letters, numbers and hyphens. It becomes your shop’s address.'}
             </p>
           )}
         </div>
@@ -188,7 +203,7 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
             className={`${styles.textarea}${errors.description ? ` ${styles.inputError}` : ''}`}
             aria-invalid={!!errors.description}
             aria-describedby={errors.description ? descriptionErrorId : undefined}
-            placeholder="Tell buyers about your shop..."
+            placeholder="What you sell, where you fish, how you ship"
             maxLength={500}
             rows={4}
           />
@@ -199,20 +214,15 @@ export default function ShopCreationForm({ ownerId }: ShopCreationFormProps) {
           )}
         </div>
 
-        <div className={styles.avatarNote}>
-          <p>You can upload a shop avatar after creation in shop settings.</p>
-        </div>
-
         <div className={styles.footer}>
           <Button
             type="submit"
-            style="primary"
-            fullWidth
+            variant="primary"
             disabled={!canSubmit}
             loading={isLoading}
-            ariaLabel="Create shop"
+            ariaLabel="Create Shop"
           >
-            Create shop
+            Create Shop
           </Button>
         </div>
       </form>

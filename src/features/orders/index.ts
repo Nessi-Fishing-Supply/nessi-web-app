@@ -21,7 +21,7 @@ export {
   getOrdersByBuyerServer,
   getOrdersBySellerServer,
   getOrderByIdServer,
-  updateOrderStatusServer,
+  transitionOrderServer,
   getOrdersForAutoReleaseServer,
   getOrdersForAutoDeliverServer,
 } from './services/order-server';

@@ -1,112 +1,92 @@
+@use '@/styles/ds' as *;
+
 .container {
   padding: var(--spacing-300) var(--spacing-400);
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  @include section-header(null);
+
   margin-bottom: var(--spacing-200);
 }
 
 .title {
-  font-size: var(--font-size-200);
-  font-weight: 600;
-  color: var(--color-neutral-500);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  @include micro-label;
+
+  // This renders on the --surface-overlay search panel, where neutral-500 is 2.53:1 — and at 10px
+  // uppercase the bar is 4.5:1, not 3. --text-secondary is 7.63:1.
+  color: var(--text-secondary);
   margin: 0;
 }
 
 .clearAll {
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-size: var(--font-size-400);
-  color: var(--color-primary-500);
-  font-weight: 600;
-  padding: 0;
+  @include button-reset;
 
-  &:hover {
-    text-decoration: underline;
-  }
+  font-size: var(--font-size-400);
+  color: var(--text-brand);
+  font-weight: var(--font-weight-600);
+
+  @include link-underline;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-100);
   }
 }
 
 .list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  @include list-reset;
 }
 
 .item {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  min-height: 44px;
+  @include cluster;
+
+  min-height: var(--min-touch-target);
 }
 
 .termButton {
+  @include button-reset;
+  @include cluster;
+
   flex: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  background: none;
-  border: none;
-  cursor: pointer;
   padding: var(--spacing-200) var(--spacing-100);
   border-radius: var(--radius-200);
   font-size: var(--font-size-600);
-  color: var(--color-neutral-800);
+  color: var(--text-strong);
   text-align: left;
 
-  &:hover {
-    background-color: var(--color-neutral-100);
-    color: var(--color-primary-500);
-  }
+  // The warm state layer, the step every row takes; the term keeps its ink (it used to turn
+  // green).
+  @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
 .clockIcon {
-  width: var(--spacing-500);
-  height: var(--spacing-500);
-  color: var(--color-neutral-400);
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  color: var(--icon-subtle);
   flex-shrink: 0;
 }
 
 .removeButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: var(--color-neutral-400);
-  border-radius: var(--radius-200);
+  @include icon-button(rounded);
+
+  color: var(--icon-subtle);
 
   > svg {
-    width: var(--spacing-400);
-    height: var(--spacing-400);
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
   }
 
-  &:hover {
-    color: var(--color-neutral-700);
-    background-color: var(--color-neutral-100);
-  }
+  @include interactive-tint;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }

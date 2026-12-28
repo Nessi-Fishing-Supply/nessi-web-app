@@ -1,7 +1,7 @@
 import type { EmailTemplate } from '../types';
 import { escapeHtml } from './utils';
 import { emailLayout } from './layout';
-import { formatPrice } from '@/features/shared/utils/format';
+import { formatPriceExact } from '@/features/shared/utils/format';
 
 interface OrderReleasedParams {
   sellerFirstName: string;
@@ -16,11 +16,11 @@ export function orderReleased({
 }: OrderReleasedParams): EmailTemplate {
   const safeName = escapeHtml(sellerFirstName);
   const safeTitle = escapeHtml(listingTitle);
-  const amount = formatPrice(amountCents);
+  const amount = formatPriceExact(amountCents);
   const salesUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/sales`;
 
   const body = `
-    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Funds released to your account</h2>
+    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Funds Released to Your Account</h2>
     <p style="margin: 0 0 16px; color: #374151; font-size: 16px; line-height: 1.6;">
       Hi ${safeName}, the buyer has confirmed receipt of <strong>${safeTitle}</strong>.
     </p>

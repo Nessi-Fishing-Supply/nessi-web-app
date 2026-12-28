@@ -1,0 +1,53 @@
+@use '@/styles/ds' as *;
+
+// The frozen-order block. Warning ground, not error: nothing has gone wrong with the app, and
+// the order is waiting on a person.
+.notice {
+  @include stack(var(--spacing-200));
+  @include surface-card(var(--surface-warning), $padding: var(--spacing-300) var(--spacing-400));
+  @include hairline(all, var(--border-warning));
+
+  color: var(--text-warning);
+}
+
+.head {
+  @include cluster(var(--spacing-200));
+}
+
+.icon {
+  flex-shrink: 0;
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+}
+
+.report {
+  @include stack(var(--spacing-100));
+
+  margin: 0;
+  font-size: var(--font-size-500);
+
+  dt {
+    font-weight: var(--font-weight-600);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.next {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-300);
+}

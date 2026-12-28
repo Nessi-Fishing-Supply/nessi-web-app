@@ -44,9 +44,9 @@ export async function GET(
 
     return NextResponse.json(thread, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
-    console.error('Failed to get thread:', error);
+    console.error('Couldn’t get thread:', error);
     return NextResponse.json(
-      { error: 'Failed to get thread' },
+      { error: 'Couldn’t get thread' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

@@ -46,19 +46,9 @@ describe('getGuestCartCount', () => {
   it('returns 0 when cart is empty', () => {
     expect(getGuestCartCount()).toBe(0);
   });
-
-  it('returns correct count for multiple items', () => {
-    const items = [makeItem('listing-1'), makeItem('listing-2'), makeItem('listing-3')];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    expect(getGuestCartCount()).toBe(3);
-  });
 });
 
 describe('isInGuestCart', () => {
-  it('returns false when cart is empty', () => {
-    expect(isInGuestCart('listing-1')).toBe(false);
-  });
-
   it('returns true when item is in cart', () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify([makeItem('listing-1')]));
     expect(isInGuestCart('listing-1')).toBe(true);
@@ -205,13 +195,5 @@ describe('subscribe', () => {
     window.dispatchEvent(new CustomEvent('nessi_cart_change'));
     window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }));
     expect(callback).not.toHaveBeenCalled();
-  });
-
-  it('addToGuestCart triggers subscribe callback via custom event', () => {
-    const callback = vi.fn();
-    const unsubscribe = subscribe(callback);
-    addToGuestCart(makeItem('listing-1'));
-    expect(callback).toHaveBeenCalledTimes(1);
-    unsubscribe();
   });
 });

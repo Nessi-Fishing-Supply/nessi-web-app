@@ -1,5 +1,9 @@
 # OTP Auth Refactor Implementation Plan
 
+> **Status: shipped 2026-03-23 — historical record.** This plan was executed and its work is on `main`. It is kept for provenance, not as instructions: the repo is the source of truth for how this feature behaves today. Do not build from it or re-run its tasks, and read the unticked `- [ ]` boxes as the plan as written, not as outstanding work.
+>
+> **One value has drifted:** this plan specifies **6-digit** codes. The hosted Supabase project is configured for **8**, and the app reads `OTP_LENGTH` from `src/features/auth/constants.ts` (currently `8`). That constant, not this plan, is the source of truth — it must match the "Email OTP Length" setting in the Supabase dashboard.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace email link-based verification with 6-digit OTP codes for signup and password reset, auto-login after verification, and remove forced onboarding redirects.

@@ -1,54 +1,97 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-.title {
-  margin: 0 0 var(--spacing-300);
-  font-size: var(--font-size-700);
-  font-weight: 600;
-  color: var(--color-neutral-900);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+// Listing actions — a bottom sheet below `lg` (the sheet owns the title) and, at `lg`, a popover
+// hung from the row's ⋮ button: the account menu's surface, radius and shadow.
 
 .actionList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
+  @include list-reset;
+  @include stack(var(--spacing-50));
+
+  // Delete is the one action that cannot be undone: a rule sets it apart from the rest.
+  > li:has(.actionDanger) {
+    @include hairline(top);
+
+    margin-top: var(--spacing-100);
+    padding-top: var(--spacing-100);
+  }
 }
 
 .actionButton {
-  display: flex;
-  align-items: center;
+  @include button-reset;
+  @include cluster(null);
+
   width: 100%;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-300);
-  background: none;
-  border: none;
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-200);
   font-size: var(--font-size-700);
-  font-weight: 500;
-  color: var(--color-neutral-900);
-  cursor: pointer;
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
   text-align: left;
 
-  &:hover {
-    background-color: var(--color-neutral-100);
-  }
+  // A menu item: the warm state layer over the menu's ground.
+  @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: -2px;
-    border-radius: var(--radius-100);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+
+  // Kept visible so the seller can see what a hold is holding back; the note above says why.
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--text-secondary);
+    text-decoration: line-through;
+    text-decoration-color: var(--text-disabled-faint);
+  }
+
+  @include breakpoint(lg) {
+    min-height: var(--height-btn-md);
+    font-size: var(--font-size-500);
   }
 }
 
-.actionDanger {
-  color: var(--color-error-500);
+.actionDanger:not(:disabled) {
+  color: var(--text-error);
 
-  &:hover {
-    background-color: color-mix(in srgb, var(--color-error-500) 5%, transparent);
+  // The danger item washes in its own ink.
+  @include interactive-tint($scale: null);
+}
+
+// Placement only: the shared warning banner above the list.
+.holdNote {
+  margin: 0 0 var(--spacing-300);
+}
+
+.popover {
+  @include surface-card(
+    var(--surface-overlay),
+    var(--radius-600),
+    var(--spacing-200),
+    true,
+    var(--shadow-400)
+  );
+
+  position: fixed;
+  z-index: var(--z-sheet-panel);
+  width: var(--width-menu);
+  margin-top: var(--spacing-100);
+
+  .holdNote {
+    margin: 0 var(--spacing-100) var(--spacing-200);
+    font-size: var(--font-size-300);
   }
+}
+
+.popoverTitle {
+  @include hairline;
+
+  // Which listing the menu is about, as the menu's header: ruled off from the actions.
+  margin: 0 0 var(--spacing-100);
+  padding: var(--spacing-200) var(--spacing-300) var(--spacing-300);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+
+  @include truncate;
 }

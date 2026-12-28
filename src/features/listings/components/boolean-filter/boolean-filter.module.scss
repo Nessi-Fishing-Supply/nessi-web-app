@@ -1,13 +1,15 @@
+@use '@/styles/ds' as *;
+
+// Label left, switch right, on the ground of whatever holds it (the rail, the sheet). The label
+// is a filter's name, so it takes the group headers' type.
 .row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-300);
-  padding: var(--spacing-200) var(--spacing-300);
-  min-height: 44px;
+  @include section-header(var(--spacing-300));
+
+  min-height: var(--min-touch-target);
 }
 
 .label {
-  font-size: var(--font-size-600);
-  color: var(--color-neutral-900);
+  @include card-title;
+
+  cursor: pointer;
 }

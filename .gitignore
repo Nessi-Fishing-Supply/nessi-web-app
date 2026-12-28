@@ -38,3 +38,15 @@ next-env.d.ts
 
 # docs extraction output
 /_docs-output/
+
+# Scratch screenshots from browser probes — never a deliverable
+/*.png
+/*.jpg
+/.playwright-mcp/
+
+# Screenshots and working notes from scripts/audit-capture.mjs
+/audit-captures/
+
+# Playwright end-to-end output (e2e/README.md)
+/e2e/.results/
+/e2e/.report/

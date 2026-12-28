@@ -1,7 +1,7 @@
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
-import { scanText, logModerationFlag } from '@/libs/moderation';
+import { findRefusedField, scanText, logModerationFlag } from '@/libs/moderation';
 
 // Update the authenticated member's profile text fields with content moderation
 export async function POST(req: Request) {
@@ -39,6 +39,12 @@ export async function POST(req: Request) {
       }
     }
 
+    // Selling is turned off only through /api/members/toggle-seller, which checks for sales in
+    // progress and archives listings. This route may only turn it on (seller onboarding).
+    if (filteredBody.is_seller !== undefined && filteredBody.is_seller !== true) {
+      delete filteredBody.is_seller;
+    }
+
     if (Object.keys(filteredBody).length === 0) {
       return NextResponse.json(
         { error: 'No valid fields to update' },
@@ -46,27 +52,23 @@ export async function POST(req: Request) {
       );
     }
 
-    // Text moderation: scan text fields
+    const refused = findRefusedField(filteredBody, {
+      labels: { bio: 'bio', first_name: 'first name', last_name: 'last name' },
+      context: 'member',
+      memberId: user.id,
+      sourceId: user.id,
+    });
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+    }
+
+    // Contact details are taken out
     const textFields = ['bio', 'first_name', 'last_name'] as const;
     for (const field of textFields) {
       const value = filteredBody[field];
       if (typeof value !== 'string' || value.trim().length === 0) continue;
 
       const scanResult = scanText(value, 'member');
-
-      if (scanResult.action === 'block') {
-        void logModerationFlag({
-          memberId: user.id,
-          context: 'member',
-          action: 'block',
-          originalContent: scanResult.originalContent,
-          sourceId: user.id,
-        });
-        return NextResponse.json(
-          { error: `The ${field} contains content that violates our community guidelines.` },
-          { status: 422, headers: AUTH_CACHE_HEADERS },
-        );
-      }
 
       if (scanResult.action === 'redact') {
         filteredBody[field] = scanResult.filteredContent;
@@ -92,7 +94,7 @@ export async function POST(req: Request) {
     if (error) {
       console.error('Member profile update error:', error);
       return NextResponse.json(
-        { error: 'Failed to update profile' },
+        { error: 'Couldn’t update profile' },
         { status: 500, headers: AUTH_CACHE_HEADERS },
       );
     }
@@ -101,7 +103,7 @@ export async function POST(req: Request) {
   } catch (error) {
     console.error('Error updating member profile:', error);
     return NextResponse.json(
-      { error: 'Failed to update profile' },
+      { error: 'Couldn’t update profile' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

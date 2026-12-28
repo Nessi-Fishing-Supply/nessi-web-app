@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { HiCheck } from 'react-icons/hi';
 import styles from './order-timeline.module.scss';
+import { formatDate as formatDateShared } from '@/features/shared/utils/dates';
 
 export type TimelineStep = {
   label: string;
@@ -18,14 +19,14 @@ interface OrderTimelineProps {
 }
 
 function formatDate(date: Date): string {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return formatDateShared(date);
 }
 
 export default function OrderTimeline({ steps, currentStep, className }: OrderTimelineProps) {
   return (
     <ol
       className={`${styles.timeline}${className ? ` ${className}` : ''}`}
-      aria-label="Order progress"
+      aria-label="Order Progress"
     >
       {steps.map((step, index) => {
         const isCompleted = index < currentStep;

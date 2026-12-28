@@ -33,6 +33,6 @@ export async function GET(req: Request) {
     return NextResponse.json(listings);
   } catch (error) {
     console.error('Error fetching listings by ids:', error);
-    return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+    return NextResponse.json({ error: 'Couldn’t fetch listings' }, { status: 500 });
   }
 }

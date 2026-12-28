@@ -1,12 +1,19 @@
 'use client';
 
+import { endSentence } from '@/features/shared/utils/sentence';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAcceptOwnershipTransfer } from '@/features/shops/hooks/use-ownership-transfer';
+import {
+  useAcceptOwnershipTransfer,
+  useDeclineOwnershipTransfer,
+} from '@/features/shops/hooks/use-ownership-transfer';
+import useContextStore from '@/features/context/stores/context-store';
 import Button from '@/components/controls/button';
+import InlineBanner from '@/components/indicators/inline-banner';
 import { useToast } from '@/components/indicators/toast/context';
 import type { TransferAcceptData } from '@/features/shops/types/shop';
 import styles from './transfer-accept.module.scss';
+import { formatDate } from '@/features/shared/utils/dates';
 
 interface Props {
   transfer: TransferAcceptData;
@@ -16,30 +23,47 @@ export default function TransferAccept({ transfer }: Props) {
   const router = useRouter();
   const { showToast } = useToast();
   const acceptMutation = useAcceptOwnershipTransfer();
+  const declineMutation = useDeclineOwnershipTransfer();
   const [apiError, setApiError] = useState<string | null>(null);
 
   const handleAccept = () => {
     setApiError(null);
     acceptMutation.mutate(transfer.token, {
       onSuccess: (data) => {
+        // Land them in the shop they now own.
+        useContextStore.getState().switchToShop(data.shopId, data.shopName);
         showToast({
           type: 'success',
-          message: `You are now the owner of ${data.shopName}!`,
-          description: 'Head to your dashboard to manage the shop.',
+          message: `You Now Own ${data.shopName}`,
+          description: `${transfer.fromMemberName} is a Manager now.`,
         });
         router.push('/dashboard');
       },
       onError: (err: Error) => {
-        setApiError(err.message || 'Failed to accept ownership transfer. Please try again.');
+        // The API answers in words; never show anything else (audit SS-B7).
+        setApiError(err.message || 'We couldn’t complete the transfer. Nothing has changed.');
       },
     });
   };
 
-  const expiryDate = new Date(transfer.expiresAt).toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const handleDecline = () => {
+    setApiError(null);
+    declineMutation.mutate(transfer.token, {
+      onSuccess: () => {
+        showToast({
+          type: 'success',
+          message: 'Request Declined',
+          description: endSentence(
+            `Nothing has changed. ${transfer.fromMemberName} still owns ${transfer.shopName}`,
+          ),
+        });
+        router.push('/dashboard');
+      },
+      onError: (err: Error) => setApiError(err.message),
+    });
+  };
+
+  const expiryDate = formatDate(transfer.expiresAt, { style: 'long' });
 
   if (transfer.status === 'expired') {
     return (
@@ -48,10 +72,9 @@ export default function TransferAccept({ transfer }: Props) {
           <div className={styles.errorState}>
             <h1 className={styles.errorTitle}>Transfer Expired</h1>
             <p className={styles.errorMessage}>
-              This ownership transfer request has expired. Please ask the current owner to send a
-              new request.
+              This ownership transfer request has expired. Ask the current owner to send a new one.
             </p>
-            <Button onClick={() => router.push('/dashboard')} style="dark" outline>
+            <Button onClick={() => router.push('/dashboard')} variant="dark" outline>
               Back to Dashboard
             </Button>
           </div>
@@ -66,23 +89,37 @@ export default function TransferAccept({ transfer }: Props) {
         <div className={styles.details}>
           <h1 className={styles.shopName}>{transfer.shopName}</h1>
           <p className={styles.inviteMeta}>
-            <strong>{transfer.fromMemberName}</strong> has invited you to become the owner of this
-            shop
+            <strong>{transfer.fromMemberName}</strong> has asked you to become the owner of this
+            shop.
           </p>
+          <ul className={styles.terms}>
+            <li>You get full control: settings, members, listings, orders and messages.</li>
+            <li>
+              {transfer.fromMemberName} stays on the team as a Manager. You can change that later.
+            </li>
+            <li>Nothing changes if you decline.</li>
+          </ul>
           <p className={styles.expiry}>Expires on {expiryDate}</p>
         </div>
 
-        {apiError && (
-          <div role="alert" aria-live="assertive" className={styles.apiError}>
-            {apiError}
-          </div>
-        )}
+        {apiError && <InlineBanner variant="error" title={apiError} className={styles.apiError} />}
 
         <div className={styles.actions}>
-          <Button onClick={handleAccept} loading={acceptMutation.isPending} fullWidth>
+          <Button
+            onClick={handleAccept}
+            loading={acceptMutation.isPending}
+            disabled={declineMutation.isPending}
+            fullWidth
+          >
             Accept Ownership
           </Button>
-          <Button onClick={() => router.push('/dashboard')} style="dark" outline fullWidth>
+          <Button
+            onClick={handleDecline}
+            loading={declineMutation.isPending}
+            disabled={acceptMutation.isPending}
+            variant="ghost"
+            fullWidth
+          >
             Decline
           </Button>
         </div>

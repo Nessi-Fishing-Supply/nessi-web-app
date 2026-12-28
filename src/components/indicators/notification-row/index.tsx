@@ -1,41 +1,31 @@
 'use client';
 
 import React from 'react';
-import { HiShoppingBag, HiTag, HiChat, HiTrendingDown, HiStar } from 'react-icons/hi';
+import DateTimeDisplay from '@/components/indicators/date-time-display';
+import {
+  getNotificationConfig,
+  type NotificationRowType,
+} from '@/features/notifications/utils/notification-config';
 import styles from './notification-row.module.scss';
 
 interface NotificationRowProps {
-  type: 'sale' | 'offer' | 'message' | 'price-drop' | 'review';
-  title: string;
-  description: string;
-  timestamp: Date;
+  /** A canonical `NotificationType`, or one of the design system's short aliases ("sale"). */
+  type: NotificationRowType;
+  title: string | null;
+  description?: string | null;
+  /** ISO string straight off the row, or a Date. The shared clock parses both. */
+  timestamp: Date | string;
   isRead: boolean;
   onClick?: () => void;
   className?: string;
 }
 
-const typeConfig = {
-  sale: { Icon: HiShoppingBag, label: 'Sale' },
-  offer: { Icon: HiTag, label: 'Offer' },
-  message: { Icon: HiChat, label: 'Message' },
-  'price-drop': { Icon: HiTrendingDown, label: 'Price drop' },
-  review: { Icon: HiStar, label: 'Review' },
-};
-
-function formatTimestamp(date: Date): string {
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / (1000 * 60));
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
+/**
+ * The one notification row in the app. Both the activity hub and the notifications page render
+ * this — there is deliberately no second implementation, and no private timestamp formatter:
+ * relative time is `DateTimeDisplay`'s job, so "5 minutes ago" reads the same here as it does on
+ * a listing card.
+ */
 const NotificationRow: React.FC<NotificationRowProps> = ({
   type,
   title,
@@ -45,24 +35,27 @@ const NotificationRow: React.FC<NotificationRowProps> = ({
   onClick,
   className,
 }) => {
-  const { Icon, label } = typeConfig[type];
+  const { Icon, label, colorClass } = getNotificationConfig(type);
+
+  const rootClassName = [styles.root, className ?? ''].filter(Boolean).join(' ');
 
   return (
-    <button
-      type="button"
-      className={`${styles.root} ${!isRead ? styles.unread : ''} ${className ?? ''}`}
-      onClick={onClick}
-      aria-label={`${label} notification: ${title}. ${isRead ? 'Read' : 'Unread'}`}
-    >
-      <span className={`${styles.iconCircle} ${styles[type]}`}>
+    <button type="button" className={rootClassName} onClick={onClick}>
+      {/*
+        The accessible name is composed from the row's own content rather than an aria-label, so a
+        screen reader hears the timestamp too. An aria-label would have to re-derive "5 minutes ago"
+        by hand, which is the duplicate formatter this component exists to delete.
+      */}
+      <span className="sr-only">{`${label} notification, ${isRead ? 'read' : 'unread'}.`}</span>
+      <span className={`${styles.iconCircle} ${styles[colorClass] ?? ''}`}>
         <Icon className={styles.icon} aria-hidden="true" />
       </span>
       <span className={styles.body}>
-        <span className={styles.title}>{title}</span>
-        <span className={styles.description}>{description}</span>
+        <span className={`${styles.title} ${isRead ? '' : styles.titleUnread}`}>{title}</span>
+        {description ? <span className={styles.description}>{description}</span> : null}
       </span>
       <span className={styles.meta}>
-        <span className={styles.timestamp}>{formatTimestamp(timestamp)}</span>
+        <DateTimeDisplay format="relative" date={timestamp} className={styles.timestamp} />
         {!isRead && <span className={styles.dot} aria-hidden="true" />}
       </span>
     </button>

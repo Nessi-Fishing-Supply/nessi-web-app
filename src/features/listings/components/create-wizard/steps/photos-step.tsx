@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useId } from 'react';
+import { useState } from 'react';
 import { HiOutlineQuestionMarkCircle } from 'react-icons/hi2';
 
-import Modal from '@/components/layout/modal';
+import Button from '@/components/controls/button';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import PhotoManager from '@/features/listings/components/photo-manager';
-import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
+import type { PhotoEdit, WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
 
 import styles from './photos-step.module.scss';
 
@@ -23,6 +24,10 @@ interface PhotosStepProps {
   onPhotosChange: (photos: WizardPhoto[]) => void;
   onPhotosAdd: (files: File[]) => void;
   onPhotoRemove: (id: string) => void;
+  /** The seller saved a crop or a framing for one photo. */
+  onPhotoEdit?: (id: string, edit: PhotoEdit) => void;
+  /** Why Next refused (too few photos). */
+  error?: string;
 }
 
 export default function PhotosStep({
@@ -30,28 +35,31 @@ export default function PhotosStep({
   onPhotosChange,
   onPhotosAdd,
   onPhotoRemove,
+  onPhotoEdit,
+  error,
 }: PhotosStepProps) {
   const [showGuidance, setShowGuidance] = useState(false);
-  const guidanceTitleId = useId();
 
   return (
     <div className={styles.photosStep}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Add photos</h2>
-        <button
-          type="button"
+        <h2 className={styles.title}>Add Photos</h2>
+        <Button
+          iconOnly
+          variant="quiet"
           className={styles.guidanceButton}
           onClick={() => setShowGuidance(true)}
-          aria-label="Photo tips"
-        >
-          <HiOutlineQuestionMarkCircle aria-hidden="true" />
-        </button>
+          ariaLabel="Photo Tips"
+          icon={<HiOutlineQuestionMarkCircle aria-hidden="true" />}
+        />
       </div>
 
-      {photos.length < 2 && (
-        <p className={styles.minPhotosHint} role="status" aria-live="polite">
-          Add at least 2 photos
+      {error ? (
+        <p id="photos-error" className={styles.error}>
+          {error}. You have {photos.length}.
         </p>
+      ) : (
+        photos.length < 2 && <p className={styles.minPhotosHint}>Add at least 2 photos</p>
       )}
 
       <PhotoManager
@@ -59,17 +67,22 @@ export default function PhotosStep({
         onPhotosChange={onPhotosChange}
         onPhotosAdd={onPhotosAdd}
         onPhotoRemove={onPhotoRemove}
+        onPhotoEdit={onPhotoEdit}
         minPhotos={2}
+        invalid={!!error}
+        describedBy={error ? 'photos-error' : undefined}
       />
 
-      <Modal
+      {/* Read-only and educational, which is the shape the DS gives its bottom sheets rather than
+          its centered modals (`docs/design/v1/components/extraction.md:417`); the owner's
+          2026-09-05 ruling moved the sell flow's photo overlays across. The sheet renders the
+          heading, and its CTA both dismisses the sheet and supplies the bottom gutter. */}
+      <BottomSheet
+        title="Photo Tips"
         isOpen={showGuidance}
         onClose={() => setShowGuidance(false)}
-        ariaLabelledBy={guidanceTitleId}
+        cta={{ label: 'Got It', onClick: () => setShowGuidance(false) }}
       >
-        <h3 id={guidanceTitleId} className={styles.guidanceTitle}>
-          Photo tips
-        </h3>
         <ul className={styles.guidanceList}>
           {PHOTO_GUIDANCE_TIPS.map((tip) => (
             <li key={tip} className={styles.guidanceTip}>
@@ -77,7 +90,7 @@ export default function PhotosStep({
             </li>
           ))}
         </ul>
-      </Modal>
+      </BottomSheet>
     </div>
   );
 }

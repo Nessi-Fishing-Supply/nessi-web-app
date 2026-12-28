@@ -1,0 +1,26 @@
+@use '@/styles/ds' as *;
+
+/* lg-only text row inside the brand TopBar. Below lg the BottomTabBar is the
+   exposed "Primary" navigation; display:none removes this one from the a11y tree. */
+.nav {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+}
+
+.list {
+  @include cluster(var(--spacing-100));
+  @include list-reset;
+}
+
+.item {
+  @include cluster(null);
+}
+
+.sellSlot {
+  margin-left: var(--spacing-300);
+}

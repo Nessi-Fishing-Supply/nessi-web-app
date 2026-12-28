@@ -1,8 +1,14 @@
 # Messaging Platform — Design Spec
 
 **Date:** 2026-03-27
-**Status:** Approved
+**Status:** Shipped 2026-03-30 → 2026-04-02 — historical record
 **Issue:** TBD (base messaging ticket to be created)
+
+> **Status: shipped — historical record.** The base platform, the safety filter and the offer system
+> were built 2026-03-30 to 2026-04-01 (#304 onward); the shared moderation library and shop context
+> followed on 2026-04-02. Several things read differently today and are corrected inline below, and
+> half of §Out of Scope has since shipped. For how messaging behaves now, read
+> `src/features/messaging/CLAUDE.md` — the repo is the source of truth, not this document.
 
 ## Overview
 
@@ -225,7 +231,12 @@ buyer creates offer → PENDING
 
 ### In-App
 
-- Navbar bell icon shows unread message count (sum of unread_count across all threads)
+- Unread message count on the shell's Inbox tab (sum of `unread_count` across the current context's
+  participant rows, active threads only). **Shipped differently:** there is no bell for messages. The
+  count is a dot on the Inbox tab via `useShellBadges` (`src/features/shell/hooks/use-shell-badges.ts:35`),
+  served by `GET /api/messaging/unread-count`; the bell in the chrome is the separate notifications
+  feed, whose dot rides the account avatar. The count is context-scoped per the 2026-04-02 shop
+  messaging spec — a member inbox and a shop inbox never share a number.
 - New thread activity bumps thread to top of list
 - Type-specific notification text: "New offer on your listing" vs "New message from Sarah"
 
@@ -238,30 +249,32 @@ buyer creates offer → PENDING
 
 ## API Routes
 
-| Method | Route                                        | Description                                                              |
-| ------ | -------------------------------------------- | ------------------------------------------------------------------------ |
-| GET    | `/api/messages/threads`                      | List user's threads (filterable by type)                                 |
-| POST   | `/api/messages/threads`                      | Create new thread (type, participant, listing_id/shop_id)                |
-| GET    | `/api/messages/threads/[thread_id]`          | Get thread detail with participants                                      |
-| GET    | `/api/messages/threads/[thread_id]/messages` | Get messages in thread (paginated)                                       |
-| POST   | `/api/messages/threads/[thread_id]/messages` | Send message (runs through safety filter)                                |
-| PATCH  | `/api/messages/threads/[thread_id]/read`     | Mark thread as read (update last_read_at, reset unread_count)            |
-| POST   | `/api/messages/threads/[thread_id]/archive`  | Archive thread                                                           |
-| POST   | `/api/offers`                                | Create offer (validates min price, one-active rule)                      |
-| GET    | `/api/offers/[id]`                           | Get offer details                                                        |
-| POST   | `/api/offers/[id]/accept`                    | Seller accepts offer                                                     |
-| POST   | `/api/offers/[id]/decline`                   | Seller declines offer                                                    |
-| POST   | `/api/offers/[id]/counter`                   | Seller counters offer                                                    |
-| POST   | `/api/members/block`                         | Block a member                                                           |
-| DELETE | `/api/members/block/[member_id]`             | Unblock a member                                                         |
-| GET    | `/api/cron/offers-expiry`                    | Expire pending offers past 24h + accepted offers past 4h checkout window |
+| Method | Route                                         | Description                                                              |
+| ------ | --------------------------------------------- | ------------------------------------------------------------------------ |
+| GET    | `/api/messaging/threads`                      | List user's threads (filterable by type)                                 |
+| POST   | `/api/messaging/threads`                      | Create new thread (type, participant, listing_id/shop_id)                |
+| GET    | `/api/messaging/threads/[thread_id]`          | Get thread detail with participants                                      |
+| GET    | `/api/messaging/threads/[thread_id]/messages` | Get messages in thread (paginated)                                       |
+| POST   | `/api/messaging/threads/[thread_id]/messages` | Send message (runs through safety filter)                                |
+| PATCH  | `/api/messaging/threads/[thread_id]/read`     | Mark thread as read (update last_read_at, reset unread_count)            |
+| PATCH  | `/api/messaging/threads/[thread_id]/archive`  | Archive thread                                                           |
+| POST   | `/api/messaging/threads/[thread_id]/upload`   | Upload image attachments (max 4 per message)                             |
+| GET    | `/api/messaging/unread-count`                 | Unread count for the current member or shop context                      |
+| POST   | `/api/offers`                                 | Create offer (validates min price, one-active rule)                      |
+| GET    | `/api/offers/[id]`                            | Get offer details                                                        |
+| POST   | `/api/offers/[id]/accept`                     | Seller accepts offer                                                     |
+| POST   | `/api/offers/[id]/decline`                    | Seller declines offer                                                    |
+| POST   | `/api/offers/[id]/counter`                    | Seller counters offer                                                    |
+| POST   | `/api/members/block`                          | Block a member                                                           |
+| DELETE | `/api/members/block/[member_id]`              | Unblock a member                                                         |
+| GET    | `/api/cron/offers-expiry`                     | Expire pending offers past 24h + accepted offers past 4h checkout window |
 
 ## Pages
 
-| Route                   | Description                                               |
-| ----------------------- | --------------------------------------------------------- |
-| `/messages`             | Inbox — thread list with tab filtering                    |
-| `/messages/[thread_id]` | Thread detail — messages, compose bar, collapsible header |
+| Route                             | Description                                               |
+| --------------------------------- | --------------------------------------------------------- |
+| `/dashboard/messages`             | Inbox — thread list with tab filtering                    |
+| `/dashboard/messages/[thread_id]` | Thread detail — messages, compose bar, collapsible header |
 
 ## Feature Domain Structure
 
@@ -271,12 +284,12 @@ src/features/messaging/
   types/thread.ts, message.ts, offer.ts
   services/messaging-server.ts, messaging.ts, offers-server.ts, offers.ts
   hooks/use-threads.ts, use-messages.ts, use-send-message.ts, use-create-thread.ts
-  hooks/use-offers.ts, use-create-offer.ts, use-offer-actions.ts
+  hooks/use-offer.ts, use-create-offer.ts, use-offer-actions.ts
   hooks/use-unread-count.ts
   components/
     thread-list/ (inbox thread rows)
-    thread-detail/ (message view + compose)
-    message-bubble/ (text message display)
+    message-thread/ (message view + compose; text bubbles render here, there is no message-bubble/)
+    offer-bubble/ (offer card with accept/counter/decline)
     message-node/ (contextual cards: listing, offer, system, nudge)
     compose-bar/ (input + action menu)
     offer-sheet/ (bottom sheet for making/countering offers)
@@ -288,18 +301,29 @@ src/features/messaging/
 
 ## Out of Scope
 
-- Image/media attachments (separate ticket — includes moderation)
-- Supabase Realtime / WebSocket live delivery (#56)
-- Typing indicators, read receipts, online status (#56)
+Still out of scope:
+
 - Custom request full lifecycle (schema reserved, build later)
 - Dispute/return threads (future feature)
-- AI-powered moderation (future)
-- Platform-wide content moderation system (separate horizontal ticket to be created)
-- Browser push notifications (#56)
+- AI-powered moderation (future) — the shipped filter is regex + blocklist, not a model
+- Browser push notifications (#56) — nothing registers a service worker
+
+**Delivered since.** Four of the original exclusions shipped within days and are live:
+
+- Image/media attachments — `POST /api/messaging/threads/[thread_id]/upload`, `use-send-images.ts`,
+  `image-preview-strip/`, `message-node/image-node.tsx`, `utils/image-moderation.ts` (2026-04-01)
+- Supabase Realtime live delivery — `src/libs/supabase/realtime.ts`, `use-realtime-messages.ts`,
+  `use-realtime-unread-count.ts`, subscribed once in `shell/components/session-effects/` (2026-04-01)
+- Typing indicators, read receipts, online status — `use-typing-indicator.ts`, `use-online-status.ts`,
+  `typing-indicator/`, `connection-status/`, and the "Read" marker in `message-thread/index.tsx:275`
+- Platform-wide content moderation — `src/libs/moderation/` (`text-filter.ts`, `config/blocklist.ts`,
+  `log-flag.ts`, its own CLAUDE.md) with the `flags` and `moderation_flags` tables. Genuinely
+  horizontal: listings, listing edits, shop profiles, member profiles and messages all call `scanText`
+  (2026-04-02)
 
 ## Related Tickets
 
 - **#33** — Needs rewrite. Currently describes the offer system but assumes messaging exists. Should become the offers-only ticket referencing this base messaging work.
 - **#56** — Real-time enhancements. Depends on this base messaging ticket.
-- **New ticket needed:** Platform-wide content moderation (text + image scanning across listings, profiles, shops, messages)
-- **New ticket needed:** Image support in messaging (with moderation)
+- **New ticket needed:** Platform-wide content moderation (text + image scanning across listings, profiles, shops, messages) — **done**, see Delivered since
+- **New ticket needed:** Image support in messaging (with moderation) — **done**, see Delivered since

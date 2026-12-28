@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import {
   updateAddressServer,
   deleteAddressServer,
+  AddressConflictError,
 } from '@/features/addresses/services/address-server';
 import { addressSchema } from '@/features/addresses/validations/address';
 
@@ -38,6 +39,15 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
 
     return NextResponse.json(updated, { headers: AUTH_CACHE_HEADERS });
   } catch (error) {
+    if (error instanceof AddressConflictError) {
+      return NextResponse.json(
+        {
+          error: error.message,
+          code: error.field === 'label' ? 'address_label_taken' : 'address_duplicate',
+        },
+        { status: 409, headers: AUTH_CACHE_HEADERS },
+      );
+    }
     if (error instanceof Error && error.message.includes('Address not found')) {
       return NextResponse.json(
         { error: 'Address not found' },
@@ -52,7 +62,7 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     }
     console.error('Error updating address:', error);
     return NextResponse.json(
-      { error: 'Failed to update address' },
+      { error: 'Couldn’t update address' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }
@@ -87,7 +97,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ id: str
     }
     console.error('Error deleting address:', error);
     return NextResponse.json(
-      { error: 'Failed to delete address' },
+      { error: 'Couldn’t delete address' },
       { status: 500, headers: AUTH_CACHE_HEADERS },
     );
   }

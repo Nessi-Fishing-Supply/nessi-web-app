@@ -1,33 +1,30 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .displayValue {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-200);
-  min-height: 44px;
+  min-height: var(--min-touch-target);
+
+  // Pulled out by its own padding, so the value starts on the same edge as the label above it
+  // (it sat 8px to the right of every label) and the state layer reaches past the text.
+  margin-inline-start: calc(var(--spacing-200) * -1);
   padding: var(--spacing-100) var(--spacing-200);
   background: none;
   border: none;
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-control);
   cursor: pointer;
   font-family: var(--font-family-sans);
   font-size: var(--font-size-700);
   color: inherit;
   text-align: left;
-  transition: var(--transition-basic);
 
-  &:hover,
-  &:focus-visible {
-    background-color: var(--color-neutral-100);
-
-    .editIcon {
-      opacity: 1;
-    }
-  }
+  // The warm state layer, the same step every row in the app takes. Focus is the ring alone.
+  @include interactive-surface;
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 }
 
@@ -37,27 +34,29 @@
 }
 
 .placeholder {
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
 }
 
 .editIcon {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  color: var(--color-neutral-500);
-  font-size: var(--font-size-500);
-  opacity: 0;
-  transition: var(--transition-basic);
 
-  @media (hover: none) {
-    opacity: 1;
-  }
+  // neutral-500 measured 2.531:1 on the warm card and failed WCAG 1.4.11's 3:1 for a
+  // non-text control graphic. neutral-600 cleared 3:1 (4.298:1 on --surface-overlay,
+  // 3.950:1 on --surface-raised) but sits under 4.5:1 on every warm ground, so it is not
+  // safe to reuse anywhere the same step carries text. neutral-700 is one ramp step and
+  // measures 7.63 / 7.01 / 6.26 across overlay, raised and page.
+  color: var(--text-secondary);
+  font-size: var(--font-size-500);
+
+  // Always shown. Hidden until hover, a value that can be edited read as plain text on every
+  // screen with a pointer, and a settings page of them read as a page of static lines.
 }
 
 .editContainer {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
+  @include stack(var(--spacing-200));
+
   width: 100%;
 }
 
@@ -65,102 +64,113 @@
   width: 100%;
   padding: var(--spacing-200) var(--spacing-300);
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
-  background-color: var(--color-white);
-  border: 1px solid var(--color-neutral-400);
-  border-radius: var(--radius-100);
-  transition: var(--transition-basic);
+  color: var(--text-primary);
+  background-color: var(--surface-raised);
+  border: var(--border-width-hairline) solid var(--border-control);
+  border-radius: var(--radius-control);
   box-sizing: border-box;
-  min-height: 44px;
+  min-height: var(--min-touch-target);
 
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 3px rgb(30 74 64 / 15%);
+  @include field-border;
+  @include field-text;
+
+  &:focus-visible {
+    @include field-focus;
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 }
 
+.input[aria-invalid='true'] {
+  border-color: var(--border-error-strong);
+}
+
+.error {
+  @include text-error;
+}
+
 .textarea {
-  min-height: 88px;
+  min-height: var(--height-textarea);
   resize: vertical;
-  line-height: 1.5;
+  line-height: var(--line-height-300);
 }
 
 .charCounter {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
   text-align: right;
-  line-height: 1;
+  line-height: var(--line-height-none);
 }
 
 .charCounterOver {
-  color: var(--color-error-700);
-  font-weight: 600;
+  color: var(--text-error);
+  font-weight: var(--font-weight-600);
 }
 
 .actions {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster;
 }
 
 .actionBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--min-touch-target);
+  min-height: var(--min-touch-target);
   padding: var(--spacing-200);
-  background-color: var(--color-primary-500);
+  background-color: var(--fill-primary);
   border: none;
-  border-radius: var(--radius-100);
-  color: var(--color-white);
+
+  // Round, like every other icon-only button; they were the app's only square buttons.
+  border-radius: var(--radius-pill);
+  color: var(--text-on-fill);
   font-size: var(--font-size-700);
   cursor: pointer;
-  transition: var(--transition-basic);
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-primary-700);
-  }
+  @include interactive-fill(primary);
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    opacity: var(--opacity-disabled);
   }
 }
 
+// neutral-200 is a COLD near-white and measures 1.010:1 against --surface-raised, so once the
+// card behind it stopped being white the cancel button stopped having an edge at all. The sand
+// ramp gives it one: --surface-sunken is 1.286:1 on raised and 1.399:1 on overlay, and
+// the warm state layer darkens it on hover (#dac8ac) and press. Ink stays neutral-700: 5.45:1 on
+// sunken, 4.98:1 on hover, 4.69:1 pressed.
 .cancelBtn {
-  background-color: var(--color-neutral-200);
-  color: var(--color-neutral-700);
+  background-color: var(--surface-sunken);
+  color: var(--text-secondary);
 
-  &:hover:not(:disabled) {
-    background-color: var(--color-neutral-300);
-  }
+  @include interactive-surface(var(--surface-sunken));
 
+  /* The ring moves with the fill: neutral-600 measured 3.90:1 on the old cold-gray button but
+     only 3.07:1 on --surface-sunken. neutral-700 is 5.45:1 and keeps the ring neutral, so the
+     cancel action still does not read as the primary one. */
   &:focus-visible {
-    outline-color: var(--color-neutral-600);
+    outline-color: var(--text-secondary);
   }
 }
 
 .spinner {
   display: block;
-  width: 16px;
-  height: 16px;
-  border: 2px solid rgb(255 255 255 / 40%);
-  border-top-color: var(--color-white);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  width: var(--size-icon-200);
+  height: var(--size-icon-200);
+  border: var(--border-width-strong) solid
+    color-mix(in srgb, var(--border-on-fill) 40%, transparent);
+  border-top-color: var(--border-on-fill);
+  border-radius: var(--radius-circle);
+  animation: spin var(--duration-spin-fast) var(--easing-linear) infinite;
 }
 
 .compactContainer {
@@ -169,29 +179,28 @@
 
 .compactInput {
   width: 100%;
-  padding: var(--spacing-200) var(--spacing-300);
+  padding: 0 var(--spacing-400);
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
-  color: var(--color-neutral-900);
-  background-color: var(--color-white);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
-  transition: var(--transition-basic);
   box-sizing: border-box;
-  min-height: 44px;
+
+  // The app's field: the shell and height of Input and Select, so it lines up beside one (it was
+  // 4px shorter with a paler border).
+  min-height: var(--height-input);
+
+  @include field-shell;
+  @include field-border;
+  @include field-text;
 
   &::placeholder {
-    color: var(--color-neutral-500);
+    color: var(--text-secondary);
   }
 
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary-500);
-    background-color: var(--color-white);
+  &:focus-visible {
+    @include field-focus;
   }
 
   &:disabled {
-    opacity: 0.6;
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
 }

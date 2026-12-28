@@ -1,163 +1,188 @@
-@use '../../../../styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
-.modalTitle {
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-700);
-  color: var(--color-neutral-900);
-  margin: 0 0 var(--spacing-400) 0;
-}
+// The sheet supplies the heading, the top gutter and the side gutters. Everything here sits on
+// BottomSheet's --surface-raised ground, one step darker than the centered Modal panel this used
+// to open on, so every fill below is re-seated one step to keep the same separation it had.
 
 .listingContext {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
+  @include cluster(var(--spacing-300));
+  @include hairline(bottom);
+
   padding-bottom: var(--spacing-400);
-  border-bottom: 1px solid var(--color-neutral-100);
   margin-bottom: var(--spacing-400);
 }
 
+.listingThumb {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--size-thumb-sm);
+  height: var(--size-thumb-sm);
+  border-radius: var(--radius-300);
+  overflow: hidden;
+  background-color: var(--surface-sunken);
+}
+
+.listingText {
+  @include stack(var(--spacing-50));
+
+  min-width: 0;
+}
+
 .listingTitle {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
   margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
+  color: var(--text-primary);
 }
 
 .listingPrice {
-  font-size: var(--font-size-400);
-  color: var(--color-neutral-600);
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
 }
 
 .inputGroup {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-100);
-  margin-bottom: var(--spacing-400);
+  @include stack(var(--spacing-100));
+
+  margin-bottom: var(--spacing-300);
 }
 
 .inputLabel {
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
+  color: var(--text-primary);
 }
 
+// The amount and its "$" share one size: 16px on a phone (iPhone Safari zooms the page when a
+// smaller field takes focus), 15px from md.
 .inputWrapper {
+  @include cluster(null);
+
   position: relative;
-  display: flex;
-  align-items: center;
+  font-size: var(--font-size-750);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-700);
+  }
 }
 
 .currencySymbol {
   position: absolute;
   left: var(--spacing-300);
-  font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
 .priceInput {
   width: 100%;
   height: var(--height-btn-lg);
-  padding: var(--spacing-250) var(--spacing-300) var(--spacing-250) var(--spacing-600);
-  border: 1px solid var(--color-neutral-200);
-  border-radius: var(--radius-400);
-  background-color: var(--color-neutral-50);
-  color: var(--color-neutral-900);
-  font-size: var(--font-size-700);
+  padding: var(--spacing-300) var(--spacing-300) var(--spacing-300) var(--spacing-600);
+  border: var(--hairline);
+  border-radius: var(--radius-control);
+
+  // Lighter than the sheet it sits on, so the field reads as a well rather than as flat sheet.
+  background-color: var(--surface-overlay);
+  color: var(--text-primary);
+  font-size: inherit;
   font-weight: var(--font-weight-600);
-  transition: border-color var(--transition-basic);
+
+  // Hover darkens the border one step. (The old transition named a property in front of a
+  // composite token, so the browser dropped it.)
+  @include field-border;
 
   &::placeholder {
-    color: var(--color-neutral-400);
+    color: var(--text-secondary);
     font-weight: var(--font-weight-400);
   }
 
-  &:focus {
-    outline: none;
-    border-color: var(--color-primary-400);
-    background-color: var(--color-white);
+  &:focus-visible {
+    @include field-focus;
   }
 
   &:disabled {
-    opacity: 0.5;
+    opacity: var(--opacity-faint);
     cursor: not-allowed;
   }
 }
 
 .priceInputError {
-  border-color: var(--color-error-500);
+  border-color: var(--border-error);
 
-  &:focus {
-    border-color: var(--color-error-500);
+  &:focus-visible {
+    @include field-focus(error);
   }
 }
 
 .errorMessage {
-  font-size: var(--font-size-400);
-  color: var(--color-error-600);
+  @include text-error(var(--font-size-400));
+}
+
+// What the amount means, under the field: the same slot the error takes.
+.inputHelp {
+  @include meta-text(var(--font-size-400));
+
   margin: 0;
 }
 
-.feeBreakdown {
-  display: flex;
-  flex-direction: column;
+// One-tap amounts: equal tiles on one row. The chosen one takes the selected ring and the brand
+// wash, the same selected look as an option card.
+.suggestions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--spacing-200);
-  padding: var(--spacing-300);
-  background-color: var(--color-neutral-50);
-  border-radius: var(--radius-300);
   margin-bottom: var(--spacing-400);
 }
 
-.feeRow {
-  display: flex;
-  justify-content: space-between;
+.suggestion {
+  @include button-reset;
+  @include stack(var(--spacing-50));
+
   align-items: center;
-  font-size: var(--font-size-500);
-  color: var(--color-neutral-700);
-}
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-100);
+  border: var(--hairline);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-overlay);
 
-.feeRowTotal {
-  padding-top: var(--spacing-200);
-  border-top: 1px solid var(--color-neutral-200);
-  font-weight: var(--font-weight-600);
-  color: var(--color-neutral-900);
-}
+  @include interactive-surface(var(--surface-overlay), '[aria-pressed="true"]');
 
-.submitBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: var(--height-btn-lg);
-  background: var(--color-primary-500);
-  color: var(--color-white);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
-  font-weight: 600;
-  border: none;
-  border-radius: var(--radius-400);
-  cursor: pointer;
-  transition: var(--transition-color);
-
-  &:hover:not(:disabled) {
-    background: var(--color-primary-600);
+  &[aria-pressed='true'] {
+    border-color: var(--border-selected);
+    background-color: var(--surface-brand-soft);
+    box-shadow: var(--ring-selected);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--color-primary-500);
-    outline-offset: 2px;
-  }
-
-  &:active:not(:disabled) {
-    background: var(--color-primary-700);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
   }
 
   &:disabled {
-    background: var(--color-neutral-200);
-    color: var(--color-neutral-400);
+    opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
+}
+
+.suggestionAmount {
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.suggestionNote {
+  @include meta-text(var(--font-size-300));
+}
+
+.terms {
+  @include meta-text(var(--font-size-400));
+
+  margin: 0 0 var(--spacing-400);
+}
+
+// The sheet body has no bottom gutter of its own — its content owns it, plus the home indicator.
+.footer {
+  padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
 }

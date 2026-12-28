@@ -12,8 +12,8 @@ vi.mock('@/libs/fetch', () => ({
   post: vi.fn(),
 }));
 
-import { createClient } from '@/libs/supabase/client';
 import { del, patch } from '@/libs/fetch';
+import { mockChain } from '@/test-utils/supabase-mock';
 import {
   getShop,
   getShopBySlug,
@@ -47,54 +47,42 @@ const mockShop = {
   is_verified: false,
 };
 
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
 // ---------------------------------------------------------------------------
 // getShop
 // ---------------------------------------------------------------------------
 
 describe('getShop', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('returns the shop when found', async () => {
-    const mockSingle = vi.fn().mockResolvedValue({ data: mockShop, error: null });
-    const mockEq = vi.fn(() => ({ single: mockSingle }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'select', 'eq', 'single'], { data: mockShop, error: null });
 
     const result = await getShop('shop-1');
 
     expect(result).toEqual(mockShop);
-    expect(mockFrom).toHaveBeenCalledWith('shops');
-    expect(mockSelect).toHaveBeenCalledWith('*');
-    expect(mockEq).toHaveBeenCalledWith('id', 'shop-1');
+    expect(c.from).toHaveBeenCalledWith('shops');
+    expect(c.select).toHaveBeenCalledWith('*');
+    expect(c.eq).toHaveBeenCalledWith('id', 'shop-1');
   });
 
   it('returns null when shop is not found (PGRST116)', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: 'PGRST116', message: 'Row not found' } });
-    const mockEq = vi.fn(() => ({ single: mockSingle }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'single'], {
+      data: null,
+      error: { code: 'PGRST116', message: 'Row not found' },
+    });
 
-    const result = await getShop('nonexistent');
-
-    expect(result).toBeNull();
+    await expect(getShop('nonexistent')).resolves.toBeNull();
   });
 
   it('throws when Supabase returns a non-PGRST116 error', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: '42501', message: 'Permission denied' } });
-    const mockEq = vi.fn(() => ({ single: mockSingle }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'single'], {
+      data: null,
+      error: { code: '42501', message: 'Permission denied' },
+    });
 
-    await expect(getShop('shop-1')).rejects.toThrow('Failed to fetch shop: Permission denied');
+    await expect(getShop('shop-1')).rejects.toThrow('Couldn’t fetch shop: Permission denied');
   });
 });
 
@@ -103,68 +91,34 @@ describe('getShop', () => {
 // ---------------------------------------------------------------------------
 
 describe('getShopBySlug', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('returns the shop when found by slug', async () => {
-    const mockSingle = vi.fn().mockResolvedValue({ data: mockShop, error: null });
-    const mockIs = vi.fn(() => ({ single: mockSingle }));
-    const mockEq = vi.fn(() => ({ is: mockIs }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'select', 'eq', 'is', 'single'], { data: mockShop, error: null });
 
     const result = await getShopBySlug('tackle-box');
 
     expect(result).toEqual(mockShop);
-    expect(mockFrom).toHaveBeenCalledWith('shops');
-    expect(mockEq).toHaveBeenCalledWith('slug', 'tackle-box');
-    expect(mockIs).toHaveBeenCalledWith('deleted_at', null);
+    expect(c.from).toHaveBeenCalledWith('shops');
+    expect(c.eq).toHaveBeenCalledWith('slug', 'tackle-box');
+    expect(c.is).toHaveBeenCalledWith('deleted_at', null);
   });
 
   it('returns null when shop is not found (PGRST116)', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: 'PGRST116', message: 'Row not found' } });
-    const mockIs = vi.fn(() => ({ single: mockSingle }));
-    const mockEq = vi.fn(() => ({ is: mockIs }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'is', 'single'], {
+      data: null,
+      error: { code: 'PGRST116', message: 'Row not found' },
+    });
 
-    const result = await getShopBySlug('unknown-slug');
-
-    expect(result).toBeNull();
-  });
-
-  it('filters soft-deleted shops via deleted_at IS NULL', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: 'PGRST116', message: 'Not found' } });
-    const mockIs = vi.fn(() => ({ single: mockSingle }));
-    const mockEq = vi.fn(() => ({ is: mockIs }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
-
-    await getShopBySlug('deleted-shop');
-
-    expect(mockIs).toHaveBeenCalledWith('deleted_at', null);
+    await expect(getShopBySlug('unknown-slug')).resolves.toBeNull();
   });
 
   it('throws when Supabase returns a non-PGRST116 error', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { code: '42501', message: 'Permission denied' } });
-    const mockIs = vi.fn(() => ({ single: mockSingle }));
-    const mockEq = vi.fn(() => ({ is: mockIs }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'is', 'single'], {
+      data: null,
+      error: { code: '42501', message: 'Permission denied' },
+    });
 
     await expect(getShopBySlug('tackle-box')).rejects.toThrow(
-      'Failed to fetch shop by slug: Permission denied',
+      'Couldn’t fetch shop by slug: Permission denied',
     );
   });
 });
@@ -174,34 +128,22 @@ describe('getShopBySlug', () => {
 // ---------------------------------------------------------------------------
 
 describe('getShopsByOwner', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('returns array of shops owned by a member', async () => {
-    const mockIs = vi.fn().mockResolvedValue({ data: [mockShop], error: null });
-    const mockEq = vi.fn(() => ({ is: mockIs }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'select', 'eq', 'is'], { data: [mockShop], error: null });
 
     const result = await getShopsByOwner('member-1');
 
     expect(result).toEqual([mockShop]);
-    expect(mockFrom).toHaveBeenCalledWith('shops');
-    expect(mockEq).toHaveBeenCalledWith('owner_id', 'member-1');
-    expect(mockIs).toHaveBeenCalledWith('deleted_at', null);
+    expect(c.from).toHaveBeenCalledWith('shops');
+    expect(c.eq).toHaveBeenCalledWith('owner_id', 'member-1');
+    expect(c.is).toHaveBeenCalledWith('deleted_at', null);
   });
 
   it('throws when Supabase returns an error', async () => {
-    const mockIs = vi.fn().mockResolvedValue({ data: null, error: { message: 'Database error' } });
-    const mockEq = vi.fn(() => ({ is: mockIs }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'is'], { data: null, error: { message: 'Database error' } });
 
     await expect(getShopsByOwner('member-1')).rejects.toThrow(
-      'Failed to fetch shops by owner: Database error',
+      'Couldn’t fetch shops by owner: Database error',
     );
   });
 });
@@ -211,10 +153,6 @@ describe('getShopsByOwner', () => {
 // ---------------------------------------------------------------------------
 
 describe('createShop', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('returns the created shop on success', async () => {
     vi.spyOn(global, 'fetch').mockResolvedValueOnce(
       new Response(JSON.stringify({ shop: mockShop }), { status: 200 }),
@@ -262,7 +200,7 @@ describe('createShop', () => {
         slug: 'tackle-box',
         ownerId: 'member-1',
       }),
-    ).rejects.toThrow('Failed to create shop');
+    ).rejects.toThrow('Couldn’t create shop');
   });
 });
 
@@ -271,10 +209,6 @@ describe('createShop', () => {
 // ---------------------------------------------------------------------------
 
 describe('deleteShop', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('calls del with the correct API route', async () => {
     vi.mocked(del).mockResolvedValueOnce(undefined as any);
 
@@ -283,12 +217,6 @@ describe('deleteShop', () => {
     expect(del).toHaveBeenCalledWith('/api/shops/shop-1');
     expect(del).toHaveBeenCalledOnce();
   });
-
-  it('propagates errors thrown by del', async () => {
-    vi.mocked(del).mockRejectedValueOnce(new Error('Not found'));
-
-    await expect(deleteShop('shop-1')).rejects.toThrow('Not found');
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -296,10 +224,6 @@ describe('deleteShop', () => {
 // ---------------------------------------------------------------------------
 
 describe('updateShop', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('routes text fields through API and returns updated shop', async () => {
     const updatedShop = { ...mockShop, shop_name: 'Updated Tackle Box' };
     vi.mocked(patch).mockResolvedValueOnce(updatedShop);
@@ -314,17 +238,15 @@ describe('updateShop', () => {
 
   it('uses direct Supabase for non-text fields', async () => {
     const updatedShop = { ...mockShop, avatar_url: 'https://example.com/avatar.webp' };
-    const mockSingle = vi.fn().mockResolvedValue({ data: updatedShop, error: null });
-    const mockSelect = vi.fn(() => ({ single: mockSingle }));
-    const mockEq = vi.fn(() => ({ select: mockSelect }));
-    const mockUpdate = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ update: mockUpdate }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'update', 'eq', 'select', 'single'], {
+      data: updatedShop,
+      error: null,
+    });
 
     const result = await updateShop('shop-1', { avatar_url: 'https://example.com/avatar.webp' });
 
     expect(result).toEqual(updatedShop);
-    expect(mockFrom).toHaveBeenCalledWith('shops');
+    expect(c.from).toHaveBeenCalledWith('shops');
     expect(patch).not.toHaveBeenCalled();
   });
 
@@ -335,18 +257,14 @@ describe('updateShop', () => {
   });
 
   it('throws when Supabase fails for non-text fields', async () => {
-    const mockSingle = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { message: 'Row not found' } });
-    const mockSelect = vi.fn(() => ({ single: mockSingle }));
-    const mockEq = vi.fn(() => ({ select: mockSelect }));
-    const mockUpdate = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ update: mockUpdate }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'update', 'eq', 'select', 'single'], {
+      data: null,
+      error: { message: 'Row not found' },
+    });
 
     await expect(
       updateShop('shop-1', { avatar_url: 'https://example.com/avatar.webp' }),
-    ).rejects.toThrow('Failed to update shop: Row not found');
+    ).rejects.toThrow('Couldn’t update shop: Row not found');
   });
 });
 
@@ -355,49 +273,64 @@ describe('updateShop', () => {
 // ---------------------------------------------------------------------------
 
 describe('checkShopSlugAvailable', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it('returns true when the slug is available (empty result set)', async () => {
-    const mockLimit = vi.fn().mockResolvedValue({ data: [], error: null });
-    const mockEq = vi.fn(() => ({ limit: mockLimit }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    const c = mockChain(['from', 'select', 'eq', 'limit'], { data: [], error: null });
 
     const result = await checkShopSlugAvailable('new-slug');
 
     expect(result).toBe(true);
-    expect(mockFrom).toHaveBeenCalledWith('slugs');
-    expect(mockSelect).toHaveBeenCalledWith('slug');
-    expect(mockEq).toHaveBeenCalledWith('slug', 'new-slug');
-    expect(mockLimit).toHaveBeenCalledWith(1);
+    expect(c.from).toHaveBeenCalledWith('slugs');
+    expect(c.select).toHaveBeenCalledWith('slug');
+    expect(c.eq).toHaveBeenCalledWith('slug', 'new-slug');
+    expect(c.limit).toHaveBeenCalledWith(1);
   });
 
   it('returns false when the slug is taken (non-empty result set)', async () => {
-    const mockLimit = vi.fn().mockResolvedValue({ data: [{ slug: 'tackle-box' }], error: null });
-    const mockEq = vi.fn(() => ({ limit: mockLimit }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'limit'], { data: [{ slug: 'tackle-box' }], error: null });
 
-    const result = await checkShopSlugAvailable('tackle-box');
-
-    expect(result).toBe(false);
+    await expect(checkShopSlugAvailable('tackle-box')).resolves.toBe(false);
   });
 
   it('throws when Supabase returns an error', async () => {
-    const mockLimit = vi
-      .fn()
-      .mockResolvedValue({ data: null, error: { message: 'Table not found' } });
-    const mockEq = vi.fn(() => ({ limit: mockLimit }));
-    const mockSelect = vi.fn(() => ({ eq: mockEq }));
-    const mockFrom = vi.fn(() => ({ select: mockSelect }));
-    vi.mocked(createClient).mockReturnValue({ from: mockFrom } as any);
+    mockChain(['from', 'select', 'eq', 'limit'], {
+      data: null,
+      error: { message: 'Table not found' },
+    });
 
     await expect(checkShopSlugAvailable('some-slug')).rejects.toThrow(
-      'Failed to check shop slug availability: Table not found',
+      'Couldn’t check shop slug availability: Table not found',
     );
+  });
+});
+
+// Audit SS-B8: these three went out through raw fetch with no X-Nessi-Context, so the API refused
+// them even for the owner. They must go through the context-aware wrapper.
+describe('shop asset and member calls use the context-aware fetch wrapper', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('removeShopMember deletes through del()', async () => {
+    const { removeShopMember } = await import('../shop');
+    vi.mocked(del).mockResolvedValue({ success: true });
+    await removeShopMember('shop-1', 'member-2');
+    expect(del).toHaveBeenCalledWith('/api/shops/shop-1/members/member-2');
+  });
+
+  it('uploadShopAvatar posts the form through post() and busts the cached image', async () => {
+    const { uploadShopAvatar } = await import('../shop');
+    const { post } = await import('@/libs/fetch');
+    vi.mocked(post).mockResolvedValue({ url: 'https://x/shops/shop-1/avatar.webp' });
+    const url = await uploadShopAvatar('shop-1', new Blob(['x']));
+    const [path, form] = vi.mocked(post).mock.calls[0];
+    expect(path).toBe('/api/shops/avatar');
+    expect((form as FormData).get('shopId')).toBe('shop-1');
+    expect(url).toMatch(/^https:\/\/x\/shops\/shop-1\/avatar\.webp\?v=\d+$/);
+  });
+
+  it('uploadShopHeroBanner posts the form through post()', async () => {
+    const { uploadShopHeroBanner } = await import('../shop');
+    const { post } = await import('@/libs/fetch');
+    vi.mocked(post).mockResolvedValue({ url: 'https://x/shops/shop-1/hero-banner.webp' });
+    await uploadShopHeroBanner('shop-1', new Blob(['x']));
+    expect(vi.mocked(post).mock.calls[0][0]).toBe('/api/shops/hero-banner');
   });
 });

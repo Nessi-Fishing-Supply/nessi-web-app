@@ -1,0 +1,110 @@
+@use '@/styles/ds' as *;
+
+/* Block padding only — Container owns the inline gutters, and its --gutter-page-* ramp is what
+   every other page-level surface in the app is measured against. */
+
+.root {
+  padding-block: var(--spacing-500);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-700);
+  }
+}
+
+/* This module declared `.title` TWICE. The second one, written later for a different job, silently
+   won — so /search's page heading was styled by a rule nobody wrote for it, and the rule that was
+   written for it was dead. One rule now, on the shared mixin. */
+
+.title {
+  @include page-title;
+
+  margin-bottom: var(--spacing-400);
+}
+
+/* ── The field ────────────────────────────────────────────────────
+   A real input, not a button that opens an overlay. The overlay is still right in the TopBar on
+   every other route, where the page has no field of its own. */
+
+.field {
+  @include cluster(null);
+
+  position: relative;
+  margin-bottom: var(--spacing-500);
+
+  /* At lg the TopBar's field is always in view and shows this page's query (through the shell
+     store), so a second box here would only duplicate it. */
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+.fieldIcon {
+  position: absolute;
+  left: var(--spacing-400);
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  color: var(--icon-muted);
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-900) 0 var(--spacing-1000);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-750);
+
+  &::placeholder {
+    color: var(--text-secondary);
+  }
+
+  &:focus-visible {
+    @include field-focus;
+  }
+
+  /* The browser's own clear affordance would sit beside ours. */
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+/* Placement, ink and glyph size for the quiet icon-only Button. */
+.clear {
+  position: absolute;
+  right: var(--spacing-200);
+  color: var(--text-secondary);
+
+  svg {
+    width: var(--size-icon-200);
+    height: var(--size-icon-200);
+  }
+}
+
+/* Recent searches drop down from the empty, focused field. */
+
+.recents {
+  @include surface-card(var(--surface-overlay), var(--radius-500), null, true, var(--shadow-300));
+
+  position: absolute;
+  top: calc(100% + var(--spacing-200));
+  right: 0;
+  left: 0;
+  z-index: var(--z-sticky-raised);
+}
+
+/* ── Shop by category ────────────────────────────────────────────
+   The ways in, above the gear while nothing narrows it. */
+
+.categories {
+  margin-bottom: var(--spacing-700);
+}
+
+.railTitle {
+  @include section-title;
+
+  margin: 0 0 var(--spacing-400);
+}

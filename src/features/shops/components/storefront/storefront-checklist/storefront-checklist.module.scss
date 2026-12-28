@@ -1,0 +1,118 @@
+@use '@/styles/ds' as *;
+
+// The owner's checklist: a small raised panel above the storefront. Tighter than the page's
+// feature panels (it is a tool, not a section of the shop), with a dashed edge that marks it as
+// the owner's own and not part of what visitors see. `Panel inset="flush"`: the padding is here.
+.panel {
+  margin-block: var(--spacing-400) var(--spacing-600);
+  padding: var(--spacing-500);
+  border: var(--border-width-hairline) dashed var(--border-contrast);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-500) var(--spacing-600);
+  }
+
+  @include breakpoint(lg) {
+    margin-top: 0;
+  }
+}
+
+.head {
+  @include cluster(var(--spacing-100) var(--spacing-400), space-between, true, baseline);
+}
+
+.title {
+  @include section-title;
+}
+
+.progress {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+}
+
+.items {
+  @include list-reset;
+
+  margin-top: var(--spacing-400);
+}
+
+// What is left: an open ring, the words, then the way to fix it (under the words on a phone, at
+// the row's end from md).
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing-200) var(--spacing-300);
+  align-items: start;
+  padding-block: var(--spacing-300);
+  border-top: var(--hairline);
+
+  @include breakpoint(md) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+// To do is an empty ring; done is the filled green tick. A grayed tick for "to do" read as done.
+// The words carry the state for assistive tech ("To do:", "Done:"), never the mark alone.
+// The ring is the size of the tick's own disc (18px inside its 22px box), in the quiet icon color,
+// so it reads as an unfilled mark and not as a radio button to press.
+.ring {
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
+  margin: var(--spacing-50);
+  border: var(--border-width-strong) solid var(--icon-subtle);
+  border-radius: var(--radius-circle);
+}
+
+.text {
+  @include stack(var(--spacing-50));
+
+  min-width: 0;
+}
+
+.itemTitle {
+  margin: 0;
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.hint {
+  @include meta-text(var(--font-size-600));
+
+  max-width: var(--measure-lg);
+  margin: 0;
+  line-height: var(--line-height-300);
+}
+
+// Placement only: under the words on a phone, in the third column from md.
+.action {
+  grid-column: 2;
+  justify-self: start;
+
+  @include breakpoint(md) {
+    grid-column: auto;
+  }
+}
+
+// What is already done: one quiet line of ticks, closing the panel.
+.done {
+  @include list-reset;
+  @include cluster(var(--spacing-200) var(--spacing-500), $wrap: true);
+
+  padding-top: var(--spacing-300);
+  border-top: var(--hairline);
+}
+
+.doneItem {
+  @include cluster(var(--spacing-200));
+  @include meta-text(var(--font-size-600));
+}
+
+.tick {
+  flex: none;
+  width: var(--size-icon-500);
+  height: var(--size-icon-500);
+  color: var(--fill-success-strong);
+}

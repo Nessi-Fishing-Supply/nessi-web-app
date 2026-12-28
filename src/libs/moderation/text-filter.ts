@@ -1,14 +1,28 @@
-import type { ModerationContext, TextScanResult } from './types';
-import { EXPLICIT_BLOCKLIST } from './config/blocklist';
+import type { ModerationContext, RedactedKind, TextScanResult } from './types';
+import { isOffensive } from './offensive';
 
 // PII patterns — compiled once at module level
 const PHONE_RE = /\b(?:\+?1[-\s.]?)?\(?\d{3}\)?[-\s.]?\d{3}[-\s.]?\d{4}\b/g;
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
-const ADDRESS_RE =
-  /\b\d{1,5}\s+[A-Za-z]+(?:\s+[A-Za-z]+)*\s+(?:St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Rd|Road|Way|Ct|Court|Pl|Place)\b/gi;
+/**
+ * A house number, a street name of up to four words, a street type. The name may not hold a word
+ * no street has: "300 Spinning Reel is on its way" and "a 2 inch drive" are not addresses.
+ */
+const NOT_IN_A_STREET_NAME =
+  '(?!(?:is|are|was|on|its|it|the|a|an|and|or|in|to|my|your|our|his|her|their|this|that|one|any|each|for|with|per|inch|inches|ft|foot|lb|lbs|oz|mm|cm|piece|pack|speed)\\b)';
+const ADDRESS_RE = new RegExp(
+  `\\b\\d{1,5}(?:\\s+${NOT_IN_A_STREET_NAME}[A-Za-z]+){1,4}\\s+` +
+    '(?:St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Rd|Road|Way|Ct|Court|Pl|Place)\\b',
+  'gi',
+);
 const CREDIT_CARD_RE = /\b(?:\d{4}[-\s]?){3}\d{4}\b/g;
 
-const PII_PATTERNS: RegExp[] = [PHONE_RE, EMAIL_RE, ADDRESS_RE, CREDIT_CARD_RE];
+const PII_PATTERNS: [RegExp, RedactedKind][] = [
+  [PHONE_RE, 'phone'],
+  [EMAIL_RE, 'email'],
+  [ADDRESS_RE, 'address'],
+  [CREDIT_CARD_RE, 'card'],
+];
 
 // Off-platform detection patterns — compiled once at module level
 const OFF_PLATFORM_PATTERNS: RegExp[] = [
@@ -62,25 +76,24 @@ function passesLuhn(digits: string): boolean {
 }
 
 export function scanText(content: string, context: ModerationContext): TextScanResult {
-  // 1. Explicit language check — whole-word boundary, case-insensitive
-  for (const term of EXPLICIT_BLOCKLIST) {
-    const pattern = new RegExp(`\\b${term}\\b`, 'i');
-    if (pattern.test(content)) {
-      return {
-        action: 'block',
-        filteredContent: null,
-        originalContent: content,
-        isFiltered: true,
-        context,
-      };
-    }
+  // 1. Offensive language, in any spelling
+  if (isOffensive(content, context)) {
+    return {
+      action: 'block',
+      filteredContent: null,
+      originalContent: content,
+      isFiltered: true,
+      context,
+    };
   }
 
   // 2. PII detection — redact all instances of all PII types
   let redacted = content;
+  const redactedKinds: RedactedKind[] = [];
 
-  for (const pattern of PII_PATTERNS) {
+  for (const [pattern, kind] of PII_PATTERNS) {
     pattern.lastIndex = 0;
+    const before = redacted;
     if (pattern === CREDIT_CARD_RE) {
       // Luhn-validate credit card matches to avoid false positives on tracking numbers
       redacted = redacted.replace(pattern, (match) => {
@@ -90,12 +103,14 @@ export function scanText(content: string, context: ModerationContext): TextScanR
     } else {
       redacted = redacted.replace(pattern, '[removed]');
     }
+    if (redacted !== before) redactedKinds.push(kind);
   }
 
   if (redacted !== content) {
     return {
       action: 'redact',
       filteredContent: redacted,
+      redactedKinds,
       originalContent: content,
       isFiltered: true,
       context,

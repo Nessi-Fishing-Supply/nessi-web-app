@@ -25,6 +25,14 @@ export function useRealtimeMessages(threadId: string | null, currentUserId: stri
         // Skip messages sent by the current user — already handled by optimistic update
         if (newRow.sender_id === currentUserId) return;
 
+        // A photo arrives as storage paths in a private bucket; only the API can sign them.
+        // Refetch instead of showing a bubble with no image.
+        if (newRow.type === 'image') {
+          queryClient.invalidateQueries({ queryKey: messagesKey });
+          queryClient.invalidateQueries({ queryKey: ['messages', 'threads'] });
+          return;
+        }
+
         // Prepend the new message to the first page of the infinite query cache
         queryClient.setQueryData(messagesKey, (old: any) => {
           if (!old) return old;
@@ -43,7 +51,7 @@ export function useRealtimeMessages(threadId: string | null, currentUserId: stri
             content: newRow.content,
             metadata: newRow.metadata,
             is_filtered: newRow.is_filtered,
-            original_content: newRow.original_content,
+            original_content: null,
             edited_at: newRow.edited_at,
             created_at: newRow.created_at,
             // Realtime payloads don't include joined sender data — refetch will hydrate
@@ -62,6 +70,10 @@ export function useRealtimeMessages(threadId: string | null, currentUserId: stri
         queryClient.invalidateQueries({ queryKey: messagesKey });
         // Also refresh thread list (last_message_preview, timestamps)
         queryClient.invalidateQueries({ queryKey: ['messages', 'threads'] });
+        // An offer or its answer arrived: every bubble's status comes from the offer rows.
+        if (newRow.type === 'offer_node' || newRow.type === 'system') {
+          queryClient.invalidateQueries({ queryKey: ['messages', 'offers'] });
+        }
       },
     });
 

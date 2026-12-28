@@ -1,37 +1,30 @@
-@use '@/styles/mixins/breakpoints' as *;
+@use '@/styles/ds' as *;
 
 .ctaCard {
-  background: var(--color-neutral-200);
-  border: 1px solid var(--color-neutral-300);
-  border-radius: var(--radius-300);
-  padding: var(--spacing-600) var(--spacing-400);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include centered-state(var(--spacing-200));
+  @include surface-card($padding: var(--spacing-600) var(--spacing-400), $border: true);
 
   @include breakpoint(md) {
     padding: var(--spacing-700) var(--spacing-600);
   }
 }
 
+// The storefront doodle, at the compact empty state's size.
 .ctaIcon {
-  font-size: var(--font-size-1300);
-  color: var(--color-accent-500);
+  display: block;
+  width: var(--size-thumb-lg);
+  height: var(--size-thumb-lg);
 }
 
 .ctaTitle {
-  font-size: var(--font-size-900);
-  font-weight: 600;
-  margin: 0;
+  @include section-title;
 }
 
 .ctaDescription {
   font-size: var(--font-size-500);
-  color: var(--color-neutral-500);
+  color: var(--text-secondary);
   margin: 0;
-  max-width: 360px;
+  max-width: var(--dimension-xl);
 }
 
 .ctaLink {

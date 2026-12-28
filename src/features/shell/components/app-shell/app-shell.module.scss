@@ -1,0 +1,107 @@
+@use '@/styles/ds' as *;
+
+// Hidden until it takes focus, then a fixed pill in the top-left (spec §8 "Skip link").
+.skipLink {
+  @include visually-hidden-focusable;
+
+  position: fixed;
+  top: var(--spacing-200);
+  left: var(--spacing-200);
+  z-index: var(--z-tooltip);
+  padding: var(--spacing-200) var(--spacing-400);
+  border-radius: var(--radius-300);
+  background: var(--surface-overlay);
+  color: var(--text-primary);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  text-decoration: none;
+}
+
+// The in-flow consumer of the bottom inset (0 at lg and on opt-out routes) — unless a footer
+// follows, in which case the clearance belongs to the footer as the genuinely last element.
+.content {
+  display: block;
+
+  /* The first viewport belongs to the page (audit P-3). Without a floor, a loading state shorter
+     than the screen let the footer paint above the fold and get pushed out when the page arrived:
+     CLS 0.28 on category and 0.32 on the listing page on a phone. `svh` rather than `dvh`, so
+     the floor does not resize as the phone's browser chrome collapses on scroll. The top inset is
+     0 in the server HTML (AppShell sets the body classes after mount), which only makes the floor
+     a bar taller for that moment: still below the fold, never above it. */
+  min-height: calc(100svh - var(--shell-top-inset));
+  padding-bottom: var(--shell-bottom-inset);
+
+  // Both paying for it would leave a band of empty page between the content and the footer.
+  &[data-footer='true'] {
+    padding-bottom: 0;
+  }
+
+  // Programmatic skip-link target, not an interactive control.
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+// Out-of-flow probe: JS reads offsetHeight to get the resolved inset without parsing calc().
+// Intentionally `bottom: 0` with no --shell-bottom-safe padding — it measures the inset,
+// it does not sit above the home indicator (documented exemption to spec §11.3).
+.probe {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: var(--shell-bottom-inset);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ── TopBar slots owned by the shell ── */
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-200);
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--surface-page);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.logo {
+  /* The wordmark is the only brand mark in the chrome, so it carries the identity. 32px in the
+     56px phone bar, 40px in the 72px desktop one — the same 12px/16px of air either side. */
+  height: var(--spacing-700);
+  width: auto;
+  fill: var(--text-on-fill);
+
+  @include breakpoint(lg) {
+    height: var(--spacing-800);
+  }
+}
+
+// Sell is an lg-only affordance in the TopBar. Below lg the BottomTabBar's Sell FAB is the
+// DS's designated entry point ("Bottom Tab Bar ... 5 slots: Home, Browse, Sell (FAB), Inbox,
+// Saved"), and both controls call the same onSell — so rendering this one on a phone put two
+// identical Sell buttons on screen at once, 82x44 in the bar and 48x48 in the pill below it.
+// That duplicate arrived when Sell moved out of PrimaryNav (display:none below lg) into the
+// always-visible action cluster to centre the nav; this restores the breakpoint it lost.
+.sellAction {
+  display: none;
+
+  @include breakpoint(lg) {
+    @include cluster(null);
+  }
+}
+
+// Wraps the footer slot without becoming a box. It exists to carry one inherited custom property:
+// the footer is a server component passed in as a slot, so the shell cannot hand it a prop, but it
+// can set a value the footer's stylesheet reads. See `.cta` in site-footer.module.scss.
+.footerSlot {
+  display: contents;
+
+  &[data-sell-band='false'] {
+    --footer-cta-display: none;
+  }
+}

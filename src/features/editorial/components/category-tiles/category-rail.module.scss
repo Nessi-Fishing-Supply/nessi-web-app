@@ -1,0 +1,81 @@
+@use '@/styles/ds' as *;
+
+/* One row. Below lg it scrolls sideways, bleeding to the screen edge as the cue; from lg every
+   stocked category shares the column in equal widths, capped so a short list keeps its scale. */
+
+.rail {
+  @include list-reset;
+  @include scroll-row($gap: var(--spacing-300));
+  @include snap-to-focus;
+
+  // A sideways scroller clips above and below itself too, which cut the top and bottom off a
+  // focused tile's ring. The padding gives the ring room; the equal negative margin keeps the
+  // row where it was.
+  margin: calc(var(--spacing-200) * -1) calc(var(--gutter-page-sm) * -1);
+  padding: var(--spacing-200) var(--gutter-page-sm);
+  scroll-padding-inline: var(--gutter-page-sm);
+
+  @include breakpoint(md) {
+    margin-inline: calc(var(--gutter-page-md) * -1);
+    padding-inline: var(--gutter-page-md);
+    scroll-padding-inline: var(--gutter-page-md);
+  }
+
+  @include breakpoint(lg) {
+    gap: var(--spacing-400);
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+.item {
+  flex: none;
+  width: var(--size-thumb-xl);
+  scroll-snap-align: start;
+
+  @include breakpoint(lg) {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: var(--size-thumb-3xl);
+  }
+}
+
+.tile {
+  @include stack(var(--spacing-200));
+
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+// The plate's ground: a cream card, the same one the loading placeholder draws, so nothing
+// changes color when the row arrives. It clips the drawing's waterline at its rounded edge, and
+// tells the drawing its paper (`--art-ground`) and its line weight (`--art-line`).
+.frame {
+  --art-ground: var(--surface-band);
+  --art-line: var(--border-width-strong);
+
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-600);
+  background-color: var(--art-ground);
+
+  @include breakpoint(lg) {
+    --art-line: var(--border-width-heavy);
+  }
+}
+
+.label {
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  line-height: var(--line-height-200);
+  text-align: center;
+
+  @include link-underline(standalone, '.tile');
+
+  @include breakpoint(lg) {
+    font-size: var(--font-size-600);
+  }
+}

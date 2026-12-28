@@ -1,0 +1,199 @@
+@use '@/styles/ds' as *;
+
+/* ── Hero: a forest band, headline in the brand's serif with its italic tail ── */
+
+.heroInner {
+  @include stack(var(--spacing-400));
+
+  align-items: flex-start;
+}
+
+.eyebrow {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-on-nav-accent);
+}
+
+.heroTitle {
+  @include display-title;
+
+  max-width: var(--measure-sm);
+  color: var(--text-on-fill-muted);
+
+  em {
+    display: block;
+    font-style: italic;
+    color: var(--text-on-nav-quiet);
+  }
+}
+
+.heroBody {
+  margin: 0;
+  max-width: var(--measure-lead);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-on-nav);
+}
+
+.heroActions {
+  @include cluster(var(--spacing-300), $wrap: true, $align: null);
+
+  margin-top: var(--spacing-200);
+}
+
+/* ── Sections ── */
+
+.sectionTitle {
+  @include section-title;
+}
+
+.steps {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-700);
+  margin-top: var(--spacing-700);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-800) var(--spacing-700);
+  }
+
+  // The five steps of a purchase as one row, in order, where the page column has room for them.
+  @include breakpoint(xl) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.step {
+  @include stack(var(--spacing-200));
+
+  padding-top: var(--spacing-400);
+  border-top: var(--border-width-strong) solid var(--border-brand);
+}
+
+.stepNumber {
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1100);
+  line-height: var(--line-height-100);
+
+  // A decorative 24px numeral (aria-hidden): the strong orange mark, not running text.
+  color: var(--fill-accent-strong);
+}
+
+.stepTitle {
+  @include card-title;
+}
+
+.stepBody {
+  @include meta-text(var(--font-size-700));
+
+  margin: 0;
+  line-height: var(--line-height-400);
+}
+
+/* ── The numbers: facts in the micro-label treatment ── */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-600) var(--spacing-500);
+  margin: var(--spacing-700) 0 0;
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spacing-700);
+  }
+}
+
+.fact {
+  @include stack(var(--spacing-100));
+  @include hairline(top, var(--border-strong));
+
+  padding-top: var(--spacing-300);
+}
+
+.factLabel {
+  @include micro-label;
+
+  color: var(--text-secondary);
+}
+
+.factValue {
+  margin: 0;
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1300);
+  line-height: var(--line-height-100);
+  color: var(--text-primary);
+}
+
+.factNote {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+  line-height: var(--line-height-400);
+}
+
+/* ── Prose bands: the heading on the page's left edge like every other section's, the text
+   held to the reading measure. From lg the text stands beside its heading, not under it. ── */
+
+.split {
+  > * {
+    max-width: var(--width-prose);
+  }
+
+  @include breakpoint(lg) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--spacing-800);
+    align-items: start;
+
+    > * {
+      grid-column: 2;
+    }
+
+    > .sectionTitle {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+  }
+}
+
+.prose {
+  margin-top: var(--spacing-400);
+
+  @include breakpoint(lg) {
+    margin-top: 0;
+  }
+
+  p {
+    margin: 0 0 var(--spacing-400);
+    font-size: var(--font-size-700);
+    line-height: var(--line-height-400);
+    color: var(--text-strong);
+  }
+
+  a {
+    color: var(--text-brand);
+
+    @include link-underline(prose);
+  }
+}
+
+.closing {
+  @include hairline(top, var(--border-strong));
+
+  margin: var(--spacing-600) 0 0;
+  padding-top: var(--spacing-400);
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+
+  a {
+    color: var(--text-brand);
+
+    @include link-underline(prose);
+  }
+}
