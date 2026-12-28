@@ -396,14 +396,14 @@ http://supabase_kong_nessi-web-app:8088/email/confirmation.html`, and the same f
 
 ## Opened by photo framing (2026-12-28)
 
-- [ ] **Apply every migration `main` does not have (32 of them) to the hosted database before this
-      build is deployed.** Check first which the hosted project already has. The newest four are `…000000_search_typo_tolerance`, `…000100_listings_by_state_order`,
-      `…000200_listing_photo_focal_point` and `…000300_dashboard_counts_held_listings`. Of these the photo
-      one breaks pages if it is missing: the app now selects `cover_focal_x` / `cover_focal_y` from
-      `listings` and writes `focal_x` / `focal_y` on `listing_photos`; without the columns the cart,
-      checkout, orders, messages and storefront queries fail and photo uploads are refused. The
-      migration is idempotent and only adds columns (default 50, the center), four range checks
-      and one trigger.
+- [x] **Apply every migration `main` does not have to the hosted database.** Done 2026-12-28: all 34
+      (the 32 on this branch plus `20261228000400_remove_hand_made_access_rules` and
+      `20261228000500_server_only_functions`), after a backup and a rehearsal on a copy. The hosted
+      migration history now matches this folder, so a new migration goes out with
+      `supabase db push --linked --dry-run` and then the same command without `--dry-run`. Until this
+      branch is merged and deployed, the old build runs against the new schema and cannot send messages.
+- [ ] **Hosted has no `listing_drafts` table; a database built from the migrations does.** Nothing
+      reads it. Drop it in a migration when convenient, so both match.
 - [ ] **An in-progress checkout or cart snapshot can hold a thumbnail URL that a re-framing has
       since replaced.** Re-framing writes a new thumbnail object and deletes the old one;
       `Photo` falls back to the full image when a thumbnail 404s, so the picture still shows, at

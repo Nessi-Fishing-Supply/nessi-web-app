@@ -170,12 +170,19 @@ $$;
 COMMENT ON FUNCTION public.listing_search_text(text, text, text, jsonb) IS
   'The text search corrections are drawn from, as one string. Backs listings_search_text_trgm_idx.';
 
-CREATE INDEX IF NOT EXISTS listings_search_text_trgm_idx
-  ON public.listings
-  USING gist (
-    public.listing_search_text(title, brand, model, attributes) gist_trgm_ops (siglen = 64)
-  )
-  WHERE status = 'active' AND deleted_at IS NULL;
+-- `gist_trgm_ops` belongs to pg_trgm, so it is found in `public` or `extensions` (above). The
+-- connection `supabase db push` uses does not look in `extensions` by itself.
+DO $$
+BEGIN
+  PERFORM set_config('search_path', 'public, extensions', true);
+
+  CREATE INDEX IF NOT EXISTS listings_search_text_trgm_idx
+    ON public.listings
+    USING gist (
+      public.listing_search_text(title, brand, model, attributes) gist_trgm_ops (siglen = 64)
+    )
+    WHERE status = 'active' AND deleted_at IS NULL;
+END $$;
 
 CREATE OR REPLACE FUNCTION public.suggest_search_terms(q text)
 RETURNS TABLE (ordinal integer, word text, suggestion text, distance integer, category text)

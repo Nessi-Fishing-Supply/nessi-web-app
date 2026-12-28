@@ -324,6 +324,48 @@ describe.skipIf(!reachable)('direct Data API writes', () => {
     });
   });
 
+  describe('notifications', () => {
+    it('a member cannot write one for somebody else, or delete theirs', async () => {
+      const { data: theirs } = await admin
+        .from('notifications')
+        .insert({ user_id: SEED.dana.id, type: 'new_message', title: 'Direct write test' })
+        .select('id')
+        .single();
+      restore.push(() => admin.from('notifications').delete().eq('id', theirs!.id));
+
+      const forged = await sam
+        .from('notifications')
+        .insert({ user_id: SEED.dana.id, type: 'new_message', title: 'Forged', link: '/x' });
+      expect(forged.error).not.toBeNull();
+
+      await sam.from('notifications').delete().eq('id', theirs!.id);
+      const { data: kept } = await admin.from('notifications').select('id').eq('id', theirs!.id);
+      expect(kept).toHaveLength(1);
+    });
+  });
+
+  describe('server-only functions', () => {
+    // Refused for who is calling (42501), not for the made-up ids.
+    it.each([
+      [
+        'accept_ownership_transfer',
+        {
+          p_transfer_id: SEED.ozark,
+          p_shop_id: SEED.ozark,
+          p_from_member_id: SEED.hank.id,
+          p_to_member_id: SEED.sam.id,
+          p_owner_role_id: SEED.ozark,
+          p_manager_role_id: SEED.ozark,
+        },
+      ],
+      ['assert_shop_owner_membership', { p_shop_id: SEED.ozark }],
+      ['release_expired_reservations', {}],
+    ])('a member cannot call %s', async (name, args) => {
+      const { error } = await sam.rpc(name, args);
+      expect(error?.code).toBe('42501');
+    });
+  });
+
   describe('message photos', () => {
     it('the bucket is private', async () => {
       const { data } = await admin.storage.getBucket('message-images');

@@ -23,37 +23,36 @@
 -- need. Everything else about the modern schema is added by the
 -- migrations that follow, which already use ADD COLUMN IF NOT EXISTS.
 --
--- Safe on an existing database: every statement is IF NOT EXISTS, so on
--- the hosted project — where these tables were long ago renamed — it
--- creates nothing and changes nothing.
+-- On a database that already has `listings` these tables were renamed long ago, and
+-- IF NOT EXISTS would not see that: it would create both again, empty. So the whole
+-- file is skipped there.
 -- ============================================================
 
--- ============================================================
--- 1. Tables
--- ============================================================
+DO $$
+BEGIN
+  IF to_regclass('public.listings') IS NOT NULL THEN
+    RETURN;
+  END IF;
 
-CREATE TABLE IF NOT EXISTS public.products (
-  id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id     UUID        REFERENCES auth.users(id) ON DELETE CASCADE,
-  title       TEXT        NOT NULL,
-  description TEXT,
-  price       NUMERIC,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+  CREATE TABLE IF NOT EXISTS public.products (
+    id          UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id     UUID        REFERENCES auth.users(id) ON DELETE CASCADE,
+    title       TEXT        NOT NULL,
+    description TEXT,
+    price       NUMERIC,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
 
-CREATE TABLE IF NOT EXISTS public.product_images (
-  id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
-  product_id UUID        NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
-  image_url  TEXT        NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+  CREATE TABLE IF NOT EXISTS public.product_images (
+    id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    product_id UUID        NOT NULL REFERENCES public.products(id) ON DELETE CASCADE,
+    image_url  TEXT        NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
 
--- ============================================================
--- 2. Indexes
--- ============================================================
+  CREATE INDEX IF NOT EXISTS idx_products_user_id
+    ON public.products (user_id);
 
-CREATE INDEX IF NOT EXISTS idx_products_user_id
-  ON public.products (user_id);
-
-CREATE INDEX IF NOT EXISTS idx_product_images_product_id
-  ON public.product_images (product_id);
+  CREATE INDEX IF NOT EXISTS idx_product_images_product_id
+    ON public.product_images (product_id);
+END $$;
