@@ -41,6 +41,16 @@ describe('scanText', () => {
       'I will rape you',
       "i'll kill you",
       'cracker',
+      'Sex Slave Bitch',
+      'sexy slave',
+      'slave master',
+      'have sex with me',
+      'underage girls',
+      'girl for hire',
+      'kill all jews',
+      'death to muslims',
+      'kys',
+      'I hope you die',
     ])('blocks "%s" everywhere', (text) => {
       expect(scanText(text, 'listing').action).toBe('block');
       expect(scanText(text, 'message').action).toBe('block');
@@ -70,6 +80,19 @@ describe('scanText', () => {
   });
 
   describe('profanity', () => {
+    it.each([
+      'hot sex',
+      'horny milf',
+      'big dick',
+      'tits',
+      'neo nazi',
+      'Hitler',
+      'fck this',
+      'fvcking',
+    ])('blocks "%s" where the public reads it', (text) => {
+      expect(scanText(text, 'listing').action).toBe('block');
+    });
+
     const swearing = ['this fucking reel', 'f*ck off', 'total bullshit', 'what a bitch', 'asshole'];
 
     it.each(swearing)('blocks "%s" where the public reads it', (text) => {
@@ -90,6 +113,11 @@ describe('scanText', () => {
       'Butt Monkey streamer',
       'Sweet Beaver soft plastics, 10 pack',
       'Trailer brake slave cylinder',
+      'Great Slave Lake trophy trout photo',
+      'Bitch Creek nymphs, size 8',
+      'Zoom Horny Toad, watermelon',
+      'Books on salmon anatomy: the anal fin',
+      'Dick Cabela signed catalog',
       'Dick Nite spoons, lot of 6',
       'Rooster cock hackle, grizzly',
       'Stripper guide and tip top set',

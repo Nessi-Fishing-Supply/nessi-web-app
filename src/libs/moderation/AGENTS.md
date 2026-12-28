@@ -4,7 +4,8 @@ Centralized text moderation for all user-generated content. Lives in `src/libs/m
 
 ## Module Boundary
 
-`src/libs/moderation/` must **not** import from `src/features/`. It is consumed by API routes in `src/app/api/` and may be used by any server-side code.
+`src/libs/moderation/` must **not** import from `src/features/`. It is consumed by API routes in
+`src/app/api/`. A form may import `refusal.ts` (only that file, by path): it has no server code.
 
 ## API
 
@@ -26,7 +27,7 @@ Pure function — no side effects, no DB calls. Runs the content through four ch
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
 | `EXPLICIT_BLOCKLIST` — slurs                           | everywhere                                                                                  |
 | `BLOCKED_PHRASES` — sexual, trafficking, hate, threats | everywhere                                                                                  |
-| `PROFANITY` — swearing                                 | listings, shops, profiles, reviews. **Not messages**: a buyer may swear about a broken reel |
+| `PROFANITY` — swearing and crude words                 | listings, shops, profiles, reviews. **Not messages**: a buyer may swear about a broken reel |
 
 Matching undoes disguises first: look-alike digits and symbols (`s3x`, `$lave`), stretched letters,
 spaced-out letters, stars, accents and invisible characters. List each word once, in plain letters.
@@ -43,6 +44,14 @@ meaning. Member reports cover those.
 What a route calls. Checks every labeled field (strings, lists, attribute objects), logs the flag,
 and returns the message to answer with at status **422**. The client shows it through
 `refusalMessage(error)` (`src/libs/fetch-error.ts`); never replace it with "try again".
+
+### `refusalFor(value, label, context): string | null`
+
+The same check with no logging, for a form to say it beside the field while the person types. The
+listing schemas (`src/features/listings/validations/listing.ts`) run it on the title, description,
+item details and pickup city, so neither wizard moves past refused text. The route still asks again
+on save, and is the only place that records it. `POST /api/listings/search-suggestions` uses it to
+forget an offensive search: those terms are offered to everyone.
 
 ### `logModerationFlag(params): Promise<void>`
 

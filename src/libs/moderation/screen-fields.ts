@@ -1,5 +1,5 @@
 import { logModerationFlag } from './log-flag';
-import { scanText } from './text-filter';
+import { refusalFor, textOf } from './refusal';
 import type { ModerationContext } from './types';
 
 interface ScreenOptions {
@@ -9,13 +9,6 @@ interface ScreenOptions {
   /** Who wrote it. Null before an account exists: the text is refused but there is no one to log. */
   memberId: string | null;
   sourceId?: string | null;
-}
-
-/** The text in a stored value: a string, or every string in a list or a set of attributes. */
-function textOf(value: unknown): string {
-  if (typeof value === 'string') return value;
-  if (value && typeof value === 'object') return Object.values(value).map(textOf).join('\n');
-  return '';
 }
 
 /**
@@ -28,18 +21,18 @@ export function findRefusedField(
   { labels, context, memberId, sourceId }: ScreenOptions,
 ): string | null {
   for (const [field, label] of Object.entries(labels)) {
-    const text = textOf(fields[field]);
-    if (!text.trim() || scanText(text, context).action !== 'block') continue;
+    const refusal = refusalFor(fields[field], label, context);
+    if (!refusal) continue;
     if (memberId) {
       void logModerationFlag({
         memberId,
         context,
         action: 'block',
-        originalContent: text,
+        originalContent: textOf(fields[field]),
         sourceId,
       });
     }
-    return `The ${label} has language we don’t allow on Nessi. Change it, then try again.`;
+    return refusal;
   }
   return null;
 }

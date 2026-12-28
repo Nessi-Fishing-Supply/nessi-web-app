@@ -375,6 +375,27 @@ The listing creation wizard at `/dashboard/listings/new` is a 5-step flow plus r
 - **Browser back:** `pushState`/`popstate` integration for wizard step navigation
 - **Accessibility:** `aria-live` step announcements, focus management on step change, ARIA radiogroup for category selector, fieldset/legend grouping
 
+### Title suggestions
+
+`steps/title-suggestions.tsx` helps under the title field; it never blocks. `adviseTitle`
+(`utils/title-advice.ts`) reads the title against the category's gear library and says one thing:
+"Did you mean?" (a misspelled, half-typed or brandless name), "Which Shimano is it?" (its models),
+"Which brand is it?" (who makes that kind of thing), the title with its filled-in details added, or a
+hint. A title it does not recognize is left alone, and it never names a maker when the title opens with
+one it does not know.
+
+- **The library is `config/gear-library/`**: one text file per category, one line per brand and kind
+  (`Brand | what it is | model, model`), about 12,000 names. To add gear, add to a line. Best known
+  first: the order is the order offered. A brand's other spellings go in `BRAND_ALIASES`.
+- It is fetched per category when the Details step opens, so no other page carries it.
+- Matching (`utils/gear-match.ts`) ignores case, spaces and punctuation, forgives one slip from five
+  letters and two from seven, and never changes a number.
+- Names came from the owner's request for retailer coverage (2026-12-28): checked against the public
+  sitemaps of about 30 tackle stores. Names only; no descriptions, prices or photos.
+
+A title with refused language gets the error on the field instead, as it is typed
+(`src/libs/moderation/AGENTS.md`).
+
 ## Pages
 
 | Route                           | Description                                                                                                                                                                       |

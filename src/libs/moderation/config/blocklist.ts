@@ -32,6 +32,8 @@ export const EXPLICIT_BLOCKLIST: string[] = [
   'beaner',
   'zipperhead',
   'jigaboo',
+  'paki',
+  'jap',
 ];
 
 /**
@@ -39,17 +41,24 @@ export const EXPLICIT_BLOCKLIST: string[] = [
  * separator or none, so "sex slave" also catches "sexslave" and "sex-slave"; `(a|b)` is a choice.
  */
 export const BLOCKED_PHRASES: string[] = [
+  // The phrases as well as the word: they also match run together ("sexslave").
+  'slave',
   'sex slave',
   '(personal|human|house|child) slave',
   'slave (girl|boy|woman|auction|trade)',
-  '(slave|slaves|human|humans) for sale',
+  '(human|humans) for sale',
   '(human|sex|child) (trafficking|trafficker)',
   '(sex|sexual) (service|services|worker|toy|doll|tape|cam)',
   'sex (for|4) (money|cash|sale)',
-  '(anal|oral|phone|gay|group) sex',
+  '(anal|oral|phone|gay|group|teen|underage) sex',
+  '(have|having|had|want|wanna|wanting) sex',
+  'sex with',
+  '(naked|nude|horny|underage) (girl|girls|boy|boys|teen|teens|woman|women)',
+  '(hooker|stripper|girl) for hire',
+  'call girl',
   '(porn|porno|pornography|pornographic|pornhub)',
   '(blow|hand|rim) job',
-  '(dildo|gangbang|cumshot|creampie|deepthroat|hentai|bestiality)',
+  '(dildo|fleshlight|butt plug|anal beads|gangbang|cumshot|creampie|deepthroat|hentai|bestiality)',
   '(masturbate|masturbating|masturbation)',
   '(prostitute|prostitution)',
   '(escort service|female escort)',
@@ -60,31 +69,45 @@ export const BLOCKED_PHRASES: string[] = [
   'child molester',
   '(rape|raped|raping|rapist)',
   'incest',
+  '(loli|lolicon)',
   'heil hitler',
   'sieg heil',
   'white (power|supremacy|supremacist)',
   'ku klux klan',
-  'gas the jews',
   'porch monkey',
   'camel jockey',
+  '(kill|gas|exterminate) (all|the) (jews|muslims|arabs|blacks|whites|mexicans|asians|gays|immigrants|christians|women)',
+  'death to (all|the)? (jews|muslims|arabs|blacks|whites|mexicans|asians|gays|immigrants|christians)',
+  'hitler was right',
   '(kill|hang) (yourself|urself)',
+  'kys',
+  '(hope you|you should|go) die',
   'i (will|ll|am going to|m going to|am gonna|m gonna) (kill|murder|rape) you',
 ];
 
 /**
- * Swearing, refused where the public reads it (listings, shops, profiles, reviews) and let through
- * in a private message: "the reel showed up like shit" is a buyer describing a problem.
+ * Swearing and crude words, refused where the public reads it (listings, shops, profiles, reviews)
+ * and let through in a private message: "the reel showed up like shit" is a buyer describing a
+ * problem.
  */
 export const PROFANITY: string[] = [
   '(mother)? fuck (s|ed|er|ers|in|ing|off|face|wit|head|up)?',
+  '(fuk|fck|fvk|fvck|phuck|phuk) (s|ed|er|ers|in|ing|off|you)?',
+  '(stfu|gtfo)',
   '(bull|horse|dip)? shit (s|ty|tier|head|show|hole|bag)?',
   '(son of a)? bitch (es|y|ing|in)?',
+  '(biatch|beyotch)',
   '(ass|arse) (hole|holes|hat|wipe)',
   '(dumb|fat) ass',
   '(cock) (sucker|suckers|sucking)',
   '(dick) (head|heads)',
-  'suck my (dick|cock)',
-  '(big|nice) (tits|titties|boobs)',
+  '(suck|big|huge|my|your) (my|big)? (dick|dicks)',
+  '(suck|big|huge|my|your) (my|big)? cock',
+  '(tits|titties|boobs)',
+  '(sex|anal|milf|milfs|horny|penis|vagina|cum|jizz)',
+  '(neo)? nazi (s)?',
+  'hitler',
+  'homo',
   'pussy',
   'twat',
   'wanker',
@@ -100,6 +123,18 @@ export const ALLOWED_PHRASES: string[] = [
   'pussy willow',
   'crackers',
   'fire cracker',
+  // Trailer and brake parts, and the big northern lakes people fly in to fish.
+  'slave (cylinder|cylinders|pump|unit|kit|lake|lakes|river)',
+  '(great|lesser) slave (lake)?',
+  'master slave',
+  // Flies and lures sold under these names.
+  'sex dungeon',
+  'bitch creek',
+  'dick (nite|cabela)',
+  'horny (toad|toads)',
+  'anal (fin|fins)',
+  'cock (hackle|hackles|feather|feathers|neck|saddle)',
+  'homo sapiens',
   'white power (pro|pole|poles|bait|baits|worm|worms|grub|grubs|tail|tails|minnow|shad|line|braid)',
   'white power (cord|cable|cables|handle|handles|supply|switch|outlet|plug|trim|winch|motor|reel)',
   'retard (timing|the timing|ignition|the ignition|lever)',

@@ -164,6 +164,17 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
     }
     const filteredBody = checked.fields;
 
+    // First, so refused language is always recorded, whatever else is wrong with the write.
+    const refused = findRefusedField(filteredBody, {
+      labels: LISTING_TEXT_FIELDS,
+      context: 'listing',
+      memberId: user.id,
+      sourceId: id,
+    });
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+    }
+
     // A live listing stays one the wizards would publish: the same per-step check the edit wizard
     // runs, refusing what this write breaks (a cleared weight, an empty price) but not an older
     // gap it leaves alone. Drafts are allowed to be incomplete.
@@ -183,16 +194,6 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
           { status: 400, headers: AUTH_CACHE_HEADERS },
         );
       }
-    }
-
-    const refused = findRefusedField(filteredBody, {
-      labels: LISTING_TEXT_FIELDS,
-      context: 'listing',
-      memberId: user.id,
-      sourceId: id,
-    });
-    if (refused) {
-      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
     }
 
     // Contact details are taken out of the title and description if present

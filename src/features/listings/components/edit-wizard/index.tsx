@@ -369,18 +369,13 @@ export default function EditWizard({ listing }: EditWizardProps) {
           <h1 ref={stepHeadingRef} className="sr-only" tabIndex={-1}>
             Edit: {STEP_LABELS[step] ?? `Step ${step}`}
           </h1>
-          <WizardErrorSummary id={errorSummaryId} errors={stepErrors} />
+          <WizardErrorSummary id={errorSummaryId} errors={stepErrors} failure={formError} />
           <form onSubmit={(e) => e.preventDefault()} className={styles.stepForm}>
             {renderStep()}
           </form>
         </div>
 
         <footer className={styles.footer} data-action-bar="md">
-          {formError && (
-            <p className={styles.formError} role="alert">
-              {formError}
-            </p>
-          )}
           <Button variant="primary" fullWidth onClick={handleSave} loading={saving}>
             Save Changes
           </Button>

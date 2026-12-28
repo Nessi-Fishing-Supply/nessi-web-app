@@ -35,6 +35,7 @@ import {
   STEP_SCHEMAS,
   collectErrors,
   findListingProblem,
+  refusedDetails,
 } from '@/features/listings/validations/listing';
 
 import CategoryConditionStep from './steps/category-condition-step';
@@ -502,6 +503,13 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
       return;
     }
 
+    const refused = refusedDetails({ title, description, attributes });
+    if (refused) {
+      setStep(3);
+      showStepErrors(refused, 3);
+      return;
+    }
+
     setSaving(true);
     setFormError(null);
     setSaveProgress('Saving draft...');
@@ -626,7 +634,7 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
         <h1 ref={stepHeadingRef} className="sr-only" tabIndex={-1}>
           {STEP_LABELS[step] ?? `Step ${step}`}
         </h1>
-        <WizardErrorSummary id={errorSummaryId} errors={stepErrors} />
+        <WizardErrorSummary id={errorSummaryId} errors={stepErrors} failure={formError} />
         {(step === 1 || isReviewStep) && <ListingAsIdentity />}
         <form onSubmit={(e) => e.preventDefault()} className={`${styles.stepForm} ${slideClass}`}>
           {renderStep()}
@@ -634,11 +642,6 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
       </div>
 
       <footer className={styles.footer} data-action-bar="md">
-        {formError && (
-          <p className={styles.formError} role="alert">
-            {formError}
-          </p>
-        )}
         {/* One action per step. Saving as a draft is "Save draft and exit" in the header on
             every step, this one included, so it is not repeated down here. */}
         {isReviewStep ? (

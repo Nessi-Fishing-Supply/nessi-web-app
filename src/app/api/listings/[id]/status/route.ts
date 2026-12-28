@@ -99,6 +99,20 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       );
     }
 
+    // Going live is checked whatever the listing was before: a draft or an archived listing may have
+    // been written before a word was refused.
+    if (status === 'active') {
+      const refused = findRefusedField(listing, {
+        labels: LISTING_TEXT_FIELDS,
+        context: 'listing',
+        memberId: user.id,
+        sourceId: id,
+      });
+      if (refused) {
+        return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+      }
+    }
+
     // Publishing a draft runs the create wizard's whole check: an incomplete draft cannot go live
     // by calling this route directly. (Reactivating an archived listing changes no content.)
     if (currentStatus === 'draft' && status === 'active') {
@@ -115,20 +129,6 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
           { error: message, field, step: problem.step },
           { status: 400, headers: AUTH_CACHE_HEADERS },
         );
-      }
-    }
-
-    // Going live is checked whatever the listing was before: a draft or an archived listing may have
-    // been written before a word was refused.
-    if (status === 'active') {
-      const refused = findRefusedField(listing, {
-        labels: LISTING_TEXT_FIELDS,
-        context: 'listing',
-        memberId: user.id,
-        sourceId: id,
-      });
-      if (refused) {
-        return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
       }
     }
 

@@ -218,21 +218,7 @@
       width: auto;
       min-width: calc(var(--spacing-800) * 4);
     }
-
-    > .formError {
-      flex-basis: 100%;
-      min-width: 0;
-      margin: 0;
-    }
   }
-}
-
-// Why Save or Publish failed, above the buttons it is about — never a toast laid over them.
-.formError {
-  @include text-error(var(--font-size-600));
-
-  margin: 0 0 var(--spacing-200);
-  font-weight: var(--font-weight-500);
 }
 
 // Saving/publishing overlay

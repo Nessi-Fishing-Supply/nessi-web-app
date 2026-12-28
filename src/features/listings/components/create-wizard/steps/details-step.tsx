@@ -5,13 +5,14 @@ import { useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
 import Input from '@/components/controls/input';
-import InlineBanner from '@/components/indicators/inline-banner';
 import Textarea from '@/components/controls/text-area';
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
-import { adviseTitle } from '@/features/listings/utils/title-advice';
+import { LISTING_TEXT_FIELDS } from '@/features/listings/constants/moderated-fields';
 import { detailsSchema } from '@/features/listings/validations/listing';
+import { refusalFor } from '@/libs/moderation/refusal';
 
 import AttributeFields from './attribute-fields';
+import TitleSuggestions from './title-suggestions';
 import styles from './details-step.module.scss';
 
 interface DetailsFormValues {
@@ -40,9 +41,8 @@ export default function DetailsStep({ errors = {} }: { errors?: Record<string, s
   const titleValue = watch('title') ?? '';
   const descriptionValue = watch('description') ?? '';
 
-  // Advice on a title that will be hard to find. It reads the item details below, so it sharpens
-  // into a ready-made title as the seller fills them in. Never an error: Next still works.
-  const advice = adviseTitle({ title: titleValue, category, attributes });
+  // Said while typing, not at the end of the form: the server refuses the same text on save.
+  const refusal = refusalFor(titleValue, LISTING_TEXT_FIELDS.title, 'listing');
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/incompatible-library
@@ -74,27 +74,14 @@ export default function DetailsStep({ errors = {} }: { errors?: Record<string, s
             <p className={styles.counter} aria-live="polite">
               {titleValue.length} / 80
             </p>
-            {advice && (
-              <InlineBanner
-                variant="info"
-                className={styles.advice}
-                title={
-                  advice.suggestion
-                    ? `Suggested Title: ${advice.suggestion}`
-                    : 'Make This Title Easier to Find'
-                }
-                description={advice.message}
-                action={
-                  advice.suggestion
-                    ? {
-                        label: 'Use This Title',
-                        onClick: () =>
-                          setValue('title', advice.suggestion ?? '', {
-                            shouldValidate: true,
-                            shouldDirty: true,
-                          }),
-                      }
-                    : undefined
+            {/* Nothing to suggest for a title that cannot be used. */}
+            {!refusal && (
+              <TitleSuggestions
+                title={titleValue}
+                category={category}
+                attributes={attributes}
+                onPick={(suggested) =>
+                  setValue('title', suggested, { shouldValidate: true, shouldDirty: true })
                 }
               />
             )}

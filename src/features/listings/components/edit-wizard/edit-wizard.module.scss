@@ -126,28 +126,11 @@
   @include sticky-action-bar(false, var(--surface-raised));
   @include stack(var(--spacing-200));
 
-  // From md the header carries Save and Cancel, so the footer keeps only a save error (on the
-  // form column's measure). Two pairs of the same actions on one screen read as two choices.
+  // From md the header carries Save and Cancel. Two pairs of the same actions on one screen read as
+  // two choices.
   @include breakpoint(md) {
-    position: static;
-    width: 100%;
-    max-width: var(--width-wizard);
-    margin: 0 auto var(--spacing-800);
-    padding: 0 var(--spacing-700);
-    background-color: transparent;
-    border-top: none;
-
-    > :not(.formError) {
-      display: none;
-    }
+    display: none;
   }
-}
-
-// Why Save failed, above the buttons it is about — never a toast laid over them.
-.formError {
-  @include text-error(var(--font-size-600));
-
-  font-weight: var(--font-weight-500);
 }
 
 .savingOverlay {
