@@ -396,10 +396,10 @@ http://supabase_kong_nessi-web-app:8088/email/confirmation.html`, and the same f
 
 ## Opened by photo framing (2026-12-28)
 
-- [ ] **Apply the four `20261228…` migrations to the hosted database before this build is
-      deployed:** `…000000_search_typo_tolerance`, `…000100_listings_by_state_order`,
-      `…000200_listing_photo_focal_point` and `…000300_dashboard_counts_held_listings`. The photo one
-      is the one that breaks pages if it is missing. The app now selects `cover_focal_x` / `cover_focal_y` from
+- [ ] **Apply every migration `main` does not have (32 of them) to the hosted database before this
+      build is deployed.** Check first which the hosted project already has. The newest four are `…000000_search_typo_tolerance`, `…000100_listings_by_state_order`,
+      `…000200_listing_photo_focal_point` and `…000300_dashboard_counts_held_listings`. Of these the photo
+      one breaks pages if it is missing: the app now selects `cover_focal_x` / `cover_focal_y` from
       `listings` and writes `focal_x` / `focal_y` on `listing_photos`; without the columns the cart,
       checkout, orders, messages and storefront queries fail and photo uploads are refused. The
       migration is idempotent and only adds columns (default 50, the center), four range checks
