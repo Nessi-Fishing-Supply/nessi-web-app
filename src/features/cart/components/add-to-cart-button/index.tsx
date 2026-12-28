@@ -14,7 +14,7 @@ import type { CartItemWithListing } from '@/features/cart/types/cart';
 
 import styles from './add-to-cart-button.module.scss';
 
-const VIEW_CART_ACTION = { label: 'View cart', href: '/cart' };
+const VIEW_CART_ACTION = { label: 'View Cart', href: '/cart' };
 /** The cart API's message for a listing that is already in the cart (409). */
 const ALREADY_IN_CART = 'Item already in cart';
 
@@ -93,7 +93,7 @@ export default function AddToCartButton({
   if (isAlreadyInCart) {
     return (
       <Link href="/cart" className={styles.inCartLink} ref={inCartLinkRef}>
-        In your cart · View cart
+        In Your Cart · View Cart
       </Link>
     );
   }
@@ -104,7 +104,7 @@ export default function AddToCartButton({
       {
         onSuccess: () => {
           showToast({
-            message: 'Added to cart',
+            message: 'Added to Cart',
             description: 'Your item has been added to your cart.',
             type: 'success',
             action: VIEW_CART_ACTION,
@@ -116,7 +116,7 @@ export default function AddToCartButton({
           // the shopper got what they asked for.
           if (error.message === ALREADY_IN_CART) {
             showToast({
-              message: 'Already in your cart',
+              message: 'Already in Your Cart',
               description: 'It was added earlier, so nothing changed.',
               type: 'success',
               action: VIEW_CART_ACTION,
@@ -143,7 +143,7 @@ export default function AddToCartButton({
 
     if (result === 'added') {
       showToast({
-        message: 'Added to cart',
+        message: 'Added to Cart',
         description: 'Your item has been added to your cart.',
         type: 'success',
         action: VIEW_CART_ACTION,
@@ -175,10 +175,10 @@ export default function AddToCartButton({
         fullWidth={fullWidth}
         loading={addToCart.isPending || memberAction.busy}
         onClick={handleClick}
-        ariaLabel="Add to cart"
+        ariaLabel="Add to Cart"
         {...early.earlyActionProps}
       >
-        Add to cart
+        Add to Cart
       </Button>
     </div>
   );

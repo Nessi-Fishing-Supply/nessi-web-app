@@ -23,6 +23,9 @@ interface ProsePageProps {
  *
  * These are the only surfaces in the app that are pure prose, and 1200px of running text is
  * unreadable — hence `Container size="prose"`, the 600px measure the token layer already names.
+ * The article sits on the page ground: the band tint (`Band tone="raised"`) is for a short
+ * explanatory panel, and across a whole article it tinted the entire page. The status notice is
+ * that short panel, so it is the one block here that takes the band.
  * Element selectors rather than a class per tag: the body of one of these pages is written as
  * plain markup, and asking an author to remember six class names to write three paragraphs is how
  * the next page ends up unstyled.
@@ -36,7 +39,7 @@ export default function ProsePage({
   children,
 }: ProsePageProps) {
   return (
-    <Band tone="raised" space="lg" as="article">
+    <Band tone="page" space="lg" as="article">
       <Container size="prose">
         <h1 className={styles.title}>{title}</h1>
         {meta ? <p className={styles.meta}>{meta}</p> : null}

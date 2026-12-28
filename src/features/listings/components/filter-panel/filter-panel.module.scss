@@ -1,116 +1,197 @@
 @use '@/styles/ds' as *;
 
-// Desktop sidebar — hidden by default, shown when isOpen=true (parent-controlled)
-.sidebar {
+/* ── The rail (lg and up) ────────────────────────────────────────
+   A card of its own: a raised ground inside a hairline, so it stands off the page whichever way
+   the page's ground goes. It stays in view under the top bar while the results scroll, and
+   scrolls inside itself when the window is shorter than it is; at either end of that scroll the
+   wheel carries on to the page, so the pointer resting on the rail never traps it. */
+
+.rail {
   display: none;
 
   @include breakpoint(lg) {
-    @include hairline(right);
+    @include surface-card($padding: var(--spacing-100) var(--spacing-400), $border: true);
 
     display: block;
-    width: var(--width-filter-panel);
-    min-width: var(--width-filter-panel);
+    align-self: start;
     position: sticky;
     top: calc(var(--shell-top-inset) + var(--spacing-400));
-    max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-900));
+    max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-700));
     overflow-y: auto;
-    padding-right: var(--spacing-400);
+    scrollbar-width: thin;
   }
 }
 
-.sidebarTitle {
-  @include section-title;
+/* ── Groups ──────────────────────────────────────────────────────
+   Three levels, each a step down: the group's header (the card title, 15px semibold), its
+   options (14px), their counts (12px, quiet). A hairline separates one group from the next, and
+   one switch row from the next: a switch is a filter of its own, set like a group's header. */
 
-  margin: 0 0 var(--spacing-400);
-}
-
-// Clear all button
-.clearAll {
-  @include button-reset;
-
-  display: block;
-  width: 100%;
-  padding: var(--spacing-200) var(--spacing-300);
-  font-size: var(--font-size-600);
-  color: var(--text-brand);
-  text-align: left;
-  font-weight: var(--font-weight-600);
-
-  @include link-underline;
-}
-
-// Collapsible filter group
-.group {
-  @include hairline;
-
-  &[open] > .groupTitle::after {
-    transform: rotate(180deg);
-  }
+.group:not(:first-of-type),
+.toggles,
+.toggles > :not(:first-child) {
+  @include hairline(top);
 }
 
 .groupTitle {
-  @include section-header(null);
+  @include cluster(var(--spacing-200));
+  @include card-title;
 
-  padding: var(--spacing-300);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-700);
-  color: var(--text-primary);
-  cursor: pointer;
-  list-style: none;
   min-height: var(--min-touch-target);
+  list-style: none;
+  cursor: pointer;
 
   &::-webkit-details-marker {
     display: none;
   }
+}
 
-  &::after {
-    content: '▾';
-    font-size: var(--font-size-400);
+// How many options are chosen inside: the same badge the Filters button counts with.
+.groupCount {
+  @include cluster(null, center);
 
-    // The disclosure caret is a UI indicator, so its floor is 3:1. neutral-500 missed it on BOTH
-    // grounds this panel renders on — 2.53:1 on the mobile sheet (--surface-overlay) and 2.70:1 in
-    // the desktop .sidebar, which paints no fill of its own. --text-secondary is 7.63:1 / 8.15:1.
-    color: var(--text-secondary);
-    transition: transform var(--duration-200) var(--easing-out);
+  min-width: var(--size-count);
+  height: var(--size-count);
+  padding: 0 var(--spacing-100);
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-primary);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-none);
+}
+
+// A UI indicator, so its floor is 3:1; --text-secondary clears 7:1 on both grounds.
+.chevron {
+  flex-shrink: 0;
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  margin-left: auto;
+  color: var(--text-secondary);
+
+  @include motion(control);
+
+  .group[open] & {
+    transform: rotate(180deg);
   }
 }
 
-.toggleGroup {
-  @include hairline;
+.groupBody {
+  padding-bottom: var(--spacing-400);
 }
 
-// Mobile full-screen overlay
-.mobileOverlay {
+/* ── The sheet (below lg) ────────────────────────────────────────
+   The design system's bottom sheet: a grabber, a 17px title, 24px top corners, at most 85% of
+   the window, and its "Clear all (1fr) + Show N results (2fr)" footer. From md it is a centered
+   dialog, as BottomSheet is. On the modal tier, so the top bar is dimmed and inert behind it. */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: var(--scrim);
+  animation: scrim-in var(--duration-300) var(--easing-out);
+}
+
+.sheet {
   @include stack(null);
 
   position: fixed;
-  inset: 0;
-  z-index: var(--z-sheet);
-  background-color: var(--surface-overlay);
-  outline: none;
+  inset: auto 0 0;
+  z-index: var(--z-modal-panel);
+  max-height: var(--height-sheet-max);
+  border-radius: var(--radius-700) var(--radius-700) 0 0;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-500);
+  animation: sheet-up var(--duration-300) var(--easing-out);
+
+  &:focus {
+    outline: none;
+  }
+
+  @include breakpoint(md) {
+    inset: 50% auto auto 50%;
+    width: calc(100vw - 2 * var(--spacing-700));
+    max-width: var(--width-modal);
+    border-radius: var(--radius-500);
+    transform: translate(-50%, -50%);
+    animation-name: scrim-in;
+  }
 }
 
-.mobileHeader {
-  @include section-header(null);
-  @include hairline;
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+}
 
-  padding: var(--spacing-400);
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+.grabber {
   flex-shrink: 0;
+  width: var(--size-grabber-width);
+  height: var(--spacing-100);
+  margin: var(--spacing-300) auto var(--spacing-100);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+
+  @include breakpoint(md) {
+    display: none;
+  }
 }
 
-.mobileTitle {
+.sheetHeader {
+  @include section-header;
+
+  flex-shrink: 0;
+  padding: var(--spacing-100) var(--spacing-300) var(--spacing-100) var(--spacing-600);
+
+  @include breakpoint(md) {
+    padding-top: var(--spacing-400);
+  }
+}
+
+.sheetTitle {
   @include dialog-title;
 }
 
-.mobileBody {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--spacing-300) 0;
+// Placement, ink and glyph size for the quiet icon-only Button.
+.close {
+  flex-shrink: 0;
+  color: var(--text-secondary);
+
+  > svg {
+    width: var(--size-icon-600);
+    height: var(--size-icon-600);
+  }
 }
 
-.mobileFooter {
+.sheetBody {
+  flex: 1;
+  padding: 0 var(--spacing-600);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheetFooter {
   @include hairline(top);
 
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   flex-shrink: 0;
-  padding: var(--spacing-400);
+  gap: var(--spacing-300);
+  padding: var(--spacing-400) var(--spacing-600);
+
+  // The sheet covers the tab bar, so the home indicator is its own to clear: the shell's
+  // `--shell-bottom-safe` is 0 on a route with the tab bar, which is every route this is on.
+  padding-bottom: calc(var(--spacing-400) + env(safe-area-inset-bottom, 0px));
+
+  // From md the dialog is centered and its bottom edge is nowhere near the screen's.
+  @include breakpoint(md) {
+    padding-bottom: var(--spacing-400);
+  }
 }

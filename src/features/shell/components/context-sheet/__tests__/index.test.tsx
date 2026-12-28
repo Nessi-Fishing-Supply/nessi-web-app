@@ -51,8 +51,8 @@ describe('ContextSheet', () => {
     renderSheet();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     act(() => useShellStore.getState().openContextSheet());
-    expect(screen.getByRole('dialog', { name: 'Act as' })).toBeInTheDocument();
-    expect(screen.getByRole('listbox', { name: 'Act as' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Act As' })).toBeInTheDocument();
+    expect(screen.getByRole('listbox', { name: 'Act As' })).toBeInTheDocument();
   });
 
   it('"Done" closes the sheet via the store', () => {

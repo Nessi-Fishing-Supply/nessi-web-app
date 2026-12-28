@@ -1,3 +1,5 @@
+@use 'breakpoints' as *;
+
 ////////////////////////
 /// Form fields — the one field anatomy
 ////////////////////////
@@ -9,6 +11,7 @@
 ///   @include field-disabled;              sunken ground, quieter border and ink
 ///   @include field-help;                  helper text under a field
 ///   @include field-error;                 error text under a field
+///   @include field-text($from-md);         the size of the text a person types (16px on a phone)
 ///
 /// Input, Select, TextArea and Checkbox each restated all six of these before; the values are the
 /// DS's (docs/design/v1/components/extraction.md, Input) with the accessible border hue recorded in
@@ -24,7 +27,8 @@
   margin-bottom: var(--spacing-400);
 }
 
-/// `> span` is the required-field asterisk.
+/// `> span` is the required-field asterisk. It stands a space off the label ("Email address *",
+/// not "Email address*"); a margin and not a typed space, so it never wraps to a line of its own.
 @mixin field-label {
   margin-bottom: var(--spacing-200);
   font-size: var(--font-size-400);
@@ -35,6 +39,10 @@
   > span {
     color: var(--text-error);
   }
+
+  > span[aria-hidden='true'] {
+    margin-inline-start: var(--spacing-100);
+  }
 }
 
 @mixin field-shell {
@@ -42,6 +50,18 @@
   border-radius: var(--radius-control);
   background-color: var(--surface-overlay);
   color: var(--text-primary);
+}
+
+/// The text a person types into a field. 16px below md: iPhone Safari zooms the whole page on
+/// focus into any input, select or text area whose text is smaller, and does not zoom back out.
+/// From md it is the DS's 15px, or the size a compact control passes. Every text field uses this,
+/// shared or hand-drawn; a new one that sets its own `font-size` brings the zoom back.
+@mixin field-text($from-md: var(--font-size-700)) {
+  font-size: var(--font-size-750);
+
+  @include breakpoint(md) {
+    font-size: $from-md;
+  }
 }
 
 @mixin field-disabled {

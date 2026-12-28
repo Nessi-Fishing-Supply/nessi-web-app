@@ -7,8 +7,11 @@ import type { ListingWithPhotos } from '@/features/listings/types/listing';
  */
 export const MERCH_MIN_LISTINGS = 4;
 
-/** The most listings one merchandised row shows. */
-export const MERCH_MAX_LISTINGS = 8;
+/**
+ * The most listings one merchandised row fetches. Home shows five of them; the rest are what lets
+ * a row skip a listing the page has already shown (`withoutRepeats`).
+ */
+export const MERCH_MAX_LISTINGS = 12;
 
 /** A drop older than this is history, not a deal. */
 const DROP_WINDOW_DAYS = 30;
@@ -63,4 +66,27 @@ export function selectPriceDrops(
   const percent = (r: PriceDropListing) =>
     (r.previousPriceCents - r.listing.price_cents) / r.previousPriceCents;
   return result.sort((a, b) => percent(b) - percent(a));
+}
+
+/**
+ * Cuts each row to `size` cards so that the page repeats as few listings as it can.
+ *
+ * Rows are taken in the order given (page order). Within a row, a listing the page has already
+ * shown (`shown` to begin with, then every card an earlier row took) goes to the back of the
+ * queue, keeping the row's own order otherwise; so a repeat appears only when the row has nothing
+ * else to fill the place with. A row is never dropped or shortened for it.
+ */
+export function withoutRepeats<Row extends { items: { listing: { id: string } }[] }>(
+  rows: Row[],
+  shown: Iterable<string>,
+  size: number,
+): Row[] {
+  const seen = new Set(shown);
+  return rows.map((row) => {
+    const fresh = row.items.filter((item) => !seen.has(item.listing.id));
+    const repeats = row.items.filter((item) => seen.has(item.listing.id));
+    const items = [...fresh, ...repeats].slice(0, size);
+    for (const item of items) seen.add(item.listing.id);
+    return { ...row, items };
+  });
 }

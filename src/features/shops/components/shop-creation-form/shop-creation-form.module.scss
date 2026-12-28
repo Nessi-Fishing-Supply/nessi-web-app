@@ -1,29 +1,18 @@
 @use '@/styles/ds' as *;
 
+// The form inside the "Name your shop" settings section: the card pads it, so it carries no
+// padding of its own (it used to indent itself 32px from the page it sat on).
+
 .form {
-  @include stack(var(--spacing-700));
-
-  max-width: var(--width-column);
-  padding: var(--spacing-700) var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-800) var(--spacing-700);
-  }
+  @include stack(var(--spacing-400));
 }
 
 .fieldGroup {
-  @include stack(var(--spacing-100));
+  @include stack(null);
 }
 
 .label {
-  display: block;
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--text-strong);
-}
-
-.required {
-  color: var(--text-error);
+  @include field-label;
 }
 
 .inputRow {
@@ -32,17 +21,15 @@
   position: relative;
 }
 
-.input {
+.input,
+.textarea {
+  @include field-shell;
+
   width: 100%;
-  min-height: var(--min-touch-target);
   padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-700);
-  color: var(--text-primary);
-  background: var(--surface-overlay);
-  border: var(--border-width-field) solid var(--border-field);
-  border-radius: var(--radius-control);
+  font-family: inherit;
+  font-size: var(--font-size-750);
   outline: none;
-  padding-right: var(--spacing-900);
 
   &::placeholder {
     color: var(--text-secondary);
@@ -56,27 +43,15 @@
   @include field-border('.inputError, .inputSuccess');
 }
 
+.input {
+  min-height: var(--height-input);
+
+  // Room for the availability mark at the field's end.
+  padding-right: var(--spacing-900);
+}
+
 .textarea {
-  width: 100%;
-  padding: var(--spacing-200) var(--spacing-400);
-  font-size: var(--font-size-700);
-  font-family: inherit;
-  color: var(--text-primary);
-  background: var(--surface-overlay);
-  border: var(--border-width-field) solid var(--border-field);
-  border-radius: var(--radius-control);
-  outline: none;
   resize: vertical;
-
-  &::placeholder {
-    color: var(--text-secondary);
-  }
-
-  &:focus-visible {
-    @include field-focus;
-  }
-
-  @include field-border('.inputError');
 }
 
 .inputError {
@@ -113,35 +88,27 @@
 }
 
 .errorText {
-  font-size: var(--font-size-500);
-  color: var(--text-error);
-  margin: 0;
+  @include field-error;
+
+  margin-bottom: 0;
 }
 
-.slugPreview {
-  font-size: var(--font-size-500);
+.help {
+  @include field-help;
+
+  margin-bottom: 0;
   color: var(--text-secondary);
-  margin: 0;
+  overflow-wrap: anywhere;
 }
 
-.avatarNote {
-  padding: var(--spacing-300) var(--spacing-400);
-  background: var(--surface-overlay);
-  border-radius: var(--radius-300);
-  border: var(--border-width-hairline) solid var(--border-strong);
-
-  p {
-    font-size: var(--font-size-500);
-    color: var(--text-secondary);
-    margin: 0;
-    line-height: var(--line-height-300);
-  }
-}
-
+// The submit: the width of the form on a phone, its own width at the form's end from md.
 .footer {
+  @include stack(null);
+
   padding-top: var(--spacing-200);
 
   @include breakpoint(md) {
-    padding-top: var(--spacing-300);
+    flex-direction: row;
+    justify-content: flex-end;
   }
 }

@@ -123,12 +123,12 @@ export function isReleasable(
  * releases a reported order.
  */
 export const PROBLEM_REASONS = [
-  { value: 'not_as_described', label: 'Not as described' },
-  { value: 'damaged', label: 'Arrived damaged' },
-  { value: 'wrong_item', label: 'Wrong item' },
-  { value: 'never_arrived', label: 'Never arrived' },
-  { value: 'not_shipped', label: 'Seller hasn’t shipped' },
-  { value: 'other', label: 'Something else' },
+  { value: 'not_as_described', label: 'Not as Described' },
+  { value: 'damaged', label: 'Arrived Damaged' },
+  { value: 'wrong_item', label: 'Wrong Item' },
+  { value: 'never_arrived', label: 'Never Arrived' },
+  { value: 'not_shipped', label: 'Seller Hasn’t Shipped' },
+  { value: 'other', label: 'Something Else' },
 ] as const;
 
 export type ProblemReason = (typeof PROBLEM_REASONS)[number]['value'];
@@ -241,7 +241,7 @@ export function availableProblemReasons(
       if (notShipped) {
         options.push({
           value: reason.value,
-          label: isPickup ? 'Seller hasn’t arranged the pickup' : reason.label,
+          label: isPickup ? 'Seller Hasn’t Arranged the Pickup' : reason.label,
         });
       }
       continue;

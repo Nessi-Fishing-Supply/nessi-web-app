@@ -55,8 +55,9 @@ export default function BlockedMemberCard({ item }: BlockedMemberCardProps) {
       </div>
       <div className={styles.actions}>
         <Button
-          variant="danger"
+          variant="light"
           outline
+          size="sm"
           loading={isPending}
           onClick={handleUnblock}
           ariaLabel={`Unblock ${item.name}`}

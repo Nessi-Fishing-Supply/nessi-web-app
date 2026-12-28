@@ -18,7 +18,7 @@ const item = (id: string, label: string, href: string, extra: Partial<TabItem> =
 const items: TabItem[] = [
   item('home', 'Home', '/', { isActive: true }),
   item('browse', 'Browse', '/search', { icon: HiOutlineSearch, activeIcon: HiSearch }),
-  item('inbox', 'Inbox', '/dashboard/messages', { busy: true }),
+  item('inbox', 'Messages', '/dashboard/messages', { busy: true }),
   item('saved', 'Saved', '/dashboard/watchlist', { gate: vi.fn() }),
 ];
 
@@ -28,7 +28,7 @@ beforeEach(() => {
 });
 
 describe('BottomTabBar', () => {
-  it('renders a Primary navigation with the sell slot between Browse and Inbox', () => {
+  it('renders a Primary navigation with the sell slot between Browse and Messages', () => {
     render(<BottomTabBar items={items} sell={<button type="button">Sell stub</button>} />);
     const nav = screen.getByRole('navigation', { name: 'Primary' });
     expect(nav).toHaveAttribute('data-shell-bottom-bar');
@@ -37,7 +37,7 @@ describe('BottomTabBar', () => {
     expect(within(slots[0]).getByRole('link', { name: 'Home' })).toBeInTheDocument();
     expect(within(slots[1]).getByRole('link', { name: 'Browse' })).toBeInTheDocument();
     expect(within(slots[2]).getByRole('button', { name: 'Sell stub' })).toBeInTheDocument();
-    expect(within(slots[3]).getByRole('link', { name: 'Inbox' })).toBeInTheDocument();
+    expect(within(slots[3]).getByRole('link', { name: 'Messages' })).toBeInTheDocument();
     expect(within(slots[4]).getByRole('button', { name: 'Saved' })).toBeInTheDocument();
   });
 
@@ -45,7 +45,7 @@ describe('BottomTabBar', () => {
     render(<BottomTabBar items={items} sell={null} />);
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Browse' })).not.toHaveAttribute('aria-current');
-    expect(screen.getByRole('link', { name: 'Inbox' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute(
       'aria-haspopup',
       'dialog',

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { HiOutlineArrowLeft, HiOutlineShoppingCart, HiOutlineX } from 'react-icons/hi';
+import { HiOutlineArrowLeft, HiOutlineX } from 'react-icons/hi';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/context';
 import AlsoLikedStrip from '@/features/listings/components/also-liked-strip';
@@ -27,6 +27,7 @@ import CheckoutButton from '@/features/cart/components/checkout-button';
 import useCartMergeStore from '@/features/cart/stores/cart-merge-store';
 import InlineBanner from '@/components/indicators/inline-banner';
 import EmptyState from '@/components/layout/empty-state';
+import { CartDoodle } from '@/components/media/doodle/cart';
 import { RecentlyViewedStrip } from '@/features/recently-viewed';
 import CartItemCard from '@/features/cart/components/cart-item-card';
 import CartSummary from '@/features/cart/components/cart-summary';
@@ -152,7 +153,7 @@ function CartView({
 
           <Link href="/search" className={styles.continueLink}>
             <HiOutlineArrowLeft aria-hidden="true" />
-            Continue shopping
+            Continue Shopping
           </Link>
         </div>
 
@@ -179,8 +180,8 @@ function CartView({
         }}
         title="Clear your cart?"
         message={`This removes ${items.length === 1 ? 'the 1 item' : `all ${items.length} items`} from ${groups.length === 1 ? 'your cart' : `your cart, from ${groups.length} sellers`}. Saved items stay saved.`}
-        confirmLabel="Clear cart"
-        cancelLabel="Keep them"
+        confirmLabel="Clear Cart"
+        cancelLabel="Keep Them"
         variant="destructive"
       />
 
@@ -189,7 +190,7 @@ function CartView({
         <div className={styles.stickyBarContent}>
           <div className={styles.stickyBarPrice}>
             <span className={styles.stickyBarLabel}>
-              {totals.hasUnknownShipping ? 'Total so far' : 'Total'}
+              {totals.hasUnknownShipping ? 'Total So Far' : 'Total'}
             </span>
             <span className={styles.stickyBarValue}>{formatPriceExact(totals.totalCents)}</span>
           </div>
@@ -306,15 +307,15 @@ export default function CartPage() {
     if (guestItems.length === 0) {
       return (
         <Container className={styles.page}>
-          <h1 className={styles.pageTitle}>Your cart</h1>
+          <h1 className={styles.pageTitle}>Your Cart</h1>
           <EmptyState
-            icon={<HiOutlineShoppingCart />}
-            message="Your cart is empty"
+            icon={<CartDoodle />}
+            message="Your Cart Is Empty"
             description="Nothing in it yet. New gear lands most days — the newest is on the front page."
-            ctaLabel="Browse gear"
+            ctaLabel="Browse Gear"
             ctaHref="/search"
           />
-          <RecentlyViewedStrip />
+          <RecentlyViewedStrip contained />
         </Container>
       );
     }
@@ -328,17 +329,15 @@ export default function CartPage() {
 
     return (
       <Container className={styles.page}>
-        <h1 className={styles.pageTitle}>Your cart</h1>
-        <div className={styles.guestNotice} role="status">
-          <p>Your cart is saved here. Sign in to check out — it keeps what you have added.</p>
-          <div className={styles.guestAction}>
-            <CheckoutButton
-              isAuthenticated={false}
-              fullWidth
-              reasonId="cart-guest-checkout-reason"
-            />
-          </div>
-        </div>
+        <h1 className={styles.pageTitle}>Your Cart</h1>
+        {/* Says it, and leaves the action to the order summary (and the bar on a phone): a button
+            here made three "Sign in to check out" in one phone screen. */}
+        <InlineBanner
+          className={styles.guestNotice}
+          variant="info"
+          title="Your Cart Is Saved on This Device"
+          description="Sign in to check out. It keeps what you have added."
+        />
 
         {guestListings.isLoading ? (
           <SkeletonGroup label="Loading your cart">
@@ -374,31 +373,31 @@ export default function CartPage() {
   if (!cartItems || cartItems.length === 0) {
     return (
       <Container className={styles.page}>
-        <h1 className={styles.pageTitle}>Your cart</h1>
+        <h1 className={styles.pageTitle}>Your Cart</h1>
         <EmptyState
-          icon={<HiOutlineShoppingCart />}
-          message="Your cart is empty"
+          icon={<CartDoodle />}
+          message="Your Cart Is Empty"
           description="Nothing in it yet. New gear lands most days — the newest is on the front page."
-          ctaLabel="Browse gear"
+          ctaLabel="Browse Gear"
           ctaHref="/search"
         />
-        <RecentlyViewedStrip />
+        <RecentlyViewedStrip contained />
       </Container>
     );
   }
 
   return (
     <Container className={styles.page}>
-      <h1 className={styles.pageTitle}>Your cart</h1>
+      <h1 className={styles.pageTitle}>Your Cart</h1>
 
       {mergeNotice && (
         <div className={styles.mergeNotice}>
           <InlineBanner
             variant="info"
-            title="Your saved cart is back"
+            title="Your Saved Cart Is Back"
             description={mergeNotice}
             action={{
-              label: 'Got it',
+              label: 'Got It',
               onClick: () => useCartMergeStore.getState().dismissNotice(),
             }}
           />
@@ -418,12 +417,12 @@ export default function CartPage() {
             <ul className={styles.staleBannerReasons}>
               {staleBannerItems.map((removed, i) => (
                 <li key={i}>
-                  {removed.item.listing?.title ?? 'Unknown item'} —{' '}
+                  {removed.item.listing?.title ?? 'Unknown Item'} —{' '}
                   {removed.reason === 'sold'
                     ? 'Sold'
                     : removed.reason === 'deactivated'
-                      ? 'Deactivated by seller'
-                      : 'No longer available'}
+                      ? 'Deactivated by Seller'
+                      : 'No Longer Available'}
                 </li>
               ))}
             </ul>
@@ -433,7 +432,7 @@ export default function CartPage() {
             variant="quiet"
             className={styles.staleBannerDismiss}
             onClick={() => setShowStaleBanner(false)}
-            ariaLabel="Dismiss notification"
+            ariaLabel="Dismiss Notification"
           >
             <HiOutlineX aria-hidden="true" />
           </Button>

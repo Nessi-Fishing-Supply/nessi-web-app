@@ -80,8 +80,9 @@
   border: none;
   background: transparent;
   outline: none;
-  font-size: var(--font-size-700);
   color: var(--text-primary);
+
+  @include field-text;
 
   /* neutral-600 measured 4.30:1 on the new field ground — under the 4.5:1 that
      placeholder text needs. neutral-700 measures 7.5:1. */
@@ -92,6 +93,50 @@
   &:disabled {
     color: var(--text-disabled);
     cursor: not-allowed;
+  }
+
+  // A number field is typed, never spun: the unit sits where the spinner would.
+  &[type='number'] {
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+    }
+  }
+}
+
+// A unit inside the field ("$", "lb"): read with the value, so it takes the 4.5:1 secondary ink.
+.affix {
+  flex: 0 0 auto;
+  font-weight: var(--font-weight-500);
+  color: var(--text-secondary);
+  user-select: none;
+
+  @include field-text;
+
+  &:first-child {
+    margin-right: var(--spacing-200);
+  }
+
+  &:not(:first-child) {
+    margin-left: var(--spacing-200);
+  }
+}
+
+// The figure a page is about (a listing's price): a taller field and a larger value.
+.container[data-size='lg'] {
+  min-height: var(--height-input-lg);
+
+  .input,
+  .affix {
+    font-size: var(--font-size-1000);
+    font-weight: var(--font-weight-600);
+  }
+
+  // The hint is not a figure: at the value's weight "0.00" read as a price already typed.
+  .input::placeholder {
+    font-weight: var(--font-weight-400);
   }
 }
 
@@ -113,6 +158,10 @@
 
 .helperText {
   @include field-help;
+
+  // Help can run to two lines (the wizard's shipping rate): running-text leading, not the 1.2 a
+  // <small> inherits.
+  line-height: var(--line-height-300);
 }
 
 .errorText {

@@ -157,6 +157,31 @@
   line-height: var(--line-height-400);
 }
 
+/* "What you keep": its heading on the page's left edge like the section above it, the calculator
+   held to the form measure. From lg the calculator stands beside the heading and its lead. */
+.split {
+  > * {
+    max-width: var(--width-prose);
+  }
+
+  @include breakpoint(lg) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--spacing-800);
+    align-items: start;
+
+    > * {
+      grid-column: 1;
+    }
+
+    > :last-child {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+}
+
 /* ── How a sale runs ────────────────────────────────────────────── */
 
 .steps {

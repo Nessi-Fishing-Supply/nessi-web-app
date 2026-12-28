@@ -43,17 +43,17 @@ export type ListingOfferOutcome = 'sold' | 'marked_sold' | 'unavailable';
  */
 const OUTCOME = {
   sold: {
-    headline: 'Sold to another buyer',
+    headline: 'Sold to Another Buyer',
     ended: 'It sold to another buyer, so this offer has ended.',
     seller: 'Sold to another buyer.',
   },
   marked_sold: {
-    headline: 'Marked sold',
+    headline: 'Marked Sold',
     ended: 'The seller marked this item sold.',
     seller: 'Marked sold, so this offer has ended.',
   },
   unavailable: {
-    headline: 'No longer listed',
+    headline: 'No Longer Listed',
     ended: 'No longer listed, so this offer has ended.',
     seller: 'No longer listed, so this offer has ended.',
   },
@@ -197,14 +197,14 @@ export function acceptedOfferResolution(
           kind: 'bought',
           title: `Bought at ${amount}`,
           ...(orderId
-            ? { link: { href: notificationLinks.buyerOrder(orderId), label: 'View your order' } }
+            ? { link: { href: notificationLinks.buyerOrder(orderId), label: 'View Your Order' } }
             : {}),
         }
       : {
           kind: 'sold',
           title: `Sold at ${amount}`,
           ...(orderId
-            ? { link: { href: notificationLinks.sellerOrder(orderId), label: 'View the sale' } }
+            ? { link: { href: notificationLinks.sellerOrder(orderId), label: 'View the Sale' } }
             : {}),
         };
   }
@@ -235,7 +235,7 @@ export function acceptedOfferResolution(
   if (new Date(offer.expires_at).getTime() <= now.getTime()) {
     return {
       kind: 'checkout_expired',
-      title: 'Offer expired',
+      title: 'Offer Expired',
       detail: isBuyer
         ? 'The checkout window closed before you checked out.'
         : 'The buyer did not check out in time.',

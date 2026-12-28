@@ -1,7 +1,8 @@
 @use '@/styles/ds' as *;
 
-/* Payouts answers one question: where is my money. A notice when payouts are not connected, the
-   figures as KPI tiles (the hub's), then each figure's sales as quiet rows linking to the sale. */
+/* Payouts answers one question: where is my money. A notice when payouts are not connected (the
+   shared InlineBanner), the figures as KPI tiles (the hub's), then each figure's sales as rows in
+   a white, hairlined card, each linking to the sale. */
 
 .page {
   @include dashboard-page;
@@ -13,47 +14,27 @@
   @include page-title;
 }
 
-.notice {
-  @include cluster(var(--spacing-300), $align: null);
-  @include surface-card;
-
-  box-shadow:
-    inset var(--border-width-heavy) 0 0 var(--border-accent),
-    var(--shadow-100);
-}
-
-.noticeIcon {
-  flex-shrink: 0;
-  width: var(--size-icon-600);
-  height: var(--size-icon-600);
-  color: var(--fill-accent);
-}
-
-.noticeBody {
-  @include stack(var(--spacing-200));
-}
-
-.noticeTitle {
-  @include section-title;
-
-  margin: 0;
-}
-
-.noticeText {
-  @include meta-text(var(--font-size-600));
-
-  margin: 0;
-  max-width: var(--measure-lg);
-  line-height: var(--line-height-400);
-}
-
+// The figures side by side, whatever their number (three, or four with "Under review"): equal
+// columns across the page from md. On a phone two to a row, and an odd last tile takes the full
+// row, so nothing is left hanging beside an empty cell.
 .tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--spacing-300);
 
+  > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   @include breakpoint(md) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--spacing-400);
+
+    > :last-child:nth-child(odd) {
+      grid-column: auto;
+    }
   }
 }
 
@@ -77,11 +58,10 @@
   margin: 0;
 }
 
-.sectionTotal {
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-700);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-primary);
+.sectionCount {
+  @include meta-text(var(--font-size-500));
+
+  flex-shrink: 0;
 }
 
 .sectionLead {
@@ -95,7 +75,10 @@
 .orderList {
   @include list-reset;
   @include stack(null);
-  @include surface-card($padding: null, $elevation: var(--shadow-100));
+  @include surface-card($padding: null, $border: true);
+
+  // The rows' hover layer and focus ring stay inside the card's corners.
+  overflow: hidden;
 
   > li + li {
     @include hairline(top);

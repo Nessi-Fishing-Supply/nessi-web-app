@@ -2,7 +2,7 @@
 
 .card {
   @include stack(var(--spacing-200));
-  @include surface-card($elevation: var(--shadow-200));
+  @include surface-card($border: true);
 }
 
 .label {

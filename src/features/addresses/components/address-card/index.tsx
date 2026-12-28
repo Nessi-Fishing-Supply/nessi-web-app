@@ -56,24 +56,26 @@ export default function AddressCard({
 
   return (
     <div className={styles.card} ref={cardRef}>
-      <div className={styles.header}>
-        <h3 className={styles.label} ref={titleRef}>
-          {title}
-        </h3>
-        {address.is_default && <Pill color="primary">Default</Pill>}
-      </div>
+      <div>
+        <div className={styles.header}>
+          <h3 className={styles.label} ref={titleRef}>
+            {title}
+          </h3>
+          {address.is_default && <Pill color="primary">Default</Pill>}
+        </div>
 
-      <address className={styles.addressLines}>
-        {address.recipient_name && (
-          <span className={styles.recipient}>{address.recipient_name}</span>
-        )}
-        <span>{address.line1}</span>
-        {address.line2 && <span>{address.line2}</span>}
-        <span>
-          {address.city}, {address.state} {address.zip}
-        </span>
-        {address.phone && <span>{address.phone}</span>}
-      </address>
+        <address className={styles.addressLines}>
+          {address.recipient_name && (
+            <span className={styles.recipient}>{address.recipient_name}</span>
+          )}
+          <span>{address.line1}</span>
+          {address.line2 && <span>{address.line2}</span>}
+          <span>
+            {address.city}, {address.state} {address.zip}
+          </span>
+          {address.phone && <span>{address.phone}</span>}
+        </address>
+      </div>
 
       {/* Quiet actions: the page's one accent belongs to "Add address". Delete is the only red,
           and it asks before it acts. */}
@@ -90,7 +92,7 @@ export default function AddressCard({
                 onClick={handleCancelDelete}
                 disabled={isDeleting}
               >
-                Keep it
+                Keep It
               </Button>
               <Button
                 variant="danger"
@@ -121,7 +123,7 @@ export default function AddressCard({
                 loading={isSettingDefault}
                 ariaLabel={`Make ${title} your default address`}
               >
-                Make default
+                Make Default
               </Button>
             )}
             <button

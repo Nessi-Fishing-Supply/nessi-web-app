@@ -180,7 +180,7 @@ describe('AccountMenu', () => {
     await screen.findByText('Alex Holloway');
     // "Create a shop" appears only once the shops query has settled (loading counts as
     // "has shops"), so wait for it before snapshotting the full link order.
-    await screen.findByRole('link', { name: 'Create a shop' });
+    await screen.findByRole('link', { name: 'Create a Shop' });
     const links = screen.getAllByRole('link').map((a) => a.getAttribute('href'));
     expect(links).toEqual([
       '/dashboard',
@@ -195,7 +195,7 @@ describe('AccountMenu', () => {
     ]);
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/dashboard');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign Out' })).toBeInTheDocument();
   });
 
   it('adds Listings, Sales and Payouts for a member seller', async () => {
@@ -235,28 +235,28 @@ describe('AccountMenu', () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
 
-    expect(await screen.findByRole('link', { name: 'Shop settings' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Shop Settings' })).toHaveAttribute(
       'href',
       '/dashboard/shop/settings',
     );
     expect(screen.getByRole('link', { name: 'Listings' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Roles & permissions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Roles & Permissions' })).not.toBeInTheDocument();
     // Orders: none — Sales and Payouts are closed to this role, so the menu hides both.
     expect(screen.queryByRole('link', { name: 'Sales' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Payouts' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
-    // The role's permissions gate messaging: 'none', so Inbox must not appear —
+    expect(screen.queryByRole('link', { name: 'Create a Shop' })).not.toBeInTheDocument();
+    // The role's permissions gate messaging: 'none', so Messages must not appear —
     // matches SideNav's `requiredFeature: 'messaging'` gate on the same destination.
-    expect(screen.queryByRole('link', { name: 'Inbox' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Messages' })).not.toBeInTheDocument();
     // One meta line, its two facts joined by a middot that never starts a wrapped line.
     expect((await screen.findByText('Acting as Reel Deals')).closest('p')?.textContent).toBe(
       'Acting as Reel Deals ·Logged in as Alex Holloway',
     );
-    expect(screen.getByRole('listbox', { name: 'Act as' })).toBeInTheDocument();
+    expect(screen.getByRole('listbox', { name: 'Act As' })).toBeInTheDocument();
     expect(messagingUnread).not.toHaveBeenCalled();
   });
 
-  it('shows Inbox in shop context once the messaging permission grants view access', async () => {
+  it('shows Messages in shop context once the messaging permission grants view access', async () => {
     shopService.getShopsByMember.mockResolvedValue([SHOP]);
     shopService.getMyShopRole.mockResolvedValue({
       shop_roles: {
@@ -277,7 +277,7 @@ describe('AccountMenu', () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
 
-    expect(await screen.findByRole('link', { name: 'Inbox' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Messages' })).toHaveAttribute(
       'href',
       '/dashboard/messages',
     );
@@ -341,7 +341,7 @@ describe('AccountMenu', () => {
     });
     useShellStore.getState().openAccountMenu();
     renderMenu();
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Out' }));
     expect(useShellStore.getState().signingOut).toBe(true);
     expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
     await waitFor(() => expect(logout).toHaveBeenCalledTimes(1));
@@ -350,7 +350,7 @@ describe('AccountMenu', () => {
   it('marks Sign out busy while signing out and ignores a second click', async () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
-    const button = screen.getByRole('button', { name: 'Sign out' });
+    const button = screen.getByRole('button', { name: 'Sign Out' });
 
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-busy', 'true');
@@ -375,7 +375,7 @@ describe('AccountMenu', () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
 
-    await screen.findByRole('link', { name: 'Create a shop' });
+    await screen.findByRole('link', { name: 'Create a Shop' });
     expect(screen.getByRole('link', { name: 'Orders' })).toHaveAttribute('aria-current', 'page');
     // '/dashboard' must not light up just because the pathname starts with it.
     expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
@@ -386,14 +386,14 @@ describe('AccountMenu', () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
 
-    await screen.findByRole('link', { name: 'Create a shop' });
+    await screen.findByRole('link', { name: 'Create a Shop' });
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('moves focus between links with ArrowDown/ArrowUp/Home/End, wrapping at the ends', async () => {
     useShellStore.getState().openAccountMenu();
     renderMenu();
-    await screen.findByRole('link', { name: 'Create a shop' });
+    await screen.findByRole('link', { name: 'Create a Shop' });
     const links = screen.getAllByRole('link');
     const last = links[links.length - 1];
 

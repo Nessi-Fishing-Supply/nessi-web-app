@@ -1,38 +1,49 @@
 @use '@/styles/ds' as *;
 
-.chip {
-  @include cluster(var(--spacing-100));
+/* An applied filter: the DS's "active" pill (soft green ground, green ink, a green edge) at
+   sentence case, with a way to take it off.
 
+   The insets are optical, not equal numbers. The label starts 12px from the left edge. On the
+   right the remove control is a 24px disc holding a 14px glyph whose stroke only starts a quarter
+   of the way in, so the visible × ends 5px + 3.5px inside the disc; 4px of chip padding puts it
+   12.5px from the right edge. The same 8.5px separates the label from the ×, so no gap is added
+   between them. */
+.chip {
   display: inline-flex;
-  padding: var(--spacing-100) var(--spacing-200);
-  background-color: var(--surface-raised);
-  border: var(--hairline);
+  align-items: center;
+  flex-shrink: 0;
+  min-height: var(--spacing-700);
+  padding-inline: var(--spacing-300) var(--spacing-100);
+  border: var(--border-width-hairline) solid var(--border-brand-soft);
   border-radius: var(--radius-pill);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand);
   white-space: nowrap;
 }
 
 .label {
-  font-size: var(--font-size-400);
-  color: var(--text-primary);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
   line-height: var(--line-height-200);
 }
 
-// Icon-only remove control on the chip's raised fill: --text-secondary is 7.01:1 (neutral-500
-// was 2.33:1, under even the 3:1 non-text floor); hover steps the ink to primary.
+// A 24px disc that keeps the chip slim; `touch-target` grows what a finger hits to 44px around it.
 .removeButton {
-  @include icon-button;
+  @include button-reset;
+  @include touch-target;
+  @include cluster(null, center);
 
-  margin: calc(-1 * var(--spacing-200));
-  margin-left: 0;
-  color: var(--text-secondary);
+  flex-shrink: 0;
+  width: var(--size-icon-600);
+  height: var(--size-icon-600);
+  border-radius: var(--radius-circle);
 
   > svg {
     width: var(--size-icon-100);
     height: var(--size-icon-100);
   }
 
-  @include ink-step;
-  @include pressed;
+  @include interactive-tint;
 
   &:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

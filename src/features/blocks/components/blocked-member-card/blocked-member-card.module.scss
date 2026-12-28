@@ -1,14 +1,12 @@
 @use '@/styles/ds' as *;
 
-.card {
-  @include stack;
-  @include surface-card(var(--surface-overlay), $padding: var(--spacing-300), $border: true);
+// A blocked member: a row in the page's one card (the list rules the rows apart). Photo and
+// name on the left, Unblock at the far end, at every width.
 
-  @include breakpoint(md) {
-    flex-direction: row;
-    align-items: center;
-    padding: var(--spacing-400);
-  }
+.card {
+  @include cluster(var(--spacing-300), $justify: space-between);
+
+  padding-block: var(--spacing-300);
 }
 
 .info {
@@ -19,7 +17,7 @@
 }
 
 .details {
-  @include stack(var(--spacing-100));
+  @include stack(var(--spacing-50));
 
   min-width: 0;
 }
@@ -38,11 +36,5 @@
 }
 
 .actions {
-  @include cluster(null);
-
-  padding-left: var(--spacing-200);
-
-  @include breakpoint(md) {
-    padding-left: var(--spacing-400);
-  }
+  flex: none;
 }

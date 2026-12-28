@@ -7,7 +7,7 @@ export function shippingLabel(state: ShippingState, cents: number): string {
     case 'free':
       return 'Free';
     case 'pickup':
-      return 'Local pickup';
+      return 'Local Pickup';
     case 'paid':
       return formatPriceExact(cents);
     case 'partial':

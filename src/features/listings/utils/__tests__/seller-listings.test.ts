@@ -152,7 +152,7 @@ describe('draftProgress', () => {
     const progress = draftProgress(
       make({
         status: 'draft',
-        title: 'Untitled draft',
+        title: 'Untitled Draft',
         description: null,
         price_cents: 0,
         listing_photos: [],
@@ -163,6 +163,11 @@ describe('draftProgress', () => {
     expect(progress.missing).toEqual(['photos', 'title', 'description', 'price', 'shipping']);
     expect(progress.resumeStep).toBe(1);
     expect(progress.isComplete).toBe(false);
+  });
+
+  it('still reads a draft saved under the earlier "Untitled draft" as having no title', () => {
+    const progress = draftProgress(make({ status: 'draft', title: 'Untitled draft' }));
+    expect(progress.missing).toContain('title');
   });
 
   it('resumes at the first unfinished step', () => {

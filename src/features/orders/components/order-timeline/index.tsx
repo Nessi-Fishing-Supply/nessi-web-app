@@ -26,7 +26,7 @@ export default function OrderTimeline({ steps, currentStep, className }: OrderTi
   return (
     <ol
       className={`${styles.timeline}${className ? ` ${className}` : ''}`}
-      aria-label="Order progress"
+      aria-label="Order Progress"
     >
       {steps.map((step, index) => {
         const isCompleted = index < currentStep;

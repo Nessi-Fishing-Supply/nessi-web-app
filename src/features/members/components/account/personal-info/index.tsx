@@ -1,12 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { HiUser } from 'react-icons/hi';
 import AvatarUpload from '@/components/controls/avatar-upload';
 import InlineEdit from '@/components/controls/inline-edit';
-import Modal from '@/components/layout/modal';
-import ChangeEmailForm from '@/features/auth/components/change-email-form';
-import { useAuth } from '@/features/auth/context';
+import Button from '@/components/controls/button';
+import SettingsSection from '@/components/layout/settings-section';
+import MemberCompleteness from '@/features/members/components/member-completeness';
 import { useUpdateMember } from '@/features/members/hooks/use-member';
 import type { Member } from '@/features/members/types/member';
 import { useToast } from '@/components/indicators/toast/context';
@@ -21,21 +19,7 @@ interface PersonalInfoProps {
 
 export default function PersonalInfo({ member, userId }: PersonalInfoProps) {
   const { showToast } = useToast();
-  const { user } = useAuth();
   const updateMember = useUpdateMember();
-  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
-
-  const currentEmail = user?.email ?? '';
-
-  const handleEmailChangeSuccess = () => {
-    setIsEmailModalOpen(false);
-    showToast({
-      message: 'Email updated',
-      description: 'Your email address has been changed.',
-      type: 'success',
-      duration: 3000,
-    });
-  };
 
   const fullName = formatMemberName(member.first_name ?? '', member.last_name ?? '');
 
@@ -102,102 +86,78 @@ export default function PersonalInfo({ member, userId }: PersonalInfoProps) {
   };
 
   return (
-    <section className={styles.card}>
-      <div className={styles.profileHero}>
-        <div className={styles.profileHeroPattern} aria-hidden="true" />
-        <div className={styles.avatarSection}>
-          <AvatarUpload
-            name={fullName}
-            avatarUrl={member.avatar_url ?? null}
-            onUpload={handleAvatarUpload}
-            disabled={updateMember.isPending}
-          />
-        </div>
-        <div className={styles.identityBlock}>
-          <span className={styles.displayName}>{fullName.trim() || 'Set your name'}</span>
-          {member.slug && <span className={styles.handle}>@{member.slug}</span>}
+    <SettingsSection
+      id="profile"
+      title="Profile"
+      description="What other members see on your profile, your listings and your messages."
+      action={
+        member.slug && (
+          <Button href={`/member/${member.slug}`} variant="light" outline size="sm">
+            View Profile
+          </Button>
+        )
+      }
+    >
+      <div className={styles.photo}>
+        <AvatarUpload
+          name={fullName}
+          avatarUrl={member.avatar_url ?? null}
+          onUpload={handleAvatarUpload}
+          disabled={updateMember.isPending}
+          size="md"
+        />
+        <div className={styles.photoText}>
+          <p className={styles.label}>Profile Photo</p>
+          <p className={styles.hint}>
+            Shown beside your name across Nessi. JPG, PNG, WebP or GIF, up to 5 MB.
+          </p>
         </div>
       </div>
 
       <div className={styles.fields}>
-        <div className={styles.sectionDivider}>
-          <span className={styles.headingIcon} aria-hidden="true">
-            <HiUser />
-          </span>
-          <h2 className={styles.heading}>Personal info</h2>
+        <div className={styles.field}>
+          <span className={styles.label}>First Name</span>
+          <InlineEdit
+            value={member.first_name ?? ''}
+            onSave={handleFirstNameSave}
+            placeholder="Add first name"
+            ariaLabel="first name"
+            validate={(v) => (v ? null : 'Enter your first name')}
+          />
         </div>
 
-        <div className={styles.nameRow}>
-          <div className={styles.fieldRow}>
-            <span className={styles.fieldLabel}>First name</span>
-            <div className={styles.fieldValue}>
-              <InlineEdit
-                value={member.first_name ?? ''}
-                onSave={handleFirstNameSave}
-                placeholder="Add first name"
-                ariaLabel="first name"
-                validate={(v) => (v ? null : 'Enter your first name')}
-              />
-            </div>
-          </div>
-
-          <div className={styles.fieldRow}>
-            <span className={styles.fieldLabel}>Last name</span>
-            <div className={styles.fieldValue}>
-              <InlineEdit
-                value={member.last_name ?? ''}
-                onSave={handleLastNameSave}
-                placeholder="Add last name"
-                ariaLabel="last name"
-                validate={(v) => (v ? null : 'Enter your last name')}
-              />
-            </div>
-          </div>
+        <div className={styles.field}>
+          <span className={styles.label}>Last Name</span>
+          <InlineEdit
+            value={member.last_name ?? ''}
+            onSave={handleLastNameSave}
+            placeholder="Add last name"
+            ariaLabel="last name"
+            validate={(v) => (v ? null : 'Enter your last name')}
+          />
         </div>
 
-        <div className={styles.fieldRow}>
-          <span className={styles.fieldLabel}>Handle</span>
-          <span className={styles.fieldStatic}>
+        <div className={`${styles.field} ${styles.wide}`}>
+          <span className={styles.label}>Handle</span>
+          <span className={styles.static}>
             {member.slug ? `@${member.slug}` : 'Generated from your name'}
           </span>
         </div>
 
-        <div className={styles.fieldRow}>
-          <span className={styles.fieldLabel}>Bio</span>
-          <div className={styles.fieldValue}>
-            <InlineEdit
-              value={member.bio ?? ''}
-              onSave={handleBioSave}
-              maxLength={280}
-              multiline
-              placeholder="Tell buyers and sellers about yourself"
-              ariaLabel="bio"
-            />
-          </div>
-        </div>
-
-        <div className={styles.fieldRow}>
-          <span className={styles.fieldLabel}>Email</span>
-          <div className={styles.emailRow}>
-            <span className={styles.emailValue}>{currentEmail}</span>
-            <button
-              type="button"
-              className={styles.changeLink}
-              onClick={() => setIsEmailModalOpen(true)}
-            >
-              Change
-            </button>
-          </div>
+        <div className={`${styles.field} ${styles.wide}`}>
+          <span className={styles.label}>Bio</span>
+          <InlineEdit
+            value={member.bio ?? ''}
+            onSave={handleBioSave}
+            maxLength={280}
+            multiline
+            placeholder="Tell buyers and sellers about yourself"
+            ariaLabel="bio"
+          />
         </div>
       </div>
 
-      <Modal
-        isOpen={isEmailModalOpen}
-        onClose={() => setIsEmailModalOpen(false)}
-        ariaLabel="Change email address"
-      >
-        <ChangeEmailForm currentEmail={currentEmail} onSuccess={handleEmailChangeSuccess} />
-      </Modal>
-    </section>
+      <MemberCompleteness member={member} bare />
+    </SettingsSection>
   );
 }

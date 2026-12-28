@@ -29,8 +29,8 @@ export function useBlockToggle({ memberId, name }: { memberId: string; name: str
       queryClient.invalidateQueries({ queryKey: ['messages'] });
       showToast({
         type: 'success',
-        message: `You blocked ${name}`,
-        description: 'Undo it any time from Account settings, Blocked members.',
+        message: `You Blocked ${name}`,
+        description: 'Undo it any time from Account Settings, Blocked Members.',
       });
     },
     onError: () => {
@@ -47,7 +47,7 @@ export function useBlockToggle({ memberId, name }: { memberId: string; name: str
           queryClient.invalidateQueries({ queryKey: ['messages'] });
           showToast({
             type: 'success',
-            message: `You unblocked ${name}`,
+            message: `You Unblocked ${name}`,
             description: 'They can message you and see your gear again.',
           });
         },

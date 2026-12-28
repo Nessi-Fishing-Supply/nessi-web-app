@@ -29,8 +29,8 @@ const order = (overrides: Partial<BuyerOrderInput> = {}): BuyerOrderInput => ({
 describe('describeBuyerOrder: paid, to be shipped', () => {
   it('says who it is waiting on and that the payment is held', () => {
     const view = describeBuyerOrder(order(), NOW);
-    expect(view.label).toBe('Waiting to ship');
-    expect(view.headline).toBe('Waiting for Gulfside Salt Co. to ship');
+    expect(view.label).toBe('Waiting to Ship');
+    expect(view.headline).toBe('Waiting for Gulfside Salt Co. to Ship');
     expect(view.nextStep).toMatch(/payment is held until the gear reaches you/i);
     expect(view.primary).toBe('message_seller');
   });
@@ -54,8 +54,8 @@ describe('describeBuyerOrder: local pickup', () => {
       order({ fulfillment_method: 'pickup', pickupPlace: 'Lyons, CO' }),
       NOW,
     );
-    expect(view.label).toBe('Arrange pickup');
-    expect(view.headline).toBe('Arrange the pickup with Gulfside Salt Co.');
+    expect(view.label).toBe('Arrange Pickup');
+    expect(view.headline).toBe('Arrange the Pickup with Gulfside Salt Co.');
     expect(view.nextStep).toContain('in Lyons, CO');
     expect(view.primary).toBe('message_seller');
     expect(view.secondary).toEqual(['confirm_collected']);
@@ -105,7 +105,7 @@ describe('describeBuyerOrder: on its way and arrived', () => {
       order({ status: 'shipped', shipped_at: at('2026-12-09'), carrier: 'USPS' }),
       NOW,
     );
-    expect(view.label).toBe('On its way');
+    expect(view.label).toBe('On Its Way');
     expect(view.nextStep).toContain('shipped it on Dec 9 with USPS');
     expect(view.primary).toBe('confirm_arrived');
     expect(view.secondary).toContain('accept');
@@ -122,7 +122,7 @@ describe('describeBuyerOrder: on its way and arrived', () => {
       }),
       NOW,
     );
-    expect(view.label).toBe('Check it over');
+    expect(view.label).toBe('Check It Over');
     expect(view.headline).toBe('It arrived. Check it over');
     expect(view.nextStep).toContain('until Dec 12');
     expect(view.primary).toBe('accept');
@@ -161,7 +161,7 @@ describe('describeBuyerOrder: endings', () => {
 
   it('under review', () => {
     const view = describeBuyerOrder(order({ status: 'disputed', escrow_status: 'disputed' }), NOW);
-    expect(view.label).toBe('Under review');
+    expect(view.label).toBe('Under Review');
     expect(view.tone).toBe('attention');
     expect(view.nextStep).toMatch(/on hold/);
     expect(view.primary).toBeNull();
@@ -227,11 +227,11 @@ describe('buyerOrderTimeline', () => {
     expect(currentStep).toBe(1);
   });
 
-  it('a reported order stops at "Under review"', () => {
+  it('a reported order stops at "Under Review"', () => {
     const { steps, currentStep } = buyerOrderTimeline(
       order({ status: 'disputed', escrow_status: 'disputed', shipped_at: at('2026-12-09') }),
     );
-    expect(steps.map((s) => s.label)).toEqual(['Paid', 'Shipped', 'Under review']);
+    expect(steps.map((s) => s.label)).toEqual(['Paid', 'Shipped', 'Under Review']);
     expect(currentStep).toBe(2);
   });
 
@@ -263,9 +263,9 @@ describe('orderSellerDisplay', () => {
     ).toEqual({ name: 'Priya Shah', href: '/member/priya' });
   });
 
-  it('names a seller who deleted their account "Former member", unlinked', () => {
+  it('names a seller who deleted their account "Former Member", unlinked', () => {
     expect(orderSellerDisplay({ seller: null, listing: { shop: null } })).toEqual({
-      name: 'Former member',
+      name: 'Former Member',
       href: null,
     });
   });

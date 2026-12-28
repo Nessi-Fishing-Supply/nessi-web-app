@@ -12,7 +12,6 @@ export type { RadioButtonProps } from './radio-button';
 export { default as AppLink } from './app-link';
 export type { AppLinkVariant } from './app-link';
 export { default as Toggle } from './toggle';
-export { default as Tooltip } from './tooltip';
 export { default as Avatar } from './avatar';
 export { default as Tabs } from './tabs';
 export type { TabItem } from './tabs';

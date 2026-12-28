@@ -7,7 +7,7 @@ export type ReviewSubjectType = 'member' | 'shop';
 
 /**
  * A review as the public reads it. `reviewer` is null when the buyer has since deleted their
- * account: the review survives and renders as "Former member".
+ * account: the review survives and renders as "Former Member".
  */
 export type PublicReview = Pick<
   Review,

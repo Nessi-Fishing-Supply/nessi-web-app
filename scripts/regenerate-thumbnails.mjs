@@ -103,7 +103,7 @@ const counts = { current: 0, regenerated: 0, skipped: 0, failed: 0 };
 for (let from = 0; ; from += PAGE) {
   const { data: rows, error } = await admin
     .from('listing_photos')
-    .select('id, image_url, thumbnail_url')
+    .select('id, image_url, thumbnail_url, focal_x, focal_y')
     .order('id')
     .range(from, from + PAGE - 1);
   if (error) {
@@ -134,7 +134,11 @@ for (let from = 0; ; from += PAGE) {
       counts.failed += 1;
       continue;
     }
-    const thumbnail = await renderListingThumbnail(full);
+    // Cut around the photo's focal point, as the upload and the re-framing route do.
+    const thumbnail = await renderListingThumbnail(full, {
+      x: row.focal_x ?? 50,
+      y: row.focal_y ?? 50,
+    });
     const { error: uploadError } = await admin.storage
       .from(BUCKET)
       .upload(thumbPath, thumbnail, { contentType: 'image/webp', upsert: true });

@@ -199,7 +199,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     let notified = false;
     if (matchingUserId && shop) {
       notified = await createNotificationServer(matchingUserId, 'shop_invite', {
-        title: `${inviterName} invited you to join ${shop.shop_name}`,
+        title: `${inviterName} Invited You to Join ${shop.shop_name}`,
         body: role ? `As ${role.name}.` : null,
         link: notificationLinks.shopInvite(token),
       })

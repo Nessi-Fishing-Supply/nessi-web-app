@@ -1,0 +1,36 @@
+@use '@/styles/ds' as *;
+
+.panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+
+  &[data-inset='padded'] {
+    padding: var(--spacing-500);
+
+    @include breakpoint(md) {
+      padding: var(--spacing-800);
+    }
+
+    @include breakpoint(xl) {
+      padding: var(--spacing-1000);
+    }
+  }
+
+  &[data-tone='band'] {
+    background: var(--surface-band);
+  }
+
+  // White on the near-white page: the hairline is what makes it a panel.
+  &[data-tone='raised'] {
+    border: var(--hairline);
+    background: var(--surface-raised);
+  }
+
+  &[data-tone='forest'] {
+    @include focus-ground(dark);
+
+    background: var(--surface-nav);
+    color: var(--text-on-fill);
+  }
+}

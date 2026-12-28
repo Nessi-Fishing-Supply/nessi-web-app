@@ -42,21 +42,21 @@ export async function enterCode(page: Page, code: string) {
 }
 
 /**
- * Fills the open "Create an account" dialog, reads the emailed code and enters it. Leaves the
+ * Fills the open "Create an Account" dialog, reads the emailed code and enters it. Leaves the
  * member signed in on whatever page they were on, with the dialog closed.
  */
 export async function completeRegistration(page: Page, member: Member) {
-  const dialog = page.getByRole('dialog', { name: 'Create an account' });
+  const dialog = page.getByRole('dialog', { name: 'Create an Account' });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('textbox', { name: /^First name/ }).fill(member.firstName);
-  await dialog.getByRole('textbox', { name: /^Last name/ }).fill(member.lastName);
+  await dialog.getByRole('textbox', { name: /^First Name/ }).fill(member.firstName);
+  await dialog.getByRole('textbox', { name: /^Last Name/ }).fill(member.lastName);
   await dialog.getByRole('textbox', { name: /^Email/ }).fill(member.email);
   await dialog.getByRole('textbox', { name: /^Password/ }).fill(member.password);
   await tick(dialog.getByRole('checkbox', { name: /I agree to the terms of service/ }));
   const sentAfter = Date.now();
-  await dialog.getByRole('button', { name: 'Create account' }).click();
+  await dialog.getByRole('button', { name: 'Create Account' }).click();
 
-  const verify = page.getByRole('dialog', { name: 'Check your email' });
+  const verify = page.getByRole('dialog', { name: 'Check Your Email' });
   await expect(verify).toBeVisible();
   await expect(verify).toContainText(`We sent an 8-digit code to ${member.email}`);
   const mail = await waitForAuthMail(member.email, 'Your Nessi code', sentAfter);
@@ -71,8 +71,8 @@ export async function registerFromHome(page: Page, role: string): Promise<Member
   await settle(page);
   await openSignIn(page);
   await page
-    .getByRole('dialog', { name: 'Sign in' })
-    .getByRole('button', { name: 'Create an account' })
+    .getByRole('dialog', { name: 'Sign In' })
+    .getByRole('button', { name: 'Create an Account' })
     .click();
   await completeRegistration(page, member);
   await expectSignedIn(page);
@@ -80,18 +80,18 @@ export async function registerFromHome(page: Page, role: string): Promise<Member
 }
 
 export async function openSignIn(page: Page) {
-  await page.getByRole('banner').getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
+  await page.getByRole('banner').getByRole('button', { name: 'Sign In' }).click();
+  await expect(page.getByRole('dialog', { name: 'Sign In' })).toBeVisible();
 }
 
 /** Signs in through the dialog, from the home page unless already on a page with the banner. */
 export async function signIn(page: Page, member: Pick<Member, 'email' | 'password'>) {
   if (!page.url().startsWith('http')) await page.goto('/');
   await openSignIn(page);
-  const dialog = page.getByRole('dialog', { name: 'Sign in' });
+  const dialog = page.getByRole('dialog', { name: 'Sign In' });
   await dialog.getByRole('textbox', { name: /^Email/ }).fill(member.email);
   await dialog.getByRole('textbox', { name: /^Password/ }).fill(member.password);
-  await dialog.getByRole('button', { name: 'Sign in' }).click();
+  await dialog.getByRole('button', { name: 'Sign In' }).click();
   await expect(dialog).toBeHidden({ timeout: 20_000 });
   await expectSignedIn(page);
 }
@@ -103,7 +103,7 @@ export async function signIn(page: Page, member: Pick<Member, 'email' | 'passwor
  */
 export async function expectSignedIn(page: Page) {
   const banner = page.getByRole('banner');
-  await expect(banner.getByRole('button', { name: 'Sign in' })).toHaveCount(0);
+  await expect(banner.getByRole('button', { name: 'Sign In' })).toHaveCount(0);
   await expect(
     banner
       .getByRole('link', { name: /^Account/ })

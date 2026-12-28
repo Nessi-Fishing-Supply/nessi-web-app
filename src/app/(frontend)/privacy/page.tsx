@@ -4,7 +4,7 @@ import Link from 'next/link';
 import ProsePage, { ProseContents } from '@/components/layout/prose-page';
 
 export const metadata: Metadata = {
-  title: 'Privacy policy',
+  title: 'Privacy Policy',
   description:
     'A draft of what Nessi collects, why, and who else sees it, under review and not yet in effect.',
 };
@@ -49,7 +49,7 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     id: 'who-we-are',
-    title: 'Who we are and what this covers',
+    title: 'Who We Are and What This Covers',
     body: (
       <p>
         Nessi is a marketplace for used fishing gear, operated by{' '}
@@ -61,10 +61,10 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'what-we-collect',
-    title: 'What we collect',
+    title: 'What We Collect',
     body: (
       <>
-        <h3>What you give us</h3>
+        <h3>What You Give Us</h3>
         <ul>
           <li>
             <strong>Your account.</strong> Your first and last name, email address and password.
@@ -94,7 +94,7 @@ const SECTIONS: Section[] = [
             with an order.
           </li>
         </ul>
-        <h3>What we record as you use Nessi</h3>
+        <h3>What We Record as You Use Nessi</h3>
         <ul>
           <li>
             Listings you watch, members and shops you follow, what is in your cart, and listings you
@@ -128,7 +128,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'why',
-    title: 'Why we use it',
+    title: 'Why We Use It',
     body: (
       <ul>
         <li>To run your account and show your profile, listings and shop.</li>
@@ -151,7 +151,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'sharing',
-    title: 'Who we share it with',
+    title: 'Who We Share It With',
     body: (
       <>
         <p>
@@ -191,7 +191,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'public',
-    title: 'What is public',
+    title: 'What Is Public',
     body: (
       <>
         <p>Nessi is a marketplace, so some of what you give us is meant to be seen by anyone:</p>
@@ -218,7 +218,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'screening',
-    title: 'How messages are screened',
+    title: 'How Messages Are Screened',
     body: (
       <p>
         Before a message, listing, profile, shop page or review is saved, it is checked
@@ -231,7 +231,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'cookies',
-    title: 'Cookies and local storage',
+    title: 'Cookies and Local Storage',
     body: (
       <>
         <ul>
@@ -274,7 +274,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'retention',
-    title: 'How long we keep it',
+    title: 'How Long We Keep It',
     body: (
       <>
         <p>
@@ -293,7 +293,7 @@ const SECTIONS: Section[] = [
           <li>
             <strong>Kept:</strong> orders you bought or sold, with the email and shipping address
             recorded at the time and the listing that was sold, no longer linked to your account and
-            shown to the other person as a “Former member”; reviews you wrote, shown the same way;
+            shown to the other person as a “Former Member”; reviews you wrote, shown the same way;
             and problem reports you opened.
           </li>
         </ul>
@@ -308,7 +308,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'choices',
-    title: 'Your choices',
+    title: 'Your Choices',
     body: (
       <ul>
         <li>
@@ -358,20 +358,20 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'state-rights',
-    title: 'State privacy rights',
+    title: 'State Privacy Rights',
     body: (
       <p>
         Residents of some states, such as California, have specific rights over their personal
         information.{' '}
         <Blank>which state laws apply to Nessi, and the rights and disclosures each requires</Blank>
-        . Until then, any member can make the requests listed under Your choices by writing to{' '}
+        . Until then, any member can make the requests listed under Your Choices by writing to{' '}
         <Support />.
       </p>
     ),
   },
   {
     id: 'outside-us',
-    title: 'Visitors outside the United States',
+    title: 'Visitors Outside the United States',
     body: (
       <p>
         Nessi is run from, and stores information in, the United States, and is built for buyers and
@@ -381,7 +381,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'changes',
-    title: 'Changes to this policy',
+    title: 'Changes to This Policy',
     body: (
       <p>
         When we change this policy we will update the date at the top of the page, and for a change
@@ -408,10 +408,10 @@ const NUMBERED = SECTIONS.map((section, index) => ({
 export default function PrivacyPage() {
   return (
     <ProsePage
-      title="Privacy policy"
+      title="Privacy Policy"
       meta={`Last updated ${DRAFT_DATE}`}
       intro="What Nessi collects, why, and who else sees it."
-      noticeLabel="Draft for review"
+      noticeLabel="Draft for Review"
       notice={
         <>
           This is a first draft, written on {DRAFT_DATE}, and it is not in effect. It has not been
@@ -421,7 +421,7 @@ export default function PrivacyPage() {
         </>
       }
     >
-      <h2 id="short-version">The short version</h2>
+      <h2 id="short-version">The Short Version</h2>
       <ul>
         <li>
           We collect what you give us to buy and sell, and a little about how you use the site.

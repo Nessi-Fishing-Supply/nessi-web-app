@@ -1,18 +1,35 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { HiOutlineSearch, HiOutlineSearchCircle, HiX } from 'react-icons/hi';
+import { HiOutlineSearch, HiX } from 'react-icons/hi';
+import dynamic from 'next/dynamic';
 import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
 import EmptyState from '@/components/layout/empty-state';
+import { NetDoodle } from '@/components/media/doodle/net';
+import { SearchDoodle } from '@/components/media/doodle/search';
 import RecentSearches from '@/features/listings/components/recent-searches';
 import FilteredResults from '@/features/listings/components/results-grid/filtered-results';
 import { useRecentSearches } from '@/features/listings/hooks/use-recent-searches';
 import { useSearchFilters, type HistoryMode } from '@/features/listings/hooks/use-search-filters';
-import { useTrackSearchSuggestion } from '@/features/listings/hooks/use-search';
+import {
+  useSearchListingsInfinite,
+  useTrackSearchSuggestion,
+} from '@/features/listings/hooks/use-search';
+import {
+  resultsQueryFilters,
+  searchFiltersToParams,
+} from '@/features/listings/services/search-params';
+import type { SearchNearBasis } from '@/features/listings/types/search';
+import type { ProfileFacets } from '@/features/personalization/utils/profile-facets';
 import useShellStore from '@/features/shell/stores/shell-store';
 import styles from './browse-search.module.scss';
 import { countLabel } from '@/features/shared/utils/format';
+
+// Only a misspelled search shows it. Still rendered on the server, so it never arrives late.
+const SearchCorrectionNotice = dynamic(
+  () => import('@/features/listings/components/search-correction-notice'),
+);
 
 /**
  * The line above the grid. Singular matters, and it is a live region: "1 results" would be read
@@ -59,10 +76,17 @@ interface BrowseSearchProps {
    * the page renders it and hands it in: a client component cannot render an async one itself.
    */
   categoryTiles?: ReactNode;
+  /** The visitor's picks and stored place, read from their cookie by the page. */
+  profile?: ProfileFacets | null;
+  viewerLocation?: SearchNearBasis | null;
 }
 
-export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
-  const { filters, setFilter, removeFilter } = useSearchFilters();
+export default function BrowseSearch({
+  categoryTiles,
+  profile,
+  viewerLocation,
+}: BrowseSearchProps) {
+  const { filters, setFilters, hasActiveFilters } = useSearchFilters();
   const { recentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches } =
     useRecentSearches();
   const trackSuggestion = useTrackSearchSuggestion();
@@ -112,8 +136,8 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
     // A navigation that never lands (a failed request) must not hold every later search hostage.
     clearTimeout(stuckTimer.current);
     stuckTimer.current = setTimeout(flushQueue, NAVIGATION_TIMEOUT_MS);
-    if (next.length === 0) removeFilter('q', undefined, history);
-    else setFilter('q', next, history);
+    // A new query is a new question: "Search instead for …" (`exact`) held for the last one only.
+    setFilters({ q: next || undefined, exact: undefined }, history);
   };
 
   function flushQueue() {
@@ -174,6 +198,18 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
 
   const query = filters.q ?? '';
 
+  /**
+   * A misspelled query that found nothing comes back with the results of the corrected one and
+   * says so (`correction`, see `search-server.ts`). This reads the same cached request the grid
+   * below makes (same filters, same key), so it costs no second fetch. The heading and the line
+   * under it then name the words the results are for; the field keeps what was typed.
+   */
+  const { data: results } = useSearchListingsInfinite(
+    resultsQueryFilters(filters, undefined, { forYou: !!profile }),
+  );
+  const correction = query && !filters.exact ? results?.pages[0]?.correction : undefined;
+  const shownQuery = correction?.query ?? query;
+
   // The TopBar field shows the query this page is showing. The shell does not read the URL (only
   // AuthQueryListener may), so the page that owns `?q=` hands it over through the shell store.
   const setSearchQuery = useShellStore.use.setSearchQuery();
@@ -200,15 +236,16 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
   const showRecents = fieldFocused && draft.length === 0 && recentSearches.length > 0;
 
   return (
-    /* A Container, not a hand-rolled gutter: the results share the measure of every other page. */
+    /* A Container, not a hand-rolled gutter. On the wide page measure, as Home is: the grid shares
+       its row with a 280px filter rail, and the top bar keeps one edge between the two pages. */
     <Container className={styles.root}>
-      <h1 className={styles.title}>{query ? `Results for “${query}”` : 'Browse gear'}</h1>
+      <h1 className={styles.title}>{query ? `Results for “${shownQuery}”` : 'Browse Gear'}</h1>
 
       {/* Hidden at lg, where the TopBar's always-visible field is the search and shows this query. */}
       <form className={styles.field} onSubmit={handleSubmit}>
         <HiOutlineSearch className={styles.fieldIcon} aria-hidden="true" />
         <label className="sr-only" htmlFor={inputId}>
-          Search gear, brands and sellers
+          Search Gear, Brands and Sellers
         </label>
         <input
           id={inputId}
@@ -228,7 +265,7 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
             variant="quiet"
             className={styles.clear}
             onClick={() => setDraft('')}
-            ariaLabel="Clear search"
+            ariaLabel="Clear Search"
             icon={<HiX aria-hidden="true" />}
           />
         ) : null}
@@ -244,12 +281,19 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
         ) : null}
       </form>
 
+      {correction ? (
+        <SearchCorrectionNotice
+          correction={correction}
+          insteadHref={`/search?${searchFiltersToParams({ ...filters, exact: true })}`}
+        />
+      ) : null}
+
       {/* The ways in stay above the gear while nothing narrows it; once a search or a filter is
           doing the narrowing they would only push the results down. */}
-      {categoryTiles && !query ? (
+      {categoryTiles && !query && !hasActiveFilters ? (
         <section className={styles.categories} aria-labelledby={`${inputId}-categories`}>
           <h2 id={`${inputId}-categories`} className={styles.railTitle}>
-            Shop by category
+            Shop by Category
           </h2>
           {categoryTiles}
         </section>
@@ -257,8 +301,10 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
 
       {/* Every active listing, newest first, when nothing is typed: Browse is the page that lists
           everything for sale (audit B4). A query or a filter narrows the same grid in place. */}
-      <section aria-label={query ? `Results for ${query}` : 'All gear'}>
+      <section aria-label={query ? `Results for ${shownQuery}` : 'All Gear'}>
         <FilteredResults
+          profile={profile}
+          viewerLocation={viewerLocation}
           describeCount={describeSearchCount}
           empty={(failed) =>
             failed ? (
@@ -266,17 +312,17 @@ export default function BrowseSearch({ categoryTiles }: BrowseSearchProps) {
                  the search that had just come up empty. */
               <EmptyState
                 headingLevel={3}
-                icon={<HiOutlineSearchCircle />}
-                message={`Nothing turned up for “${failed}”`}
+                icon={<SearchDoodle />}
+                message={`Nothing Turned Up for “${failed}”`}
                 description="Check the spelling, try fewer words, or clear the search to see everything listed."
-                ctaLabel="Clear search"
+                ctaLabel="Clear Search"
                 onCtaClick={() => setDraft('')}
               />
             ) : (
               <EmptyState
                 headingLevel={3}
-                icon={<HiOutlineSearchCircle />}
-                message="No gear listed right now"
+                icon={<NetDoodle />}
+                message="No Gear Listed Right Now"
                 description="New gear lands most days, so check back soon."
               />
             )

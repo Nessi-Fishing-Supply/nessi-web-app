@@ -52,7 +52,7 @@ export default function ShopListingControls({
         /* "All" leads the chips and is pressed while no category narrows the shop: tapping it
            clears the filter, and tapping a category from it selects just that category. */
         <PillSelector
-          label="Filter this shop by category"
+          label="Filter This Shop by Category"
           options={[{ value: ALL, label: 'All' }, ...categories]}
           selected={filtered ? query.categories : [ALL]}
           onChange={(selected) => {
@@ -73,7 +73,7 @@ export default function ShopListingControls({
               className={styles.clear}
               onClick={() => navigate({ ...query, categories: [] })}
             >
-              Show all
+              Show All
             </button>
           )}
         </p>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import CollapsibleCard from '@/components/layout/collapsible-card';
+import SettingsSection from '@/components/layout/settings-section';
 import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
 import AddressCard from '@/features/addresses/components/address-card';
@@ -53,7 +53,7 @@ export default function AddressList() {
     try {
       await deleteAddress.mutateAsync(addressId);
       showToast({
-        message: 'Address removed',
+        message: 'Address Removed',
         description: 'Your address has been deleted.',
         type: 'success',
         duration: 3000,
@@ -71,7 +71,7 @@ export default function AddressList() {
     try {
       await setDefaultAddress.mutateAsync(addressId);
       showToast({
-        message: 'Default updated',
+        message: 'Default Updated',
         description: 'Your default address has been updated.',
         type: 'success',
         duration: 3000,
@@ -85,37 +85,34 @@ export default function AddressList() {
     }
   };
 
+  const saved =
+    addresses.length === 0
+      ? 'Save an address to check out faster.'
+      : `${addresses.length} of ${MAX_ADDRESSES} saved. Your default is chosen for you at checkout.`;
+
   return (
-    <CollapsibleCard title="Shipping addresses">
-      <div className={styles.container} ref={listRef}>
-        <div className={styles.toolbar}>
+    <div ref={listRef}>
+      <SettingsSection
+        id="addresses"
+        title="Shipping Addresses"
+        description={atCap ? `${saved} You’ve reached the ${MAX_ADDRESSES}-address limit.` : saved}
+        action={
           <Button
             ref={addRef}
             variant="primary"
+            size="sm"
             onClick={handleAdd}
             disabled={atCap}
-            ariaLabel="Add a new address"
+            ariaLabel="Add a New Address"
           >
-            Add address
+            Add Address
           </Button>
-          {addresses.length > 0 && (
-            <span className={styles.count}>
-              {addresses.length} of {MAX_ADDRESSES} addresses saved
-            </span>
-          )}
-          {atCap && (
-            <span className={styles.capNote}>
-              You&apos;ve reached the {MAX_ADDRESSES}-address limit.
-            </span>
-          )}
-        </div>
-
-        {addresses.length === 0 ? (
-          <p className={styles.empty}>No saved addresses yet</p>
-        ) : (
+        }
+      >
+        {addresses.length > 0 && (
           <ul className={styles.list}>
             {addresses.map((address) => (
-              <li key={address.id}>
+              <li key={address.id} className={styles.item}>
                 <AddressCard
                   address={address}
                   onEdit={handleEdit}
@@ -130,9 +127,9 @@ export default function AddressList() {
             ))}
           </ul>
         )}
-      </div>
+      </SettingsSection>
 
       <AddressFormModal isOpen={isModalOpen} onClose={handleModalClose} address={editingAddress} />
-    </CollapsibleCard>
+    </div>
   );
 }

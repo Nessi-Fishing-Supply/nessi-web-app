@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 
 import Button from '@/components/controls/button';
+import InlineBanner from '@/components/indicators/inline-banner';
 import Modal from '@/components/layout/modal';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import { formatPrice } from '@/features/shared/utils/format';
@@ -52,7 +53,7 @@ export default function MarkSoldModal({
     <Modal isOpen={isOpen} onClose={onClose} ariaLabelledBy={titleId}>
       <div className={styles.content}>
         <h2 id={titleId} className={styles.title}>
-          Mark as sold
+          Mark as Sold
         </h2>
         <p className={styles.listingTitle}>{listing.title}</p>
         <p id={`${titleId}-listed-price`} className={styles.listedPrice}>
@@ -81,15 +82,12 @@ export default function MarkSoldModal({
           </div>
         </div>
 
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+        {/* The server's refusal (a buyer's checkout hold, for one), in the dialog that asked. */}
+        {error && <InlineBanner variant="error" title={error} />}
 
         <div className={styles.actions}>
           <Button variant="primary" fullWidth onClick={handleConfirm} loading={loading}>
-            Mark as sold
+            Mark as Sold
           </Button>
           <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>
             Cancel

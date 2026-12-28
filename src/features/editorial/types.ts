@@ -1,4 +1,5 @@
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import type { PhotoFocus } from '@/features/listings/utils/photo-focus';
 
 /**
  * The Home hero's listing.
@@ -13,25 +14,46 @@ export interface FeaturedListing {
   derived: boolean;
 }
 
+/** One of the featured shop's listings, as a product tile. */
+export interface HighlightShopItem {
+  id: string;
+  title: string;
+  /** Cents. */
+  price: number;
+  image: string;
+  /** The cover's focal point (`listings.cover_focal_x` / `_y`); absent when it is the center. */
+  focus?: PhotoFocus;
+}
+
 /**
- * The highlighted shop.
+ * The featured shop.
  *
  * `tagline` is the shop's own words, written by its owner, not copy written about it — which is why
- * a shop with no tagline is skipped rather than given one.
+ * a shop with no tagline is skipped rather than given one. Every other field is real or absent:
+ * a shop nobody has reviewed has `rating: null`, never a zero that would print as "0.0".
  */
 export interface HighlightShop {
   slug: string;
   shopName: string;
   tagline: string;
   identityTags: string[];
-  /** Shops carry no location column — this is derived from where their listings are. */
-  location: string;
+  /** Shops carry no location column: this is where their gear ships from, or null. */
+  location: string | null;
+  /** The member who runs the shop, as the shop page names them. */
+  ownerName: string | null;
   avatarUrl: string | null;
-  /** Guaranteed non-null: the block is skipped when there is no image to run it with. */
-  heroImage: string;
-  rating: number;
+  /** The shop's own banner. When null the block leads with the first of `items` instead. */
+  bannerImage: string | null;
+  /** The mean review score, or null until the shop has a review. */
+  rating: number | null;
+  reviewCount: number;
   salesCount: number;
-  previewItems: { image: string; price: number }[];
+  /** Everything the shop has for sale right now, not just the tiles in `items`. */
+  listingCount: number;
+  /** The year the shop opened on Nessi. */
+  sinceYear: number | null;
+  /** Its most-watched listings. Never empty when `bannerImage` is null. */
+  items: HighlightShopItem[];
 }
 
 /** The one Home block with no derivable source: authored prose, stored per shop. */
@@ -44,15 +66,6 @@ export interface MakerStory {
   imageCaption: string | null;
   shopSlug: string;
   shopName: string;
-}
-
-/** A sold listing, for the trust signal that things actually move here. */
-export interface RecentSale {
-  id: string;
-  title: string;
-  price: number;
-  thumbnail: string;
-  soldAt: string;
 }
 
 /** One merchandised Home row. Present only when stock supports it. */

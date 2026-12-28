@@ -14,7 +14,7 @@ describe('Terms of service page', () => {
     render(<TermsPage />);
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent('Terms of service');
+    expect(headings[0]).toHaveTextContent('Terms of Service');
   });
 
   it('opens with a notice that this is a dated draft that is not in effect', () => {
@@ -81,7 +81,7 @@ describe('Terms of service page', () => {
   });
 
   it('describes itself as a draft in its metadata', () => {
-    expect(metadata.title).toBe('Terms of service');
+    expect(metadata.title).toBe('Terms of Service');
     expect(String(metadata.description)).toMatch(/draft/i);
   });
 });

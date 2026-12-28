@@ -40,7 +40,7 @@ export default function ConditionSelector({
       <RadioButton
         name="condition"
         id="condition"
-        label="Select item condition"
+        label="Select Item Condition"
         hideLabel
         variant="cards"
         isRequired
@@ -56,14 +56,10 @@ export default function ConditionSelector({
         describedBy={describedBy}
       />
 
-      {/*
-        This used to be a second private accordion — its own aria-expanded, its own rotating
-        chevron and its own copy of the `grid-template-rows: 0fr -> 1fr` animation. The design
-        system has one accordion, and CollapsibleCard's `flat` variant is it.
-      */}
+      {/* The design system's one accordion, as the card the wizard's other guide ("What box should
+          I use?") is: the flat variant's rule sat a few pixels above the footer's own rule. */}
       {category && guidanceText && (
         <CollapsibleCard
-          variant="flat"
           title={`What does this mean for ${categoryDisplayName}?`}
           className={styles.guidance}
         >

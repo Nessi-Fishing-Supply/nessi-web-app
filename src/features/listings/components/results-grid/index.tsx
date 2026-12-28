@@ -1,11 +1,11 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import Pagination from '@/components/controls/pagination';
 import ListingCard from '@/features/listings/components/listing-card';
-import ListingGrid from '@/features/listings/components/listing-grid';
 import ListingSkeleton from '@/features/listings/components/listing-skeleton';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import styles from './filtered-results.module.scss';
 
 interface ResultsGridProps {
   listings: ListingWithPhotos[];
@@ -21,6 +21,11 @@ interface ResultsGridProps {
    * category page's LCP is its hero, which already holds the route's one preload.
    */
   preloadFirst?: boolean;
+  /**
+   * "For you" order: how many listings at the head of the list fit the visitor's picks. The grid
+   * draws one line where they end and everything else begins. Absent: no line.
+   */
+  picked?: number;
 }
 
 /**
@@ -31,9 +36,11 @@ interface ResultsGridProps {
  * a copy change or a density fix had to be made twice and drifted the moment it wasn't. Watchlist
  * is the third consumer waiting (SP6).
  *
- * `compact` density is not configurable here. This grid is the design system's 3-up phone
- * schedule, and the compact card exists precisely because a full-size card does not fit it — a
- * caller that wants comfortable cards wants a different grid.
+ * `compact` density is not configurable here: the card is sized for this grid's columns.
+ *
+ * The grid is this component's own (`.grid` in the results stylesheet), not the shared
+ * `ListingGrid`: its column count follows whether the filter rail is open beside it, and it is
+ * pulled out by the card's padding so the photographs line up with the toolbar and the rail.
  */
 export default function ResultsGrid({
   listings,
@@ -44,12 +51,13 @@ export default function ResultsGrid({
   total,
   empty,
   preloadFirst = false,
+  picked,
 }: ResultsGridProps) {
   if (isLoading) {
     return (
-      <ListingGrid>
+      <div className={styles.grid}>
         <ListingSkeleton count={8} />
-      </ListingGrid>
+      </div>
     );
   }
 
@@ -69,22 +77,28 @@ export default function ResultsGrid({
       // go rather than a full stop.
       endMessage="That's everything for now. New gear lands most days."
       renderLoading={() => (
-        <ListingGrid>
+        <div className={styles.grid}>
           <ListingSkeleton count={4} />
-        </ListingGrid>
+        </div>
       )}
     >
-      <ListingGrid>
+      <div className={styles.grid}>
         {listings.map((listing, index) => (
-          <ListingCard
-            key={listing.id}
-            listing={listing}
-            preload={preloadFirst && index === 0}
-            layout="results"
-            density="compact"
-          />
+          <Fragment key={listing.id}>
+            {picked !== undefined && index === picked ? (
+              <div className={styles.restDivider} role="separator" aria-label="Everything Else">
+                <span>Everything Else</span>
+              </div>
+            ) : null}
+            <ListingCard
+              listing={listing}
+              preload={preloadFirst && index === 0}
+              layout="results"
+              density="compact"
+            />
+          </Fragment>
         ))}
-      </ListingGrid>
+      </div>
     </Pagination>
   );
 }

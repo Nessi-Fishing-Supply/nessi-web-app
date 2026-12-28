@@ -1,48 +1,36 @@
 @use '@/styles/ds' as *;
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Linked Accounts — Provider row with
-   icon badge and connection status
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+// Payout account: one provider row. Not a control (it holds a status), so it takes no hover.
 
 .row {
-  @include section-header(var(--spacing-300));
-
-  padding: var(--spacing-200);
-  border-radius: var(--radius-300);
-
-  /* No hover: this row is not a control (it holds a status, not a link), and a hover on
-     something that cannot be clicked reads as a broken affordance. */
-}
-
-.provider {
   @include cluster(var(--spacing-300));
 }
 
 .icon {
   @include cluster(null, $justify: center);
 
-  width: var(--spacing-900);
-  height: var(--spacing-900);
-  border-radius: var(--radius-600);
-  background: linear-gradient(135deg, var(--surface-overlay) 0%, var(--surface-page) 100%);
-  font-size: var(--font-size-1000);
+  flex: none;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-sunken);
+  font-size: var(--font-size-900);
   color: var(--text-secondary);
-  box-shadow: var(--shadow-100);
 }
 
 .info {
   @include stack(var(--spacing-50));
+
+  flex: 1;
+  min-width: 0;
 }
 
 .name {
   font-size: var(--font-size-700);
-  font-weight: var(--font-weight-500);
+  font-weight: var(--font-weight-600);
   color: var(--text-primary);
 }
 
 .status {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  font-style: italic;
+  @include meta-text(var(--font-size-500));
 }

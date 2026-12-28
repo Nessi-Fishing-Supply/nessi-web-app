@@ -176,7 +176,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
             variant="quiet"
             className={styles.closeButton}
             onClick={onClose}
-            ariaLabel="Close search"
+            ariaLabel="Close Search"
             icon={<HiOutlineX aria-hidden="true" />}
           />
         </div>
@@ -184,10 +184,10 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
           onSubmit={handleSubmit}
           className={styles.searchForm}
           role="search"
-          aria-label="Site search"
+          aria-label="Site Search"
         >
           <label htmlFor={SEARCH_OVERLAY_INPUT_ID} className="sr-only">
-            Search fishing gear
+            Search Fishing Gear
           </label>
           <div className={styles.inputWrapper}>
             <HiSearch className={styles.searchIcon} aria-hidden="true" />
@@ -218,7 +218,7 @@ export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
                 variant="quiet"
                 className={styles.clearButton}
                 onClick={clearInput}
-                ariaLabel="Clear search"
+                ariaLabel="Clear Search"
                 icon={<HiOutlineX aria-hidden="true" />}
               />
             )}

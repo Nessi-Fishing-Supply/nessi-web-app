@@ -25,12 +25,12 @@
   }
 }
 
-// AccountMenu's popover is itself --surface-overlay, so painting the selected row the same fill
-// landed it at 1.000:1 against the panel — invisible, while a merely hovered sibling lifted.
-// Matches what account-menu already settled for its own aria-current row.
+// The identity in force: the soft brand wash the account navigation gives its current page, with
+// the check at the row's end as the second cue. It was `--surface-raised` plus an inset bar; on
+// the Paper ground that fill is the sheet's own white (1.02:1), so all that showed was the bar
+// bending round the row's corners, a bracket on one side of the row.
 .selected {
-  background: var(--surface-raised);
-  box-shadow: inset var(--border-width-strong) 0 0 var(--border-brand);
+  background: var(--surface-brand-soft);
 }
 
 .text {

@@ -1,9 +1,12 @@
 @use '@/styles/ds' as *;
 
-/* DS `.n-banner` — a PASTEL-TINTED RECTANGLE: 10px radius, a 1px border, colored text
+/* THE alert: every boxed error, warning, notice and confirmation that sits in the page is this
+   component, or wears these four severity trios (ground, hairline, ink) on the card corner.
+
+   DS `.n-banner` — a PASTEL-TINTED RECTANGLE: the 10px card corner, a 1px border, colored text
    on a light ground. Ambient, and the deliberate visual opposite of Toast, which is a
-   solid-filled 999px pill. Keep the two apart: no solid fill and no pill radius on the
-   banner itself.
+   solid fill with white text. Keep the two apart: no solid fill on the banner. Both take
+   --radius-card, the corner cards and fields have.
 
    Anatomy is the DS's three ROW siblings — Icon (16px, flex-shrink:0) + Content
    (title 13px semibold + description 12px regular) + optional Action — not a stack.
@@ -27,11 +30,17 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--spacing-200) var(--spacing-300);
-  border-radius: var(--radius-400);
+  border-radius: var(--radius-card);
   padding: var(--spacing-300) var(--spacing-400);
   border: var(--border-width-hairline) solid var(--banner-edge);
   background-color: var(--banner-fill);
   color: var(--banner-ink);
+
+  // A title alone is one line: it, the icon and the action share a center line. With a
+  // description the icon and the action's row start at the title, as above.
+  &:has(.title:only-child) {
+    align-items: center;
+  }
 }
 
 .icon {

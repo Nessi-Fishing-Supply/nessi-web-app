@@ -1,0 +1,91 @@
+@use '@/styles/ds' as *;
+
+// Browse's way into /shops: one row on the band ground under the category tiles. The row is the
+// link; its title takes the underline under the pointer, as a card's title does.
+
+.link {
+  @include cluster(var(--spacing-300));
+  @include focus-ring;
+
+  min-height: var(--min-touch-target);
+  margin-top: var(--spacing-400);
+  padding: var(--spacing-300) var(--spacing-400);
+  border-radius: var(--radius-500);
+  background-color: var(--surface-band);
+  color: var(--text-primary);
+  text-decoration: none;
+
+  @include breakpoint(md) {
+    gap: var(--spacing-400);
+    padding-inline: var(--spacing-500);
+  }
+}
+
+// The shop glyph the account hub and the empty directory use, on a white disc.
+.disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-icon-disc-lg);
+  height: var(--size-icon-disc-lg);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-raised);
+  color: var(--text-brand);
+
+  svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
+  }
+}
+
+// Title over its line of explanation; side by side from lg, where both fit on one line.
+.copy {
+  @include stack(null);
+
+  flex: 1;
+  min-width: 0;
+
+  @include breakpoint(lg) {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--spacing-300);
+  }
+}
+
+.title {
+  @include link-underline($from: '.link');
+
+  flex: none;
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
+}
+
+.lead {
+  @include meta-text(var(--font-size-500));
+
+  line-height: var(--line-height-300);
+}
+
+// "Browse shops" is spelled out where there is room; on a phone the arrow alone says it.
+.action {
+  @include cluster(var(--spacing-200));
+
+  flex: none;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+
+  svg {
+    width: var(--size-icon-300);
+    height: var(--size-icon-300);
+  }
+}
+
+.actionLabel {
+  display: none;
+
+  @include breakpoint(md) {
+    display: inline;
+  }
+}

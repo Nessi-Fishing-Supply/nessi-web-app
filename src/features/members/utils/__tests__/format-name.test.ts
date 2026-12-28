@@ -12,10 +12,10 @@ describe('memberDisplayName', () => {
     expect(memberDisplayName({ first_name: '', last_name: 'Ruiz' })).toBe('Ruiz');
   });
 
-  it('names a deleted account "Former member", never "Unknown"', () => {
+  it('names a deleted account "Former Member", never "Unknown"', () => {
     expect(memberDisplayName(null)).toBe(FORMER_MEMBER);
-    expect(memberDisplayName(undefined)).toBe('Former member');
-    expect(memberDisplayName({ first_name: ' ', last_name: '' })).toBe('Former member');
+    expect(memberDisplayName(undefined)).toBe('Former Member');
+    expect(memberDisplayName({ first_name: ' ', last_name: '' })).toBe('Former Member');
   });
 });
 
@@ -40,7 +40,7 @@ describe('participantDisplayName', () => {
     ).toBe('Ana Ruiz');
   });
 
-  it('falls back to "Former member" for a missing participant', () => {
-    expect(participantDisplayName(undefined)).toBe('Former member');
+  it('falls back to "Former Member" for a missing participant', () => {
+    expect(participantDisplayName(undefined)).toBe('Former Member');
   });
 });

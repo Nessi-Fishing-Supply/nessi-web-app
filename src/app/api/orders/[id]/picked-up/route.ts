@@ -15,7 +15,7 @@ import {
 
 const ORDER_SELECT = `
   *,
-  listing:listings(title, cover_photo_url),
+  listing:listings(title, cover_photo_url, cover_focal_x, cover_focal_y),
   buyer:members!orders_buyer_id_fkey(first_name, last_name, avatar_url),
   seller:members!orders_seller_id_fkey(first_name, last_name, avatar_url, stripe_account_id)
 `;
@@ -81,7 +81,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       dispatchNotification({
         userId: order.buyer_id,
         type: 'order_picked_up',
-        title: 'Marked as picked up',
+        title: 'Marked as Picked Up',
         body: `${order.listing?.title ?? 'Your item'}: you have ${VERIFICATION_WINDOW_DAYS} days to report a problem.`,
         data: { order_id: order.id },
         link: notificationLinks.buyerOrder(order.id),

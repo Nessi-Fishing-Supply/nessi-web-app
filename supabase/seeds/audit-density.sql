@@ -107,7 +107,7 @@ UPDATE public.members SET
   review_count = 88,
   total_transactions = 140,
   follower_count = 212,
-  avatar_url = 'https://images.unsplash.com/photo-1695187101014-d34735a4a951?w=200&q=75&fm=jpg&fit=crop'
+  avatar_url = 'https://images.unsplash.com/photo-1695187101014-d34735a4a951?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.38&fp-y=0.33&fp-z=1.25'
 WHERE id = '55550001-0000-4000-8000-000000000001';
 
 UPDATE public.members SET
@@ -122,7 +122,7 @@ UPDATE public.members SET
   review_count = 61,
   total_transactions = 97,
   follower_count = 305,
-  avatar_url = 'https://images.unsplash.com/photo-1664737426331-a1cde6c831d5?w=200&q=75&fm=jpg&fit=crop'
+  avatar_url = 'https://images.unsplash.com/photo-1664737426331-a1cde6c831d5?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.28&fp-y=0.5&fp-z=1.25'
 WHERE id = '55550002-0000-4000-8000-000000000002';
 
 UPDATE public.members SET
@@ -137,7 +137,7 @@ UPDATE public.members SET
   review_count = 19,
   total_transactions = 26,
   follower_count = 33,
-  avatar_url = 'https://images.unsplash.com/photo-1618200471414-0b01c7ad31f1?w=200&q=75&fm=jpg&fit=crop'
+  avatar_url = 'https://images.unsplash.com/photo-1618200471414-0b01c7ad31f1?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.66&fp-y=0.5&fp-z=1.15'
 WHERE id = '55550003-0000-4000-8000-000000000003';
 
 UPDATE public.members SET
@@ -152,7 +152,7 @@ UPDATE public.members SET
   review_count = 7,
   total_transactions = 9,
   follower_count = 21,
-  avatar_url = 'https://images.unsplash.com/photo-1634540391897-f7929a7674ba?w=200&q=75&fm=jpg&fit=crop'
+  avatar_url = 'https://images.unsplash.com/photo-1634540391897-f7929a7674ba?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.36&fp-z=1.4'
 WHERE id = '55550004-0000-4000-8000-000000000004';
 
 UPDATE public.members SET
@@ -180,7 +180,7 @@ UPDATE public.members SET
   review_count = 74,
   total_transactions = 118,
   follower_count = 188,
-  avatar_url = 'https://images.unsplash.com/photo-1603430846676-dc9068ef491e?w=200&q=75&fm=jpg&fit=crop'
+  avatar_url = 'https://images.unsplash.com/photo-1603430846676-dc9068ef491e?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.38&fp-y=0.52&fp-z=1.5'
 WHERE id = '55550006-0000-4000-8000-000000000006';
 
 UPDATE public.members SET
@@ -195,7 +195,7 @@ UPDATE public.members SET
   review_count = 4,
   total_transactions = 5,
   follower_count = 8,
-  avatar_url = 'https://images.unsplash.com/photo-1515631449022-6db46f5c7dc5?w=200&q=75&fm=jpg&fit=crop'
+  avatar_url = 'https://images.unsplash.com/photo-1515631449022-6db46f5c7dc5?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.8&fp-y=0.4&fp-z=1.2'
 WHERE id = '55550007-0000-4000-8000-000000000007';
 
 UPDATE public.members SET
@@ -210,7 +210,7 @@ UPDATE public.members SET
   review_count = 33,
   total_transactions = 41,
   follower_count = 57,
-  avatar_url = 'https://images.unsplash.com/photo-1536045976839-45d2ab9d56ef?w=200&q=75&fm=jpg&fit=crop'
+  avatar_url = 'https://images.unsplash.com/photo-1536045976839-45d2ab9d56ef?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.62&fp-y=0.5&fp-z=1'
 WHERE id = '55550008-0000-4000-8000-000000000008';
 
 -- 2b. Member since. `on_auth_user_created` stamps members.created_at with the moment the seed
@@ -238,8 +238,8 @@ VALUES
    'active', 4.9, 88, 140, 212, true, false,
    'If we would not fish it Saturday, we will not sell it Monday.',
    ARRAY['Arkansas', 'Bass', 'Serviced reels'],
-   'https://images.unsplash.com/photo-1588623421822-cfe216893703?w=200&q=75&fm=jpg&fit=crop',
-   'https://images.unsplash.com/photo-1761303506065-872086753a0c?w=1400&q=75&fm=jpg&fit=crop',
+   'https://images.unsplash.com/photo-1588623421822-cfe216893703?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.45&fp-y=0.6&fp-z=1',
+   'https://images.unsplash.com/photo-1761303506065-872086753a0c?w=1800&h=600&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1',
    now() - interval '700 days'),
   ('66660002-0000-4000-8000-000000000002', '55550002-0000-4000-8000-000000000002',
    'Gulfside Salt Co.', 'gulfside-salt-co',
@@ -247,8 +247,8 @@ VALUES
    'active', 4.8, 61, 97, 305, true, false,
    'Salt tells the truth about gear in one season.',
    ARRAY['Florida', 'Inshore', 'Saltwater'],
-   'https://images.unsplash.com/photo-1604417429445-2ef33ea36574?w=200&q=75&fm=jpg&fit=crop',
-   'https://images.unsplash.com/photo-1763653731663-f18a228ca9c6?w=1400&q=75&fm=jpg&fit=crop',
+   'https://images.unsplash.com/photo-1604417429445-2ef33ea36574?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.58&fp-y=0.5&fp-z=1',
+   'https://images.unsplash.com/photo-1763653731663-f18a228ca9c6?w=1800&h=600&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.64&fp-y=0.5&fp-z=1.39',
    now() - interval '520 days'),
   ('66660003-0000-4000-8000-000000000003', '55550006-0000-4000-8000-000000000006',
    'North Shore Rod Works', 'north-shore-rod-works',
@@ -256,7 +256,7 @@ VALUES
    'active', 4.9, 74, 118, 188, false, false,
    'A rod is a lever with a memory.',
    ARRAY['Michigan', 'Rod building', 'Steelhead'],
-   'https://images.unsplash.com/photo-1763047254772-d84e8c3fa346?w=200&q=75&fm=jpg&fit=crop',
+   'https://images.unsplash.com/photo-1763047254772-d84e8c3fa346?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.5&fp-z=1',
    NULL,
    now() - interval '640 days')
 ON CONFLICT (id) DO NOTHING;
@@ -731,14 +731,14 @@ INSERT INTO public.listing_photos (listing_id, image_url, thumbnail_url, positio
 SELECT v.listing_id::uuid, v.image_url, NULL, v.position
 FROM (VALUES
   ('b0000001-0000-4000-8000-000000000001', 'https://images.unsplash.com/photo-1529230117010-b6c436154f25?w=1200&q=75&fm=jpg&fit=crop', 0),
-  ('b0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1759259639638-0202c16b9458?w=1200&q=75&fm=jpg&fit=crop', 0),
+  ('b0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1759259639638-0202c16b9458?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1.7', 0),
   ('b0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1541742425281-c1d3fc8aff96?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1676396096916-4d1849f66e45?w=1200&q=75&fm=jpg&fit=crop', 1),
   ('b0000004-0000-4000-8000-000000000004', 'https://images.unsplash.com/photo-1771056511594-05e25e299812?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1763047254772-d84e8c3fa346?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1583249598754-b7a2f59651fb?w=1200&q=75&fm=jpg&fit=crop', 1),
   ('b0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1613742518061-7b65f85ec418?w=1200&q=75&fm=jpg&fit=crop', 2),
-  ('b0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1601776945824-880c978dd931?w=1200&q=75&fm=jpg&fit=crop', 0),
+  ('b0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1657071825728-390f4dad9b31?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1624218656926-da680b8127c9?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000008-0000-4000-8000-000000000008', 'https://images.unsplash.com/photo-1619054976487-7198b8924922?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000008-0000-4000-8000-000000000008', 'https://images.unsplash.com/photo-1761303506065-872086753a0c?w=1200&q=75&fm=jpg&fit=crop', 1),
@@ -746,8 +746,8 @@ FROM (VALUES
   ('b0000009-0000-4000-8000-000000000009', 'https://images.unsplash.com/photo-1764549045790-f40e61a8edc4?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000010-0000-4000-8000-000000000010', 'https://images.unsplash.com/photo-1650081484358-b338642813c0?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000011-0000-4000-8000-000000000011', 'https://images.unsplash.com/photo-1687143011322-67bcdb248d65?w=1200&q=75&fm=jpg&fit=crop', 0),
-  ('b0000012-0000-4000-8000-000000000012', 'https://images.unsplash.com/photo-1684495598276-453d74f4d96f?w=1200&q=75&fm=jpg&fit=crop', 0),
-  ('b0000012-0000-4000-8000-000000000012', 'https://images.unsplash.com/photo-1729362337858-49794cc5aa22?w=1200&q=75&fm=jpg&fit=crop', 1),
+  ('b0000012-0000-4000-8000-000000000012', 'https://images.unsplash.com/photo-1729362337858-49794cc5aa22?w=1200&q=75&fm=jpg&fit=crop', 0),
+  ('b0000012-0000-4000-8000-000000000012', 'https://images.unsplash.com/photo-1684495598276-453d74f4d96f?w=1200&q=75&fm=jpg&fit=crop', 1),
   ('b0000013-0000-4000-8000-000000000013', 'https://images.unsplash.com/photo-1583249598754-b7a2f59651fb?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000014-0000-4000-8000-000000000014', 'https://images.unsplash.com/photo-1566014727723-20aa739a7b11?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000015-0000-4000-8000-000000000015', 'https://images.unsplash.com/photo-1656331590861-af0568640836?w=1200&q=75&fm=jpg&fit=crop', 0),
@@ -803,11 +803,11 @@ FROM (VALUES
   ('b0000046-0000-4000-8000-000000000046', 'https://images.unsplash.com/photo-1646316147205-621c91bfae62?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000047-0000-4000-8000-000000000047', 'https://images.unsplash.com/photo-1634540391897-f7929a7674ba?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000048-0000-4000-8000-000000000048', 'https://images.unsplash.com/photo-1695187101014-d34735a4a951?w=1200&q=75&fm=jpg&fit=crop', 0),
-  ('b0000049-0000-4000-8000-000000000049', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop', 0),
-  ('b0000050-0000-4000-8000-000000000050', 'https://images.unsplash.com/photo-1516894039413-0ee3187dbd9d?w=1200&q=75&fm=jpg&fit=crop', 0),
+  ('b0000049-0000-4000-8000-000000000049', 'https://images.unsplash.com/photo-1576725198547-2ce386c431fd?w=1200&q=75&fm=jpg&fit=crop', 0),
+  ('b0000050-0000-4000-8000-000000000050', 'https://images.unsplash.com/photo-1576725198547-2ce386c431fd?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.36&fp-y=0.36&fp-z=2.2', 0),
   ('b0000051-0000-4000-8000-000000000051', 'https://images.unsplash.com/photo-1764182160030-f274751838a3?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000052-0000-4000-8000-000000000052', 'https://images.unsplash.com/photo-1676396096916-4d1849f66e45?w=1200&q=75&fm=jpg&fit=crop', 0),
-  ('b0000053-0000-4000-8000-000000000053', 'https://images.unsplash.com/photo-1619054976487-7198b8924922?w=1200&q=75&fm=jpg&fit=crop', 0),
+  ('b0000053-0000-4000-8000-000000000053', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.42&fp-z=1.7', 0),
   ('b0000054-0000-4000-8000-000000000054', 'https://images.unsplash.com/photo-1783459221893-716af41484ff?w=1200&q=75&fm=jpg&fit=crop', 0),
   ('b0000054-0000-4000-8000-000000000054', 'https://images.unsplash.com/photo-1516894039413-0ee3187dbd9d?w=1200&q=75&fm=jpg&fit=crop', 1),
   ('b0000054-0000-4000-8000-000000000054', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop', 2),
@@ -869,6 +869,39 @@ WHERE id::text LIKE 'b00000%'
   AND shipping_paid_by IS NOT NULL
   AND (weight_oz IS NULL OR weight_oz <= 0);
 
+-- Photos in the insert above that changed on 2026-12-28: each of these listings led with a
+-- photograph of other gear than its title names (a fly reel on a pair of waders), or one that
+-- no frame could crop well. A fresh database gets them from the insert; this brings a database
+-- seeded before then in line, in place, and runs before the second-photo statement below so the
+-- two never leave a listing showing one photograph twice. A second apply changes nothing.
+WITH moved_photo(listing_id, position, image_url) AS (VALUES
+  ('b0000002-0000-4000-8000-000000000002', 0, 'https://images.unsplash.com/photo-1759259639638-0202c16b9458?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.62&fp-z=1.7'),
+  ('b0000006-0000-4000-8000-000000000006', 0, 'https://images.unsplash.com/photo-1657071825728-390f4dad9b31?w=1200&q=75&fm=jpg&fit=crop'),
+  ('b0000012-0000-4000-8000-000000000012', 0, 'https://images.unsplash.com/photo-1729362337858-49794cc5aa22?w=1200&q=75&fm=jpg&fit=crop'),
+  ('b0000012-0000-4000-8000-000000000012', 1, 'https://images.unsplash.com/photo-1684495598276-453d74f4d96f?w=1200&q=75&fm=jpg&fit=crop'),
+  ('b0000049-0000-4000-8000-000000000049', 0, 'https://images.unsplash.com/photo-1576725198547-2ce386c431fd?w=1200&q=75&fm=jpg&fit=crop'),
+  ('b0000050-0000-4000-8000-000000000050', 0, 'https://images.unsplash.com/photo-1576725198547-2ce386c431fd?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.36&fp-y=0.36&fp-z=2.2'),
+  ('b0000053-0000-4000-8000-000000000053', 0, 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.42&fp-z=1.7')
+)
+UPDATE public.listing_photos p
+SET image_url = m.image_url, thumbnail_url = NULL, focal_x = 50, focal_y = 50
+FROM moved_photo m
+WHERE p.listing_id = m.listing_id::uuid
+  AND p.position = m.position
+  AND p.image_url <> m.image_url;
+
+-- A seeded listing's cover is its first photo, whichever statement put it there.
+UPDATE public.listings l
+SET cover_photo_url = f.image_url
+FROM (
+  SELECT DISTINCT ON (p.listing_id) p.listing_id, p.image_url
+  FROM public.listing_photos p
+  ORDER BY p.listing_id, p.position
+) f
+WHERE l.id = f.listing_id
+  AND l.id::text LIKE 'b00000%'
+  AND l.cover_photo_url IS DISTINCT FROM f.image_url;
+
 -- A second photo for each live listing the photos above leave with one. Each is chosen by hand:
 -- a photograph already in the seed files of the same kind of gear, or, where nothing else shows
 -- that kind of item, the listing's own photo at a square crop (`h=1200&crop=entropy`). Until
@@ -882,7 +915,7 @@ WHERE id::text LIKE 'b00000%'
 WITH second_photo(listing_id, image_url) AS (VALUES
   ('b0000001-0000-4000-8000-000000000001', 'https://images.unsplash.com/photo-1759259639638-0202c16b9458?w=1200&q=75&fm=jpg&fit=crop'), -- spinning rod (Ugly Stik)
   ('b0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1529230117010-b6c436154f25?w=1200&q=75&fm=jpg&fit=crop'), -- spinning rod (St. Croix)
-  ('b0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1657071825728-390f4dad9b31?w=1200&q=75&fm=jpg&fit=crop'), -- fly rod (Orvis Clearwater, second photo)
+  ('b0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1601776945824-880c978dd931?w=1200&q=75&fm=jpg&fit=crop'), -- the rod blank and lure that was this listing's cover until 2026-12-28; the fly reel on the rod is first now
   ('b0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1624218656926-da680b8127c9?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other spincast combo
   ('b0000009-0000-4000-8000-000000000009', 'https://images.unsplash.com/photo-1613742518061-7b65f85ec418?w=1200&q=75&fm=jpg&fit=crop'), -- steelhead rod (the float rod's third photo)
   ('b0000010-0000-4000-8000-000000000010', 'https://images.unsplash.com/photo-1687143011322-67bcdb248d65?w=1200&q=75&fm=jpg&fit=crop'), -- spinning reel (Daiwa Fuego)
@@ -904,16 +937,16 @@ WITH second_photo(listing_id, image_url) AS (VALUES
   ('b0000040-0000-4000-8000-000000000040', 'https://images.unsplash.com/photo-1692617986895-383082fe0f84?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other braid
   ('b0000041-0000-4000-8000-000000000041', 'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1200&q=75&fm=jpg&fit=crop'), -- fly line (the Amplitude listing's photo)
   ('b0000042-0000-4000-8000-000000000042', 'https://images.unsplash.com/photo-1692617986895-383082fe0f84?w=1200&q=75&fm=jpg&fit=crop'), -- line spool (PowerPro braid)
-  ('b0000044-0000-4000-8000-000000000044', 'https://images.unsplash.com/photo-1505852959938-8193566b2f8e?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other jacket
+  ('b0000044-0000-4000-8000-000000000044', 'https://images.unsplash.com/photo-1505852959938-8193566b2f8e?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.38&fp-y=0.55&fp-z=1.6'), -- own photo, a closer square crop on the jacket and pack: no other jacket
   ('b0000045-0000-4000-8000-000000000045', 'https://images.unsplash.com/photo-1695189465737-8823832b0f97?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other hat
   ('b0000046-0000-4000-8000-000000000046', 'https://images.unsplash.com/photo-1597957722301-dc702c4e91ec?w=1200&q=75&fm=jpg&fit=crop'), -- waders (Simms Freestone)
   ('b0000047-0000-4000-8000-000000000047', 'https://images.unsplash.com/photo-1634540391897-f7929a7674ba?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other vest
   ('b0000048-0000-4000-8000-000000000048', 'https://images.unsplash.com/photo-1695187101014-d34735a4a951?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other hoodie
-  ('b0000049-0000-4000-8000-000000000049', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop'), -- fish finder (Lowrance Hook)
-  ('b0000050-0000-4000-8000-000000000050', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop'), -- fish finder (Garmin Echomap)
+  ('b0000049-0000-4000-8000-000000000049', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop'), -- a chartplotter at the helm (the Lowrance Hook listing's photo)
+  ('b0000050-0000-4000-8000-000000000050', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop'), -- a chartplotter at the helm (the Lowrance Hook listing's photo)
   ('b0000051-0000-4000-8000-000000000051', 'https://images.unsplash.com/photo-1764182160030-f274751838a3?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other flasher
   ('b0000052-0000-4000-8000-000000000052', 'https://images.unsplash.com/photo-1676396096916-4d1849f66e45?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other GPS
-  ('b0000053-0000-4000-8000-000000000053', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop'), -- fish finder (Lowrance Hook)
+  ('b0000053-0000-4000-8000-000000000053', 'https://images.unsplash.com/photo-1576725198547-2ce386c431fd?w=1200&q=75&fm=jpg&fit=crop'), -- two head units at a helm (the Garmin Echomap listing's photo)
   ('b0000057-0000-4000-8000-000000000057', 'https://images.unsplash.com/photo-1762654514822-74b2d444814a?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other float tube
   ('b0000058-0000-4000-8000-000000000058', 'https://images.unsplash.com/photo-1503145854865-b4fb2ab87e1b?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other bait gear
   ('b0000059-0000-4000-8000-000000000059', 'https://images.unsplash.com/photo-1761171865044-f6f959fd07ea?w=1200&h=1200&q=75&fm=jpg&fit=crop&crop=entropy'), -- own photo, square crop: no other rod rack

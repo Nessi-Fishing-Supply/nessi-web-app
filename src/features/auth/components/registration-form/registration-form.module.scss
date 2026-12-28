@@ -1,14 +1,5 @@
 @use '@/styles/ds' as *;
 
-.signInLink {
-  @include button-reset;
-
-  color: var(--text-brand);
-  display: inline;
-
-  @include link-underline(prose);
-}
-
 /* The terms and privacy links sit inside the checkbox's label: ink, underlined, so they read as
    links without pulling the eye off the button below. */
 .termsLink {

@@ -62,7 +62,7 @@ describe('NavigationShowcase', () => {
   it('renders the three TopBar variants as banner landmarks with a working detail back link', () => {
     renderShowcase();
     expect(screen.getAllByRole('banner')).toHaveLength(3);
-    const back = screen.getByRole('link', { name: 'Back to account' });
+    const back = screen.getByRole('link', { name: 'Back to Account' });
     expect(back).toHaveAttribute('href', '/dashboard');
     expect(screen.getByText('Orders')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Nessi — Home' }).length).toBeGreaterThanOrEqual(2);
@@ -72,21 +72,20 @@ describe('NavigationShowcase', () => {
     renderShowcase();
     // BottomTabBar + PrimaryNav (CSS toggles which one is visible per viewport)
     expect(screen.getAllByRole('navigation', { name: 'Primary' })).toHaveLength(2);
-    const homes = screen.getAllByRole('link', { name: 'Home' });
-    expect(homes).toHaveLength(2);
-    homes.forEach((link) => expect(link).toHaveAttribute('aria-current', 'page'));
-    // The Inbox fixture carries a gate, so it is an honest button, and the dot folds into the name
-    const inboxes = screen.getAllByRole('button', { name: 'Inbox, 3 unread' });
+    // Home is in the pill only: on desktop the logo beside the row goes there.
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    // The Messages fixture carries a gate, so it is an honest button, and the dot folds into the name
+    const inboxes = screen.getAllByRole('button', { name: 'Messages, 3 unread' });
     expect(inboxes).toHaveLength(2);
     inboxes.forEach((btn) => expect(btn).toHaveAttribute('aria-haspopup', 'dialog'));
-    expect(screen.getAllByRole('button', { name: 'Sell your gear' }).length).toBeGreaterThanOrEqual(
+    expect(screen.getAllByRole('button', { name: 'Sell Your Gear' }).length).toBeGreaterThanOrEqual(
       1,
     );
   });
 
-  it('the Inbox fixture opens the real guest gate with the tab destination', () => {
+  it('the Messages fixture opens the real guest gate with the tab destination', () => {
     renderShowcase();
-    const [inbox] = screen.getAllByRole('button', { name: 'Inbox, 3 unread' });
+    const [inbox] = screen.getAllByRole('button', { name: 'Messages, 3 unread' });
     fireEvent.click(inbox);
     const gate = useShellStore.getState().gate;
     expect(gate?.reason).toBe('inbox-guest');
@@ -98,7 +97,7 @@ describe('NavigationShowcase', () => {
 
   it('the Sell FAB opens the sell gate with a sell continuation', () => {
     renderShowcase();
-    const [fab] = screen.getAllByRole('button', { name: 'Sell your gear' });
+    const [fab] = screen.getAllByRole('button', { name: 'Sell Your Gear' });
     fireEvent.click(fab);
     expect(useShellStore.getState().gate).toMatchObject({
       reason: 'sell-guest',
@@ -109,7 +108,7 @@ describe('NavigationShowcase', () => {
   it('preview buttons set the gate directly so the sheet can be seen at any width', () => {
     renderShowcase();
     const trigger = screen.getByRole('button', {
-      name: 'Preview sheet: Sign in to see your saved gear',
+      name: 'Preview Sheet: Sign In to See Your Saved Gear',
     });
     fireEvent.click(trigger);
     const gate = useShellStore.getState().gate;
@@ -123,7 +122,7 @@ describe('NavigationShowcase', () => {
     renderShowcase();
     expect(screen.getByText('Guest')).toBeInTheDocument();
     expect(screen.getByText('Member')).toBeInTheDocument();
-    expect(screen.getByText('Member · new notifications')).toBeInTheDocument();
+    expect(screen.getByText('Member · New Notifications')).toBeInTheDocument();
     expect(screen.getByText('Shop')).toBeInTheDocument();
     // decorative avatars drop role="img"; the live avatar in the brand preview keeps it
     expect(screen.queryByRole('img', { name: 'Dana Rivers' })).toBeNull();
@@ -146,6 +145,6 @@ describe('NavigationShowcase', () => {
     // Sell rides in the TopBar actions, never inside nav[Primary] — same as AppShell.
     const rows = screen.getAllByRole('navigation', { name: 'Primary' });
     const desktopRow = rows.find((r) => !r.className.includes('pill'));
-    expect(desktopRow?.querySelector('[aria-label="Sell your gear"]')).toBeNull();
+    expect(desktopRow?.querySelector('[aria-label="Sell Your Gear"]')).toBeNull();
   });
 });

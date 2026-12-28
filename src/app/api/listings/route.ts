@@ -5,7 +5,8 @@ import {
   attachSellers,
 } from '@/features/listings/services/listing-seller';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
-import { scanText, logModerationFlag } from '@/libs/moderation';
+import { findRefusedField, scanText, logModerationFlag } from '@/libs/moderation';
+import { LISTING_TEXT_FIELDS } from '@/features/listings/constants/moderated-fields';
 import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
 import { NextResponse } from 'next/server';
 
@@ -193,27 +194,22 @@ export async function POST(req: Request) {
     }
     const filteredBody = checked.fields;
 
-    // Text moderation: scan title and description
+    const refused = findRefusedField(filteredBody, {
+      labels: LISTING_TEXT_FIELDS,
+      context: 'listing',
+      memberId: user.id,
+    });
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+    }
+
+    // Contact details are taken out of the title and description
     const textFields = ['title', 'description'] as const;
     for (const field of textFields) {
       const value = filteredBody[field];
       if (typeof value !== 'string' || value.trim().length === 0) continue;
 
       const scanResult = scanText(value, 'listing');
-
-      if (scanResult.action === 'block') {
-        // Fire-and-forget log
-        void logModerationFlag({
-          memberId: user.id,
-          context: 'listing',
-          action: 'block',
-          originalContent: scanResult.originalContent,
-        });
-        return NextResponse.json(
-          { error: `The ${field} contains content that violates our community guidelines.` },
-          { status: 422, headers: AUTH_CACHE_HEADERS },
-        );
-      }
 
       if (scanResult.action === 'redact') {
         filteredBody[field] = scanResult.filteredContent;

@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { HiOutlineBell } from 'react-icons/hi';
 import ErrorState from '@/components/indicators/error-state';
+import { BellDoodle } from '@/components/media/doodle/bell';
 import EmptyState from '@/components/layout/empty-state';
 import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import NotificationItem from '@/features/notifications/components/notification-item';
@@ -38,7 +38,7 @@ export default function HubActivity({
         <h2 className={styles.title}>Activity</h2>
         {!isShop && (
           <Link href="/dashboard/notifications" className={styles.seeAll}>
-            See all
+            See All
           </Link>
         )}
       </div>
@@ -47,7 +47,7 @@ export default function HubActivity({
         <ErrorState
           variant="banner"
           message="Couldn’t load your activity"
-          action={{ label: 'Try again', onClick: onRetry }}
+          action={{ label: 'Try Again', onClick: onRetry }}
         />
       ) : isLoading ? (
         <SkeletonGroup label="Loading your activity" className={styles.skeleton}>
@@ -66,8 +66,8 @@ export default function HubActivity({
           compact
           headingLevel={3}
           className={styles.empty}
-          icon={<HiOutlineBell />}
-          message="No activity yet"
+          icon={<BellDoodle />}
+          message="No Activity Yet"
           description={
             isShop
               ? `Sales and offers for ${shopName || 'this shop'} will show up here.`

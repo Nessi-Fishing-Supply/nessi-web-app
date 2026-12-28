@@ -60,6 +60,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--spacing-800) var(--spacing-700);
   }
+
+  // The five steps of a purchase as one row, in order, where the page column has room for them.
+  @include breakpoint(xl) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .step {
@@ -131,10 +136,37 @@
   line-height: var(--line-height-400);
 }
 
-/* ── Prose bands ── */
+/* ── Prose bands: the heading on the page's left edge like every other section's, the text
+   held to the reading measure. From lg the text stands beside its heading, not under it. ── */
+
+.split {
+  > * {
+    max-width: var(--width-prose);
+  }
+
+  @include breakpoint(lg) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--spacing-800);
+    align-items: start;
+
+    > * {
+      grid-column: 2;
+    }
+
+    > .sectionTitle {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+  }
+}
 
 .prose {
   margin-top: var(--spacing-400);
+
+  @include breakpoint(lg) {
+    margin-top: 0;
+  }
 
   p {
     margin: 0 0 var(--spacing-400);

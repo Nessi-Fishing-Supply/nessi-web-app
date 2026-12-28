@@ -30,7 +30,7 @@ export async function notifyReviewReceived(orderId: string): Promise<void> {
     dispatchNotification({
       userId: order.seller_id,
       type: 'review_received',
-      title: `New ${review.rating}-star review`,
+      title: `New ${review.rating}-star Review`,
       body: review.listing_title,
       data: { order_id: orderId },
       link: slug

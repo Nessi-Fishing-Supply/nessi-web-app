@@ -21,7 +21,7 @@ const detail = (
   detailTitle: string,
   activeTab: ShellConfig['activeTab'] = null,
   backHref = '/dashboard',
-  backLabel = 'Back to account',
+  backLabel = 'Back to Account',
 ): Expected => ({
   activeTab,
   bottomBar: true,
@@ -54,6 +54,7 @@ const TABLE: Array<[string, Expected]> = [
   ['/sell', brand()],
   ['/member/alex', brand()],
   ['/shop/reel-deals', brand()],
+  ['/shops', brand('browse')],
   ['/shop/transfer/tok', minimal],
   ['/checkout', minimal],
   ['/checkout/complete', minimal],
@@ -63,7 +64,7 @@ const TABLE: Array<[string, Expected]> = [
       ...brand(),
       bottomBar: false,
       backHref: '/search',
-      backLabel: 'Back to browse',
+      backLabel: 'Back to Browse',
     },
   ],
   [
@@ -72,15 +73,15 @@ const TABLE: Array<[string, Expected]> = [
       ...brand(),
       bottomBar: false,
       backHref: '/search',
-      backLabel: 'Continue shopping',
+      backLabel: 'Continue Shopping',
     },
   ],
   ['/buying', brand()],
   ['/help', brand()],
   ['/unknown-route', brand()],
-  ['/dashboard', detail('Account', null, '/', 'Back to home')],
-  ['/dashboard/', detail('Account', null, '/', 'Back to home')],
-  ['/dashboard/messages', detail('Inbox', 'inbox')],
+  ['/dashboard', detail('Account', null, '/', 'Back to Home')],
+  ['/dashboard/', detail('Account', null, '/', 'Back to Home')],
+  ['/dashboard/messages', detail('Messages', 'inbox')],
   [
     '/dashboard/messages/abc',
     { activeTab: 'inbox', bottomBar: false, topBar: 'none', topBarDesktop: 'brand' },
@@ -88,10 +89,10 @@ const TABLE: Array<[string, Expected]> = [
   ['/dashboard/watchlist', detail('Saved', 'saved')],
   ['/dashboard/following', detail('Following', 'saved')],
   ['/dashboard/notifications', detail('Notifications')],
-  ['/dashboard/account', detail('Account settings')],
+  ['/dashboard/account', detail('Account Settings')],
   [
     '/dashboard/account/blocked-members',
-    detail('Blocked members', null, '/dashboard/account', 'Back to account settings'),
+    detail('Blocked Members', null, '/dashboard/account', 'Back to Account Settings'),
   ],
   ['/dashboard/listings', detail('Listings')],
   ['/dashboard/listings/new', wizard],
@@ -99,9 +100,9 @@ const TABLE: Array<[string, Expected]> = [
   ['/dashboard/orders', detail('Orders')],
   ['/dashboard/sales', detail('Sales')],
   ['/dashboard/payouts', detail('Payouts')],
-  ['/dashboard/shop/create', detail('Create a shop')],
-  ['/dashboard/shop/settings', detail('Shop settings')],
-  ['/dashboard/shop/roles', detail('Roles & permissions')],
+  ['/dashboard/shop/create', detail('Create a Shop')],
+  ['/dashboard/shop/settings', detail('Shop Settings')],
+  ['/dashboard/shop/roles', detail('Roles & Permissions')],
   ['/dashboard/something-new', detail('Account')],
   ['/onboarding', minimal],
   ['/auth/reset-password', minimal],
@@ -166,9 +167,9 @@ describe('sellBand', () => {
 
 describe('getDashboardTitle', () => {
   it('picks the longest matching key', () => {
-    expect(getDashboardTitle('/dashboard/account/blocked-members')).toBe('Blocked members');
+    expect(getDashboardTitle('/dashboard/account/blocked-members')).toBe('Blocked Members');
     expect(getDashboardTitle('/dashboard/orders/123')).toBe('Orders');
-    expect(getDashboardTitle('/dashboard/shop/roles')).toBe('Roles & permissions');
+    expect(getDashboardTitle('/dashboard/shop/roles')).toBe('Roles & Permissions');
   });
 
   it('falls back to Account', () => {
@@ -188,7 +189,7 @@ describe('TABS', () => {
     ]);
   });
 
-  it('gates only Inbox and Saved', () => {
+  it('gates only Messages and Saved', () => {
     expect(TABS.map((t) => t.auth)).toEqual(['public', 'public', 'member', 'member']);
     expect(TABS.map((t) => t.gateReason)).toEqual([
       undefined,
@@ -203,6 +204,8 @@ describe('TABS', () => {
     ['/search', ['browse']],
     ['/search?q=rod', ['browse']],
     ['/category/rods', ['browse']],
+    ['/shops', ['browse']],
+    ['/shop/reel-deals', []],
     ['/dashboard/messages', ['inbox']],
     ['/dashboard/messages/abc', ['inbox']],
     ['/dashboard/watchlist', ['saved']],

@@ -29,13 +29,13 @@ function Harness({ disabledItem = false }: { disabledItem?: boolean }) {
         createPortal(
           <div ref={menuRef} role="menu" aria-label="Actions" onKeyDown={onMenuKeyDown}>
             <button type="button" role="menuitem">
-              Make an offer
+              Make an Offer
             </button>
             <button type="button" role="menuitem" disabled={disabledItem}>
               Report
             </button>
             <button type="button" role="menuitem">
-              Send a photo
+              Send a Photo
             </button>
           </div>,
           document.body,
@@ -63,7 +63,7 @@ describe('useMenu', () => {
     trigger().focus();
     fireEvent.click(trigger());
     await flushFrame();
-    expect(item('Make an offer')).toHaveFocus();
+    expect(item('Make an Offer')).toHaveFocus();
   });
 
   it('opens on ArrowUp with focus on the last item', async () => {
@@ -71,7 +71,7 @@ describe('useMenu', () => {
     trigger().focus();
     key('ArrowUp');
     await flushFrame();
-    expect(item('Send a photo')).toHaveFocus();
+    expect(item('Send a Photo')).toHaveFocus();
   });
 
   it('moves with the arrow keys, wraps, and skips disabled items', async () => {
@@ -79,13 +79,13 @@ describe('useMenu', () => {
     trigger().focus();
     key('ArrowDown');
     await flushFrame();
-    expect(item('Make an offer')).toHaveFocus();
+    expect(item('Make an Offer')).toHaveFocus();
     key('ArrowDown');
-    expect(item('Send a photo')).toHaveFocus();
+    expect(item('Send a Photo')).toHaveFocus();
     key('ArrowDown');
-    expect(item('Make an offer')).toHaveFocus();
+    expect(item('Make an Offer')).toHaveFocus();
     key('ArrowUp');
-    expect(item('Send a photo')).toHaveFocus();
+    expect(item('Send a Photo')).toHaveFocus();
   });
 
   it('jumps with Home and End and finds items by typing', async () => {
@@ -93,9 +93,9 @@ describe('useMenu', () => {
     fireEvent.click(trigger());
     await flushFrame();
     key('End');
-    expect(item('Send a photo')).toHaveFocus();
+    expect(item('Send a Photo')).toHaveFocus();
     key('Home');
-    expect(item('Make an offer')).toHaveFocus();
+    expect(item('Make an Offer')).toHaveFocus();
     key('r');
     expect(item('Report')).toHaveFocus();
   });

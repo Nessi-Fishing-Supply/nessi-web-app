@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useRef, useEffect, useId } from 'react';
-import Modal from '@/components/layout/modal';
+import { useId, useState } from 'react';
+import BottomSheet from '@/components/layout/bottom-sheet';
 import Button from '@/components/controls/button';
+import Input from '@/components/controls/input';
+import Select from '@/components/controls/select';
 import { useShipOrder } from '@/features/orders/hooks/use-ship-order';
 import { useToast } from '@/components/indicators/toast/context';
 import { checkTrackingNumber, trackingHint } from '@/features/orders/utils/tracking-number';
@@ -11,15 +13,21 @@ import styles from './ship-modal.module.scss';
 interface ShipModalProps {
   isOpen: boolean;
   onClose: () => void;
-  orderId: string;
+  /** The sale being shipped. Null while the dialog is closed and has never been opened. */
+  orderId: string | null;
   /** Where it is going, one line per label line. The dialog repeats it so nothing ships blind. */
   addressLines?: string[];
   /** The buyer's name, for the confirmation toast. */
   buyerName?: string | null;
 }
 
-const CARRIERS = ['USPS', 'UPS', 'FedEx', 'DHL', 'Other'] as const;
+const CARRIERS = ['USPS', 'UPS', 'FedEx', 'DHL', 'Other'].map((c) => ({ value: c, label: c }));
 
+/**
+ * The seller's "Mark as shipped": the address once more, the carrier and the tracking number.
+ * A bottom sheet on a phone and a centered dialog from md, like every other form raised from a
+ * tap, built from the shared Select and Input so its fields, errors and focus are the app's.
+ */
 export default function ShipModal({
   isOpen,
   onClose,
@@ -27,71 +35,60 @@ export default function ShipModal({
   addressLines = [],
   buyerName,
 }: ShipModalProps) {
-  const titleId = useId();
-  const trackingId = useId();
-  const carrierId = useId();
-  const hintId = useId();
-  const errorId = useId();
+  const fieldId = useId();
   const { showToast } = useToast();
   const [trackingNumber, setTrackingNumber] = useState('');
   const [carrier, setCarrier] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const trackingRef = useRef<HTMLInputElement>(null);
+  const [carrierError, setCarrierError] = useState<string>();
+  const [trackingError, setTrackingError] = useState<string>();
+  const [submitError, setSubmitError] = useState<string>();
+
+  function reset() {
+    setTrackingNumber('');
+    setCarrier('');
+    setCarrierError(undefined);
+    setTrackingError(undefined);
+    setSubmitError(undefined);
+  }
+
+  function close() {
+    reset();
+    onClose();
+  }
 
   const shipOrder = useShipOrder({
     onSuccess: () => {
       showToast({
         type: 'success',
-        message: 'Marked as shipped',
+        message: 'Marked as Shipped',
         description: `${buyerName ?? 'The buyer'} has the tracking number.`,
       });
-      setTrackingNumber('');
-      setCarrier('');
-      setError(null);
-      onClose();
+      close();
     },
     onError: (err) => {
-      setError(err.message || 'That didn’t go through. Try again.');
+      setSubmitError(err.message || 'That didn’t go through. Try again.');
     },
   });
 
-  useEffect(() => {
-    if (isOpen) {
-      requestAnimationFrame(() => trackingRef.current?.focus());
-    }
-  }, [isOpen]);
-
-  const hint = trackingHint(carrier);
-
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (shipOrder.isPending) return;
-    if (!carrier) {
-      setError('Choose the carrier.');
-      return;
-    }
+    if (shipOrder.isPending || !orderId) return;
+    setSubmitError(undefined);
+    // Each message sits under its own field: the carrier's used to appear under the tracking
+    // number, and a short number repeated the hint already printed above it.
     const check = checkTrackingNumber(trackingNumber, carrier);
-    if (!check.ok) {
-      setError(check.message);
-      trackingRef.current?.focus();
-      return;
-    }
-    setError(null);
+    setCarrierError(carrier ? undefined : 'Choose the carrier.');
+    setTrackingError(carrier && !check.ok ? check.message : undefined);
+    if (!carrier || !check.ok) return;
     shipOrder.mutate({ orderId, trackingNumber: trackingNumber.trim(), carrier });
   }
 
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(' ');
-
   return (
-    <Modal isOpen={isOpen} onClose={onClose} ariaLabelledBy={titleId}>
+    <BottomSheet isOpen={isOpen} onClose={close} title="Mark as Shipped">
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
-        <h2 id={titleId} className={styles.title}>
-          Mark as shipped
-        </h2>
-
         {addressLines.length > 0 && (
           <div className={styles.shipTo}>
-            <p className={styles.shipToLabel}>Shipping to</p>
+            <p className={styles.shipToLabel}>Shipping To</p>
             <address className={styles.address}>
               {addressLines.map((line) => (
                 <span key={line}>{line}</span>
@@ -100,68 +97,53 @@ export default function ShipModal({
           </div>
         )}
 
-        <div className={styles.field}>
-          <label htmlFor={carrierId} className={styles.label}>
-            Carrier
-          </label>
-          <select
-            id={carrierId}
-            className={styles.select}
-            value={carrier}
-            onChange={(e) => {
-              setCarrier(e.target.value);
-              setError(null);
-            }}
-            aria-required="true"
-          >
-            <option value="" disabled>
-              Select carrier
-            </option>
-            {CARRIERS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
+        <Select
+          name="carrier"
+          id={`${fieldId}-carrier`}
+          label="Carrier"
+          placeholder="Select Carrier"
+          options={CARRIERS}
+          value={carrier}
+          onChange={(e) => {
+            setCarrier(e.target.value);
+            setCarrierError(undefined);
+            setTrackingError(undefined);
+          }}
+          error={carrierError}
+          isRequired
+        />
 
-        <div className={styles.field}>
-          <label htmlFor={trackingId} className={styles.label}>
-            Tracking number
-          </label>
-          <input
-            ref={trackingRef}
-            id={trackingId}
-            type="text"
-            className={styles.input}
-            value={trackingNumber}
-            onChange={(e) => {
-              setTrackingNumber(e.target.value);
-              setError(null);
-            }}
-            placeholder="As printed on the label"
-            aria-required="true"
-            aria-invalid={error ? 'true' : 'false'}
-            aria-describedby={describedBy || undefined}
-            autoComplete="off"
-            spellCheck={false}
-          />
-          {hint && (
-            <p id={hintId} className={styles.hint}>
-              {hint}
-            </p>
-          )}
-          {error && (
-            <p id={errorId} className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
-        </div>
+        <Input
+          name="tracking-number"
+          id={`${fieldId}-tracking`}
+          label="Tracking Number"
+          placeholder="As printed on the label"
+          value={trackingNumber}
+          onChange={(e) => {
+            setTrackingNumber(e.target.value);
+            setTrackingError(undefined);
+          }}
+          helperText={trackingHint(carrier) ?? undefined}
+          error={trackingError}
+          autoComplete="off"
+          isRequired
+        />
 
-        <Button type="submit" fullWidth loading={shipOrder.isPending}>
-          Mark as shipped
-        </Button>
+        {submitError && (
+          <p className={styles.error} role="alert">
+            {submitError}
+          </p>
+        )}
+
+        <div className={styles.actions}>
+          <Button variant="ghost" onClick={close}>
+            Cancel
+          </Button>
+          <Button type="submit" loading={shipOrder.isPending}>
+            Mark as Shipped
+          </Button>
+        </div>
       </form>
-    </Modal>
+    </BottomSheet>
   );
 }

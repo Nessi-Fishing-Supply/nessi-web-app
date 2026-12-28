@@ -25,7 +25,7 @@ export default function ShopSettings() {
   if (authLoading || shopLoading || permissionsLoading) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>Shop settings</h1>
+        <h1 className={styles.title}>Shop Settings</h1>
         <SkeletonGroup label="Loading your shop settings" className={styles.sections}>
           <Skeleton height="spacing-1200" radius="lg" />
           <Skeleton height="dimension-sm" radius="lg" />
@@ -38,11 +38,11 @@ export default function ShopSettings() {
   if (isError) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>Shop settings</h1>
+        <h1 className={styles.title}>Shop Settings</h1>
         <ErrorState
           variant="banner"
           message="Couldn’t load your shop"
-          action={{ label: 'Try again', onClick: () => refetch() }}
+          action={{ label: 'Try Again', onClick: () => refetch() }}
         />
       </div>
     );
@@ -52,19 +52,26 @@ export default function ShopSettings() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Shop settings</h1>
-      {shop?.slug && (
-        <Link href={`/shop/${shop.slug}`} className={styles.viewShop}>
-          View public shop page <HiExternalLink aria-hidden="true" />
-        </Link>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Shop Settings</h1>
+        <p className={styles.subtitle}>
+          The name, photos and description buyers see on your shop page.
+        </p>
+        {shop?.slug && (
+          <Link href={`/shop/${shop.slug}`} className={styles.viewShop}>
+            View Public Shop Page <HiExternalLink aria-hidden="true" />
+          </Link>
+        )}
+      </header>
+
+      {/* One stack, one gap: every section is the shared settings card. */}
+      {shop && (
+        <div className={styles.sections}>
+          <ShopDetailsSection shop={shop} readOnly={!hasFullSettings} />
+          {/* Deletion needs full Shop settings, the same level DELETE /api/shops/[id] checks. */}
+          {hasFullSettings && <ShopDeletionSection shop={shop} />}
+        </div>
       )}
-
-      <div className={styles.sections}>
-        {shop && <ShopDetailsSection shop={shop} readOnly={!hasFullSettings} />}
-      </div>
-
-      {/* Deletion needs full Shop settings, the same level DELETE /api/shops/[id] checks. */}
-      {shop && hasFullSettings && <ShopDeletionSection shop={shop} />}
     </div>
   );
 }

@@ -41,6 +41,16 @@ const getShopsByMember = vi.hoisted(() => vi.fn());
 const getMyShopRole = vi.hoisted(() => vi.fn());
 vi.mock('@/features/shops/services/shop', () => ({ getShopsByMember, getMyShopRole }));
 
+// The two unread counts come from the shell's badge hook (its own tests cover when each is on).
+const badges = vi.hoisted(() => ({ inboxCount: 0, accountCount: 0 }));
+vi.mock('@/features/shell/hooks/use-shell-badges', () => ({
+  useShellBadges: () => ({
+    inboxDot: badges.inboxCount > 0,
+    accountDot: badges.accountCount > 0,
+    ...badges,
+  }),
+}));
+
 const MEMBER = { id: 'user-1', first_name: 'Alex', last_name: 'H', is_seller: false };
 
 const STAFF_ROLE = {
@@ -75,6 +85,8 @@ beforeEach(() => {
   authState.user = { id: 'user-1' };
   authState.isLoading = false;
   nav.pathname = '/dashboard';
+  badges.inboxCount = 0;
+  badges.accountCount = 0;
   useContextStore.getState().reset();
   getMember.mockResolvedValue(MEMBER);
   getShopsByMember.mockResolvedValue([]);
@@ -134,6 +146,42 @@ describe('SideNav — landmark and current page', () => {
   });
 });
 
+describe('SideNav — blocks and counts', () => {
+  it("sorts a seller's links under Buying, Selling and Settings, each a named list", async () => {
+    getMember.mockResolvedValue({ ...MEMBER, is_seller: true });
+    renderSideNav();
+    await screen.findByRole('link', { name: 'Listings' });
+
+    const names = (list: string) =>
+      Array.from(screen.getByRole('list', { name: list }).querySelectorAll('a')).map(
+        (a) => a.textContent,
+      );
+    expect(names('Buying')).toEqual(['Orders', 'Saved', 'Following']);
+    expect(names('Selling').slice(0, 3)).toEqual(['Listings', 'Sales', 'Payouts']);
+    expect(names('Settings')).toEqual(['Account']);
+  });
+
+  it('draws no Selling block for a member who has a shop and does not sell personally', async () => {
+    getShopsByMember.mockResolvedValue([{ id: 'shop-1' }]);
+    renderSideNav();
+    await waitFor(() => expect(getShopsByMember).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(screen.queryByRole('list', { name: 'Selling' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('list', { name: 'Buying' })).toBeInTheDocument();
+  });
+
+  it('says how many are unread on Messages and Notifications, and nothing at zero', () => {
+    badges.inboxCount = 3;
+    renderSideNav();
+    expect(screen.getByRole('link', { name: /Messages.*3 unread/ })).toHaveAttribute(
+      'href',
+      '/dashboard/messages',
+    );
+    expect(screen.getByRole('link', { name: 'Notifications' })).toBeInTheDocument();
+  });
+});
+
 describe('SideNav — member context', () => {
   it('lists Notifications for members', () => {
     renderSideNav();
@@ -145,7 +193,7 @@ describe('SideNav — member context', () => {
 
   it('offers Create a shop once shops resolve empty, and hides seller items for a non-seller', async () => {
     renderSideNav();
-    expect(await screen.findByRole('link', { name: 'Create a shop' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Create a Shop' })).toHaveAttribute(
       'href',
       '/dashboard/shop/create',
     );
@@ -168,9 +216,9 @@ describe('SideNav — member context', () => {
   it('hides Create a shop while shops are loading and when the member has one', async () => {
     getShopsByMember.mockResolvedValue([{ id: 'shop-1', shop_name: 'Reel Deals' }]);
     renderSideNav();
-    expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create a Shop' })).not.toBeInTheDocument();
     await waitFor(() => expect(getShopsByMember).toHaveBeenCalledWith('user-1'));
-    expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create a Shop' })).not.toBeInTheDocument();
   });
 });
 
@@ -184,8 +232,8 @@ describe('SideNav — shop context', () => {
   it('shows every shop item while permissions are pending', () => {
     getMyShopRole.mockReturnValue(new Promise(() => {}));
     renderSideNav();
-    expect(screen.getByRole('link', { name: 'Shop settings' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Roles & permissions' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Shop Settings' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Roles & Permissions' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Notifications' })).toBeInTheDocument();
   });
 
@@ -194,16 +242,16 @@ describe('SideNav — shop context', () => {
     renderSideNav();
     await waitFor(() => expect(getMyShopRole).toHaveBeenCalledWith('shop-1'));
     await waitFor(() =>
-      expect(screen.queryByRole('link', { name: 'Shop settings' })).not.toBeInTheDocument(),
+      expect(screen.queryByRole('link', { name: 'Shop Settings' })).not.toBeInTheDocument(),
     );
     expect(screen.queryByRole('link', { name: 'Messages' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Roles & permissions' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Roles & Permissions' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Listings' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Notifications' })).toHaveAttribute(
       'href',
       '/dashboard/notifications',
     );
     expect(screen.queryByRole('link', { name: 'Payouts' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Create a shop' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Create a Shop' })).not.toBeInTheDocument();
   });
 });

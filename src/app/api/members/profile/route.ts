@@ -1,7 +1,7 @@
 import { createClient } from '@/libs/supabase/server';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
-import { scanText, logModerationFlag } from '@/libs/moderation';
+import { findRefusedField, scanText, logModerationFlag } from '@/libs/moderation';
 
 // Update the authenticated member's profile text fields with content moderation
 export async function POST(req: Request) {
@@ -52,27 +52,23 @@ export async function POST(req: Request) {
       );
     }
 
-    // Text moderation: scan text fields
+    const refused = findRefusedField(filteredBody, {
+      labels: { bio: 'bio', first_name: 'first name', last_name: 'last name' },
+      context: 'member',
+      memberId: user.id,
+      sourceId: user.id,
+    });
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+    }
+
+    // Contact details are taken out
     const textFields = ['bio', 'first_name', 'last_name'] as const;
     for (const field of textFields) {
       const value = filteredBody[field];
       if (typeof value !== 'string' || value.trim().length === 0) continue;
 
       const scanResult = scanText(value, 'member');
-
-      if (scanResult.action === 'block') {
-        void logModerationFlag({
-          memberId: user.id,
-          context: 'member',
-          action: 'block',
-          originalContent: scanResult.originalContent,
-          sourceId: user.id,
-        });
-        return NextResponse.json(
-          { error: `The ${field} contains content that violates our community guidelines.` },
-          { status: 422, headers: AUTH_CACHE_HEADERS },
-        );
-      }
 
       if (scanResult.action === 'redact') {
         filteredBody[field] = scanResult.filteredContent;

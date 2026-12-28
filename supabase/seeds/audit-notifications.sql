@@ -34,30 +34,30 @@ WITH recent AS (
 ),
 events AS (
   -- The seller: it sold.
-  SELECT seller_id AS user_id, 'item_sold' AS type, 'You made a sale' AS title,
+  SELECT seller_id AS user_id, 'item_sold' AS type, 'You Made a Sale' AS title,
          listing_title || ' sold. Ship it or arrange the pickup.' AS body,
          id AS order_id, '/dashboard/sales?orderId=' || id AS link, created_at AS at
   FROM recent WHERE seller_id IS NOT NULL
   UNION ALL
   -- The buyer: it shipped.
-  SELECT buyer_id, 'order_shipped', 'Your order shipped',
+  SELECT buyer_id, 'order_shipped', 'Your Order Shipped',
          listing_title || ' is on its way' || COALESCE(' (' || carrier || ')', '') || '.',
          id, '/dashboard/orders?orderId=' || id, shipped_at
   FROM recent WHERE buyer_id IS NOT NULL AND shipped_at IS NOT NULL
   UNION ALL
   -- The seller: the buyer has it.
-  SELECT seller_id, 'order_delivered', 'The buyer confirmed it arrived',
+  SELECT seller_id, 'order_delivered', 'The Buyer Confirmed It Arrived',
          listing_title || ': payment releases when they accept, or after the 3-day check.',
          id, '/dashboard/sales?orderId=' || id, delivered_at
   FROM recent WHERE seller_id IS NOT NULL AND delivered_at IS NOT NULL
   UNION ALL
   -- Both: released.
-  SELECT seller_id, 'order_released', 'Payment released',
+  SELECT seller_id, 'order_released', 'Payment Released',
          listing_title || ': released from the hold. Sales shows when it’s paid out.',
          id, '/dashboard/sales?orderId=' || id, released_at
   FROM recent WHERE seller_id IS NOT NULL AND released_at IS NOT NULL
   UNION ALL
-  SELECT buyer_id, 'order_released', 'Order complete',
+  SELECT buyer_id, 'order_released', 'Order Complete',
          listing_title || ': the seller has been paid. You can leave a review.',
          id, '/dashboard/orders?orderId=' || id, released_at
   FROM recent WHERE buyer_id IS NOT NULL AND released_at IS NOT NULL

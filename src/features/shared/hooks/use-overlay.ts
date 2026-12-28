@@ -55,10 +55,65 @@ export function useIsOverlayOpen(): boolean {
 }
 
 /**
- * How many overlays currently want body scroll frozen. A naive set/unset breaks on nesting: the
+ * How many overlays currently want page scroll frozen. A naive set/unset breaks on nesting: the
  * inner overlay's cleanup would release the lock while the outer one is still open.
  */
 let scrollLockCount = 0;
+
+/**
+ * Freeze the page behind an overlay. The lock goes on the ROOT element, never on `body`.
+ *
+ * `globals.scss` sets `overflow-x: clip` on `html`, and a root whose overflow is not `visible`
+ * keeps `body`'s overflow for `body` instead of handing it to the viewport. So `overflow: hidden`
+ * on `body` locked nothing (the viewport still scrolled by wheel, touch and keyboard) and turned
+ * `body` into a scroll container of its own: every `position: sticky` descendant (the TopBar,
+ * the SideNav, the filter rail) then stuck to the body's box, which is as tall as the document,
+ * and left the screen by exactly the scroll offset. Restoring focus to an opener in the bar then
+ * scrolled the page to the top to reach it. The root's overflow always applies to the viewport:
+ * `hidden` there stops user scrolling, keeps the scroll offset, and creates no new container.
+ *
+ * Where scrollbars take up room (Windows, macOS set to always show them) hiding the page's
+ * scrollbar widens the layout, which would shift the page sideways. The width that hiding it
+ * freed is measured and given back as padding on the root for as long as the lock lasts, so the
+ * page behind stays put. Overlay scrollbars and pages too short to scroll free nothing.
+ */
+function lockPageScroll() {
+  scrollLockCount += 1;
+  if (scrollLockCount > 1) return;
+  const root = document.documentElement;
+  const widthBefore = root.clientWidth;
+  root.style.overflowY = 'hidden';
+  const freed = root.clientWidth - widthBefore;
+  if (freed > 0) root.style.paddingRight = `${freed}px`;
+}
+
+/** Release one lock; the page scrolls again only when the last open overlay lets go. */
+function unlockPageScroll() {
+  scrollLockCount = Math.max(0, scrollLockCount - 1);
+  if (scrollLockCount > 0) return;
+  const root = document.documentElement;
+  root.style.overflowY = '';
+  root.style.paddingRight = '';
+}
+
+/**
+ * Hand focus back without moving the page. `html` carries a `scroll-padding-top` the height of
+ * the sticky TopBar (globals.scss), so the browser counts a control INSIDE the bar as hidden
+ * under that padding and scrolls the document to "reveal" it when script focuses it: closing a
+ * dialog opened from the bar moved a page at 600px to 150px. An opener that is already on screen
+ * needs no scrolling, so the offset is put back; one that is off screen is still scrolled to.
+ */
+function restoreFocusInPlace(target: HTMLElement | null) {
+  const { scrollX, scrollY, innerWidth, innerHeight } = window;
+  const box = target?.isConnected ? target.getBoundingClientRect() : null;
+  const onScreen =
+    !!box && box.bottom > 0 && box.right > 0 && box.top < innerHeight && box.left < innerWidth;
+  restoreFocus(target);
+  if (!onScreen || document.activeElement !== target) return;
+  if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+    window.scrollTo({ left: scrollX, top: scrollY, behavior: 'instant' });
+  }
+}
 
 export interface UseOverlayOptions {
   /** Whether the overlay is currently open. Every behavior below is inert while this is false. */
@@ -69,7 +124,7 @@ export interface UseOverlayOptions {
   dismissOnScrim?: boolean;
   /** Dismiss on Escape. The Tab trap stays active either way. */
   closeOnEscape?: boolean;
-  /** Freeze body scroll while open. Always restored to `''`, never `'auto'`. */
+  /** Freeze page scroll while open (on the root element; see `lockPageScroll`). */
   lockScroll?: boolean;
   /**
    * Element to focus when the overlay closes; defaults to whatever was focused when it opened.
@@ -89,7 +144,7 @@ export interface UseOverlayResult<T extends HTMLElement> {
 
 /**
  * The shared overlay behavior every dialog surface needs: capture the opener, move focus in, trap
- * Tab, close on Escape, close on an outside mousedown, lock body scroll, and resolve the portal
+ * Tab, close on Escape, close on an outside mousedown, lock page scroll, and resolve the portal
  * target safely.
  *
  * `portalTarget` is deliberately `null` rather than a cast when `#modal-root` is missing — callers
@@ -189,7 +244,7 @@ export function useOverlay<T extends HTMLElement = HTMLDivElement>({
       const target = returnFocusRef.current ?? triggerRef.current;
       returnFocusRef.current = null;
       triggerRef.current = null;
-      restoreFocus(target);
+      restoreFocusInPlace(target);
     };
   }, [isOpen]);
 
@@ -249,15 +304,11 @@ export function useOverlay<T extends HTMLElement = HTMLDivElement>({
     return () => document.removeEventListener('mousedown', handleMouseDown);
   }, [isOpen, dismissOnScrim, overlayId]);
 
-  // Lock body scroll while open; always restore '' (never 'auto') on close or unmount
+  // Lock page scroll while open; released on close or unmount, once no other overlay holds it
   useEffect(() => {
     if (!isOpen || !lockScroll) return;
-    scrollLockCount += 1;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      scrollLockCount = Math.max(0, scrollLockCount - 1);
-      if (scrollLockCount === 0) document.body.style.overflow = '';
-    };
+    lockPageScroll();
+    return unlockPageScroll;
   }, [isOpen, lockScroll]);
 
   // Overlays that stay mounted while closed would otherwise portal during hydration: the server

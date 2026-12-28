@@ -12,19 +12,19 @@ describe('HubKpiGrid', () => {
     render(
       <HubKpiGrid
         tiles={[
-          { id: 'a', label: 'Active listings', value: '3' },
-          { id: 'b', label: 'To ship', value: '1' },
+          { id: 'a', label: 'Active Listings', value: '3' },
+          { id: 'b', label: 'To Ship', value: '1' },
         ]}
       />,
     );
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
-    expect(screen.getByText('Active listings')).toBeInTheDocument();
+    expect(screen.getByText('Active Listings')).toBeInTheDocument();
     expect(screen.getByText('3')).toBeInTheDocument();
   });
 
   it('renders the em-dash placeholder while a tile is loading', () => {
     render(
-      <HubKpiGrid tiles={[{ id: 'a', label: 'Sales this month', value: '9', isLoading: true }]} />,
+      <HubKpiGrid tiles={[{ id: 'a', label: 'Sales This Month', value: '9', isLoading: true }]} />,
     );
     expect(screen.getByText('—')).toBeInTheDocument();
     expect(screen.queryByText('9')).not.toBeInTheDocument();

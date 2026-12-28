@@ -6,7 +6,7 @@ import Modal from '../index';
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  document.body.style.overflow = '';
+  document.documentElement.style.overflowY = '';
   if (!document.getElementById('modal-root')) {
     const el = document.createElement('div');
     el.id = 'modal-root';
@@ -47,22 +47,22 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
-  it('locks body scroll while open and restores it to an empty string on close', () => {
+  it('locks page scroll while open and restores it to an empty string on close', () => {
     const { rerender } = renderModal(true);
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflowY).toBe('hidden');
     rerender(
       <Modal isOpen={false} onClose={vi.fn()} ariaLabel="Confirm">
         <p>Body</p>
       </Modal>,
     );
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflowY).toBe('');
   });
 
-  it('restores body scroll when unmounted while open', () => {
+  it('restores page scroll when unmounted while open', () => {
     const { unmount } = renderModal(true);
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflowY).toBe('hidden');
     unmount();
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflowY).toBe('');
   });
 
   it('focuses returnFocusTo when it closes', () => {
@@ -135,12 +135,12 @@ describe('Modal', () => {
   describe('title slot', () => {
     it('renders the title as a heading and names the dialog with it', () => {
       render(
-        <Modal isOpen onClose={vi.fn()} title="Delete listing">
+        <Modal isOpen onClose={vi.fn()} title="Delete Listing">
           <p>Body</p>
         </Modal>,
       );
-      expect(screen.getByRole('heading', { name: 'Delete listing', level: 2 })).toBeInTheDocument();
-      expect(screen.getByRole('dialog', { name: 'Delete listing' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Delete Listing', level: 2 })).toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'Delete Listing' })).toBeInTheDocument();
     });
 
     it('lets an explicit ariaLabelledBy win over the title slot', () => {

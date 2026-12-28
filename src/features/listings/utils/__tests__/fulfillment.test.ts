@@ -72,7 +72,7 @@ describe('pickupLocationLabel', () => {
 describe('describeListingFulfillment', () => {
   it('describes pickup only with the place', () => {
     expect(describeListingFulfillment({ ...base, local_pickup: true })).toBe(
-      'Local pickup in Austin, TX',
+      'Local Pickup in Austin, TX',
     );
     expect(
       describeListingFulfillment({
@@ -81,7 +81,7 @@ describe('describeListingFulfillment', () => {
         location_city: null,
         location_state: null,
       }),
-    ).toBe('Local pickup only');
+    ).toBe('Local Pickup Only');
   });
 
   it('adds pickup after the shipping terms when both are offered', () => {
@@ -95,12 +95,12 @@ describe('describeListingFulfillment', () => {
     ).toBe('Shipping $45 · or local pickup in Austin, TX');
     expect(
       describeListingFulfillment({ ...base, shipping_paid_by: 'seller', local_pickup: true }),
-    ).toBe('Free shipping · or local pickup in Austin, TX');
+    ).toBe('Free Shipping · or local pickup in Austin, TX');
   });
 
   it('says where a shipped-only item ships from', () => {
     expect(describeListingFulfillment({ ...base, shipping_paid_by: 'seller' })).toBe(
-      'Free shipping · Ships from Austin, TX',
+      'Free Shipping · Ships from Austin, TX',
     );
   });
 

@@ -121,7 +121,7 @@ const { openFlagSheet, isOpen, close, isDuplicate, isChecking } = useFlagTarget(
 ```
 
 - Pre-fetches duplicate check on mount (query enabled when params provided)
-- `openFlagSheet()` -- shows "Already reported" toast if duplicate exists, otherwise opens the sheet
+- `openFlagSheet()` -- shows "Already Reported" toast if duplicate exists, otherwise opens the sheet
 - Pass `isOpen` and `close` to `FlagBottomSheet` props
 
 ### Duplicate Pre-Check Flow

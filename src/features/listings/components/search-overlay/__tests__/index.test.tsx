@@ -13,11 +13,7 @@ vi.mock('next/navigation', () => ({
 
 // Mock the service (not the hook we own) so useAutocomplete never hits the network
 const getAutocompleteSuggestions = vi.hoisted(() => vi.fn());
-vi.mock('@/features/listings/services/search', () => ({
-  getAutocompleteSuggestions,
-  searchListings: vi.fn(),
-  trackSearchSuggestion: vi.fn(),
-}));
+vi.mock('@/features/listings/services/autocomplete', () => ({ getAutocompleteSuggestions }));
 
 // RECENT_SEARCHES_STORAGE_KEY — unchanged by the step-1 rewrite of useRecentSearches
 const RECENT_KEY = 'nessi-recent-searches';
@@ -50,23 +46,23 @@ describe('SearchOverlay', () => {
   it('labels the input, types it as a combobox and exposes a search landmark', () => {
     render(<SearchOverlay isOpen onClose={vi.fn()} />, { wrapper: createWrapper() });
 
-    const input = screen.getByRole('combobox', { name: 'Search fishing gear' });
+    const input = screen.getByRole('combobox', { name: 'Search Fishing Gear' });
     expect(input).toHaveAttribute('id', SEARCH_OVERLAY_INPUT_ID);
     expect(input).toHaveAttribute('aria-expanded', 'false');
     expect(input).toHaveAttribute('aria-autocomplete', 'list');
 
-    expect(screen.getByRole('search', { name: 'Site search' })).toBeInTheDocument();
+    expect(screen.getByRole('search', { name: 'Site Search' })).toBeInTheDocument();
     expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument();
   });
 
   it('shows a named clear button once there is text and clears the input on click', () => {
     render(<SearchOverlay isOpen onClose={vi.fn()} />, { wrapper: createWrapper() });
-    const input = screen.getByRole('combobox', { name: 'Search fishing gear' });
+    const input = screen.getByRole('combobox', { name: 'Search Fishing Gear' });
 
-    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear Search' })).toBeNull();
     fireEvent.change(input, { target: { value: 'r' } });
 
-    const clear = screen.getByRole('button', { name: 'Clear search' });
+    const clear = screen.getByRole('button', { name: 'Clear Search' });
     fireEvent.click(clear);
     expect(input).toHaveValue('');
   });

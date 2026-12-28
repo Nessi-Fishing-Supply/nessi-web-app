@@ -213,7 +213,7 @@ export default function ComposeBar({
   return (
     <form
       role="form"
-      aria-label="Compose message"
+      aria-label="Compose Message"
       className={styles.composeBar}
       aria-busy={isUploadPending}
     >
@@ -258,7 +258,7 @@ export default function ComposeBar({
           iconOnly
           variant="quiet"
           className={styles.actionBtn}
-          ariaLabel="Open action menu"
+          ariaLabel="Open Action Menu"
           aria-expanded={isMenuOpen}
           aria-haspopup="menu"
           aria-controls={isMenuOpen ? menuId : undefined}
@@ -283,7 +283,7 @@ export default function ComposeBar({
               id={menuId}
               className={styles.actionMenu}
               role="menu"
-              aria-label="Message actions"
+              aria-label="Message Actions"
               onKeyDown={onMenuKeyDown}
               style={{
                 position: 'fixed',
@@ -299,7 +299,7 @@ export default function ComposeBar({
                   onClick={handleMakeOffer}
                 >
                   <HiTag aria-hidden="true" className={styles.menuItemIcon} />
-                  Make an offer
+                  Make an Offer
                 </button>
               )}
               <button
@@ -309,7 +309,7 @@ export default function ComposeBar({
                 onClick={handlePhotoSelect}
               >
                 <HiCamera aria-hidden="true" className={styles.menuItemIcon} />
-                Send a photo
+                Send a Photo
               </button>
             </div>,
             document.getElementById('modal-root') ?? document.body,
@@ -337,7 +337,7 @@ export default function ComposeBar({
         iconOnly
         onClick={handleSend}
         disabled={isSendDisabled}
-        ariaLabel="Send message"
+        ariaLabel="Send Message"
         loading={isPending}
         loader={null}
         icon={<HiPaperAirplane aria-hidden="true" className={styles.sendIcon} />}

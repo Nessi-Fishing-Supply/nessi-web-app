@@ -20,7 +20,7 @@ export function orderDelivered({
   const orderUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/orders?orderId=${orderId}`;
 
   const body = `
-    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Your order has been delivered</h2>
+    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Your Order Has Been Delivered</h2>
     <p style="margin: 0 0 16px; color: #374151; font-size: 16px; line-height: 1.6;">
       Hi ${safeName}, your order for <strong>${safeTitle}</strong> has been marked as delivered.
     </p>
@@ -32,7 +32,7 @@ export function orderDelivered({
       <tr>
         <td style="border-radius: 6px; background-color: #2563eb;">
           <a href="${orderUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 6px; background-color: #2563eb;">
-            Review your order
+            Review Your Order
           </a>
         </td>
       </tr>

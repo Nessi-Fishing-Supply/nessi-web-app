@@ -4,7 +4,7 @@ export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
   draft: 'Draft',
   active: 'Active',
   // reserved: a buyer's live checkout hold (the manager shows when it ends)
-  reserved: 'On hold',
+  reserved: 'On Hold',
   sold: 'Sold',
   archived: 'Deactivated',
   deleted: 'Deleted',

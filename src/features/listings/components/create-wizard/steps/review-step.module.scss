@@ -8,34 +8,54 @@
   @include section-title;
 }
 
-// ── Preview: the real listing card ─────────────────────────────────────────────
+// ── Overview: the buyer's card beside the seller's money ───────────────────────
 
-.preview {
-  @include stack(var(--spacing-200));
-
-  margin: 0;
-}
-
-// The card's own grid column width: about half a phone, a quarter of the desktop grid.
-.previewFrame {
-  width: min(100%, calc(var(--width-menu) * 0.6));
+// Stacked on a phone; from md the card and the breakdown share a row, so the step opens on the
+// two things a seller checks before publishing instead of a lone card in an empty column.
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-600);
 
   @include breakpoint(md) {
-    width: calc(var(--width-menu) * 0.75);
+    grid-template-columns: var(--dimension-sm) minmax(0, 1fr);
+    gap: var(--spacing-700);
   }
 }
 
-.previewCaption {
+.preview,
+.earnings {
+  @include stack(var(--spacing-300));
+
+  min-width: 0;
+  margin: 0;
+}
+
+// The card's own grid column width. The card keeps a padding of its own for its hover ground, so
+// the frame is pulled out by that much: the photograph, not the padding, lines up with the label
+// above it and with the top of the breakdown beside it.
+.previewFrame {
+  width: min(100%, calc(var(--dimension-sm) + 2 * var(--spacing-200)));
+  margin: calc(var(--spacing-200) * -1);
+
+  @include breakpoint(md) {
+    width: calc(100% + 2 * var(--spacing-300));
+    margin: calc(var(--spacing-300) * -1);
+  }
+}
+
+// The small label over each block, and over the details card's own header.
+.label {
   @include micro-label;
 
+  margin: 0;
   color: var(--text-secondary);
 }
 
 // ── Details summary ───────────────────────────────────────────────────────────
 
 .summary {
-  // Same plane as .previewCard — see the note there.
-  @include surface-card($radius: var(--radius-600), $padding: null, $border: true);
+  @include surface-card($padding: null, $border: true);
 
   overflow: hidden;
 }
@@ -48,9 +68,9 @@
   margin: 0;
   padding: var(--spacing-300) var(--spacing-400);
 
-  // neutral-100 is 1.09:1 against the card's --surface-raised, so this heading band barely
-  // existed. One step down the sand ramp gives it the band it was drawn as.
-  background-color: var(--surface-page);
+  // The card is white on a white wizard body, so its header band takes the well: the page
+  // ground is 1.04:1 against the card on Paper and the band did not exist.
+  background-color: var(--surface-sunken);
 }
 
 .detailList {
@@ -65,6 +85,10 @@
   @include hairline;
 
   padding: var(--spacing-300) var(--spacing-400);
+
+  &:last-child {
+    border-bottom: none;
+  }
 
   @include breakpoint(sm) {
     flex-direction: row;
@@ -94,57 +118,4 @@
 .truncated {
   color: var(--text-secondary);
   font-style: italic;
-}
-
-// ── Fee breakdown ─────────────────────────────────────────────────────────────
-
-.feeBreakdown {
-  @include hairline(top);
-}
-
-.feeList {
-  @include stack(null);
-
-  margin: 0;
-  padding: 0;
-}
-
-.feeRow {
-  @include section-header(null);
-  @include hairline;
-
-  padding: var(--spacing-300) var(--spacing-400);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-// --text-secondary is 7.01:1 on --surface-raised (neutral-600 was 3.95:1, under the floor).
-.feeLabel {
-  @include meta-text(var(--font-size-500));
-}
-
-.feeValue {
-  font-size: var(--font-size-500);
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.feeRowNet {
-  // Same band as .summaryHeading — see the note there.
-  background-color: var(--surface-page);
-}
-
-.feeLabelNet {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--text-primary);
-}
-
-.feeValueNet {
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-700);
-  color: var(--text-brand);
-  margin: 0;
 }

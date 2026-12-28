@@ -1,13 +1,19 @@
 import React from 'react';
+import Link from 'next/link';
 import { HiInformationCircle, HiCheckCircle, HiExclamation, HiXCircle } from 'react-icons/hi';
 import styles from './inline-banner.module.scss';
+
+/** The banner's one action: something it does (`onClick`) or somewhere it goes (`href`, a real link). */
+export type InlineBannerAction = { label: string } & ({ onClick: () => void } | { href: string });
 
 interface InlineBannerProps {
   variant: 'warning' | 'error' | 'info' | 'success';
   title: string;
   description?: string;
-  action?: { label: string; onClick: () => void };
+  action?: InlineBannerAction;
   className?: string;
+  /** For a control this banner explains (`aria-describedby`). */
+  id?: string;
   /**
    * Live-region politeness. Defaults from the variant (error/warning → assertive alert, info/success → polite status).
    * Use 'none' for persistent, static content (e.g. the hub's onboarding nudge) so it never announces on load,
@@ -29,6 +35,7 @@ const InlineBanner: React.FC<InlineBannerProps> = ({
   description,
   action,
   className,
+  id,
   announce,
 }) => {
   const Icon = icons[variant];
@@ -47,13 +54,18 @@ const InlineBanner: React.FC<InlineBannerProps> = ({
      description turned it into a stacked text link and lost the DS row. There is no
      dismiss affordance by design — the DS says "not dismissible unless action taken". */
   return (
-    <div className={`${styles.root} ${styles[variant]} ${className ?? ''}`} {...liveProps}>
+    <div id={id} className={`${styles.root} ${styles[variant]} ${className ?? ''}`} {...liveProps}>
       <Icon className={styles.icon} aria-hidden="true" />
       <div className={styles.body}>
         <p className={styles.title}>{title}</p>
         {description && <p className={styles.description}>{description}</p>}
       </div>
-      {action && (
+      {action && 'href' in action && (
+        <Link className={styles.action} href={action.href}>
+          {action.label}
+        </Link>
+      )}
+      {action && 'onClick' in action && (
         <button className={styles.action} onClick={action.onClick} type="button">
           {action.label}
         </button>

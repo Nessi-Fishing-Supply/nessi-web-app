@@ -70,11 +70,23 @@ Internal step numbering is 1-5; the buyer path skips step 4 (seller type). The p
 | `step-fishing-identity/` | Step 3 — species and technique `PillSelector` multi-selects + home state dropdown (all optional)                                                                                                                                                                                                                                           |
 | `step-seller-type/`      | Step 4 (seller path only) — "How do you want to sell?" with free/shop selection cards. Shop has "set up after" note                                                                                                                                                                                                                        |
 | `step-bio/`              | Step 5 — bio textarea (280 char max), conditionally sets `is_seller = true` for seller+free path, calls completeOnboarding, then hands off by `utils/onboarding-next-step.ts` (free seller → new listing, shop → shop setup, buyer → search) with a "Welcome to Nessi" toast                                                               |
-| _(step progress)_        | Rendered by the shared `Stepper` at `src/components/layout/stepper/` — the private `progress-indicator/` was deleted in Phase 0. `onboarding-wizard` passes `totalSteps` unlabeled steps and keeps its own `computeVisualStep` mapping for the buyer path, and passes `ariaLabel="Onboarding progress"` so the nav landmark keeps its name |
+| _(step progress)_        | Rendered by the shared `Stepper` at `src/components/layout/stepper/` — the private `progress-indicator/` was deleted in Phase 0. `onboarding-wizard` passes `totalSteps` unlabeled steps and keeps its own `computeVisualStep` mapping for the buyer path, and passes `ariaLabel="Onboarding Progress"` so the nav landmark keeps its name |
+
+### StepShell (`components/onboarding/step-shell/`)
+
+The one frame every onboarding step sits in: Back (not on the first step), the step's question as
+the page's `<h1>`, a one-line reason, the step's own controls, then the actions at the foot of the
+card (pinned above the phone's home indicator when the step is taller than the screen). Pass
+`onSubmit` to make the step a form. The `<h1>` is `tabIndex={-1}`: when the step changes,
+`OnboardingWizard` moves focus to the new step's heading (never on arrival, and with no ring: a
+heading is not a control), so Next and Back do not drop a keyboard user at the top of the page.
+The steps no longer carry frame styles of their own;
+`option-card/option-card.module.scss` (also read by `SellerOnboardingModal`) styles the whole-row
+choice with its radio mark.
 
 ### AvatarUpload (`src/components/controls/avatar-upload/`)
 
-Reusable avatar component used in Step 1. Accepts a `name` prop (not `displayName`). Shows camera icon placeholder when no image is set. On file pick it POSTs to `/api/members/avatar` and calls `onUpload(url)` with the returned public URL.
+Reusable avatar component used in Step 1. Accepts a `name` prop (not `displayName`). Shows camera icon placeholder when no image is set. On file pick it POSTs to `/api/members/avatar` and calls `onUpload(url)` with the returned public URL. `size="lg"` (default: 120px, 148px from md) is the onboarding and shop-settings circle; `size="md"` (96px) is the photo beside its fields in the account page's Profile section.
 
 ## Avatar Upload API
 
@@ -88,23 +100,41 @@ Reusable avatar component used in Step 1. Accepts a `name` prop (not `displayNam
 
 ## Account Components
 
-The account page (`/dashboard/account`) displays and edits member data via collapsible card sections. Components live under `components/account/`.
+The account page (`/dashboard/account`) is one column of open sections, each a `SettingsSection`
+(`src/components/layout/settings-section/`: the card every settings page uses, with a title, one
+line of description, at most one header action and an `id` an in-page link can point at). A row of
+jump links under the page title scrolls to a section; nothing is collapsed, so nothing is hidden
+behind a tap. Order: Profile, Fishing identity, Email notifications, Shipping addresses
+(`AddressList`, addresses feature), Selling, Payout account, Blocked members (a link to its page),
+Sign-in, Delete account. Each fact appears once: the email only under Sign-in, the name and handle
+only in Profile. Components live under `components/account/`.
 
 | Component           | Purpose                                                                                                                                                                                                                                                                                            |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| `personal-info/`    | Display name inline-edit with uniqueness check, avatar upload, bio textarea (280 char)                                                                                                                                                                                                             |
+| `personal-info/`    | The Profile section: avatar upload (`size="md"`), first and last name inline edits, the handle (read only), bio (280 char), a "View Profile" header action and the completeness line (`MemberCompleteness bare`)                                                                                   |
 | `fishing-identity/` | Species/technique pill selectors, home state dropdown, years fishing inline-edit                                                                                                                                                                                                                   |
 | `notifications/`    | 4 email switches for `notification_preferences.email`, each described by the emails it gates: Messages and offers (`community_messages`), Orders (`order_updates`), Price drops (`listing_activity`), News from Nessi (`marketing`, no emails yet). No browser switch: nothing requests permission |     |
-| `seller-settings/`  | `is_seller` toggle with real precondition validation — disables toggle when active listings exist, shows dynamic count message, hides products on toggle-off via `useToggleSeller`                                                                                                                 |
-| `linked-accounts/`  | Stripe Connect placeholder (disabled "Connect" button) — ready for future integration                                                                                                                                                                                                              |
+| `seller-settings/`  | `is_seller` switch (`ToggleField`) with real precondition validation: sales in progress disable it and a warning `InlineBanner` links to Sales; otherwise an info `InlineBanner` says what turning it off does (from `utils/seller-disable.ts`), and `useToggleSeller` runs after a confirmation   |
+| `linked-accounts/`  | The Payout account section: Stripe Connect, "Not Connected Yet", and a link to `/dashboard/payouts` (connecting happens there; a disabled "Connect" button used to sit here)                                                                                                                       |
+| `account-access/`   | The Sign-in section: the email the member signs in with, "Change Email" (the `ChangeEmailForm` dialog) and "Sign Out" (`useLogout`)                                                                                                                                                                |
+
+### Public profile (`/member/[slug]`, `components/profile-header/`, `utils/member-facts.ts`)
+
+`ProfileHeader` is the storefront's header at a person's weight: avatar beside the name, handle,
+the bio as the lead, a quiet meta line (place, years fishing), the fishing preferences as labeled
+chips, then one ruled facts row and the actions (Follow and Message; "Edit Profile" on your own;
+Block sits in the page's foot beside the report link). `getMemberFacts` builds the facts row in the
+storefront's order (rating, items, sales, followers, joined) and leaves out any fact with nothing
+to count, so the row never shows a zero. A member whose gear is all in their shop gets the shop
+card with one sentence and no empty Listings section.
 
 ### MemberCompleteness (`components/member-completeness/`)
 
-Progress bar computing completeness from 5 fields (20% each): `avatar_url`, `bio`, `primary_species`, `primary_technique`, `home_state`. Hidden at 100%.
+Progress bar computing completeness from 5 fields (20% each): `avatar_url`, `bio`, `primary_species`, `primary_technique`, `home_state`, with one sentence naming what is still missing ("Still to add: a profile photo and how you fish."). Hidden at 100%. `bare` drops the card shell for use inside a section (the account page's Profile); the default card is what the account hub shows.
 
 ### StartSellingCta (`components/start-selling-cta/`)
 
-Full-width CTA card shown on the dashboard when `is_seller === false`. Displays a currency icon, headline ("Start selling your gear"), value proposition text, and a "Start selling" button. Accepts `onStartSelling: () => void` callback prop to trigger the seller onboarding modal.
+Full-width CTA card shown on the dashboard when `is_seller === false`. Displays a currency icon, headline ("Start selling your gear"), value proposition text, and a "Start Selling" button. Accepts `onStartSelling: () => void` callback prop to trigger the seller onboarding modal.
 
 ### SellerOnboardingModal (`components/seller-onboarding-modal/`)
 
@@ -112,15 +142,11 @@ Full-width CTA card shown on the dashboard when `is_seller === false`. Displays 
 
 ### Trust & Identity Components
 
-All three had their DS pass in Phase 0. **None has a production consumer** — they render only in
-`/dev/components`, and wiring them into the member profile is SP7's. Their deliberate departures from
-the DS are recorded in `docs/design/v1/components/exceptions.md`; read it before "aligning" them.
-
-| Component           | Location                         | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| ------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VerificationBadge` | `components/verification-badge/` | Pill badge: Trusted Seller, Tournament Angler, Verified Maker, etc. Five variants. The `orange` and `neutral` ones are DS **tinted chips** (pale fill, dark ink of the same hue, plus a 1.5px inset edge so a pale chip on a sand ground still reads as a chip); the other three stay saturated fills with white text. **There is no tooltip.** The DS specifies "tap opens tooltip explaining how badge was earned" and the component has no prop to carry one — see exceptions O-5.                                                         |
-| `TrustStatRow`      | `components/trust-stat-row/`     | Seller summary: avatar + name + rating + message button + 3-stat row (response time, joined, sales). The vertical rules are the **shared `Divider`'s `vertical` variant**, not two hand-rolled rules. The half star is real clipped geometry — an empty star with a 50%-wide overflow-hidden clip of a filled star over it — so "half" is told apart by shape rather than by a paler tint. Full and half stars share the star role `--fill-accent-strong` (accent-700, the same ink `RatingDisplay` reads); the empty star is `--fill-track`. |
-| `OfferUi`           | `components/offer-ui/`           | Offer lifecycle: pending (3 buttons), floor warning (70% minimum), accepted (checkout CTA). Countdown timer. The offer amount no longer renders in `--color-accent-500`, which clears 4.5:1 on no surface in this palette.                                                                                                                                                                                                                                                                                                                    |
+**Removed 2026-12-28.** `VerificationBadge`, `TrustStatRow` and `OfferUi` had their DS pass in
+Phase 0 and were never put on a page: they rendered only in `/dev/components`, and the owner's call
+on components no page renders was "delete unused components". Their rulings are kept, marked as
+history, in `docs/design/v1/components/exceptions.md`. Offers run through `OfferBubble` and
+`OfferSheet` in messaging; the member profile shows its rating with `RatingDisplay`.
 
 ## State Management
 

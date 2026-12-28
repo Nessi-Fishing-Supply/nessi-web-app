@@ -37,8 +37,9 @@
   left: calc(-50% + (var(--min-touch-target) / 2));
   height: var(--border-width-strong);
 
-  // DS: pending connectors are sand-400, not a cool grey.
-  background-color: var(--surface-sunken);
+  // A pending connector is a line, so it takes the hairline's color: the well's fill (the DS's
+  // sand-400) is 1.17:1 on the Paper page and 1.03:1 on the band, where it disappeared.
+  background-color: var(--border-default);
   z-index: 0;
 }
 

@@ -1,5 +1,6 @@
 import HomeHero from '@/features/editorial/components/home-hero';
 import { getFeaturedListing } from '@/features/editorial/services/editorial';
+import { coverFocus, photoFocus } from '@/features/listings/utils/photo-focus';
 
 /**
  * The front door's opening plate, and the page's LCP candidate.
@@ -12,13 +13,15 @@ export default async function FeaturedHero() {
   if (!featured) return null;
 
   const { listing } = featured;
-  const image = listing.listing_photos?.[0]?.image_url ?? listing.cover_photo_url;
+  const first = listing.listing_photos?.[0];
+  const image = first?.image_url ?? listing.cover_photo_url;
   if (!image) return null;
 
   return (
     <HomeHero
       listing={listing}
       image={image}
+      focus={first?.image_url ? photoFocus(first) : coverFocus(listing)}
       // The badge means "we chose this", so a listing the fallback rule picked does not get it.
       isFeatured={!featured.derived}
     />

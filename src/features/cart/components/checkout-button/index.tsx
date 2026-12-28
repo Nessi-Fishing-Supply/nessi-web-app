@@ -55,7 +55,7 @@ export default function CheckoutButton({
           })
         }
       >
-        Sign in to check out
+        Sign In to Check Out
       </Button>
     );
   }

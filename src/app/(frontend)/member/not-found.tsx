@@ -8,7 +8,7 @@ export default function NotFound() {
       variant="404"
       message="There's no member at this address. They may have changed their profile name, or closed their account."
       description="Plenty of other people are selling gear right now."
-      action={{ label: 'Browse listings', href: '/' }}
+      action={{ label: 'Browse Listings', href: '/' }}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { findRefusedField } from '@/libs/moderation';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { validateRegisterInput } from '@/features/auth/validations/server';
 import { TERMS_VERSION, authCallbackUrl } from '@/features/auth/constants';
@@ -14,6 +15,18 @@ export async function POST(req: Request) {
     const validationError = validateRegisterInput({ firstName, lastName, email, password, terms });
     if (validationError) {
       return NextResponse.json({ error: validationError }, { status: 400, headers: AUTH_HEADERS });
+    }
+
+    const refused = findRefusedField(
+      { firstName, lastName },
+      {
+        labels: { firstName: 'first name', lastName: 'last name' },
+        context: 'member',
+        memberId: null,
+      },
+    );
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_HEADERS });
     }
 
     const supabase = createAdminClient();

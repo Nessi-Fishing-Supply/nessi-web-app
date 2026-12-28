@@ -50,12 +50,12 @@ beforeEach(() => {
 describe('AddToCartButton', () => {
   it('hands focus to the "In your cart" link that replaces it (A-S1)', () => {
     const { rerender } = render(<AddToCartButton listingId="l1" priceCents={1000} sellerId="s1" />);
-    const button = screen.getByRole('button', { name: 'Add to cart' });
+    const button = screen.getByRole('button', { name: 'Add to Cart' });
     button.focus();
     fireEvent.click(button);
     // The guest cart store would re-render the component; do it by hand.
     rerender(<AddToCartButton listingId="l1" priceCents={1000} sellerId="s1" />);
-    expect(screen.getByRole('link', { name: 'In your cart · View cart' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'In Your Cart · View Cart' })).toHaveFocus();
   });
 });
 
@@ -63,7 +63,7 @@ describe('AddToCartButton before the session is known', () => {
   it('a signed-in member who taps while the session resolves adds to their account cart', () => {
     authState.isLoading = true;
     const { rerender } = render(<AddToCartButton listingId="l1" priceCents={1000} sellerId="s1" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Cart' }));
     expect(authAdd).not.toHaveBeenCalled();
     expect(guestAdd).not.toHaveBeenCalled();
 
@@ -78,7 +78,7 @@ describe('AddToCartButton before the session is known', () => {
   it('a visitor who turns out to be a guest adds to the guest cart', () => {
     authState.isLoading = true;
     const { rerender } = render(<AddToCartButton listingId="l1" priceCents={1000} sellerId="s1" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add to cart' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Cart' }));
     authState.isLoading = false;
     rerender(<AddToCartButton listingId="l1" priceCents={1000} sellerId="s1" />);
     expect(guestAdd).toHaveBeenCalledTimes(1);

@@ -112,7 +112,7 @@ export default function AuthModals() {
     if (acceptedShopName) {
       showToast({
         type: 'success',
-        message: `You've joined ${acceptedShopName}`,
+        message: `You've Joined ${acceptedShopName}`,
         description: 'You now have access to this shop.',
       });
       close(); // any continuation is discarded — the invite flow owns the destination
@@ -159,7 +159,7 @@ export default function AuthModals() {
                 the secondary action under the primary one. */}
             <div className={styles.modalHeader}>
               <Button variant="dark" outline fullWidth onClick={switchToRegister}>
-                Create an account
+                Create an Account
               </Button>
             </div>
           </div>

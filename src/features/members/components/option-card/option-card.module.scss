@@ -1,8 +1,10 @@
 @use '@/styles/ds' as *;
 
 /* The onboarding choice pattern, shared by the wizard's Intent and Seller-type steps and the
-   seller onboarding modal: a "Back" text control and a radiogroup of option cards. It was copied
-   into all three stylesheets (plus the Back control into Fishing identity). */
+   seller onboarding modal: a "Back" text control (the modal's) and a radiogroup of option cards.
+   Each card is a whole-row target: the icon in a soft badge, the title and its one line, and a
+   radio mark at the far end that fills when the card is chosen. They used to be two tall,
+   centered tiles with a heavy border; a choice between two things does not need half a screen. */
 
 .back {
   @include button-reset;
@@ -25,64 +27,85 @@
 
 .cards {
   @include stack(var(--spacing-300));
-
-  @include breakpoint(md) {
-    flex-direction: row;
-    gap: var(--spacing-600);
-  }
 }
 
 .card {
-  @include stack(var(--spacing-200));
-
-  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--spacing-50) var(--spacing-400);
   align-items: center;
   min-height: var(--min-touch-target);
-  padding: var(--spacing-700) var(--spacing-400);
-  border: var(--border-width-strong) solid var(--border-default);
-  border-radius: var(--radius-600);
+  padding: var(--spacing-400);
+  border: var(--border-width-field) solid var(--border-default);
+  border-radius: var(--radius-500);
   background: var(--surface-raised);
-  text-align: center;
   cursor: pointer;
 
   // An option card: the warm state layer over its raised ground; the border stays put. The
   // selected card absorbs hover.
   @include interactive-surface(var(--surface-raised), '.cardSelected');
+  @include focus-ring;
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+  // The radio mark: a ring, with the dot drawn as an inset shadow of the card's own ground.
+  &::after {
+    content: '';
+    grid-area: 1 / 3 / span 3;
+    width: var(--size-check);
+    height: var(--size-check);
+    border: var(--border-width-field) solid var(--border-control);
+    border-radius: var(--radius-circle);
+    background: var(--surface-raised);
   }
 }
 
 .cardSelected {
   border-color: var(--border-brand);
-  box-shadow: 0 0 0 var(--border-width-hairline) var(--border-brand);
   background: var(--surface-brand-soft);
+
+  &::after {
+    border-color: var(--border-brand);
+    background: var(--fill-primary);
+    box-shadow: inset 0 0 0 var(--spacing-100) var(--surface-raised);
+  }
 }
 
 .cardIcon {
   @include cluster(null, $justify: center);
 
-  font-size: var(--font-size-1300);
+  grid-area: 1 / 1 / span 3;
+  width: var(--min-touch-target);
+  height: var(--min-touch-target);
+  border-radius: var(--radius-circle);
+  background: var(--surface-brand-soft);
+  font-size: var(--size-icon-500);
   color: var(--text-brand);
+
+  .cardSelected & {
+    background: var(--surface-raised);
+  }
+}
+
+.cardTitle,
+.cardDescription,
+.cardNote {
+  grid-column: 2;
 }
 
 .cardTitle {
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-700);
+  font-size: var(--font-size-750);
+  font-weight: var(--font-weight-600);
   color: var(--text-primary);
 }
 
 .cardDescription {
-  font-size: var(--font-size-500);
+  font-size: var(--font-size-600);
   color: var(--text-secondary);
   line-height: var(--line-height-300);
 }
 
 .cardNote {
   margin-top: var(--spacing-100);
-  font-size: var(--font-size-200);
+  font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--text-accent);
 }

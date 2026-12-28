@@ -15,8 +15,8 @@ afterEach(() => {
 
 describe('Toast', () => {
   it('renders the message and description', () => {
-    render(<Toast visible type="success" message="Link copied" description="Paste it anywhere." />);
-    expect(screen.getByText('Link copied')).toBeInTheDocument();
+    render(<Toast visible type="success" message="Link Copied" description="Paste it anywhere." />);
+    expect(screen.getByText('Link Copied')).toBeInTheDocument();
     expect(screen.getByText('Paste it anywhere.')).toBeInTheDocument();
   });
 
@@ -70,7 +70,7 @@ describe('Toast', () => {
         onDismiss={onDismiss}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss Notification' }));
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(onDismiss).toHaveBeenCalledWith('toast-7');
   });
@@ -223,7 +223,7 @@ describe('Toast', () => {
     it('does not pause when a finger taps the toast', () => {
       vi.useFakeTimers();
       const onDismiss = renderTimed();
-      const close = screen.getByRole('button', { name: 'Dismiss notification' });
+      const close = screen.getByRole('button', { name: 'Dismiss Notification' });
       // What a phone sends for a tap that misses the close button's handler (or lands beside it):
       // pointer events typed "touch", the compatibility mouse events, and focus on the button.
       fireEvent.pointerEnter(toastRoot(), { pointerType: 'touch' });
@@ -240,7 +240,7 @@ describe('Toast', () => {
     it('holds the timer while keyboard focus is inside the toast', () => {
       vi.useFakeTimers();
       const onDismiss = renderTimed();
-      const close = screen.getByRole('button', { name: 'Dismiss notification' });
+      const close = screen.getByRole('button', { name: 'Dismiss Notification' });
       act(() => close.focus());
       act(() => vi.advanceTimersByTime(20000));
       expect(onDismiss).not.toHaveBeenCalled();
@@ -266,13 +266,13 @@ describe('Toast', () => {
           type="success"
           message="Added to cart"
           description="Reel"
-          action={{ label: 'View cart', href: '/cart' }}
+          action={{ label: 'View Cart', href: '/cart' }}
           onDismiss={onDismiss}
         />,
       );
       act(() => vi.advanceTimersByTime(ACTION_TOAST_DURATION - 1));
       expect(onDismiss).not.toHaveBeenCalled();
-      expect(screen.getByRole('link', { name: 'View cart' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'View Cart' })).toBeInTheDocument();
       act(() => vi.advanceTimersByTime(1));
       expect(onDismiss).toHaveBeenCalledWith('t');
     });
@@ -312,7 +312,7 @@ describe('Toast', () => {
 
     it('dismisses on Escape from inside the toast', () => {
       const onDismiss = renderTimed();
-      const close = screen.getByRole('button', { name: 'Dismiss notification' });
+      const close = screen.getByRole('button', { name: 'Dismiss Notification' });
       close.focus();
       fireEvent.keyDown(close, { key: 'Escape' });
       expect(onDismiss).toHaveBeenCalledWith('t');

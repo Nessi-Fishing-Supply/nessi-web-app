@@ -42,20 +42,20 @@ describe('Pagination — the manual Load more button', () => {
   it('loads the next page when the button is pressed', () => {
     const onLoadMore = vi.fn();
     render(<Pagination onLoadMore={onLoadMore} hasMore isLoading={false} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
     expect(onLoadMore).toHaveBeenCalledTimes(1);
   });
 
   it('calls the handler with no arguments, so a react-query fetchNextPage is not handed a click event', () => {
     const onLoadMore = vi.fn();
     render(<Pagination onLoadMore={onLoadMore} hasMore isLoading={false} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
     expect(onLoadMore.mock.calls[0]).toHaveLength(0);
   });
 
   it('marks the button busy while a page is in flight', () => {
     render(<Pagination onLoadMore={vi.fn()} hasMore isLoading />);
-    expect(screen.getByRole('button', { name: 'Load more' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Load More' })).toHaveAttribute('aria-busy', 'true');
   });
 
   it('drops the button once everything is loaded', () => {
@@ -167,7 +167,7 @@ describe('Pagination — auto-load', () => {
     const onLoadMore = vi.fn();
     render(<Pagination onLoadMore={onLoadMore} hasMore isLoading={false} autoLoad={false} />);
     expect(observers).toHaveLength(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
     expect(onLoadMore).toHaveBeenCalledTimes(1);
   });
 
@@ -206,7 +206,7 @@ describe('Pagination — ordering', () => {
       </Pagination>,
     );
     const results = screen.getByText('Result one');
-    const button = screen.getByRole('button', { name: 'Load more' });
+    const button = screen.getByRole('button', { name: 'Load More' });
     expect(results.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -217,7 +217,7 @@ describe('Pagination — ordering', () => {
       </Pagination>,
     );
     const results = screen.getByText('Result one');
-    const button = screen.getByRole('button', { name: 'Load more' });
+    const button = screen.getByRole('button', { name: 'Load More' });
     expect(results.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 });

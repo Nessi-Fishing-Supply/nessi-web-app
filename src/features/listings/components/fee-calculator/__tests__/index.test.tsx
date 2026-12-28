@@ -70,18 +70,18 @@ describe('FeeCalculator — heading', () => {
 describe('FeeCalculator — editable mode', () => {
   it('names the price field by its visible label', () => {
     render(<FeeCalculator editable />);
-    expect(screen.getByLabelText('Listing price')).toBeInTheDocument();
+    expect(screen.getByLabelText('Listing Price')).toBeInTheDocument();
   });
 
   it('prompts for a price before anything has been entered', () => {
     render(<FeeCalculator editable />);
     expect(screen.getByText(/enter a price above/i)).toBeInTheDocument();
-    expect(screen.queryByText('You receive')).not.toBeInTheDocument();
+    expect(screen.queryByText('You Receive')).not.toBeInTheDocument();
   });
 
   it('announces the payout politely once a price is entered', () => {
     render(<FeeCalculator editable />);
-    const field = screen.getByLabelText('Listing price');
+    const field = screen.getByLabelText('Listing Price');
     fireEvent.change(field, { target: { value: '100' } });
 
     expect(screen.getByText('−$6.00')).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe('FeeCalculator — editable mode', () => {
 
   it('ignores a non-numeric or negative entry', () => {
     render(<FeeCalculator editable />);
-    const field = screen.getByLabelText('Listing price');
+    const field = screen.getByLabelText('Listing Price');
 
     fireEvent.change(field, { target: { value: 'abc' } });
     expect(screen.getByText(/enter a price above/i)).toBeInTheDocument();
@@ -106,7 +106,7 @@ describe('FeeCalculator — editable mode', () => {
 
   it('seeds the field from the price prop', () => {
     render(<FeeCalculator editable price={2500} />);
-    expect(screen.getByLabelText('Listing price')).toHaveValue(25);
+    expect(screen.getByLabelText('Listing Price')).toHaveValue(25);
     expect(screen.getByText('$25.00')).toBeInTheDocument();
   });
 });

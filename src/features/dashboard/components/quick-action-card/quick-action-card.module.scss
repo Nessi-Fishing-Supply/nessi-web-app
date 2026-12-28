@@ -2,17 +2,15 @@
 
 .card {
   @include cluster(var(--spacing-300));
-  @include surface-card(
-    $padding: var(--spacing-300) var(--spacing-400),
-    $elevation: var(--shadow-100)
-  );
+  @include surface-card($padding: var(--spacing-300) var(--spacing-400), $border: true);
 
   min-height: var(--height-row-tall);
   text-decoration: none;
 
-  // The one sanctioned lift: a discrete raised card that is itself the click target. Shadow only,
-  // --shadow-100 to --shadow-200; the ground no longer lightens as well.
-  @include interactive-lift;
+  // A white card on the near-white page is drawn by its hairline, not a shadow, and answers the
+  // pointer with the state layer every row and option card uses (it is a row of the hub's grouped
+  // list on a phone, a tile from md).
+  @include interactive-surface(var(--surface-raised));
 
   &:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

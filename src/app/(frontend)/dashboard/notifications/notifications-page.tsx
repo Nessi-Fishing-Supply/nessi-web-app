@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { HiOutlineCheckCircle } from 'react-icons/hi';
 import Pagination from '@/components/controls/pagination';
 import ErrorState from '@/components/indicators/error-state';
+import { DoneDoodle } from '@/components/media/doodle/done';
 import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import EmptyState from '@/components/layout/empty-state';
 import { useAuth } from '@/features/auth/context';
@@ -49,7 +49,7 @@ export default function NotificationsPage() {
             disabled={markAllRead.isPending}
             aria-busy={markAllRead.isPending}
           >
-            Mark all as read
+            Mark All as Read
           </button>
         )}
       </div>
@@ -58,7 +58,7 @@ export default function NotificationsPage() {
         <ErrorState
           variant="banner"
           message="Couldn’t load your notifications"
-          action={{ label: 'Try again', onClick: () => refetch() }}
+          action={{ label: 'Try Again', onClick: () => refetch() }}
         />
       ) : isPending ? (
         <SkeletonGroup label="Loading your notifications" className={styles.list}>
@@ -75,8 +75,8 @@ export default function NotificationsPage() {
       ) : notifications.length === 0 ? (
         <EmptyState
           className={styles.empty}
-          icon={<HiOutlineCheckCircle />}
-          message="All caught up"
+          icon={<DoneDoodle />}
+          message="All Caught Up"
           description="New activity on your listings, offers and orders will show up here."
         />
       ) : (

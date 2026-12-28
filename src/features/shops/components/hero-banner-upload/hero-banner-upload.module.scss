@@ -1,8 +1,8 @@
 @use '@/styles/ds' as *;
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Hero Banner Upload — landscape 3:1 aspect ratio
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+// The shop banner picker, at the banner's own 3:1. Empty, it is a dashed dropzone; filled, it is
+// the photograph in a solid hairline frame with a "Change banner" chip that is always on screen
+// (the dashes used to stay around a filled banner, and the only prompt was a hover film).
 
 .wrapper {
   width: 100%;
@@ -10,6 +10,9 @@
 }
 
 .button {
+  @include focus-ring;
+  @include motion(surface);
+
   width: 100%;
   aspect-ratio: 3 / 1;
   position: relative;
@@ -17,21 +20,8 @@
   overflow: hidden;
   cursor: pointer;
   padding: 0;
-  background: none;
-  border: var(--border-width-strong) dashed var(--border-control);
-  border-radius: var(--radius-300);
-
-  // The dashed border darkens one step along the sand ramp (it used to turn orange).
-  @include motion(surface);
-
-  @include hover {
-    border-color: var(--border-field-hover);
-  }
-
-  &:focus-visible {
-    outline: var(--border-width-heavy) solid var(--border-accent);
-    outline-offset: var(--spacing-100);
-  }
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-control);
 
   &:disabled {
     cursor: not-allowed;
@@ -39,10 +29,23 @@
   }
 }
 
-// Read-only: the banner as a plain image. The dashed frame is an upload cue, so it goes too.
+.empty {
+  border: var(--border-width-strong) dashed var(--border-control);
+
+  // The dashed border darkens one step along its own ramp.
+  @include hover {
+    border-color: var(--border-field-hover);
+  }
+}
+
+.filled {
+  border: var(--hairline);
+}
+
+// Read-only: the banner as a plain image, with nothing to press.
 .static {
   cursor: default;
-  border-style: none;
+  border: var(--hairline);
 }
 
 .placeholder {
@@ -52,18 +55,12 @@
   inset: 0;
   align-items: center;
   justify-content: center;
-  background: var(--surface-raised);
 }
 
 .placeholderIcon {
   width: var(--spacing-800);
   height: var(--spacing-800);
   color: var(--text-secondary);
-
-  @include breakpoint(md) {
-    width: var(--spacing-900);
-    height: var(--spacing-900);
-  }
 }
 
 .placeholderText {
@@ -72,47 +69,37 @@
   color: var(--text-secondary);
 }
 
-/* Both films below cover the whole control and sit over the shop's OWN uploaded banner, so
-   the ground is a photograph rather than a palette color. Scored against a pure white one,
-   rgb(255 255 255), which a banner shot on an overcast sky or a white sweep gets close to:
-   a black film of opacity a composites to 255(1-a), and 14px/600 white is normal text, so the
-   bar is 4.5:1 and a must be >= 0.535. 45% gave 3.35:1. 65% — the house value over
-   photography — gives 6.98:1. The spinner film matches it because the two are alternate
-   states of the same button and must not read as different weights of scrim. */
-.hoverOverlay {
-  @include stack(var(--spacing-200));
+// A white chip in the photograph's corner: dark ink on --surface-overlay, so it reads on any
+// banner without a film. It steps one tone when the banner is hovered.
+.change {
+  @include cluster(var(--spacing-100));
+  @include motion(control);
 
   position: absolute;
-  inset: 0;
-  align-items: center;
-  justify-content: center;
-  background: var(--film-strong);
-  opacity: 0;
-  transition: opacity var(--motion-settle) var(--ease-standard);
+  right: var(--spacing-300);
+  bottom: var(--spacing-300);
+  min-height: var(--height-btn-sm);
+  padding-inline: var(--spacing-300);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-overlay);
+  box-shadow: var(--shadow-200);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
 
-  // Shown while the banner button is hovered or keyboard-focused. Not on touch: a tap opens the
-  // file picker directly, and a permanent dark film would hide the banner.
+  svg {
+    flex: none;
+    font-size: var(--font-size-800);
+    color: var(--text-secondary);
+  }
+
   @include hover-from('.button:not(:disabled)') {
-    opacity: 1;
-  }
-
-  @include focus-from('.button') {
-    opacity: 1;
+    background-color: var(--surface-sunken);
   }
 }
 
-.hoverIcon {
-  width: var(--spacing-800);
-  height: var(--spacing-800);
-  color: var(--text-on-fill);
-}
-
-.hoverText {
-  @include micro-label;
-
-  color: var(--text-on-fill);
-}
-
+// The film under the spinner while the new banner uploads (--film-strong, the house value over
+// photography: white on it clears 4.5:1 even over a white photograph).
 .spinnerOverlay {
   @include cluster(null, $justify: center);
 

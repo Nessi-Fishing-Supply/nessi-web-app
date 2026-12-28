@@ -21,7 +21,7 @@ export default function SellerStrip({ seller, fallbackLocation = null }: SellerS
     ? seller.shop_name
     : formatMemberName(seller.first_name, seller.last_name);
   const href = isShop ? `/shop/${seller.slug}` : `/member/${seller.slug}`;
-  const linkLabel = isShop ? 'View shop' : 'View profile';
+  const linkLabel = isShop ? 'View Shop' : 'View Profile';
   const stats = getSellerStats({
     ...seller,
     location: seller.type === 'member' ? seller.home_state : fallbackLocation,
@@ -33,7 +33,7 @@ export default function SellerStrip({ seller, fallbackLocation = null }: SellerS
   return (
     <div className={styles.strip}>
       <div className={styles.top}>
-        <div className={styles.info}>
+        <div className={`${styles.info}${isShop ? ` ${styles.infoShop}` : ''}`}>
           <Avatar
             size="md"
             name={displayName}
@@ -49,8 +49,8 @@ export default function SellerStrip({ seller, fallbackLocation = null }: SellerS
             </span>
           )}
           {stats.isNew && !isShop && (
-            <span className={styles.newBadge} aria-label="New seller">
-              New seller
+            <span className={styles.newBadge} aria-label="New Seller">
+              New Seller
             </span>
           )}
         </div>

@@ -7,7 +7,7 @@ import { makeServerQueryClient } from '@/libs/query-client-server';
 import CartPage from './cart-page';
 
 export const metadata: Metadata = {
-  title: 'Your cart',
+  title: 'Your Cart',
 };
 
 /**

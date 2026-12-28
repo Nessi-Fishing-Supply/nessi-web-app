@@ -16,9 +16,9 @@ export default function RecentlyViewedStrip({ contained = false }: { contained?:
 
   return (
     <ListingScrollStrip
-      title="Recently viewed"
+      title="Recently Viewed"
       listings={listings}
-      ariaLabel="Recently viewed listings"
+      ariaLabel="Recently Viewed Listings"
       isLoading={isLoading}
       contained={contained}
     />

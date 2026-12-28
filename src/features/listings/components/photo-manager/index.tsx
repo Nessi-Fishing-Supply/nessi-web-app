@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   DndContext,
   closestCenter,
@@ -22,14 +23,23 @@ import { HiPhoto, HiCamera, HiPlus } from 'react-icons/hi2';
 import BottomSheet from '@/components/layout/bottom-sheet';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import PhotoThumbnail from './photo-thumbnail';
-import type { WizardPhoto } from '../../stores/wizard-photo-store';
+import { wizardPhotoPreviewUrl } from '../../stores/wizard-photo-store';
+import type { PhotoEdit, WizardPhoto } from '../../stores/wizard-photo-store';
 import styles from './photo-manager.module.scss';
+
+// The editor (and the crop library inside it) loads the first time a seller opens it.
+const PhotoEditor = dynamic(() => import('../photo-editor'), { ssr: false });
 
 interface PhotoManagerProps {
   photos: WizardPhoto[];
   onPhotosChange: (photos: WizardPhoto[]) => void;
   onPhotosAdd: (files: File[]) => void;
   onPhotoRemove: (id: string) => void;
+  /**
+   * The seller saved an edit to one photo (its framing, and a cropped copy when they cut it).
+   * Without it the photos have no edit control.
+   */
+  onPhotoEdit?: (id: string, edit: PhotoEdit) => void;
   maxPhotos?: number;
   /** Unused: the photos step says how many are needed. Kept so call sites compile. */
   minPhotos?: number;
@@ -90,6 +100,7 @@ export default function PhotoManager({
   onPhotosChange,
   onPhotosAdd,
   onPhotoRemove,
+  onPhotoEdit,
   maxPhotos = 12,
   invalid = false,
   describedBy,
@@ -100,6 +111,7 @@ export default function PhotoManager({
   const [isDragOver, setIsDragOver] = useState(false);
   const [showSourceSheet, setShowSourceSheet] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const isTouchDevice = typeof window !== 'undefined' && 'ontouchstart' in window;
 
   const photosRef = useRef(photos);
@@ -229,6 +241,7 @@ export default function PhotoManager({
   }, [showDeleteConfirm, onPhotoRemove]);
 
   const canAddMore = photos.length < maxPhotos;
+  const editing = editingId ? photos.find((p) => p.id === editingId) : undefined;
 
   return (
     <div className={styles.photoManager}>
@@ -303,9 +316,11 @@ export default function PhotoManager({
                     <PhotoThumbnail
                       photo={{
                         id: photo.id,
-                        image_url: photo.previewUrl,
+                        image_url: wizardPhotoPreviewUrl(photo),
                         thumbnail_url: null,
                       }}
+                      focus={photo.focus}
+                      onEdit={onPhotoEdit ? () => setEditingId(photo.id) : undefined}
                       index={index}
                       total={photos.length}
                       isUploading={false}
@@ -331,7 +346,7 @@ export default function PhotoManager({
                     type="button"
                     className={styles.addButton}
                     onClick={handleAddClick}
-                    aria-label="Add more photos"
+                    aria-label="Add More Photos"
                     aria-describedby={describedBy}
                     data-error-focus={invalid || undefined}
                   >
@@ -342,6 +357,13 @@ export default function PhotoManager({
             </div>
           </SortableContext>
         </DndContext>
+      )}
+
+      {onPhotoEdit && photos.length > 0 && (
+        <p className={styles.coverHint}>
+          The first photo is your cover. Use the pencil on a photo to crop it, or to choose what
+          listing cards show of it.
+        </p>
       )}
 
       {fileError && (
@@ -365,11 +387,23 @@ export default function PhotoManager({
         variant="destructive"
       />
 
+      {editing && onPhotoEdit && (
+        <PhotoEditor
+          key={editing.id}
+          isOpen
+          onClose={() => setEditingId(null)}
+          src={editing.fullUrl ?? editing.previewUrl}
+          focus={editing.focus}
+          isCover={photos[0]?.id === editing.id}
+          onSave={(edit) => onPhotoEdit(editing.id, edit)}
+        />
+      )}
+
       {/* The photo-source picker: a sheet in everything but its component since it was written —
           it even styled itself `.bottomSheet` inside a centered Modal. The owner's 2026-09-05
           ruling made it one. */}
       <BottomSheet
-        title="Add photos"
+        title="Add Photos"
         isOpen={showSourceSheet}
         onClose={() => setShowSourceSheet(false)}
       >
@@ -383,7 +417,7 @@ export default function PhotoManager({
             }}
           >
             <HiCamera className={styles.bottomSheetIcon} aria-hidden="true" />
-            Take photo
+            Take Photo
           </button>
           <button
             type="button"
@@ -394,7 +428,7 @@ export default function PhotoManager({
             }}
           >
             <HiPhoto className={styles.bottomSheetIcon} aria-hidden="true" />
-            Choose from library
+            Choose from Library
           </button>
         </div>
       </BottomSheet>

@@ -1,8 +1,8 @@
 'use client';
 
 import { useToast } from '@/components/indicators/toast/context';
-import CollapsibleCard from '@/components/layout/collapsible-card';
-import Toggle from '@/components/controls/toggle';
+import SettingsSection from '@/components/layout/settings-section';
+import ToggleField from '@/components/controls/toggle/toggle-field';
 import { useUpdateMember } from '@/features/members/hooks/use-member';
 import type { Json } from '@/types/database';
 import type { Member } from '@/features/members/types/member';
@@ -89,7 +89,7 @@ const EMAIL_TOGGLES: ToggleItem[] = [
   {
     section: 'email',
     key: 'community_messages',
-    label: 'Messages and offers',
+    label: 'Messages and Offers',
     description: 'When someone messages you, or makes, counters or answers an offer.',
   },
   {
@@ -102,7 +102,7 @@ const EMAIL_TOGGLES: ToggleItem[] = [
   {
     section: 'email',
     key: 'listing_activity',
-    label: 'Price drops',
+    label: 'Price Drops',
     description: 'When something you saved drops in price.',
   },
   {
@@ -160,25 +160,26 @@ export default function Notifications({ member, userId }: NotificationsProps) {
 
       return (
         <li key={inputId} className={styles.item}>
-          <div className={styles.label}>
-            <span className={styles.labelText}>{toggle.label}</span>
-            <span className={styles.description}>{toggle.description}</span>
-          </div>
-          <Toggle
+          <ToggleField
             id={inputId}
+            label={toggle.label}
+            helperText={toggle.description}
             checked={checked}
             onChange={(val) => handleToggle(toggle, val)}
             disabled={updateMember.isPending}
-            ariaLabel={`${toggle.label} emails`}
+            ariaLabel={`${toggle.label} Emails`}
           />
         </li>
       );
     });
 
   return (
-    <CollapsibleCard title="Notifications">
-      <p className={styles.intro}>Choose which emails we send you.</p>
+    <SettingsSection
+      id="emails"
+      title="Email Notifications"
+      description="Choose which emails we send you. Each change saves as you make it."
+    >
       <ul className={styles.list}>{renderToggles(EMAIL_TOGGLES)}</ul>
-    </CollapsibleCard>
+    </SettingsSection>
   );
 }

@@ -65,6 +65,10 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 | --------------------------- | ------------------------------------------------------------------------------ |
 | `getShopBySlugServer(slug)` | Server-side fetch shop by slug (for server components), returns `Shop \| null` |
 
+`getShopOwnerProfileServer(ownerId)` (same file) returns the owner's public member profile for the
+storefront's "Who Runs It" card: name, slug, avatar, bio, home state, years fishing and species.
+`getShopOwnerServer` (name, slug and avatar only) is kept as it was and has no caller left.
+
 ## Hooks
 
 | Hook                                 | Query Key                                                                      | Purpose                                                                                                                                                                                                                                                                                                                                         |
@@ -100,20 +104,21 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 | Component              | Location                                          | Purpose                                                                                                                                                                                                                                      |
 | ---------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ShopCreationForm`     | `components/shop-creation-form/`                  | Multi-field form with slug auto-generation, availability check, and context switching on submit                                                                                                                                              |
-| `ShopDetailsSection`   | `components/shop-settings/shop-details-section/`  | Inline-edit section for shop name, slug, description, and avatar (uses InlineEdit + AvatarUpload)                                                                                                                                            |
+| `ShopDetailsSection`   | `components/shop-settings/shop-details-section/`  | Two `SettingsSection` cards: "Photo and Banner" (AvatarUpload + HeroBannerUpload) and "Shop Details" (InlineEdit name, handle, description), plus the change-handle dialog                                                                   |
 | `TransferAccept`       | `components/transfer-accept/`                     | Client component for `/shop/transfer/[token]` acceptance page — accept/decline buttons for pending transfers, expired state message                                                                                                          |
-| `ShopDeletionSection`  | `components/shop-settings/shop-deletion-section/` | Danger zone with type-to-confirm deletion modal                                                                                                                                                                                              |
+| `ShopDeletionSection`  | `components/shop-settings/shop-deletion-section/` | `SettingsSection tone="danger"` with the Delete shop button as its action, and the type-the-name confirmation dialog                                                                                                                         |
 | `HeroBannerUpload`     | `components/hero-banner-upload/`                  | Hero banner image picker with crop UI (uses ImageCropper + Modal); uploads via POST /api/shops/hero-banner                                                                                                                                   |
 | `ShopRouteGuard`       | `components/shop-route-guard/`                    | Guard for /dashboard/shop/settings and /roles. Never redirects: loading until mounted and permissions resolve (a hard load used to bounce the owner, SS-S4), then the page, or an explained state (switch to a shop / not part of your role) |
-| `EditShopButton`       | `components/edit-shop-button/`                    | "Edit shop" on the owner's public shop page: switches to the shop, then opens Shop settings                                                                                                                                                  |
+| `EditShopButton`       | `components/edit-shop-button/`                    | "Edit Shop" on the owner's public shop page: switches to the shop, then opens Shop settings                                                                                                                                                  |
+| `Storefront`           | `components/storefront/`                          | The public shop page's whole body (see "Storefront"): brand header, in-page nav, collections, popular row, listings, About, Reviews, Buying, closing call, and the owner's checklist                                                         |
 | `ListingAsIdentity`    | `components/listing-as-identity/`                 | "Listing as <shop>" line with a Switch button, shown by the create wizard on step 1 and Review in shop context                                                                                                                               |
-| `PermissionMatrix`     | `components/permission-matrix/`                   | Reusable matrix showing 6 features × 3 levels with visual indicators; accepts `disabled` prop (true for system roles, false for future custom role editing)                                                                                  |
-| `RoleCard`             | `components/role-card/`                           | Card displaying a single role: name, system badge, description, and embedded PermissionMatrix                                                                                                                                                |
-| `RoleSelect`           | `components/role-select/`                         | Standalone native `<select>` for assigning roles — filters out Owner, supports loading/disabled states, 44px tap target                                                                                                                      |
+| `PermissionMatrix`     | `components/permission-matrix/`                   | A role's access as a list at every width: one row per area (what it covers) with one mark, Full access / View only / No access. Read-only; takes `permissions`                                                                               |
+| `RoleCard`             | `components/role-card/`                           | One role inside the "What Each Role Can Do" section: its one-line summary (`ROLE_SUMMARIES`) and its PermissionMatrix. No name, lock or "System" chip: the tab names the role                                                                |
+| `RoleSelect`           | `components/role-select/`                         | Role choice as option cards (shared `RadioButton variant="cards"`), one per assignable role with its summary under the name; never offers Owner; exports `ROLE_SUMMARIES`                                                                    |
 | `RolesPermissionsPage` | `components/roles-permissions-page/`              | Full page component for /dashboard/shop/roles — Members and invites first (owner), then a tab per role with its permission matrix                                                                                                            |
 | `InviteAccept`         | `components/invite-accept/`                       | Client component, auth-gated accept UI for public invite page — uses `useAuth()` for post-login reactivity, maps API error codes to user-facing messages                                                                                     |
-| `InviteMemberModal`    | `components/invite-member-modal/`                 | Modal with email input + RoleSelect for creating shop invites — Owner-only, validates via `validateInviteInput`, handles 409 inline errors                                                                                                   |
-| `PendingInvitesList`   | `components/pending-invites-list/`                | Renders pending/expired/revoked invites with status badges (Pill), relative timestamps, Resend/Revoke actions with confirmation modal — Owner-only                                                                                           |
+| `InviteMemberModal`    | `components/invite-member-modal/`                 | Dialog with the shared `Input` (email) + RoleSelect for creating shop invites, laid out by `DialogBody`. Owner-only, validates via `validateInviteInput`, handles 409 inline errors                                                          |
+| `PendingInvitesList`   | `components/pending-invites-list/`                | The "Invitations" block inside the Members section: pending/expired/revoked invites with status Pills, relative timestamps, Copy link / Resend / Revoke (ConfirmationDialog). Renders nothing when there are no invites. Owner-only          |
 
 ## Pages
 
@@ -122,9 +127,82 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 | `/dashboard/shop/create`   | Shop creation page — renders `ShopCreationForm`                                                                                                                                                                                                                          |
 | `/dashboard/shop/settings` | Shop settings page — shop details (name, slug, avatar, hero banner), subscription, and deletion. Owner sees all, Manager sees details read-only, Contributor redirected by ShopRouteGuard                                                                                |
 | `/dashboard/shop/roles`    | Roles & Permissions page — system roles with permission matrices, member management with role dropdowns, ownership transfer, and "Add Custom Role" upsell (Owner-only)                                                                                                   |
-| `/shop/[slug]`             | Public shop page — server-rendered with SEO metadata, product grid, shop stats                                                                                                                                                                                           |
+| `/shop/[slug]`             | Public shop page, the storefront: a landing page for the seller's business. See "Storefront" below                                                                                                                                                                       |
 | `/invite/[token]`          | Public invite acceptance page — server component using admin client to fetch invite data, renders `InviteAccept`. Unauthenticated users see a sign-in prompt. Invalid tokens → 404.                                                                                      |
 | `/shop/transfer/[token]`   | Ownership transfer acceptance page — server component using admin client to fetch transfer data, validates user is intended recipient, renders `TransferAccept`. Auth required via proxy.ts guard. Invalid/wrong-user tokens → 404. Expired tokens show expired message. |
+
+## Storefront (`/shop/[slug]`, phase 1: existing data only)
+
+The public shop page is a landing page for the seller's business, built from what a shop already
+has. No column, table or settings screen was added for it. `page.tsx` loads the data, writes the
+metadata and the `Store` JSON-LD, and renders `Storefront` (`components/storefront/index.tsx`), a
+plain component that takes loaded data as props so it can be tested without a server.
+
+**Top to bottom.** A section renders only when its data exists, and the in-page nav lists only
+the sections that rendered.
+
+| Section                  | Component               | Renders when                                                             |
+| ------------------------ | ----------------------- | ------------------------------------------------------------------------ |
+| "Your Storefront"        | `StorefrontChecklist`   | The viewer is the owner AND something is missing. Never for a visitor    |
+| Brand header + facts bar | `StorefrontBrand`       | Always. Each fact is omitted when empty (no rating without a review)     |
+| In-page nav              | `StorefrontNav`         | Always (Shop, About, Reviews when there are reviews, Buying)             |
+| Shop the collections     | `StorefrontCollections` | The shop stocks 2+ categories and has 4+ listings                        |
+| Popular in this shop     | `StorefrontPopular`     | 6+ listings and 3+ of them watched                                       |
+| All listings             | (in `Storefront`)       | Always: `ShopListingControls` + `ListingGrid`, or the empty line         |
+| About                    | `StorefrontAbout`       | Always. No description: one generated sentence that only counts listings |
+| Reviews                  | `ReviewsSection`        | The shop has at least one review                                         |
+| Buying from this shop    | `StorefrontBuying`      | Always. The shop's own block only when its listings give it lines        |
+| Closing call             | `StorefrontClosing`     | The viewer is not the owner                                              |
+
+**Rules.**
+
+- **Nothing is invented.** Every derived line comes from `components/storefront/derive.ts` (pure
+  functions, tested): "Ships from" is the place most listings name, "Free shipping on 4 of 5
+  items" counts `shipping_paid_by = 'seller'`, local pickup counts `local_pickup`. The shop has
+  nowhere to write a policy, so the page states none. The three "Every Purchase on Nessi" points repeat
+  Home's trust panel and `/buying` word for word and promise no refund; change all three together.
+- **One preloaded image, and it is the hero**: the banner (`ShopHeroBanner`), else the lead of a
+  three-photo mosaic of the shop's own listings, else (under three photographed listings) a
+  forest panel with the shop's initials and the first grid card preloads instead. `data-lcp` is
+  `shop-hero` in the first two cases. `Storefront` computes `heroPreloads`; keep the three in step.
+- **Collections filter in place.** A tile links to `?category=<one>#shop-listings` through
+  `serializeShopListingQuery`, the same URL state the grid's chips write. There is no shop
+  parameter on `/search` or `/category/[slug]`, so the tiles never leave the shop.
+- **The in-page nav** sticks at `top: var(--shell-top-inset)` on `--z-sticky` and marks the section
+  being read with `aria-current="location"`. It must stay a direct child of the page container: a
+  sticky element only travels inside its parent. Sections it targets carry
+  `scroll-margin-top: calc(var(--min-touch-target) + var(--spacing-500))`.
+- **Owner view.** The owner gets `EditShopButton` and Share in place of Follow and Message, no
+  closing call, and the checklist (logo, banner, description, four listings). Only what is left
+  gets a row, a hint and a button; what is done is one line of ticks under them, so the panel
+  stays short above the owner's own shop. An item's title is a noun ("Banner") and its button
+  carries the verb ("Add a Banner"), so the two never repeat. The buttons switch to the shop and
+  then open Shop settings or the listing wizard, as `EditShopButton` does. The tagline is not on
+  the checklist because Shop settings has no field for it.
+- **`brand_colors` is not read.** The column is null for every shop and nothing writes or
+  validates it. Do not paint text or buttons from an owner's free-form color: theming, when it
+  comes, is a choice among curated palettes whose contrast was checked in advance.
+- **The page column** (1360px at most, as on every route since 2026-12-28). A stored banner is
+  at most 1800x600, so it is never enlarged; one uploaded before 2026-12-28 is 1200x400 and shows
+  a little enlarged above 1280 until it is replaced. From xl the hero is 4:1, not 7:2, so it is 340px tall at 1440 and
+  the first products still share the first screen with the name. The inventory grid is
+  `ListingGrid wide` (four across, five from 1536) and reviews are three across from xl.
+- **Looked at, 2026-12-28** (four shops, 390 to 1728px, guest and owner). What that pass set, so
+  it is not undone by accident: the desktop hero is 7:2, not the banner's 3:1, so the first
+  products share the first screen with the name; the tagline sits directly under the name and
+  "Verified Shop" and "Ships from" share one line under it; the fact labels are one word each
+  ("Items", "Joined") so all five fit one line on a 320px phone; the nav's last label is
+  "Buying" for the same reason, and its current underline is drawn under the label only (the
+  first label sits on the column's edge); every section head is `SectionHeader size="md"` and
+  the shop's name is the page's only display type; the listing grid is pulled out by the card's
+  own padding so photographs sit on the column's edges; a collection tile's frame states
+  `width: 100%` (its height cap otherwise narrows it through the aspect ratio); the three
+  buying points are `align-content: start` (a grid shares spare height among auto rows, which
+  moved one heading); "Who Runs It" is a sunken well and the empty state has a hairline, because
+  on the Paper ground a white card on a white panel has no edge; the closing call is a strip
+  with a section-size title, and its Follow button shows no count.
+- The popular row uses `ListingCard layout="shopRow"`, a `CARD_PHOTO_SIZES` entry added for it
+  (three across the page column at desktop, 432px photographs at 1440, 1.4 across on a phone).
 
 ## Avatar Upload API
 
@@ -145,7 +223,7 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 - Requires `requireShopPermission(request, 'shop_settings', 'full')` — validates via `X-Nessi-Context` header
 - Accepts `file` (image) + `shopId` in `multipart/form-data`
 - Validates MIME type (`image/jpeg`, `image/png`, `image/webp`, `image/gif`), 5MB limit
-- Processes with `sharp`: resizes to max 1200x400 (fit inside, no upscale), converts to WebP at 85% quality. Stored at `shops/{shopId}/hero-banner.webp` in the `profile-assets` bucket via the admin client (shop ownership is verified in the handler, not by RLS).
+- Processes with `sharp`: resizes to max 1800x600 (fit inside, no upscale), converts to WebP at 85% quality. Stored at `shops/{shopId}/hero-banner.webp` in the `profile-assets` bucket via the admin client (shop ownership is verified in the handler, not by RLS).
 - Uses admin client for storage upload (bypasses RLS; ownership verified in handler)
 - Stores at `shops/{shopId}/hero-banner.webp` in the `profile-assets` bucket
 - Returns `{ url: string }`
@@ -299,8 +377,8 @@ Shops are business entities in Nessi's C2C marketplace, separate from member ide
 - **Avatar upload via API route** — Unlike standard shop CRUD (direct Supabase), avatar uploads go through `POST /api/shops/avatar` for server-side image processing with `sharp`.
 - **Server-side deletion with storage cleanup** — Shop deletion uses `DELETE /api/shops/[id]` (server-side API route with admin client) to clean up storage objects before soft-deleting. The `deleteShop()` service function calls this API route via `fetch`. This parallels the account deletion pattern in `src/app/api/auth/delete-account/route.ts`.
 - **Shop membership limit** — Members can belong to a maximum of 5 shops (owned + member-of combined). Enforced at the application layer via `checkMemberShopLimit` in `POST /api/shops` (returns 409 `SHOP_LIMIT_REACHED`). Invite creation (#252) and invite acceptance (#253) endpoints should also call this utility before adding a membership. The limit is defined in `constants/limits.ts` — no database-level constraint.
-- **Deleted role fallback** — When a member's `role_id` references a deleted custom role (not found in the `useShopRoles` data), both the role badge and the `RoleSelect` dropdown default to "Contributor" (`SYSTEM_ROLE_IDS.CONTRIBUTOR`). This avoids runtime errors and ensures graceful degradation without requiring a database migration.
-- **PermissionMatrix reusability** — The `PermissionMatrix` component is designed for reuse. In the current Roles & Permissions page it always renders with `disabled={true}` (system roles are read-only). When custom role editing is implemented, it will render with `disabled={false}` to allow inline permission level changes.
+- **Deleted role fallback** — When a member's `role_id` references a deleted custom role (not found in the `useShopRoles` data), both the role badge and the `RoleSelect` option cards default to "Contributor" (`SYSTEM_ROLE_IDS.CONTRIBUTOR`). This avoids runtime errors and ensures graceful degradation without requiring a database migration.
+- **PermissionMatrix is read-only** — The three system roles cannot be edited, so `PermissionMatrix` only shows a role's access (it took a `disabled` prop for a future custom-role editor that was never built; the prop did nothing and was removed on 2026-12-28). Shop dialogs that carry a field share `components/dialog-body/` (`DialogBody`: text, field, then the action row, with no padding of its own).
 
 ## Invite Auto-Accept (New User Registration)
 
@@ -328,7 +406,7 @@ When an unauthenticated user lands on `/invite/[token]`, the `InviteAccept` comp
 - **A live shop's owner always has an Owner membership row.** `AFTER INSERT` on `shops` adds it;
   a deferred constraint trigger refuses any commit that leaves `shops.owner_id` without one (so the
   owner cannot be removed; transfer first). Permission checks read `shop_members`, never `owner_id`.
-- **Ownership transfer** (`accept_ownership_transfer`) demotes every current Owner row to Manager
+- **Ownership Transfer** (`accept_ownership_transfer`) demotes every current Owner row to Manager
   before promoting (or adding) the recipient, so the one-owner index never trips. It raises
   `transfer_not_pending` / `transfer_expired` / `transfer_shop_gone`, which the accept route maps to
   words. Statuses: pending, accepted, cancelled, `declined` (`POST /api/shops/ownership-transfer/[token]/decline`),
@@ -339,7 +417,7 @@ When an unauthenticated user lands on `/invite/[token]`, the `InviteAccept` comp
   client revokes the shop context only on `SHOP_ACCESS_REVOKED` (SS-B6: a Contributor was thrown
   out by the unread-count 403).
 - **The matrix in SQL.** `shop_member_has_permission(shop, feature, level)` backs the shops
-  UPDATE policy (Shop settings: full), `orders_shop_staff_select` (Orders: view) and
+  UPDATE policy (Shop Settings: full), `orders_shop_staff_select` (Orders: view) and
   `offers_select_shop_staff` (Pricing: view). `hasShopPermission` / `canActAsOrderSeller` in
   `src/libs/shop-permissions.ts` are the server-side equivalents for objects that name their shop.
 - **Shop sales.** `orders.shop_id` (from the listing). Sales in shop context lists the shop's
@@ -350,7 +428,7 @@ When an unauthenticated user lands on `/invite/[token]`, the `InviteAccept` comp
   `requireShopPermission` route is always a 403 (SS-B8).
 - **Invites report the truth.** Create/resend answer `{ ...invite, emailSent, inviteUrl }` (and
   `notified` for an existing member, who also gets a `shop_invite` notification). When the email
-  did not go, the modal hands the owner the link; pending rows have "Copy link".
+  did not go, the modal hands the owner the link; pending rows have "Copy Link".
 - **Nothing is sold.** No Premium plan, custom-role upsell or subscription section is shown; a shop
   is free.
 - Tests: `__tests__/shops.db.test.ts` (uploads, removal, transfers, invariant) and
@@ -368,7 +446,7 @@ When an unauthenticated user lands on `/invite/[token]`, the `InviteAccept` comp
 - **`config/shop-route-access.ts`** is the one table of what each dashboard page needs from a
   shop role (`SHOP_ROUTE_RULES`, `canOpenInShop`, `noAccessSentence`). `ShopRouteGuard` explains
   any closed page with "Your role in <shop> doesn't include <area>. Ask the owner if you need
-  it."; SideNav (`getShopNavItems`) and the account menu hide the same pages; the tab bar's Inbox
+  it."; SideNav (`getShopNavItems`) and the account menu hide the same pages; the tab bar's Messages
   gates; hub tiles use `can()`. Test: `config/__tests__/shop-route-access.test.ts`.
 
 ## Shop Roles

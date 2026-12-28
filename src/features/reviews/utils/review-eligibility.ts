@@ -16,7 +16,7 @@ type EligibilityInput = {
 /**
  * Whether `userId` may review this order. The same rule the `reviews` INSERT policy enforces in
  * the database; this copy exists so the API can answer with a specific reason, and the order
- * panel can decide whether to offer "Leave a review" at all.
+ * panel can decide whether to offer "Leave a Review" at all.
  *
  * Released is the point: the buyer has the gear and has accepted it (or the verification window
  * closed), and funds have moved. Before that the order can still be disputed, and a review of an

@@ -25,7 +25,7 @@ export default function PageHeader({
   title,
   onBack,
   backHref,
-  backLabel = 'Go back',
+  backLabel = 'Go Back',
   titleAs: TitleTag = 'h1',
   as: RootTag = 'header',
   actions,

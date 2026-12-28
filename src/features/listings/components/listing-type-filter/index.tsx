@@ -16,7 +16,7 @@ interface ListingTypeFilterProps {
 export default function ListingTypeFilter({ selected, onChange }: ListingTypeFilterProps) {
   return (
     <FilterOptionList
-      legend="Filter by listing type"
+      legend="Filter by Listing Type"
       options={LISTING_TYPES}
       selected={selected}
       onChange={onChange}

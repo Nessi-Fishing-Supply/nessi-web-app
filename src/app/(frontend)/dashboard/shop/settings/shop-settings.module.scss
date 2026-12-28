@@ -1,26 +1,46 @@
 @use '@/styles/ds' as *;
 
+// Shop settings: the settings page pattern account settings uses. The page title with one line
+// under it, then a single stack of `SettingsSection` cards on the form measure.
+
 .page {
   @include dashboard-form-page;
+}
+
+.header {
+  @include stack(var(--spacing-100));
 }
 
 .title {
   @include page-title;
 }
 
+.subtitle {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+}
+
 .viewShop {
   @include touch-target;
+  @include focus-ring;
 
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: var(--spacing-50);
+  border-radius: var(--radius-100);
   color: var(--text-brand-strong);
   font-size: var(--font-size-500);
-  margin-bottom: var(--spacing-400);
+  font-weight: var(--font-weight-600);
 
   @include link-underline;
 }
 
 .sections {
-  @include stack(var(--spacing-600));
+  @include stack(var(--spacing-400));
+
+  @include breakpoint(md) {
+    gap: var(--spacing-500);
+  }
 }

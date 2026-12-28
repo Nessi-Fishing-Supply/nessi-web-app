@@ -1,81 +1,19 @@
 @use '@/styles/ds' as *;
 
-.form {
-  @include stack(null);
-
-  min-height: 100%;
-  padding: var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-700) var(--spacing-900);
-  }
-}
-
-.header {
-  margin-bottom: var(--spacing-300);
-}
-
-.stepHeader {
-  text-align: center;
-  padding: 0 var(--spacing-400);
-}
-
-.stepTitle {
-  @include section-title;
-}
-
-.stepSubtitle {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  margin: var(--spacing-100) 0 0;
-  line-height: var(--line-height-300);
-}
-
-.sections {
-  @include stack(var(--spacing-600));
-
-  flex: 1;
-}
-
 .section {
   @include stack(var(--spacing-300));
 }
 
+// The same label the shared fields draw, so the two chip groups and the select read as one form.
 .sectionLabel {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--text-strong);
+  @include field-label;
+
   margin: 0;
 }
 
-.select {
-  width: 100%;
-  min-height: var(--min-touch-target);
-  padding: var(--spacing-200) var(--spacing-300);
-  border: var(--border-width-hairline) solid var(--border-control);
-  border-radius: var(--radius-control);
-  background: var(--surface-raised);
-  color: var(--text-strong);
-  font-size: var(--font-size-700);
-  cursor: pointer;
-  appearance: auto;
-
-  &:focus-visible {
-    @include field-focus;
-  }
-
-  // Hover darkens the border one step (it used to lighten to neutral-500).
-  @include field-border;
-
+// A state name is short: the select does not run the card's whole width from md.
+.state {
   @include breakpoint(md) {
     max-width: var(--dimension-lg);
-  }
-}
-
-.footer {
-  @include sticky-card-footer;
-
-  @include breakpoint(md) {
-    padding-top: var(--spacing-700);
   }
 }

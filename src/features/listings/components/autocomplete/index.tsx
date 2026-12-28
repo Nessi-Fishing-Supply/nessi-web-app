@@ -22,7 +22,7 @@ export default function Autocomplete({
   if (!isOpen || suggestions.length === 0) return null;
 
   return (
-    <ul className={styles.list} id={listId} role="listbox" aria-label="Search suggestions">
+    <ul className={styles.list} id={listId} role="listbox" aria-label="Search Suggestions">
       {suggestions.map((suggestion, index) => (
         <li
           key={`${suggestion.type}-${suggestion.term}`}

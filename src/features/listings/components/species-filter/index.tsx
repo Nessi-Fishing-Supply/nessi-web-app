@@ -16,7 +16,7 @@ export default function SpeciesFilter({ selected, onChange, counts }: SpeciesFil
 
   return (
     <FilterOptionList
-      legend="Filter by species"
+      legend="Filter by Species"
       options={SPECIES_LIST}
       selected={selected}
       onChange={onChange}

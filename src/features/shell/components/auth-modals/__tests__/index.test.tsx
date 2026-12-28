@@ -94,7 +94,7 @@ describe('AuthModals — rendering', () => {
   it('renders the plain Sign in dialog from the store when there is no reason', () => {
     render(<AuthModals />);
     act(() => useAuthModalStore.getState().openLogin());
-    expect(screen.getByRole('dialog', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Sign In' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^create an account$/i })).toBeInTheDocument();
   });
 
@@ -106,7 +106,7 @@ describe('AuthModals — rendering', () => {
         .openLogin({ reason: 'message-seller', subject: 'Osprey Tackle' }),
     );
     expect(
-      screen.getByRole('dialog', { name: 'Sign in to message Osprey Tackle' }),
+      screen.getByRole('dialog', { name: 'Sign In to Message Osprey Tackle' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/ask about condition or shipping/i)).toBeInTheDocument();
   });
@@ -137,7 +137,7 @@ describe('AuthModals — rendering', () => {
   it('renders the Create an account dialog with the invite token', () => {
     render(<AuthModals />);
     act(() => useAuthModalStore.getState().openRegister('tok'));
-    expect(screen.getByRole('dialog', { name: 'Create an account' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Create an Account' })).toBeInTheDocument();
     expect(screen.getByTestId('register-form')).toHaveAttribute('data-invite', 'tok');
   });
 
@@ -255,7 +255,7 @@ describe('AuthModals — register success', () => {
     fireEvent.click(screen.getByRole('button', { name: 'invite-accepted-then-success' }));
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: "You've joined Reel Deals",
+      message: "You've Joined Reel Deals",
       description: 'You now have access to this shop.',
     });
     expect(nav.push).toHaveBeenCalledTimes(1);

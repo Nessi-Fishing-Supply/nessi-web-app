@@ -1,25 +1,24 @@
 @use '@/styles/ds' as *;
 
-.card {
-  background: var(--surface-overlay);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-200);
-  padding: var(--spacing-300) var(--spacing-400);
+// Invitations, as a block inside the Members settings section, under the roster.
 
-  @include breakpoint(md) {
-    padding: var(--spacing-400) var(--spacing-600);
-  }
+.block {
+  @include stack(var(--spacing-300));
+  @include hairline(top);
+
+  padding-top: var(--spacing-400);
 }
 
 .heading {
-  @include section-title;
+  @include micro-label;
 
-  margin: 0 0 var(--spacing-400);
+  margin: 0;
+  color: var(--text-secondary);
 }
 
 .stateMessage {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
 }
 
@@ -31,17 +30,25 @@
 .inviteRow {
   @include stack(var(--spacing-300));
 
-  padding: var(--spacing-300) 0;
-  border-bottom: var(--hairline);
+  padding-block: var(--spacing-300);
 
-  &:last-child {
-    border-bottom: none;
+  & + & {
+    @include hairline(top);
   }
 
-  @include breakpoint(sm) {
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  @include breakpoint(md) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    gap: var(--spacing-400);
   }
 }
 
@@ -53,11 +60,10 @@
 }
 
 .inviteEmail {
-  @include truncate;
-
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-500);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .inviteMeta {
@@ -65,48 +71,11 @@
 }
 
 .inviteTime {
-  font-size: var(--font-size-300);
-  color: var(--text-secondary);
+  @include meta-text(var(--font-size-500));
 }
 
 .inviteActions {
-  @include cluster(var(--spacing-200));
+  @include cluster(var(--spacing-200), $wrap: true);
 
   flex-shrink: 0;
-
-  button {
-    min-width: var(--min-touch-target);
-    min-height: var(--min-touch-target);
-  }
-}
-
-// Modals
-
-.confirmModal {
-  padding: var(--spacing-400);
-}
-
-.confirmMessage {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  line-height: var(--line-height-300);
-  margin: 0 0 var(--spacing-400);
-}
-
-.confirmActions {
-  @include stack(var(--spacing-200));
-
-  button {
-    min-height: var(--min-touch-target);
-    width: 100%;
-  }
-
-  @include breakpoint(sm) {
-    flex-direction: row;
-    justify-content: flex-end;
-
-    button {
-      width: auto;
-    }
-  }
 }

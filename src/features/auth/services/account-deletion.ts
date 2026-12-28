@@ -6,7 +6,7 @@
  * 2. The auth user is deleted. Everything in the database happens inside that one delete: the
  *    member row cascades, `handle_member_deletion()` takes the member's listings down and releases
  *    slugs, and orders / reviews / disputes keep their rows with the member's id set to null
- *    ("Former member"). If it fails, nothing has changed.
+ *    ("Former Member"). If it fails, nothing has changed.
  * 3. Storage is cleaned up afterwards, best-effort (the Storage API cannot join a transaction).
  *    Paths are collected before step 2, because the rows that locate them (messages, shops)
  *    are gone after it.

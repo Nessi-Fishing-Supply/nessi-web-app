@@ -1,5 +1,5 @@
 /// <reference types="@testing-library/jest-dom" />
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RECENT_SEARCHES_STORAGE_KEY } from '@/features/listings/hooks/use-recent-searches';
@@ -20,7 +20,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const getAutocompleteSuggestions = vi.hoisted(() => vi.fn());
-vi.mock('@/features/listings/services/search', () => ({ getAutocompleteSuggestions }));
+vi.mock('@/features/listings/services/autocomplete', () => ({ getAutocompleteSuggestions }));
 
 function renderSearch() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -43,8 +43,20 @@ function expandSearch() {
 }
 
 function getInput() {
-  return screen.getByRole('combobox', { name: 'Search fishing gear' });
+  return screen.getByRole('combobox', { name: 'Search Fishing Gear' });
 }
+
+// The popup's code is split out of the shell (next/dynamic) and arrives a tick after it is first
+// asked for. Load it once up front, as an idle page has, so every test below sees the popup the
+// moment it opens whether it runs with the others or alone.
+beforeAll(async () => {
+  getAutocompleteSuggestions.mockResolvedValue([]);
+  renderSearch();
+  expandSearch();
+  fireEvent.focus(getInput());
+  await screen.findByRole('heading', { name: 'Categories' });
+  cleanup();
+});
 
 beforeEach(() => {
   cleanup();
@@ -74,7 +86,7 @@ describe('SiteSearch', () => {
 
   it('renders a search landmark with a collapsed icon toggle and no field', () => {
     renderSearch();
-    expect(screen.getByRole('search', { name: 'Site search' })).toBeInTheDocument();
+    expect(screen.getByRole('search', { name: 'Site Search' })).toBeInTheDocument();
     const toggle = getToggle();
     expect(toggle).toHaveAttribute('type', 'button');
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -146,7 +158,7 @@ describe('SiteSearch', () => {
     fireEvent.focus(input);
     expect(input).toHaveAttribute('aria-expanded', 'true');
     fireEvent.change(input, { target: { value: 'braid line' } });
-    fireEvent.submit(screen.getByRole('search', { name: 'Site search' }));
+    fireEvent.submit(screen.getByRole('search', { name: 'Site Search' }));
     expect(nav.push).toHaveBeenCalledWith('/search?q=braid%20line');
     expect(JSON.parse(localStorage.getItem(RECENT_SEARCHES_STORAGE_KEY) ?? '[]')).toEqual([
       'braid line',
@@ -160,7 +172,7 @@ describe('SiteSearch', () => {
     renderSearch();
     expandSearch();
     fireEvent.change(getInput(), { target: { value: 'a' } });
-    fireEvent.submit(screen.getByRole('search', { name: 'Site search' }));
+    fireEvent.submit(screen.getByRole('search', { name: 'Site Search' }));
     expect(nav.push).not.toHaveBeenCalled();
   });
 
@@ -192,7 +204,7 @@ describe('SiteSearch', () => {
     expandSearch();
     fireEvent.change(getInput(), { target: { value: 'rod' } });
 
-    const submit = screen.getByRole('button', { name: 'Submit search' });
+    const submit = screen.getByRole('button', { name: 'Submit Search' });
     submit.focus();
     fireEvent.keyDown(submit, { key: 'Escape' }); // stage 1 — popup is open, so it closes
     fireEvent.keyDown(submit, { key: 'Escape' }); // stage 2 — retracts the row
@@ -405,7 +417,7 @@ describe('SiteSearch', () => {
 
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     expect(input).toHaveAttribute('aria-activedescendant', 'desktop-search-suggestions-option-0');
-    fireEvent.submit(screen.getByRole('search', { name: 'Site search' }));
+    fireEvent.submit(screen.getByRole('search', { name: 'Site Search' }));
     expect(nav.push).toHaveBeenCalledWith('/search?q=rod%20holder');
   });
 
@@ -432,7 +444,7 @@ describe('SiteSearch', () => {
     expandSearch();
     const input = getInput();
     fireEvent.change(input, { target: { value: 'lures' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Search' }));
     expect(input).toHaveValue('');
   });
 
@@ -440,7 +452,7 @@ describe('SiteSearch', () => {
     const { container } = renderSearch();
     expandSearch();
     fireEvent.focus(getInput());
-    expect(container.querySelectorAll('[aria-label="Search suggestions"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[aria-label="Search Suggestions"]')).toHaveLength(1);
   });
 
   it('collapses without stealing focus when the route changes for a reason other than this search', () => {

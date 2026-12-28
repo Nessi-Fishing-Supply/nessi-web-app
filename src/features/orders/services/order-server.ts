@@ -13,7 +13,7 @@ import { blockedListingIdsForBuyer } from '@/features/blocks/services/trade-acce
 
 const ORDER_WITH_LISTING_SELECT = `
   *,
-  listing:listings(title, cover_photo_url, location_city, location_state, shop:shops(shop_name, slug)),
+  listing:listings(title, cover_photo_url, cover_focal_x, cover_focal_y, location_city, location_state, shop:shops(shop_name, slug)),
   buyer:members!orders_buyer_id_fkey(first_name, last_name, avatar_url),
   seller:members!orders_seller_id_fkey(first_name, last_name, avatar_url, slug, stripe_account_id),
   disputes:order_disputes(id, reason, description, status, created_at)

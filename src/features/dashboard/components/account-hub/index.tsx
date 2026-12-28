@@ -67,10 +67,10 @@ function errorAction(queries: UseQueryResult<unknown>[]): { label: string; onCli
     (q) => q.error instanceof FetchError && (q.error as FetchError).status === 401,
   );
   if (unauthorized) {
-    return { label: 'Sign in again', onClick: () => useAuthModalStore.getState().openLogin() };
+    return { label: 'Sign In Again', onClick: () => useAuthModalStore.getState().openLogin() };
   }
   return {
-    label: 'Try again',
+    label: 'Try Again',
     onClick: () => {
       queries.forEach((q) => {
         if (q.isError) void q.refetch();
@@ -81,12 +81,12 @@ function errorAction(queries: UseQueryResult<unknown>[]): { label: string; onCli
 
 function memberTiles(stats: HubStats): HubKpiTile[] {
   return [
-    { id: 'active', label: 'Active listings', value: formatCount(stats.activeListings) },
+    { id: 'active', label: 'Active Listings', value: formatCount(stats.activeListings) },
     toDoTile(stats),
-    { id: 'held', label: 'Held for you', value: formatPriceExact(stats.heldCents) },
+    { id: 'held', label: 'Held for You', value: formatPriceExact(stats.heldCents) },
     {
       id: 'sales-month',
-      label: 'Sales this month',
+      label: 'Sales This Month',
       value: formatCount(stats.salesThisMonth),
       trend: stats.salesTrend ?? undefined,
     },
@@ -97,10 +97,10 @@ function memberTiles(stats: HubStats): HubKpiTile[] {
 function toDoTile(stats: HubStats): HubKpiTile {
   const label =
     stats.toHandOver > 0 && stats.toShip === 0
-      ? 'To hand over'
+      ? 'To Hand Over'
       : stats.toHandOver > 0
-        ? 'To ship or hand over'
-        : 'To ship';
+        ? 'To Ship or Hand Over'
+        : 'To Ship';
   return {
     id: 'to-ship',
     label,
@@ -123,7 +123,7 @@ function salesBadge(stats: HubStats) {
 function shopSalesTiles(stats: HubStats): HubKpiTile[] {
   return [
     toDoTile(stats),
-    { id: 'in-progress', label: 'In progress', value: formatCount(stats.withBuyer) },
+    { id: 'in-progress', label: 'In Progress', value: formatCount(stats.withBuyer) },
     { id: 'held', label: 'Held', value: formatPriceExact(stats.heldCents) },
     { id: 'released', label: 'Released', value: formatPriceExact(stats.releasedCents) },
   ];
@@ -133,7 +133,7 @@ function shopTiles(stats: HubStats): HubKpiTile[] {
   return [
     { id: 'active', label: 'Active', value: formatCount(stats.activeListings) },
     { id: 'drafts', label: 'Drafts', value: formatCount(stats.draftListings) },
-    { id: 'views', label: 'Total views', value: formatCount(stats.totalViews) },
+    { id: 'views', label: 'Total Views', value: formatCount(stats.totalViews) },
     { id: 'watchers', label: 'Watchers', value: formatCount(stats.totalWatchers) },
   ];
 }
@@ -189,7 +189,7 @@ function buyingActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
     {
       id: 'account',
       icon: <HiOutlineUserCircle />,
-      label: 'Account settings',
+      label: 'Account Settings',
       href: '/dashboard/account',
     },
   ];
@@ -273,7 +273,7 @@ function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
     actions.push({
       id: 'roles',
       icon: <HiOutlineShieldCheck />,
-      label: 'Roles & permissions',
+      label: 'Roles & Permissions',
       href: '/dashboard/shop/roles',
       badge: pending,
       badgeLabel: pending ? `${pending} pending invites` : undefined,
@@ -283,7 +283,7 @@ function shopActions(s: HubSummary, stats: HubStats): HubQuickAction[] {
     actions.push({
       id: 'shop-settings',
       icon: <HiOutlineCog />,
-      label: 'Shop settings',
+      label: 'Shop Settings',
       href: '/dashboard/shop/settings',
     });
   }
@@ -359,7 +359,7 @@ export default function AccountHub({ serverContext }: AccountHubProps = {}) {
   const sellingSection = isMemberCtx && isSeller && (
     <section className={styles.section} aria-labelledby="hub-selling-title">
       <h2 id="hub-selling-title" className={styles.sectionTitle}>
-        Your selling
+        Your Selling
       </h2>
       {summaryError ? (
         <ErrorState
@@ -374,7 +374,7 @@ export default function AccountHub({ serverContext }: AccountHubProps = {}) {
         <div className={styles.emptySeller}>
           <p className={styles.emptyText}>Your gear is waiting for its first listing.</p>
           <Button variant="primary" loading={sellBusy} onClick={() => onSell()}>
-            Create your first listing
+            Create Your First Listing
           </Button>
         </div>
       )}
@@ -392,7 +392,7 @@ export default function AccountHub({ serverContext }: AccountHubProps = {}) {
   const buyingSection = isMemberCtx && (
     <section className={styles.section} aria-labelledby="hub-buying-title">
       <h2 id="hub-buying-title" className={styles.sectionTitle}>
-        Your buying
+        Your Buying
       </h2>
       {summaryError ? (
         <ErrorState
@@ -417,9 +417,9 @@ export default function AccountHub({ serverContext }: AccountHubProps = {}) {
             <InlineBanner
               variant="info"
               announce="none"
-              title="Finish setting up your profile"
+              title="Finish Setting Up Your Profile"
               description="Add your fishing identity so buyers and sellers know who they're dealing with."
-              action={{ label: 'Continue setup', onClick: () => router.push('/onboarding') }}
+              action={{ label: 'Continue Setup', onClick: () => router.push('/onboarding') }}
             />
           )}
           <MemberCompleteness member={member} />
@@ -448,7 +448,7 @@ export default function AccountHub({ serverContext }: AccountHubProps = {}) {
             <>
               <section className={styles.section} aria-labelledby="hub-kpis-title">
                 <h2 id="hub-kpis-title" className={styles.sectionTitle}>
-                  Shop performance
+                  Shop Performance
                 </h2>
                 {summaryError ? (
                   <ErrorState
@@ -465,7 +465,7 @@ export default function AccountHub({ serverContext }: AccountHubProps = {}) {
               </section>
               <section className={styles.section} aria-labelledby="hub-actions-title">
                 <h2 id="hub-actions-title" className={styles.sectionTitle}>
-                  Quick actions
+                  Quick Actions
                 </h2>
                 <HubQuickActions actions={shopActions(summary, stats)} />
               </section>
@@ -485,7 +485,7 @@ export default function AccountHub({ serverContext }: AccountHubProps = {}) {
           />
 
           {isMemberCtx && !isSeller && (
-            <section aria-label="Start selling">
+            <section aria-label="Start Selling">
               <StartSellingCta onStartSelling={openSellerOnboarding} />
             </section>
           )}
@@ -514,7 +514,7 @@ export default function AccountHub({ serverContext }: AccountHubProps = {}) {
 
       <SettingsRow
         type="nav"
-        label="Sign out"
+        label="Sign Out"
         onClick={() => void logout()}
         className={styles.logoutRow}
       />

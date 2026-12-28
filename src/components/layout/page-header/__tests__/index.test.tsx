@@ -40,21 +40,21 @@ describe('PageHeader', () => {
   });
 
   it('renders a back link instead of a button when backHref is given', () => {
-    render(<PageHeader backHref="/dashboard" backLabel="Back to account" />);
-    const link = screen.getByRole('link', { name: 'Back to account' });
+    render(<PageHeader backHref="/dashboard" backLabel="Back to Account" />);
+    const link = screen.getByRole('link', { name: 'Back to Account' });
     expect(link).toHaveAttribute('href', '/dashboard');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('uses backLabel as the name of the button variant', () => {
-    render(<PageHeader onBack={vi.fn()} backLabel="Back to home" />);
-    expect(screen.getByRole('button', { name: 'Back to home' })).toBeInTheDocument();
+    render(<PageHeader onBack={vi.fn()} backLabel="Back to Home" />);
+    expect(screen.getByRole('button', { name: 'Back to Home' })).toBeInTheDocument();
   });
 
   it('renders the title as a paragraph when titleAs="p"', () => {
-    render(<PageHeader onBack={vi.fn()} title="Inbox" titleAs="p" />);
+    render(<PageHeader onBack={vi.fn()} title="Messages" titleAs="p" />);
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
-    expect(screen.getByText('Inbox').tagName).toBe('P');
+    expect(screen.getByText('Messages').tagName).toBe('P');
   });
 
   it('renders a div root (no banner landmark) when as="div"', () => {

@@ -338,6 +338,8 @@ export type Database = {
       listing_photos: {
         Row: {
           created_at: string
+          focal_x: number
+          focal_y: number
           id: string
           image_url: string
           listing_id: string
@@ -347,6 +349,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          focal_x?: number
+          focal_y?: number
           id?: string
           image_url: string
           listing_id: string
@@ -355,6 +359,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          focal_x?: number
+          focal_y?: number
           id?: string
           image_url?: string
           listing_id?: string
@@ -377,6 +383,8 @@ export type Database = {
           attributes: Json
           category: Database["public"]["Enums"]["listing_category"]
           condition: Database["public"]["Enums"]["listing_condition"]
+          cover_focal_x: number
+          cover_focal_y: number
           cover_photo_url: string | null
           created_at: string
           deleted_at: string | null
@@ -415,6 +423,8 @@ export type Database = {
           attributes?: Json
           category: Database["public"]["Enums"]["listing_category"]
           condition: Database["public"]["Enums"]["listing_condition"]
+          cover_focal_x?: number
+          cover_focal_y?: number
           cover_photo_url?: string | null
           created_at?: string
           deleted_at?: string | null
@@ -452,6 +462,8 @@ export type Database = {
           attributes?: Json
           category?: Database["public"]["Enums"]["listing_category"]
           condition?: Database["public"]["Enums"]["listing_condition"]
+          cover_focal_x?: number
+          cover_focal_y?: number
           cover_photo_url?: string | null
           created_at?: string
           deleted_at?: string | null
@@ -1922,6 +1934,52 @@ export type Database = {
         Args: { p_listing_ids: string[] }
         Returns: { listing_id: string; reserved_until: string }[]
       }
+      listings_by_state_order: {
+        Args: { search_query?: string; state_order: string[] }
+        Returns: {
+          brand: string | null
+          category: Database["public"]["Enums"]["listing_category"]
+          condition: Database["public"]["Enums"]["listing_condition"]
+          cover_focal_x: number
+          cover_focal_y: number
+          cover_photo_url: string | null
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          favorite_count: number
+          id: string
+          inquiry_count: number
+          is_featured: boolean
+          is_visible: boolean
+          location_city: string | null
+          location_state: string | null
+          member_id: string | null
+          model: string | null
+          price_cents: number
+          published_at: string | null
+          quantity: number
+          search_vector: unknown
+          seller_id: string
+          shipping_paid_by:
+            | Database["public"]["Enums"]["shipping_paid_by"]
+            | null
+          shipping_price_cents: number | null
+          shop_id: string | null
+          sold_at: string | null
+          status: Database["public"]["Enums"]["listing_status"]
+          title: string
+          updated_at: string
+          view_count: number
+          watcher_count: number
+          weight_oz: number | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "listings"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       open_order_dispute: {
         Args: {
           p_description: string
@@ -1956,6 +2014,8 @@ export type Database = {
           brand: string | null
           category: Database["public"]["Enums"]["listing_category"]
           condition: Database["public"]["Enums"]["listing_condition"]
+          cover_focal_x: number
+          cover_focal_y: number
           cover_photo_url: string | null
           created_at: string
           deleted_at: string | null
@@ -1996,6 +2056,16 @@ export type Database = {
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      suggest_search_terms: {
+        Args: { q: string }
+        Returns: {
+          category: string
+          distance: number
+          ordinal: number
+          suggestion: string
+          word: string
+        }[]
+      }
     }
     Enums: {
       flag_reason:

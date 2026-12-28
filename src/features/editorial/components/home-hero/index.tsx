@@ -9,6 +9,8 @@ import styles from './home-hero.module.scss';
 interface HomeHeroProps {
   listing: ListingWithPhotos;
   image: string;
+  /** The photo's focal point (`photoFocus`); absent when it is the center. */
+  focus?: { x: number; y: number };
   /** False when the fallback rule picked this listing rather than an editor flagging it. */
   isFeatured: boolean;
 }
@@ -23,7 +25,7 @@ interface HomeHeroProps {
  * The title splits across two lines with the second in italic, mirroring the DS's
  * "Built for the / water's edge." treatment: brand voice, not decoration.
  */
-export default function HomeHero({ listing, image, isFeatured }: HomeHeroProps) {
+export default function HomeHero({ listing, image, focus, isFeatured }: HomeHeroProps) {
   const [head, ...tail] = splitTitle(listing.title);
   const place =
     listing.location_city && listing.location_state
@@ -41,7 +43,10 @@ export default function HomeHero({ listing, image, isFeatured }: HomeHeroProps) 
         sizes="100vw"
         className={styles.photo}
         data-lcp="home-hero"
-        style={{ objectFit: 'cover' }}
+        style={{
+          objectFit: 'cover',
+          ...(focus && { objectPosition: `${focus.x}% ${focus.y}%` }),
+        }}
       />
       {/* Plateau-then-fade, never `to top`. A to-top gradient reaches full strength only at the
           very bottom edge, and this copy sits well above it — the exact structural mistake that
@@ -74,7 +79,7 @@ export default function HomeHero({ listing, image, isFeatured }: HomeHeroProps) 
         <div className={styles.footer}>
           {listing.seller ? <span className={styles.seller}>{listing.seller.name}</span> : null}
           <Button href={`/listing/${listing.id}`} variant="secondary">
-            View listing
+            View Listing
           </Button>
         </div>
       </Container>

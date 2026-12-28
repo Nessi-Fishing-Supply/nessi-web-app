@@ -15,18 +15,13 @@
   text-align: center;
 }
 
-/* Decorative, half opacity, so it carries no contrast obligation — the DS's 404 glyph. */
+/* The illustration's frame: the bare-hook doodle, at the empty state's size and line weight. */
 .icon {
-  display: inline-flex;
-  color: var(--text-brand);
-  font-size: var(--font-size-1600);
-  opacity: var(--opacity-faint);
+  --art-line: calc(var(--border-width-strong) * 1.25);
 
-  > svg {
-    display: block;
-    width: 1em;
-    height: 1em;
-  }
+  display: block;
+  width: var(--size-thumb-xl);
+  height: var(--size-thumb-xl);
 }
 
 .eyebrow {

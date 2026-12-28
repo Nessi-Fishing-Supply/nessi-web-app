@@ -63,7 +63,7 @@ describe('RecentSearches', () => {
 
   it('clears all on click', () => {
     const { props } = renderList();
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear All' }));
     expect(props.onClearAll).toHaveBeenCalledTimes(1);
   });
 });

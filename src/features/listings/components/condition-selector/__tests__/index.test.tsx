@@ -14,7 +14,7 @@ describe('ConditionSelector', () => {
 
     const radios = screen.getAllByRole('radio');
     expect(radios).toHaveLength(CONDITION_TIERS.length);
-    expect(screen.getByRole('radiogroup', { name: 'Select item condition' })).toHaveAttribute(
+    expect(screen.getByRole('radiogroup', { name: 'Select Item Condition' })).toHaveAttribute(
       'aria-required',
       'true',
     );
@@ -50,7 +50,7 @@ describe('ConditionSelector', () => {
     const onChange = vi.fn();
     render(<ConditionSelector value={null} onChange={onChange} />);
 
-    fireEvent.click(screen.getByRole('radio', { name: /Like new/ }));
+    fireEvent.click(screen.getByRole('radio', { name: /Like New/ }));
     expect(onChange).toHaveBeenCalledWith('like_new');
   });
 

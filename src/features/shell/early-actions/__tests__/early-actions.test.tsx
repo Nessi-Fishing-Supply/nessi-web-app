@@ -30,7 +30,7 @@ function Island({ actionKey, onReplay }: { actionKey: string; onReplay: () => vo
   const { earlyActionProps } = useEarlyAction(actionKey, onReplay);
   return (
     <button type="button" {...earlyActionProps}>
-      Make an offer
+      Make an Offer
     </button>
   );
 }
@@ -49,13 +49,13 @@ describe('early actions: taps made before the page is interactive', () => {
   });
 
   it('marks the tapped control pressed at once', () => {
-    const button = serverButton('make-offer:abc', 'Make an offer');
+    const button = serverButton('make-offer:abc', 'Make an Offer');
     button.click();
     expect(button).toHaveAttribute('data-early-pressed', 'true');
   });
 
   it('replays the tap exactly once when the island mounts', () => {
-    serverButton('make-offer:abc', 'Make an offer').click();
+    serverButton('make-offer:abc', 'Make an Offer').click();
     const replay = vi.fn();
     render(<Island actionKey="make-offer:abc" onReplay={replay} />);
     expect(replay).toHaveBeenCalledTimes(1);
@@ -74,7 +74,7 @@ describe('early actions: taps made before the page is interactive', () => {
   });
 
   it('never replays a tap older than the limit, and drops its pressed look', () => {
-    const button = serverButton('make-offer:abc', 'Make an offer');
+    const button = serverButton('make-offer:abc', 'Make an Offer');
     button.click();
     act(() => {
       vi.advanceTimersByTime(EARLY_ACTION_MAX_AGE_MS + 1);
@@ -86,7 +86,7 @@ describe('early actions: taps made before the page is interactive', () => {
   });
 
   it('is superseded when the shopper taps something else afterwards', () => {
-    const offer = serverButton('make-offer:abc', 'Make an offer');
+    const offer = serverButton('make-offer:abc', 'Make an Offer');
     offer.click();
     const other = document.createElement('a');
     other.href = '#';
@@ -101,7 +101,7 @@ describe('early actions: taps made before the page is interactive', () => {
   });
 
   it('keeps only the latest early tap', () => {
-    serverButton('make-offer:abc', 'Make an offer').click();
+    serverButton('make-offer:abc', 'Make an Offer').click();
     serverButton('add-to-cart:abc', 'Add to cart').click();
     expect(takeEarlyAction('make-offer:abc')).toBe(false);
   });
@@ -116,7 +116,7 @@ describe('early actions: taps made before the page is interactive', () => {
   });
 
   it('is not replayed on another page', () => {
-    serverButton('make-offer:abc', 'Make an offer').click();
+    serverButton('make-offer:abc', 'Make an Offer').click();
     window.history.replaceState(null, '', '/listing/other');
     const replay = vi.fn();
     render(<Island actionKey="make-offer:abc" onReplay={replay} />);
@@ -124,7 +124,7 @@ describe('early actions: taps made before the page is interactive', () => {
   });
 
   it('is cleared when the page is left, and when it comes back from the back-forward cache', () => {
-    const button = serverButton('make-offer:abc', 'Make an offer');
+    const button = serverButton('make-offer:abc', 'Make an Offer');
     button.click();
     window.dispatchEvent(new Event('pagehide'));
     expect(takeEarlyAction('make-offer:abc')).toBe(false);
@@ -138,7 +138,7 @@ describe('early actions: taps made before the page is interactive', () => {
   });
 
   it('captures keyboard activation (Enter or Space on the focused control) the same way', () => {
-    const button = serverButton('make-offer:abc', 'Make an offer');
+    const button = serverButton('make-offer:abc', 'Make an Offer');
     button.focus();
     button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     expect(button).toHaveAttribute('data-early-pressed', 'true');

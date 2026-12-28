@@ -30,7 +30,7 @@ export function orderDisputed({
       : `A dispute has been filed by the buyer on your sale of <strong>${safeTitle}</strong>. Your payment is on hold while our team reviews it, and we will email you with next steps.`;
 
   const body = `
-    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">A dispute has been filed</h2>
+    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">A Dispute Has Been Filed</h2>
     <p style="margin: 0 0 24px; color: #374151; font-size: 16px; line-height: 1.6;">
       Hi ${safeName}, ${bodyMessage}
     </p>
@@ -39,7 +39,7 @@ export function orderDisputed({
       <tr>
         <td style="border-radius: 6px; background-color: #2563eb;">
           <a href="${orderUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 6px; background-color: #2563eb;">
-            View order
+            View Order
           </a>
         </td>
       </tr>

@@ -12,138 +12,14 @@
   @include section-title;
 }
 
-.label {
-  display: block;
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-500);
-  color: var(--text-strong);
-  margin-bottom: var(--spacing-200);
+// The shared field's own bottom margin is the section's gap to give.
+.priceField > * {
+  margin-bottom: 0;
 }
 
-.fieldGroup {
-  @include stack(null);
-}
-
-// Price input
-
-.priceInputWrapper {
-  @include cluster(0);
-
-  border: var(--border-width-hairline) solid var(--border-control);
-  border-radius: var(--radius-control);
-
-  // Matches the shared Input/Select/TextArea field fill.
-  background-color: var(--surface-overlay);
-  overflow: hidden;
-  transition: border-color var(--duration-200) var(--easing-out);
-
-  &:focus-within {
-    @include field-focus;
-  }
-
-  &.inputError {
-    border-color: var(--border-error);
-
-    &:focus-within {
-      @include field-focus(error);
-    }
-  }
-}
-
-.currencyPrefix {
-  padding: var(--spacing-300) var(--spacing-200) var(--spacing-300) var(--spacing-400);
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-600);
-
-  // The currency symbol is read as part of the price, so it clears 4.5:1 like the price does:
-  // neutral-500 is 2.53:1 on --surface-overlay, --text-secondary is 7.63:1.
-  color: var(--text-secondary);
-  line-height: var(--line-height-none);
-  user-select: none;
-}
-
-.priceInput {
-  flex: 1;
-  border: none;
-  outline: none;
-  padding: var(--spacing-300) var(--spacing-400) var(--spacing-300) var(--spacing-100);
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-600);
-  color: var(--text-primary);
-  background: transparent;
-  min-width: 0;
-  line-height: var(--line-height-none);
-
-  // neutral-400 measured under 2:1 here; placeholders use the secondary text ink (A-S6).
-  &::placeholder {
-    color: var(--text-secondary);
-  }
-}
-
-.errorText {
-  @include field-error;
-}
-
-// Fee calculator card
-
-.feeCard {
-  @include stack(var(--spacing-200));
-
-  // neutral-100 is 1.006:1 against the --surface-overlay wizard body — this card had no visible
-  // fill at all. A fee breakdown is a recessed information block, so it takes the step DOWN the
-  // sand ramp: --surface-raised.
-  @include surface-card($border: true);
-}
-
-.feeRow {
-  @include section-header(null);
-}
-
-.feeRowNet {
-  @include hairline(top);
-
-  padding-top: var(--spacing-200);
-}
-
-.feeLabel {
-  font-size: var(--font-size-700);
-
-  // neutral-600 is 3.95:1 on the --surface-raised fee card, under the 4.5:1 floor; neutral-700 is
-  // 7.01:1. This is the seller's own money, so it is read, not glanced at.
-  color: var(--text-secondary);
-}
-
-.feeValue {
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-500);
-  color: var(--text-strong);
-}
-
-.feeValueNet {
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-700);
-  color: var(--text-brand);
-}
-
-.feeComparison {
-  @include cluster(var(--spacing-100), $wrap: true);
-  @include hairline(top);
-
-  padding-top: var(--spacing-200);
-  margin-top: var(--spacing-100);
-}
-
-.feeComparisonLabel {
-  @include micro-label;
-
-  // neutral-500 is 2.33:1 on the --surface-raised fee card; --text-secondary is 7.01:1.
-  color: var(--text-secondary);
-  width: 100%;
-}
-
-.feeComparisonItem {
-  // neutral-500 is 2.33:1 on the --surface-raised fee card; --text-secondary is 7.01:1.
-  @include meta-text(var(--font-size-200));
+// The fee breakdown, its comparison and the one line about where the money waits.
+.fees {
+  @include stack(var(--spacing-400));
 }
 
 // Shipping toggle
@@ -165,7 +41,7 @@
 
   flex: 1;
   align-items: flex-start;
-  border: var(--border-width-strong) solid var(--border-default);
+  border: var(--hairline);
   cursor: pointer;
   text-align: left;
   min-height: var(--min-touch-target);
@@ -179,12 +55,11 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  // The selected fill used to be --color-surface-100 — the wizard body's own value, and lighter
-  // than the unselected card, so the selected option would have read as a hole. The primary wash
-  // is the same one CategorySelector uses for its selected tile. It carries alpha, so it lands on
-  // the body behind the card (#e8e9e4), not on the card's own --surface-raised fill.
+  // The same selected state as CategorySelector's tile: the primary wash, and a second hairline
+  // drawn inside the border so the edge thickens to 2px without moving the text.
   &.shippingOptionSelected {
     border-color: var(--border-selected);
+    box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-selected);
     background-color: color-mix(in srgb, var(--fill-primary) 8%, transparent);
   }
 }

@@ -36,10 +36,10 @@ describe('WatchlistPage — empty state', () => {
     getWatchedListings.mockResolvedValue([]);
     render(<WatchlistPage />, { wrapper: createWrapper() });
 
-    const link = await screen.findByRole('link', { name: 'Browse gear' });
+    const link = await screen.findByRole('link', { name: 'Browse Gear' });
     expect(link).toHaveAttribute('href', '/search');
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Nothing saved yet' }),
+      screen.getByRole('heading', { level: 2, name: 'Nothing Saved Yet' }),
     ).toBeInTheDocument();
   });
 });

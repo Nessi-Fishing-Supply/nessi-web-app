@@ -290,7 +290,7 @@ export async function fulfillCheckoutPayment({
         dispatchNotification({
           userId,
           type: 'item_sold',
-          title: line.shopId ? `${line.seller.name} made a sale` : 'You made a sale',
+          title: line.shopId ? `${line.seller.name} Made a Sale` : 'You Made a Sale',
           body: `${line.title} sold for ${formatPriceExact(line.subtotalCents)}. ${soldNextStep(line.fulfillmentMethod ?? 'shipping')}`,
           data: { order_id: orderId, listing_id: line.listingId },
           link: notificationLinks.sellerOrder(orderId),

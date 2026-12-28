@@ -1,11 +1,39 @@
 @use '@/styles/ds' as *;
 
 .root {
-  @include stack(var(--spacing-700));
+  @include stack(var(--spacing-300));
 }
 
+.status {
+  margin: 0 0 var(--spacing-200);
+  font-size: var(--font-size-500);
+  color: var(--text-secondary);
+
+  strong {
+    color: var(--text-primary);
+    font-weight: var(--font-weight-600);
+  }
+}
+
+// One group is one card: a header that opens it, and the rows inside.
 .group {
-  @include stack(var(--spacing-300));
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.summary {
+  @include cluster(var(--spacing-300));
+  @include focus-ring;
+
+  min-height: var(--height-row);
+  padding: 0 var(--spacing-400);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+
+  @include breakpoint(md) {
+    padding: 0 var(--spacing-500);
+  }
 }
 
 .groupTitle {
@@ -18,19 +46,38 @@
   color: var(--text-secondary);
 }
 
+.count {
+  @include meta-text;
+
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 0;
+  padding: 0 var(--spacing-400) var(--spacing-300);
+  max-width: var(--measure-lg);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+
+  @include breakpoint(md) {
+    padding-inline: var(--spacing-500);
+  }
+}
+
 .list {
   @include list-reset;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-200) var(--spacing-600);
+  column-gap: var(--spacing-600);
+  padding: 0 var(--spacing-400) var(--spacing-300);
+  border-top: var(--hairline);
 
   @include breakpoint(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @include breakpoint(lg) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-inline: var(--spacing-500);
   }
 }
 
@@ -38,47 +85,69 @@
   @include cluster(var(--spacing-300));
 
   min-height: var(--min-touch-target);
+  border-bottom: var(--border-width-hairline) solid var(--border-faint);
+}
+
+.swatch,
+.swatchEmpty,
+.shadowBox,
+.radiusBox {
+  flex-shrink: 0;
+  width: var(--size-icon-600);
+  height: var(--size-icon-600);
 }
 
 .swatch {
-  flex-shrink: 0;
-  width: var(--size-icon-700);
-  height: var(--size-icon-700);
   border: var(--hairline);
   border-radius: var(--radius-200);
 }
 
-.box {
+// A value that is not a color on its own (a whole border, a width): the row keeps its alignment.
+.swatchEmpty {
+  border: var(--border-width-hairline) dashed var(--border-strong);
+  border-radius: var(--radius-200);
+}
+
+.shadowBox {
+  background: var(--surface-raised);
+  border-radius: var(--radius-200);
+}
+
+.radiusBox {
+  background: var(--surface-sunken);
+  border: var(--border-width-hairline) solid var(--border-strong);
+}
+
+// A spacing step drawn at its real length, clipped at the widest the column can show.
+.barTrack {
   flex-shrink: 0;
-  border: var(--border-width-hairline) dashed var(--border-control);
+  width: var(--size-thumb-md);
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: var(--spacing-200);
+  max-width: 100%;
+  background: var(--fill-primary);
   border-radius: var(--radius-100);
 }
 
 .name {
-  @include truncate;
-
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-family-mono);
-  font-size: var(--font-size-400);
+  font-size: var(--font-size-300);
   color: var(--text-primary);
 }
 
 .value {
+  @include truncate;
   @include meta-text;
 
-  margin-left: auto;
-  white-space: nowrap;
-}
-
-.specimens {
-  @include cluster(var(--spacing-400), $wrap: true);
-}
-
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-600);
-
-  @include breakpoint(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  flex: 1 1 0;
+  min-width: var(--size-thumb-sm);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

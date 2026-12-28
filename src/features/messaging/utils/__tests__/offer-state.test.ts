@@ -128,21 +128,21 @@ describe('a used, sold-elsewhere or lapsed accepted offer', () => {
     expect(acceptedOfferResolution(accepted(used), BUYER, 'sold', NOW)).toEqual({
       kind: 'bought',
       title: 'Bought at $80',
-      link: { href: '/dashboard/orders?orderId=order-9', label: 'View your order' },
+      link: { href: '/dashboard/orders?orderId=order-9', label: 'View Your Order' },
     });
     expect(acceptedOfferResolution(accepted(used), SELLER, 'sold', NOW)).toEqual({
       kind: 'sold',
       title: 'Sold at $80',
-      link: { href: '/dashboard/sales?orderId=order-9', label: 'View the sale' },
+      link: { href: '/dashboard/sales?orderId=order-9', label: 'View the Sale' },
     });
   });
 
   it('says plainly when the item sold to someone else, with no checkout', () => {
     const buyerView = acceptedOfferResolution(accepted(), BUYER, 'sold', NOW);
     expect(buyerView?.kind).toBe('sold_elsewhere');
-    expect(buyerView?.title).toBe('Sold to another buyer');
+    expect(buyerView?.title).toBe('Sold to Another Buyer');
     expect(acceptedOfferResolution(accepted(), SELLER, 'sold', NOW)?.title).toBe(
-      'Sold to another buyer',
+      'Sold to Another Buyer',
     );
     expect(offerRoleFor(accepted(), BUYER, NOW, 'sold')).toBe('none');
     expect(offerRoleFor(accepted(), SELLER, NOW, 'sold')).toBe('none');
@@ -152,15 +152,15 @@ describe('a used, sold-elsewhere or lapsed accepted offer', () => {
     const handMarked = accepted({ ended_reason: 'marked_sold' } as never);
     const buyerView = acceptedOfferResolution(handMarked, BUYER, 'sold', NOW);
     expect(buyerView?.kind).toBe('sold_elsewhere');
-    expect(buyerView?.title).toBe('Marked sold');
+    expect(buyerView?.title).toBe('Marked Sold');
     expect(buyerView?.detail).toBe('The seller marked this item sold.');
-    expect(acceptedOfferResolution(handMarked, SELLER, 'sold', NOW)?.title).toBe('Marked sold');
+    expect(acceptedOfferResolution(handMarked, SELLER, 'sold', NOW)?.title).toBe('Marked Sold');
   });
 
   it('says plainly when the listing was taken down, with no checkout', () => {
     const r = acceptedOfferResolution(accepted(), BUYER, 'unavailable', NOW);
     expect(r?.kind).toBe('unavailable');
-    expect(r?.title).toBe('No longer listed');
+    expect(r?.title).toBe('No Longer Listed');
     expect(offerRoleFor(accepted(), BUYER, NOW, 'unavailable')).toBe('none');
   });
 
@@ -168,7 +168,7 @@ describe('a used, sold-elsewhere or lapsed accepted offer', () => {
     const lapsed = accepted({ expires_at: later(-1) });
     expect(acceptedOfferResolution(lapsed, BUYER, 'available', NOW)).toMatchObject({
       kind: 'checkout_expired',
-      title: 'Offer expired',
+      title: 'Offer Expired',
       canOfferAgain: true,
     });
     expect(acceptedOfferResolution(lapsed, SELLER, 'available', NOW)).toMatchObject({
@@ -227,7 +227,7 @@ describe('offer outcome text: one source for the thread, the notifications and t
   it('gives the resolution card the same headline as the settled notification', () => {
     const accepted = offer({ status: 'accepted', expires_at: later(2) });
     expect(acceptedOfferResolution(accepted, BUYER, 'unavailable', NOW)?.title).toBe(
-      'No longer listed',
+      'No Longer Listed',
     );
   });
 });

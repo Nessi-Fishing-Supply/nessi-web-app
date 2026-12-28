@@ -5,6 +5,28 @@ export interface CropArea {
   height: number;
 }
 
+export interface CropOutput {
+  /** The file's MIME type. WebP by default; a browser that cannot encode it writes PNG. */
+  type?: string;
+  /** Encoder quality, 0–1. */
+  quality?: number;
+  /** Scale the crop down so neither edge is longer than this. Never scales up. */
+  maxEdge?: number;
+}
+
+/** The pixel size of a cropped image once `maxEdge` is applied. */
+export function croppedSize(area: Pick<CropArea, 'width' | 'height'>, maxEdge?: number) {
+  const width = Math.max(1, Math.round(area.width));
+  const height = Math.max(1, Math.round(area.height));
+  const longest = Math.max(width, height);
+  if (!maxEdge || longest <= maxEdge) return { width, height };
+  const scale = maxEdge / longest;
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
+}
+
 /**
  * Crops an image using canvas and returns the result as a Blob.
  * Works with both object URLs and remote URLs (if CORS allows).
@@ -12,8 +34,7 @@ export interface CropArea {
 export default async function cropImage(
   imageSrc: string,
   cropArea: CropArea,
-  outputType = 'image/webp',
-  quality = 0.9,
+  { type = 'image/webp', quality = 0.9, maxEdge }: CropOutput = {},
 ): Promise<Blob> {
   const image = await loadImage(imageSrc);
   const canvas = document.createElement('canvas');
@@ -23,8 +44,9 @@ export default async function cropImage(
     throw new Error('Couldn’t get canvas context');
   }
 
-  canvas.width = cropArea.width;
-  canvas.height = cropArea.height;
+  const size = croppedSize(cropArea, maxEdge);
+  canvas.width = size.width;
+  canvas.height = size.height;
 
   ctx.drawImage(
     image,
@@ -34,8 +56,8 @@ export default async function cropImage(
     cropArea.height,
     0,
     0,
-    cropArea.width,
-    cropArea.height,
+    size.width,
+    size.height,
   );
 
   return new Promise((resolve, reject) => {
@@ -47,7 +69,7 @@ export default async function cropImage(
           reject(new Error('Canvas toBlob failed'));
         }
       },
-      outputType,
+      type,
       quality,
     );
   });

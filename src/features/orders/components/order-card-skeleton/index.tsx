@@ -11,9 +11,7 @@ export default function OrderCardSkeleton({ count = 4 }: OrderCardSkeletonProps)
     <>
       {Array.from({ length: count }).map((_, index) => (
         <div key={index} className={styles.card} aria-hidden="true">
-          <span className={styles.thumbnail}>
-            <Skeleton height="100%" radius="sm" />
-          </span>
+          <span className={styles.thumbnail} />
           <div className={styles.details}>
             <SkeletonText width="70%" />
             <SkeletonText width="45%" size="sm" />

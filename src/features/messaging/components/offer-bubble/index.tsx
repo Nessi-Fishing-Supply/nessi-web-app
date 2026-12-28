@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { HiX } from 'react-icons/hi';
+import { HiOutlineClock } from 'react-icons/hi';
+import Button from '@/components/controls/button';
+import Pill, { type PillColor } from '@/components/indicators/pill';
 import type { OfferStatus } from '@/features/messaging/types/offer';
 import type { AcceptedOfferResolution } from '@/features/messaging/utils/offer-state';
 import { formatPrice, formatPriceExact } from '@/features/shared/utils/format';
@@ -46,6 +47,14 @@ interface OfferBubbleProps {
   checkoutProblem?: string | null;
   className?: string;
 }
+
+/** The settled statuses as the DS status chip; a pending offer shows its countdown instead. */
+const STATUS_PILL: Partial<Record<OfferStatus, { label: string; color: PillColor }>> = {
+  accepted: { label: 'Accepted', color: 'success' },
+  declined: { label: 'Declined', color: 'error' },
+  countered: { label: 'Countered', color: 'default' },
+  expired: { label: 'Expired', color: 'default' },
+};
 
 function getCountdown(expiresAt: Date): string {
   const left = formatCountdown(expiresAt);
@@ -91,117 +100,128 @@ export default function OfferBubble({
   const savingsCents = originalPrice - amount;
   const savingsPct = Math.round((savingsCents / originalPrice) * 100);
 
+  // Live: someone can still act on it (answer it, or check out). Anything else is history and
+  // recedes, so the one offer that matters is the one that stands out in a long thread.
+  const isLive = !resolution && (status === 'pending' || status === 'accepted');
+  const pill = resolution
+    ? {
+        label: resolution.title,
+        color: (resolution.kind === 'bought' || resolution.kind === 'sold'
+          ? 'success'
+          : 'default') as PillColor,
+      }
+    : STATUS_PILL[status];
+  const timeLeft =
+    resolution || countdown === 'Expired'
+      ? null
+      : status === 'pending'
+        ? countdown
+        : status === 'accepted' && onCheckout
+          ? countdown.replace('Expires in', 'Price held for')
+          : null;
+  const hasAnswers = status === 'pending' && !!(onAccept || onCounter || onDecline);
+  const hasCheckout = !resolution && status === 'accepted' && !!onCheckout;
+  const hasFooter =
+    !!hint ||
+    hasAnswers ||
+    hasCheckout ||
+    !!resolution?.detail ||
+    !!resolution?.link ||
+    !!(resolution?.canOfferAgain && onOfferAgain);
+
   return (
-    <div className={`${styles.bubble}${className ? ` ${className}` : ''}`} ref={bubbleRef}>
-      <span className={styles.label}>{isCounter ? 'Counter-offer' : 'Offer'}</span>
-      <p className={styles.amount}>{formatPriceExact(amount)}</p>
-      <p className={styles.note}>
-        {savingsCents > 0
-          ? `${savingsPct}% off the listed price of ${formatPrice(originalPrice)}`
-          : `Listed at ${formatPrice(originalPrice)}`}
-      </p>
-      {resolution ? (
-        <div className={styles.resolution}>
-          <p
-            ref={statusRef}
-            className={`${styles.statusBadge} ${styles[`resolution_${resolution.kind}`] ?? ''}`}
-          >
-            {resolution.title}
+    <div
+      className={`${styles.bubble} ${isLive ? styles.live : styles.settled}${className ? ` ${className}` : ''}`}
+      ref={bubbleRef}
+    >
+      <div className={styles.head}>
+        <span className={styles.label}>{isCounter ? 'Counter-Offer' : 'Offer'}</span>
+        {pill && (
+          <p ref={statusRef} className={styles.status}>
+            <Pill color={pill.color}>{pill.label}</Pill>
           </p>
-          {resolution.detail && <p className={styles.note}>{resolution.detail}</p>}
-          {resolution.link && (
-            <Link href={resolution.link.href} className={styles.resolutionLink}>
+        )}
+      </div>
+
+      <div className={styles.figure}>
+        <p className={styles.amount}>{formatPriceExact(amount)}</p>
+        {savingsCents > 0 && <Pill color="default">{savingsPct}% Off</Pill>}
+      </div>
+      <p className={styles.note}>Listed at {formatPrice(originalPrice)}</p>
+
+      {timeLeft && (
+        <p className={styles.expiry}>
+          <HiOutlineClock aria-hidden="true" />
+          <span>{timeLeft}</span>
+        </p>
+      )}
+
+      {hasFooter && (
+        <div className={styles.footer}>
+          {resolution?.detail && <p className={styles.note}>{resolution.detail}</p>}
+          {hint && !resolution && <p className={styles.turn}>{hint}</p>}
+
+          {resolution?.link && (
+            <Button href={resolution.link.href} variant="ghost" size="sm" fullWidth>
               {resolution.link.label}
-            </Link>
+            </Button>
           )}
-          {resolution.canOfferAgain && onOfferAgain && (
-            <div className={styles.actions}>
-              <button type="button" className={styles.btnCounter} onClick={onOfferAgain}>
-                Make another offer
-              </button>
-            </div>
+          {resolution?.canOfferAgain && onOfferAgain && (
+            <Button variant="ghost" size="sm" fullWidth onClick={onOfferAgain}>
+              Make Another Offer
+            </Button>
           )}
-        </div>
-      ) : (
-        <>
-          {status === 'pending' && <p className={styles.expiry}>{countdown}</p>}
-          {status === 'accepted' && onCheckout && countdown !== 'Expired' && (
-            <p className={styles.expiry}>{countdown.replace('Expires in', 'Price held for')}</p>
+
+          {hasCheckout && (
+            <Button
+              size="sm"
+              fullWidth
+              onClick={onCheckout}
+              loading={isPending}
+              aria-describedby={checkoutProblem ? 'offer-checkout-problem' : undefined}
+            >
+              Check Out at {formatPriceExact(amount)}
+            </Button>
           )}
-          {status === 'accepted' && (
-            <p ref={statusRef} className={`${styles.statusBadge} ${styles.accepted}`}>
-              Accepted
-            </p>
-          )}
-          {status === 'declined' && (
-            <p ref={statusRef} className={`${styles.statusBadge} ${styles.declined}`}>
-              Declined
-            </p>
-          )}
-          {status === 'countered' && (
-            <p ref={statusRef} className={`${styles.statusBadge} ${styles.countered}`}>
-              Countered
-            </p>
-          )}
-          {status === 'expired' && (
-            <p ref={statusRef} className={`${styles.statusBadge} ${styles.expired}`}>
-              Expired
-            </p>
-          )}
-          {hint && <p className={styles.note}>{hint}</p>}
-          {status === 'accepted' && onCheckout && (
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={styles.btnAccept}
-                onClick={onCheckout}
-                aria-busy={isPending}
-                aria-describedby={checkoutProblem ? 'offer-checkout-problem' : undefined}
-              >
-                Check out at {formatPriceExact(amount)}
-              </button>
-            </div>
-          )}
-          {status === 'accepted' && onCheckout && checkoutProblem && (
+          {hasCheckout && checkoutProblem && (
             <p id="offer-checkout-problem" className={styles.problem} role="alert">
               {checkoutProblem}
             </p>
           )}
-        </>
-      )}
-      {status === 'pending' && (onAccept || onCounter || onDecline) && (
-        <div className={styles.actions}>
-          {onAccept && (
-            <button
-              type="button"
-              className={styles.btnAccept}
-              onClick={onAccept}
-              aria-busy={isPending}
-            >
-              Accept
-            </button>
-          )}
-          {onCounter && (
-            <button
-              type="button"
-              className={styles.btnCounter}
-              onClick={onCounter}
-              aria-busy={isPending}
-            >
-              Counter
-            </button>
-          )}
-          {onDecline && (
-            <button
-              type="button"
-              className={styles.btnDecline}
-              onClick={onDecline}
-              aria-label="Decline offer"
-              aria-busy={isPending}
-            >
-              <HiX aria-hidden="true" />
-              Decline
-            </button>
+
+          {hasAnswers && (
+            <div className={styles.actions}>
+              {onAccept && (
+                <Button size="sm" onClick={onAccept} loading={isPending} loader={null}>
+                  Accept
+                </Button>
+              )}
+              {onCounter && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onCounter}
+                  loading={isPending}
+                  loader={null}
+                >
+                  Counter
+                </Button>
+              )}
+              {onDecline && (
+                <Button
+                  variant="danger"
+                  outline
+                  size="sm"
+                  className={styles.decline}
+                  onClick={onDecline}
+                  ariaLabel="Decline Offer"
+                  loading={isPending}
+                  loader={null}
+                >
+                  Decline
+                </Button>
+              )}
+            </div>
           )}
         </div>
       )}

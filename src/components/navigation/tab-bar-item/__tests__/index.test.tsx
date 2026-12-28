@@ -9,7 +9,7 @@ const SolidIcon: IconType = (props) => <svg data-testid="solid-icon" {...props} 
 
 const baseItem: TabItem = {
   id: 'inbox',
-  label: 'Inbox',
+  label: 'Messages',
   href: '/dashboard/messages',
   icon: OutlineIcon,
   activeIcon: SolidIcon,
@@ -24,7 +24,7 @@ beforeEach(() => {
 describe('TabBarItem', () => {
   it('renders a link named by the label when no gate is given', () => {
     render(<TabBarItem item={baseItem} />);
-    const link = screen.getByRole('link', { name: 'Inbox' });
+    const link = screen.getByRole('link', { name: 'Messages' });
     expect(link).toHaveAttribute('href', '/dashboard/messages');
     expect(link).not.toHaveAttribute('aria-current');
     expect(link).not.toHaveAttribute('aria-busy');
@@ -33,21 +33,21 @@ describe('TabBarItem', () => {
 
   it('marks the active item with aria-current="page" and the solid icon', () => {
     render(<TabBarItem item={{ ...baseItem, isActive: true }} />);
-    expect(screen.getByRole('link', { name: 'Inbox' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByTestId('solid-icon')).toBeInTheDocument();
     expect(screen.queryByTestId('outline-icon')).not.toBeInTheDocument();
   });
 
   it('sets aria-busy on a busy link', () => {
     render(<TabBarItem item={{ ...baseItem, busy: true }} />);
-    expect(screen.getByRole('link', { name: 'Inbox' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('link', { name: 'Messages' })).toHaveAttribute('aria-busy', 'true');
   });
 
   it('folds the dot label into the accessible name and hides the visible dot', () => {
     const { container } = render(
       <TabBarItem item={{ ...baseItem, dot: true, dotLabel: '3 unread' }} />,
     );
-    expect(screen.getByRole('link', { name: 'Inbox, 3 unread' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Messages, 3 unread' })).toBeInTheDocument();
     expect(container.querySelector('[class*="dot"]')).toHaveAttribute('aria-hidden', 'true');
   });
 
@@ -55,7 +55,7 @@ describe('TabBarItem', () => {
     const gate = vi.fn();
     render(<TabBarItem item={{ ...baseItem, gate }} />);
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    const button = screen.getByRole('button', { name: 'Inbox' });
+    const button = screen.getByRole('button', { name: 'Messages' });
     expect(button).toHaveAttribute('aria-haspopup', 'dialog');
     expect(button).toHaveAttribute('type', 'button');
     fireEvent.click(button);
@@ -64,6 +64,6 @@ describe('TabBarItem', () => {
 
   it('hides the visible label from AT so the name is not read twice', () => {
     render(<TabBarItem item={baseItem} />);
-    expect(screen.getByText('Inbox')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByText('Messages')).toHaveAttribute('aria-hidden', 'true');
   });
 });

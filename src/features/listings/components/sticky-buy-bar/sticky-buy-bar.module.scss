@@ -1,0 +1,150 @@
+@use '@/styles/ds' as *;
+
+/* The phone's purchase bar on the listing page. The route drops the floating tab bar, and this
+   takes its place at the thumb in the same language: glass floating above the page, inset from
+   the screen edges, with a hairline and a real shadow (bottom-tab-bar.module.scss). It is a panel
+   rather than a pill because it holds content (a photo, two lines, a button): --radius-panel,
+   and the photo's corner is that radius less the padding, so the two curves are concentric.
+
+   The ground is the lightest surface at 94% under the blur, not the page's own color: the bar
+   reads as raised on any page ground, and --text-secondary clears 4.5:1 with a black photograph
+   behind it. At 88% a dark heading or a spec value scrolling underneath still showed as a gray
+   smudge behind the bar's own price and line; at 94% a photograph still tints the glass and text
+   does not ghost through it.
+
+   Footprint: 12px inset + 60px bar = 72px above the safe area, inside the page's
+   --height-purchase-bar reserve and the document's scroll padding (globals.scss, data-action-bar).
+
+   Motion is transform and opacity only. In: the bar rises from below the screen edge (its own
+   height plus its inset) over --duration-300 on the standard ease, the bottom sheet's own timing,
+   solid by the time it is half way. Out: the same way down, quicker (--motion-settle) on the exit
+   ease. The first showing after the page opens is a fade alone (`pending` has no offset), so
+   nothing travels while the page is still arriving. `visibility` rides the same transition, so
+   the bar is still drawn while it leaves and gone from the tab order after. Reduced motion: the
+   global floor makes every change immediate, so nothing travels. */
+.bar {
+  position: fixed;
+  right: var(--spacing-300);
+  bottom: calc(var(--spacing-300) + var(--shell-bottom-safe));
+  left: var(--spacing-300);
+  z-index: var(--z-sticky);
+
+  @include cluster(var(--spacing-300));
+
+  max-width: var(--width-panel);
+  margin-inline: auto;
+  padding: var(--spacing-200);
+  border: var(--border-width-hairline) solid
+    color-mix(in srgb, var(--border-default) 60%, transparent);
+  border-radius: var(--radius-panel);
+  background: color-mix(in srgb, var(--surface-overlay) 94%, transparent);
+  backdrop-filter: blur(var(--blur-glass)) saturate(1.4);
+  box-shadow: var(--shadow-400);
+  transition:
+    opacity var(--motion-settle) var(--ease-standard),
+    transform var(--duration-300) var(--ease-standard),
+    visibility var(--duration-300) var(--ease-standard);
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--surface-overlay);
+  }
+
+  // Away: not drawn, and a tap during the exit goes to the page underneath.
+  &[data-state='pending'],
+  &[data-state='hidden'] {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &[data-state='hidden'] {
+    transform: translateY(calc(100% + var(--spacing-300) + var(--shell-bottom-safe)));
+    transition:
+      opacity var(--motion-settle) var(--ease-exit),
+      transform var(--motion-settle) var(--ease-exit),
+      visibility var(--motion-settle) var(--ease-exit);
+  }
+
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+// From 375px. On a 320px phone the price and the button need the room.
+.thumb {
+  position: relative;
+  display: none;
+  flex: none;
+  width: var(--size-thumb-xs);
+  height: var(--size-thumb-xs);
+  overflow: hidden;
+  border-radius: calc(var(--radius-panel) - var(--spacing-200));
+  background: var(--surface-sunken);
+
+  @include breakpoint(sm) {
+    display: block;
+  }
+}
+
+.thumbPhoto {
+  object-fit: cover;
+}
+
+.summary {
+  flex: 1;
+  min-width: 0;
+  padding-left: var(--spacing-200);
+
+  @include breakpoint(sm) {
+    padding-left: 0;
+  }
+}
+
+.priceLine {
+  @include cluster(var(--spacing-200), $align: baseline);
+
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+// The main listing price: the page's own ink and weight, at the bar's size.
+.price {
+  flex: none;
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-200);
+  color: var(--text-primary);
+}
+
+.wasPrice {
+  font-size: var(--font-size-500);
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.note {
+  @include truncate;
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
+  animation: sticky-buy-bar-swap var(--motion-settle) var(--ease-standard);
+}
+
+.noteSuccess {
+  color: var(--text-success);
+  font-weight: var(--font-weight-600);
+}
+
+// Keyed on the cart state, so the control that replaces another (Add to cart, then View cart)
+// fades in where the old one stood.
+.action {
+  flex: none;
+  animation: sticky-buy-bar-swap var(--motion-settle) var(--ease-standard);
+}
+
+@keyframes sticky-buy-bar-swap {
+  from {
+    opacity: 0;
+  }
+}

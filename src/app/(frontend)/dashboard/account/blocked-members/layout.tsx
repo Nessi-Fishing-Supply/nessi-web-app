@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Blocked members',
+  title: 'Blocked Members',
 };
 
 export default function BlockedMembersLayout({ children }: { children: React.ReactNode }) {

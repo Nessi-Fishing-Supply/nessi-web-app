@@ -35,15 +35,15 @@ beforeEach(() => {
 });
 
 describe('AddressCard focus', () => {
-  it('Delete swaps for the confirmation with focus on "Keep it", and Keep it hands focus back', async () => {
+  it('Delete swaps for the confirmation with focus on "Keep It", and Keep it hands focus back', async () => {
     render(<AddressCard address={address} onEdit={noop} onDelete={noop} onSetDefault={noop} />);
     const del = screen.getByRole('button', { name: /^Delete/ });
     del.focus();
     fireEvent.click(del);
     await flushFrame();
-    expect(screen.getByRole('button', { name: 'Keep it' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Keep It' })).toHaveFocus();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep It' }));
     await flushFrame();
     expect(screen.getByRole('button', { name: /^Delete/ })).toHaveFocus();
   });

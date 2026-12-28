@@ -65,14 +65,10 @@
   margin: 0;
 }
 
+// Placement only: the shared error banner, the card's full width, its text read from the left.
 .apiError {
   width: 100%;
-  font-size: var(--font-size-500);
-  color: var(--text-error);
-  background: var(--surface-error);
-  border-radius: var(--radius-200);
-  padding: var(--spacing-300) var(--spacing-400);
-  text-align: center;
+  text-align: left;
 }
 
 .actions {

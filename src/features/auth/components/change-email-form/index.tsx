@@ -84,7 +84,7 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
   if (step === 'otp') {
     return (
       <div className={styles.container}>
-        <h2 className={styles.heading}>Verify your new email</h2>
+        <h2 className={styles.heading}>Verify Your New Email</h2>
         <p className={styles.description}>
           Check your new email address for the {OTP_LENGTH}-digit code we sent.
         </p>
@@ -100,7 +100,7 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
 
   return (
     <div className={styles.container}>
-      <h2 className={styles.heading}>Change your email</h2>
+      <h2 className={styles.heading}>Change Your Email</h2>
       <p className={styles.description}>
         Enter your new email address. We&#39;ll send a verification code to confirm it.
       </p>
@@ -115,14 +115,14 @@ export default function ChangeEmailForm({ currentEmail, onSuccess }: ChangeEmail
 
           <Input
             name="email"
-            label="New email address"
+            label="New Email Address"
             type="email"
             isRequired
             autoComplete="email"
           />
 
           <Button type="submit" fullWidth loading={isLoading} aria-busy={isLoading}>
-            Send verification code
+            Send Verification Code
           </Button>
         </form>
       </FormProvider>

@@ -1,0 +1,25 @@
+@use '@/styles/ds' as *;
+
+/* One line from md; on a phone the sentence, then the links under it. The links are whole flex
+   items so each keeps a 44px row to tap. */
+
+.root {
+  @include cluster(0 var(--spacing-400), $wrap: true);
+
+  margin: 0 0 var(--spacing-300);
+  font-size: var(--font-size-600);
+  color: var(--text-primary);
+}
+
+.term {
+  font-weight: var(--font-weight-700);
+}
+
+.link {
+  @include cluster(null);
+  @include link-underline(prose);
+
+  min-height: var(--min-touch-target);
+  color: var(--text-brand);
+  font-weight: var(--font-weight-600);
+}

@@ -1,7 +1,14 @@
 @use '@/styles/ds' as *;
 
+// Create a shop: the settings page pattern (title, one line under it, a stack of SettingsSection
+// cards), so the form sits in the same card the page it leads to uses.
+
 .page {
   @include dashboard-form-page;
+}
+
+.header {
+  @include stack(var(--spacing-100));
 }
 
 .title {
@@ -11,29 +18,56 @@
 .subtitle {
   @include meta-text(var(--font-size-500));
 
-  margin-bottom: var(--spacing-600);
+  margin: 0;
 }
 
-.explainer {
-  @include stack(var(--spacing-200));
-  @include surface-card($border: true);
+.sections {
+  @include stack(var(--spacing-400));
 
-  margin-bottom: var(--spacing-600);
+  @include breakpoint(md) {
+    gap: var(--spacing-500);
+  }
 }
 
-.explainerTitle {
-  @include section-title;
-}
-
+// Four points, each a tinted disc with its name and one sentence: two columns from md.
 .points {
-  @include stack(var(--spacing-200));
+  @include list-reset;
+
+  display: grid;
+  gap: var(--spacing-400);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-500) var(--spacing-600);
+  }
+}
+
+.point {
+  @include cluster(var(--spacing-300), $align: flex-start);
+}
+
+.pointIcon {
+  @include cluster(null, $justify: center);
+
+  flex: none;
+  width: var(--size-avatar-md);
+  height: var(--size-avatar-md);
+  border-radius: var(--radius-circle);
+  background-color: var(--surface-brand-soft);
+  color: var(--text-brand-deep);
+  font-size: var(--size-icon-400);
+}
+
+.pointText {
+  @include stack(var(--spacing-50));
   @include meta-text(var(--font-size-500));
 
-  padding-left: var(--spacing-400);
+  min-width: 0;
   line-height: var(--line-height-300);
 
   strong {
-    color: var(--text-primary);
+    font-size: var(--font-size-600);
     font-weight: var(--font-weight-600);
+    color: var(--text-primary);
   }
 }

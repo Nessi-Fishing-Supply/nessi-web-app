@@ -113,8 +113,8 @@ describe('ShopRouteGuard', () => {
   // verify-seller #3: a Contributor met error states and "No sales yet" on pages their role
   // does not include. Every such page says so, the same way.
   it.each([
-    ['/dashboard/messages', 'Inbox', 'messages'],
-    ['/dashboard/messages/thread-1', 'Inbox', 'messages'],
+    ['/dashboard/messages', 'Messages', 'messages'],
+    ['/dashboard/messages/thread-1', 'Messages', 'messages'],
     ['/dashboard/sales', 'Sales', 'orders'],
     ['/dashboard/payouts', 'Payouts', 'orders and payouts'],
   ])('a Contributor on %s is told their role does not include it', (path, title, area) => {

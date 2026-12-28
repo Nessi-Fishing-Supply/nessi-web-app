@@ -1,13 +1,14 @@
 @use '@/styles/ds' as *;
 
 /* Container owns the width and the inline gutters; this only sets the rhythm down the page. The
-   bottom padding is clearance for the sticky purchase bar, which is why it is larger than any
-   spacing step and why it goes away at lg where that bar does not render. */
+   bottom padding is the reserve for the floating purchase bar (StickyBuyBar: 72px above the home
+   indicator), which is why it is larger than any spacing step, why it adds the safe area, and why
+   it goes away at lg where that bar does not render. */
 
 .page {
   @include stack(null);
 
-  padding-bottom: var(--height-purchase-bar);
+  padding-bottom: calc(var(--height-purchase-bar) + var(--shell-bottom-safe));
 
   @include breakpoint(lg) {
     padding-bottom: var(--spacing-800);
@@ -68,20 +69,37 @@
 }
 
 /* One column on a phone in reading order: gallery, buy column, then the description and specs.
-   At lg a grid: everything but the buy column stacks in the left 58%, and the buy column spans
-   every row on the right. The row is therefore as tall as the whole left column, which is what
-   gives the sticky buy column room to stay in view while the description and specs scroll past
-   it — when the row held only the gallery, the column left with it after one screen. It still
-   cannot outrun the row, so it never overlaps the strips or the footer below. */
+   At lg a grid: the gallery and everything below it stack in the left 58%, and the buy column
+   spans both of those rows on the right. From xl the buy column stops growing (a price, two
+   buttons and a short panel gain nothing from more width) and the photographs take the rest of
+   the page column: an 804px stage at 1440 where the old 1200px page gave 573px.
+   The row pair is as tall as the whole left
+   column, which is what gives the sticky buy column room to stay in view while the description
+   and specs scroll past it — when the row held only the gallery, the column left with it after
+   one screen. It still cannot outrun its rows, so it never overlaps the strips or the footer. */
 .layout {
   @include stack(null);
 
+  // Below lg the strips follow the last section's rule directly, and a strip pads its own top by
+  // less than a section does (16px, 20px from md). This makes the rule-to-heading gap the same
+  // 24px every section above keeps.
+  margin-bottom: var(--spacing-200);
+
+  @include breakpoint(md) {
+    margin-bottom: var(--spacing-100);
+  }
+
   @include breakpoint(lg) {
     display: grid;
+    margin-bottom: 0;
     grid-template-columns: minmax(0, var(--width-detail-gallery)) minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr auto;
     column-gap: var(--spacing-800);
     padding-block: var(--spacing-600);
+  }
+
+  @include breakpoint(xl) {
+    grid-template-columns: minmax(0, 1fr) var(--width-buy-column);
   }
 }
 
@@ -89,15 +107,19 @@
 .galleryColumn {
   @include breakpoint(lg) {
     grid-column: 1;
+    grid-row: 1;
   }
 }
 
-// Anything else in the left column below the gallery (the sold listing's Similar Items strip).
-.leftColumnBlock {
+/* A sold listing's Similar listings strip. On a phone it follows the sold notice; at lg it is a
+   third row across both columns, under the description and specs, where the strip's row of five
+   whole cards has the page column to itself. */
+.soldAlternatives {
   min-width: 0;
 
   @include breakpoint(lg) {
-    grid-column: 1;
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 }
 
@@ -123,7 +145,7 @@
 
   @include breakpoint(lg) {
     grid-column: 2;
-    grid-row: 1 / span 3;
+    grid-row: 1 / span 2;
     position: sticky;
     top: calc(var(--shell-top-inset) + var(--spacing-600));
     align-self: start;
@@ -138,12 +160,11 @@
   margin-bottom: var(--spacing-200);
 }
 
+// "8 available": plain meta text beside the condition badge. It was a 10px label on a white chip
+// with no edge, which the Paper ground swallowed.
 .quantityBadge {
-  font-size: var(--font-size-200);
-  color: var(--text-secondary);
-  background-color: var(--surface-overlay);
-  padding: var(--spacing-50) var(--spacing-200);
-  border-radius: var(--radius-100);
+  @include meta-text(var(--font-size-500));
+
   font-weight: var(--font-weight-500);
 }
 
@@ -180,7 +201,12 @@
   color: var(--text-primary);
 }
 
-// "Sold · Dec 3, 2026" sits where the live price was, and is set as quietly as the notice below it.
+// "Sold · Dec 3, 2026" sits where the live price was. Nothing follows it but the seller, one
+// block gap below (the gap every block in this column keeps to the next).
+.soldRow {
+  margin-bottom: var(--spacing-600);
+}
+
 .soldLine {
   // Display-size type: the default meta gutter left "Sold·Dec 20" with no air around the middot.
   --meta-line-gutter: var(--spacing-600);
@@ -225,20 +251,6 @@
   font-size: var(--font-size-500);
   color: var(--text-success);
   font-weight: var(--font-weight-600);
-}
-
-// Sold banner
-.soldBanner {
-  @include surface-card(var(--surface-overlay), $padding: var(--spacing-600), $border: true);
-
-  text-align: center;
-  margin-bottom: var(--spacing-600);
-}
-
-.soldText {
-  font-weight: var(--font-weight-600);
-  color: var(--text-secondary);
-  font-size: var(--font-size-700);
 }
 
 // Shop context notice
@@ -299,11 +311,6 @@
   }
 }
 
-// Seller section
-.sellerSection {
-  padding-top: var(--spacing-300);
-}
-
 // Below-fold content
 
 /* Inline padding removed with the move to Container — it was duplicating the page gutter one level
@@ -314,6 +321,7 @@
 
   @include breakpoint(lg) {
     grid-column: 1;
+    grid-row: 2;
   }
 }
 
@@ -322,14 +330,6 @@
   @include hairline;
 
   padding: var(--spacing-600) 0;
-}
-
-// A section whose only child is a flat accordion. The accordion closes itself with the design
-// system's own sand hairline, so .contentSection must not draw a second, cooler rule ~24px below
-// it — the two read as a stray double line.
-.accordionSection {
-  padding-bottom: 0;
-  border-bottom: none;
 }
 
 /* Section heads on the redesigned surfaces are 20/24px at weight 500 — the size the owner settled
@@ -347,6 +347,8 @@
    ramp's SMALL step, which is the size for metadata rather than for prose. */
 
 .descriptionText {
+  // The reading measure: the column it sits in is as wide as the photographs above it.
+  max-width: var(--measure-lg);
   margin: 0;
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
@@ -358,53 +360,8 @@
   }
 }
 
-// Product specs, a description list
-.specsTable {
-  @include stack(null);
-
-  margin: 0;
-}
-
-.specRow {
-  @include hairline;
-
-  display: flex;
-  padding: var(--spacing-200) 0;
-  font-size: var(--font-size-500);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.specLabel {
-  flex: 0 0 var(--dimension-3xs);
-  margin: 0;
-  color: var(--text-secondary);
-  font-weight: var(--font-weight-500);
-}
-
-.specValue {
-  flex: 1;
-  margin: 0;
+// The tier's name, leading the sentence that says what it means.
+.conditionName {
+  font-weight: var(--font-weight-600);
   color: var(--text-primary);
-}
-
-// Sticky bar — mobile only
-.stickyBar {
-  @include sticky-action-bar;
-  @include section-header;
-
-  box-shadow: var(--shadow-400);
-
-  @include breakpoint(lg) {
-    display: none;
-  }
-}
-
-.stickyPrice {
-  font-size: var(--font-size-900);
-  font-weight: var(--font-weight-700);
-  color: var(--text-primary);
-  white-space: nowrap;
 }

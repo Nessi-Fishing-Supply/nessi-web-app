@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { HiOutlineArrowLeft, HiOutlineLocationMarker, HiOutlineShoppingCart } from 'react-icons/hi';
+import { HiOutlineArrowLeft, HiOutlineLocationMarker } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
 import EmptyState from '@/components/layout/empty-state';
+import { CartDoodle } from '@/components/media/doodle/cart';
 import Stepper from '@/components/layout/stepper';
 import InlineBanner from '@/components/indicators/inline-banner';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
@@ -51,8 +52,8 @@ const STEP_NUMBER: Record<Step, number> = { address: 1, review: 2, pay: 3 };
 const STEP_BY_NUMBER: Step[] = ['address', 'review', 'pay'];
 /** The visually hidden heading each step opens with; focus moves to it on every step change. */
 const STEP_HEADING: Record<Step, string> = {
-  address: 'Step 1 of 3: Shipping address',
-  review: 'Step 2 of 3: Review your order',
+  address: 'Step 1 of 3: Shipping Address',
+  review: 'Step 2 of 3: Review Your Order',
   pay: 'Step 3 of 3: Pay',
 };
 
@@ -399,14 +400,14 @@ export default function CheckoutFlow() {
         <h1 className={styles.pageTitle}>Checkout</h1>
         <EmptyState
           compact
-          icon={<HiOutlineShoppingCart />}
-          message="Nothing to check out"
+          icon={<CartDoodle />}
+          message="Nothing to Check Out"
           description={
             heldCart.length > 0
               ? 'Everything in your cart is held by another shopper right now. It may come back — it stays in your cart.'
               : 'Your cart is empty. Find something worth casting for, then come back.'
           }
-          ctaLabel={heldCart.length > 0 ? 'Back to cart' : 'Browse gear'}
+          ctaLabel={heldCart.length > 0 ? 'Back to Cart' : 'Browse Gear'}
           ctaHref={heldCart.length > 0 ? '/cart' : '/search'}
         />
       </Container>
@@ -440,7 +441,7 @@ export default function CheckoutFlow() {
       <section className={styles.pickupStart} aria-live="polite">
         <HiOutlineLocationMarker className={styles.pickupStartIcon} aria-hidden="true" />
         <div>
-          <h2 className={styles.pickupStartTitle}>Local pickup, no address needed</h2>
+          <h2 className={styles.pickupStartTitle}>Local Pickup, No Address Needed</h2>
           <p className={styles.pickupStartText}>
             Everything here is collected from the seller, so we skip straight to your order.
           </p>
@@ -448,7 +449,7 @@ export default function CheckoutFlow() {
       </section>
     );
     action = {
-      label: 'Review order',
+      label: 'Review Order',
       onClick: startWithAddress,
       loading: start.isPending,
     };
@@ -466,14 +467,14 @@ export default function CheckoutFlow() {
       />
     );
     action = {
-      label: 'Review order',
+      label: 'Review Order',
       onClick: startWithAddress,
       disabled: !selectedAddressId,
       loading: start.isPending,
     };
   } else if (step === 'review' && checkout) {
     main = <ReviewStep checkout={checkout} onChangeAddress={() => goTo('address')} />;
-    action = { label: 'Continue to payment', onClick: () => goTo('pay') };
+    action = { label: 'Continue to Payment', onClick: () => goTo('pay') };
   } else if (checkout) {
     const payState =
       pay?.for === checkout.id ? (pay.state === 'error' ? 'error' : pay.state) : 'loading';
@@ -565,12 +566,12 @@ export default function CheckoutFlow() {
           disabled={abandon.isPending}
         >
           <HiOutlineArrowLeft aria-hidden="true" />
-          Back to cart
+          Back to Cart
         </button>
       </div>
 
       <Stepper
-        ariaLabel="Checkout steps"
+        ariaLabel="Checkout Steps"
         className={styles.stepper}
         steps={[
           {
@@ -601,7 +602,7 @@ export default function CheckoutFlow() {
         {lapsed && (
           <InlineBanner
             variant="warning"
-            title="Your hold ended"
+            title="Your Hold Ended"
             description="The items went back on sale. Confirm your address to hold them again — nothing was charged."
           />
         )}
@@ -609,7 +610,7 @@ export default function CheckoutFlow() {
           <HoldNotice expiresAt={checkout.expiresAt} onExpired={handleHoldExpired} step={step} />
         )}
         {heldNotice && (
-          <InlineBanner variant="info" title="Not in this order" description={heldNotice} />
+          <InlineBanner variant="info" title="Not in This Order" description={heldNotice} />
         )}
         {problems.length > 0 && (
           <ProblemBanner
@@ -630,7 +631,7 @@ export default function CheckoutFlow() {
           </h2>
           {main}
         </div>
-        <aside className={styles.aside} aria-label="Order summary">
+        <aside className={styles.aside} aria-label="Order Summary">
           <OrderSummary
             itemCount={summaryNumbers.itemCount}
             subtotalCents={summaryNumbers.subtotalCents}

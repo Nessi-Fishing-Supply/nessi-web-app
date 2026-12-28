@@ -37,9 +37,9 @@ const DEMO_ITEMS: TabItem[] = TABS.map((tab) => ({
 }));
 
 const GUEST_GATES: { reason: GuestGateReason; title: string }[] = [
-  { reason: 'inbox-guest', title: 'Sign in to see your messages' },
-  { reason: 'saved-guest', title: 'Sign in to see your saved gear' },
-  { reason: 'sell-guest', title: 'Sign in to sell your gear' },
+  { reason: 'inbox-guest', title: 'Sign In to See Your Messages' },
+  { reason: 'saved-guest', title: 'Sign In to See Your Saved Gear' },
+  { reason: 'sell-guest', title: 'Sign In to Sell Your Gear' },
 ];
 
 function onSell(event: MouseEvent<HTMLButtonElement>) {
@@ -70,9 +70,13 @@ export default function NavigationShowcase() {
     <div className={styles.root}>
       {/* ── TopBar variants ─────────────────────────────────────────── */}
       <div className={styles.block}>
-        <p className={styles.label}>
-          TopBar · brand (below lg: logo · search icon · cart · avatar; lg+: the search field is
-          always visible, and the Primary row and the Sell pill join the bar)
+        <p className={styles.label}>TopBar · Brand</p>
+        <p className={styles.note}>
+          The bar on most pages. On a phone: logo, search icon, cart, account. From 1024px the
+          search field is always open and the page links and the Sell button join the bar. The frame
+          is narrower than a desktop window, so scroll it sideways to see the right end. The search
+          field in this frame is a stand-in, and the only one on this page: the real field can exist
+          once per page, and it is in the bar at the top of the screen.
         </p>
         <div className={styles.shellFrame}>
           <TopBar
@@ -101,24 +105,26 @@ export default function NavigationShowcase() {
       </div>
 
       <div className={styles.block}>
-        <p className={styles.label}>
-          TopBar · detail (dashboard sub-pages below lg: 44px back link + readable title; at lg the
-          registry falls back to brand)
+        <p className={styles.label}>TopBar · Detail</p>
+        <p className={styles.note}>
+          A dashboard sub-page on a phone: a back link and the page&apos;s name. From 1024px the
+          same page wears the brand bar instead, which is what a wide window shows here.
         </p>
         <div className={styles.shellFrame}>
           <TopBar
             variant="detail"
             desktopVariant="brand"
             brand={brand}
-            detail={{ title: 'Orders', backHref: '/dashboard', backLabel: 'Back to account' }}
+            detail={{ title: 'Orders', backHref: '/dashboard', backLabel: 'Back to Account' }}
           />
           <div className={styles.frameBody} />
         </div>
       </div>
 
       <div className={styles.block}>
-        <p className={styles.label}>
-          TopBar · minimal (linear flows: /onboarding, /auth/*, /invite/*, /shop/transfer/*)
+        <p className={styles.label}>TopBar · Minimal</p>
+        <p className={styles.note}>
+          Logo only, for a flow with one way forward: onboarding, an invite, a shop transfer.
         </p>
         <div className={styles.shellFrame}>
           <TopBar variant="minimal" desktopVariant="minimal" brand={brand} />
@@ -128,9 +134,10 @@ export default function NavigationShowcase() {
 
       {/* ── BottomTabBar + SellFab ──────────────────────────────────── */}
       <div className={styles.block}>
-        <p className={styles.label}>
-          BottomTabBar + SellFab (glass pill, below lg; framed here so it does not escape to the
-          viewport)
+        <p className={styles.label}>BottomTabBar and SellFab</p>
+        <p className={styles.note}>
+          The floating bar at the bottom of a phone and a tablet. Shown in a frame so it stays put
+          instead of floating over this page.
         </p>
         <div className={styles.phoneFrame}>
           <BottomTabBar
@@ -140,15 +147,15 @@ export default function NavigationShowcase() {
           />
         </div>
         <p className={styles.note}>
-          Inbox is a guest gate (<code>button[aria-haspopup=&quot;dialog&quot;]</code>) that opens
-          the shell&apos;s <code>NavGateSheet</code> with <code>continueWith</code> set to the tab
-          href; Home is the active link; the FAB opens the Sell gate.
+          Messages is a guest gate (<code>button[aria-haspopup=&quot;dialog&quot;]</code>) that
+          opens the shell&apos;s <code>NavGateSheet</code> with <code>continueWith</code> set to the
+          tab href; Home is the active link; the FAB opens the Sell gate.
         </p>
       </div>
 
       {/* ── SearchPill ──────────────────────────────────────────────── */}
       <div className={styles.block}>
-        <p className={styles.label}>SearchPill · opens the search overlay</p>
+        <p className={styles.label}>SearchPill · Opens the Search Overlay</p>
         <SearchPill />
         <p className={styles.note}>
           Not TopBar chrome and no longer on <code>/search</code>, which has a real field of its own
@@ -161,7 +168,7 @@ export default function NavigationShowcase() {
 
       {/* ── NavGateSheet triggers ───────────────────────────────────── */}
       <div className={styles.block}>
-        <p className={styles.label}>NavGateSheet · guest reasons</p>
+        <p className={styles.label}>NavGateSheet · Guest Reasons</p>
         <div className={styles.triggers}>
           {GUEST_GATES.map(({ reason, title }) => (
             <button
@@ -174,7 +181,7 @@ export default function NavigationShowcase() {
                 })
               }
             >
-              Preview sheet: {title}
+              Preview Sheet: {title}
             </button>
           ))}
         </div>
@@ -187,7 +194,7 @@ export default function NavigationShowcase() {
 
       {/* ── AccountTrigger states ───────────────────────────────────── */}
       <div className={styles.block}>
-        <p className={styles.label}>AccountTrigger · states on the green bar</p>
+        <p className={styles.label}>AccountTrigger · States on the Green Bar</p>
         <div className={styles.greenStrip}>
           <figure className={styles.swatch}>
             <span className={styles.guestGhost} aria-hidden="true" />
@@ -203,7 +210,7 @@ export default function NavigationShowcase() {
             <span className={styles.memberRing}>
               <Avatar size="md" name="Dana Rivers" decorative hasDot />
             </span>
-            <figcaption className={styles.swatchCaption}>Member · new notifications</figcaption>
+            <figcaption className={styles.swatchCaption}>Member · New Notifications</figcaption>
           </figure>
           <figure className={styles.swatch}>
             <Avatar size="md" name="Fable Fly Co" isShop decorative />

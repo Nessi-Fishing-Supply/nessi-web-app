@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import Photo from '@/components/media/photo';
 import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import { coverFocus } from '@/features/listings/utils/photo-focus';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { HiOutlineX, HiOutlineLocationMarker, HiOutlineExternalLink } from 'react-icons/hi';
@@ -99,7 +100,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       setShowAcceptDialog(false);
       showToast({
         type: 'success',
-        message: 'Order complete',
+        message: 'Order Complete',
         description: `${seller.name} has been paid. Thanks for buying on Nessi.`,
       });
     },
@@ -116,7 +117,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
     onSuccess: () => {
       showToast({
         type: 'success',
-        message: isPickup ? 'Marked as collected' : 'Marked as arrived',
+        message: isPickup ? 'Marked as Collected' : 'Marked as Arrived',
         description: `You have ${VERIFICATION_WINDOW_DAYS} days to check it over before the seller is paid.`,
       });
     },
@@ -174,7 +175,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             loading={confirmDelivery.isPending}
             onClick={() => confirmDelivery.mutate(order.id)}
           >
-            {action === 'confirm_collected' ? 'I’ve collected it' : 'It arrived'}
+            {action === 'confirm_collected' ? 'I’ve Collected It' : 'It Arrived'}
           </Button>
         );
       case 'accept':
@@ -186,7 +187,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             loading={acceptOrder.isPending}
             onClick={() => setShowAcceptDialog(true)}
           >
-            {emphasis === 'primary' ? 'It’s as described' : 'It arrived and it’s as described'}
+            {emphasis === 'primary' ? 'It’s as Described' : 'It Arrived and It’s as Described'}
           </Button>
         );
       // Rendered by LeaveReview below, which knows whether a review is still possible.
@@ -208,7 +209,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
           variant="quiet"
           className={styles.closeBtn}
           onClick={onClose}
-          ariaLabel="Close order details"
+          ariaLabel="Close Order Details"
         >
           <HiOutlineX aria-hidden="true" />
         </Button>
@@ -232,7 +233,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
                 className={styles.reportLink}
                 onClick={() => setShowReportModal(true)}
               >
-                {view.report === 'not_shipped' ? 'Report it' : 'Report a problem'}
+                {view.report === 'not_shipped' ? 'Report It' : 'Report a Problem'}
               </button>
             )}
           </p>
@@ -258,6 +259,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
           {order.listing?.cover_photo_url ? (
             <Photo
               {...listingThumbnail(order.listing.cover_photo_url)!}
+              focus={coverFocus(order.listing)}
               alt=""
               fill
               sizes="(max-width: 480px) 80px, 96px"
@@ -277,7 +279,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             </Link>
           )}
           <p className={styles.soldBy}>
-            Sold by{' '}
+            Sold By{' '}
             {seller.href && order.listing_reachable !== false ? (
               <Link href={seller.href} className={styles.sellerLink}>
                 {seller.name}
@@ -293,7 +295,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       {/* Where it goes */}
       <section className={styles.block} aria-labelledby={`order-${order.id}-delivery`}>
         <h3 id={`order-${order.id}-delivery`} className={styles.blockTitle}>
-          {isPickup ? 'Local pickup' : 'Shipping to'}
+          {isPickup ? 'Local Pickup' : 'Shipping To'}
         </h3>
         {isPickup ? (
           <p className={styles.blockText}>
@@ -353,7 +355,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
       {/* The money */}
       <section className={styles.block} aria-labelledby={`order-${order.id}-paid`}>
         <h3 id={`order-${order.id}-paid`} className={styles.blockTitle}>
-          What you paid
+          What You Paid
         </h3>
         <dl className={styles.priceList}>
           <div className={styles.priceRow}>
@@ -361,7 +363,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             <dd>{formatPriceExact(itemCents)}</dd>
           </div>
           <div className={styles.priceRow}>
-            <dt>{isPickup ? 'Local pickup' : 'Shipping'}</dt>
+            <dt>{isPickup ? 'Local Pickup' : 'Shipping'}</dt>
             <dd>
               {order.shipping_cost_cents > 0 ? formatPriceExact(order.shipping_cost_cents) : 'Free'}
             </dd>
@@ -384,7 +386,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
             setShowReportModal(false);
             showToast({
               type: 'success',
-              message: 'Report sent',
+              message: 'Report Sent',
               description: 'Your payment is on hold. We review it and email you.',
             });
           }}
@@ -397,7 +399,7 @@ export default function OrderDetailPanel({ order, onClose }: OrderDetailPanelPro
         onConfirm={() => acceptOrder.mutate(order.id)}
         title="Pay the seller?"
         message={`${seller.name} is paid now and the order is complete. Only confirm once you have the gear and it’s as described.`}
-        confirmLabel="Yes, it’s as described"
+        confirmLabel="Yes, It’s as Described"
       />
     </div>
   );

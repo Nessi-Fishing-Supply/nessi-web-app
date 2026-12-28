@@ -106,7 +106,7 @@ const SelectField: React.FC<SelectFieldProps> = ({
           onChange={onChange}
           onBlur={onBlur}
         >
-          <option value="">{placeholder ?? 'Select an option'}</option>
+          <option value="">{placeholder ?? 'Select an Option'}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

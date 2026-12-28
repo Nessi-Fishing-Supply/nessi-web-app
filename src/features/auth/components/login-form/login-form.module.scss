@@ -1,62 +1,16 @@
 @use '@/styles/ds' as *;
 
-.banner {
-  @include cluster;
-
-  border-radius: var(--radius-300);
-  padding: var(--spacing-200) var(--spacing-300);
-  margin-top: var(--spacing-300);
-  margin-bottom: var(--spacing-300);
-}
-
-.bannerError {
-  @include hairline(all, var(--border-error-soft));
-
-  background: var(--surface-error);
-}
-
-.bannerIcon {
-  @include cluster(null, $justify: center);
-
-  width: var(--size-icon-500);
-  height: var(--size-icon-500);
-  border-radius: var(--radius-circle);
-  flex-shrink: 0;
-  color: var(--text-on-fill);
-  font-size: var(--font-size-100);
-}
-
-.bannerIconError {
-  background: var(--fill-error);
-}
-
-.bannerText {
-  margin: 0;
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-500);
-}
-
-.bannerTextError {
-  color: var(--text-error);
-}
-
-.resendLink {
-  @include button-reset;
-
-  font-size: var(--font-size-100);
-  color: var(--text-error);
-  text-decoration: underline;
+// Placement only: the shared error banner between the form's heading and its first field.
+.unverified {
+  margin: var(--spacing-300) 0;
 }
 
 .forgotLink {
   @include button-reset;
 
   width: 100%;
+  min-height: var(--min-touch-target);
   text-align: center;
   font-size: var(--font-size-500);
   text-decoration: underline;
-}
-
-.unverifiedBody {
-  @include stack(var(--spacing-100));
 }

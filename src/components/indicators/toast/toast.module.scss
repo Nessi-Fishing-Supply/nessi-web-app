@@ -58,32 +58,43 @@
   }
 }
 
-/* DS `.n-toast` — a SOLID-FILLED PILL. This is the deliberate visual opposite of
-   InlineBanner, which is a pastel-tinted rectangle. The 999px radius, the opaque
-   ground and the white text are the whole distinction: a toast interrupts, a banner
-   is ambient. Do not reintroduce a tint, a border, or a rectangular radius here.
+/* The toast: a SOLID-FILLED CARD. Two records of the DS describe it and each gives half.
 
-   The pill hugs its message instead of stretching: the overlay is a flex column with
-   `align-items: flex-end`, so this box shrink-to-fits on the cross axis and is anchored
-   to the right edge. `inline-flex` is blockified to `flex` in that context and is kept
-   only so the box still hugs if it is ever reused outside the overlay. Do not replace it
-   with `width: 100%` — that is what made it a rectangle. */
+   Shape and anatomy are the DS's toast molecule (components/extraction.md:466-472): icon 18px +
+   body (title 14px semibold, description 13px) + close X 18px, min 280px, max 380px,
+   --radius-400, --shadow-300. --radius-400 is the card and field corner (--radius-card), so a
+   toast sits in the same family as the card and the input beside it.
+
+   The fill is the live DS's `.n-toast` (live-ds-structural-diff-2026-09-04.md, 2.3): an opaque
+   ground with white text, against InlineBanner's pastel tint and hairline. That contrast is the
+   whole distinction: a toast interrupts, a banner is ambient. Do not reintroduce a tint or a
+   border here.
+
+   Not a pill. The live DS draws `.n-toast` at 999px around ONE line of text; every toast here
+   carries a title and a description, often an action, and a 999px corner on a box three or four
+   lines tall is a capsule that matches nothing else on the page (owner, 2026-12-28).
+
+   It hugs its message between the DS's two widths: the overlay is a flex column, so this box
+   shrink-to-fits on the cross axis. Do not give it `width: 100%`. */
 .toast {
   // Every toast fill is dark (green, error, ink): its close and action take the inverse ring.
   @include focus-ground(dark);
 
   pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-200);
-  max-width: var(--width-pill-max);
-  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-300);
+  min-width: min(var(--width-toast-min), 100%);
+  max-width: min(var(--width-toast-max), 100%);
+  border-radius: var(--radius-card);
   padding: var(--spacing-300) var(--spacing-400);
   box-shadow: var(--shadow-300);
   color: var(--text-on-fill);
   font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
-  animation: slide-down var(--duration-300) var(--easing-out);
+
+  // DS motion table (extraction.md:465): --duration-400 is "modal entrance, toast slide-in".
+  animation: slide-down var(--duration-400) var(--easing-out);
 
   @include breakpoint(lg) {
     animation-name: slide-up;
@@ -117,16 +128,18 @@
   background: var(--surface-inverse);
 }
 
-/* A bare glyph on the fill. The old filled-circle icon badge was banner language —
-   a colored chip needs a chip because its ground is pale; a solid pill does not. */
+/* A bare 18px glyph on the fill, level with the title's line. The old filled-circle icon badge
+   was banner language: a pale ground needs a chip, a solid one does not. */
 .icon {
   flex-shrink: 0;
-  font-size: var(--font-size-900);
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
 }
 
 .body {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .message {
@@ -147,10 +160,13 @@
   line-height: var(--line-height-300);
 }
 
+/* The 44px target is taller than its 13px label; the negative margin gives the slack below the
+   label back, so the card's bottom padding reads the same as its top. */
 .action {
   display: inline-flex;
   align-items: center;
   min-height: var(--min-touch-target);
+  margin-bottom: calc(var(--spacing-200) * -1);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--text-on-fill);
@@ -166,6 +182,8 @@
   }
 }
 
+/* The dismiss control sits in the card's top right corner, the same 4px in from both edges: a
+   44px target pulled into the card's padding, so it never sets the card's height. */
 .close {
   flex-shrink: 0;
   display: inline-flex;
@@ -173,13 +191,19 @@
   justify-content: center;
   min-width: var(--min-touch-target);
   min-height: var(--min-touch-target);
+  margin: calc(var(--spacing-200) * -1) calc(var(--spacing-300) * -1) calc(var(--spacing-200) * -1)
+    0;
   padding: 0;
   background: none;
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-circle);
   color: var(--text-on-fill);
-  font-size: var(--font-size-800);
   cursor: pointer;
+
+  > svg {
+    width: var(--size-icon-300);
+    height: var(--size-icon-300);
+  }
 
   @include interactive-tint(inverse);
 

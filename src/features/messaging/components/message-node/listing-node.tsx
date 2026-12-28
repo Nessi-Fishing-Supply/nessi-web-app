@@ -20,7 +20,7 @@ export default function ListingNode({ metadata }: ListingNodeProps) {
   if (!metadata || !metadata.listing_id) {
     return (
       <div className={styles.listingNodeWrap}>
-        <div className={styles.listingNodeUnavailable}>Listing unavailable</div>
+        <div className={styles.listingNodeUnavailable}>Listing Unavailable</div>
       </div>
     );
   }

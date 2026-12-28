@@ -1,17 +1,23 @@
 @use '@/styles/ds' as *;
 
+// A row of the section's list (the list rules them apart): the address on the left, its actions
+// under it on a phone and at the far end of the row from md.
 .card {
-  @include surface-card(var(--surface-overlay), $padding: var(--spacing-300), $border: true);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-300);
 
   @include breakpoint(md) {
-    padding: var(--spacing-400) var(--spacing-500);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--spacing-500);
+    align-items: start;
   }
 }
 
 .header {
   @include cluster($wrap: true);
 
-  margin-bottom: var(--spacing-200);
+  margin-bottom: var(--spacing-100);
 }
 
 .label {
@@ -20,14 +26,10 @@
 
 .addressLines {
   @include stack(var(--spacing-50));
-  @include meta-text(var(--font-size-500));
+  @include meta-text(var(--font-size-600));
 
   font-style: normal;
-  margin-bottom: var(--spacing-300);
-
-  @include breakpoint(md) {
-    margin-bottom: var(--spacing-400);
-  }
+  line-height: var(--line-height-300);
 }
 
 .recipient {
@@ -38,7 +40,9 @@
 .actions {
   @include cluster(var(--spacing-100), $wrap: true);
 
-  margin-inline-start: calc(var(--spacing-300) * -1);
+  @include breakpoint(md) {
+    justify-content: flex-end;
+  }
 }
 
 /* Destructive, but quiet until asked: error ink, no fill. It sits last so a stray tap on the
@@ -47,12 +51,16 @@
   @include button-reset;
 
   min-height: var(--min-touch-target);
-  margin-inline-start: auto;
   padding: 0 var(--spacing-300);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--text-error);
   border-radius: var(--radius-200);
+
+  // At the far end of the row its label, not its padding, ends on the card's text edge.
+  @include breakpoint(md) {
+    margin-inline-end: calc(var(--spacing-300) * -1);
+  }
 
   @include link-underline;
 
@@ -65,8 +73,9 @@
 .deleteConfirm {
   @include cluster(var(--spacing-300), $wrap: true);
 
-  width: 100%;
-  margin-inline-start: var(--spacing-300);
+  @include breakpoint(md) {
+    justify-content: flex-end;
+  }
 }
 
 .confirmText {

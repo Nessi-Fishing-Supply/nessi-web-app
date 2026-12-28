@@ -1,0 +1,74 @@
+@use '@/styles/ds' as *;
+
+// The settings section card: see index.tsx. White on the Paper page, so the hairline and the
+// lowest shadow are what separate it; the radius is the boxed accordion's (--radius-500).
+
+.section {
+  @include surface-card(
+    $radius: var(--radius-500),
+    $padding: var(--spacing-500) var(--spacing-400),
+    $border: true,
+    $elevation: var(--shadow-100)
+  );
+  @include stack(var(--spacing-400));
+
+  min-width: 0;
+
+  // An in-page link lands with the card clear of whatever sits above it (the document's own
+  // scroll padding already clears the app's top bar).
+  scroll-margin-top: var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-600);
+    gap: var(--spacing-500);
+  }
+}
+
+// The title and the one action share the first row; the description runs under them. On a
+// phone it takes the card's full width (beside a button it was squeezed into four short lines);
+// from md it stays under the title and the action stands beside both.
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-100) var(--spacing-400);
+  align-items: center;
+}
+
+.title {
+  @include card-title;
+
+  grid-column: 1;
+  font-size: var(--font-size-800);
+
+  [data-tone='danger'] & {
+    color: var(--text-error);
+  }
+}
+
+.description {
+  @include meta-text(var(--font-size-500));
+
+  grid-column: 1 / -1;
+  max-width: var(--width-prose);
+  margin: 0;
+  line-height: var(--line-height-300);
+
+  @include breakpoint(md) {
+    grid-column: 1;
+  }
+}
+
+.action {
+  grid-area: 1 / 2;
+
+  @include breakpoint(md) {
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+}
+
+.body {
+  @include stack(var(--spacing-400));
+
+  min-width: 0;
+}

@@ -37,7 +37,7 @@ export default function SellHeroActions() {
   return (
     <div className={styles.sellerActions}>
       {steps.length > 0 && (
-        <ul className={styles.nextSteps} aria-label="Waiting for you">
+        <ul className={styles.nextSteps} aria-label="Waiting for You">
           {steps.map((step) => (
             <li key={step.id}>
               <Link href={step.href} className={styles.nextStep}>
@@ -50,10 +50,10 @@ export default function SellHeroActions() {
       )}
       <div className={styles.sellerButtons}>
         <Button variant="primary" loading={busy} onClick={(e) => onSell(e.currentTarget)}>
-          List another item
+          List Another Item
         </Button>
         <Link href="/dashboard/listings" className={styles.secondaryLink}>
-          Your listings
+          Your Listings
         </Link>
       </div>
     </div>

@@ -58,14 +58,14 @@ export default function FlagBottomSheet({
     onSuccess: () => {
       handleClose();
       showToast({
-        message: 'Report submitted',
+        message: 'Report Submitted',
         description: 'Thank you for helping keep Nessi safe.',
         type: 'success',
       });
     },
     onDuplicate: () => {
       showToast({
-        message: 'Already reported',
+        message: 'Already Reported',
         description: `You have already reported this ${targetType}.`,
         type: 'error',
       });
@@ -93,7 +93,7 @@ export default function FlagBottomSheet({
       await flagSchema.validate(formData);
     } catch {
       showToast({
-        message: 'Invalid report',
+        message: 'Invalid Report',
         description: 'Check your input and try again.',
         type: 'error',
       });
@@ -129,7 +129,7 @@ export default function FlagBottomSheet({
 
       <div className={styles.descriptionSection}>
         <label htmlFor="flag-description" className={styles.descriptionLabel}>
-          Additional details{isOther ? ' (required)' : ' (optional)'}
+          Additional Details{isOther ? ' (Required)' : ' (Optional)'}
         </label>
         <textarea
           id="flag-description"
@@ -160,7 +160,7 @@ export default function FlagBottomSheet({
           disabled={isSubmitDisabled}
           onClick={handleSubmit}
         >
-          Submit report
+          Submit Report
         </Button>
       </div>
     </BottomSheet>

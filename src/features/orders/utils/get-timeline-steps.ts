@@ -22,7 +22,7 @@ export function getTimelineSteps(order: OrderWithListing): {
   const defs = isPickup ? TIMELINE_STEPS.filter((d) => d.key !== 'shipped') : TIMELINE_STEPS;
 
   const steps: TimelineStep[] = defs.map((stepDef) => ({
-    label: isPickup && stepDef.key === 'delivered' ? 'Picked up' : stepDef.label,
+    label: isPickup && stepDef.key === 'delivered' ? 'Picked Up' : stepDef.label,
     description:
       isPickup && stepDef.key === 'delivered'
         ? order.delivered_at

@@ -15,7 +15,7 @@ describe('AvatarUpload', () => {
       <AvatarUpload avatarUrl="https://x.supabase.co/a.webp" name="Osprey" onUpload={vi.fn()} />,
     );
     // The camera badge sits beside the button, outside it.
-    const button = screen.getByRole('button', { name: 'Upload avatar photo' });
+    const button = screen.getByRole('button', { name: 'Upload Avatar Photo' });
     const glyphsOutside = [...container.querySelectorAll('svg')].filter(
       (svg) => !button.contains(svg),
     );
@@ -31,7 +31,7 @@ describe('AvatarUpload', () => {
         disabled
       />,
     );
-    const button = screen.getByRole('button', { name: 'Upload avatar photo' });
+    const button = screen.getByRole('button', { name: 'Upload Avatar Photo' });
     expect(button).toBeDisabled();
     const glyphsOutside = [...container.querySelectorAll('svg')].filter(
       (svg) => !button.contains(svg),

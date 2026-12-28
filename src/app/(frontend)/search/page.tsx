@@ -5,7 +5,10 @@ import type { Metadata } from 'next';
 import CategoryTiles from '@/features/editorial/components/category-tiles';
 import { getCategoriesWithStock } from '@/features/editorial/services/editorial';
 import BrowseSearch from '@/features/listings/components/browse-search';
+import { ALL_FACET_PARAMS } from '@/features/listings/config/facets';
+import { getBrowseViewer } from '@/features/listings/services/browse-viewer';
 import { prefetchSearchResults } from '@/features/listings/services/prefetch-search-results';
+import BrowseShopsLink from '@/features/shops/components/shop-directory/browse-shops-link';
 import { makeServerQueryClient } from '@/libs/query-client-server';
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -30,8 +33,12 @@ function readQuery(params: SearchParams): string {
   return typeof params.q === 'string' ? params.q.trim() : '';
 }
 
+/** An attribute filter (`brand=`, `reel_type=`) makes it a filtered view too. */
 function hasFilterParams(params: SearchParams): boolean {
-  return FILTER_KEYS.some((key) => params[key] !== undefined);
+  return (
+    FILTER_KEYS.some((key) => params[key] !== undefined) ||
+    [...ALL_FACET_PARAMS].some((key) => params[key] !== undefined)
+  );
 }
 
 export async function generateMetadata({ searchParams }: SearchPageProps): Promise<Metadata> {
@@ -40,10 +47,10 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
   const hasFilters = hasFilterParams(params);
 
   const title = q
-    ? `Search results for "${q}"`
+    ? `Search Results for "${q}"`
     : hasFilters
-      ? 'Search fishing gear'
-      : 'Browse fishing gear';
+      ? 'Search Fishing Gear'
+      : 'Browse Fishing Gear';
 
   return {
     title,
@@ -79,8 +86,11 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   // `FilteredResults` finds it in the query cache under the key it computes from the same URL.
   const queryClient = makeServerQueryClient();
   // Every category with active stock, not the default six photographed ones (audit F6).
-  const [stocked] = await Promise.all([
+  // The visitor's own picks (their preference cookie), for the "For you" order and "Near me":
+  // passed as props, never cached.
+  const [stocked, viewer] = await Promise.all([
     getCategoriesWithStock(),
+    getBrowseViewer(),
     prefetchSearchResults(queryClient, params),
   ]);
 
@@ -88,8 +98,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
     <HydrationBoundary state={dehydrate(queryClient)}>
       <Suspense>
         <BrowseSearch
+          profile={viewer.profile}
+          viewerLocation={viewer.location}
           categoryTiles={
-            stocked.length > 0 ? <CategoryTiles categories={stocked} compact /> : undefined
+            stocked.length > 0 ? (
+              <>
+                <CategoryTiles categories={stocked} compact />
+                {/* The way into the shops directory (`/shops`), under the category tiles. */}
+                <BrowseShopsLink />
+              </>
+            ) : undefined
           }
         />
       </Suspense>

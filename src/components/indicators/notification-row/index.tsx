@@ -37,9 +37,7 @@ const NotificationRow: React.FC<NotificationRowProps> = ({
 }) => {
   const { Icon, label, colorClass } = getNotificationConfig(type);
 
-  const rootClassName = [styles.root, isRead ? '' : styles.unread, className ?? '']
-    .filter(Boolean)
-    .join(' ');
+  const rootClassName = [styles.root, className ?? ''].filter(Boolean).join(' ');
 
   return (
     <button type="button" className={rootClassName} onClick={onClick}>

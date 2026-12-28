@@ -47,7 +47,7 @@ export const TECHNIQUE_OPTIONS = [
   { value: 'trolling', label: 'Trolling' },
   { value: 'ice', label: 'Ice' },
   { value: 'jigging', label: 'Jigging' },
-  { value: 'drop_shot', label: 'Drop shot' },
+  { value: 'drop_shot', label: 'Drop Shot' },
   { value: 'topwater', label: 'Topwater' },
   { value: 'surf', label: 'Surf' },
   { value: 'other', label: 'Other' },
@@ -122,7 +122,7 @@ function labelFor(options: readonly { value: string; label: string }[], value: s
   const match = options.find((option) => option.value === value);
   if (match) return match.label;
   const words = value.replace(/[-_]+/g, ' ').trim();
-  return words.charAt(0).toUpperCase() + words.slice(1);
+  return words.replace(/(^|\s)\S/g, (letter) => letter.toUpperCase());
 }
 
 export function speciesLabel(value: string): string {

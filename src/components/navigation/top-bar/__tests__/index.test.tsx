@@ -36,7 +36,7 @@ const primaryNav = (
     <a href="/">Home</a>
   </nav>
 );
-const detail = { title: 'Orders', backHref: '/dashboard', backLabel: 'Back to account' };
+const detail = { title: 'Orders', backHref: '/dashboard', backLabel: 'Back to Account' };
 
 describe('TopBar', () => {
   it('renders exactly one banner landmark and never nests a header', () => {
@@ -116,7 +116,7 @@ describe('TopBar', () => {
 
   it('detail variant renders a back link with the registry label/href and a readable title', () => {
     render(<TopBar variant="detail" desktopVariant="brand" brand={brand} detail={detail} />);
-    const back = screen.getByRole('link', { name: 'Back to account' });
+    const back = screen.getByRole('link', { name: 'Back to Account' });
     expect(back).toHaveAttribute('href', '/dashboard');
     const title = screen.getByText('Orders');
     expect(title.tagName).toBe('P');
@@ -140,6 +140,6 @@ describe('TopBar', () => {
 
   it('does not render the detail row without a detail prop', () => {
     render(<TopBar variant="detail" brand={brand} />);
-    expect(screen.queryByRole('link', { name: 'Back to account' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Back to Account' })).not.toBeInTheDocument();
   });
 });

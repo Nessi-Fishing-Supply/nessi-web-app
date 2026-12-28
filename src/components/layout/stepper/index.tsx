@@ -122,7 +122,7 @@ export default function Stepper({
               {step.label && (
                 <span className={styles.label} aria-hidden="true">
                   {step.label}
-                  {state === 'skipped' && <span className={styles.skipNote}>Not needed</span>}
+                  {state === 'skipped' && <span className={styles.skipNote}>Not Needed</span>}
                 </span>
               )}
             </li>

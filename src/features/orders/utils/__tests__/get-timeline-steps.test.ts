@@ -23,7 +23,7 @@ describe('getTimelineSteps', () => {
   it('has no shipped step for a pickup order, and calls delivery a pickup', () => {
     const { steps, currentStep } = getTimelineSteps(order({ fulfillment_method: 'pickup' }));
     expect(steps.map((s) => s.label)).not.toContain('Shipped');
-    expect(steps[1].label).toBe('Picked up');
+    expect(steps[1].label).toBe('Picked Up');
     expect(currentStep).toBe(0);
   });
 

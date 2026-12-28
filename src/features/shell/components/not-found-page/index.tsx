@@ -1,7 +1,7 @@
-import { GiFishingHook } from 'react-icons/gi';
 import { HiSearch } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import Container from '@/components/layout/container';
+import { HookDoodle } from '@/components/media/doodle/hook';
 import styles from './not-found-page.module.scss';
 
 /**
@@ -20,7 +20,7 @@ export default function NotFoundPage() {
     <div className={styles.page}>
       <Container size="prose" className={styles.inner}>
         <span className={styles.icon} aria-hidden="true">
-          <GiFishingHook />
+          <HookDoodle />
         </span>
         <p className={styles.eyebrow}>Error 404</p>
         <h1 className={styles.title}>The one that got away.</h1>
@@ -31,7 +31,7 @@ export default function NotFoundPage() {
 
         <form action="/search" method="get" role="search" className={styles.search}>
           <label htmlFor="not-found-search" className="sr-only">
-            Search fishing gear
+            Search Fishing Gear
           </label>
           <span className={styles.searchIcon} aria-hidden="true">
             <HiSearch />
@@ -53,10 +53,10 @@ export default function NotFoundPage() {
 
         <div className={styles.actions}>
           <Button href="/search" variant="secondary">
-            Browse gear
+            Browse Gear
           </Button>
           <Button href="/" variant="ghost">
-            Back to home
+            Back to Home
           </Button>
         </div>
       </Container>

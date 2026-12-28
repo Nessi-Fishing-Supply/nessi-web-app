@@ -4,10 +4,11 @@ import React, { useState } from 'react';
 
 import Button from '@/components/controls/button';
 import PillSelector from '@/components/controls/pill-selector';
+import Select from '@/components/controls/select';
 import useOnboardingStore from '@/features/members/stores/onboarding-store';
 import { SPECIES_OPTIONS, TECHNIQUE_OPTIONS, US_STATES } from '@/features/members/types/onboarding';
+import StepShell from '@/features/members/components/onboarding/step-shell';
 
-import optionCard from '@/features/members/components/option-card/option-card.module.scss';
 import styles from './step-fishing-identity.module.scss';
 
 export default function StepFishingIdentity() {
@@ -27,66 +28,50 @@ export default function StepFishingIdentity() {
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <div className={styles.header}>
-        <button type="button" className={optionCard.back} onClick={prevStep}>
-          Back
-        </button>
-      </div>
-
-      <div className={styles.stepHeader}>
-        <h2 className={styles.stepTitle}>What&#39;s your style?</h2>
-        <p className={styles.stepSubtitle}>Help us personalize your experience. All optional.</p>
-      </div>
-
-      <div className={styles.sections}>
-        <div className={styles.section}>
-          <p className={styles.sectionLabel}>What do you fish for?</p>
-          <PillSelector
-            layout="wrap"
-            options={SPECIES_OPTIONS}
-            selected={primarySpecies}
-            onChange={setPrimarySpecies}
-            label="Species you fish for"
-          />
-        </div>
-
-        <div className={styles.section}>
-          <p className={styles.sectionLabel}>How do you fish?</p>
-          <PillSelector
-            layout="wrap"
-            options={TECHNIQUE_OPTIONS}
-            selected={primaryTechnique}
-            onChange={setPrimaryTechnique}
-            label="Fishing techniques you use"
-          />
-        </div>
-
-        <div className={styles.section}>
-          <label htmlFor="homeState" className={styles.sectionLabel}>
-            Home state
-          </label>
-          <select
-            id="homeState"
-            className={styles.select}
-            value={homeState}
-            onChange={(e) => setHomeState(e.target.value)}
-          >
-            <option value="">Select a state</option>
-            {US_STATES.map((state) => (
-              <option key={state.value} value={state.value}>
-                {state.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className={styles.footer}>
+    <StepShell
+      title="What’s your style?"
+      subtitle="It shows on your profile, so other anglers know what you fish. All optional."
+      onBack={prevStep}
+      onSubmit={handleSubmit}
+      footer={
         <Button type="submit" fullWidth>
           Next
         </Button>
+      }
+    >
+      <div className={styles.section}>
+        <p className={styles.sectionLabel}>What do you fish for?</p>
+        <PillSelector
+          layout="wrap"
+          options={SPECIES_OPTIONS}
+          selected={primarySpecies}
+          onChange={setPrimarySpecies}
+          label="Species You Fish For"
+        />
       </div>
-    </form>
+
+      <div className={styles.section}>
+        <p className={styles.sectionLabel}>How do you fish?</p>
+        <PillSelector
+          layout="wrap"
+          options={TECHNIQUE_OPTIONS}
+          selected={primaryTechnique}
+          onChange={setPrimaryTechnique}
+          label="Fishing Techniques You Use"
+        />
+      </div>
+
+      <div className={styles.state}>
+        <Select
+          name="homeState"
+          label="Home State"
+          options={[...US_STATES]}
+          placeholder="Select a State"
+          value={homeState}
+          onChange={(e) => setHomeState(e.target.value)}
+          autoComplete="address-level1"
+        />
+      </div>
+    </StepShell>
   );
 }

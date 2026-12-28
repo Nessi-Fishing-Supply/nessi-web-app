@@ -31,8 +31,8 @@ export default function ExpandableSection({
   children,
   maxCollapsedLines = 4,
   defaultExpanded = false,
-  moreLabel = 'Read more',
-  lessLabel = 'Show less',
+  moreLabel = 'Read More',
+  lessLabel = 'Show Less',
 }: ExpandableSectionProps) {
   const [isExpanded, setIsExpanded] = useState(defaultExpanded);
   const contentId = useId();

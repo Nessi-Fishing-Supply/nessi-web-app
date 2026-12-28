@@ -14,6 +14,8 @@ interface InlineEditProps {
   validating?: boolean;
   ariaLabel?: string;
   compact?: boolean;
+  /** The keyboard a phone shows for the compact field (`numeric` for a count of years). */
+  inputMode?: 'text' | 'numeric';
   readOnly?: boolean;
   /** Returns a message when the trimmed draft cannot be saved; the edit stays open and says so. */
   validate?: (value: string) => string | null;
@@ -29,6 +31,7 @@ export default function InlineEdit({
   validating = false,
   ariaLabel,
   compact = false,
+  inputMode,
   readOnly = false,
   validate,
 }: InlineEditProps) {
@@ -144,6 +147,7 @@ export default function InlineEdit({
       <div className={styles.compactContainer}>
         <input
           type="text"
+          inputMode={inputMode}
           className={styles.compactInput}
           value={draft}
           onChange={(e) => {
@@ -154,7 +158,7 @@ export default function InlineEdit({
           onBlur={handleSave}
           maxLength={maxLength}
           placeholder={placeholder}
-          aria-label={ariaLabel ?? 'Edit value'}
+          aria-label={ariaLabel ?? 'Edit Value'}
           disabled={saving}
         />
       </div>
@@ -168,7 +172,7 @@ export default function InlineEdit({
         type="button"
         className={styles.displayValue}
         onClick={handleActivate}
-        aria-label={`Edit ${ariaLabel ?? 'value'}`}
+        aria-label={`Edit ${ariaLabel ?? 'Value'}`}
       >
         <span className={styles.displayText}>
           {value || <span className={styles.placeholder}>{placeholder}</span>}
@@ -197,7 +201,7 @@ export default function InlineEdit({
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
           placeholder={placeholder}
-          aria-label={ariaLabel ?? 'Edit value'}
+          aria-label={ariaLabel ?? 'Edit Value'}
           aria-multiline="true"
           disabled={isDisabled}
           rows={3}
@@ -218,7 +222,7 @@ export default function InlineEdit({
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error ? errorId : undefined}
           placeholder={placeholder}
-          aria-label={ariaLabel ?? 'Edit value'}
+          aria-label={ariaLabel ?? 'Edit Value'}
           disabled={isDisabled}
         />
       )}

@@ -1,46 +1,52 @@
 import ShopHighlight from '@/features/editorial/components/shop-highlight';
-import Band from '@/components/layout/band';
 import Container from '@/components/layout/container';
+import Panel from '@/components/layout/panel';
 import { getHighlightShop } from '@/features/editorial/services/editorial';
-import styles from './shop-highlight-section.module.scss';
+import { loadMakerStories } from '@/features/editorial/services/home-data';
 
 /**
- * A shop, in its own words. Absent when no active shop has written a tagline.
+ * The featured shop: one seller's storefront, on the page's one deep-green panel. Absent when no
+ * active shop has written a tagline, or has neither a banner nor a listing to show.
  *
- * The band lives in here rather than in the page, so an absent shop leaves no empty stripe of
- * colour behind it.
+ * The panel lives in here rather than in the page, so an absent shop leaves no empty green block
+ * behind it. The heading is the shop's name under the words "Featured Shop" (ShopHighlight renders
+ * both in one `<h2>`), so the landmark and the outline both read "Featured Shop: Osprey Tackle".
  */
 export default async function ShopHighlightSection() {
-  const shop = await getHighlightShop();
+  // The maker story further down is one shop in its own words. Featuring that same shop here
+  // made the page say one thing twice, with two "Visit the Shop" buttons; so this block takes the
+  // next shop, and falls back to the same one only when there is no other to feature.
+  const stories = await loadMakerStories();
+  const storyShops = stories.map((story) => story.shopSlug);
+  const shop = (await getHighlightShop(storyShops)) ?? (await getHighlightShop());
   if (!shop) return null;
 
   return (
-    <Band tone="forest" space="lg" as="section" aria-labelledby="home-shop-feature">
-      <Container>
-        {/* ShopHighlight renders no heading of its own — even the shop name is a <p> — so this
-            section had a name for assistive tech via aria-label and nothing visible, and nothing
-            in the document outline.
-
-            The heading names the SECTION, not the shop, matching "Just listed" and "Shop by
-            category". The shop's own name is already the loudest thing inside the block. */}
-        <div className={styles.head}>
-          <h2 id="home-shop-feature" className={styles.title}>
-            Shop in focus
-          </h2>
-        </div>
+    <Container as="section" aria-labelledby="home-shop-feature">
+      <Panel tone="forest" inset="flush">
         <ShopHighlight
+          headingId="home-shop-feature"
           shopName={shop.shopName}
-          location={shop.location}
-          avatarUrl={shop.avatarUrl ?? undefined}
-          heroImage={shop.heroImage}
-          quote={shop.tagline}
-          identityTags={shop.identityTags}
-          previewItems={shop.previewItems}
-          rating={shop.rating}
-          salesCount={shop.salesCount}
           shopUrl={`/shop/${shop.slug}`}
+          avatarUrl={shop.avatarUrl ?? undefined}
+          bannerImage={shop.bannerImage ?? undefined}
+          location={shop.location ?? undefined}
+          ownerName={shop.ownerName ?? undefined}
+          quote={shop.tagline}
+          items={shop.items.map((item) => ({
+            href: `/listing/${item.id}`,
+            title: item.title,
+            price: item.price,
+            image: item.image,
+            focus: item.focus,
+          }))}
+          rating={shop.rating}
+          reviewCount={shop.reviewCount}
+          listingCount={shop.listingCount}
+          salesCount={shop.salesCount}
+          sinceYear={shop.sinceYear}
         />
-      </Container>
-    </Band>
+      </Panel>
+    </Container>
   );
 }

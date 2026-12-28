@@ -1,0 +1,373 @@
+@use '@/styles/ds' as *;
+
+// Foundation: palettes, type, spacing, shape, depth and the page measures. Every fill and length
+// comes in through an inline `var(--token)` from the component, so this file only lays them out.
+
+.block {
+  margin-bottom: var(--spacing-700);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.blockTitle {
+  @include micro-label;
+
+  margin: 0 0 var(--spacing-300);
+  color: var(--text-secondary);
+}
+
+.blockTitleSpaced {
+  margin-top: var(--spacing-700);
+}
+
+// ─── The grounds, sitting together ──────────────────────────────
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-400);
+  padding: var(--spacing-400);
+  background: var(--surface-page);
+  border: var(--border-width-hairline) dashed var(--border-strong);
+  border-radius: var(--radius-panel);
+
+  @include breakpoint(md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: var(--spacing-600);
+  }
+}
+
+.stageCard {
+  @include stack(var(--spacing-300));
+
+  padding: var(--spacing-400);
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.stageWell {
+  padding: var(--spacing-600) var(--spacing-400);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-300);
+  font-size: var(--font-size-400);
+  color: var(--text-secondary);
+}
+
+.stageBand {
+  @include stack(var(--spacing-200));
+
+  padding: var(--spacing-500);
+  background: var(--surface-band);
+  border-radius: var(--radius-panel);
+}
+
+.stageLabel {
+  @include card-title;
+}
+
+.stageText {
+  margin: 0;
+  font-size: var(--font-size-500);
+  line-height: var(--line-height-400);
+  color: var(--text-secondary);
+}
+
+// ─── Swatches ───────────────────────────────────────────────────
+.swatches {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-300);
+
+  @include breakpoint(sm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.swatch {
+  overflow: hidden;
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.swatchFill {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  height: var(--spacing-1100);
+  padding: var(--spacing-200);
+  border-bottom: var(--hairline);
+}
+
+.swatchInfo {
+  padding: var(--spacing-200) var(--spacing-300) var(--spacing-300);
+}
+
+.swatchName {
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.swatchValue {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-300);
+  color: var(--text-secondary);
+}
+
+.swatchNote {
+  margin-top: var(--spacing-100);
+  font-size: var(--font-size-300);
+  line-height: var(--line-height-300);
+  color: var(--text-secondary);
+}
+
+// ─── Type ───────────────────────────────────────────────────────
+.typeList {
+  @include list-reset;
+
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.typeRow {
+  @include stack(var(--spacing-200));
+
+  padding: var(--spacing-400);
+  border-bottom: var(--hairline);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--spacing-600);
+    padding: var(--spacing-500);
+  }
+}
+
+.typeMeta {
+  @include stack(var(--spacing-50));
+
+  flex-shrink: 0;
+
+  @include breakpoint(md) {
+    width: var(--width-menu);
+  }
+}
+
+.typeName {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-400);
+  color: var(--text-primary);
+}
+
+.typeUse {
+  font-size: var(--font-size-400);
+  color: var(--text-secondary);
+}
+
+.typeSample {
+  min-width: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.typeDisplay {
+  @include display-title;
+}
+
+.typePage {
+  @include page-title;
+}
+
+.typeBand {
+  @include band-title;
+}
+
+.typeSection {
+  @include section-title;
+}
+
+.typeDialog {
+  @include dialog-title;
+}
+
+.typeCard {
+  @include card-title;
+}
+
+.typeBody {
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+}
+
+.typeMicro {
+  @include micro-label;
+}
+
+.typeChip {
+  @include chip-label;
+}
+
+// ─── Spacing, radius, shadow ────────────────────────────────────
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-700);
+  margin-bottom: var(--spacing-700);
+
+  @include breakpoint(md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.rows {
+  @include list-reset;
+
+  background: var(--surface-raised);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+}
+
+.rowsInline {
+  margin-top: var(--spacing-400);
+
+  @include breakpoint(md) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    .row {
+      border-bottom: 0;
+    }
+  }
+}
+
+.row {
+  @include cluster(var(--spacing-300));
+
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-400);
+  border-bottom: var(--border-width-hairline) solid var(--border-faint);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.rowText {
+  @include stack(var(--spacing-50));
+
+  min-width: 0;
+}
+
+.rowName {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-300);
+  color: var(--text-primary);
+}
+
+.rowUse {
+  font-size: var(--font-size-300);
+  line-height: var(--line-height-300);
+  color: var(--text-secondary);
+}
+
+.rowValue {
+  margin-left: auto;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-300);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+// The longest step (80px) fits; the bar is the step at its real length.
+.spaceTrack {
+  flex-shrink: 0;
+  width: var(--spacing-1100);
+}
+
+.spaceBar {
+  display: block;
+  height: var(--spacing-300);
+  background: var(--fill-primary);
+  border-radius: var(--radius-100);
+}
+
+.radiusBox {
+  flex-shrink: 0;
+  width: var(--spacing-1000);
+  height: var(--spacing-800);
+  background: var(--surface-sunken);
+  border: var(--border-width-hairline) solid var(--border-strong);
+}
+
+.shadows {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-500) var(--spacing-400);
+  padding: var(--spacing-500);
+  background: var(--surface-page);
+  border: var(--hairline);
+  border-radius: var(--radius-card);
+
+  @include breakpoint(sm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.shadow {
+  @include stack(var(--spacing-100));
+}
+
+.shadowBox {
+  height: var(--spacing-900);
+  margin-bottom: var(--spacing-300);
+  background: var(--surface-raised);
+  border-radius: var(--radius-card);
+}
+
+// ─── Page widths ────────────────────────────────────────────────
+.measures {
+  @include list-reset;
+  @include stack(var(--spacing-400));
+}
+
+.measure {
+  @include stack(var(--spacing-100));
+}
+
+// Drawn to scale against each other: the wide page is the full row.
+.measureBar {
+  @include cluster(var(--spacing-300), $justify: space-between);
+
+  min-height: var(--min-touch-target);
+  padding: 0 var(--spacing-400);
+  background: var(--surface-band);
+  border-radius: var(--radius-300);
+}
+
+.measureName {
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
+
+.measureValue {
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-400);
+  color: var(--text-primary);
+}

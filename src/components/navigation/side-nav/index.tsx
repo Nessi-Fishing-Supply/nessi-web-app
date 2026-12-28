@@ -24,55 +24,88 @@ import { useMember } from '@/features/members/hooks/use-member';
 import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import { useShopsByMember } from '@/features/shops/hooks/use-shops';
+import { useShellBadges } from '@/features/shell/hooks/use-shell-badges';
 import type { ShopPermissionFeature, ShopPermissions } from '@/features/shops/types/permissions';
 import { canOpenInShop } from '@/features/shops/config/shop-route-access';
 import styles from './side-nav.module.scss';
+
+/** The block an item sits under. `main` is the unlabeled block at the top. */
+export type SideNavGroup = 'main' | 'buying' | 'selling' | 'settings';
 
 export interface SideNavItem {
   href: string;
   label: string;
   icon: IconType;
+  group: SideNavGroup;
+  /** Which unread count this item carries, if any. */
+  count?: 'inbox' | 'notifications';
   requiredFeature?: ShopPermissionFeature;
 }
 
+/**
+ * The blocks, in the order they are drawn. The list was flat: up to eleven links of equal weight,
+ * buying beside selling beside settings, in an order nobody could predict. "Inbox" is the name the
+ * top bar, the tab bar and the phone title already use for `/dashboard/messages`; this said
+ * "Messages".
+ */
+const GROUPS: readonly { id: SideNavGroup; label: string | null }[] = [
+  { id: 'main', label: null },
+  { id: 'buying', label: 'Buying' },
+  { id: 'selling', label: 'Selling' },
+  { id: 'settings', label: 'Settings' },
+];
+
 const SHOP_NAV_ITEMS: readonly SideNavItem[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: HiOutlineHome },
+  { href: '/dashboard', label: 'Dashboard', icon: HiOutlineHome, group: 'main' },
   {
     href: '/dashboard/messages',
     label: 'Messages',
     icon: HiOutlineChatAlt2,
+    group: 'main',
+    count: 'inbox',
     requiredFeature: 'messaging',
   },
   // Notifications are per-user, so no shop permission gates them
-  { href: '/dashboard/notifications', label: 'Notifications', icon: HiOutlineBell },
+  {
+    href: '/dashboard/notifications',
+    label: 'Notifications',
+    icon: HiOutlineBell,
+    group: 'main',
+    count: 'notifications',
+  },
   {
     href: '/dashboard/listings',
     label: 'Listings',
     icon: HiOutlineShoppingBag,
+    group: 'selling',
     requiredFeature: 'listings',
   },
   {
     href: '/dashboard/sales',
     label: 'Sales',
     icon: HiOutlineCurrencyDollar,
+    group: 'selling',
     requiredFeature: 'orders',
   },
   {
     href: '/dashboard/payouts',
     label: 'Payouts',
     icon: HiOutlineCash,
+    group: 'selling',
     requiredFeature: 'orders',
   },
   {
     href: '/dashboard/shop/roles',
-    label: 'Roles & permissions',
+    label: 'Roles & Permissions',
     icon: HiOutlineShieldCheck,
+    group: 'settings',
     requiredFeature: 'members',
   },
   {
     href: '/dashboard/shop/settings',
-    label: 'Shop settings',
+    label: 'Shop Settings',
     icon: HiOutlineCog,
+    group: 'settings',
     requiredFeature: 'shop_settings',
   },
 ];
@@ -92,25 +125,53 @@ function getMemberNavItems({
   isSeller: boolean;
   hasShops: boolean;
 }): SideNavItem[] {
-  return [
-    { href: '/dashboard', label: 'Dashboard', icon: HiOutlineHome },
-    { href: '/dashboard/account', label: 'Account', icon: HiOutlineUserCircle },
-    { href: '/dashboard/messages', label: 'Messages', icon: HiOutlineChatAlt2 },
-    { href: '/dashboard/notifications', label: 'Notifications', icon: HiOutlineBell },
-    { href: '/dashboard/watchlist', label: 'Saved', icon: HiOutlineHeart },
-    { href: '/dashboard/following', label: 'Following', icon: HiOutlineUsers },
-    { href: '/dashboard/orders', label: 'Orders', icon: HiOutlineClipboardList },
-    ...(isSeller
-      ? [
-          { href: '/dashboard/listings', label: 'Listings', icon: HiOutlineShoppingBag },
-          { href: '/dashboard/sales', label: 'Sales', icon: HiOutlineCurrencyDollar },
-          { href: '/dashboard/payouts', label: 'Payouts', icon: HiOutlineCash },
-        ]
-      : []),
-    ...(hasShops
-      ? []
-      : [{ href: '/dashboard/shop/create', label: 'Create a shop', icon: HiOutlinePlusCircle }]),
+  const items: SideNavItem[] = [
+    { href: '/dashboard', label: 'Dashboard', icon: HiOutlineHome, group: 'main' },
+    {
+      href: '/dashboard/messages',
+      label: 'Messages',
+      icon: HiOutlineChatAlt2,
+      group: 'main',
+      count: 'inbox',
+    },
+    {
+      href: '/dashboard/notifications',
+      label: 'Notifications',
+      icon: HiOutlineBell,
+      group: 'main',
+      count: 'notifications',
+    },
+    { href: '/dashboard/orders', label: 'Orders', icon: HiOutlineClipboardList, group: 'buying' },
+    { href: '/dashboard/watchlist', label: 'Saved', icon: HiOutlineHeart, group: 'buying' },
+    { href: '/dashboard/following', label: 'Following', icon: HiOutlineUsers, group: 'buying' },
   ];
+  if (isSeller) {
+    items.push(
+      {
+        href: '/dashboard/listings',
+        label: 'Listings',
+        icon: HiOutlineShoppingBag,
+        group: 'selling',
+      },
+      { href: '/dashboard/sales', label: 'Sales', icon: HiOutlineCurrencyDollar, group: 'selling' },
+      { href: '/dashboard/payouts', label: 'Payouts', icon: HiOutlineCash, group: 'selling' },
+    );
+  }
+  if (!hasShops) {
+    items.push({
+      href: '/dashboard/shop/create',
+      label: 'Create a Shop',
+      icon: HiOutlinePlusCircle,
+      group: 'selling',
+    });
+  }
+  items.push({
+    href: '/dashboard/account',
+    label: 'Account',
+    icon: HiOutlineUserCircle,
+    group: 'settings',
+  });
+  return items;
 }
 
 /**
@@ -153,33 +214,60 @@ export default function SideNav() {
       : getShopNavItems(permissions)
     : getMemberNavItems({ isSeller, hasShops });
 
+  // The same two counts the tab bar and the account avatar show as dots; here there is room for
+  // the number.
+  const badges = useShellBadges();
+
   const activeHref = getActiveHref(
     pathname,
     items.map((item) => item.href),
   );
 
+  const counts = { inbox: badges.inboxCount, notifications: badges.accountCount };
+
   return (
     <nav aria-label="Dashboard" className={styles.sideNav}>
-      <ul className={styles.list}>
-        {items.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.href === activeHref;
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                className={styles.link}
-                aria-current={isActive ? 'page' : undefined}
-              >
-                <span className={styles.icon} aria-hidden="true">
-                  <Icon />
-                </span>
-                <span className={styles.label}>{item.label}</span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {GROUPS.map((group) => {
+        const groupItems = items.filter((item) => item.group === group.id);
+        if (groupItems.length === 0) return null;
+        const labelId = `side-nav-${group.id}`;
+        return (
+          <div key={group.id} className={styles.group}>
+            {group.label && (
+              <p id={labelId} className={styles.groupLabel}>
+                {group.label}
+              </p>
+            )}
+            <ul className={styles.list} aria-labelledby={group.label ? labelId : undefined}>
+              {groupItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = item.href === activeHref;
+                const count = item.count ? counts[item.count] : 0;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className={styles.link}
+                      aria-current={isActive ? 'page' : undefined}
+                    >
+                      <span className={styles.icon} aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <span className={styles.label}>{item.label}</span>
+                      {count > 0 && (
+                        <span className={styles.count}>
+                          <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
+                          <span className="sr-only">, {count} unread</span>
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
     </nav>
   );
 }

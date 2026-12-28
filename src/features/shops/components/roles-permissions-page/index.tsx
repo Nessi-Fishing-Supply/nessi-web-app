@@ -9,6 +9,7 @@ import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions'
 import RoleCard from '@/features/shops/components/role-card';
 import ShopMembersSection from '@/features/shops/components/shop-settings/shop-members-section';
 import Tabs from '@/components/controls/tabs';
+import SettingsSection from '@/components/layout/settings-section';
 import type { ShopRole } from '@/features/shops/types/permissions';
 import styles from './roles-permissions-page.module.scss';
 import ErrorState from '@/components/indicators/error-state';
@@ -42,8 +43,8 @@ export default function RolesPermissionsPage() {
   if (authLoading || shopLoading || rolesLoading || permissionsLoading) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>Roles &amp; permissions</h1>
-        <SkeletonGroup label="Loading roles and permissions" className={styles.roles}>
+        <h1 className={styles.title}>Roles &amp; Permissions</h1>
+        <SkeletonGroup label="Loading roles and permissions" className={styles.sections}>
           <Skeleton height="spacing-1200" radius="lg" />
           <Skeleton height="dimension-sm" radius="lg" />
           <Skeleton height="thumb-2xl" radius="lg" />
@@ -55,11 +56,11 @@ export default function RolesPermissionsPage() {
   if (isError) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>Roles &amp; permissions</h1>
+        <h1 className={styles.title}>Roles &amp; Permissions</h1>
         <ErrorState
           variant="banner"
           message="Couldn’t load the roles"
-          action={{ label: 'Try again', onClick: () => refetch() }}
+          action={{ label: 'Try Again', onClick: () => refetch() }}
         />
       </div>
     );
@@ -72,50 +73,48 @@ export default function RolesPermissionsPage() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>Roles &amp; permissions</h1>
-        <p className={styles.lede}>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Roles &amp; Permissions</h1>
+        <p className={styles.subtitle}>
           Who works on {shop?.shop_name ?? 'this shop'}, and what each role lets them do.
         </p>
-      </div>
+      </header>
 
-      {/* People first: inviting and managing the team is what an owner comes here to do (SS-S28). */}
-      {shop && hasFullMembers && (
-        <div className={styles.membersSection}>
-          <ShopMembersSection shop={shop} />
-        </div>
-      )}
+      <div className={styles.sections}>
+        {/* People first: inviting and managing the team is what an owner comes here to do (SS-S28). */}
+        {shop && hasFullMembers && <ShopMembersSection shop={shop} />}
 
-      {sortedRoles.length > 0 && (
-        <section className={styles.roles} aria-labelledby="shop-roles-heading">
-          <h2 id="shop-roles-heading" className={styles.sectionTitle}>
-            What each role can do
-          </h2>
-          {/* The shared Tabs: roving tabIndex and Left / Right / Home / End (audit A-M4). */}
-          <Tabs
-            items={sortedRoles.map((r) => ({ label: r.name }))}
-            activeIndex={Math.max(
-              0,
-              sortedRoles.findIndex((r) => r.id === selectedRoleId),
+        {sortedRoles.length > 0 && (
+          <SettingsSection
+            title="What Each Role Can Do"
+            description="The three roles are fixed. An owner changes a member’s role from the member’s menu."
+          >
+            {/* The shared Tabs: roving tabIndex and Left / Right / Home / End (audit A-M4). */}
+            <Tabs
+              items={sortedRoles.map((r) => ({ label: r.name }))}
+              activeIndex={Math.max(
+                0,
+                sortedRoles.findIndex((r) => r.id === selectedRoleId),
+              )}
+              onChange={(index) => setActiveRoleId(sortedRoles[index].id)}
+              ariaLabel="Shop Roles"
+              idPrefix="role"
+            />
+
+            {selectedRole && (
+              <div
+                role="tabpanel"
+                id={`role-panel-${sortedRoles.indexOf(selectedRole)}`}
+                aria-labelledby={`role-tab-${sortedRoles.indexOf(selectedRole)}`}
+                tabIndex={0}
+                className={styles.tabPanel}
+              >
+                <RoleCard role={selectedRole} />
+              </div>
             )}
-            onChange={(index) => setActiveRoleId(sortedRoles[index].id)}
-            ariaLabel="Shop roles"
-            idPrefix="role"
-          />
-
-          {selectedRole && (
-            <div
-              role="tabpanel"
-              id={`role-panel-${sortedRoles.indexOf(selectedRole)}`}
-              aria-labelledby={`role-tab-${sortedRoles.indexOf(selectedRole)}`}
-              tabIndex={0}
-              className={styles.tabPanel}
-            >
-              <RoleCard role={selectedRole} />
-            </div>
-          )}
-        </section>
-      )}
+          </SettingsSection>
+        )}
+      </div>
     </div>
   );
 }

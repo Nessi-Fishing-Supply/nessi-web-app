@@ -146,7 +146,7 @@ describe('SessionEffects — sign-out watcher', () => {
     expect(nav.replace).toHaveBeenCalledWith('/');
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: "You've been signed out",
+      message: "You've Been Signed Out",
       description: 'Sign in again to get back to your account.',
     });
     expect(useShellStore.getState().pendingSell).toBe(false);

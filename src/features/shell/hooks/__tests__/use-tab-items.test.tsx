@@ -95,7 +95,7 @@ describe('useTabItems', () => {
     expect(result.current[0].isActive).toBe(true);
   });
 
-  it('gates Inbox and Saved for a resolved guest, carrying the tab href as the continuation', () => {
+  it('gates Messages and Saved for a resolved guest, carrying the tab href as the continuation', () => {
     const { result } = renderHook(() => useTabItems(), { wrapper: createWrapper() });
     const [home, browse, inbox, saved] = result.current;
     expect(home.gate).toBeUndefined();
@@ -116,7 +116,7 @@ describe('useTabItems', () => {
     expect(useAuthModalStore.getState().modal).toBeNull();
   });
 
-  it('renders plain links for a member and folds the unread count into the Inbox dot', async () => {
+  it('renders plain links for a member and folds the unread count into the Messages dot', async () => {
     authState.user = { id: 'u1' };
     getMessagesUnread.mockResolvedValue({ count: 3 });
     const { result } = renderHook(() => useTabItems(), { wrapper: createWrapper() });
@@ -131,7 +131,7 @@ describe('useTabItems', () => {
     expect(result.current.map((t) => t.isActive)).toEqual([false, false, false, true]);
   });
 
-  it('renders Inbox as a busy link while shop permissions are pending', async () => {
+  it('renders Messages as a busy link while shop permissions are pending', async () => {
     authState.user = { id: 'u1' };
     getMyShopRole.mockReturnValue(new Promise(() => {}));
     asShop();
@@ -143,7 +143,7 @@ describe('useTabItems', () => {
     expect(result.current[3].busy).toBeUndefined();
   });
 
-  it('gates Inbox with inbox-no-permission once a shop role without messaging resolves', async () => {
+  it('gates Messages with inbox-no-permission once a shop role without messaging resolves', async () => {
     authState.user = { id: 'u1' };
     getMyShopRole.mockResolvedValue(shopRole('none'));
     asShop();
@@ -174,7 +174,7 @@ describe('useTabItems', () => {
     }
   });
 
-  it('renders Inbox as a plain link in a shop with messaging access', async () => {
+  it('renders Messages as a plain link in a shop with messaging access', async () => {
     authState.user = { id: 'u1' };
     getMyShopRole.mockResolvedValue(shopRole('view'));
     asShop();

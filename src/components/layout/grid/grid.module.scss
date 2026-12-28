@@ -43,6 +43,25 @@
     }
   }
 
+  // The listing schedule for a grid with the whole page column (a storefront, a member's
+  // profile): `listings` up to xl, where four cards grow with the column (346px at 1440), then
+  // five across from xxl. `listings` itself stays at four for a grid beside a side nav.
+  &[data-preset='listings-wide'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include breakpoint(md) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include breakpoint(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @include breakpoint(xxl) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
   @include breakpoint(md) {
     &[data-columns='2'] {
       grid-template-columns: repeat(2, minmax(0, 1fr));

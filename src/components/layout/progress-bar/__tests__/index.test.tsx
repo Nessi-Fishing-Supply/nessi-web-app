@@ -33,8 +33,8 @@ describe('ProgressBar', () => {
   });
 
   it('renders the label and links it to the progressbar via aria-labelledby', () => {
-    render(<ProgressBar value={2} max={5} label="Upload progress" />);
-    const label = screen.getByText('Upload progress');
+    render(<ProgressBar value={2} max={5} label="Upload Progress" />);
+    const label = screen.getByText('Upload Progress');
     expect(label).toBeInTheDocument();
     const bar = screen.getByRole('progressbar');
     expect(bar).toHaveAttribute('aria-labelledby', label.id);

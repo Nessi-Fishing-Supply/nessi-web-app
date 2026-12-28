@@ -1,44 +1,12 @@
 @use '@/styles/ds' as *;
 
-.card {
-  background: var(--surface-overlay);
-  border: var(--border-width-hairline) solid var(--border-strong);
-  border-radius: var(--radius-300);
-  padding: var(--spacing-300);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-400) var(--spacing-500);
-  }
+.role {
+  @include stack(var(--spacing-300));
 }
 
-.header {
-  display: flex;
-  flex-flow: row wrap;
-  align-items: center;
-  gap: var(--spacing-200);
-  margin-bottom: var(--spacing-200);
-}
-
-.name {
-  @include card-title;
-}
-
-.badges {
-  @include cluster(var(--spacing-100));
-}
-
-.lockIcon {
-  font-size: var(--font-size-400);
-  color: var(--text-secondary);
-  flex-shrink: 0;
-}
-
-.description {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  margin: 0 0 var(--spacing-300);
-
-  @include breakpoint(md) {
-    margin-bottom: var(--spacing-400);
-  }
+.summary {
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-300);
+  color: var(--text-primary);
 }

@@ -26,6 +26,23 @@ export interface InputProps {
   disabled?: boolean;
   showPasswordStrength?: boolean;
   autoComplete?: string;
+  /**
+   * A unit set inside the field, before or after the value: "$", "lb", "oz". Decorative (the
+   * label or `ariaLabel` names the unit), so every money and measure field is this one control.
+   */
+  prefix?: string;
+  suffix?: string;
+  /** `lg` is the figure a page is about (a listing's price): taller, with a larger value. */
+  size?: 'md' | 'lg';
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
+  min?: number;
+  max?: number;
+  /** The accessible name of a field with no visible label of its own (one of a labeled pair). */
+  ariaLabel?: string;
+  /** The id of an element elsewhere that describes the field (a live result it drives). */
+  describedBy?: string;
+  /** Standalone path only: the input element, for a dialog's initial focus. */
+  inputRef?: React.Ref<HTMLInputElement>;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
 }
@@ -38,7 +55,6 @@ interface InputFieldProps extends Omit<
   value: string;
   errorMessage?: string;
   isSuccess?: boolean;
-  inputRef?: React.Ref<HTMLInputElement>;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur: (e: React.FocusEvent<HTMLInputElement>) => void;
 }
@@ -60,6 +76,14 @@ const InputField: React.FC<InputFieldProps> = ({
   disabled = false,
   showPasswordStrength = false,
   autoComplete,
+  prefix,
+  suffix,
+  size = 'md',
+  inputMode,
+  min,
+  max,
+  ariaLabel,
+  describedBy: describedByExtra,
   value,
   errorMessage,
   isSuccess = false,
@@ -145,6 +169,7 @@ const InputField: React.FC<InputFieldProps> = ({
   const describedBy = [
     errorMessage ? errorId : undefined,
     helperText && !errorMessage ? helperId : undefined,
+    describedByExtra,
     showPasswordStrength ? requirementsId : undefined,
   ]
     .filter(Boolean)
@@ -169,7 +194,13 @@ const InputField: React.FC<InputFieldProps> = ({
               ${isSuccess ? styles.success : ''}
               ${isFocused ? styles.focused : ''}
               ${disabled ? styles.disabled : ''}`}
+        data-size={size}
       >
+        {prefix && (
+          <span className={styles.affix} aria-hidden="true">
+            {prefix}
+          </span>
+        )}
         <input
           id={fieldId}
           name={name}
@@ -183,7 +214,11 @@ const InputField: React.FC<InputFieldProps> = ({
           aria-required={isRequired}
           aria-invalid={errorMessage ? 'true' : 'false'}
           aria-describedby={describedBy || undefined}
+          aria-label={ariaLabel}
           autoComplete={autoComplete}
+          inputMode={inputMode}
+          min={min}
+          max={max}
           onFocus={() => setIsFocused(true)}
           onBlur={(e) => {
             setIsFocused(false);
@@ -200,6 +235,11 @@ const InputField: React.FC<InputFieldProps> = ({
             }
           }}
         />
+        {suffix && (
+          <span className={styles.affix} aria-hidden="true">
+            {suffix}
+          </span>
+        )}
         {icon && <span className={styles.icon}>{icon}</span>}
 
         {type === 'password' && (

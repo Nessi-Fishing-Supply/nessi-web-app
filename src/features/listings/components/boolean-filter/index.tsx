@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import Toggle from '@/components/controls/toggle';
 import styles from './boolean-filter.module.scss';
 
@@ -9,8 +10,13 @@ interface BooleanFilterProps {
   onChange: (checked: boolean) => void;
 }
 
+/**
+ * A filter that is one on/off choice: a row the height and type of a filter group's header, with
+ * the switch where a group has its chevron. The id is generated, because the rail and the sheet
+ * can both be in the document.
+ */
 export default function BooleanFilter({ label, checked, onChange }: BooleanFilterProps) {
-  const inputId = `boolean-filter-${label.toLowerCase().replace(/\s+/g, '-')}`;
+  const inputId = useId();
 
   return (
     <div className={styles.row}>

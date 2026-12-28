@@ -5,7 +5,11 @@
 Discovery and editorial content — shop highlights, maker stories, featured listings, social proof and
 the price-drop and recently-sold strips.
 
-**Four components, three of them live.** Seven became four on 2026-09-09: three were retired, not
+**Two components, both live** (`shop-highlight`, `maker-story-block`). Four became two on
+2026-12-28, when `recently-sold-ticker` and `price-drop-alert` were deleted with the other
+components no page rendered (`docs/design/v1/components/placement.md`, "Removed 2026-12-28").
+
+Seven had become four on 2026-09-09: three were retired, not
 because they were unfinished but because each had been through its Phase 0 pass and had no surface
 left to render on. Carrying a redesigned component with no consumer is how the March catalog drifted
 in the first place. Git has all three if a surface ever wants one back.
@@ -13,9 +17,9 @@ in the first place. Git has all three if a surface ever wants one back.
 | Component                   | Status                            | Why                                                                                                                                                                                                                                                                                                                                                    |
 | --------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `shop-highlight`            | **Live** — Home, "Shop in focus"  | —                                                                                                                                                                                                                                                                                                                                                      |
-| `maker-story-block`         | **Live** — Home, "From the bench" | —                                                                                                                                                                                                                                                                                                                                                      |
-| `recently-sold-ticker`      | **Live** — Home, under the hero   | Could not render before 2026-09-09: `getRecentSales` always returned `[]` because RLS stopped at 'active'. See "Sold listings" below.                                                                                                                                                                                                                  |
-| `price-drop-alert`          | Not yet — SP6 owns it             | Saved / watchlist. A real owner and a real date.                                                                                                                                                                                                                                                                                                       |
+| `maker-story-block`         | **Live** — Home, "From the Bench" | —                                                                                                                                                                                                                                                                                                                                                      |
+| ~~`recently-sold-ticker`~~  | **Removed 2026-12-28**            | Was live on Home, under the hero, from 2026-09-09. The wide Home recomposition dropped the recently-sold section, which left it with no page, and the owner's call on components no page renders was "delete unused components". `getRecentSales` and the `RecentSale` type went with it.                                                              |
+| ~~`price-drop-alert`~~      | **Removed 2026-12-28**            | SP6 was to adopt it on Saved and never did; no page rendered it. Same owner decision. Home's price-drop row is `price-drop-card`, which stays.                                                                                                                                                                                                         |
 | ~~`featured-listing-card`~~ | **Retired 2026-09-09**            | Home built `HomeHero`, a full-bleed photographic plate, rather than adopting it, and nothing else wants a 16:9 hero card. It was the last component in the app waiting on a surface that no phase was going to build.                                                                                                                                  |
 | ~~`social-proof-strip`~~    | **Retired 2026-09-09**            | Both variants are decided-no. The owner cut `stats` from Home on 2026-09-08 — with real data it read "7 gear listed, 3 anglers", and a small true number is anti-proof. `activity` broadcasts a named person, their town, what they sold and for how much; the ticker makes the same point about the ITEM.                                             |
 | ~~`species-browse-row`~~    | **Retired 2026-09-09**            | It filtered into `?species=`, which **cannot filter**: `primary_species` is a column on `members` (an angler's own interests), not on `listings`, and `api/listings/search/route.ts` says so at its top — "species and listing_type are accepted but no-op (columns don't exist yet)". Browse-by-species is a schema feature, in the launch checklist. |
@@ -24,11 +28,9 @@ in the first place. Git has all three if a surface ever wants one back.
 
 - `shop-highlight/` — Shop hero card with preview grid
 - `maker-story-block/` — Pull quote + narrative editorial block
-- `featured-listing-card/` — 16:9 hero listing card
-- `species-browse-row/` — Horizontal scroll species selector
-- `social-proof-strip/` — Stats strip or activity feed
-- `price-drop-alert/` — Price drop banner or saved-tab row
-- `recently-sold-ticker/` — Auto-scrolling transaction feed
+
+Removed (git has them): `featured-listing-card/`, `species-browse-row/` and `social-proof-strip/`
+on 2026-09-09; `price-drop-alert/` and `recently-sold-ticker/` on 2026-12-28.
 
 ## What Phase 0 changed here, and what must not be undone
 
@@ -90,14 +92,15 @@ in it:
 | `getFeaturedListing` | `is_featured AND status='active'`            | most-watched active listing | `null`     |
 | `getHighlightShop`   | `is_featured` active shop **with a tagline** | highest-rated shop with one | `null`     |
 | `getMakerStories`    | published stories on an active shop          | —                           | `[]`       |
-| `getRecentSales`     | sold listings                                | —                           | `[]`       |
 
 `FeaturedListing.derived` records which branch answered, so "why is this on the front page?" has an
 answer.
 
 ### Two things to know before changing this
 
-- **`getRecentSales` works as of 2026-09-09.** The listings SELECT policy now reads
+- **`getRecentSales` was removed on 2026-12-28 with `RecentlySoldTicker`; the policy it relied on
+  stays.** The rest of this item is the record of that policy, which the sold listing page still
+  uses. The listings SELECT policy reads
   `status IN ('active','reserved','sold')`
   (`supabase/migrations/20260909000000_sold_listings_publicly_readable.sql`). The app had always
   intended this — `GET /api/listings/[id]` and `/listing/[id]/page.tsx` both let `status === 'sold'`

@@ -10,6 +10,7 @@ import {
   type ListingAttributeField,
   type ListingAttributes,
 } from '@/features/listings/config/attributes';
+import { formatAttributeValue } from '@/features/listings/config/attribute-display';
 import { getCategoryLabel } from '@/features/listings/constants/category';
 import type { ListingCategory } from '@/features/listings/types/listing';
 
@@ -64,7 +65,7 @@ export default function AttributeFields({ error }: { error?: string }) {
     <section className={styles.section} aria-labelledby="attributes-heading">
       <div className={styles.head}>
         <h2 id="attributes-heading" className={styles.heading}>
-          Item details
+          Item Details
         </h2>
         <p className={styles.intro}>
           Optional. Buyers of {getCategoryLabel(category as ListingCategory).toLowerCase()} decide
@@ -82,7 +83,10 @@ export default function AttributeFields({ error }: { error?: string }) {
                 name={id}
                 label={field.label}
                 placeholder="Not specified"
-                options={field.options.map((o) => ({ value: o, label: o }))}
+                options={field.options.map((o) => ({
+                  value: o,
+                  label: formatAttributeValue(field, o) ?? o,
+                }))}
                 value={toDraft(attributes[field.key])}
                 onChange={(e) => write(field.key, e.target.value || null)}
               />

@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type React from 'react';
+import { PhotosDoodle } from '@/components/media/doodle/photos';
 import Photo from '@/components/media/photo';
 import { SnapSlide, SnapTrack, useSnapCarousel } from '@/components/media/snap-carousel';
 import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
-import { HiChevronLeft, HiChevronRight, HiOutlinePhotograph } from 'react-icons/hi';
+import { photoFocus } from '@/features/listings/utils/photo-focus';
+import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import styles from './photo-gallery.module.scss';
 import type { ListingPhoto } from '@/features/listings/types/listing-photo';
 
@@ -22,7 +24,12 @@ interface PhotoGalleryProps {
   showPhoto?: { index: number } | null;
 }
 
-const IMAGE_SIZES = '(max-width: 480px) 100vw, (max-width: 768px) 80vw, 600px';
+// The stage's width. At lg it is 58% of the page column less the thumbnail rail (at most 573px);
+// from xl it is the column less the 440px buy column and the 40px gap, 100vw - 560px, which
+// stops at 880px when the page column does (1440). The rail, when there is one, takes 76px more.
+const IMAGE_SIZES =
+  '(max-width: 480px) 100vw, (max-width: 768px) 80vw, (max-width: 1279px) 600px, ' +
+  '(max-width: 1439px) calc(100vw - 560px), 880px';
 
 /**
  * Loading order: photo 1 is the listing page's LCP element at every width, so it is the page's
@@ -103,10 +110,12 @@ export default function PhotoGallery({
   // Empty state — no photos
   if (photos.length === 0) {
     return (
-      <div className={styles.gallery} aria-label="No photos available">
+      <div className={styles.gallery} aria-label="No Photos Available">
         <div className={styles.emptyState}>
-          <HiOutlinePhotograph className={styles.emptyIcon} aria-hidden="true" />
-          <span className={styles.emptyText}>No photos</span>
+          <span className={styles.emptyIcon} aria-hidden="true">
+            <PhotosDoodle />
+          </span>
+          <span className={styles.emptyText}>No Photos</span>
         </div>
         {soldMark}
       </div>
@@ -130,6 +139,7 @@ export default function PhotoGallery({
         >
           <Photo
             src={photo.image_url}
+            focus={photoFocus(photo)}
             alt={`${title} photo`}
             fill
             sizes={IMAGE_SIZES}
@@ -181,7 +191,12 @@ export default function PhotoGallery({
   // Multiple photos — a native scroll-snap carousel, with a thumbnail rail at lg
   return (
     <div className={styles.root}>
-      <div className={styles.gallery} aria-roledescription="carousel" aria-label="Listing photos">
+      <div
+        className={styles.gallery}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label="Listing Photos"
+      >
         <SnapTrack ref={setTrackRef} className={styles.track} onKeyDown={onTrackKeyDown}>
           {photos.map((photo, index) =>
             photo.image_url ? (
@@ -204,6 +219,7 @@ export default function PhotoGallery({
                   {isMounted(index) ? (
                     <Photo
                       src={photo.image_url}
+                      focus={photoFocus(photo)}
                       alt={`${title} photo ${index + 1}`}
                       fill
                       sizes={IMAGE_SIZES}
@@ -222,7 +238,7 @@ export default function PhotoGallery({
             type="button"
             className={`${styles.arrow} ${styles.arrowPrev}`}
             onClick={prev}
-            aria-label="Previous photo"
+            aria-label="Previous Photo"
           >
             <HiChevronLeft aria-hidden="true" />
           </button>
@@ -232,7 +248,7 @@ export default function PhotoGallery({
             type="button"
             className={`${styles.arrow} ${styles.arrowNext}`}
             onClick={next}
-            aria-label="Next photo"
+            aria-label="Next Photo"
           >
             <HiChevronRight aria-hidden="true" />
           </button>
@@ -250,7 +266,7 @@ export default function PhotoGallery({
       <div
         className={styles.rail}
         role="group"
-        aria-label="Photo thumbnails"
+        aria-label="Photo Thumbnails"
         onKeyDown={onRailKeyDown}
       >
         {photos.map((photo, index) => (
@@ -266,6 +282,7 @@ export default function PhotoGallery({
           >
             <Photo
               {...listingThumbnail(photo.image_url, photo.thumbnail_url)!}
+              focus={photoFocus(photo)}
               alt=""
               fill
               sizes="64px"

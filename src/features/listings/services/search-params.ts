@@ -1,5 +1,6 @@
 import type { SearchFilters } from '../types/search';
 import type { ListingCategory, ListingCondition } from '../types/listing';
+import { parseFacetParams, soleCategory, writeFacetParams } from './facet-params';
 
 /**
  * The one translation between a results URL and the results query.
@@ -66,32 +67,50 @@ export function parseSearchFilters(params: URLSearchParams): SearchFilters {
   const limit = params.get('limit');
   if (limit) filters.limit = Number(limit);
 
+  // Only ever `true`: an absent or any other value means "correct a misspelling if you must".
+  if (params.get('exact') === 'true') filters.exact = true;
+
   return filters;
 }
 
 /**
  * The filters a page applies: the URL's, less the params the page does not treat as filters (a
  * category page excludes `category`) and the inert ones, which never reach a chip or a request.
+ *
+ * Attribute filters (`facets`) are read against one category's definitions: `pageCategory` on a
+ * category page, otherwise the one category the URL is narrowed to, otherwise only the facets
+ * every listing shares (see `facet-params.ts`).
  */
 export function readSearchFilters(
   params: URLSearchParams,
   exclude: Iterable<string> = [],
+  pageCategory?: ListingCategory,
 ): SearchFilters {
   const filters = parseSearchFilters(params);
+  const facets = parseFacetParams(params, pageCategory ?? soleCategory(filters.category));
   for (const key of exclude) delete filters[key as keyof SearchFilters];
   for (const key of INERT_SEARCH_PARAMS) delete filters[key as keyof SearchFilters];
+  if (facets) filters.facets = facets;
   return filters;
 }
 
 /**
  * What the results query is asked for: the page's filters, pinned to the page's category when it
- * is a category page, with the sort made explicit (relevance for a query, newest otherwise).
+ * is a category page, with the sort made explicit.
+ *
+ * The default order is relevance for a query. Without one it is "For you" for a visitor who has
+ * picks to rank by (`forYou`), and newest for everyone else: browsing with a profile is curated
+ * until the visitor chooses another order, and a search for words is answered by the words. A
+ * `sort=for_you` in the URL of a visitor with no picks (a shared link) is the default order too,
+ * so the server and the browser never disagree about what was asked.
  */
 export function resultsQueryFilters(
   filters: SearchFilters,
   category?: ListingCategory,
+  viewer: { forYou?: boolean } = {},
 ): SearchFilters {
-  const sort = filters.sort || (filters.q ? 'relevance' : 'newest');
+  const asked = filters.sort === 'for_you' && !viewer.forYou ? undefined : filters.sort;
+  const sort = asked || (filters.q ? 'relevance' : viewer.forYou ? 'for_you' : 'newest');
   return { ...filters, ...(category && { category: [category] }), sort };
 }
 
@@ -113,8 +132,10 @@ export function searchFiltersToParams(filters: SearchFilters): URLSearchParams {
     params.set('free_shipping', String(filters.free_shipping));
   if (filters.species?.length) params.set('species', filters.species.join(','));
   if (filters.listing_type?.length) params.set('listing_type', filters.listing_type.join(','));
+  writeFacetParams(params, filters.facets);
   if (filters.sort) params.set('sort', filters.sort);
   if (filters.page) params.set('page', String(filters.page));
   if (filters.limit) params.set('limit', String(filters.limit));
+  if (filters.exact) params.set('exact', 'true');
   return params;
 }

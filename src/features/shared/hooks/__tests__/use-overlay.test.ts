@@ -51,12 +51,36 @@ function addModalRoot() {
   }
 }
 
+/** Whether the page behind is frozen: the lock lives on the root element (see `lockPageScroll`). */
+function pageScrollLocked() {
+  return document.documentElement.style.overflowY === 'hidden';
+}
+
+/**
+ * Give the test document a classic scrollbar `width` px wide: the root is that much narrower
+ * while the page can scroll and gets the room back when its overflow is hidden.
+ */
+function mockClassicScrollbar(width: number) {
+  const root = document.documentElement;
+  Object.defineProperty(root, 'clientWidth', {
+    configurable: true,
+    get: () => (root.style.overflowY === 'hidden' ? 1440 : 1440 - width),
+  });
+  return () => {
+    delete (root as unknown as { clientWidth?: number }).clientWidth;
+  };
+}
+
 let opener: HTMLButtonElement;
 
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.restoreAllMocks();
   document.body.style.overflow = '';
+  document.documentElement.style.overflowY = '';
+  document.documentElement.style.paddingRight = '';
+  window.scrollTo(0, 0);
   document.getElementById(MODAL_ROOT_ID)?.remove();
   addModalRoot();
   opener = document.createElement('button');
@@ -284,24 +308,126 @@ describe('useOverlay — scrim dismissal', () => {
   });
 });
 
-describe('useOverlay — body scroll lock', () => {
-  it('locks scroll while open and restores it to an empty string on close', () => {
+describe('useOverlay — page scroll lock', () => {
+  it('freezes the page while open and releases it on close', () => {
     const { setProps } = renderOverlay({ isOpen: true });
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(pageScrollLocked()).toBe(true);
+    act(() => setProps({ isOpen: false }));
+    expect(pageScrollLocked()).toBe(false);
+    expect(document.documentElement.style.overflowY).toBe('');
+  });
+
+  it('releases the page when unmounted while open', () => {
+    const { unmount } = renderOverlay({ isOpen: true });
+    expect(pageScrollLocked()).toBe(true);
+    unmount();
+    expect(pageScrollLocked()).toBe(false);
+  });
+
+  it('leaves the page alone when lockScroll is false', () => {
+    renderOverlay({ isOpen: true, lockScroll: false });
+    expect(pageScrollLocked()).toBe(false);
+  });
+
+  it('never makes body a scroll container of its own', () => {
+    // `html` is `overflow-x: clip`, so an overflow on body stays on body: the page keeps
+    // scrolling and the sticky TopBar and SideNav stick to the body's box and leave the screen.
+    const { setProps } = renderOverlay({ isOpen: true });
+    expect(document.body.style.overflow).toBe('');
+    expect(document.body.style.overflowY).toBe('');
     act(() => setProps({ isOpen: false }));
     expect(document.body.style.overflow).toBe('');
   });
 
-  it('restores scroll when unmounted while open', () => {
-    const { unmount } = renderOverlay({ isOpen: true });
-    expect(document.body.style.overflow).toBe('hidden');
-    unmount();
-    expect(document.body.style.overflow).toBe('');
+  it('leaves the horizontal clip on the root untouched', () => {
+    renderOverlay({ isOpen: true });
+    expect(document.documentElement.style.overflow).not.toBe('hidden');
+    expect(document.documentElement.style.overflowX).toBe('');
   });
 
-  it('leaves scroll alone when lockScroll is false', () => {
-    renderOverlay({ isOpen: true, lockScroll: false });
-    expect(document.body.style.overflow).toBe('');
+  it('gives the room a classic scrollbar took back as padding, and removes it on close', () => {
+    const restore = mockClassicScrollbar(15);
+    try {
+      const { setProps } = renderOverlay({ isOpen: true });
+      expect(document.documentElement.style.paddingRight).toBe('15px');
+      act(() => setProps({ isOpen: false }));
+      expect(document.documentElement.style.paddingRight).toBe('');
+    } finally {
+      restore();
+    }
+  });
+
+  it('adds no padding when hiding the scrollbar frees no room', () => {
+    // Overlay scrollbars (phones, default macOS) and pages too short to scroll.
+    const restore = mockClassicScrollbar(0);
+    try {
+      renderOverlay({ isOpen: true });
+      expect(pageScrollLocked()).toBe(true);
+      expect(document.documentElement.style.paddingRight).toBe('');
+    } finally {
+      restore();
+    }
+  });
+});
+
+describe('useOverlay — closing does not move the page', () => {
+  /** Stand in for the browser scrolling the document to "reveal" a control it just focused. */
+  function scrollOnFocus(element: HTMLElement, to: number) {
+    const focus = element.focus.bind(element);
+    vi.spyOn(element, 'focus').mockImplementation((options?: FocusOptions) => {
+      focus(options);
+      window.scrollTo(0, to);
+    });
+  }
+
+  function placeAt(element: HTMLElement, top: number) {
+    vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, top, 44, 44));
+  }
+
+  it('keeps the scroll position when focus returns to an opener that is on screen', () => {
+    // A control in the sticky TopBar: the root's scroll-padding-top makes the browser scroll the
+    // page when script focuses it (measured: 600px became 150px on closing the sign-in dialog).
+    placeAt(opener, 14);
+    opener.focus();
+    window.scrollTo(0, 600);
+    const { setProps } = renderOverlay({ isOpen: true });
+    scrollOnFocus(opener, 150);
+
+    act(() => setProps({ isOpen: false }));
+
+    expect(opener).toHaveFocus();
+    expect(window.scrollY).toBe(600);
+  });
+
+  it('still lets the browser scroll to an opener that is off screen', () => {
+    placeAt(opener, -900);
+    opener.focus();
+    window.scrollTo(0, 600);
+    const { setProps } = renderOverlay({ isOpen: true });
+    scrollOnFocus(opener, 0);
+
+    act(() => setProps({ isOpen: false }));
+
+    expect(opener).toHaveFocus();
+    expect(window.scrollY).toBe(0);
+  });
+
+  it('lets the page scroll to the heading it falls back to when the opener is gone', () => {
+    const heading = document.createElement('h1');
+    heading.textContent = 'Your Listings';
+    document.body.appendChild(heading);
+    placeAt(opener, 300);
+    opener.focus();
+    window.scrollTo(0, 600);
+    const { setProps } = renderOverlay({ isOpen: true });
+    opener.remove();
+    scrollOnFocus(heading, 0);
+
+    act(() => setProps({ isOpen: false }));
+
+    expect(heading).toHaveFocus();
+    expect(window.scrollY).toBe(0);
+    heading.remove();
   });
 });
 
@@ -429,13 +555,38 @@ describe('useOverlay — nested overlays answer as a stack', () => {
     expect(onOuterClose).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps body scroll locked when an inner overlay closes under an open outer one', () => {
+  it('keeps the page frozen when an inner overlay closes under an open outer one', () => {
     const { setInner } = renderNested();
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(pageScrollLocked()).toBe(true);
     setInner(true);
     setInner(false);
-    // A naive set/unset released the page here, leaving the panel open over a scrolling body.
-    expect(document.body.style.overflow).toBe('hidden');
+    // A naive set/unset released the page here, leaving the panel open over a scrolling page.
+    expect(pageScrollLocked()).toBe(true);
+  });
+
+  it('releases the page only when the last overlay closes', () => {
+    const { setInner, unmount } = renderNested();
+    setInner(true);
+    expect(pageScrollLocked()).toBe(true);
+    setInner(false);
+    expect(pageScrollLocked()).toBe(true);
+    unmount();
+    expect(pageScrollLocked()).toBe(false);
+  });
+
+  it('measures the scrollbar once, so a nested overlay does not double the padding', () => {
+    const restore = mockClassicScrollbar(15);
+    try {
+      const { setInner, unmount } = renderNested();
+      setInner(true);
+      expect(document.documentElement.style.paddingRight).toBe('15px');
+      setInner(false);
+      expect(document.documentElement.style.paddingRight).toBe('15px');
+      unmount();
+      expect(document.documentElement.style.paddingRight).toBe('');
+    } finally {
+      restore();
+    }
   });
 });
 

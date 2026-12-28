@@ -2,13 +2,14 @@
 
 import { useEffect, useRef } from 'react';
 import { addressTitle } from '@/features/addresses/utils/format-address';
-import { HiOutlineLocationMarker, HiPlus } from 'react-icons/hi';
+import { HiPlus } from 'react-icons/hi';
 import Button from '@/components/controls/button';
 import Pill from '@/components/indicators/pill';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { MAX_ADDRESSES, type Address } from '@/features/addresses/types/address';
 import MetaLine from '@/components/indicators/meta-line';
 import EmptyState from '@/components/layout/empty-state';
+import { AddressDoodle } from '@/components/media/doodle/address';
 import styles from './address-step.module.scss';
 
 interface AddressStepProps {
@@ -69,7 +70,7 @@ export default function AddressStep({
         compact
         headingLevel={3}
         className={styles.empty}
-        icon={<HiOutlineLocationMarker />}
+        icon={<AddressDoodle />}
         message="Where should it go?"
         description="Add a shipping address. It’s saved to your account, so next time it’s one tap."
         action={
@@ -79,7 +80,7 @@ export default function AddressStep({
             icon={<HiPlus aria-hidden="true" />}
             iconPosition="left"
           >
-            Add an address
+            Add an Address
           </Button>
         }
       />
@@ -88,7 +89,7 @@ export default function AddressStep({
 
   return (
     <fieldset className={styles.fieldset}>
-      <legend className={styles.legend}>Ship to</legend>
+      <legend className={styles.legend}>Ship To</legend>
 
       <div className={styles.list} ref={listRef}>
         {addresses.map((address) => {
@@ -136,7 +137,7 @@ export default function AddressStep({
           icon={<HiPlus aria-hidden="true" />}
           iconPosition="left"
         >
-          Add a new address
+          Add a New Address
         </Button>
       ) : (
         <p className={styles.capNote}>

@@ -54,9 +54,9 @@ function DeliveryRows({ lines }: { lines: CheckoutLine[] }) {
       {shipped.length > 0 && (
         <div className={styles.delivery}>
           <HiOutlineTruck className={styles.deliveryIcon} aria-hidden="true" />
-          <span className={styles.deliveryLabel}>Shipped by the seller</span>
+          <span className={styles.deliveryLabel}>Shipped by the Seller</span>
           <span className={shippingCents === 0 ? styles.freeValue : styles.deliveryValue}>
-            {shippingCents === 0 ? 'Free shipping' : formatPriceExact(shippingCents)}
+            {shippingCents === 0 ? 'Free Shipping' : formatPriceExact(shippingCents)}
           </span>
         </div>
       )}
@@ -64,7 +64,7 @@ function DeliveryRows({ lines }: { lines: CheckoutLine[] }) {
         <div className={styles.delivery}>
           <HiOutlineLocationMarker className={styles.deliveryIcon} aria-hidden="true" />
           <span className={styles.deliveryLabel}>
-            {places.length > 0 ? `Local pickup in ${places.join(' / ')}` : 'Local pickup'}
+            {places.length > 0 ? `Local Pickup in ${places.join(' / ')}` : 'Local Pickup'}
             {shipped.length > 0 && collected.length < lines.length
               ? ` (${collected.length === 1 ? '1 item' : `${collected.length} items`})`
               : ''}
@@ -87,6 +87,7 @@ function SellerGroup({ group }: { group: CheckoutSellerGroup }) {
               {line.coverPhotoUrl && (
                 <Photo
                   {...listingThumbnail(line.coverPhotoUrl)!}
+                  focus={line.coverFocus}
                   alt=""
                   fill
                   sizes="64px"
@@ -136,10 +137,10 @@ export default function ReviewStep({ checkout, onChangeAddress }: ReviewStepProp
         <section className={styles.shipTo} aria-labelledby="checkout-ship-to">
           <div className={styles.shipToHead}>
             <h2 id="checkout-ship-to" className={styles.blockTitle}>
-              Shipping to
+              Shipping To
             </h2>
             <button type="button" className={styles.changeButton} onClick={onChangeAddress}>
-              Change<span className="sr-only"> shipping address</span>
+              Change<span className="sr-only"> Shipping Address</span>
             </button>
           </div>
           <address className={styles.address}>
@@ -159,7 +160,7 @@ export default function ReviewStep({ checkout, onChangeAddress }: ReviewStepProp
       {hasPickup && (
         <section className={styles.shipTo} aria-labelledby="checkout-pickup">
           <h2 id="checkout-pickup" className={styles.blockTitle}>
-            Local pickup
+            Local Pickup
           </h2>
           <p className={styles.pickupNote}>
             After you pay, message the seller to agree a time and place. Your payment is held until
@@ -169,7 +170,7 @@ export default function ReviewStep({ checkout, onChangeAddress }: ReviewStepProp
       )}
 
       <div className={styles.groupsHead}>
-        <h2 className={styles.blockTitle}>Your items</h2>
+        <h2 className={styles.blockTitle}>Your Items</h2>
         {sellerCount > 1 && (
           <p className={styles.groupsNote}>
             {sellerCount} sellers{hasPickup ? '' : `, so ${sellerCount} parcels`}. One payment

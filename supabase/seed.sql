@@ -141,8 +141,8 @@ VALUES (
   'active', 4.9, 132, 210, 640, true, true,
   'We build what we fish. If it has not survived a season on the Yellowstone, it does not get a name.',
   ARRAY['Small batch', 'Montana', 'Fly gear', 'Repairs welcome'],
-  'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=200&q=75&fm=jpg&fit=crop',
-  'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1400&q=75&fm=jpg&fit=crop',
+  'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=200&h=200&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.5&fp-z=1',
+  'https://images.unsplash.com/photo-1597957722301-dc702c4e91ec?w=1800&h=600&q=75&fm=jpg&fit=crop&crop=focalpoint&fp-x=0.42&fp-y=0.55&fp-z=1.1',
   now() - interval '600 days'
 )
 ON CONFLICT (id) DO NOTHING;
@@ -259,11 +259,11 @@ VALUES
   ('a0000002-0000-4000-8000-000000000002', 'https://images.unsplash.com/photo-1657071825728-390f4dad9b31?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
   ('a0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1750944730385-c99159c4baee?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000003-0000-4000-8000-000000000003', 'https://images.unsplash.com/photo-1618323915383-3512a81165e9?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
-  ('a0000004-0000-4000-8000-000000000004', 'https://images.unsplash.com/photo-1597957722301-dc702c4e91ec?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000004-0000-4000-8000-000000000004', 'https://images.unsplash.com/photo-1527906006592-285d9a58ef10?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1618323915383-3512a81165e9?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000005-0000-4000-8000-000000000005', 'https://images.unsplash.com/photo-1750944730385-c99159c4baee?w=1200&q=75&fm=jpg&fit=crop', NULL, 1),
-  ('a0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
-  ('a0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1583249598754-b7a2f59651fb?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
+  ('a0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000008-0000-4000-8000-000000000008', 'https://images.unsplash.com/photo-1649260664200-d92b3ad50a49?w=1200&q=75&fm=jpg&fit=crop', NULL, 0),
   ('a0000009-0000-4000-8000-000000000009', 'https://images.unsplash.com/photo-1636404052981-a107622e09e0?w=1200&q=75&fm=jpg&fit=crop', NULL, 0);
 
@@ -307,9 +307,9 @@ WHERE id::text LIKE 'a00000%'
 -- uploads. The UPDATE replaces such a borrowed photo in place on a database seeded before then;
 -- the INSERT adds the photo where it is missing. A second apply changes nothing.
 WITH second_photo(listing_id, image_url) AS (VALUES
-  ('a0000004-0000-4000-8000-000000000004', 'https://images.unsplash.com/photo-1527906006592-285d9a58ef10?w=1200&q=75&fm=jpg&fit=crop'), -- waders: the Simms G3 listing's second photo
-  ('a0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1583249598754-b7a2f59651fb?w=1200&q=75&fm=jpg&fit=crop'), -- baitcaster: the Curado DC listing's photo
-  ('a0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1695035279245-db61bd599d0b?w=1200&q=75&fm=jpg&fit=crop') -- fish finder: the Lowrance Elite listing's photo
+  ('a0000004-0000-4000-8000-000000000004', 'https://images.unsplash.com/photo-1597957722301-dc702c4e91ec?w=1200&q=75&fm=jpg&fit=crop'), -- the fly rod in hand that was this listing's cover until 2026-12-28, when the wader photo took first place
+  ('a0000006-0000-4000-8000-000000000006', 'https://images.unsplash.com/photo-1605064931297-f1ea6b59b654?w=1200&q=75&fm=jpg&fit=crop'), -- the fly reel and box that was this listing's cover until 2026-12-28; the baitcaster is first now
+  ('a0000007-0000-4000-8000-000000000007', 'https://images.unsplash.com/photo-1761197379839-b5759e0146a0?w=1200&q=75&fm=jpg&fit=crop') -- the rod at sunset that was this listing's cover until 2026-12-28; the Lowrance unit is first now
 ), replaced AS (
   UPDATE public.listing_photos p
   SET image_url = s.image_url, thumbnail_url = NULL

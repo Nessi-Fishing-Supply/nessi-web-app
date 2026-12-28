@@ -1,13 +1,16 @@
 @use '@/styles/ds' as *;
 
 .card {
-  // Recessed row against the bright --surface-overlay CartSummary beside it — the same
-  // hierarchy the guest cart uses (.guestItem / .guestSubtotal).
-  @include surface-card($padding: var(--spacing-300));
-
+  // A line inside its seller's card (cart-page `.sellerGroup`), which owns the ground, the corner
+  // and the hairline. Lines are told apart by the quiet row rule.
   position: relative;
   display: flex;
   gap: var(--spacing-300);
+  padding: var(--spacing-400);
+
+  & + & {
+    border-top: var(--border-width-hairline) solid var(--border-faint);
+  }
 }
 
 .thumbnail {
@@ -19,15 +22,20 @@
   border-radius: var(--radius-200);
   overflow: hidden;
 
-  // Recessed well on the --surface-raised card: neutral-200 would be 1.010:1 here and
-  // the empty-photo placeholder below would vanish. --surface-page holds 1.120:1.
-  background-color: var(--surface-page);
+  // The photo frame is a well: it holds the space, and an empty one still reads on a white card.
+  background-color: var(--surface-sunken);
+
+  // The line is as wide as the page allows from xl, so its photograph grows with it.
+  @include breakpoint(xl) {
+    width: var(--size-thumb-2xl);
+    height: var(--size-thumb-2xl);
+  }
 }
 
 .thumbnailPlaceholder {
   width: 100%;
   height: 100%;
-  background-color: var(--surface-page);
+  background-color: var(--surface-sunken);
 }
 
 .content {

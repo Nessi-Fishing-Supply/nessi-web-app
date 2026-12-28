@@ -60,7 +60,7 @@ afterEach(() => {
 describe('SellCta', () => {
   it('guest click → opens the register modal with a sell continuation and the button as return target', () => {
     renderCta();
-    const button = screen.getByRole('button', { name: 'Get started' });
+    const button = screen.getByRole('button', { name: 'Get Started' });
     expect(button).toHaveAttribute('aria-busy', 'false');
     expect(button).toBeEnabled();
     fireEvent.click(button);
@@ -77,12 +77,12 @@ describe('SellCta', () => {
     getMember.mockResolvedValue({ id: 'u1', is_seller: true });
     renderCta();
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Get started' })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: 'Get Started' })).toHaveAttribute(
         'aria-busy',
         'false',
       ),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get Started' }));
     expect(nav.push).toHaveBeenCalledWith('/dashboard/listings/new');
     expect(useAuthModalStore.getState().modal).toBeNull();
   });
@@ -90,7 +90,7 @@ describe('SellCta', () => {
   it('is aria-busy and inert (but still focusable) while auth is loading', () => {
     authState.isLoading = true;
     renderCta();
-    const button = screen.getByRole('button', { name: 'Get started' });
+    const button = screen.getByRole('button', { name: 'Get Started' });
     expect(button).toHaveAttribute('aria-busy', 'true');
     expect(button).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(button);

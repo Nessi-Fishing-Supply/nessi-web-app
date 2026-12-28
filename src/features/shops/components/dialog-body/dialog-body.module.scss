@@ -1,0 +1,56 @@
+@use '@/styles/ds' as *;
+
+// The text and action row of ConfirmationDialog (components/layout/confirmation-dialog), for the
+// shop dialogs that also carry a field.
+
+.body {
+  @include stack(var(--spacing-400));
+
+  // The stack's gap is the only space between a dialog's parts: the shared fields carry a
+  // bottom margin for page forms, which would double it here.
+  > :not(.actions) {
+    margin: 0;
+  }
+
+  > p,
+  > ul {
+    font-size: var(--font-size-600);
+    line-height: var(--line-height-300);
+    color: var(--text-secondary);
+  }
+
+  // A short list of consequences: a hairline box of rows, not browser bullets.
+  > ul {
+    @include list-reset;
+    @include hairline(all);
+
+    border-radius: var(--radius-card);
+
+    > li {
+      padding: var(--spacing-300);
+
+      & + li {
+        @include hairline(top);
+      }
+    }
+  }
+
+  strong {
+    font-weight: var(--font-weight-600);
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+}
+
+// Stacked and full-width on a phone, with the way out above the action; side by side and
+// right-aligned once there is room.
+.actions {
+  @include stack;
+
+  padding-top: var(--spacing-200);
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

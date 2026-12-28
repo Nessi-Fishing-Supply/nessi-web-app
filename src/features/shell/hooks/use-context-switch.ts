@@ -30,7 +30,7 @@ export function useContextSwitch(): {
       useContextStore.getState().switchToShop(shopId, shopName ?? undefined);
       showToast({
         type: 'success',
-        message: `Now acting as ${shopName ?? 'your shop'}`,
+        message: `Now Acting as ${shopName ?? 'Your Shop'}`,
         description: SWITCH_DESCRIPTION,
       });
     },
@@ -40,10 +40,10 @@ export function useContextSwitch(): {
   const switchToMember = useCallback(() => {
     if (useContextStore.getState().activeContext.type === 'member') return;
     useContextStore.getState().switchToMember();
-    const name = member ? formatMemberName(member.first_name, member.last_name) : 'your profile';
+    const name = member ? formatMemberName(member.first_name, member.last_name) : 'Your Profile';
     showToast({
       type: 'success',
-      message: `Now acting as ${name}`,
+      message: `Now Acting as ${name}`,
       description: SWITCH_DESCRIPTION,
     });
   }, [member, showToast]);

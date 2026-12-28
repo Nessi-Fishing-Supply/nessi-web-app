@@ -19,6 +19,13 @@ vi.mock('../search', () => ({ searchListings, trackSearchSuggestion: vi.fn() }))
 const searchListingsServer = vi.hoisted(() => vi.fn());
 vi.mock('../search-server', () => ({ searchListingsServer }));
 
+// The visitor's "Just for you" picks, as their preference cookie would give them. Null: none.
+const viewer = vi.hoisted(() => ({ preferences: null as unknown }));
+vi.mock('@/features/personalization/services/viewer-preferences', () => ({
+  getViewerPreferences: async () => viewer.preferences,
+  getViewerLocation: async () => null,
+}));
+
 const supabase = vi.hoisted(() => ({ marker: 'user-scoped client' }));
 vi.mock('@/libs/supabase/server', () => ({ createClient: async () => supabase }));
 
@@ -39,10 +46,19 @@ function page(titles: string[], total = titles.length): PaginatedListings {
 }
 
 /** What `FilteredResults` asks for, given the URL it reads with `useSearchParams`. */
-function Results({ url, category }: { url: string; category?: ListingCategory }) {
+function Results({
+  url,
+  category,
+  hasPicks = false,
+}: {
+  url: string;
+  category?: ListingCategory;
+  hasPicks?: boolean;
+}) {
   const filters = resultsQueryFilters(
     readSearchFilters(new URLSearchParams(url), category ? ['category'] : []),
     category,
+    { forYou: hasPicks },
   );
   const { data, isLoading } = useSearchListingsInfinite(filters);
   if (isLoading) return <p>loading</p>;
@@ -65,12 +81,17 @@ async function serverState(params: Record_, category?: ListingCategory) {
   return JSON.parse(JSON.stringify(dehydrate(server))) as DehydratedState;
 }
 
-function renderInBrowser(state: DehydratedState, url: string, category?: ListingCategory) {
+function renderInBrowser(
+  state: DehydratedState,
+  url: string,
+  category?: ListingCategory,
+  hasPicks = false,
+) {
   const browser = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000 } } });
   return render(
     <QueryClientProvider client={browser}>
       <HydrationBoundary state={state}>
-        <Results url={url} category={category} />
+        <Results url={url} category={category} hasPicks={hasPicks} />
       </HydrationBoundary>
     </QueryClientProvider>,
   );
@@ -79,10 +100,49 @@ function renderInBrowser(state: DehydratedState, url: string, category?: Listing
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  viewer.preferences = null;
   searchListings.mockResolvedValue(page(['fetched in the browser']));
 });
 
 describe('server-rendered search results', () => {
+  describe('for a visitor with "Just for you" picks', () => {
+    const picks = { state: 'MT', near: null, styles: ['fly'], categories: [], brands: [] };
+
+    it('browsing without a query is served in "For You" order, ranked from their picks', async () => {
+      viewer.preferences = picks;
+      searchListingsServer.mockResolvedValue(page(['Sage X 590']));
+
+      renderInBrowser(await serverState({}), '', undefined, true);
+
+      const [, params, options] = searchListingsServer.mock.calls[0];
+      expect(params.get('sort')).toBe('for_you');
+      expect(options.preferences).toEqual(picks);
+      // The browser asks for the same thing, so it finds the server's page and fetches nothing.
+      expect(screen.getByRole('heading', { name: 'Sage X 590' })).toBeInTheDocument();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(searchListings).not.toHaveBeenCalled();
+    });
+
+    it('a query is still answered by relevance, and the picks stay out of the request', async () => {
+      viewer.preferences = picks;
+      searchListingsServer.mockResolvedValue(page([]));
+
+      await serverState({ q: 'reel' });
+
+      const [, params, options] = searchListingsServer.mock.calls[0];
+      expect(params.get('sort')).toBe('relevance');
+      expect(options.preferences).toBeNull();
+    });
+
+    it('a visitor with no picks gets the newest first, whatever the link says', async () => {
+      searchListingsServer.mockResolvedValue(page([]));
+
+      await serverState({ sort: 'for_you' });
+
+      expect(searchListingsServer.mock.calls[0][1].get('sort')).toBe('newest');
+    });
+  });
+
   it('render on the first paint and are not fetched again on mount', async () => {
     searchListingsServer.mockResolvedValue(page(['Penn Battle III', 'Shimano Stradic'], 31));
 

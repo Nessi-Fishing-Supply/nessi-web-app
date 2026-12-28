@@ -20,7 +20,15 @@ describe('HeroBannerUpload', () => {
         onUpload={vi.fn()}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Upload hero banner photo' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Upload Hero Banner Photo' })).toBeEnabled();
+    // The prompt is on screen at rest, not only on hover.
+    expect(screen.getByText('Change Banner')).toBeInTheDocument();
+  });
+
+  it('asks for a banner when there is none', () => {
+    render(<HeroBannerUpload shopId="s1" heroBannerUrl={null} onUpload={vi.fn()} />);
+    expect(screen.getByText('Upload Banner')).toBeInTheDocument();
+    expect(screen.queryByText('Change Banner')).toBeNull();
   });
 
   it('shows a read-only banner with nothing to press', () => {
@@ -34,7 +42,7 @@ describe('HeroBannerUpload', () => {
     );
     expect(screen.getByRole('img', { name: 'Shop hero banner' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.queryByText('Change banner')).toBeNull();
+    expect(screen.queryByText('Change Banner')).toBeNull();
     expect(container.querySelector('input[type="file"]')).toBeNull();
     expect(container.querySelector('[tabindex]')).toBeNull();
   });

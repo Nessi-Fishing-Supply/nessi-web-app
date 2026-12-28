@@ -31,14 +31,14 @@ const under = (prefix: string) => (pathname: string) =>
 /** Most specific first: the first rule that matches decides. */
 export const SHOP_ROUTE_RULES: readonly ShopRouteRule[] = [
   {
-    title: 'New listing',
+    title: 'New Listing',
     area: 'listing changes',
     feature: 'listings',
     level: 'full',
     matches: under('/dashboard/listings/new'),
   },
   {
-    title: 'Edit listing',
+    title: 'Edit Listing',
     area: 'listing changes',
     feature: 'listings',
     level: 'full',
@@ -52,7 +52,7 @@ export const SHOP_ROUTE_RULES: readonly ShopRouteRule[] = [
     matches: under('/dashboard/listings'),
   },
   {
-    title: 'Inbox',
+    title: 'Messages',
     area: 'messages',
     feature: 'messaging',
     level: 'view',
@@ -73,7 +73,7 @@ export const SHOP_ROUTE_RULES: readonly ShopRouteRule[] = [
     matches: under('/dashboard/payouts'),
   },
   {
-    title: 'Shop settings',
+    title: 'Shop Settings',
     area: 'shop settings',
     feature: 'shop_settings',
     level: 'view',
@@ -81,7 +81,7 @@ export const SHOP_ROUTE_RULES: readonly ShopRouteRule[] = [
     matches: under('/dashboard/shop/settings'),
   },
   {
-    title: 'Roles & permissions',
+    title: 'Roles & Permissions',
     area: 'members',
     feature: 'members',
     level: 'view',

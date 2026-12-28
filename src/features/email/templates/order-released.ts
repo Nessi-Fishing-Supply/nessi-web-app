@@ -20,7 +20,7 @@ export function orderReleased({
   const salesUrl = `${process.env.NEXT_PUBLIC_APP_URL}/dashboard/sales`;
 
   const body = `
-    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Funds released to your account</h2>
+    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Funds Released to Your Account</h2>
     <p style="margin: 0 0 16px; color: #374151; font-size: 16px; line-height: 1.6;">
       Hi ${safeName}, the buyer has confirmed receipt of <strong>${safeTitle}</strong>.
     </p>
@@ -32,7 +32,7 @@ export function orderReleased({
       <tr>
         <td style="border-radius: 6px; background-color: #2563eb;">
           <a href="${salesUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 6px; background-color: #2563eb;">
-            View sale
+            View Sale
           </a>
         </td>
       </tr>

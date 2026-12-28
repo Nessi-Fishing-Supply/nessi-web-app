@@ -23,14 +23,14 @@ const BOISE_EDITED: Address = { ...BOISE, street: '79 Harbor Ln' };
 
 async function signOut(page: Page) {
   await page.goto('/dashboard/account');
-  await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign in' })).toBeVisible();
+  await page.getByRole('main').getByRole('button', { name: 'Sign Out' }).click();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign In' })).toBeVisible();
 }
 
 async function openAccountSection(page: Page, name: string) {
   await page.goto('/dashboard/account');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { level: 1, name: 'Your account' })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: 'Account Settings' })).toBeVisible();
   const toggle = main.getByRole('button', { name, exact: true });
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
   return main.getByRole('region', { name });
@@ -45,23 +45,23 @@ test('password reset by code, profile edit and address book', async ({ page }) =
     await signOut(page);
     await openSignIn(page);
     await page
-      .getByRole('dialog', { name: 'Sign in' })
-      .getByRole('button', { name: 'Reset your password' })
+      .getByRole('dialog', { name: 'Sign In' })
+      .getByRole('button', { name: 'Reset Your Password' })
       .click();
     await expect(
-      main.getByRole('heading', { level: 1, name: 'Reset your password' }),
+      main.getByRole('heading', { level: 1, name: 'Reset Your Password' }),
     ).toBeVisible();
     await main.getByRole('textbox', { name: /^Email/ }).fill(member.email);
     const sentAfter = Date.now();
-    await main.getByRole('button', { name: 'Send reset code' }).click();
-    await expect(main.getByRole('heading', { level: 1, name: 'Check your email' })).toBeVisible();
+    await main.getByRole('button', { name: 'Send Reset Code' }).click();
+    await expect(main.getByRole('heading', { level: 1, name: 'Check Your Email' })).toBeVisible();
     const mail = await waitForAuthMail(member.email, 'Reset your Nessi password', sentAfter);
     await enterCode(page, mail.code);
-    await expect(main.getByRole('heading', { level: 1, name: 'Set a new password' })).toBeVisible();
-    await main.getByRole('textbox', { name: /^New password/ }).fill(newPassword);
-    await main.getByRole('textbox', { name: /^Confirm password/ }).fill(newPassword);
-    await main.getByRole('button', { name: 'Update password' }).click();
-    await expect(toast(page, 'Password updated')).toBeVisible();
+    await expect(main.getByRole('heading', { level: 1, name: 'Set a New Password' })).toBeVisible();
+    await main.getByRole('textbox', { name: /^New Password/ }).fill(newPassword);
+    await main.getByRole('textbox', { name: /^Confirm Password/ }).fill(newPassword);
+    await main.getByRole('button', { name: 'Update Password' }).click();
+    await expect(toast(page, 'Password Updated')).toBeVisible();
     await expect(page).toHaveURL(/\/$/);
     await expectSignedIn(page);
 
@@ -84,10 +84,10 @@ test('password reset by code, profile edit and address book', async ({ page }) =
   });
 
   await test.step('add, edit and delete a shipping address', async () => {
-    let section = await openAccountSection(page, 'Shipping addresses');
-    await expect(section).toContainText('No saved addresses yet');
-    await section.getByRole('button', { name: 'Add a new address' }).click();
-    await fillAddressDialog(page, 'Add an address', BOISE);
+    let section = await openAccountSection(page, 'Shipping Addresses');
+    await expect(section).toContainText('Save an address to check out faster.');
+    await section.getByRole('button', { name: 'Add a New Address' }).click();
+    await fillAddressDialog(page, 'Add an Address', BOISE);
     await expect(section).toContainText(BOISE.street);
 
     await section
@@ -96,12 +96,12 @@ test('password reset by code, profile edit and address book', async ({ page }) =
       .click();
     const edit = page
       .getByRole('dialog')
-      .filter({ has: page.getByRole('button', { name: 'Save address' }) });
-    await expect(edit.getByRole('textbox', { name: /^Street address/ })).toHaveValue(BOISE.street);
-    await edit.getByRole('textbox', { name: /^Street address/ }).fill(BOISE_EDITED.street);
-    await edit.getByRole('button', { name: 'Save address' }).click();
+      .filter({ has: page.getByRole('button', { name: 'Save Address' }) });
+    await expect(edit.getByRole('textbox', { name: /^Street Address/ })).toHaveValue(BOISE.street);
+    await edit.getByRole('textbox', { name: /^Street Address/ }).fill(BOISE_EDITED.street);
+    await edit.getByRole('button', { name: 'Save Address' }).click();
     await expect(edit).toBeHidden();
-    section = await openAccountSection(page, 'Shipping addresses');
+    section = await openAccountSection(page, 'Shipping Addresses');
     await expect(section).toContainText(BOISE_EDITED.street);
     await expect(section).not.toContainText(BOISE.street);
 
@@ -111,7 +111,7 @@ test('password reset by code, profile edit and address book', async ({ page }) =
       .click();
     const ask = section.getByRole('group', { name: /^Delete .*\?$/ });
     await ask.getByRole('button', { name: /delete/i }).click();
-    await expect(section).toContainText('No saved addresses yet');
+    await expect(section).toContainText('Save an address to check out faster.');
   });
 });
 
@@ -153,23 +153,23 @@ test('a problem report puts the order under review for both buyer and seller', a
   await shipSale(sale);
 
   await test.step('the buyer reports a problem', async () => {
-    const order = await openOrder(sale.buyerPage, sale.title, 'On its way');
-    await order.getByRole('button', { name: 'Report a problem' }).click();
-    const form = sale.buyerPage.getByRole('dialog', { name: 'Report a problem' });
+    const order = await openOrder(sale.buyerPage, sale.title, 'On Its Way');
+    await order.getByRole('button', { name: 'Report a Problem' }).click();
+    const form = sale.buyerPage.getByRole('dialog', { name: 'Report a Problem' });
     await tick(form.getByRole('radio').first());
     await form
-      .getByRole('textbox', { name: /^Describe the problem/ })
+      .getByRole('textbox', { name: /^Describe the Problem/ })
       .fill('The spool arrived cracked and the handle is missing.');
-    await form.getByRole('button', { name: 'Send report' }).click();
-    await expect(toast(sale.buyerPage, 'Report sent')).toBeVisible();
+    await form.getByRole('button', { name: 'Send Report' }).click();
+    await expect(toast(sale.buyerPage, 'Report Sent')).toBeVisible();
   });
 
-  await test.step('buyer and seller both see "Under review"', async () => {
-    const order = await openOrder(sale.buyerPage, sale.title, 'Under review');
-    await expect(order.getByRole('heading', { name: 'Under review' })).toBeVisible();
+  await test.step('buyer and seller both see "Under Review"', async () => {
+    const order = await openOrder(sale.buyerPage, sale.title, 'Under Review');
+    await expect(order.getByRole('heading', { name: 'Under Review' })).toBeVisible();
     await sale.sellerPage.goto('/dashboard/sales');
-    const sellerSale = await openSale(sale.sellerPage, sale.title, 'Under review');
-    await expect(sellerSale).toContainText('Under review');
+    const sellerSale = await openSale(sale.sellerPage, sale.title, 'Under Review');
+    await expect(sellerSale).toContainText('Under Review');
   });
 
   await sale.close();
@@ -188,12 +188,12 @@ test('account deletion is refused while an order is in flight and succeeds once 
 
   await test.step('deletion is refused and the open order is named', async () => {
     await page.goto('/dashboard/account');
-    await main.getByRole('button', { name: 'Delete account' }).click();
+    await main.getByRole('button', { name: 'Delete Account' }).click();
     await page
       .getByRole('dialog', { name: 'Delete your account?' })
-      .getByRole('button', { name: 'Delete account' })
+      .getByRole('button', { name: 'Delete Account' })
       .click();
-    const blocked = page.getByRole('dialog').filter({ hasText: 'Finish these first' });
+    const blocked = page.getByRole('dialog').filter({ hasText: 'Finish These First' });
     await expect(blocked).toBeVisible();
     await expect(blocked.getByRole('link', { name: new RegExp(sale.title) })).toBeVisible();
     await blocked.getByRole('button').first().click();
@@ -202,27 +202,27 @@ test('account deletion is refused while an order is in flight and succeeds once 
   await test.step('the order is finished', async () => {
     await shipSale(sale);
     const order = await openOrder(page, sale.title);
-    await order.getByRole('button', { name: 'It arrived and it’s as described' }).click();
+    await order.getByRole('button', { name: 'It Arrived and It’s as Described' }).click();
     const confirm = confirmDialog(page, 'Pay the seller?');
-    await confirm.getByRole('button', { name: 'Yes, it’s as described' }).click();
+    await confirm.getByRole('button', { name: 'Yes, It’s as Described' }).click();
     await expect(confirm).toBeHidden();
     await openOrder(page, sale.title, 'Complete');
   });
 
   await test.step('now deletion goes through and the account is gone', async () => {
     await page.goto('/dashboard/account');
-    await main.getByRole('button', { name: 'Delete account' }).click();
+    await main.getByRole('button', { name: 'Delete Account' }).click();
     await page
       .getByRole('dialog', { name: 'Delete your account?' })
-      .getByRole('button', { name: 'Delete account' })
+      .getByRole('button', { name: 'Delete Account' })
       .click();
     await expect(page).toHaveURL(/\/(\?.*)?$/, { timeout: 30_000 });
-    await expect(page.getByRole('banner').getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Sign In' })).toBeVisible();
     await openSignIn(page);
-    const dialog = page.getByRole('dialog', { name: 'Sign in' });
+    const dialog = page.getByRole('dialog', { name: 'Sign In' });
     await dialog.getByRole('textbox', { name: /^Email/ }).fill(member.email);
     await dialog.getByRole('textbox', { name: /^Password/ }).fill(member.password);
-    await dialog.getByRole('button', { name: 'Sign in' }).click();
+    await dialog.getByRole('button', { name: 'Sign In' }).click();
     await expect(dialog.getByRole('alert')).toBeVisible();
   });
 

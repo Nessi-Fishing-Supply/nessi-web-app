@@ -109,7 +109,7 @@ describe('SellerOrderPanel', () => {
         onMarkPickedUp={noop}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Copy address' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Copy Address' }));
     expect(writeText).toHaveBeenCalledWith('Dana Rivers\n12 Lake St\nDuluth, MN 55812\n555-0100');
   });
 
@@ -124,7 +124,7 @@ describe('SellerOrderPanel', () => {
         onMarkPickedUp={noop}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Mark as shipped' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark as Shipped' }));
     expect(onShip).toHaveBeenCalled();
   });
 
@@ -138,7 +138,7 @@ describe('SellerOrderPanel', () => {
         onMarkPickedUp={noop}
       />,
     );
-    expect(screen.getByText('You receive').nextSibling).toHaveTextContent('$127.50');
+    expect(screen.getByText('You Receive').nextSibling).toHaveTextContent('$127.50');
     expect(screen.getByText('Item').nextSibling).toHaveTextContent('$125.00');
     expect(screen.getByText(/Held by Nessi until you ship/)).toBeInTheDocument();
   });
@@ -154,8 +154,8 @@ describe('SellerOrderPanel', () => {
       />,
     );
     expect(screen.getByText(/The buyer collects it from you/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Copy address' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mark as picked up' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy Address' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mark as Picked Up' })).toBeInTheDocument();
   });
 
   it('an older address without recipient or phone still renders', () => {
@@ -164,11 +164,11 @@ describe('SellerOrderPanel', () => {
     ).toEqual(['1 A St', 'Austin, TX 78701']);
   });
 
-  it('once shipping removes "Mark as shipped", focus lands on the new status heading, not the page', async () => {
+  it('once shipping removes "Mark as Shipped", focus lands on the new status heading, not the page', async () => {
     const props = { payoutsReady: false, onClose: noop, onShip: noop, onMarkPickedUp: noop };
     const { rerender } = render(<SellerOrderPanel order={order()} {...props} />);
     // Where the ship dialog hands focus back when it closes.
-    const ship = screen.getByRole('button', { name: 'Mark as shipped' });
+    const ship = screen.getByRole('button', { name: 'Mark as Shipped' });
     ship.focus();
     // This user acted in the panel (recorded without running the button's own handler).
     fireEvent.click(ship.parentElement!);
@@ -183,7 +183,7 @@ describe('SellerOrderPanel', () => {
         {...props}
       />,
     );
-    expect(screen.queryByRole('button', { name: 'Mark as shipped' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mark as Shipped' })).toBeNull();
     await act(async () => {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       await new Promise<void>((resolve) => setTimeout(resolve, 60));

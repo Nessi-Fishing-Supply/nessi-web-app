@@ -37,7 +37,7 @@ guarded in `src/proxy.ts` (guest → `/?login=true&returnTo=/checkout`) and regi
 - **Holds.** Starting checkout reserves every line through `src/features/reservations`
   (10 minutes). Starting payment gives each hold its one 10-minute extension. A hold that lapses
   expires the checkout (on the next read or payment attempt) unless its payment is already in
-  flight. "Back to cart" abandons: the PaymentIntent is canceled and the holds released. Starting a
+  flight. "Back to Cart" abandons: the PaymentIntent is canceled and the holds released. Starting a
   new checkout cancels the previous open one, unless its payment is in flight (409). A previous
   checkout whose payment **succeeded** but whose orders never arrived (the webhook failed) is
   fulfilled inline by `deps.fulfillPayment` — the webhook's own idempotent work — so it ends
@@ -128,7 +128,7 @@ NESSI_TEST_PAYMENTS=1 pnpm start -p 3001
   browser learns the mode only from there. The pay step then shows "Test payment. No card is
   charged." with three outcomes — succeeds, declined, bank asks to confirm — and the pay button
   sends `POST /api/checkout/[id]/test-payment { outcome }`. `authenticate` answers
-  `requires_action`; the button becomes "Confirm payment" and sends `complete_authentication`.
+  `requires_action`; the button becomes "Confirm Payment" and sends `complete_authentication`.
 - **Success** runs `confirmTestPayment` → `deps.fulfillPayment`, the webhook's own
   `fulfillCheckoutPayment` (orders, stock, cart cleanup, refunds for lines that can no longer be
   sold — recorded, not sent), then the page goes to `/checkout/complete` as after a card payment.

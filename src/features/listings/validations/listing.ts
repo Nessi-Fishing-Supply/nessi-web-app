@@ -38,8 +38,11 @@ export const categoryConditionSchema = Yup.object().shape({
 });
 
 export const detailsSchema = Yup.object().shape({
+  // No minimum length: a short title can be a good one ("Sage X 590-4"), and a long one can say
+  // nothing. A title that will be hard to find gets advice in the Details step instead
+  // (`utils/title-advice.ts`), which never blocks.
   title: Yup.string()
-    .min(10, 'Title must be at least 10 characters')
+    .trim()
     .max(80, 'Title must be at most 80 characters')
     .required('Title is required'),
   description: Yup.string()

@@ -19,6 +19,9 @@ export interface CheckoutListingRow {
   id: string;
   title: string;
   cover_photo_url: string | null;
+  /** The cover's focal point; absent on rows read before the columns existed. */
+  cover_focal_x?: number | null;
+  cover_focal_y?: number | null;
   price_cents: number;
   quantity: number;
   status: Database['public']['Enums']['listing_status'];
@@ -88,6 +91,8 @@ export interface CheckoutLine {
   seller: CheckoutSeller;
   title: string;
   coverPhotoUrl: string | null;
+  /** Where the cover is framed (percent from the left / top); absent when it is the center. */
+  coverFocus?: { x: number; y: number };
   unitPriceCents: number;
   /** What the cart recorded when the item was added, so the review can say a price moved. */
   priceAtAddCents: number;
@@ -183,6 +188,7 @@ export interface ConfirmedOrder {
   listingId: string;
   title: string;
   coverPhotoUrl?: string | null;
+  coverFocus?: { x: number; y: number };
   /** The shop's name when a shop sold it, otherwise the member's. */
   sellerName?: string | null;
   sellerHref?: string | null;

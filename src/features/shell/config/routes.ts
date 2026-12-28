@@ -6,8 +6,8 @@ import {
   HiOutlineChatAlt2,
   HiOutlineHeart,
   HiOutlineHome,
-  HiOutlineSearch,
-  HiSearch,
+  HiOutlineViewGrid,
+  HiViewGrid,
 } from 'react-icons/hi';
 import type {
   GuestGateReason,
@@ -20,7 +20,7 @@ export type { TabId };
 
 export interface TabDef {
   id: TabId;
-  label: 'Home' | 'Browse' | 'Inbox' | 'Saved';
+  label: 'Home' | 'Browse' | 'Messages' | 'Saved';
   href: '/' | '/search' | '/dashboard/messages' | '/dashboard/watchlist';
   icon: IconType;
   activeIcon: IconType;
@@ -43,14 +43,19 @@ export const TABS: readonly TabDef[] = [
     id: 'browse',
     label: 'Browse',
     href: '/search',
-    icon: HiOutlineSearch,
-    activeIcon: HiSearch,
-    isActive: (pathname) => pathname.startsWith('/search') || pathname.startsWith('/category/'),
+    // A grid, not a magnifier: the search field already owns the magnifier, and two of them in
+    // one bar read as two ways to search rather than "search" and "look around".
+    icon: HiOutlineViewGrid,
+    activeIcon: HiViewGrid,
+    // `/shops` (the shops directory) is a way of browsing, like a category; a single shop's
+    // page, `/shop/[slug]`, lights no tab.
+    isActive: (pathname) =>
+      pathname.startsWith('/search') || pathname.startsWith('/category/') || pathname === '/shops',
     auth: 'public',
   },
   {
     id: 'inbox',
-    label: 'Inbox',
+    label: 'Messages',
     href: '/dashboard/messages',
     icon: HiOutlineChatAlt2,
     activeIcon: HiChatAlt2,
@@ -115,19 +120,19 @@ export const DEFAULT_SHELL_CONFIG: ShellConfig = {
 
 export const DASHBOARD_TITLES: Record<string, string> = {
   '/dashboard': 'Account',
-  '/dashboard/messages': 'Inbox',
+  '/dashboard/messages': 'Messages',
   '/dashboard/watchlist': 'Saved',
   '/dashboard/following': 'Following',
   '/dashboard/notifications': 'Notifications',
-  '/dashboard/account': 'Account settings',
-  '/dashboard/account/blocked-members': 'Blocked members',
+  '/dashboard/account': 'Account Settings',
+  '/dashboard/account/blocked-members': 'Blocked Members',
   '/dashboard/orders': 'Orders',
   '/dashboard/sales': 'Sales',
   '/dashboard/listings': 'Listings',
   '/dashboard/payouts': 'Payouts',
-  '/dashboard/shop/create': 'Create a shop',
-  '/dashboard/shop/settings': 'Shop settings',
-  '/dashboard/shop/roles': 'Roles & permissions',
+  '/dashboard/shop/create': 'Create a Shop',
+  '/dashboard/shop/settings': 'Shop Settings',
+  '/dashboard/shop/roles': 'Roles & Permissions',
 };
 
 const NO_SELL_BAND: Partial<ShellConfig> = { sellBand: false };
@@ -166,11 +171,12 @@ export const SHELL_ROUTES: readonly ShellRoute[] = [
     note: 'Linear ownership-transfer flow: logo link only, no pill. Exit = the flow itself.',
   },
   { match: { prefix: '/shop/' }, specificity: 20, config: {} },
+  { match: { exact: '/shops' }, specificity: 100, config: { activeTab: 'browse' } },
   {
     match: { prefix: '/listing/' },
     specificity: 20,
-    config: { bottomBar: false, backHref: '/search', backLabel: 'Back to browse' },
-    note: 'The listing page carries its own sticky buy bar; a tab bar under it stacked three layers of chrome on the fold. Below lg the top bar offers a Back to browse link beside the logo, and keeps the cart and account; Sell stays in the footer and the account hub.',
+    config: { bottomBar: false, backHref: '/search', backLabel: 'Back to Browse' },
+    note: 'The listing page carries its own sticky buy bar; a tab bar under it stacked three layers of chrome on the fold. Below lg the top bar offers a Back to Browse link beside the logo, and keeps the cart and account; Sell stays in the footer and the account hub.',
   },
   {
     match: { exact: '/cart' },
@@ -179,25 +185,25 @@ export const SHELL_ROUTES: readonly ShellRoute[] = [
       ...NO_SELL_BAND,
       bottomBar: false,
       backHref: '/search',
-      backLabel: 'Continue shopping',
+      backLabel: 'Continue Shopping',
     },
-    note: 'A focused task page: its sticky Total / Checkout bar sat directly on the tab bar on landing, the same pile-up the listing page had. Below lg the top bar offers Continue shopping beside the logo (which goes Home) and keeps the cart and account; the bar docks at the viewport bottom over the safe-area inset.',
+    note: 'A focused task page: its sticky Total / Checkout bar sat directly on the tab bar on landing, the same pile-up the listing page had. Below lg the top bar offers Continue Shopping beside the logo (which goes Home) and keeps the cart and account; the bar docks at the viewport bottom over the safe-area inset.',
   },
   {
     match: { prefix: '/checkout' },
     specificity: 20,
     config: { ...MINIMAL_FLOW, ...NO_SELL_BAND },
-    note: 'Checkout and its confirmation: logo link only, no pill. The flow owns its bottom bar (total + the next action), and its exits are "Back to cart" and the confirmation links (DS deviation).',
+    note: 'Checkout and its confirmation: logo link only, no pill. The flow owns its bottom bar (total + the next action), and its exits are "Back to Cart" and the confirmation links (DS deviation).',
   },
   {
     match: { exact: '/dashboard' },
     specificity: 100,
-    config: { topBar: 'detail', detailTitle: 'Account', backHref: '/', backLabel: 'Back to home' },
+    config: { topBar: 'detail', detailTitle: 'Account', backHref: '/', backLabel: 'Back to Home' },
   },
   {
     match: { exact: '/dashboard/messages' },
     specificity: 100,
-    config: { activeTab: 'inbox', topBar: 'detail', detailTitle: 'Inbox' },
+    config: { activeTab: 'inbox', topBar: 'detail', detailTitle: 'Messages' },
   },
   {
     match: { test: (pathname) => /^\/dashboard\/messages\/[^/]+$/.test(pathname) },
@@ -223,16 +229,16 @@ export const SHELL_ROUTES: readonly ShellRoute[] = [
   {
     match: { exact: '/dashboard/account' },
     specificity: 100,
-    config: { topBar: 'detail', detailTitle: 'Account settings' },
+    config: { topBar: 'detail', detailTitle: 'Account Settings' },
   },
   {
     match: { exact: '/dashboard/account/blocked-members' },
     specificity: 100,
     config: {
       topBar: 'detail',
-      detailTitle: 'Blocked members',
+      detailTitle: 'Blocked Members',
       backHref: '/dashboard/account',
-      backLabel: 'Back to account settings',
+      backLabel: 'Back to Account Settings',
     },
   },
   {
@@ -320,7 +326,7 @@ export function getShellConfig(pathname: string): ShellConfig {
   if (config.topBar === 'detail') {
     config.detailTitle ??= getDashboardTitle(p);
     config.backHref ??= '/dashboard';
-    config.backLabel ??= 'Back to account';
+    config.backLabel ??= 'Back to Account';
   }
   return config;
 }

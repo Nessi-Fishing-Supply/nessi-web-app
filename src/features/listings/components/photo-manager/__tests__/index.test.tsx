@@ -125,7 +125,7 @@ describe('PhotoManager keyboard reordering', () => {
     const list = screen.getByRole('list');
     [...list.children].forEach((child) => expect(child).toHaveAttribute('role', 'listitem'));
     expect(
-      screen.getByRole('button', { name: 'Add more photos' }).closest('[role="listitem"]'),
+      screen.getByRole('button', { name: 'Add More Photos' }).closest('[role="listitem"]'),
     ).not.toBeNull();
   });
 

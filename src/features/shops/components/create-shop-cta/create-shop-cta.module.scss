@@ -9,9 +9,11 @@
   }
 }
 
+// The storefront doodle, at the compact empty state's size.
 .ctaIcon {
-  font-size: var(--font-size-1300);
-  color: var(--text-accent);
+  display: block;
+  width: var(--size-thumb-lg);
+  height: var(--size-thumb-lg);
 }
 
 .ctaTitle {

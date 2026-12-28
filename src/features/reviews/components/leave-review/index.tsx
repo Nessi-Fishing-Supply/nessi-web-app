@@ -25,7 +25,7 @@ interface LeaveReviewProps {
 }
 
 /**
- * The buyer's review entry point on a released order. Shows "Leave a review" while one is
+ * The buyer's review entry point on a released order. Shows "Leave a Review" while one is
  * possible, the buyer's own review once it exists, and nothing for any other order.
  */
 export default function LeaveReview({
@@ -48,7 +48,7 @@ export default function LeaveReview({
       setOpen(false);
       showToast({
         type: 'success',
-        message: 'Review posted',
+        message: 'Review Posted',
         description: "Thanks. It is on the seller's profile now.",
       });
     },
@@ -60,7 +60,7 @@ export default function LeaveReview({
   if (data.review) {
     return (
       <div className={styles.section}>
-        <h3 className={styles.title}>Your review</h3>
+        <h3 className={styles.title}>Your Review</h3>
         <ReviewStars rating={data.review.rating} />
         {data.review.body && <p className={styles.body}>{data.review.body}</p>}
       </div>
@@ -93,7 +93,7 @@ export default function LeaveReview({
         iconPosition="left"
         onClick={() => setOpen(true)}
       >
-        Leave a review
+        Leave a Review
       </Button>
 
       {/* A bottom sheet on a phone, like every other dialog raised from a tap (DS overlay type 6). */}
@@ -110,7 +110,7 @@ export default function LeaveReview({
           />
           <Textarea
             name="review-body"
-            label="Your review (optional)"
+            label="Your Review (Optional)"
             placeholder={reviewBodyPlaceholder(fulfillmentMethod)}
             helperText={`${body.length} / ${REVIEW_BODY_MAX}`}
             rows={5}
@@ -129,7 +129,7 @@ export default function LeaveReview({
               Cancel
             </Button>
             <Button type="submit" variant="primary" loading={createReview.isPending}>
-              Post review
+              Post Review
             </Button>
           </div>
         </form>

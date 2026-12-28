@@ -1,182 +1,150 @@
 @use '@/styles/ds' as *;
 
-.card {
-  background: var(--surface-overlay);
-  border-radius: var(--radius-300);
-  box-shadow: var(--shadow-200);
-  padding: var(--spacing-300) var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-400) var(--spacing-600);
-  }
-}
-
-.sectionHeader {
-  @include stack(var(--spacing-300));
-
-  margin-bottom: var(--spacing-400);
-
-  @include breakpoint(sm) {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--spacing-400);
-  }
-}
-
-.heading {
-  @include section-title;
-
-  margin: 0 0 var(--spacing-200);
-}
-
-.description {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  margin: 0;
-}
+// The roster inside the Members settings section (the card is the shared SettingsSection).
 
 .stateMessage {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
+  @include meta-text(var(--font-size-500));
+
   margin: 0;
+}
+
+// The pending-transfer notice and the link the owner can pass on themselves.
+.transfer {
+  @include stack(var(--spacing-200));
+}
+
+// One line saying what the button is for, with the button at its end (it used to hang alone
+// under the notice's corner).
+.transferLink {
+  @include cluster(var(--spacing-200) var(--spacing-400), $justify: space-between, $wrap: true);
+  @include meta-text(var(--font-size-500));
 }
 
 .memberList {
   @include list-reset;
-  @include stack(var(--spacing-200));
+  @include stack(null);
 }
 
+// Avatar, name and handle, role, then the row's one control. On a phone the role sits under the
+// handle so a long name is never squeezed; from md it is a column of its own, and the control
+// column keeps its width on a row with no control so every role mark ends on one edge.
 .memberRow {
-  @include section-header(var(--spacing-200));
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'avatar details action'
+    'avatar role action';
+  align-items: center;
+  gap: var(--spacing-100) var(--spacing-300);
+  padding-block: var(--spacing-300);
 
-  padding: var(--spacing-300) 0;
-  border-bottom: var(--hairline);
+  & + & {
+    @include hairline(top);
+  }
+
+  &:first-child {
+    padding-top: 0;
+  }
 
   &:last-child {
-    border-bottom: none;
+    padding-bottom: 0;
   }
-}
 
-.memberInfo {
-  @include cluster(var(--spacing-200));
+  > :first-child {
+    grid-area: avatar;
+  }
 
-  min-width: 0;
-  flex: 1;
-
-  @include breakpoint(sm) {
-    gap: var(--spacing-300);
+  @include breakpoint(md) {
+    grid-template-columns: auto minmax(0, 1fr) auto minmax(var(--min-touch-target), auto);
+    grid-template-areas: 'avatar details role action';
+    column-gap: var(--spacing-400);
   }
 }
 
 .memberDetails {
   @include stack(null);
 
+  grid-area: details;
   min-width: 0;
+
+  // Every row is the height of one with a ⋮ button, so the owner's row is not 4px shorter.
+  @include breakpoint(md) {
+    justify-content: center;
+    min-height: var(--min-touch-target);
+  }
 }
 
 .memberName {
-  @include truncate;
-
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-500);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  line-height: var(--line-height-200);
   color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.you {
+  font-weight: var(--font-weight-400);
+  color: var(--text-secondary);
 }
 
 .memberHandle {
   @include truncate;
-
-  font-size: var(--font-size-300);
-  color: var(--text-secondary);
-}
-
-.youBadge {
-  color: var(--text-secondary);
-  font-weight: var(--font-weight-400);
+  @include meta-text(var(--font-size-500));
 }
 
 .memberRole {
-  flex-shrink: 0;
-  display: none;
-  align-items: center;
-  padding: var(--spacing-50) var(--spacing-200);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-200);
-  font-weight: var(--font-weight-500);
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-
-  @include breakpoint(sm) {
-    display: inline-flex;
-  }
-
-  &.role-owner {
-    background: var(--surface-brand-soft);
-    color: var(--text-brand-deep);
-  }
-
-  &.role-manager {
-    background: var(--surface-success);
-    color: var(--text-success-strong);
-  }
-
-  &.role-admin {
-    background: var(--surface-warning);
-    color: var(--text-warning);
-  }
+  grid-area: role;
+  justify-self: start;
 }
 
-// Three-dot menu
+.rowAction {
+  grid-area: action;
+  justify-self: end;
+}
+
+// The ⋮ menu
 
 .menuWrapper {
   position: relative;
-  flex-shrink: 0;
 }
 
 .menuButton {
+  @include button-reset;
   @include cluster(null, $justify: center);
+  @include interactive-tint;
+  @include focus-ring;
 
   width: var(--min-touch-target);
   height: var(--min-touch-target);
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: var(--radius-200);
+  border-radius: var(--radius-circle);
+  font-size: var(--size-icon-500);
   color: var(--text-secondary);
-  cursor: pointer;
-
-  @include interactive-tint;
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
 
   &:disabled {
     opacity: var(--opacity-disabled);
     cursor: not-allowed;
   }
-
-  svg {
-    font-size: var(--font-size-700);
-  }
 }
 
+// The popover is the card family's: its corner, the hairline, a real shadow, and rows a finger
+// can hit (it was a 6px box of 12px text).
 .menu {
+  @include surface-card(
+    $ground: var(--surface-overlay),
+    $padding: var(--spacing-100),
+    $border: true,
+    $elevation: var(--shadow-300)
+  );
+
   position: absolute;
   right: 0;
-  top: 100%;
+  top: calc(100% + var(--spacing-100));
   z-index: var(--z-sticky);
   min-width: var(--width-popover);
-  background: var(--surface-overlay);
-  border: var(--border-width-hairline) solid var(--border-strong);
-  border-radius: var(--radius-200);
-  box-shadow: var(--shadow-300);
-  padding: var(--spacing-100) 0;
-  animation: menu-fade-in var(--duration-100) var(--easing-out);
+  animation: menu-in var(--motion-settle) var(--ease-standard);
 }
 
-@keyframes menu-fade-in {
+@keyframes menu-in {
   from {
     opacity: 0;
     transform: translateY(calc(var(--spacing-100) * -1));
@@ -189,123 +157,52 @@
 }
 
 .menuItem {
-  @include cluster(var(--spacing-200));
+  @include button-reset;
+  @include cluster(var(--spacing-300));
+  @include interactive-surface(var(--surface-overlay));
+  @include focus-ring(inset);
 
   width: 100%;
-  padding: var(--spacing-200) var(--spacing-300);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-400);
-  color: var(--text-secondary);
-  background: none;
-  border: none;
-  cursor: pointer;
+  min-height: var(--min-touch-target);
+  padding-inline: var(--spacing-300);
+  border-radius: var(--radius-200);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-500);
+  color: var(--text-primary);
   text-align: left;
-
-  // A menu item: the warm state layer over the menu's ground.
-  @include interactive-surface;
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: calc(var(--focus-ring-offset) * -1);
-  }
+  white-space: nowrap;
 
   svg {
-    font-size: var(--font-size-500);
-    flex-shrink: 0;
-  }
-}
-
-.menuDivider {
-  height: var(--border-width-hairline);
-  background: var(--surface-sunken);
-  margin: var(--spacing-100) 0;
-}
-
-.menuItemDanger {
-  color: var(--text-error);
-
-  // The danger item washes in its own ink.
-  @include interactive-tint($scale: null);
-}
-
-// Modals
-
-.confirmModal {
-  padding: var(--spacing-400);
-}
-
-.confirmMessage {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  line-height: var(--line-height-300);
-  margin: 0 0 var(--spacing-400);
-}
-
-.confirmHint {
-  font-size: var(--font-size-400);
-  color: var(--text-secondary);
-  line-height: var(--line-height-300);
-  margin: 0 0 var(--spacing-400);
-}
-
-.roleSelectWrapper {
-  margin-bottom: var(--spacing-300);
-}
-
-.confirmList {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  line-height: var(--line-height-400);
-  margin: 0 0 var(--spacing-400);
-  padding-left: var(--spacing-400);
-
-  li {
-    margin-bottom: var(--spacing-100);
-  }
-}
-
-.confirmPhrase {
-  font-family: var(--font-family-mono, monospace);
-  font-size: var(--font-size-400);
-  background: var(--surface-sunken);
-  padding: var(--spacing-50) var(--spacing-100);
-  border-radius: var(--radius-100);
-  overflow-wrap: break-word;
-}
-
-.confirmInput {
-  display: block;
-  width: 100%;
-  padding: var(--spacing-200) var(--spacing-300);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-500);
-  color: var(--text-primary);
-  background: var(--surface-overlay);
-  border: var(--border-width-field) solid var(--border-field);
-  border-radius: var(--radius-control);
-  margin-bottom: var(--spacing-400);
-
-  &:focus-visible {
-    @include field-focus;
-  }
-
-  &::placeholder {
+    flex: none;
+    font-size: var(--size-icon-400);
     color: var(--text-secondary);
   }
+
+  &:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
 }
 
-.confirmActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--spacing-200);
+// Removing someone stands a step apart from the other two, in the error ink, and washes in it.
+.menuItemDanger {
+  @include interactive-tint($scale: null);
+
+  margin-top: var(--spacing-100);
+  color: var(--text-error);
+
+  svg {
+    color: inherit;
+  }
 }
 
-.transferBanner {
-  margin-bottom: var(--spacing-200);
-}
-
-.transferLink {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: var(--spacing-400);
+// The phrase to type: a literal a person copies, so the one place for the mono face.
+.confirmPhrase {
+  padding: var(--spacing-50) var(--spacing-100);
+  border-radius: var(--radius-100);
+  background-color: var(--surface-sunken);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-500);
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
 }

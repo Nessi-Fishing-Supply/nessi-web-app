@@ -12,7 +12,7 @@ export default function ContextSheet() {
 
   return (
     <BottomSheet
-      title="Act as"
+      title="Act As"
       isOpen={contextSheetOpen}
       onClose={closeContextSheet}
       cta={{ label: 'Done', onClick: closeContextSheet }}

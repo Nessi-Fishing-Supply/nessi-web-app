@@ -47,9 +47,9 @@
   color: var(--text-brand);
 }
 
-/* 7.85:1 */
+/* 8.75:1. The well, not the page: a page-colored chip on a white card has no edge at all. */
 .good {
-  background-color: var(--surface-page);
+  background-color: var(--surface-sunken);
   color: var(--text-warm);
 }
 
@@ -112,10 +112,12 @@
   color: var(--text-success);
 }
 
-/* warning-500 is 3.62:1 on this ground and fails; warning-700 is 6.98:1. */
+/* warning-500 is 3.62:1 on this ground and fails; warning-700 is 6.98:1. Edged in the warning
+   hairline: the pale ground is 1.06:1 on a white card, so without it the chip had no shape. */
 .warning {
   background-color: var(--surface-warning);
   color: var(--text-warning);
+  border: var(--border-width-hairline) solid var(--border-warning);
 }
 
 /* 12.10:1. Bordered like the DS `tag`, since a neutral chip on the sand page has almost no

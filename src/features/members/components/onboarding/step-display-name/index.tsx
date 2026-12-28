@@ -7,6 +7,7 @@ import useOnboardingStore from '@/features/members/stores/onboarding-store';
 import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
 import { useUpdateMember } from '@/features/members/hooks/use-member';
+import StepShell from '@/features/members/components/onboarding/step-shell';
 import styles from './step-display-name.module.scss';
 
 export default function StepAvatar() {
@@ -40,34 +41,33 @@ export default function StepAvatar() {
   const fullName = formatMemberName(firstName, lastName);
 
   return (
-    <div className={styles.container}>
-      <div className={styles.formBody}>
-        <div className={styles.stepHeader}>
-          <h2 className={styles.stepTitle}>Add a profile photo</h2>
-          <p className={styles.stepSubtitle}>Choose a photo that other anglers will see.</p>
-        </div>
-
-        <div className={styles.avatarSection}>
-          <AvatarUpload
-            name={fullName}
-            avatarUrl={avatarUrl}
-            onUpload={handleUpload}
-            disabled={updateMember.isPending}
-          />
-        </div>
-      </div>
-
-      <div className={styles.footer}>
+    <StepShell
+      title="Add a Profile Photo"
+      subtitle="Buyers and sellers see it beside your name."
+      footer={
         <Button
           type="button"
           variant="primary"
           fullWidth
           onClick={nextStep}
-          ariaLabel="Continue to next step"
+          ariaLabel="Continue to Next Step"
         >
-          {avatarUrl ? 'Next' : 'Skip for now'}
+          {avatarUrl ? 'Next' : 'Skip for Now'}
         </Button>
+      }
+    >
+      <div className={styles.photo}>
+        <AvatarUpload
+          name={fullName}
+          avatarUrl={avatarUrl}
+          onUpload={handleUpload}
+          disabled={updateMember.isPending}
+        />
+        <p className={styles.hint}>
+          A clear photo of you, or of you on the water. JPG, PNG, WebP or GIF, up to 5 MB. You can
+          change it any time from your account.
+        </p>
       </div>
-    </div>
+    </StepShell>
   );
 }

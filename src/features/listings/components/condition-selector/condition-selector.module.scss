@@ -10,16 +10,12 @@
   --radio-card-ground: var(--surface-raised);
 }
 
-// The category guidance is CollapsibleCard's `flat` variant — the design system's one accordion.
-// What stood here was a full second implementation with cold neutral grounds, 3.53:1 body copy, a
-// raw `0.25s ease` and no reduced-motion guard. All of it is now the shared component's, guard
-// included. What is left here is the gap above the row and the paragraph inside it.
+// The category guidance, in the shared CollapsibleCard: the gap above it and the paragraph inside.
 .guidance {
   margin-top: var(--spacing-300);
 }
 
-// The flat panel's own body color is the warm muted ink, 4.27:1 on a raised ground and under the
-// 4.5:1 floor. --text-secondary is the color the tier descriptions above already use.
+// --text-secondary is the color the tier descriptions above already use.
 .guidanceText {
   margin: 0;
   color: var(--text-secondary);

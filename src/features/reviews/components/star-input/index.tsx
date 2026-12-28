@@ -43,7 +43,7 @@ export default function StarInput({ value, onChange, error, disabled = false }: 
       disabled={disabled}
     >
       <legend id={`${name}-legend`} className={styles.legend}>
-        Your rating
+        Your Rating
       </legend>
       <div className={styles.row}>
         {STARS.map((star) => {
@@ -70,7 +70,7 @@ export default function StarInput({ value, onChange, error, disabled = false }: 
           );
         })}
         <span className={styles.caption} aria-hidden="true">
-          {value ? STAR_LABELS[value] : 'Tap a star'}
+          {value ? STAR_LABELS[value] : 'Choose a rating'}
         </span>
       </div>
       {error && (

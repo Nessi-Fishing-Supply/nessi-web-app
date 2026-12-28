@@ -3,6 +3,7 @@
 import { useId } from 'react';
 
 import Button from '@/components/controls/button';
+import InlineBanner from '@/components/indicators/inline-banner';
 import Modal from '@/components/layout/modal';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 
@@ -48,15 +49,12 @@ export default function DeleteListingModal({
             ? 'The draft and its photos are removed. This cannot be undone.'
             : 'Buyers can no longer find it, and it leaves your dashboard. This cannot be undone.'}
         </p>
-        {error && (
-          <p className={styles.error} role="alert">
-            {error}
-          </p>
-        )}
+        {/* The server's refusal (a buyer's checkout hold, for one), in the dialog that asked. */}
+        {error && <InlineBanner variant="error" title={error} />}
 
         <div className={styles.actions}>
           <Button variant="danger" fullWidth onClick={onConfirm} loading={loading}>
-            {isDraft ? 'Delete draft' : 'Delete listing'}
+            {isDraft ? 'Delete Draft' : 'Delete Listing'}
           </Button>
           <Button variant="secondary" fullWidth outline onClick={onClose} disabled={loading}>
             Cancel

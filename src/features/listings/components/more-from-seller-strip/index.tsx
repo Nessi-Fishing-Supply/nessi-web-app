@@ -35,9 +35,10 @@ export default function MoreFromSellerStrip({
     <ListingScrollStrip
       title={`More from ${sellerName}`}
       listings={listings}
-      ariaLabel={`More listings from ${sellerName}`}
+      ariaLabel={`More Listings from ${sellerName}`}
       isLoading={isLoading}
       contained
+      hideSeller
     />
   );
 }

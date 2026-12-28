@@ -1,0 +1,94 @@
+@use '@/styles/ds' as *;
+
+// The plate at the top of /shops: a category plate's skeleton on the band ground, no photograph.
+
+.header {
+  background-color: var(--surface-band);
+}
+
+// Copy, then the facts: stacked on a phone, the facts at the far end of the row from lg and
+// sitting on the copy's last line.
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-500);
+
+  // The category band's padding (category-hero.module.scss), so the two headers are one height
+  // of band around their copy.
+  padding-block: var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding-block: var(--spacing-600);
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: var(--spacing-1000);
+  }
+}
+
+.copy {
+  @include stack(var(--spacing-200));
+
+  align-items: flex-start;
+}
+
+.eyebrow {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-accent);
+}
+
+.title {
+  @include display-title;
+
+  color: var(--text-primary);
+}
+
+.lead {
+  max-width: var(--measure-lead);
+  margin: 0;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-300);
+  color: var(--text-strong);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-800);
+  }
+}
+
+// The storefront's facts row, for the whole directory. Each fact takes its own width.
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-400) var(--spacing-700);
+  margin: 0;
+
+  @include breakpoint(lg) {
+    column-gap: var(--spacing-900);
+  }
+}
+
+// The label comes first in the markup and second on screen.
+.fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--spacing-100);
+}
+
+.factLabel {
+  @include micro-label;
+
+  color: var(--text-secondary);
+}
+
+.factValue {
+  margin: 0;
+  font-size: var(--font-size-1100);
+  font-weight: var(--font-weight-600);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-100);
+  color: var(--text-primary);
+}

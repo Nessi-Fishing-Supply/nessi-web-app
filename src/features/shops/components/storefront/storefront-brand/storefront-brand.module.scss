@@ -1,0 +1,257 @@
+@use '@/styles/ds' as *;
+
+// The storefront's brand header: hero, logo, name, facts (features/shops/CLAUDE.md, Storefront).
+
+.brand {
+  @include stack(var(--spacing-400));
+}
+
+// The hero is the window's width on a phone and a tablet (pulled out through the page gutter)
+// and a rounded panel in the page column from lg. Its frame reserves the space and is the fill
+// the photograph fades in from. A stored banner is 3:1; the narrower frames crop its sides, and
+// the desktop panel trims a little off its top and bottom (7:2, and 4:1 from xl, where the page
+// column is widest: 340px tall at 1440, where 7:2 would be 389px) so the shop's first products
+// share the first screen with its name.
+.hero {
+  position: relative;
+  aspect-ratio: 2;
+  margin-inline: calc(var(--gutter-page-sm) * -1);
+  overflow: hidden;
+  background-color: var(--surface-sunken);
+
+  @include breakpoint(md) {
+    aspect-ratio: 5 / 2;
+    margin-inline: calc(var(--gutter-page-md) * -1);
+  }
+
+  @include breakpoint(lg) {
+    aspect-ratio: 7 / 2;
+    margin-inline: 0;
+    border-radius: var(--radius-panel);
+  }
+
+  @include breakpoint(xl) {
+    aspect-ratio: 4;
+  }
+}
+
+// No banner: three of the shop's listing photographs, the lead two thirds wide and full height.
+.mosaic {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--spacing-100);
+  background-color: transparent;
+}
+
+.cell {
+  position: relative;
+  background-color: var(--surface-sunken);
+}
+
+.lead {
+  grid-row: 1 / -1;
+}
+
+// No banner and too few photographs: the shop's initials on the brand green (white on
+// --surface-nav is 9.96:1, though the mark is decorative: the name is the heading below).
+.wordmark {
+  display: grid;
+  place-items: center;
+  background-color: var(--surface-nav);
+  font-family: var(--font-family-serif);
+  font-size: var(--font-size-1700);
+  line-height: var(--line-height-none);
+  letter-spacing: var(--letter-spacing-300);
+  color: var(--text-on-fill);
+}
+
+// Logo, then the name block, then the actions: stacked on a phone, logo beside the text from md,
+// and the actions at the far end of the row from lg.
+.identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-300);
+
+  @include breakpoint(md) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--spacing-600);
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+// The shop's photo as a logo, on a ring of the page's own ground. Under a hero its center sits
+// on the hero's bottom edge. Only under a hero: a banner that fails to load removes its frame
+// (ShopHeroBanner), and the logo then stays in the row.
+.logo {
+  position: relative;
+  display: inline-flex;
+  justify-self: start;
+  padding: var(--spacing-200);
+  border-radius: var(--radius-circle);
+  background-color: var(--surface-page);
+
+  .hero + .identity & {
+    margin-top: calc(var(--size-avatar-2xl) * -0.5 - var(--spacing-600));
+
+    @include breakpoint(md) {
+      margin-top: calc(var(--size-avatar-3xl) * -0.5 - var(--spacing-600));
+    }
+
+    // Clear of the panel's rounded corner.
+    @include breakpoint(lg) {
+      margin-left: var(--spacing-500);
+    }
+  }
+}
+
+.text {
+  @include stack(var(--spacing-200));
+
+  min-width: 0;
+}
+
+.name {
+  @include display-title;
+
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+
+// The pitch: the shop's own line, set as the lead under its name.
+.tagline {
+  max-width: var(--width-prose);
+  margin: 0;
+  font-size: var(--font-size-800);
+  line-height: var(--line-height-300);
+  color: var(--text-strong);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-900);
+  }
+}
+
+// Verified, then where it ships from: one line, wrapping to two on a narrow phone.
+.meta {
+  @include cluster(var(--spacing-100) var(--spacing-400), $wrap: true);
+}
+
+.verified {
+  @include cluster(var(--spacing-100));
+
+  margin: 0;
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+}
+
+.place {
+  @include cluster(var(--spacing-100));
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+}
+
+.metaIcon {
+  flex: none;
+  font-size: var(--font-size-800);
+}
+
+.actions {
+  @include cluster(var(--spacing-200), $wrap: true);
+
+  @include breakpoint(md) {
+    grid-column: 2;
+  }
+
+  @include breakpoint(lg) {
+    grid-column: auto;
+    align-self: start;
+    justify-content: flex-end;
+  }
+}
+
+// One quiet ruled row. Each fact takes its own width, so a label never breaks onto two lines.
+// On a phone all five share one line, spread across the screen with at least 8px between them
+// (the labels are one word each for that: 255px of facts in a 288px column at 320px); with
+// fewer they start from the left, and from md they always do. The row still wraps if a count
+// ever outgrows the line. The in-page nav sits directly under it.
+.facts {
+  --facts-gap: var(--spacing-500);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-300) var(--facts-gap);
+  margin: var(--spacing-200) 0 0;
+  padding-block: var(--spacing-400);
+  border-top: var(--hairline);
+
+  &[data-count='5'] {
+    --facts-gap: var(--spacing-200);
+
+    justify-content: space-between;
+  }
+
+  @include breakpoint(md) {
+    &,
+    &[data-count='5'] {
+      --facts-gap: var(--spacing-800);
+
+      justify-content: flex-start;
+    }
+  }
+
+  @include breakpoint(lg) {
+    &,
+    &[data-count='5'] {
+      --facts-gap: var(--spacing-900);
+    }
+  }
+}
+
+// The label comes first in the markup and second on screen.
+.fact {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--spacing-100);
+}
+
+.factLabel {
+  @include micro-label;
+
+  color: var(--text-secondary);
+}
+
+.factValue {
+  @include cluster(var(--spacing-100));
+
+  margin: 0;
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-600);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-100);
+  color: var(--text-primary);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-1100);
+  }
+}
+
+// A graphic, so 3:1: --fill-accent-strong is the first orange that clears it on the page ground
+// (the rule RatingDisplay follows).
+.star {
+  font-size: var(--font-size-800);
+  color: var(--fill-accent-strong);
+}
+
+.ratingLink {
+  @include cluster(var(--spacing-100));
+  @include touch-target;
+  @include link-underline;
+  @include focus-ring;
+
+  border-radius: var(--radius-200);
+  color: inherit;
+}

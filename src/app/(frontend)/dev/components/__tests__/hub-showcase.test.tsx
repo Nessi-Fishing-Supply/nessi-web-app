@@ -24,10 +24,10 @@ describe('HubShowcase', () => {
   it('renders the seller KPI grid with the only honest trend', () => {
     render(<HubShowcase />);
     // The seller grid and the loading grid share these four labels (2 each).
-    expect(screen.getAllByText('Active listings')).toHaveLength(2);
-    expect(screen.getAllByText('To ship')).toHaveLength(2);
-    expect(screen.getAllByText('Pending escrow')).toHaveLength(2);
-    expect(screen.getAllByText('Sales this month')).toHaveLength(2);
+    expect(screen.getAllByText('Active Listings')).toHaveLength(2);
+    expect(screen.getAllByText('To Ship')).toHaveLength(2);
+    expect(screen.getAllByText('Pending Escrow')).toHaveLength(2);
+    expect(screen.getAllByText('Sales This Month')).toHaveLength(2);
     // Only the seller grid carries a trend row.
     expect(screen.getByText('+25%')).toBeInTheDocument();
     expect(screen.getByText('vs last month')).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe('HubShowcase', () => {
 
   it('renders the shop-context grid with the sales-reporting note', () => {
     render(<HubShowcase />);
-    expect(screen.getByText('Total views')).toBeInTheDocument();
+    expect(screen.getByText('Total Views')).toBeInTheDocument();
     expect(screen.getByText('Watchers')).toBeInTheDocument();
     expect(screen.getByText('1,284')).toBeInTheDocument();
     expect(

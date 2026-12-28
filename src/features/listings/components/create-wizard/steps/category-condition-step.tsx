@@ -86,7 +86,7 @@ export default function CategoryConditionStep({
   return (
     <div className={styles.step}>
       <section className={styles.section}>
-        <h2 className={styles.heading}>Select a category</h2>
+        <h2 className={styles.heading}>Select a Category</h2>
         {errors.category && (
           <p id="category-error" className={styles.error}>
             {errors.category}
@@ -105,7 +105,7 @@ export default function CategoryConditionStep({
             </p>
             {onGoToDetails && (
               <Button variant="secondary" outline size="sm" onClick={onGoToDetails}>
-                Add {itemNoun(changedTo).toLowerCase()} details
+                Add {itemNoun(changedTo)} Details
               </Button>
             )}
           </div>

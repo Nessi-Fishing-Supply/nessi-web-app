@@ -37,7 +37,7 @@ beforeEach(() => {
 });
 
 describe('useContextSwitch', () => {
-  it('switches to a shop, stores its name and toasts "Now acting as {shop}"', () => {
+  it('switches to a shop, stores its name and toasts "Now Acting as {shop}"', () => {
     const { result } = renderHook(() => useContextSwitch(), { wrapper: createWrapper() });
     act(() => result.current.switchToShop('shop-1', 'Reel Deals'));
     expect(useContextStore.getState().activeContext).toEqual({
@@ -47,7 +47,7 @@ describe('useContextSwitch', () => {
     });
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Now acting as Reel Deals',
+      message: 'Now Acting as Reel Deals',
       description: 'Your context has been switched.',
     });
   });
@@ -74,12 +74,12 @@ describe('useContextSwitch', () => {
     expect(showToast).toHaveBeenCalledTimes(1);
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Now acting as Ava Stone',
+      message: 'Now Acting as Ava Stone',
       description: 'Your context has been switched.',
     });
   });
 
-  it('falls back to "your profile" when the member row has not loaded', () => {
+  it('falls back to "Your Profile" when the member row has not loaded', () => {
     getMember.mockReturnValue(new Promise(() => {})); // never resolves
     useContextStore.getState().switchToShop('shop-1', 'Reel Deals');
     const { result } = renderHook(() => useContextSwitch(), { wrapper: createWrapper() });
@@ -87,7 +87,7 @@ describe('useContextSwitch', () => {
     expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Now acting as your profile',
+      message: 'Now Acting as Your Profile',
       description: 'Your context has been switched.',
     });
   });

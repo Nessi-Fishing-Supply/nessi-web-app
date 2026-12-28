@@ -15,8 +15,8 @@ interface ShopHeroBannerProps {
  * image frame.
  *
  * It is the shop page's LCP element at every width, so it is the page's one preloaded image (the
- * first card takes it only when a shop has no banner). The stored banner is at most 1200px wide,
- * so `sizes` stops there: anything larger is the same picture transformed again.
+ * first card takes it only when a shop has no banner). It is as wide as the page column, 1360px
+ * at most.
  */
 export default function ShopHeroBanner({ src, shopName, className }: ShopHeroBannerProps) {
   const [failed, setFailed] = useState(false);
@@ -29,7 +29,7 @@ export default function ShopHeroBanner({ src, shopName, className }: ShopHeroBan
         fill
         preload
         data-lcp="shop-hero"
-        sizes="(max-width: 1199px) 100vw, 1120px"
+        sizes="(max-width: 1439px) 100vw, 1360px"
         style={{ objectFit: 'cover' }}
         onError={() => setFailed(true)}
       />

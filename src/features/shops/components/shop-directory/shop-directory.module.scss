@@ -1,0 +1,66 @@
+@use '@/styles/ds' as *;
+
+// The directory under its header: toolbar, grid, pager, on the page column.
+.directory {
+  @include stack(var(--spacing-500));
+
+  padding-block: var(--spacing-600) var(--spacing-900);
+
+  @include breakpoint(md) {
+    gap: var(--spacing-600);
+    padding-block: var(--spacing-700) var(--spacing-1000);
+  }
+}
+
+// One column on a phone, two from md, three from lg, four from xxl (the page column then holds
+// four cards of 322px; a fourth at 1280 would make them 282px, too small for the three
+// thumbnails). `minmax(0, …)` so a long shop name can never widen a track.
+.grid {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-500);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-600);
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include breakpoint(xxl) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+// The card fills its cell, so every card in a row is the row's height.
+.item {
+  min-width: 0;
+}
+
+// Previous, where you are, Next: the two links on the grid's edges, the status between them.
+.pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-400);
+  padding-top: var(--spacing-400);
+
+  > :first-child {
+    justify-self: start;
+  }
+
+  > :last-child {
+    justify-self: end;
+  }
+}
+
+.pagerStatus {
+  @include meta-text(var(--font-size-600));
+
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

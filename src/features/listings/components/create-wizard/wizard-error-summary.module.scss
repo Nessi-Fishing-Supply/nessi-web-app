@@ -4,7 +4,7 @@
   @include surface-card(var(--surface-error), $padding: var(--spacing-300) var(--spacing-400));
 
   margin-bottom: var(--spacing-500);
-  border: var(--border-width-hairline) solid var(--border-error);
+  border: var(--border-width-hairline) solid var(--border-error-soft);
   color: var(--text-error);
 }
 

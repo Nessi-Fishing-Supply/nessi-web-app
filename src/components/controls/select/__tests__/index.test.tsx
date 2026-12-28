@@ -59,7 +59,7 @@ describe('Select', () => {
         <Select name="state" label="State" options={OPTIONS} />
       </Harness>,
     );
-    expect(screen.getAllByRole('option')[0]).toHaveTextContent('Select an option');
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent('Select an Option');
   });
 
   it('dims the control while nothing is chosen and clears that once it is', () => {

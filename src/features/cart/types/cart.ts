@@ -27,6 +27,8 @@ export type CartItemWithListing = CartItem & {
     | 'title'
     | 'price_cents'
     | 'cover_photo_url'
+    | 'cover_focal_x'
+    | 'cover_focal_y'
     | 'status'
     | 'seller_id'
     | 'member_id'

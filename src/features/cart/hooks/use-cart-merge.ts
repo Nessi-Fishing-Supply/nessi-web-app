@@ -61,7 +61,7 @@ export function useCartMerge(): void {
           const unavailable = guestCount - merged;
           showToast({
             type: merged > 0 ? 'success' : 'error',
-            message: merged > 0 ? 'Some items didn’t carry over' : 'Cart items unavailable',
+            message: merged > 0 ? 'Some items didn’t carry over' : 'Cart Items Unavailable',
             description:
               merged > 0
                 ? `${unavailable} item${unavailable === 1 ? ' is' : 's are'} no longer available.`

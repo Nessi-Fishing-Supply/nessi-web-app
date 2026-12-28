@@ -22,7 +22,7 @@ export const FLAG_REASONS: FlagReasonOption[] = [
   },
   {
     value: 'prohibited_item',
-    label: 'Prohibited item',
+    label: 'Prohibited Item',
     description: 'Item that violates marketplace policies or is illegal to sell.',
   },
   {
@@ -32,7 +32,7 @@ export const FLAG_REASONS: FlagReasonOption[] = [
   },
   {
     value: 'inappropriate_content',
-    label: 'Inappropriate content',
+    label: 'Inappropriate Content',
     description: 'Offensive, vulgar, or otherwise inappropriate text or images.',
   },
   {

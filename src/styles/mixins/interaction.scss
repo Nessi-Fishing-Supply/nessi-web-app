@@ -490,13 +490,28 @@ $fills: (
   }
 }
 
-/// A control floating on an arbitrary photograph (the save heart): a white ring plus the green
-/// halo, because neither alone is guaranteed to show over every image.
+/// The ring for anything on an arbitrary photograph (the save heart, the condition chip, a card's
+/// photo strip): two solid rings, white against the control and the dark ring color outside it.
+/// One of the two clears 3:1 on any photograph (worst case, a mid-gray: 3.2:1 each). A single
+/// color cannot, and the 28% halo this used to add was 1.6:1 on a pale photo. The dark ring is
+/// the outline, so forced colors (which drop box-shadow) still show one. Write it inside the
+/// caller's focus selector; `inset` draws both rings inside the edge, for a frame that clips.
+@mixin ring-on-photo($shape: outset) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color-light);
+
+  @if $shape == inset {
+    outline-offset: calc(var(--focus-ring-width) * -1);
+    box-shadow: inset 0 0 0 calc(var(--focus-ring-width) * 2) var(--border-on-fill);
+  } @else {
+    outline-offset: var(--focus-ring-width);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--border-on-fill);
+  }
+}
+
+/// `ring-on-photo` on this element's own keyboard focus.
 @mixin focus-ring-on-photo {
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--border-on-fill);
-    outline-offset: var(--focus-ring-offset);
-    box-shadow: var(--shadow-focus-primary);
+    @include ring-on-photo;
   }
 }
 
@@ -542,6 +557,15 @@ $fills: (
     border-color: var(--border-field);
     box-shadow: none;
     outline: var(--focus-ring-width) solid var(--focus-ring-color-inverse);
+  } @else if $tone == soft {
+    // A pill that is its own landmark (the site search): the border takes the ink and the halo
+    // carries the rest, with no second hard line around the pill.
+    border-color: $ink;
+    box-shadow: $halo;
+  } @else if $tone == soft-inverse {
+    // The same on the forest bar: a white halo (3.3:1 on the bar), the border dropped.
+    border-color: transparent;
+    box-shadow: var(--shadow-focus-inverse);
   } @else {
     border-color: $ink;
     box-shadow:

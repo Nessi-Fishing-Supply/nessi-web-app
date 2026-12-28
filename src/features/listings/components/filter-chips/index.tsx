@@ -5,14 +5,26 @@ import type { ListingCategory } from '../../types/listing';
 import { getCategoryLabel } from '../../constants/category';
 import { CONDITION_TIERS } from '../../constants/condition';
 import { US_STATES } from '../../config/us-states';
+import { describePriceFilter } from '../../utils/price-scale';
+import { facetChips } from '../../utils/facet-groups';
 import FilterChip from '../filter-chip';
 import styles from './filter-chips.module.scss';
-import { formatPrice } from '@/features/shared/utils/format';
 
 interface FilterChipsProps {
   filters: SearchFilters;
+  /** `key` is the URL param, or `'price'` for the price range (its two params go together). */
   onRemoveFilter: (key: string, value?: string) => void;
   onClearAll: () => void;
+  /**
+   * The page's one "Clear all". Left out when something else in view already offers it: the
+   * empty state of a filter that matched nothing carries it as its button.
+   */
+  showClearAll?: boolean;
+  /**
+   * The category the attribute filters belong to (the category page's, or the one search is
+   * narrowed to), so a chip can name its group: "Type: Spinning", "Length: 6 to 7 ft".
+   */
+  facetCategory?: ListingCategory | null;
 }
 
 const LISTING_TYPE_LABELS: Record<string, string> = {
@@ -29,21 +41,35 @@ function getStateLabel(code: string): string {
   return US_STATES.find((s) => s.value === code)?.label ?? code;
 }
 
-export default function FilterChips({ filters, onRemoveFilter, onClearAll }: FilterChipsProps) {
+/**
+ * The filters that are on, each a chip that takes itself off, followed by the one "Clear all".
+ * It sits here, beside the things it clears, and nowhere else on the page: the filter rail does
+ * not repeat it.
+ *
+ * On a phone the chips are one row that scrolls sideways with "Clear all" held at its end; from
+ * md they wrap, and "Clear all" follows the last chip.
+ */
+export default function FilterChips({
+  filters,
+  onRemoveFilter,
+  onClearAll,
+  showClearAll = true,
+  facetCategory = null,
+}: FilterChipsProps) {
   const chips: { key: string; value?: string; label: string }[] = [];
 
   filters.category?.forEach((cat) => {
     chips.push({ key: 'category', value: cat, label: getCategoryLabel(cat as ListingCategory) });
   });
 
+  chips.push(...facetChips(facetCategory, filters.facets));
+
   filters.condition?.forEach((cond) => {
     chips.push({ key: 'condition', value: cond, label: getConditionLabel(cond) });
   });
 
   if (filters.price_min !== undefined || filters.price_max !== undefined) {
-    const min = filters.price_min !== undefined ? formatPrice(filters.price_min) : '$0';
-    const max = filters.price_max !== undefined ? formatPrice(filters.price_max) : 'Any';
-    chips.push({ key: 'price', label: `${min} – ${max}` });
+    chips.push({ key: 'price', label: describePriceFilter(filters.price_min, filters.price_max) });
   }
 
   if (filters.location_state) {
@@ -51,7 +77,7 @@ export default function FilterChips({ filters, onRemoveFilter, onClearAll }: Fil
   }
 
   if (filters.free_shipping) {
-    chips.push({ key: 'free_shipping', label: 'Free shipping' });
+    chips.push({ key: 'free_shipping', label: 'Free Shipping' });
   }
 
   filters.species?.forEach((sp) => {
@@ -65,26 +91,21 @@ export default function FilterChips({ filters, onRemoveFilter, onClearAll }: Fil
   if (chips.length === 0) return null;
 
   return (
-    <div className={styles.container}>
+    <div className={styles.container} role="group" aria-label="Active Filters">
       <div className={styles.chips}>
         {chips.map((chip, i) => (
           <FilterChip
             key={`${chip.key}-${chip.value ?? i}`}
             label={chip.label}
-            onRemove={() => {
-              if (chip.key === 'price') {
-                onRemoveFilter('price_min');
-                onRemoveFilter('price_max');
-              } else {
-                onRemoveFilter(chip.key, chip.value);
-              }
-            }}
+            onRemove={() => onRemoveFilter(chip.key, chip.value)}
           />
         ))}
       </div>
-      <button className={styles.clearAll} onClick={onClearAll} type="button">
-        Clear all filters
-      </button>
+      {showClearAll ? (
+        <button className={styles.clearAll} onClick={onClearAll} type="button">
+          Clear All<span className="sr-only"> Filters</span>
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -176,7 +176,7 @@ The `member_blocks_select_blocked` policy (added in migration `20260330100000`) 
 
 ### BlockedMemberCard
 
-Displays a single blocked member in the `/dashboard/blocked` list. Self-contained: manages its own unblock mutation via `useUnblockMember` internally, with toast feedback on success/error.
+Displays a single blocked member as a ruled row in the one card of `/dashboard/account/blocked-members` (the page uses the settings pages' column and title, says what a block does under the title, and from lg shows its own link back to Account settings). Self-contained: manages its own unblock mutation via `useUnblockMember` internally, with toast feedback on success/error.
 
 **Props:**
 
@@ -191,7 +191,7 @@ Displays a single blocked member in the `/dashboard/blocked` list. Self-containe
 - Toast on success: "Unblocked — {name} has been unblocked."
 - Toast on error: "Couldn’t unblock this member" with "Check your connection and try again."
 - `aria-label="Unblock {name}"` on button
-- Mobile-first: stacks vertically on small screens, row layout on md+
+- One row at every width: photo and name (truncated) on the left, a small `light outline` Unblock at the far end (undoing a block is not destructive, so it is not red)
 
 ## Key Patterns
 

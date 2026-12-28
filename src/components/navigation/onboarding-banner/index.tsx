@@ -85,14 +85,14 @@ export default function OnboardingBanner() {
         className={styles.banner}
         variant="info"
         announce="polite"
-        title="Finish setting up your profile"
-        action={{ label: 'Continue setup', onClick: () => router.push('/onboarding') }}
+        title="Finish Setting Up Your Profile"
+        action={{ label: 'Continue Setup', onClick: () => router.push('/onboarding') }}
       />
       <button
         type="button"
         className={styles.close}
         onClick={dismiss}
-        aria-label="Dismiss profile completion reminder"
+        aria-label="Dismiss Profile Completion Reminder"
       >
         <HiX aria-hidden="true" />
       </button>

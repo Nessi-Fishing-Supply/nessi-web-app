@@ -33,7 +33,7 @@ export default function OrderSummary({
   return (
     <section className={styles.summary} aria-labelledby="checkout-summary-heading">
       <h2 id="checkout-summary-heading" className={styles.heading}>
-        Order summary
+        Order Summary
       </h2>
 
       <dl className={styles.rows}>
@@ -45,7 +45,7 @@ export default function OrderSummary({
           <dt>Shipping</dt>
           <dd className={shippingCents === 0 ? styles.free : undefined}>
             {pickupOnly && (shippingCents ?? 0) === 0
-              ? 'Local pickup'
+              ? 'Local Pickup'
               : shippingCents === null
                 ? 'Calculated at review'
                 : shippingCents === 0
@@ -54,7 +54,7 @@ export default function OrderSummary({
           </dd>
         </div>
         <div className={styles.row}>
-          <dt>Buyer fees</dt>
+          <dt>Buyer Fees</dt>
           <dd className={styles.free}>None</dd>
         </div>
         <div className={`${styles.row} ${styles.total}`}>

@@ -1,11 +1,11 @@
 'use client';
 
-import { HiOutlineHeart } from 'react-icons/hi';
 import { useWatchlist } from '@/features/watchlist/hooks/use-watchlist';
 import ListingCard from '@/features/listings/components/listing-card';
 import ListingGrid from '@/features/listings/components/listing-grid';
 import ListingSkeleton from '@/features/listings/components/listing-skeleton';
 import EmptyState from '@/components/layout/empty-state';
+import { SavedDoodle } from '@/components/media/doodle/saved';
 import ErrorState from '@/components/indicators/error-state';
 import styles from './watchlist-page.module.scss';
 
@@ -33,7 +33,7 @@ export default function WatchlistPage() {
         <ErrorState
           variant="banner"
           message="Couldn’t load your saved gear"
-          action={{ label: 'Try again', onClick: () => refetch() }}
+          action={{ label: 'Try Again', onClick: () => refetch() }}
         />
       </div>
     );
@@ -44,10 +44,10 @@ export default function WatchlistPage() {
       <div className={styles.page}>
         <h1 className={styles.heading}>Saved</h1>
         <EmptyState
-          icon={<HiOutlineHeart />}
-          message="Nothing saved yet"
+          icon={<SavedDoodle />}
+          message="Nothing Saved Yet"
           description="Tap the heart on any listing. You’ll know the moment the price drops."
-          ctaLabel="Browse gear"
+          ctaLabel="Browse Gear"
           ctaHref="/search"
         />
       </div>

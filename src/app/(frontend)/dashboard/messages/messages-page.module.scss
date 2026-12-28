@@ -1,6 +1,7 @@
 @use '@/styles/ds' as *;
 
-// Shell — the full messaging dashboard layout
+// The inbox: the list is the page on a phone; from lg it is the left column beside the pane a
+// conversation opens in.
 .shell {
   @include stack(null);
 
@@ -12,18 +13,13 @@
   }
 }
 
-// ─── Thread list panel ───────────────────────────────
-
+// The same measure as the column beside an open conversation, so the list does not change width
+// when one opens.
 .listPanel {
   @include stack(null);
 
   flex: 1;
   min-height: 0;
-
-  /* 280px could not hold five tabs. "Custom" was clipped mid-word and "Direct" was off the panel
-     entirely, with no scrollbar and no fade to say so — five filters of which three were reachable.
-     The thread list is also the thing you actually navigate with, and it had the narrower half of
-     the screen against a chat panel that is empty until you pick something. */
 
   @include breakpoint(lg) {
     @include hairline(right);
@@ -37,42 +33,7 @@
   }
 }
 
-.listHeader {
-  padding: var(--spacing-400) var(--spacing-400) var(--spacing-200);
-
-  @include breakpoint(lg) {
-    padding: var(--spacing-500) var(--spacing-400) var(--spacing-200);
-  }
-}
-
-.heading {
-  @include page-title;
-}
-
-/* Scrolls rather than clips. Even at 380px five tabs are tight at the largest text size, and a
-   filter you cannot reach is worse than one you have to swipe to — same treatment the listings
-   dashboard's tab row already uses. */
-
-.tabsWrap {
-  padding: 0 var(--spacing-400);
-  overflow-x: auto;
-  border-bottom: var(--hairline);
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.listContent {
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0;
-}
-
-// ─── Chat panel (desktop empty state) ────────────────
-
+// The empty pane sits on the page ground, one quiet step from the white list beside it.
 .chatPanel {
   display: none;
 
@@ -80,32 +41,11 @@
     display: flex;
     flex: 1;
     min-width: 0;
-    background-color: var(--surface-raised);
+    background-color: var(--surface-page);
   }
 }
 
 // The shared EmptyState, stretched to fill the panel it centers in.
 .noThreadSelected {
   flex: 1;
-}
-
-// ─── Skeleton ────────────────────────────────────────
-
-.skeleton {
-  @include stack(null);
-}
-
-// The divider matches the real thread row so the list does not redraw its rules on arrival.
-.skeletonRow {
-  @include cluster(var(--spacing-300));
-  @include hairline;
-
-  padding: var(--spacing-300) var(--spacing-400);
-}
-
-.skeletonBody {
-  @include stack(var(--spacing-200));
-
-  flex: 1;
-  min-width: 0;
 }

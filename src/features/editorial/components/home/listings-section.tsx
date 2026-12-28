@@ -1,44 +1,44 @@
+import Container from '@/components/layout/container';
+import SectionHeader from '@/components/layout/section-header';
 import ListingCard from '@/features/listings/components/listing-card';
-import ListingGrid from '@/features/listings/components/listing-grid';
-import EmptyState from '@/components/layout/empty-state';
-import { getJustListed } from '@/features/editorial/services/editorial';
+import { HOME_LISTING_LIMIT, loadJustListed } from '@/features/editorial/services/home-data';
+import styles from './listings-section.module.scss';
 
-/** How many cards the front door shows before browse takes over. */
-const HOME_LISTING_LIMIT = 12;
+const HEADING_ID = 'home-listings';
 
 /**
- * The inventory, which is what most people came for.
+ * "Just Listed": the newest inventory, which is what most people came for, as the page's one
+ * grid of product cards. Its cards are the largest on Home (four across the column); the rows
+ * further down are five across. A phone and a desktop show eight (four rows of two, two rows of
+ * four); a tablet shows all nine. The stylesheet hides the ninth elsewhere, and a hidden card's
+ * lazy photo is never requested.
  *
- * Uses `ListingGrid` rather than the `Grid columns={4}` this page had before: that older grid put
- * ONE card per row below md, so the front door was a single column on a phone while browse showed
- * three (CF-47).
+ * Self-contained: its own landmark, column and heading, so the page only has to place it. It
+ * renders nothing when there is nothing listed: the footer's sell pitch is already on the page.
  */
 export default async function ListingsSection() {
   let listings;
   try {
-    listings = await getJustListed(HOME_LISTING_LIMIT);
+    listings = (await loadJustListed()).slice(0, HOME_LISTING_LIMIT);
   } catch {
     // One failed query must not take the front door down with it.
     return null;
   }
 
-  if (listings.length === 0) {
-    return (
-      <EmptyState
-        headingLevel={3}
-        message="No gear listed yet"
-        description="The first listings will show up here. If you have tackle to move, you can be first."
-        ctaLabel="Sell your gear"
-        ctaHref="/sell"
-      />
-    );
-  }
+  if (listings.length === 0) return null;
 
   return (
-    <ListingGrid>
-      {listings.map((listing) => (
-        <ListingCard key={listing.id} listing={listing} density="compact" />
-      ))}
-    </ListingGrid>
+    <section aria-labelledby={HEADING_ID}>
+      <Container>
+        <SectionHeader id={HEADING_ID} title="Just Listed" size="md" href="/search" />
+        <ul className={styles.grid}>
+          {listings.map((listing) => (
+            <li key={listing.id} className={styles.item}>
+              <ListingCard listing={listing} layout="homeGrid" />
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
   );
 }

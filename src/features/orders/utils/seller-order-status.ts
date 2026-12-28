@@ -174,7 +174,7 @@ export function describeSellerOrder(
 ): SellerOrderView {
   const view = describeSellerOrderStage(order, readiness, now);
   if (order.buyerName) return view;
-  // The buyer deleted their account ("Former member"): there is no one to message.
+  // The buyer deleted their account ("Former Member"): there is no one to message.
   const secondary = view.secondary.filter((a) => a !== 'message_buyer');
   const primary = view.primary === 'message_buyer' ? (secondary.shift() ?? null) : view.primary;
   return {
@@ -190,7 +190,7 @@ export function describeSellerOrder(
 /**
  * The "Local pickup" block on the seller's order page: an instruction while the handover is to
  * come, and what happened once it has. A finished pickup used to keep saying "Agree the time and
- * place with Former member by message". Null for a shipped order.
+ * place with Former Member by message". Null for a shipped order.
  */
 export function sellerPickupNote(
   order: SellerOrderInput,
@@ -228,7 +228,7 @@ function describeSellerOrderStage(
   readiness: PayoutReadiness,
   now: Date,
 ): SellerOrderView {
-  const buyer = order.buyerName ?? 'the buyer';
+  const buyer = order.buyerName ?? 'the Buyer';
   const isPickup = order.fulfillment_method === 'pickup';
   const money = describeSellerMoney(order, readiness, now);
 
@@ -237,9 +237,9 @@ function describeSellerOrderStage(
       const by = shortDate(notShippedReportOpensAt(order));
       if (isPickup) {
         return {
-          label: 'Arrange pickup',
+          label: 'Arrange Pickup',
           tone: 'action',
-          headline: `Arrange the pickup with ${buyer}`,
+          headline: `Arrange the Pickup with ${buyer}`,
           nextStep: `Agree a time and place by message. Once they have it, mark it picked up and their ${VERIFICATION_WINDOW_DAYS}-day check begins. If it isn’t arranged by ${by}, the buyer can report it.`,
           primary: 'message_buyer',
           secondary: ['mark_picked_up'],
@@ -247,9 +247,9 @@ function describeSellerOrderStage(
         };
       }
       return {
-        label: 'To ship',
+        label: 'To Ship',
         tone: 'action',
-        headline: `Ship it to ${buyer}`,
+        headline: `Ship It to ${buyer}`,
         nextStep: `Pack it, ship it to the address below and add the tracking number so the buyer can follow it. If it hasn’t shipped by ${by}, the buyer can report it.`,
         primary: 'ship',
         secondary: ['message_buyer'],
@@ -260,7 +260,7 @@ function describeSellerOrderStage(
       return {
         label: 'Shipped',
         tone: 'waiting',
-        headline: 'On its way to the buyer',
+        headline: 'On Its Way to the Buyer',
         nextStep: `Nothing to do. When it arrives the buyer has ${VERIFICATION_WINDOW_DAYS} days to check it over.`,
         primary: null,
         secondary: ['message_buyer'],
@@ -271,7 +271,7 @@ function describeSellerOrderStage(
       return {
         label: isPickup ? 'Collected' : 'Arrived',
         tone: 'waiting',
-        headline: isPickup ? 'The buyer has it' : 'It arrived',
+        headline: isPickup ? 'The Buyer Has It' : 'It Arrived',
         nextStep:
           money.state === 'held' && order.verification_deadline
             ? `The buyer is checking it over. Your money releases when they confirm, or on its own on ${shortDate(order.verification_deadline)}.`
@@ -294,9 +294,9 @@ function describeSellerOrderStage(
       };
     case 'disputed':
       return {
-        label: 'Under review',
+        label: 'Under Review',
         tone: 'attention',
-        headline: 'Under review',
+        headline: 'Under Review',
         nextStep:
           'The buyer reported a problem. We review it and email you; reply to them by message if you can help.',
         primary: null,
@@ -315,9 +315,9 @@ function describeSellerOrderStage(
       };
     default:
       return {
-        label: 'In progress',
+        label: 'In Progress',
         tone: 'waiting',
-        headline: 'In progress',
+        headline: 'In Progress',
         nextStep: 'We’ll update this as the order moves.',
         primary: null,
         secondary: [],
@@ -347,19 +347,19 @@ export type SalesTab = 'action_required' | 'shipped' | 'under_review' | 'complet
 export const SALES_TABS: { key: SalesTab; label: string; statuses: string[]; empty: string }[] = [
   {
     key: 'action_required',
-    label: 'To do',
+    label: 'To Do',
     statuses: ['paid'],
     empty: 'Nothing to ship or hand over right now.',
   },
   {
     key: 'shipped',
-    label: 'With buyer',
+    label: 'With Buyer',
     statuses: ['shipped', 'delivered', 'verification'],
     empty: 'Nothing on its way or with a buyer right now.',
   },
   {
     key: 'under_review',
-    label: 'Under review',
+    label: 'Under Review',
     statuses: ['disputed'],
     empty: 'No sales under review.',
   },

@@ -14,7 +14,7 @@ export default function HubSalesCard({
 }: HubSalesCardProps) {
   return (
     <div className={styles.card}>
-      <p className={styles.label}>Orders · last 8 weeks</p>
+      <p className={styles.label}>Orders · Last 8 Weeks</p>
       <div className={styles.row}>
         <p className={styles.value} aria-hidden="true">
           {ordersLast8Weeks}

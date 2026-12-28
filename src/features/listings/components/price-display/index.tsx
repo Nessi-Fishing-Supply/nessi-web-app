@@ -70,7 +70,7 @@ export default function PriceDisplay({
         )}
         <span className={priceClass}>{formatPrice(price)}</span>
         {variant === 'price-drop' && dropPercent !== null && (
-          <span className={styles.dropBadge} aria-label={`${dropPercent}% price drop`}>
+          <span className={styles.dropBadge} role="img" aria-label={`${dropPercent}% price drop`}>
             -{dropPercent}%
           </span>
         )}

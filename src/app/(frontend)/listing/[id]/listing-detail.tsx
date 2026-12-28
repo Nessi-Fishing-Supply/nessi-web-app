@@ -3,8 +3,8 @@ import LocalDate from '@/components/indicators/local-date';
 import { HiOutlineLocationMarker, HiOutlineTruck } from 'react-icons/hi';
 import SellerStrip from '@/features/listings/components/seller-strip';
 import ExpandableSection from '@/features/listings/components/expandable-section';
-import CollapsibleCard from '@/components/layout/collapsible-card';
 import ConditionBadge from '@/features/listings/components/condition-badge';
+import ProductSpecs from '@/features/listings/components/product-specs';
 import ShareButton from '@/features/listings/components/share-button';
 import SimilarItemsStrip from '@/features/listings/components/similar-items-strip';
 import MoreFromSellerStrip from '@/features/listings/components/more-from-seller-strip';
@@ -12,11 +12,9 @@ import Container from '@/components/layout/container';
 import { formatPrice, formatCount } from '@/features/shared/utils/format';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import { getCategoryLabel } from '@/features/listings/constants/category';
-import { formatListingAttributes } from '@/features/listings/utils/listing-attributes';
 import {
   describeListingFulfillmentParts,
   getFulfillmentOptions,
-  pickupLocationLabel,
 } from '@/features/listings/utils/fulfillment';
 import type { ListingWithPhotos, SellerIdentity } from '@/features/listings/types/listing';
 import MetaLine from '@/components/indicators/meta-line';
@@ -55,8 +53,6 @@ export default function ListingDetail({
   const fulfillment = getFulfillmentOptions(listing);
   const isPickupOnly = fulfillment.pickup && !fulfillment.ships;
   const shippingLine = describeListingFulfillmentParts(listing);
-  const pickupPlace = pickupLocationLabel(listing);
-  const attributeRows = formatListingAttributes(listing.category, listing.attributes);
 
   // In the viewer's own time zone, after a stable server paint (LocalDate), like every other date.
   const listedAt = listing.published_at ?? listing.created_at;
@@ -64,7 +60,7 @@ export default function ListingDetail({
   const isLongTitle = listing.title.length > LONG_TITLE_CHARS;
 
   return (
-    /* A Container, not a local `max-width: 1200px`. Same measure, same gutter ramp and same left
+    /* A Container, not a local `max-width`. Same measure, same gutter ramp and same left
        edge as every other page and as the footer — the cap here happened to be right, but a page
        that spells its own column is one rename away from disagreeing with the rest. */
     <Container className={styles.page}>
@@ -106,7 +102,7 @@ export default function ListingDetail({
 
           {isSold ? (
             /* A sold listing is not for sale, so it shows no live price and no shipping promise. */
-            <div className={styles.priceRow}>
+            <div className={styles.soldRow}>
               <MetaLine
                 as="span"
                 className={styles.soldLine}
@@ -158,22 +154,20 @@ export default function ListingDetail({
 
           {/* Seller strip */}
           {seller && (
-            <div className={styles.sellerSection}>
-              <SellerStrip
-                seller={seller}
-                fallbackLocation={
-                  [listing.location_city, listing.location_state].filter(Boolean).join(', ') || null
-                }
-              />
-            </div>
+            <SellerStrip
+              seller={seller}
+              fallbackLocation={
+                [listing.location_city, listing.location_state].filter(Boolean).join(', ') || null
+              }
+            />
           )}
         </div>
 
-        {/* Below the gallery, in the left column at lg. They sit inside .layout so the row is as
-            tall as the whole left column: the buy column is sticky within that row, and when the
-            row was only the gallery's height it scrolled away after the first screen. */}
+        {/* A sold listing offers its alternatives straight after the sold notice on a phone. At lg
+            the block is a full-width row under both columns (see `.soldAlternatives`): inside the
+            58% column the strip's five cards were under 100px wide. */}
         {isSold && (
-          <div className={styles.leftColumnBlock}>
+          <div className={styles.soldAlternatives}>
             <SimilarItemsStrip
               listingId={listing.id}
               category={listing.category}
@@ -182,78 +176,35 @@ export default function ListingDetail({
           </div>
         )}
 
+        {/* In the left column at lg, inside .layout so the row is as tall as the whole left
+            column: the buy column is sticky within that row, and when the row was only the
+            gallery's height it scrolled away after the first screen. */}
         <div className={styles.belowFold}>
           {/* About this listing */}
           {listing.description && (
             <section className={styles.contentSection}>
-              <h2 className={styles.sectionTitle}>About this listing</h2>
+              <h2 className={styles.sectionTitle}>About This Listing</h2>
               <ExpandableSection maxCollapsedLines={4}>
                 <p className={styles.descriptionText}>{listing.description}</p>
               </ExpandableSection>
             </section>
           )}
 
-          {/* Product specs */}
-          <section className={styles.contentSection} aria-labelledby="listing-specs-title">
-            <h2 id="listing-specs-title" className={styles.sectionTitle}>
-              Product specs
-            </h2>
-            <dl className={styles.specsTable}>
-              <div className={styles.specRow}>
-                <dt className={styles.specLabel}>Condition</dt>
-                <dd className={styles.specValue}>{conditionTier?.label ?? listing.condition}</dd>
-              </div>
-              {listing.brand && (
-                <div className={styles.specRow}>
-                  <dt className={styles.specLabel}>Brand</dt>
-                  <dd className={styles.specValue}>{listing.brand}</dd>
-                </div>
-              )}
-              {listing.model && (
-                <div className={styles.specRow}>
-                  <dt className={styles.specLabel}>Model</dt>
-                  <dd className={styles.specValue}>{listing.model}</dd>
-                </div>
-              )}
-              {listing.category && (
-                <div className={styles.specRow}>
-                  <dt className={styles.specLabel}>Category</dt>
-                  <dd className={styles.specValue}>{getCategoryLabel(listing.category)}</dd>
-                </div>
-              )}
-              {/* Gear attributes for the category, after the fixed rows; empty ones are omitted. */}
-              {attributeRows.map((row) => (
-                <div key={row.key} className={styles.specRow}>
-                  <dt className={styles.specLabel}>{row.label}</dt>
-                  <dd className={styles.specValue}>{row.value}</dd>
-                </div>
-              ))}
-              {fulfillment.pickup && (
-                <div className={styles.specRow}>
-                  <dt className={styles.specLabel}>Local pickup</dt>
-                  <dd className={styles.specValue}>
-                    {pickupPlace ? `Yes, in ${pickupPlace}` : 'Yes'}
-                  </dd>
-                </div>
-              )}
-              {listing.location_state && (
-                <div className={styles.specRow}>
-                  <dt className={styles.specLabel}>Location</dt>
-                  <dd className={styles.specValue}>
-                    {listing.location_city ? `${listing.location_city}, ` : ''}
-                    {listing.location_state}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </section>
+          {/* Product specs: an at-a-glance panel, then the details as one list (ProductSpecs) */}
+          <ProductSpecs listing={listing} className={styles.contentSection} />
 
-          {/* Condition details accordion */}
+          {/* Condition: what the tier means, in the same section form as its neighbors. It was an
+              accordion that opened itself to show one sentence, under a smaller heading than the
+              sections around it. */}
           {conditionTier && (
-            <section className={`${styles.contentSection} ${styles.accordionSection}`}>
-              <CollapsibleCard title="Condition details" variant="flat" defaultExpanded>
-                <p className={styles.descriptionText}>{conditionTier.description}</p>
-              </CollapsibleCard>
+            <section className={styles.contentSection} aria-labelledby="listing-condition-title">
+              <h2 id="listing-condition-title" className={styles.sectionTitle}>
+                Condition
+              </h2>
+              <p className={styles.descriptionText}>
+                <strong className={styles.conditionName}>{conditionTier.label}.</strong>{' '}
+                {conditionTier.description}
+              </p>
             </section>
           )}
 

@@ -14,7 +14,7 @@ describe('sellerNextSteps', () => {
       { id: 'ship', label: '2 sales to ship', href: '/dashboard/sales' },
       {
         id: 'draft',
-        label: 'Finish your draft: Newer draft',
+        label: 'Finish Your Draft: Newer draft',
         href: '/dashboard/listings/new?draftId=d2',
       },
     ]);
@@ -26,7 +26,7 @@ describe('sellerNextSteps', () => {
       drafts: [{ id: 'd1', title: '', updated_at: '2026-11-01T00:00:00Z' }],
     });
     expect(steps[0].label).toBe('1 sale to ship');
-    expect(steps[1].label).toBe('Finish your draft');
+    expect(steps[1].label).toBe('Finish Your Draft');
   });
 
   it('is empty when there is nothing waiting', () => {

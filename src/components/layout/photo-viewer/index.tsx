@@ -35,7 +35,7 @@ export interface PhotoViewerProps {
   onClose: (index: number) => void;
   /** Which photo to open on. Re-read every time the viewer opens. */
   initialIndex?: number;
-  /** Accessible name for the dialog, e.g. `Photo viewer: Shimano Stradic 4000`. */
+  /** Accessible name for the dialog, e.g. `Photo Viewer: Shimano Stradic 4000`. */
   label?: string;
   /** Element to focus on close; defaults to whatever was focused when the viewer opened. */
   returnFocusTo?: HTMLElement | null;
@@ -54,7 +54,7 @@ export default function PhotoViewer({
   isOpen,
   onClose,
   initialIndex = 0,
-  label = 'Photo viewer',
+  label = 'Photo Viewer',
   returnFocusTo,
 }: PhotoViewerProps) {
   // The photo on show, read when the viewer closes (Escape, scrim or the close button).
@@ -149,7 +149,7 @@ export default function PhotoViewer({
           <button
             className={styles.close}
             onClick={close}
-            aria-label="Close photo viewer"
+            aria-label="Close Photo Viewer"
             type="button"
           >
             <HiOutlineX aria-hidden="true" />
@@ -201,7 +201,7 @@ export default function PhotoViewer({
                 type="button"
                 className={`${styles.nav} ${styles.navPrev}`}
                 onClick={prev}
-                aria-label="Previous image"
+                aria-label="Previous Image"
               >
                 <HiChevronLeft aria-hidden="true" />
               </button>
@@ -209,7 +209,7 @@ export default function PhotoViewer({
                 type="button"
                 className={`${styles.nav} ${styles.navNext}`}
                 onClick={next}
-                aria-label="Next image"
+                aria-label="Next Image"
               >
                 <HiChevronRight aria-hidden="true" />
               </button>

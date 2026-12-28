@@ -20,7 +20,7 @@ export default function PickupLocationFields({ errors = {} }: { errors?: Record<
 
   return (
     <fieldset className={styles.fieldset}>
-      <legend className={styles.legend}>Pickup area</legend>
+      <legend className={styles.legend}>Pickup Area</legend>
       <p className={styles.note}>
         Buyers see the city and state only. You agree the exact spot by message after the sale.
       </p>

@@ -1,92 +1,35 @@
 @use '@/styles/ds' as *;
 
-.content {
-  padding: var(--spacing-400);
-  width: 100%;
+// The invite dialog's own pieces. Its text and action row are DialogBody's, its email field the
+// shared Input and its role choice the shared option cards.
 
-  @include breakpoint(sm) {
-    max-width: var(--width-modal);
-  }
-}
-
-.description {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  line-height: var(--line-height-300);
-  margin: 0 0 var(--spacing-400);
-}
-
+// The link handed over when the email could not be sent: a read-only field to copy from.
 .field {
-  @include stack(var(--spacing-100));
-
-  margin-bottom: var(--spacing-300);
+  @include stack(null);
 }
 
 .label {
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-500);
-  color: var(--text-secondary);
+  @include field-label;
 }
 
-.input {
-  display: block;
+.link {
+  @include field-shell;
+
   width: 100%;
-  min-height: var(--min-touch-target);
-  padding: var(--spacing-200) var(--spacing-300);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-500);
-  color: var(--text-primary);
-  background: var(--surface-overlay);
-  border: var(--border-width-field) solid var(--border-field);
-  border-radius: var(--radius-control);
-  box-sizing: border-box;
+  min-height: var(--height-input);
+  padding-inline: var(--spacing-400);
+  font-family: var(--font-family-mono);
+
+  @include field-text(var(--font-size-500));
 
   &:focus-visible {
     @include field-focus;
   }
-
-  &::placeholder {
-    color: var(--text-secondary);
-  }
-
-  &:disabled {
-    background: var(--surface-sunken);
-    color: var(--text-disabled-faint);
-    cursor: not-allowed;
-  }
 }
 
-.inputError {
-  border-color: var(--border-error);
+// A refusal from the server (the shop is full, already a member).
+.error {
+  @include text-error(var(--font-size-600));
 
-  &:focus-visible {
-    @include field-focus(error);
-  }
-}
-
-.errorMessage {
-  font-size: var(--font-size-400);
-  color: var(--text-error);
-  margin: 0;
   line-height: var(--line-height-300);
-}
-
-.actions {
-  @include stack(var(--spacing-200));
-
-  margin-top: var(--spacing-400);
-
-  button {
-    min-height: var(--min-touch-target);
-    width: 100%;
-  }
-
-  @include breakpoint(sm) {
-    flex-direction: row;
-    justify-content: flex-end;
-
-    button {
-      width: auto;
-    }
-  }
 }

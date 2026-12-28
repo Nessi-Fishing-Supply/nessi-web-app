@@ -16,7 +16,7 @@ export default function FilterChip({ label, onRemove }: FilterChipProps) {
       <button
         className={styles.removeButton}
         onClick={onRemove}
-        aria-label={`Remove ${label} filter`}
+        aria-label={`Remove ${label} Filter`}
         type="button"
       >
         <HiOutlineX aria-hidden="true" />

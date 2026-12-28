@@ -1,9 +1,9 @@
 import React from 'react';
 import { HiExclamationCircle } from 'react-icons/hi';
-import { GiFishingHook } from 'react-icons/gi';
 
 import Button from '@/components/controls/button';
 import InlineBanner from '@/components/indicators/inline-banner';
+import { HookDoodle } from '@/components/media/doodle/hook';
 
 import styles from './error-state.module.scss';
 
@@ -26,9 +26,9 @@ import styles from './error-state.module.scss';
  * `aria-invalid`. Reaching for ErrorState inside a form field would strand the error outside that
  * wiring and announce it twice.
  *
- * `404` is the DS's empty-state pattern — 48px glyph at half opacity, serif headline, a description
- * no wider than 280px, a primary CTA — with the DS's own "The one that got away." as the default
- * headline. It renders an `<h1>`: every surface that uses it is a whole page, and the app shell
+ * `404` is the empty-state pattern — a 96px doodle (the bare hook unless the caller passes
+ * another), serif headline, a description no wider than 280px, a primary CTA — with the DS's own
+ * "The one that got away." as the default headline. It renders an `<h1>`: every surface that uses it is a whole page, and the app shell
  * already provides the `<main>` landmark, so this component must not declare a second one.
  */
 
@@ -44,7 +44,13 @@ interface ErrorStateProps {
   description?: string;
   /** 404 only. The serif headline above the message. */
   headline?: string;
-  /** 404 only. A bare `react-icons` glyph — sized and dimmed by this component. */
+  /**
+   * 404 only. The headline's element. `h1` (the default) because every route that uses it is a
+   * whole page; a lower level is for the one place it is shown inside another page (the component
+   * library, which has its own `<h1>`).
+   */
+  headlineAs?: 'h1' | 'h2' | 'h3';
+  /** 404 only. A doodle from `components/media/doodle`, passed bare; this component sizes it. */
   icon?: React.ReactNode;
   action?: ErrorStateAction;
   className?: string;
@@ -58,6 +64,7 @@ const ErrorState: React.FC<ErrorStateProps> = ({
   message,
   description,
   headline = DEFAULT_HEADLINE,
+  headlineAs: Headline = 'h1',
   icon,
   action,
   className,
@@ -94,10 +101,10 @@ const ErrorState: React.FC<ErrorStateProps> = ({
   return (
     <div className={[styles.page, className].filter(Boolean).join(' ')}>
       <span className={styles.pageIcon} aria-hidden="true">
-        {icon ?? <GiFishingHook />}
+        {icon ?? <HookDoodle />}
       </span>
 
-      <h1 className={styles.pageHeadline}>{headline}</h1>
+      <Headline className={styles.pageHeadline}>{headline}</Headline>
       <p className={styles.pageMessage}>{message}</p>
       {description && <p className={styles.pageDescription}>{description}</p>}
 

@@ -63,7 +63,7 @@ interface ToastProps {
 
 /**
  * Circle-family glyphs so the leading icon never reads as a second close button —
- * the dismiss control is the only bare X in the pill.
+ * the dismiss control is the only bare X in the toast.
  */
 const icons = {
   success: HiCheckCircle,
@@ -72,7 +72,7 @@ const icons = {
 };
 
 /**
- * The pill only. The fixed, bottom-anchored stack container lives in ToastProvider, so
+ * The toast card only. The fixed stack container lives in ToastProvider, so
  * several of these can share one column — a Toast that owned its own fixed container
  * could only ever be the single toast on screen.
  */
@@ -187,7 +187,7 @@ const Toast: React.FC<ToastProps> = ({
           type="button"
           className={styles.close}
           onClick={() => onDismiss(toastId)}
-          aria-label="Dismiss notification"
+          aria-label="Dismiss Notification"
         >
           <HiX aria-hidden="true" />
         </button>

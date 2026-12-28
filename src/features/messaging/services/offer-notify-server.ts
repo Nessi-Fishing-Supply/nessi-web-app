@@ -68,21 +68,21 @@ export async function notifyOfferEvent(
       received: {
         to: offerAddressee(offer),
         type: 'offer_received',
-        title: `${actorName} offered ${amount}`,
+        title: `${actorName} Offered ${amount}`,
         body: title,
         email: 'received',
       },
       countered: {
         to: offerAddressee(offer),
         type: 'offer_countered',
-        title: `${actorName} countered at ${amount}`,
+        title: `${actorName} Countered at ${amount}`,
         body: title,
         email: 'countered',
       },
       accepted: {
         to: offer.offered_by,
         type: 'offer_accepted',
-        title: `${actorName} accepted ${amount}`,
+        title: `${actorName} Accepted ${amount}`,
         body:
           offer.offered_by === offer.buyer_id
             ? `${title}. This price is good for ${OFFER_CHECKOUT_WINDOW_HOURS} hours. The item is not held: if someone else buys it first, the offer ends.`
@@ -92,20 +92,20 @@ export async function notifyOfferEvent(
       declined: {
         to: offer.offered_by,
         type: 'offer_declined',
-        title: `${actorName} declined ${amount}`,
+        title: `${actorName} Declined ${amount}`,
         body: title,
         email: 'declined',
       },
       expired: {
         to: offer.offered_by,
         type: 'offer_expired',
-        title: `Your offer of ${amount} expired`,
+        title: `Your Offer of ${amount} Expired`,
         body: `${title}. It was not answered in time.`,
       },
       checkout_lapsed: {
         to: offer.buyer_id,
         type: 'offer_expired',
-        title: `The ${amount} price ran out`,
+        title: `The ${amount} Price Ran Out`,
         body: `${title}. The checkout window closed; it is back at its asking price.`,
       },
     };

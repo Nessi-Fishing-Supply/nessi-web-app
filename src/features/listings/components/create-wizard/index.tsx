@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import Button from '@/components/controls/button';
 import Stepper from '@/components/layout/stepper';
 import { useToast } from '@/components/indicators/toast/context';
+import { refusalMessage } from '@/libs/fetch-error';
 import useCreateWizardStore from '@/features/listings/stores/create-wizard-store';
 import {
   getWizardPhotos,
@@ -14,10 +15,16 @@ import {
   reorderWizardPhotos,
   clearWizardPhotos,
   serverPhotosToWizard,
+  applyPhotoEdit,
+  saveWizardPhoto,
 } from '@/features/listings/stores/wizard-photo-store';
-import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
+import type { PhotoEdit, WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
 import { commitWizardPhotos } from '@/features/listings/utils/commit-wizard-photos';
-import { draftProgress, UNTITLED_DRAFT_TITLE } from '@/features/listings/utils/seller-listings';
+import {
+  draftProgress,
+  isUntitledDraftTitle,
+  UNTITLED_DRAFT_TITLE,
+} from '@/features/listings/utils/seller-listings';
 import {
   createListing,
   updateListing,
@@ -53,7 +60,7 @@ const STEPPER_LABELS = ['Photos', 'Category', 'Details', 'Pricing', 'Shipping', 
 
 const STEP_LABELS: Record<number, string> = {
   1: 'Photos',
-  2: 'Category and condition',
+  2: 'Category and Condition',
   3: 'Details',
   4: 'Pricing',
   5: 'Shipping',
@@ -70,7 +77,7 @@ function hydrateStoreFromDraft(draft: ListingWithPhotos) {
   setField('draftId', draft.id);
   setField('category', draft.category);
   setField('condition', draft.condition);
-  setField('title', draft.title === UNTITLED_DRAFT_TITLE ? '' : (draft.title ?? ''));
+  setField('title', isUntitledDraftTitle(draft.title) ? '' : (draft.title ?? ''));
   setField('description', draft.description ?? '');
   setField('priceCents', draft.price_cents ?? 0);
   const ships = draft.shipping_paid_by != null || !draft.local_pickup;
@@ -279,6 +286,23 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
     [updatePhotos],
   );
 
+  // An edit from the photo editor. Framing changes the photo in place; a crop makes it a new
+  // file (see `applyPhotoEdit`), kept in IndexedDB like any other new photo.
+  const handlePhotoEdit = useCallback(
+    async (id: string, edit: PhotoEdit) => {
+      const photo = photosRef.current.find((p) => p.id === id);
+      if (!photo) return;
+      const edited = applyPhotoEdit(photo, edit);
+      updatePhotos(photosRef.current.map((p) => (p.id === id ? edited : p)));
+      if (edited.id !== photo.id && !photo.serverId) {
+        URL.revokeObjectURL(photo.previewUrl);
+        await removeWizardPhoto(photo.id);
+      }
+      await saveWizardPhoto(edited);
+    },
+    [updatePhotos],
+  );
+
   const stepData = React.useMemo(
     () => ({
       photoCount: photos.length,
@@ -457,12 +481,12 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
       router.push(`/listing/${listingId}`);
       showToast({
         type: 'success',
-        message: 'Listing published',
+        message: 'Listing Published',
         description: 'Your listing is now live on Nessi.',
         subtitle: 'Share the link and it gets seen sooner.',
       });
-    } catch {
-      setFormError('Publishing failed. Nothing is lost: try again.');
+    } catch (err) {
+      setFormError(refusalMessage(err) ?? 'Publishing failed. Nothing is lost: try again.');
       setSaving(false);
       setSaveProgress('');
     }
@@ -502,12 +526,12 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
 
       showToast({
         type: 'success',
-        message: 'Draft saved',
+        message: 'Draft Saved',
         description: 'Resume it from your listings any time.',
       });
       router.push('/dashboard/listings');
-    } catch {
-      setFormError('Saving failed. Nothing is lost: try again.');
+    } catch (err) {
+      setFormError(refusalMessage(err) ?? 'Saving failed. Nothing is lost: try again.');
       setSaving(false);
       setSaveProgress('');
     }
@@ -528,6 +552,7 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
             onPhotosChange={handlePhotosChange}
             onPhotosAdd={handlePhotosAdd}
             onPhotoRemove={handlePhotoRemove}
+            onPhotoEdit={handlePhotoEdit}
             error={stepErrors.photoCount}
           />
         );
@@ -568,7 +593,7 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
             type="button"
             className={styles.backLink}
             onClick={handleBack}
-            aria-label="Go to previous step"
+            aria-label="Go to Previous Step"
             disabled={saving}
           >
             Back
@@ -589,11 +614,11 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
           disabled={saving}
           aria-busy={saving}
         >
-          Save draft and exit
+          Save Draft and Exit
         </button>
 
         <div className={styles.stepper}>
-          <Stepper steps={stepperSteps} current={step} ariaLabel="Listing progress" />
+          <Stepper steps={stepperSteps} current={step} ariaLabel="Listing Progress" />
         </div>
       </header>
 
@@ -614,21 +639,12 @@ export default function CreateWizard({ initialDraft, requestedDraftId = null }: 
             {formError}
           </p>
         )}
+        {/* One action per step. Saving as a draft is "Save draft and exit" in the header on
+            every step, this one included, so it is not repeated down here. */}
         {isReviewStep ? (
-          <div className={styles.reviewActions}>
-            <Button variant="primary" fullWidth onClick={handlePublish} loading={saving}>
-              Publish listing
-            </Button>
-            <Button
-              variant="secondary"
-              fullWidth
-              outline
-              onClick={handleSaveDraftAndExit}
-              loading={saving}
-            >
-              Save as draft
-            </Button>
-          </div>
+          <Button variant="primary" fullWidth onClick={handlePublish} loading={saving}>
+            Publish Listing
+          </Button>
         ) : (
           <Button variant="primary" fullWidth onClick={handleNext} loading={validating || saving}>
             Next

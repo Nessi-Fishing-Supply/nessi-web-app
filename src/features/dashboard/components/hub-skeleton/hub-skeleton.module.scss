@@ -45,12 +45,17 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--spacing-400);
   }
+
+  // Two by two beside the side nav, as the tiles themselves are (hub-kpi-grid.module.scss).
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-/* A KPI tile's own card (KpiStatTile: surface-card, shadow-200) around its label and figure. */
+/* A KPI tile's own card (KpiStatTile: surface-card, hairline) around its label and figure. */
 .tile {
   @include stack(var(--spacing-200));
-  @include surface-card($elevation: var(--shadow-200));
+  @include surface-card($border: true);
 }
 
 /* HubQuickActions' grid: one column, two from md. */
@@ -68,7 +73,7 @@
 /* HubActivity's raised card and its rows (the same anatomy as its own loading state). */
 .activity {
   @include stack(var(--spacing-50));
-  @include surface-card($padding: null, $elevation: var(--shadow-100));
+  @include surface-card($padding: null, $border: true);
 
   padding: var(--spacing-100);
 }

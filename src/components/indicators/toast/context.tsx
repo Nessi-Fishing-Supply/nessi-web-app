@@ -45,7 +45,7 @@ interface ToastContextType {
 
 /**
  * How many toasts share the column before the oldest is retired. Two: on a phone the column hangs
- * under the TopBar, and a third pill would push the stack over the page's first screen of content.
+ * under the TopBar, and a third toast would push the stack over the page's first screen of content.
  * The DS specifies no stacking behavior, so this is ours.
  */
 export const MAX_VISIBLE_TOASTS = 2;

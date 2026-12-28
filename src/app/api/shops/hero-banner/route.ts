@@ -6,6 +6,9 @@ import sharp from 'sharp';
 
 const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+/** 3:1, the crop's shape, and wider than the page column (1360px) so a banner is never enlarged. */
+const BANNER_MAX_WIDTH = 1800;
+const BANNER_MAX_HEIGHT = 600;
 
 // Uploads and sets a new hero banner image displayed at the top of a shop's page.
 export async function POST(req: Request) {
@@ -54,7 +57,7 @@ export async function POST(req: Request) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const resized = await sharp(buffer)
-      .resize(1200, 400, { fit: 'inside', withoutEnlargement: true })
+      .resize(BANNER_MAX_WIDTH, BANNER_MAX_HEIGHT, { fit: 'inside', withoutEnlargement: true })
       .webp({ quality: 85 })
       .toBuffer();
 

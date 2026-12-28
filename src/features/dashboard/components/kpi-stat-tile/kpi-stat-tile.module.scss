@@ -2,7 +2,10 @@
 
 .tile {
   @include stack(var(--spacing-200));
-  @include surface-card($elevation: var(--shadow-200));
+  @include surface-card($border: true);
+
+  // Tiles in a row end on one line; a tile whose label wraps keeps its figure on the row's line.
+  height: 100%;
 }
 
 .label {
@@ -10,6 +13,15 @@
 
   margin: 0;
   color: var(--text-secondary);
+}
+
+// The figure and, beside it, its comparison. Every tile is a label and this one line, so the tile
+// with a trend is no taller than the others (the trend used to be a third line that stretched the
+// whole row). It wraps under the figure only when a long figure leaves no room.
+.figure {
+  @include cluster(var(--spacing-100) var(--spacing-300), $wrap: true);
+
+  margin-top: auto;
 }
 
 .value {
@@ -21,9 +33,15 @@
 }
 
 .trend {
-  @include cluster(var(--spacing-100));
+  @include stack(0);
 
+  margin: 0;
   font-size: var(--font-size-400);
+  line-height: var(--line-height-200);
+}
+
+.trendDelta {
+  @include cluster(var(--spacing-50));
 }
 
 .trendIcon {

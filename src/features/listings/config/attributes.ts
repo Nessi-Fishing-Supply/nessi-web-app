@@ -94,12 +94,12 @@ export const LISTING_ATTRIBUTES: Record<ListingCategory, readonly ListingAttribu
     },
     {
       key: 'gear_ratio',
-      label: 'Gear ratio',
+      label: 'Gear Ratio',
       kind: 'text',
       maxLength: 12,
       placeholder: 'e.g. 7.1:1',
     },
-    { key: 'max_drag_lb', label: 'Max drag', kind: 'number', unit: 'lb', min: 1, max: 100 },
+    { key: 'max_drag_lb', label: 'Max Drag', kind: 'number', unit: 'lb', min: 1, max: 100 },
   ],
   lures: [
     {
@@ -122,7 +122,7 @@ export const LISTING_ATTRIBUTES: Record<ListingCategory, readonly ListingAttribu
     { key: 'length_in', label: 'Length', kind: 'number', unit: 'in', min: 0.25, max: 24 },
     { key: 'weight_oz', label: 'Weight', kind: 'number', unit: 'oz', min: 0.01, max: 32 },
     { key: 'color', label: 'Color', kind: 'text', maxLength: 32, placeholder: 'e.g. Sexy Shad' },
-    { key: 'count', label: 'Lures in lot', kind: 'number', min: 1, max: 500, integer: true },
+    { key: 'count', label: 'Lures in Lot', kind: 'number', min: 1, max: 500, integer: true },
   ],
   flies: [
     {
@@ -138,8 +138,8 @@ export const LISTING_ATTRIBUTES: Record<ListingCategory, readonly ListingAttribu
       maxLength: 40,
       placeholder: 'e.g. Parachute Adams',
     },
-    { key: 'hook_size', label: 'Hook size', kind: 'text', maxLength: 12, placeholder: 'e.g. #16' },
-    { key: 'count', label: 'Flies in lot', kind: 'number', min: 1, max: 1000, integer: true },
+    { key: 'hook_size', label: 'Hook Size', kind: 'text', maxLength: 12, placeholder: 'e.g. #16' },
+    { key: 'count', label: 'Flies in Lot', kind: 'number', min: 1, max: 1000, integer: true },
   ],
   tackle: [
     {
@@ -166,7 +166,7 @@ export const LISTING_ATTRIBUTES: Record<ListingCategory, readonly ListingAttribu
       kind: 'select',
       options: ['Monofilament', 'Fluorocarbon', 'Braid', 'Fly line', 'Leader or tippet', 'Wire'],
     },
-    { key: 'test_lb', label: 'Line test', kind: 'number', unit: 'lb', min: 1, max: 300 },
+    { key: 'test_lb', label: 'Line Test', kind: 'number', unit: 'lb', min: 1, max: 300 },
     {
       key: 'length_yd',
       label: 'Length',
@@ -213,9 +213,9 @@ export const LISTING_ATTRIBUTES: Record<ListingCategory, readonly ListingAttribu
         'Marine radio',
       ],
     },
-    { key: 'screen_in', label: 'Screen size', kind: 'number', unit: 'in', min: 2, max: 24 },
-    { key: 'transducer_included', label: 'Transducer included', kind: 'select', options: YES_NO },
-    { key: 'model_year', label: 'Model year', kind: 'number', min: 1980, max: 2100, integer: true },
+    { key: 'screen_in', label: 'Screen Size', kind: 'number', unit: 'in', min: 2, max: 24 },
+    { key: 'transducer_included', label: 'Transducer Included', kind: 'select', options: YES_NO },
+    { key: 'model_year', label: 'Model Year', kind: 'number', min: 1980, max: 2100, integer: true },
   ],
   watercraft: [
     {
@@ -242,14 +242,14 @@ export const LISTING_ATTRIBUTES: Record<ListingCategory, readonly ListingAttribu
     },
     {
       key: 'capacity_lb',
-      label: 'Weight capacity',
+      label: 'Weight Capacity',
       kind: 'number',
       unit: 'lb',
       min: 50,
       max: 5000,
       integer: true,
     },
-    { key: 'trailer_included', label: 'Trailer included', kind: 'select', options: YES_NO },
+    { key: 'trailer_included', label: 'Trailer Included', kind: 'select', options: YES_NO },
   ],
   other: [],
 };

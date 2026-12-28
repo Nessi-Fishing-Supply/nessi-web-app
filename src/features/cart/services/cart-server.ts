@@ -165,7 +165,7 @@ export async function getGuestCartServer(listingIds: string[]): Promise<CartItem
   const { data, error } = await supabase
     .from('listings')
     .select(
-      'id, title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, quantity, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, listing_photos(*)',
+      'id, title, price_cents, cover_photo_url, cover_focal_x, cover_focal_y, status, seller_id, member_id, shop_id, condition, quantity, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, listing_photos(*)',
     )
     .in('id', ids)
     // A listing in someone's checkout is still for sale; the line shows it as held.
@@ -206,7 +206,7 @@ export async function getCartServer(userId: string): Promise<CartItemWithListing
   const { data, error } = await supabase
     .from('cart_items')
     .select(
-      '*, listing:listings(title, price_cents, cover_photo_url, status, seller_id, member_id, shop_id, condition, quantity, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, listing_photos(*))',
+      '*, listing:listings(title, price_cents, cover_photo_url, cover_focal_x, cover_focal_y, status, seller_id, member_id, shop_id, condition, quantity, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, listing_photos(*))',
     )
     .eq('user_id', userId)
     .order('added_at', { ascending: false });

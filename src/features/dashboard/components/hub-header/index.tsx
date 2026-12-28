@@ -21,7 +21,7 @@ export default function HubHeader({ summary, onSwitch }: HubHeaderProps) {
   const showSwitch = shops.length > 0;
 
   if (isShopCtx) {
-    const shopName = shop?.shop_name ?? 'Your shop';
+    const shopName = shop?.shop_name ?? 'Your Shop';
     return (
       <div className={styles.root}>
         <div className={styles.identity}>
@@ -46,7 +46,7 @@ export default function HubHeader({ summary, onSwitch }: HubHeaderProps) {
         </div>
         {shop && (
           <Link href={`/shop/${shop.slug}`} className={styles.link}>
-            View shop page <HiExternalLink aria-hidden="true" />
+            View Shop Page <HiExternalLink aria-hidden="true" />
           </Link>
         )}
         {showSwitch && (
@@ -74,19 +74,19 @@ export default function HubHeader({ summary, onSwitch }: HubHeaderProps) {
         />
         <div className={styles.text}>
           <h1 className={styles.title}>
-            {memberName ? `Welcome back, ${memberName}` : 'Welcome back'}
+            {memberName ? `Welcome Back, ${memberName}` : 'Welcome Back'}
           </h1>
         </div>
       </div>
       {member?.slug && (
         <Link href={`/member/${member.slug}`} className={styles.link}>
-          View profile <HiExternalLink aria-hidden="true" />
+          View Profile <HiExternalLink aria-hidden="true" />
         </Link>
       )}
       {showSwitch && (
         <SettingsRow
           type="nav"
-          label={`Acting as ${memberName ?? 'yourself'}`}
+          label={`Acting as ${memberName ?? 'Yourself'}`}
           value="Switch"
           onClick={onSwitch}
           className={styles.switchRow}

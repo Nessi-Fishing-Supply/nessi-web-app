@@ -156,10 +156,10 @@ describe('AccountHub', () => {
     renderHub();
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-        'Welcome back, Ava Stone',
+        'Welcome Back, Ava Stone',
       ),
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Start selling' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start Selling' }));
     expect(useShellStore.getState().sellerOnboardingOpen).toBe(true);
     expect(screen.queryByRole('link', { name: /^listings/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^sales/i })).not.toBeInTheDocument();
@@ -177,7 +177,7 @@ describe('AccountHub', () => {
       summaryFrom({ is_seller: true, listings: { active: 3, draft: 1, views: 0, watchers: 0 } }),
     );
     renderHub();
-    await waitFor(() => expect(screen.getByText('Active listings')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Active Listings')).toBeInTheDocument());
     await waitFor(() =>
       expect(screen.getByRole('heading', { name: /open your shop/i })).toBeInTheDocument(),
     );
@@ -197,10 +197,10 @@ describe('AccountHub', () => {
     expect(screen.getByRole('heading', { name: /open your own shop/i })).toBeInTheDocument();
   });
 
-  it('seller with zero listings gets the highlighted "Create your first listing" action wired to useSellEntry', async () => {
+  it('seller with zero listings gets the highlighted "Create Your First Listing" action wired to useSellEntry', async () => {
     svc.getMember.mockResolvedValue(member({ is_seller: true }));
     renderHub();
-    const cta = await screen.findByRole('button', { name: 'Create your first listing' });
+    const cta = await screen.findByRole('button', { name: 'Create Your First Listing' });
     fireEvent.click(cta);
     expect(shell.onSell).toHaveBeenCalledTimes(1);
   });
@@ -209,8 +209,8 @@ describe('AccountHub', () => {
     svc.getMember.mockResolvedValue(member({ is_seller: true }));
     svc.getDashboardSummary.mockResolvedValue(summaryFrom({ is_seller: true }));
     renderHub();
-    const selling = await screen.findByRole('heading', { name: 'Your selling' });
-    const buying = screen.getByRole('heading', { name: 'Your buying' });
+    const selling = await screen.findByRole('heading', { name: 'Your Selling' });
+    const buying = screen.getByRole('heading', { name: 'Your Buying' });
     expect(selling.compareDocumentPosition(buying) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -242,21 +242,21 @@ describe('AccountHub', () => {
       }),
     );
     renderHub();
-    await screen.findByRole('heading', { name: 'Your buying' });
-    expect(screen.queryByRole('heading', { name: 'Your selling' })).not.toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'Your Buying' });
+    expect(screen.queryByRole('heading', { name: 'Your Selling' })).not.toBeInTheDocument();
     const row = await screen.findByRole('link', { name: /Stradic reel/ });
     expect(row).toHaveAttribute('href', '/dashboard/orders?orderId=o-1');
-    expect(row).toHaveTextContent('Waiting to ship');
+    expect(row).toHaveTextContent('Waiting to Ship');
   });
 
   it('onboarding-incomplete member sees a non-live nudge (no alert role)', async () => {
     svc.getMember.mockResolvedValue(member({ onboarding_completed_at: null }));
     renderHub();
     await waitFor(() =>
-      expect(screen.getByText('Finish setting up your profile')).toBeInTheDocument(),
+      expect(screen.getByText('Finish Setting Up Your Profile')).toBeInTheDocument(),
     );
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Continue setup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue Setup' }));
     expect(nav.push).toHaveBeenCalledWith('/onboarding');
   });
 
@@ -315,8 +315,8 @@ describe('AccountHub', () => {
     renderHub();
     await waitFor(() => expect(svc.getDashboardSummary).toHaveBeenCalled());
     expect(screen.queryByText(/shop sales reporting is coming/i)).not.toBeInTheDocument();
-    expect(await screen.findByText('To hand over')).toBeInTheDocument();
-    expect(screen.getByText('In progress')).toBeInTheDocument();
+    expect(await screen.findByText('To Hand Over')).toBeInTheDocument();
+    expect(screen.getByText('In Progress')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^sales/i })).toHaveAttribute(
       'href',
       '/dashboard/sales',
@@ -352,7 +352,7 @@ describe('AccountHub', () => {
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Reel Deals'),
     );
-    await waitFor(() => expect(screen.getByText('Total views')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText('Total Views')).toBeInTheDocument());
     expect(screen.queryByText(/shop sales reporting is coming/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^sales/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /payouts/i })).not.toBeInTheDocument();
@@ -371,7 +371,7 @@ describe('AccountHub', () => {
     renderHub();
     const banner = await screen.findByText('Couldn’t load your selling stats');
     expect(banner).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Try again' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Try Again' })[0]);
     await waitFor(() => expect(svc.getDashboardSummary).toHaveBeenCalledTimes(2));
   });
 
@@ -395,7 +395,7 @@ describe('AccountHub heading outline (one h1, no skipped levels)', () => {
   it('buyer', async () => {
     svc.getDashboardSummary.mockResolvedValue(summaryFrom());
     const { container } = renderHub();
-    expect(await outlineOnceLoaded(container, 'Your buying')).toEqual([]);
+    expect(await outlineOnceLoaded(container, 'Your Buying')).toEqual([]);
   });
 
   it('seller', async () => {
@@ -404,7 +404,7 @@ describe('AccountHub heading outline (one h1, no skipped levels)', () => {
       summaryFrom({ is_seller: true, listings: { active: 3, draft: 1, views: 0, watchers: 0 } }),
     );
     const { container } = renderHub();
-    expect(await outlineOnceLoaded(container, 'Your selling')).toEqual([]);
+    expect(await outlineOnceLoaded(container, 'Your Selling')).toEqual([]);
   });
 
   it('shop', async () => {

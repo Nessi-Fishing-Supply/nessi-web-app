@@ -1,6 +1,7 @@
 /// <reference types="@testing-library/jest-dom" />
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { CartDoodle } from '@/components/media/doodle';
 import EmptyState from '../index';
 
 afterEach(cleanup);
@@ -27,6 +28,13 @@ describe('EmptyState', () => {
     expect(icon).toHaveAttribute('aria-hidden', 'true');
   });
 
+  it('shows the doodle it is handed, once, inside that hidden slot', () => {
+    const { container } = render(<EmptyState message="Your Cart Is Empty" icon={<CartDoodle />} />);
+    const plates = container.querySelectorAll('svg');
+    expect(plates).toHaveLength(1);
+    expect(plates[0].closest('span[aria-hidden="true"]')).not.toBeNull();
+  });
+
   it('renders no icon slot when no icon is passed', () => {
     const { container } = render(<EmptyState message="Nothing saved yet" />);
     expect(container.querySelector('[aria-hidden="true"]')).toBeNull();
@@ -43,9 +51,9 @@ describe('EmptyState — the call to action', () => {
   it('renders an acting CTA as a button', () => {
     const onCtaClick = vi.fn();
     render(
-      <EmptyState message="No results" ctaLabel="Clear all filters" onCtaClick={onCtaClick} />,
+      <EmptyState message="No results" ctaLabel="Clear All Filters" onCtaClick={onCtaClick} />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all filters' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear All Filters' }));
     expect(onCtaClick).toHaveBeenCalledTimes(1);
   });
 

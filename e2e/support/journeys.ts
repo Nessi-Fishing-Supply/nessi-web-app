@@ -56,8 +56,8 @@ export async function newSale(
   await addToCart(buyerPage);
   await checkoutFromCart(buyerPage);
   const main = buyerPage.getByRole('main');
-  const addFirst = main.getByRole('button', { name: 'Add an address' });
-  const saved = main.getByRole('group', { name: 'Ship to' });
+  const addFirst = main.getByRole('button', { name: 'Add an Address' });
+  const saved = main.getByRole('group', { name: 'Ship To' });
   await expect(addFirst.or(saved)).toBeVisible();
   if (await addFirst.isVisible()) await addAddressAtCheckout(buyerPage);
   await goToPayStep(buyerPage);
@@ -85,9 +85,9 @@ export async function shipSale(sale: Sale) {
     .getByRole('main')
     .getByRole('button', { name: `Ship ${sale.title} to ${sale.buyer.fullName}` })
     .click();
-  const ship = page.getByRole('dialog', { name: 'Mark as shipped' });
+  const ship = page.getByRole('dialog', { name: 'Mark as Shipped' });
   await ship.getByRole('combobox', { name: 'Carrier' }).selectOption('USPS');
-  await ship.getByRole('textbox', { name: 'Tracking number' }).fill('9400111899223344556677');
-  await ship.getByRole('button', { name: 'Mark as shipped' }).click();
-  await expect(toast(page, 'Marked as shipped')).toBeVisible();
+  await ship.getByRole('textbox', { name: 'Tracking Number' }).fill('9400111899223344556677');
+  await ship.getByRole('button', { name: 'Mark as Shipped' }).click();
+  await expect(toast(page, 'Marked as Shipped')).toBeVisible();
 }

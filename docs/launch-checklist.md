@@ -285,6 +285,15 @@ Found while implementing and reviewing the audit's recommendations. None of thes
       all three answer 409 "A buyer is checking out with this right now…" while a hold is live
       (compare-and-set, so a hold taken mid-request also refuses); a lapsed hold does not block.
 
+### Text filter gaps (added 2026-12-28)
+
+- [ ] **The offensive-language filter runs in the API routes only.** Row level security lets a
+      signed-in member update their own `listings`, `members` and `shops` rows through the Supabase
+      API directly, which skips the filter. Closing it means revoking those column grants or
+      checking in a database trigger.
+- [ ] **Nothing screens photos.** A listing with clean words and an offensive picture publishes;
+      only a member report catches it.
+
 ### Product decisions left open
 
 - [ ] **"Split" shipping is charged as the full listed rate** in cart and checkout. Define it.
@@ -298,6 +307,10 @@ Found while implementing and reviewing the audit's recommendations. None of thes
       holds the payment; the refund itself is still manual.)
 - [ ] **Reviews cannot be edited or deleted**, by their author or by moderation (`is_hidden` exists
       with no UI).
+- [ ] **Title Case stops at stored text (2026-12-28).** Labels are in Title Case (root `CLAUDE.md`,
+      "Capitalization"), but rows written before the change keep the earlier case: notification
+      titles, and drafts saved as "Untitled draft" (new ones are "Untitled Draft"; the code reads
+      both). Decide: migrate the rows, or leave them.
 
 ### Smaller
 
@@ -380,3 +393,20 @@ http://supabase_kong_nessi-web-app:8088/email/confirmation.html`, and the same f
 - [ ] **Custom roles and shop subscriptions are hidden, not built.** The "Add Custom Role" upsell
       and the disabled "Subscription & billing" section promised a Premium plan that cannot be
       bought; both were removed (audit SS-S19). Bring them back only with a real plan behind them.
+
+## Opened by photo framing (2026-12-28)
+
+- [ ] **Apply migration `20261228000200_listing_photo_focal_point.sql` to the hosted database
+      before this build is deployed.** The app now selects `cover_focal_x` / `cover_focal_y` from
+      `listings` and writes `focal_x` / `focal_y` on `listing_photos`; without the columns the cart,
+      checkout, orders, messages and storefront queries fail and photo uploads are refused. The
+      migration is idempotent and only adds columns (default 50, the center), four range checks
+      and one trigger.
+- [ ] **An in-progress checkout or cart snapshot can hold a thumbnail URL that a re-framing has
+      since replaced.** Re-framing writes a new thumbnail object and deletes the old one;
+      `Photo` falls back to the full image when a thumbnail 404s, so the picture still shows, at
+      the cost of one failed request. Fine for launch; revisit if it shows in the logs.
+- [ ] **A message's saved listing snapshot (`listing_node`) carries no focal point.** Nothing
+      writes that node type today; if something starts to, store the cover's focal point with it.
+- [ ] **HEIC photos cannot be previewed for cropping in Chrome.** The crop tab says so instead of
+      showing a blank box; the upload itself still converts them. Safari previews them natively.

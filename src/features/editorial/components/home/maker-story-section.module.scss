@@ -1,9 +1,0 @@
-@use '@/styles/ds' as *;
-
-.head {
-  margin-bottom: var(--spacing-500);
-}
-
-.title {
-  @include band-title;
-}

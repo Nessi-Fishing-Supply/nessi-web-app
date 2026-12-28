@@ -86,7 +86,7 @@ describe('OfferBubble', () => {
   it('shows a discount note when offer is below original price', () => {
     render(<OfferBubble {...baseProps} />);
     // 4500 is 25% off 6000
-    expect(screen.getByText(/25% off/)).toBeInTheDocument();
+    expect(screen.getByText(/25% Off/)).toBeInTheDocument();
   });
 
   it('shows an expiry countdown when status is pending', () => {
@@ -120,7 +120,7 @@ describe('OfferBubble aria-busy propagation', () => {
     );
     expect(screen.getByRole('button', { name: 'Accept' })).toHaveAttribute('aria-busy', 'true');
     expect(screen.getByRole('button', { name: 'Counter' })).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByRole('button', { name: 'Decline offer' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Decline Offer' })).toHaveAttribute(
       'aria-busy',
       'true',
     );
@@ -138,7 +138,7 @@ describe('OfferBubble aria-busy propagation', () => {
     );
     expect(screen.getByRole('button', { name: 'Accept' })).toHaveAttribute('aria-busy', 'false');
     expect(screen.getByRole('button', { name: 'Counter' })).toHaveAttribute('aria-busy', 'false');
-    expect(screen.getByRole('button', { name: 'Decline offer' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Decline Offer' })).toHaveAttribute(
       'aria-busy',
       'false',
     );
@@ -148,7 +148,7 @@ describe('OfferBubble aria-busy propagation', () => {
     render(<OfferBubble {...busyProps} />);
     expect(screen.queryByRole('button', { name: 'Accept' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Counter' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Decline offer' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Decline Offer' })).not.toBeInTheDocument();
   });
 
   it('shows the new hold time at once when an offer it shows is accepted', () => {
@@ -178,12 +178,12 @@ describe('OfferBubble aria-busy propagation', () => {
         resolution={{
           kind: 'bought',
           title: 'Bought at $45',
-          link: { href: '/dashboard/orders?orderId=o1', label: 'View your order' },
+          link: { href: '/dashboard/orders?orderId=o1', label: 'View Your Order' },
         }}
       />,
     );
     expect(screen.getByText('Bought at $45')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View your order' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View Your Order' })).toHaveAttribute(
       'href',
       '/dashboard/orders?orderId=o1',
     );
@@ -198,11 +198,11 @@ describe('OfferBubble aria-busy propagation', () => {
       <OfferBubble
         {...baseProps}
         status="accepted"
-        resolution={{ kind: 'checkout_expired', title: 'Offer expired', canOfferAgain: true }}
+        resolution={{ kind: 'checkout_expired', title: 'Offer Expired', canOfferAgain: true }}
         onOfferAgain={onOfferAgain}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Make another offer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make Another Offer' }));
     expect(onOfferAgain).toHaveBeenCalled();
   });
 
@@ -229,7 +229,34 @@ describe('OfferBubble aria-busy propagation', () => {
     act(() => {
       vi.advanceTimersByTime(100);
     });
-    expect(screen.getByText('Accepted')).toHaveFocus();
+    // The status is a chip inside the focusable line: focus lands on the line that holds it.
+    expect(document.activeElement).toHaveTextContent('Accepted');
+    expect(document.activeElement).toBe(screen.getByText('Accepted').parentElement);
     expect(document.getElementById('nessi-live-announcer')).toHaveTextContent('Offer accepted');
+  });
+});
+
+describe('OfferBubble — one card, four parts', () => {
+  it('states the discount and the asking price beside the amount', () => {
+    render(<OfferBubble {...baseProps} amount={4500} originalPrice={6000} />);
+    expect(screen.getByText('$45.00')).toBeInTheDocument();
+    expect(screen.getByText('25% Off')).toBeInTheDocument();
+    expect(screen.getByText('Listed at $60')).toBeInTheDocument();
+  });
+
+  it('answers with the shared buttons, each one named', () => {
+    render(
+      <OfferBubble {...baseProps} onAccept={() => {}} onCounter={() => {}} onDecline={() => {}} />,
+    );
+    expect(screen.getByRole('button', { name: 'Accept' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Counter' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Decline Offer' })).toBeEnabled();
+  });
+
+  it('a settled offer shows its status and no clock', () => {
+    render(<OfferBubble {...baseProps} status="declined" />);
+    expect(screen.getByText('Declined')).toBeInTheDocument();
+    expect(screen.queryByText(/Expires in/)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

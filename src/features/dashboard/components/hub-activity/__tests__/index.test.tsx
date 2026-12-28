@@ -49,10 +49,10 @@ beforeEach(() => {
 });
 
 describe('HubActivity', () => {
-  it('renders at most five rows and a "See all" link', () => {
+  it('renders at most five rows and a "See All" link', () => {
     renderActivity({ notifications: ['1', '2', '3', '4', '5', '6'].map(notification) });
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
-    expect(screen.getByRole('link', { name: 'See all' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'See All' })).toHaveAttribute(
       'href',
       '/dashboard/notifications',
     );
@@ -60,13 +60,13 @@ describe('HubActivity', () => {
 
   it('renders the empty copy', () => {
     renderActivity();
-    expect(screen.getByText('No activity yet')).toBeInTheDocument();
+    expect(screen.getByText('No Activity Yet')).toBeInTheDocument();
   });
 
   it('renders an error banner whose Try again calls onRetry', () => {
     const onRetry = vi.fn();
     renderActivity({ isError: true, onRetry });
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
@@ -88,7 +88,7 @@ describe('HubActivity', () => {
     const { container } = renderActivity({ notifications: [] });
     expect(headingOutline(container)).toEqual([
       { level: 2, text: 'Activity' },
-      { level: 3, text: 'No activity yet' },
+      { level: 3, text: 'No Activity Yet' },
     ]);
   });
 });

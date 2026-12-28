@@ -29,29 +29,24 @@
 }
 
 .listColumn {
-  @include stack(var(--spacing-200));
+  @include stack;
+
+  min-width: 0;
 }
 
 .detailColumn {
   display: none;
 
   @include breakpoint(lg) {
+    @include surface-card($padding: null, $border: true);
+
     display: block;
     position: sticky;
     top: calc(var(--shell-top-inset) + var(--spacing-400));
     align-self: start;
     max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-800));
     overflow-y: auto;
-    border: var(--hairline);
-    border-radius: var(--radius-card);
   }
-}
-
-.placeholder {
-  @include cluster(null, center);
-  @include meta-text(var(--font-size-600));
-
-  min-height: var(--dimension-md);
 }
 
 .detailLoading {

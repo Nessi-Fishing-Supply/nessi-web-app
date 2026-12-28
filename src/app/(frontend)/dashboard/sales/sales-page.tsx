@@ -1,10 +1,11 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Photo from '@/components/media/photo';
 import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import { coverFocus } from '@/features/listings/utils/photo-focus';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { HiOutlineCurrencyDollar } from 'react-icons/hi';
 
 import Pill from '@/components/indicators/pill';
 import SlidePanel from '@/components/layout/slide-panel';
@@ -15,10 +16,10 @@ import { useMember } from '@/features/members/hooks/use-member';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
 import { formatPriceExact, formatCount } from '@/features/shared/utils/format';
 import OrderReviewNotice from '@/features/orders/components/order-review-notice';
-import ShipModal from '@/features/orders/components/ship-modal';
 import SellerOrderPanel, { addressLines } from '@/features/orders/components/seller-order-panel';
 import { useMarkPickedUp } from '@/features/orders/hooks/use-mark-picked-up';
 import { useSellerOrders } from '@/features/orders/hooks/use-seller-orders';
+import { useDeferredMount } from '@/features/shell/hooks/use-deferred-mount';
 import { VERIFICATION_WINDOW_DAYS } from '@/features/orders/utils/lifecycle';
 import {
   SALES_TABS,
@@ -35,6 +36,7 @@ import type { OrderWithListing } from '@/features/orders/types/order';
 import MetaLine from '@/components/indicators/meta-line';
 import Button from '@/components/controls/button';
 import ErrorState from '@/components/indicators/error-state';
+import { SalesDoodle } from '@/components/media/doodle/sales';
 import { SkeletonGroup } from '@/components/indicators/skeleton';
 import EmptyState from '@/components/layout/empty-state';
 import OrderCardSkeleton from '@/features/orders/components/order-card-skeleton';
@@ -42,6 +44,14 @@ import styles from './sales-page.module.scss';
 import { memberDisplayName } from '@/features/members/utils/format-name';
 
 type ShippingAddress = Parameters<typeof addressLines>[0];
+
+// Opens from "Mark as shipped" and is closed on every first paint. Its form controls bring the
+// form library with them (about 14 KB gzip that nothing else on this page uses), so its code is
+// split out of the page's first load and mounted closed once the browser is idle, or at once
+// when opened first.
+const ShipModal = dynamic(() => import('@/features/orders/components/ship-modal'), {
+  ssr: false,
+});
 
 function SalesPageContent() {
   const searchParams = useSearchParams();
@@ -53,7 +63,15 @@ function SalesPageContent() {
   const payoutsReady = !!member?.is_stripe_connected;
 
   const [tabChoice, setTabChoice] = useState<SalesTab | null>(null);
+  // The ship dialog stays mounted so it can slide in and out; the id outlives the close so the
+  // address does not vanish while it leaves.
   const [shipOrderId, setShipOrderId] = useState<string | null>(null);
+  const [shipOpen, setShipOpen] = useState(false);
+  const shipMounted = useDeferredMount(shipOpen);
+  const openShip = (orderId: string) => {
+    setShipOrderId(orderId);
+    setShipOpen(true);
+  };
   const [pickupOrderId, setPickupOrderId] = useState<string | null>(null);
   const [pickupError, setPickupError] = useState<string | null>(null);
   const markPickedUp = useMarkPickedUp({
@@ -61,7 +79,7 @@ function SalesPageContent() {
       setPickupError(null);
       showToast({
         type: 'success',
-        message: 'Marked as picked up',
+        message: 'Marked as Picked Up',
         description: `The buyer has ${VERIFICATION_WINDOW_DAYS} days to check it over.`,
       });
     },
@@ -126,7 +144,7 @@ function SalesPageContent() {
       <h1 className={styles.heading}>Sales</h1>
 
       <div className={styles.listColumn}>
-        <nav className={styles.tabs} aria-label="Sales status filter">
+        <nav className={styles.tabs} aria-label="Sales Status Filter">
           {SALES_TABS.map((tab) => {
             const count = allOrders.filter((o) => tab.statuses.includes(o.status)).length;
             const isActive = activeTab === tab.key;
@@ -151,7 +169,7 @@ function SalesPageContent() {
           <ErrorState
             variant="banner"
             message="Couldn’t load your sales"
-            action={{ label: 'Try again', onClick: () => refetch() }}
+            action={{ label: 'Try Again', onClick: () => refetch() }}
           />
         ) : isLoading ? (
           <SkeletonGroup label="Loading your sales" className={styles.list}>
@@ -159,10 +177,10 @@ function SalesPageContent() {
           </SkeletonGroup>
         ) : allOrders.length === 0 ? (
           <EmptyState
-            icon={<HiOutlineCurrencyDollar />}
-            message="No sales yet"
+            icon={<SalesDoodle />}
+            message="No Sales Yet"
             description="When something sells, it lands here with the buyer’s address and what to do next. Nessi holds the payment until the buyer has it."
-            ctaLabel="Your listings"
+            ctaLabel="Your Listings"
             ctaHref="/dashboard/listings"
           />
         ) : filteredOrders.length === 0 ? (
@@ -189,9 +207,10 @@ function SalesPageContent() {
                       {order.listing?.cover_photo_url ? (
                         <Photo
                           {...listingThumbnail(order.listing.cover_photo_url)!}
+                          focus={coverFocus(order.listing)}
                           alt=""
                           fill
-                          sizes="60px"
+                          sizes="64px"
                           style={{ objectFit: 'cover' }}
                         />
                       ) : (
@@ -225,7 +244,7 @@ function SalesPageContent() {
                             loading={messageBuyer.isPending}
                             ariaLabel={`Arrange pickup for ${title} with ${buyer} by message`}
                           >
-                            Arrange pickup
+                            Arrange Pickup
                           </Button>
                           <Button
                             size="sm"
@@ -233,13 +252,13 @@ function SalesPageContent() {
                             loading={markPickedUp.isPending && markPickedUp.variables === order.id}
                             ariaLabel={`Mark ${title} as picked up`}
                           >
-                            Mark as picked up
+                            Mark as Picked Up
                           </Button>
                         </>
                       ) : (
                         <Button
                           size="sm"
-                          onClick={() => setShipOrderId(order.id)}
+                          onClick={() => openShip(order.id)}
                           ariaLabel={`Ship ${title} to ${buyer}`}
                         >
                           Ship
@@ -249,10 +268,12 @@ function SalesPageContent() {
                   )}
 
                   {order.status === 'disputed' && (
-                    <OrderReviewNotice
-                      role="seller"
-                      dispute={order.disputes?.find((d) => d.status === 'open') ?? null}
-                    />
+                    <div className={styles.orderNotice}>
+                      <OrderReviewNotice
+                        role="seller"
+                        dispute={order.disputes?.find((d) => d.status === 'open') ?? null}
+                      />
+                    </div>
                   )}
                 </li>
               );
@@ -271,14 +292,14 @@ function SalesPageContent() {
         className={styles.detailColumn}
         hidden={!isLoading && !isError && allOrders.length === 0}
       >
-        <SlidePanel isOpen={!!selectedOrderId} onClose={closeOrder} ariaLabel="Sale details">
+        <SlidePanel isOpen={!!selectedOrderId} onClose={closeOrder} ariaLabel="Sale Details">
           {isOrderNotFound ? (
             <EmptyState
               compact
               message="That sale isn’t one of yours, or it no longer exists."
               action={
                 <Button variant="ghost" onClick={closeOrder}>
-                  Back to sales
+                  Back to Sales
                 </Button>
               }
             />
@@ -287,7 +308,7 @@ function SalesPageContent() {
               order={selectedOrder}
               payoutsReady={payoutsReady}
               onClose={closeOrder}
-              onShip={() => setShipOrderId(selectedOrder.id)}
+              onShip={() => openShip(selectedOrder.id)}
               onMarkPickedUp={() => setPickupOrderId(selectedOrder.id)}
               markPickedUpPending={
                 markPickedUp.isPending && markPickedUp.variables === selectedOrder.id
@@ -296,9 +317,12 @@ function SalesPageContent() {
           ) : null}
         </SlidePanel>
         {!selectedOrderId && (
-          <div className={styles.detailPlaceholder}>
-            <p>Choose a sale to see the address, the money and what to do next.</p>
-          </div>
+          <EmptyState
+            compact
+            icon={<SalesDoodle />}
+            message="Pick a Sale"
+            description="The address, your money and what to do next show here."
+          />
         )}
       </div>
 
@@ -311,18 +335,18 @@ function SalesPageContent() {
         }}
         title="Mark as picked up?"
         message={`Confirm the buyer has collected it. They get ${VERIFICATION_WINDOW_DAYS} days to check it over, then your money is released from the hold.`}
-        confirmLabel="Mark as picked up"
+        confirmLabel="Mark as Picked Up"
       />
 
-      {shipOrderId && (
+      {shipMounted ? (
         <ShipModal
-          isOpen
-          onClose={() => setShipOrderId(null)}
+          isOpen={shipOpen}
+          onClose={() => setShipOpen(false)}
           orderId={shipOrderId}
           addressLines={shipAddress ? addressLines(shipAddress) : []}
           buyerName={shipOrder?.buyer ? shipOrder.buyer.first_name : null}
         />
-      )}
+      ) : null}
     </div>
   );
 }

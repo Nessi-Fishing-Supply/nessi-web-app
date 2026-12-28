@@ -22,12 +22,19 @@ interface HubSkeletonProps {
   shopSales?: boolean;
 }
 
-/** Quick actions: the same grid as `HubQuickActions`, one row-tall bone per action. */
+/**
+ * Quick actions: the same grid as `HubQuickActions`, each action its own white card (the tile's
+ * shell) with its label and its line, the height of the card that arrives. They were solid blocks,
+ * the heaviest thing on the screen for what become the lightest cards on it.
+ */
 function ActionBones({ count }: { count: number }) {
   return (
     <div className={styles.actions}>
       {Array.from({ length: count }, (_, i) => (
-        <Skeleton key={i} height="var(--height-row-tall)" radius="lg" />
+        <span key={i} className={styles.tile}>
+          <SkeletonText width="45%" />
+          <SkeletonText size="sm" width="30%" />
+        </span>
       ))}
     </div>
   );

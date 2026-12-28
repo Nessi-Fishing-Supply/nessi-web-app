@@ -1,68 +1,32 @@
 @use '@/styles/ds' as *;
 
-/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   Fishing Identity — Premium card with
-   pill selectors and warm accents
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+// The Fishing identity section: two pill groups, then home state and years side by side.
 
-.content {
-  @include stack(var(--spacing-400));
+.group {
+  @include stack(null);
 
-  padding-top: var(--spacing-200);
+  min-width: 0;
 }
 
-.pillGrid {
-  @include stack(var(--spacing-400));
+// The field label every settings section uses.
+.label {
+  @include field-label;
+
+  margin-top: 0;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-400);
 
   @include breakpoint(md) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-600);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--spacing-600);
   }
 }
 
-.detailsRow {
-  @include stack(var(--spacing-400));
-
-  @include breakpoint(sm) {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--spacing-600);
-  }
-}
-
-.section {
-  @include stack(var(--spacing-200));
-}
-
-.sectionLabel {
-  @include micro-label;
-
-  color: var(--text-brand);
-  margin: 0;
-  padding-bottom: var(--spacing-100);
-}
-
+// Select closes with a form field's bottom margin; the grid's gap is this row's spacing.
 .select {
-  width: 100%;
-  min-height: var(--min-touch-target);
-  padding: var(--spacing-200) var(--spacing-700) var(--spacing-200) var(--spacing-300);
-  border: var(--hairline);
-  border-radius: var(--radius-control);
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
-  cursor: pointer;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23524f4a' d='M1.41 0L6 4.58 10.59 0 12 1.41l-6 6-6-6z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--spacing-300) center;
-
-  // A field: the border darkens one step on hover. No shadow (on a field it reads as focus).
-  @include field-border;
-
-  &:focus-visible {
-    @include field-focus;
-  }
+  margin-bottom: calc(var(--spacing-400) * -1);
 }

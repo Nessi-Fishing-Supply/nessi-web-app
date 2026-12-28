@@ -2,6 +2,7 @@ import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { signMessageImages } from '@/features/messaging/services/message-images-server';
 import { threadAccessServer } from '@/features/blocks/services/trade-access-server';
+import { coverFocus } from '@/features/listings/utils/photo-focus';
 import type { Json } from '@/types/database';
 import type {
   CreateThreadResult,
@@ -89,7 +90,9 @@ async function buildThreadsWithParticipants(
   if (listingIds.length > 0) {
     const { data: listings } = await supabase
       .from('listings')
-      .select('id, title, price_cents, condition, cover_photo_url, status, deleted_at')
+      .select(
+        'id, title, price_cents, condition, cover_photo_url, cover_focal_x, cover_focal_y, status, deleted_at',
+      )
       .in('id', listingIds);
 
     for (const l of listings ?? []) {
@@ -98,6 +101,7 @@ async function buildThreadsWithParticipants(
         title: l.title,
         price_cents: l.price_cents,
         image_url: l.cover_photo_url ?? null,
+        image_focus: coverFocus(l),
         condition: l.condition ?? null,
         status: l.status ?? null,
         deleted_at: l.deleted_at ?? null,

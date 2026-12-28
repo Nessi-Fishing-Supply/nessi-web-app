@@ -179,7 +179,7 @@ function AccountMenuPanel() {
   if (!isShopCtx || can('messaging')) {
     // Matches routes.ts: DASHBOARD_TITLES['/dashboard/messages'] = 'Inbox', and
     // TABS labels the same destination's bottom tab 'Inbox' too.
-    general.push({ href: '/dashboard/messages', label: 'Inbox' });
+    general.push({ href: '/dashboard/messages', label: 'Messages' });
   }
   const buying: MenuLink[] = [
     { href: '/dashboard/orders', label: 'Orders' },
@@ -202,13 +202,13 @@ function AccountMenuPanel() {
     if (isShopCtx ? canOpen(link.href) : isSeller) selling.push(link);
   }
   if (can('shop_settings'))
-    // Matches routes.ts: DASHBOARD_TITLES['/dashboard/shop/settings'] = 'Shop settings'
-    // (sentence case, matching every other label in this list).
-    selling.push({ href: '/dashboard/shop/settings', label: 'Shop settings' });
-  if (can('members')) selling.push({ href: '/dashboard/shop/roles', label: 'Roles & permissions' });
+    // Matches routes.ts: DASHBOARD_TITLES['/dashboard/shop/settings'] = 'Shop Settings'
+    // (Title Case, matching every other label in this list).
+    selling.push({ href: '/dashboard/shop/settings', label: 'Shop Settings' });
+  if (can('members')) selling.push({ href: '/dashboard/shop/roles', label: 'Roles & Permissions' });
   const account: MenuLink[] = [];
-  if (!hasShops) account.push({ href: '/dashboard/shop/create', label: 'Create a shop' });
-  account.push({ href: '/dashboard/account', label: 'Account settings' });
+  if (!hasShops) account.push({ href: '/dashboard/shop/create', label: 'Create a Shop' });
+  account.push({ href: '/dashboard/account', label: 'Account Settings' });
   account.push({ href: '/help', label: 'Help' });
 
   const groups: { id: string; label: string | null; links: MenuLink[] }[] = [
@@ -304,7 +304,7 @@ function AccountMenuPanel() {
           aria-busy={signingOut || undefined}
           disabled={signingOut}
         >
-          Sign out
+          Sign Out
         </button>
       </div>
     </div>

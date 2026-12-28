@@ -7,7 +7,7 @@ import ConfirmationDialog from '../index';
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  document.body.style.overflow = '';
+  document.documentElement.style.overflowY = '';
   if (!document.getElementById('modal-root')) {
     const el = document.createElement('div');
     el.id = 'modal-root';
@@ -90,8 +90,8 @@ describe('ConfirmationDialog', () => {
   });
 
   it('offers the destructive variant with the same accessible controls', () => {
-    const { props } = renderDialog({ variant: 'destructive', confirmLabel: 'Delete listing' });
-    const confirm = screen.getByRole('button', { name: 'Delete listing' });
+    const { props } = renderDialog({ variant: 'destructive', confirmLabel: 'Delete Listing' });
+    const confirm = screen.getByRole('button', { name: 'Delete Listing' });
     fireEvent.click(confirm);
     expect(props.onConfirm).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();

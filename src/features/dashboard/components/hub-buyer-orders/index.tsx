@@ -21,7 +21,7 @@ export default function HubBuyerOrders({ orders, activeCount }: HubBuyerOrdersPr
       <p className={styles.empty}>
         Nothing on its way.{' '}
         <Link href="/search" className={styles.link}>
-          Browse gear
+          Browse Gear
         </Link>
       </p>
     );
@@ -43,7 +43,7 @@ export default function HubBuyerOrders({ orders, activeCount }: HubBuyerOrdersPr
       </ul>
       {activeCount > orders.length && (
         <Link href="/dashboard/orders" className={styles.link}>
-          All {formatCount(activeCount)} orders in progress
+          All {formatCount(activeCount)} Orders in Progress
         </Link>
       )}
     </div>

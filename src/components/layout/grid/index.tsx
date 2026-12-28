@@ -11,8 +11,9 @@ export type GridGap = 'xs' | 'sm' | 'md' | 'lg';
 /**
  * A named column schedule from the design system, used instead of `columns`.
  * `listings` is the marketplace grid: 2 up below md, 3 at md, 4 from lg.
+ * `listings-wide` adds 5 up from xxl, for a grid that has the whole page column.
  */
-export type GridPreset = 'listings';
+export type GridPreset = 'listings' | 'listings-wide';
 
 interface GridProps {
   /**

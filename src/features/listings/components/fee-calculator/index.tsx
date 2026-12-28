@@ -1,7 +1,8 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { HiInformationCircle } from 'react-icons/hi';
+import Input from '@/components/controls/input';
+import InlineBanner from '@/components/indicators/inline-banner';
 import Divider from '@/components/layout/divider';
 import { calculateFee, formatPriceExact, centsToInputValue } from '@/features/shared/utils/format';
 import styles from './fee-calculator.module.scss';
@@ -120,26 +121,21 @@ export default function FeeCalculator({
 
       {editable && (
         <div className={styles.field}>
-          <label htmlFor={fieldId} className={styles.fieldLabel}>
-            Listing price
-          </label>
-          <div className={styles.inputWrapper}>
-            <span className={styles.currencySymbol} aria-hidden="true">
-              $
-            </span>
-            <input
-              id={fieldId}
-              type="number"
-              inputMode="decimal"
-              min="0"
-              step="0.01"
-              placeholder="0.00"
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              className={styles.input}
-              aria-describedby={resultsId}
-            />
-          </div>
+          {/* The shared field with its unit inside, the same control as the wizard's price. */}
+          <Input
+            name={fieldId}
+            label="Listing Price"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            size="lg"
+            prefix="$"
+            placeholder="0.00"
+            autoComplete="off"
+            describedBy={resultsId}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
         </div>
       )}
 
@@ -147,12 +143,12 @@ export default function FeeCalculator({
         {showBreakdown ? (
           <>
             <div className={styles.row}>
-              <span className={styles.label}>Listing price</span>
+              <span className={styles.label}>Listing Price</span>
               <span className={styles.value}>{formatPriceExact(priceCents)}</span>
             </div>
             <div className={styles.row}>
               <span className={styles.label}>
-                Nessi fee
+                Nessi Fee
                 {shownRate !== undefined && (
                   <span className={styles.rateHint}>({formatRate(shownRate)})</span>
                 )}
@@ -161,13 +157,17 @@ export default function FeeCalculator({
             </div>
             <Divider className={styles.divider} />
             <div className={`${styles.row} ${styles.rowNet}`}>
-              <span className={styles.labelNet}>You receive</span>
+              <span className={styles.labelNet}>You Receive</span>
               <span className={styles.valueNet}>{formatPriceExact(netCents)}</span>
             </div>
             {isShop && (
               <div className={styles.shopBanner} role="note">
-                <HiInformationCircle className={styles.bannerIcon} aria-hidden="true" />
-                <span>Shops receive a reduced fee rate on all sales.</span>
+                {/* A standing fact about the rate, not news: it is never announced. */}
+                <InlineBanner
+                  variant="info"
+                  announce="none"
+                  title="Shops receive a reduced fee rate on all sales."
+                />
               </div>
             )}
           </>
@@ -179,7 +179,7 @@ export default function FeeCalculator({
       {comparison && (
         <div className={styles.comparisonWrapper}>
           <table className={styles.table}>
-            <caption className={styles.tableCaption}>Fee comparison with other platforms</caption>
+            <caption className={styles.tableCaption}>Fee Comparison with Other Platforms</caption>
             <thead>
               <tr>
                 <th scope="col" className={styles.th}>
@@ -189,7 +189,7 @@ export default function FeeCalculator({
                   Fee
                 </th>
                 <th scope="col" className={`${styles.th} ${styles.thNumeric}`}>
-                  You keep
+                  You Keep
                 </th>
               </tr>
             </thead>
@@ -211,7 +211,7 @@ export default function FeeCalculator({
               <tr className={styles.trNessi}>
                 <td className={`${styles.td} ${styles.tdNessi}`}>
                   Nessi
-                  <span className={styles.badge}>Best</span>
+                  <span className={styles.badge}>Lowest Fee</span>
                 </td>
                 <td className={`${styles.td} ${styles.tdNumeric} ${styles.tdNessi}`}>
                   {hasPrice ? formatPriceExact(feeCents) : 'as low as 6%'}

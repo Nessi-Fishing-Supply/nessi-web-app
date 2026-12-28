@@ -82,7 +82,7 @@ describe('PhotoGallery', () => {
   it('shows an empty state when the listing has no photos', () => {
     render(<PhotoGallery photos={[]} title="Shimano reel" onPhotoTap={onPhotoTap} />);
 
-    expect(screen.getByText('No photos')).toBeInTheDocument();
+    expect(screen.getByText('No Photos')).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
@@ -152,12 +152,12 @@ describe('PhotoGallery', () => {
       />,
     );
 
-    expect(screen.queryByRole('button', { name: 'Previous photo' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));
+    expect(screen.queryByRole('button', { name: 'Previous Photo' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Next Photo' }));
 
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Next photo' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Previous photo' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next Photo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous Photo' })).toBeInTheDocument();
   });
 
   it('moves the stage to the thumbnail that was picked, and marks it current', () => {
@@ -212,7 +212,7 @@ describe('PhotoGallery', () => {
     expect(screen.getByAltText('Shimano reel photo 1')).toHaveAttribute('fetchpriority', 'high');
     expect(screen.queryByAltText('Shimano reel photo 3')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next photo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next Photo' }));
     expect(screen.getByAltText('Shimano reel photo 3')).toBeInTheDocument();
     expect(screen.queryByAltText('Shimano reel photo 4')).not.toBeInTheDocument();
   });

@@ -13,14 +13,17 @@
   }
 }
 
-/* The wrapper carries the geometry so the bone inside can simply fill it. This mirrors
-   `.carousel` in listing-card.module.scss and must keep mirroring it, or the grid jumps the
-   moment real cards arrive. Both were a fixed 224px until 2026-09-05; both are now square, so
-   the placeholder tracks the column width the same way the photo does. */
+/* The photo's own frame: `.carousel` in listing-card.module.scss, its square, its corner and its
+   sunken fill, and it must keep mirroring it or the grid jumps the moment real cards arrive. It
+   was a breathing bone two steps darker than the frame the photo then loaded into, so every card
+   flashed dark, then light, then the photo; now the well is already there and only the text
+   breathes. */
 .image {
   display: block;
   width: 100%;
   aspect-ratio: 1;
+  border-radius: var(--radius-card);
+  background-color: var(--surface-sunken);
 }
 
 .content {

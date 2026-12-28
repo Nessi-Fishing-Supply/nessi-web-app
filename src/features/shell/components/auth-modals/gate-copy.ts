@@ -7,9 +7,9 @@ export interface AuthGateCopy {
 }
 
 /**
- * Headline and benefit line for the sign-in dialog. Voice follows the tab-bar gates ("Sign in to
- * see your saved gear"): the benefit before the ask, one vocabulary ("Sign in" / "Create an
- * account"), and the listing title or seller name when the caller has it.
+ * Headline and benefit line for the sign-in dialog. Voice follows the tab-bar gates ("Sign In to
+ * See Your Saved Gear"): the benefit before the ask, one vocabulary ("Sign In" / "Create an
+ * Account"), and the listing title or seller name when the caller has it.
  */
 export function getAuthGateCopy(
   reason: AuthGateReason | null,
@@ -18,34 +18,35 @@ export function getAuthGateCopy(
   switch (reason) {
     case 'save-listing':
       return {
-        title: subject ? `Sign in to save ${subject}` : 'Sign in to save this listing',
+        title: subject ? `Sign In to Save ${subject}` : 'Sign In to Save This Listing',
         description: "Never miss a deal. We'll tell you if the price drops.",
       };
     case 'make-offer':
       return {
-        title: subject ? `Sign in to make an offer on ${subject}` : 'Sign in to make an offer',
-        description: 'Name your price. The seller replies in your inbox.',
+        title: subject ? `Sign In to Make an Offer on ${subject}` : 'Sign In to Make an Offer',
+        description: 'Name your price. The seller replies in Messages.',
       };
     case 'message-seller':
       return {
-        title: subject ? `Sign in to message ${subject}` : 'Sign in to message the seller',
+        title: subject ? `Sign In to Message ${subject}` : 'Sign In to Message the Seller',
         description: 'Ask about condition or shipping before you buy.',
       };
     case 'follow':
       return {
-        title: subject ? `Sign in to follow ${subject}` : 'Sign in to follow',
+        title: subject ? `Sign In to Follow ${subject}` : 'Sign In to Follow',
         description: 'Keep up with their new gear as it is listed.',
       };
     case 'checkout':
       return {
-        title: 'Sign in to check out',
-        description: 'Your cart stays right where it is. Sign in to pay and track your order.',
+        title: 'Sign In to Check Out',
+        description:
+          'Your cart stays right where it is. An account lets you pay and track your order.',
       };
     default:
-      return { title: 'Sign in', description: null };
+      return { title: 'Sign In', description: null };
   }
 }
 
 export function getRegisterTitle(step: 'form' | 'code' = 'form'): string {
-  return step === 'code' ? 'Check your email' : 'Create an account';
+  return step === 'code' ? 'Check Your Email' : 'Create an Account';
 }

@@ -122,24 +122,24 @@ describe('NotificationsPage — list', () => {
     expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
   });
 
-  it('shows the empty state and no Mark all as read when there is nothing', async () => {
+  it('shows the empty state and no Mark All as Read when there is nothing', async () => {
     getNotifications.mockResolvedValue({ notifications: [], total: 0 });
     renderPage();
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'All caught up' }),
+      await screen.findByRole('heading', { level: 2, name: 'All Caught Up' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText('New activity on your listings, offers and orders will show up here.'),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Mark all as read' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mark All as Read' })).not.toBeInTheDocument();
   });
 
-  it('shows an error banner whose Try again refetches', async () => {
+  it('shows an error banner whose Try Again refetches', async () => {
     getNotifications.mockRejectedValueOnce(new Error('boom'));
     renderPage();
     expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t load your notifications/i);
     getNotifications.mockResolvedValue(makeResponse(2, 2));
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(2));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -151,7 +151,7 @@ describe('NotificationsPage — mark all as read', () => {
     renderPage();
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(5));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark All as Read' }));
 
     await waitFor(() => {
       const entry = queryClient.getQueryData<NotificationsResponse>(
@@ -163,14 +163,14 @@ describe('NotificationsPage — mark all as read', () => {
     expect(markAllAsRead).toHaveBeenCalledTimes(1);
   });
 
-  it('hides Mark all as read when every row is already read', async () => {
+  it('hides Mark All as Read when every row is already read', async () => {
     getNotifications.mockResolvedValue({
       notifications: [makeNotification(1, { is_read: true })],
       total: 1,
     });
     renderPage();
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(1));
-    expect(screen.queryByRole('button', { name: 'Mark all as read' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mark All as Read' })).not.toBeInTheDocument();
   });
 });
 
@@ -187,7 +187,7 @@ describe('NotificationsPage — load more', () => {
     renderPage();
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(20));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
 
     await waitFor(() => expect(getNotifications.mock.lastCall?.[0]).toBe(40));
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(40));
@@ -204,10 +204,10 @@ describe('NotificationsPage — load more', () => {
     renderPage();
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(20));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Load more' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Load More' }));
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Load more' })).toHaveAttribute(
+      expect(screen.getByRole('button', { name: 'Load More' })).toHaveAttribute(
         'aria-busy',
         'true',
       ),
@@ -219,11 +219,11 @@ describe('NotificationsPage — load more', () => {
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(40));
   });
 
-  it('hides Load more when every notification is already shown', async () => {
+  it('hides Load More when every notification is already shown', async () => {
     getNotifications.mockResolvedValue(makeResponse(5, 5));
     renderPage();
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(5));
-    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Load More' })).not.toBeInTheDocument();
     expect(screen.queryByText(/showing your latest/i)).not.toBeInTheDocument();
   });
 
@@ -232,12 +232,12 @@ describe('NotificationsPage — load more', () => {
     await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(20));
 
     for (const next of [40, 60, 80, 100]) {
-      fireEvent.click(await screen.findByRole('button', { name: 'Load more' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Load More' }));
       await waitFor(() => expect(getNotifications.mock.lastCall?.[0]).toBe(next));
       await waitFor(() => expect(screen.getAllByRole('button', ROW)).toHaveLength(next));
     }
 
-    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Load More' })).not.toBeInTheDocument();
     expect(
       screen.getByText(`Showing your latest ${NOTIFICATIONS_MAX} notifications`),
     ).toBeInTheDocument();

@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe('ExpandableSection', () => {
-  it('renders its children and a Read more toggle while collapsed', () => {
+  it('renders its children and a Read More toggle while collapsed', () => {
     render(
       <ExpandableSection>
         <p>A long description of a fishing rod.</p>

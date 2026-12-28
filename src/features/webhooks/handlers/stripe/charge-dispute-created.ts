@@ -109,7 +109,7 @@ async function disputeOrder(
     dispatchNotification({
       userId: sellerId,
       type: 'order_problem_reported',
-      title: "The buyer's bank disputed a payment",
+      title: "The Buyer's Bank Disputed a Payment",
       body: `${listingTitle}. Your payment is on hold while the dispute is settled.`,
       data: { order_id: order.id, dispute_id: disputeId },
       link: notificationLinks.sellerOrder(order.id),
@@ -119,7 +119,7 @@ async function disputeOrder(
     dispatchNotification({
       userId: order.buyer_id,
       type: 'order_problem_received',
-      title: 'Your bank disputed a payment',
+      title: 'Your Bank Disputed a Payment',
       body: `${listingTitle}. The seller's payment is on hold while the dispute is settled.`,
       data: { order_id: order.id, dispute_id: disputeId },
       link: notificationLinks.buyerOrder(order.id),

@@ -39,7 +39,7 @@ describe('RatingDisplay', () => {
   describe('the opt-in empty state', () => {
     it('renders the design system no-data line when asked', () => {
       render(<RatingDisplay average={0} count={0} showEmptyState />);
-      expect(screen.getByText('New seller — no reviews yet')).toBeInTheDocument();
+      expect(screen.getByText('New Seller — No Reviews Yet')).toBeInTheDocument();
     });
 
     it('renders no stars in the empty state', () => {
@@ -50,12 +50,12 @@ describe('RatingDisplay', () => {
 
     it('falls back to the empty state for unusable numbers rather than rendering a rating', () => {
       render(<RatingDisplay average={NaN} count={12} showEmptyState />);
-      expect(screen.getByText('New seller — no reviews yet')).toBeInTheDocument();
+      expect(screen.getByText('New Seller — No Reviews Yet')).toBeInTheDocument();
     });
 
     it('shows the rating, not the empty state, as soon as there is one review', () => {
       render(<RatingDisplay average={4.6} count={1} showEmptyState />);
-      expect(screen.queryByText('New seller — no reviews yet')).not.toBeInTheDocument();
+      expect(screen.queryByText('New Seller — No Reviews Yet')).not.toBeInTheDocument();
       expect(screen.getByRole('img')).toHaveAccessibleName('Rated 4.6 out of 5, across 1 review');
     });
   });

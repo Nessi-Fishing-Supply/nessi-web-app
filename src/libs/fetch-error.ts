@@ -21,3 +21,11 @@ export function isShopAccessRevoked(error: unknown): boolean {
     error instanceof FetchError && error.status === 403 && error.code === 'SHOP_ACCESS_REVOKED'
   );
 }
+
+/**
+ * The API's own words when it read the text and will not store it (422: refused language). Trying
+ * again cannot help, so the person needs this instead of a generic "try again". Null otherwise.
+ */
+export function refusalMessage(error: unknown): string | null {
+  return error instanceof FetchError && error.status === 422 ? error.message : null;
+}

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useDebouncedValue } from './use-debounced-value';
-import { getAutocompleteSuggestions } from '../services/search';
+import { getAutocompleteSuggestions } from '../services/autocomplete';
 import type { AutocompleteSuggestion } from '../types/search';
 
 export function useAutocomplete(query: string) {

@@ -100,7 +100,7 @@ export async function POST(req: Request) {
         member_id: isShopContext ? null : user.id,
         shop_id: shopId,
         status: 'draft',
-        title: 'Untitled draft',
+        title: 'Untitled Draft',
         price_cents: 0,
         category: 'other',
         condition: 'good',

@@ -68,12 +68,12 @@ export function describeListingFulfillmentParts(
 
   if (!ships) {
     if (!pickup) return ['Message the seller about delivery'];
-    return [place ? `Local pickup in ${place}` : 'Local pickup only'];
+    return [place ? `Local Pickup in ${place}` : 'Local Pickup Only'];
   }
 
   const shipping =
     listing.shipping_paid_by === 'seller'
-      ? 'Free shipping'
+      ? 'Free Shipping'
       : listing.shipping_price_cents && listing.shipping_price_cents > 0
         ? `Shipping ${formatPrice(listing.shipping_price_cents)}`
         : 'Shipping quoted by the seller';

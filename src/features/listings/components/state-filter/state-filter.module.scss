@@ -1,28 +1,35 @@
 @use '@/styles/ds' as *;
 
-.container {
-  padding: var(--spacing-200) var(--spacing-300);
-}
+// The DS select: the field shell, its hover border and its focus ring, at the filter rail's size.
+.field {
+  @include cluster(null);
 
-// --text-secondary is 7.63:1 on --surface-overlay (neutral-500 was 2.53:1).
-.label {
-  @include meta-text;
-
-  display: block;
-  margin-bottom: var(--spacing-100);
+  position: relative;
 }
 
 .select {
+  @include field-shell;
+
   width: 100%;
-  padding: var(--spacing-200) var(--spacing-300);
-  border: var(--border-width-strong) solid var(--border-default);
-  border-radius: var(--radius-control);
-  font-size: var(--font-size-600);
-  color: var(--text-primary);
-  background-color: var(--surface-overlay);
-  appearance: auto;
+  height: var(--min-touch-target);
+  padding: 0 var(--spacing-800) 0 var(--spacing-300);
+  font-family: var(--font-family-sans);
+  appearance: none;
+  cursor: pointer;
+
+  @include field-border;
+  @include field-text;
 
   &:focus-visible {
     @include field-focus;
   }
+}
+
+.chevron {
+  position: absolute;
+  right: var(--spacing-300);
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  color: var(--text-secondary);
+  pointer-events: none;
 }

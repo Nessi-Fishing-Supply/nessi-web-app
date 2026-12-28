@@ -20,9 +20,9 @@ async function openThreadWith(page: Page, otherName: string) {
 }
 
 async function send(page: Page, text: string) {
-  const compose = page.getByRole('form', { name: 'Compose message' });
+  const compose = page.getByRole('form', { name: 'Compose Message' });
   await compose.getByRole('textbox', { name: 'Type a message' }).fill(text);
-  await compose.getByRole('button', { name: 'Send message' }).click();
+  await compose.getByRole('button', { name: 'Send Message' }).click();
 }
 
 /**
@@ -52,7 +52,7 @@ async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo)
     await buyerPage.goto(listingPath);
     // Wait for the banner to know who is signed in; a tap before that is taken as a guest's.
     await expectSignedIn(buyerPage);
-    await buyerPage.getByRole('main').getByRole('button', { name: 'Message seller' }).click();
+    await buyerPage.getByRole('main').getByRole('button', { name: 'Message Seller' }).click();
     await expect(buyerPage).toHaveURL(/\/dashboard\/messages\/[0-9a-f-]{36}/);
     await expect(
       buyerPage.getByRole('main').getByRole('link', { name: new RegExp(`^${title} \\$`) }),
@@ -80,12 +80,12 @@ async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo)
   await test.step('the buyer offers $75', async () => {
     await buyerPage.goto(listingPath);
     await expectSignedIn(buyerPage);
-    await buyerPage.getByRole('main').getByRole('button', { name: 'Make an offer' }).click();
-    const sheet = buyerPage.getByRole('dialog', { name: 'Make an offer' });
+    await buyerPage.getByRole('main').getByRole('button', { name: 'Make an Offer' }).click();
+    const sheet = buyerPage.getByRole('dialog', { name: 'Make an Offer' });
     await expect(sheet).toContainText('Listed at $100');
-    await sheet.getByRole('textbox', { name: 'Your offer' }).fill('75.00');
+    await sheet.getByRole('textbox', { name: 'Your Offer' }).fill('75.00');
     await expect(sheet).toContainText(/Total\s*\$75\.00/);
-    await sheet.getByRole('button', { name: 'Send offer' }).click();
+    await sheet.getByRole('button', { name: 'Send Offer' }).click();
     await expect(sheet).toBeHidden();
   });
 
@@ -94,9 +94,9 @@ async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo)
     const thread = log(sellerPage);
     await expect(thread).toContainText('$75.00');
     await thread.getByRole('button', { name: 'Counter' }).last().click();
-    const sheet = sellerPage.getByRole('dialog', { name: 'Counter-offer' });
-    await sheet.getByRole('textbox', { name: 'Your counter-offer' }).fill('85.00');
-    await sheet.getByRole('button', { name: 'Send counter-offer' }).click();
+    const sheet = sellerPage.getByRole('dialog', { name: 'Counter-Offer' });
+    await sheet.getByRole('textbox', { name: 'Your Counter-Offer' }).fill('85.00');
+    await sheet.getByRole('button', { name: 'Send Counter-Offer' }).click();
     await expect(sheet).toBeHidden();
     await expect(thread).toContainText('Countered');
     await expect(thread).toContainText('$85.00');
@@ -110,23 +110,23 @@ async function negotiateAndBuy(page: Page, browser: Browser, testInfo: TestInfo)
     const confirm = confirmDialog(buyerPage, `Accept $85.00 for ${title}?`);
     await expect(confirm).toContainText('4 hours to check out at this price.');
     await expect(confirm).toContainText('The item stays for sale until someone checks out');
-    await confirm.getByRole('button', { name: 'Accept offer' }).click();
+    await confirm.getByRole('button', { name: 'Accept Offer' }).click();
     await expect(confirm).toBeHidden();
     await expect(thread).toContainText(
       'Offer of $85.00 accepted. This price is good for 4 hours. The item stays for sale until someone checks out.',
     );
-    const checkout = buyerPage.getByRole('button', { name: 'Check out at $85.00' }).first();
+    const checkout = buyerPage.getByRole('button', { name: 'Check Out at $85.00' }).first();
     await expect(checkout).toBeVisible();
     await checkout.click();
     await expect(buyerPage).toHaveURL(/\/checkout/);
     await addAddressAtCheckout(buyerPage);
     const main = buyerPage.getByRole('main');
-    await main.getByRole('button', { name: 'Review order' }).click();
+    await main.getByRole('button', { name: 'Review Order' }).click();
     await expect(main).toContainText('Your accepted offer');
-    await expect(main.getByRole('complementary', { name: 'Order summary' })).toContainText(
+    await expect(main.getByRole('complementary', { name: 'Order Summary' })).toContainText(
       /Total\s*\$95\.00/,
     );
-    await main.getByRole('button', { name: 'Continue to payment' }).click();
+    await main.getByRole('button', { name: 'Continue to Payment' }).click();
     await paySuccessfully(buyerPage, '$95.00');
     await expect(main).toContainText('You paid $95.00.');
   });
@@ -143,8 +143,8 @@ test('buyer and seller message and negotiate, and the agreed price is paid once'
   await test.step('the listing is sold: it cannot be bought or offered on again', async () => {
     await buyerPage.goto(listingPath);
     const main = buyerPage.getByRole('main');
-    await expect(main.getByRole('button', { name: 'Add to cart' })).toHaveCount(0);
-    await expect(main.getByRole('button', { name: 'Make an offer' })).toHaveCount(0);
+    await expect(main.getByRole('button', { name: 'Add to Cart' })).toHaveCount(0);
+    await expect(main.getByRole('button', { name: 'Make an Offer' })).toHaveCount(0);
     await expect(main).toContainText(/sold/i);
   });
 
@@ -165,11 +165,11 @@ test('a used offer reads as bought and sold, with no checkout left in the thread
     await openThreadWith(buyerPage, seller.fullName);
     const thread = log(buyerPage);
     await expect(thread).toContainText('Bought at $85');
-    await expect(buyerPage.getByRole('button', { name: 'Check out at $85.00' })).toHaveCount(0);
+    await expect(buyerPage.getByRole('button', { name: 'Check Out at $85.00' })).toHaveCount(0);
     const main = buyerPage.getByRole('main');
-    await expect(main).not.toContainText('Ready to check out');
+    await expect(main).not.toContainText('Ready to Check Out');
     await expect(main).not.toContainText(/Price held/);
-    await thread.getByRole('link', { name: 'View your order' }).first().click();
+    await thread.getByRole('link', { name: 'View Your Order' }).first().click();
     await expect(buyerPage).toHaveURL(/\/dashboard\/orders\?orderId=[0-9a-f-]{36}/);
   });
 
@@ -177,8 +177,8 @@ test('a used offer reads as bought and sold, with no checkout left in the thread
     await openThreadWith(sellerPage, buyer.fullName);
     const thread = log(sellerPage);
     await expect(thread).toContainText('Sold at $85');
-    await expect(sellerPage.getByRole('main')).not.toContainText('Waiting for checkout');
-    await expect(thread.getByRole('link', { name: 'View the sale' }).first()).toHaveAttribute(
+    await expect(sellerPage.getByRole('main')).not.toContainText('Waiting for Checkout');
+    await expect(thread.getByRole('link', { name: 'View the Sale' }).first()).toHaveAttribute(
       'href',
       /\/dashboard\/sales\?orderId=/,
     );
@@ -187,12 +187,12 @@ test('a used offer reads as bought and sold, with no checkout left in the thread
   await buyerSide.context.close();
 });
 
-// Regression: a signed-in member who tapped "Make an offer" (or "Message seller") while the page
+// Regression: a signed-in member who tapped "Make an Offer" (or "Message Seller") while the page
 // was still looking up who they were got the guest's "Sign in to make an offer on …" sheet, because
 // "not known yet" was treated as "guest". Member-only actions now go through useMemberAction
 // (src/features/auth/hooks/use-member-action.ts), which holds the tap until the session resolves.
 // The session read is slowed by two seconds so the gap is wide enough to tap in every time.
-test('a signed-in member who taps “Make an offer” at once gets the offer sheet, not a sign-in', async ({
+test('a signed-in member who taps “Make an Offer” at once gets the offer sheet, not a sign-in', async ({
   page,
   browser,
 }, testInfo) => {
@@ -219,10 +219,10 @@ test('a signed-in member who taps “Make an offer” at once gets the offer she
         : request(name, ...rest);
   });
   await buyerPage.goto(listingPath);
-  await buyerPage.getByRole('main').getByRole('button', { name: 'Make an offer' }).click();
-  await expect(buyerPage.getByRole('dialog', { name: 'Make an offer' })).toContainText(
+  await buyerPage.getByRole('main').getByRole('button', { name: 'Make an Offer' }).click();
+  await expect(buyerPage.getByRole('dialog', { name: 'Make an Offer' })).toContainText(
     'Listed at $60',
   );
-  await expect(buyerPage.getByRole('dialog', { name: /^Sign in/ })).toHaveCount(0);
+  await expect(buyerPage.getByRole('dialog', { name: /^Sign In/ })).toHaveCount(0);
   await buyerSide.context.close();
 });

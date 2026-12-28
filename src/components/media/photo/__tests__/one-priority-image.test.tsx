@@ -79,7 +79,7 @@ describe('one priority image per route', () => {
 
   it('a scroll strip: none, wherever it sits', () => {
     const { container } = render(
-      <ListingScrollStrip title="Similar" ariaLabel="Similar listings" listings={listings(8)} />,
+      <ListingScrollStrip title="Similar" ariaLabel="Similar Listings" listings={listings(8)} />,
     );
     expect(highPriority(container)).toHaveLength(0);
     // Every card shows only its first photo until someone reaches for it.
@@ -90,7 +90,8 @@ describe('one priority image per route', () => {
     justListed.mockResolvedValue(listings(12));
     const { container } = render(await ListingsSection());
     expect(highPriority(container)).toHaveLength(0);
-    expect(container.querySelectorAll('img')).toHaveLength(12);
+    // Nine cards at most, each showing only its first photo until someone reaches for it.
+    expect(container.querySelectorAll('img')).toHaveLength(9);
   });
 
   it('the listing gallery: exactly one, photo 1; photo 2 on idle; the rest on demand', () => {

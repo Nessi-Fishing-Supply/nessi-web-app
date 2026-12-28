@@ -36,78 +36,9 @@
   color: var(--text-secondary);
 }
 
-////////////////////
-/// Price field (editable mode)
-////////////////////
-
-.field {
-  @include stack(var(--spacing-200));
-}
-
-// DS field label: 12px / 600 / tracked, matching the shared Input primitive.
-
-.fieldLabel {
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  letter-spacing: var(--letter-spacing-300);
-  color: var(--text-primary);
-}
-
-// Border, radius and focus treatment are lifted from the Input primitive so the money
-// field reads as the same control family. surface-800 is the first sand step that clears
-// WCAG 1.4.11's 3:1 against the field ground — see components/controls/input.
-
-.inputWrapper {
-  @include cluster(null);
-
-  position: relative;
-  height: var(--height-btn-lg);
-  background-color: var(--surface-overlay);
-  border: var(--border-width-field) solid var(--border-field);
-  border-radius: var(--radius-control);
-  transition:
-    border-color var(--duration-200) var(--easing-out),
-    box-shadow var(--duration-200) var(--easing-out);
-
-  &:focus-within {
-    @include field-focus;
-  }
-}
-
-.currencySymbol {
-  position: absolute;
-  left: var(--spacing-400);
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-500);
-  color: var(--text-secondary);
-  pointer-events: none;
-}
-
-.input {
-  width: 100%;
-  height: 100%;
-  padding: 0 var(--spacing-400) 0 var(--spacing-700);
-  font-family: var(--font-family-sans);
-  font-size: var(--font-size-800);
-  font-weight: var(--font-weight-500);
-  color: var(--text-primary);
-  background: none;
-  border: none;
-  border-radius: inherit;
-  appearance: textfield;
-  outline: none;
-
-  &::-webkit-outer-spin-button,
-  &::-webkit-inner-spin-button {
-    appearance: none;
-    margin: 0;
-  }
-
-  &::placeholder {
-    // neutral-400 measures 1.60:1 on this ground; --text-secondary measures 7.63:1.
-    color: var(--text-secondary);
-    font-weight: var(--font-weight-400);
-  }
+// The shared field's own bottom margin is this column's gap to give.
+.field > * {
+  margin-bottom: 0;
 }
 
 ////////////////////
@@ -117,11 +48,9 @@
 .card {
   @include stack(var(--spacing-300));
 
-  // Never white: --surface-overlay is the sanctioned raised ground. The DS names 20px padding
-  // for this card specifically.
-  @include surface-card(var(--surface-overlay), $padding: var(--spacing-500));
-
-  border: var(--border-width-hairline) solid var(--border-soft);
+  // The card ground with the DS hairline: on the Paper page and on the Oat band alike it is the
+  // edge, not the fill, that separates it. The DS names 20px padding for this card specifically.
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-500), $border: true);
 }
 
 .row {
@@ -129,7 +58,7 @@
 }
 
 .label {
-  @include cluster(var(--spacing-100));
+  @include cluster(var(--spacing-100), $align: baseline);
   @include meta-text(var(--font-size-600));
 
   font-weight: var(--font-weight-400);
@@ -185,71 +114,61 @@
   color: var(--text-secondary);
 }
 
+// Placement only: the DS's "info banner about shop discount" is the shared InlineBanner.
 .shopBanner {
-  @include cluster($align: flex-start);
-  @include surface-card(
-    var(--surface-info),
-    var(--radius-200),
-    var(--spacing-200) var(--spacing-300)
-  );
-
   margin-top: var(--spacing-100);
-  font-size: var(--font-size-500);
-  line-height: var(--line-height-300);
-
-  // The info hue is the brand green; this is its 500 step as ink.
-  color: var(--text-brand);
-}
-
-.bannerIcon {
-  flex-shrink: 0;
-  width: var(--size-icon-200);
-  height: var(--size-icon-200);
-  margin-top: var(--border-width-hairline);
 }
 
 ////////////////////
 /// Fee comparison table
 ////////////////////
 
+// One card: the caption is its header, the rows are ruled, Nessi's row is the tinted one. The
+// global table styles (a block table with margins, zebra rows and a second header rule) are
+// undone here: this is a three-column ledger, not a data grid.
 .comparisonWrapper {
-  overflow-x: auto;
-  border: var(--border-width-hairline) solid var(--border-soft);
-  border-radius: var(--radius-card);
-  -webkit-overflow-scrolling: touch;
+  @include surface-card(var(--surface-overlay), $padding: null, $border: true);
+
+  overflow: hidden;
 }
 
 .table {
+  display: table;
   width: 100%;
+  margin: 0;
   border-collapse: collapse;
-  background: var(--surface-overlay);
   font-size: var(--font-size-600);
 }
 
 .tableCaption {
-  padding: var(--spacing-400) var(--spacing-500) var(--spacing-300);
+  @include micro-label;
+
+  padding: var(--spacing-400) var(--spacing-500) var(--spacing-200);
   caption-side: top;
   text-align: left;
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
   color: var(--text-secondary);
 }
 
 .th {
-  padding: var(--spacing-300) var(--spacing-500);
-  text-align: left;
+  padding: var(--spacing-200) var(--spacing-500) var(--spacing-300);
   white-space: nowrap;
   font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
+  font-weight: var(--font-weight-500);
 
   // The seller's own fee breakdown: neutral-500 measures 2.53:1 on this ground.
   color: var(--text-secondary);
 
-  @include hairline(bottom, var(--border-soft));
+  @include hairline;
+
+  .table &::after {
+    content: none;
+  }
 }
 
 .td {
-  padding: var(--spacing-400) var(--spacing-500);
+  padding: var(--spacing-300) var(--spacing-500);
+  vertical-align: middle;
+  font-size: var(--font-size-600);
   color: var(--text-secondary);
 }
 
@@ -259,11 +178,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.trCompetitor {
-  @include hairline(bottom, var(--border-soft));
+.table .trCompetitor {
+  @include hairline;
+
+  background: none;
 }
 
-.trNessi {
+.table .trNessi {
   background: var(--surface-brand-soft);
 }
 
@@ -277,10 +198,11 @@
 
   display: inline-block;
   margin-left: var(--spacing-200);
-  padding: var(--spacing-50) var(--spacing-200);
+  padding: var(--spacing-100) var(--spacing-200);
   background: var(--fill-primary);
 
   // White survives as a text color on a saturated ground.
   color: var(--text-on-fill);
   border-radius: var(--radius-pill);
+  vertical-align: middle;
 }

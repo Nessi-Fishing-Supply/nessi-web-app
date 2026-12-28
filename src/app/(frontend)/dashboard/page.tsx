@@ -10,7 +10,7 @@ import {
 import { makeServerQueryClient } from '@/libs/query-client-server';
 
 export const metadata: Metadata = {
-  title: 'Your account',
+  title: 'Your Account',
 };
 
 /**

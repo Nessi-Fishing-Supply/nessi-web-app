@@ -3,6 +3,7 @@
 import { useRef, useState, type TouchEvent } from 'react';
 import Photo from '@/components/media/photo';
 import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import { coverFocus, photoFocus } from '@/features/listings/utils/photo-focus';
 import IntentLink from '@/components/navigation/intent-link';
 import {
   HiOutlineCamera,
@@ -80,6 +81,9 @@ export default function ListingRow({
     listing.listing_photos?.[0]?.image_url ?? listing.cover_photo_url,
     listing.listing_photos?.[0]?.thumbnail_url,
   );
+  const focus = listing.listing_photos?.[0]
+    ? photoFocus(listing.listing_photos[0])
+    : coverFocus(listing);
   const daysListed = daysSince(listing.published_at ?? listing.created_at);
   const isDraft = status === 'draft';
   const isSold = status === 'sold';
@@ -136,7 +140,14 @@ export default function ListingRow({
   }
 
   const thumbnailContent = thumbnail ? (
-    <Photo {...thumbnail} alt={listing.title} fill sizes="52px" style={{ objectFit: 'cover' }} />
+    <Photo
+      {...thumbnail}
+      focus={focus}
+      alt={listing.title}
+      fill
+      sizes="52px"
+      style={{ objectFit: 'cover' }}
+    />
   ) : (
     <span className={styles.thumbnailEmpty} aria-hidden="true">
       <HiOutlineCamera />

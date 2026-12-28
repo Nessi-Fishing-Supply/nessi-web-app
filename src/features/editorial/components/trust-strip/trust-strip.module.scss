@@ -1,44 +1,139 @@
 @use '@/styles/ds' as *;
 
+// Nessi talking, not selling: the band tint, edge to edge under the hero.
 .strip {
   padding-block: var(--spacing-600);
-  background: var(--surface-raised);
+  background: var(--surface-band);
 
   @include breakpoint(md) {
     padding-block: var(--spacing-700);
   }
 }
 
+// A phone and a tablet read down: the lede, the three points, the way out. From lg the lede and
+// the link share the first row (the link where every section head on the page keeps its own) and
+// the points run under them, so the band is two rows deep.
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-400);
+
+  @include breakpoint(md) {
+    row-gap: var(--spacing-500);
+  }
+
+  @include breakpoint(lg) {
+    grid-template: 'lede link' auto 'points points' auto / minmax(0, 1fr) auto;
+    column-gap: var(--spacing-600);
+    align-items: baseline;
+  }
+}
+
 .lede {
   max-width: var(--measure-md);
-  margin: 0 0 var(--spacing-500);
+  margin: 0;
   font-family: var(--font-family-serif);
   font-size: var(--font-size-900);
   font-weight: var(--font-weight-400);
   line-height: var(--line-height-300);
   color: var(--text-primary);
+  text-wrap: balance;
 
   @include breakpoint(md) {
     max-width: var(--measure-lg);
     font-size: var(--font-size-1100);
   }
+
+  @include breakpoint(lg) {
+    grid-area: lede;
+    max-width: none;
+  }
 }
 
+// The promises hang on a fishing line (see the component). `--line-ink` is its color; `--rig` is
+// the room above the row that the line and its droppers take from md.
 .points {
+  --line-ink: var(--border-field);
+  --rig: var(--spacing-500);
+  --points-gap: var(--spacing-400);
+
   @include list-reset;
 
   display: grid;
-  gap: var(--spacing-400);
-  margin-bottom: var(--spacing-500);
+  gap: var(--points-gap);
+
+  // A phone: room under the last promise for the end of the line and its hook.
+  padding-bottom: var(--spacing-650);
 
   @include breakpoint(md) {
+    --points-gap: var(--spacing-600);
+
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--spacing-600);
+    padding-top: var(--rig);
+    padding-bottom: 0;
+  }
+
+  @include breakpoint(lg) {
+    grid-area: points;
   }
 }
 
 .point {
   @include cluster(var(--spacing-300), $align: flex-start);
+
+  position: relative;
+
+  // A phone: the line runs straight down, from under this icon to the top of the next (and past
+  // the last one to the hook). From md: the dropper, from the line above down to this icon.
+  &::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--size-icon-600) + var(--spacing-50));
+    left: calc(var(--size-icon-600) / 2);
+    width: var(--border-width-hairline);
+    height: calc(var(--points-gap) - var(--spacing-100));
+    background: var(--line-ink);
+
+    @include breakpoint(md) {
+      top: calc(-1 * var(--rig));
+      height: calc(var(--rig) - var(--spacing-50));
+    }
+  }
+}
+
+// From md: the slack line from this icon to the next, across the top of the row. The last one
+// runs to the end of the row, where the hook hangs.
+.line {
+  display: none;
+  position: absolute;
+  top: calc(-1 * var(--rig) - var(--border-width-hairline));
+  left: calc(var(--size-icon-600) / 2);
+  width: calc(100% + var(--points-gap));
+  height: var(--spacing-300);
+  color: var(--line-ink);
+  stroke-width: var(--border-width-hairline);
+
+  @include breakpoint(md) {
+    display: block;
+  }
+
+  .point:last-child > & {
+    width: calc(100% - var(--size-icon-600) / 2 - var(--spacing-200));
+  }
+}
+
+// The hook on the end of the line: under the last icon on a phone, at the end of the row from md.
+.hook {
+  position: absolute;
+  top: calc(var(--size-icon-600) + var(--points-gap) - var(--spacing-50));
+  left: calc(var(--size-icon-600) / 2 - var(--spacing-200));
+  color: var(--line-ink);
+
+  @include breakpoint(md) {
+    top: calc(-1 * var(--rig));
+    right: var(--spacing-100);
+    left: auto;
+  }
 }
 
 .icon {
@@ -54,14 +149,23 @@
   margin: 0 0 var(--spacing-50);
 }
 
+// On a phone the three promises are one line each (the sentence under each is a tap away, on "How
+// buying works"), so the band is a glance and the gear under it is on the first screen.
 .pointBody {
   @include meta-text(var(--font-size-500));
 
+  display: none;
   margin: 0;
   line-height: var(--line-height-400);
+  text-wrap: pretty;
+
+  @include breakpoint(md) {
+    display: block;
+  }
 }
 
 .link {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   min-height: var(--min-touch-target);
@@ -70,6 +174,11 @@
   color: var(--text-brand);
 
   @include link-underline(prose);
+
+  @include breakpoint(lg) {
+    grid-area: link;
+    justify-self: end;
+  }
 
   &:focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);

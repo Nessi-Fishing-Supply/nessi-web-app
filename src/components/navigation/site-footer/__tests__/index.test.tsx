@@ -35,7 +35,7 @@ describe('SiteFooter', () => {
 
   it('sends the closing call to action to the seller page, and says so only once', () => {
     render(<SiteFooter />);
-    expect(screen.getByRole('link', { name: 'Sell your gear' })).toHaveAttribute('href', '/sell');
+    expect(screen.getByRole('link', { name: 'Sell Your Gear' })).toHaveAttribute('href', '/sell');
   });
 
   it('gives every link its own words', () => {
@@ -50,7 +50,7 @@ describe('SiteFooter', () => {
     render(<SiteFooter />);
     const nessi = within(screen.getByRole('navigation', { name: 'Nessi' }));
     expect(nessi.getByRole('link', { name: 'Help' })).toHaveAttribute('href', '/help');
-    expect(nessi.getByRole('link', { name: 'How buying works' })).toHaveAttribute(
+    expect(nessi.getByRole('link', { name: 'How Buying Works' })).toHaveAttribute(
       'href',
       '/buying',
     );
@@ -60,6 +60,6 @@ describe('SiteFooter', () => {
     render(<SiteFooter />);
     const shop = within(screen.getByRole('navigation', { name: 'Shop' }));
     expect(shop.getByRole('link', { name: 'Rods' })).toHaveAttribute('href', '/category/rods');
-    expect(shop.getByRole('link', { name: 'Browse all gear' })).toHaveAttribute('href', '/search');
+    expect(shop.getByRole('link', { name: 'Browse All Gear' })).toHaveAttribute('href', '/search');
   });
 });

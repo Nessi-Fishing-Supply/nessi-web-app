@@ -1,13 +1,15 @@
 import React from 'react';
 
-import Skeleton, { SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
+import { SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 
+import { TitleBone } from './parts';
 import styles from './route-loading.module.scss';
 
 /**
- * What a route shows while its page renders: the `loading.tsx` of every top-level segment
- * re-exports it. A skeleton in the shape of a page — a title, then blocks — rather than a bare
- * "Loading..." line, which was the one loading state left in the app that was not a skeleton.
+ * What a route shows while its page renders, when the route has no shape of its own to show: a
+ * title and a few lines of text on the page column (the info pages, the linear flows). Every route
+ * with a layout has its own `loading.tsx` in that layout's boxes, built from `./parts` and this
+ * folder's stylesheet; the account area's is `./dashboard-loading`.
  *
  * There is deliberately no `(frontend)/loading.tsx`. A loading boundary at the group's root wraps
  * every page in `<Suspense>`, and once its fallback streams the response is committed to HTTP 200,
@@ -20,10 +22,18 @@ import styles from './route-loading.module.scss';
 export default function RouteLoading() {
   return (
     <SkeletonGroup label="Loading" className={styles.page}>
-      <SkeletonText width="40%" size="lg" />
-      <Skeleton height="spacing-1200" radius="lg" />
-      <Skeleton height="dimension-sm" radius="lg" />
-      <Skeleton height="thumb-2xl" radius="lg" />
+      <TitleBone width="40%" />
+      <span className={styles.lines}>
+        <SkeletonText />
+        <SkeletonText width="92%" />
+        <SkeletonText width="96%" />
+        <SkeletonText width="60%" />
+      </span>
+      <span className={styles.lines}>
+        <SkeletonText width="88%" />
+        <SkeletonText />
+        <SkeletonText width="45%" />
+      </span>
     </SkeletonGroup>
   );
 }

@@ -20,10 +20,11 @@
   @include field-shell;
 
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
   line-height: var(--line-height-300);
   outline: none;
   resize: vertical;
+
+  @include field-text;
 
   &::placeholder {
     color: var(--text-secondary);

@@ -136,7 +136,7 @@ describe('ListingRow', () => {
       <ListingRow
         listing={makeListing({
           status: 'draft',
-          title: 'Untitled draft',
+          title: 'Untitled Draft',
           price_cents: 0,
           published_at: null,
           updated_at: new Date().toISOString(),
@@ -162,7 +162,7 @@ describe('ListingRow', () => {
     render(<ListingRow listing={makeListing({ status: 'reserved', hold_until: holdUntil })} />);
 
     expect(screen.getByText(/^A buyer is checking out\. Held until .+\.$/)).toBeInTheDocument();
-    expect(screen.getByText('On hold')).toBeInTheDocument();
+    expect(screen.getByText('On Hold')).toBeInTheDocument();
   });
 
   it('treats a reserved row whose hold lapsed as active', () => {

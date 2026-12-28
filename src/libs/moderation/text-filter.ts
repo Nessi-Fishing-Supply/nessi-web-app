@@ -1,11 +1,20 @@
 import type { ModerationContext, RedactedKind, TextScanResult } from './types';
-import { EXPLICIT_BLOCKLIST } from './config/blocklist';
+import { isOffensive } from './offensive';
 
 // PII patterns — compiled once at module level
 const PHONE_RE = /\b(?:\+?1[-\s.]?)?\(?\d{3}\)?[-\s.]?\d{3}[-\s.]?\d{4}\b/g;
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
-const ADDRESS_RE =
-  /\b\d{1,5}\s+[A-Za-z]+(?:\s+[A-Za-z]+)*\s+(?:St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Rd|Road|Way|Ct|Court|Pl|Place)\b/gi;
+/**
+ * A house number, a street name of up to four words, a street type. The name may not hold a word
+ * no street has: "300 Spinning Reel is on its way" and "a 2 inch drive" are not addresses.
+ */
+const NOT_IN_A_STREET_NAME =
+  '(?!(?:is|are|was|on|its|it|the|a|an|and|or|in|to|my|your|our|his|her|their|this|that|one|any|each|for|with|per|inch|inches|ft|foot|lb|lbs|oz|mm|cm|piece|pack|speed)\\b)';
+const ADDRESS_RE = new RegExp(
+  `\\b\\d{1,5}(?:\\s+${NOT_IN_A_STREET_NAME}[A-Za-z]+){1,4}\\s+` +
+    '(?:St|Street|Ave|Avenue|Blvd|Boulevard|Dr|Drive|Ln|Lane|Rd|Road|Way|Ct|Court|Pl|Place)\\b',
+  'gi',
+);
 const CREDIT_CARD_RE = /\b(?:\d{4}[-\s]?){3}\d{4}\b/g;
 
 const PII_PATTERNS: [RegExp, RedactedKind][] = [
@@ -67,18 +76,15 @@ function passesLuhn(digits: string): boolean {
 }
 
 export function scanText(content: string, context: ModerationContext): TextScanResult {
-  // 1. Explicit language check — whole-word boundary, case-insensitive
-  for (const term of EXPLICIT_BLOCKLIST) {
-    const pattern = new RegExp(`\\b${term}\\b`, 'i');
-    if (pattern.test(content)) {
-      return {
-        action: 'block',
-        filteredContent: null,
-        originalContent: content,
-        isFiltered: true,
-        context,
-      };
-    }
+  // 1. Offensive language, in any spelling
+  if (isOffensive(content, context)) {
+    return {
+      action: 'block',
+      filteredContent: null,
+      originalContent: content,
+      isFiltered: true,
+      context,
+    };
   }
 
   // 2. PII detection — redact all instances of all PII types

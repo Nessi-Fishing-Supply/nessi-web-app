@@ -97,7 +97,7 @@ describe('AccountTrigger', () => {
 
   it('guest: renders a Sign in button that opens the login modal with returnFocusTo', () => {
     renderTrigger();
-    const button = screen.getByRole('button', { name: 'Sign in' });
+    const button = screen.getByRole('button', { name: 'Sign In' });
     fireEvent.click(button);
     expect(useAuthModalStore.getState().modal).toBe('login');
     expect(useAuthModalStore.getState().returnFocusTo).toBe(button);
@@ -129,7 +129,8 @@ describe('AccountTrigger', () => {
     fireEvent.click(trigger);
     expect(useShellStore.getState().accountMenuOpen).toBe(true);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('dialog', { name: 'Account' })).toBeInTheDocument();
+    // The popover's code is split out of the shell, so it arrives a tick after the first open.
+    expect(await screen.findByRole('dialog', { name: 'Account' })).toBeInTheDocument();
 
     fireEvent.click(trigger);
     expect(useShellStore.getState().accountMenuOpen).toBe(false);

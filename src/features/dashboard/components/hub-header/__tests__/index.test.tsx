@@ -38,8 +38,8 @@ function makeSummary(overrides: Partial<HubSummary>): HubSummary {
 describe('HubHeader', () => {
   it('member ctx: h1 welcomes the member, links to the public profile, no switch row without shops', () => {
     render(<HubHeader summary={makeSummary({})} onSwitch={vi.fn()} />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome back, Ava Stone');
-    expect(screen.getByRole('link', { name: 'View profile' })).toHaveAttribute(
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome Back, Ava Stone');
+    expect(screen.getByRole('link', { name: 'View Profile' })).toHaveAttribute(
       'href',
       '/member/ava-stone',
     );
@@ -73,7 +73,7 @@ describe('HubHeader', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Reel Deals');
     expect(screen.getByText(/logged in as Ava Stone/i)).toBeInTheDocument();
     expect(screen.getByText(/12 followers/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View shop page' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'View Shop Page' })).toHaveAttribute(
       'href',
       '/shop/reel-deals',
     );
@@ -82,6 +82,6 @@ describe('HubHeader', () => {
 
   it('renders a name-less welcome while the member row is loading', () => {
     render(<HubHeader summary={makeSummary({ member: undefined })} onSwitch={vi.fn()} />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome back');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Welcome Back');
   });
 });

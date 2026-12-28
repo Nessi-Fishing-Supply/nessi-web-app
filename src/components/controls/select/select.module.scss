@@ -30,9 +30,10 @@
   @include field-shell;
 
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
   cursor: pointer;
   outline: none;
+
+  @include field-text;
 
   /* The native dropdown list stays full-strength even while the closed
      control is showing dimmed placeholder text. */

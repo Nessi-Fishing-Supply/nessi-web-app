@@ -1,3 +1,4 @@
+import { findRefusedField } from '@/libs/moderation';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
 import { NextResponse } from 'next/server';
@@ -20,6 +21,14 @@ export async function POST(request: Request) {
 
   if (shopId !== result.shopId) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403, headers: AUTH_CACHE_HEADERS });
+  }
+
+  const refused = findRefusedField(
+    { handle: String(slug).replaceAll('-', ' ') },
+    { labels: { handle: 'handle' }, context: 'shop', memberId: null },
+  );
+  if (refused) {
+    return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
   }
 
   const admin = createAdminClient();

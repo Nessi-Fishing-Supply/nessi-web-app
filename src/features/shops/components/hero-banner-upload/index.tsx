@@ -19,7 +19,7 @@ interface HeroBannerUploadProps {
   disabled?: boolean;
   /**
    * The viewer may see the banner but never change it (a shop Manager reading shop settings): a
-   * plain image at full strength, with no button, hover prompt, dashed frame or focus stop.
+   * plain image at full strength, with no button, "Change Banner" chip or focus stop.
    */
   readOnly?: boolean;
 }
@@ -100,9 +100,9 @@ export default function HeroBannerUpload({
     <div className={styles.wrapper}>
       <button
         type="button"
-        className={styles.button}
+        className={`${styles.button} ${heroBannerUrl ? styles.filled : styles.empty}`}
         onClick={handleButtonClick}
-        aria-label="Upload hero banner photo"
+        aria-label="Upload Hero Banner Photo"
         aria-busy={isUploading}
         disabled={disabled || isUploading}
       >
@@ -115,15 +115,17 @@ export default function HeroBannerUpload({
               sizes="(max-width: 768px) 100vw, 600px"
               style={{ objectFit: 'cover' }}
             />
-            <span className={styles.hoverOverlay} aria-hidden="true">
-              <HiPhotograph className={styles.hoverIcon} />
-              <span className={styles.hoverText}>Change banner</span>
+            {/* Always shown, not a hover film: a phone has no hover, and a filled banner with no
+                visible control read as a picture, not as something you can change. */}
+            <span className={styles.change} aria-hidden="true">
+              <HiPhotograph />
+              Change Banner
             </span>
           </>
         ) : (
           <span className={styles.placeholder} aria-hidden="true">
             <HiPhotograph className={styles.placeholderIcon} />
-            <span className={styles.placeholderText}>Upload banner</span>
+            <span className={styles.placeholderText}>Upload Banner</span>
           </span>
         )}
 
@@ -140,16 +142,18 @@ export default function HeroBannerUpload({
         accept="image/*"
         className={styles.hiddenInput}
         onChange={handleFileChange}
-        aria-label="Choose hero banner image"
+        aria-label="Choose Hero Banner Image"
         tabIndex={-1}
       />
 
-      <Modal isOpen={!!cropSource} onClose={handleCancelCrop} title="Crop your banner">
+      <Modal isOpen={!!cropSource} onClose={handleCancelCrop} title="Crop Your Banner">
         {cropSource && (
           <ImageCropper
             imageSrc={cropSource}
             aspect={3}
             cropShape="rect"
+            guide="banner"
+            hint="Keep what matters inside the dashed box. Phones trim the sides of a banner, and wide screens trim the top and bottom."
             onCrop={handleCrop}
             onCancel={handleCancelCrop}
             loading={isUploading}

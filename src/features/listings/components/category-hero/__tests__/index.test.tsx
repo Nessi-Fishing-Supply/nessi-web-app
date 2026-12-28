@@ -28,8 +28,20 @@ describe('CategoryHero', () => {
     expect(image).toHaveAttribute('alt', '');
   });
 
+  it('asks for the photograph at the size of its frame, never the width of the screen', () => {
+    render(<CategoryHero category={CATEGORY_MAP.rods} />);
+    // The sources are 480px squares. Asked for at `100vw` they were enlarged three to four times
+    // across a laptop screen, which is what made the old full-width band soft.
+    expect(screen.getByRole('presentation', { hidden: true })).toHaveAttribute(
+      'sizes',
+      '(max-width: 767px) 64px, 160px',
+    );
+  });
+
   it('renders no image at all for a category without one', () => {
-    const { container } = render(<CategoryHero category={CATEGORY_MAP.line} />);
+    const { container } = render(
+      <CategoryHero category={{ ...CATEGORY_MAP.line, image: undefined }} />,
+    );
     // A near-right stock photo is worse than none: the front door shipped a "flies" tile showing
     // wall decor and the owner caught it, not a gate.
     expect(container.querySelector('img')).toBeNull();

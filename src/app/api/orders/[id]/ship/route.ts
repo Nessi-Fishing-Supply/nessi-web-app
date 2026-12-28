@@ -104,7 +104,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       dispatchNotification({
         userId: order.buyer_id,
         type: 'order_shipped',
-        title: 'Your order shipped',
+        title: 'Your Order Shipped',
         body: `${listingTitle} is on its way (${carrier.trim()}).`,
         data: { order_id: id },
         link: notificationLinks.buyerOrder(id),

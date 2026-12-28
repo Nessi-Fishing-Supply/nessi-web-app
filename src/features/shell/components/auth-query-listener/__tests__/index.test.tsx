@@ -92,7 +92,7 @@ describe('AuthQueryListener — guests', () => {
     render(<AuthQueryListener />);
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Email verified',
+      message: 'Email Verified',
       description: 'Sign in to get started.',
     });
     expect(useAuthModalStore.getState().modal).toBe('login');
@@ -116,7 +116,7 @@ describe('AuthQueryListener — guests', () => {
     expect(showToast).toHaveBeenCalledTimes(1);
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Your account has been deleted',
+      message: 'Your Account Has Been Deleted',
       description: "We're sorry to see you go.",
     });
     expect(useAuthModalStore.getState().modal).toBeNull();
@@ -202,7 +202,7 @@ describe('AuthQueryListener — authenticated', () => {
     render(<AuthQueryListener />);
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Email verified',
+      message: 'Email Verified',
       description: 'Your email address is confirmed.',
     });
     expect(useAuthModalStore.getState().modal).toBeNull();

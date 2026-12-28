@@ -48,7 +48,7 @@ vi.mock('@/features/shell/components/site-search', () => ({
   // landmark that is always exposed, with the toggle button composition tests
   // below look for.
   default: () => (
-    <form role="search" aria-label="Site search" data-testid="site-search">
+    <form role="search" aria-label="Site Search" data-testid="site-search">
       <button type="button" aria-label="Search">
         Search
       </button>
@@ -145,7 +145,7 @@ describe('AppShell', () => {
     expect(mains).toHaveLength(1);
     expect(mains[0]).toHaveAttribute('id', MAIN_CONTENT_ID);
     expect(mains[0]).toHaveAttribute('tabindex', '-1');
-    expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Skip to Content' })).toHaveAttribute(
       'href',
       `#${MAIN_CONTENT_ID}`,
     );
@@ -169,7 +169,7 @@ describe('AppShell', () => {
   it('on a dashboard sub-page renders the detail bar with the registry back link and title', () => {
     nav.pathname = '/dashboard/orders';
     renderShell();
-    expect(screen.getByRole('link', { name: 'Back to account' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Back to Account' })).toHaveAttribute(
       'href',
       '/dashboard',
     );
@@ -181,7 +181,7 @@ describe('AppShell', () => {
   it('on the hub root the detail back link goes home', () => {
     nav.pathname = '/dashboard';
     renderShell();
-    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/');
     expect(screen.getByText('Account').tagName).toBe('P');
   });
 

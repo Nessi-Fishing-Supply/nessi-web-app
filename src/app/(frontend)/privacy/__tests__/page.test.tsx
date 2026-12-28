@@ -13,7 +13,7 @@ describe('Privacy policy page', () => {
     render(<PrivacyPage />);
     const headings = screen.getAllByRole('heading', { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent('Privacy policy');
+    expect(headings[0]).toHaveTextContent('Privacy Policy');
   });
 
   it('opens with a notice that this is a dated draft that is not in effect', () => {
@@ -84,7 +84,7 @@ describe('Privacy policy page', () => {
   });
 
   it('describes itself as a draft in its metadata', () => {
-    expect(metadata.title).toBe('Privacy policy');
+    expect(metadata.title).toBe('Privacy Policy');
     expect(String(metadata.description)).toMatch(/draft/i);
   });
 });

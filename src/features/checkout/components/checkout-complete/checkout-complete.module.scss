@@ -16,20 +16,19 @@
   margin-inline: auto;
 }
 
+// The panel's illustration: a doodle at the empty state's size and line weight, on the card.
 .mark {
-  font-size: var(--font-size-1400);
+  --art-ground: var(--surface-raised);
+  --art-line: calc(var(--border-width-strong) * 1.25);
+
+  display: block;
+  width: var(--size-thumb-xl);
+  height: var(--size-thumb-xl);
 }
 
-.markSuccess {
-  color: var(--text-success);
-}
-
+// The spinner that turns while the payment is being confirmed.
 .markPending {
   color: var(--text-brand);
-}
-
-.markError {
-  color: var(--text-error);
 }
 
 .title {
@@ -44,9 +43,9 @@
   line-height: var(--line-height-400);
 }
 
-.orders {
-  @include list-reset;
-  @include stack(null);
+// The receipt: the new orders, then where they ship, in one card. The same shell as a seller's
+// card in the cart and on the review step: lines, a row rule, a footer in the well.
+.receipt {
   @include surface-card(
     var(--surface-overlay),
     $radius: var(--radius-500),
@@ -56,6 +55,11 @@
 
   align-self: stretch;
   text-align: left;
+}
+
+.orders {
+  @include list-reset;
+  @include stack(null);
 
   li + li {
     border-top: var(--border-width-hairline) solid var(--border-faint);
@@ -130,10 +134,12 @@
 }
 
 .shipTo {
-  @include stack(var(--spacing-200));
+  @include stack(var(--spacing-100));
+  @include hairline(top);
 
-  align-self: stretch;
-  text-align: left;
+  padding: var(--spacing-300) var(--spacing-400);
+  border-radius: 0 0 var(--radius-500) var(--radius-500);
+  background-color: var(--surface-sunken);
 }
 
 .shipToTitle {
@@ -146,8 +152,9 @@
 .address {
   @include stack(null);
 
-  font-size: var(--font-size-600);
+  font-size: var(--font-size-500);
   font-style: normal;
+  line-height: var(--line-height-400);
   color: var(--text-primary);
 }
 

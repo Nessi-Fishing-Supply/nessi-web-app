@@ -68,7 +68,7 @@ export default function ReportProblemModal({
 
   return (
     // A bottom sheet on a phone, like every other dialog raised from a tap (DS overlay type 6).
-    <BottomSheet isOpen={isOpen} onClose={onClose} title="Report a problem">
+    <BottomSheet isOpen={isOpen} onClose={onClose} title="Report a Problem">
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <p className={styles.intro}>
           {notShipped
@@ -84,13 +84,14 @@ export default function ReportProblemModal({
           value={reason}
           onChange={setReason}
           error={reasonError}
+          variant="cards"
           isRequired
         />
 
         <Textarea
           name="description"
           id={`${fieldId}-description`}
-          label="Describe the problem"
+          label="Describe the Problem"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           placeholder={
@@ -116,11 +117,11 @@ export default function ReportProblemModal({
         )}
 
         <div className={styles.actions}>
-          <Button type="submit" variant="danger" fullWidth loading={report.isPending}>
-            Send report
-          </Button>
-          <Button type="button" variant="ghost" fullWidth onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             Cancel
+          </Button>
+          <Button type="submit" variant="danger" loading={report.isPending}>
+            Send Report
           </Button>
         </div>
       </form>

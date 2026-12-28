@@ -31,13 +31,13 @@ const SELLER_OPTIONS: {
   {
     value: 'free',
     icon: <HiUser aria-hidden="true" />,
-    title: 'Sell on your profile',
+    title: 'Sell on Your Profile',
     description: 'List under your own name. Nothing to set up.',
   },
   {
     value: 'shop',
     icon: <HiOfficeBuilding aria-hidden="true" />,
-    title: 'Create a shop',
+    title: 'Create a Shop',
     description: 'A free shop page with its own name and banner, and a team of up to five.',
   },
 ];
@@ -109,7 +109,7 @@ export default function SellerOnboardingModal({
       {
         onSuccess: () => {
           showToast({
-            message: 'Selling is on',
+            message: 'Selling Is On',
             description: 'List your first piece of gear whenever you’re ready.',
             type: 'success',
           });
@@ -131,7 +131,7 @@ export default function SellerOnboardingModal({
       {step === 1 && (
         <div className={styles.container}>
           <h2 id="seller-onboarding-heading" className={styles.heading}>
-            Start selling on Nessi
+            Start Selling on Nessi
           </h2>
 
           {/* Three lines in the /sell voice: what it costs, where the money is, what you owe the
@@ -219,7 +219,7 @@ export default function SellerOnboardingModal({
               loading={updateMember.isPending}
               onClick={handleGetStarted}
             >
-              Get started
+              Get Started
             </Button>
           </div>
         </div>

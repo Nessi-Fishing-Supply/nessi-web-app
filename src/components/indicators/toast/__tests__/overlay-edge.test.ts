@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooseOverlayEdge } from '../context';
 
-// A 390 x 844 phone. The stack is about 90px tall with its padding (one two-line pill).
+// A 390 x 844 phone. The stack is about 90px tall with its padding (one two-line toast).
 const VIEWPORT = 844;
 const STACK = 90;
 

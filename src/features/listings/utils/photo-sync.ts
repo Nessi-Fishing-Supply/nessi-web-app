@@ -27,7 +27,8 @@ export type PhotoSyncPlan =
     }
   | { ok: false; error: string };
 
-function storagePath(publicUrl: string | null): string | null {
+/** The object path of a public `listing-images` URL (`{user_id}/{listing_id}/…`), or null. */
+export function listingPhotoStoragePath(publicUrl: string | null): string | null {
   if (!publicUrl) return null;
   try {
     const { pathname } = new URL(publicUrl);
@@ -57,7 +58,10 @@ export function planPhotoSync(
   const keep = new Set(order);
   const removed = existing.filter((p) => !keep.has(p.id));
   const removePaths = removed
-    .flatMap((p) => [storagePath(p.image_url), storagePath(p.thumbnail_url)])
+    .flatMap((p) => [
+      listingPhotoStoragePath(p.image_url),
+      listingPhotoStoragePath(p.thumbnail_url),
+    ])
     .filter((path): path is string => !!path && path.startsWith(`${userId}/`));
 
   const cover = order.length > 0 ? byId.get(order[0])! : null;

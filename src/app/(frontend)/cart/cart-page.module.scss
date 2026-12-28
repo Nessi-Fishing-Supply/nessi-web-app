@@ -29,6 +29,13 @@
     gap: var(--spacing-700);
     align-items: start;
   }
+
+  // The summary takes the purchase column (where the listing page's buttons were); the lines keep
+  // the rest and show a larger photograph (cart-item-card).
+  @include breakpoint(xl) {
+    grid-template-columns: minmax(0, 1fr) var(--width-buy-column);
+    gap: var(--spacing-800);
+  }
 }
 
 .itemsColumn {
@@ -45,16 +52,18 @@
   }
 }
 
-// Seller groups
+// A seller's part of the cart is one card: who it is from, the lines, what that part costs. The
+// same shell the checkout review step gives a seller's lines, so the two read as one purchase.
 .sellerGroup {
-  @include stack(var(--spacing-200));
+  @include stack(null);
+  @include surface-card($radius: var(--radius-500), $padding: null, $border: true);
 }
 
 .sellerHeader {
   @include cluster(null);
   @include hairline;
 
-  padding: var(--spacing-200) 0;
+  padding: var(--spacing-300) var(--spacing-400);
 }
 
 .sellerLink {
@@ -80,16 +89,20 @@
 }
 
 .sellerItems {
-  @include stack(var(--spacing-200));
+  @include stack(null);
 }
 
-// Per-seller shipping and subtotal, closing each seller group
+// Per-seller shipping and subtotal: the card's footer, in the well. It rounds its own lower
+// corners; the card does not clip, so a focus ring at its edge is never cut.
 .sellerTotals {
   @include stack(var(--spacing-100));
   @include meta-text(var(--font-size-500));
+  @include hairline(top);
 
   margin: 0;
-  padding: var(--spacing-200) var(--spacing-300) 0;
+  padding: var(--spacing-300) var(--spacing-400);
+  border-radius: 0 0 var(--radius-500) var(--radius-500);
+  background-color: var(--surface-sunken);
 }
 
 .sellerTotalsRow {
@@ -229,37 +242,9 @@
   color: var(--text-primary);
 }
 
-// Guest cart
+// Guest cart: placement only; the notice itself is InlineBanner.
 .guestNotice {
-  @include stack;
-  @include surface-card(var(--surface-info));
-  @include hairline(all, var(--border-info));
-
-  align-items: stretch;
   margin-bottom: var(--spacing-500);
-
-  p {
-    margin: 0;
-    font-size: var(--font-size-600);
-    color: var(--text-brand-strong);
-  }
-
-  /* Stacked until there is room for text and a button side by side: the text, then a full-width
-     button. At sm the pair squeezed the label into four lines. */
-  @include breakpoint(lg) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-}
-
-.guestAction {
-  width: 100%;
-
-  @include breakpoint(lg) {
-    width: auto;
-    flex-shrink: 0;
-  }
 }
 
 /* Said when a guest's saved item has sold since they added it. The row is simply absent — the

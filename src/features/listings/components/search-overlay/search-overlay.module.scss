@@ -78,7 +78,6 @@
     var(--spacing-900);
   border: var(--hairline);
   border-radius: var(--radius-control);
-  font-size: var(--font-size-700);
   color: var(--text-primary);
 
   // The field was neutral-100 at rest — 1.006:1 from the --surface-overlay panel, so the fill
@@ -88,6 +87,8 @@
   // well at rest, lifting to --surface-overlay on focus, so the transition reads as a lift.
   background-color: var(--surface-raised);
   appearance: none;
+
+  @include field-text;
 
   &::placeholder {
     // neutral-500 is 2.33:1 on the --surface-raised well; --text-secondary is 7.01:1.

@@ -63,7 +63,26 @@ import styles from './photo.module.scss';
  * built from it, so a tablet or desktop card at 2–3x never shows an upscaled thumbnail), and the
  * full image again as `fallbackSrc`: if the thumbnail is missing, Photo loads the full image once
  * instead. Both sources still go through the Next image optimizer (`photo-loader.ts`).
+ *
+ * ## Framing (`focus`)
+ *
+ * A photo cropped to fill a frame (`object-fit: cover`) is cut around its center unless told
+ * otherwise. `focus` is the point of the photograph that must stay in view, in percent from the
+ * left and from the top; Photo renders it as `object-position: x% y%`. A listing photo's comes
+ * from `listing_photos.focal_x` / `focal_y` (`photoFocus(photo)`), a listing's cover from
+ * `listings.cover_focal_x` / `cover_focal_y` (`coverFocus(listing)`), both in
+ * `features/listings/utils/photo-focus`. Absent, null or 50 / 50 renders nothing: the center, as
+ * before. Pass it wherever the frame crops; never where the photo is shown whole (`contain`: the
+ * viewer), where it would push the letterboxed image off center. The 512px thumbnail is cut with
+ * the same arithmetic (`focalCropRegion`), so one `focus` is right for both srcset sources.
  */
+export interface PhotoFocus {
+  /** Percent from the left edge, 0–100. */
+  x: number;
+  /** Percent from the top edge, 0–100. */
+  y: number;
+}
+
 export interface PhotoProps extends Omit<
   ImageProps,
   'priority' | 'preload' | 'loading' | 'fetchPriority'
@@ -76,6 +95,8 @@ export interface PhotoProps extends Omit<
   largeSrc?: string;
   /** The widest candidate `src` can serve without upscaling. Required for `largeSrc` to apply. */
   srcMaxWidth?: number;
+  /** The point kept in view where the frame crops the photo. Absent or null: the center. */
+  focus?: PhotoFocus | null;
 }
 
 type Phase = 'shown' | 'pending' | 'loaded';
@@ -93,9 +114,11 @@ export default function Photo({
   fallbackSrc,
   largeSrc,
   srcMaxWidth,
+  focus,
   src,
   alt,
   className,
+  style,
   onLoad,
   onError,
   ...rest
@@ -111,6 +134,11 @@ export default function Photo({
       ? photoLoader(largeSrc, srcMaxWidth)
       : undefined;
   const srcKey = typeof currentSrc === 'string' ? currentSrc : JSON.stringify(currentSrc);
+  // The center is the browser's default, so a centered photo carries no inline position at all.
+  const framed =
+    focus && (focus.x !== 50 || focus.y !== 50)
+      ? { ...style, objectPosition: `${focus.x}% ${focus.y}%` }
+      : style;
 
   // Before paint: decide whether this image needs holding back. A layout effect, so an image that
   // is not yet loaded is hidden in the same frame it is inserted and never flashes in half-drawn.
@@ -146,6 +174,7 @@ export default function Photo({
       loader={loader}
       alt={alt}
       className={className ? `${styles.photo} ${className}` : styles.photo}
+      style={framed}
       data-photo={phase === 'shown' ? undefined : phase}
       onLoad={handleLoad}
       onError={handleError}

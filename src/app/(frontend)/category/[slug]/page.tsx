@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import CategoryHero from '@/features/listings/components/category-hero';
 import { getCategoryBySlug } from '@/features/listings/config/categories';
+import { getBrowseViewer } from '@/features/listings/services/browse-viewer';
 import { prefetchSearchResults } from '@/features/listings/services/prefetch-search-results';
 import { RecentlyViewedStrip } from '@/features/recently-viewed';
 import { makeServerQueryClient } from '@/libs/query-client-server';
@@ -22,7 +23,7 @@ export async function generateMetadata({
   const category = getCategoryBySlug(slug);
 
   if (!category) {
-    return { title: 'Category not found' };
+    return { title: 'Category Not Found' };
   }
 
   return {
@@ -75,13 +76,23 @@ async function CategoryResults({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const queryClient = makeServerQueryClient();
-  await prefetchSearchResults(queryClient, await searchParams, slug);
+  // The visitor's own picks (their preference cookie), for the "For you" order and "Near me".
+  // Passed as props, never cached: this route already renders per request.
+  const [viewer] = await Promise.all([
+    getBrowseViewer(),
+    prefetchSearchResults(queryClient, await searchParams, slug),
+  ]);
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>
       {/* For `useSearchParams` inside CategoryBrowse; the route is dynamic, so it never shows. */}
       <Suspense fallback={null}>
-        <CategoryBrowse slug={slug} label={label} />
+        <CategoryBrowse
+          slug={slug}
+          label={label}
+          profile={viewer.profile}
+          viewerLocation={viewer.location}
+        />
       </Suspense>
     </HydrationBoundary>
   );

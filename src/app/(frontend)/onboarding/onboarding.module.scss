@@ -1,5 +1,7 @@
 @use '@/styles/ds' as *;
 
+// A focused flow on the plain page ground: the card is the only thing on it. (It used to sit on
+// a diagonal sand gradient tuned for the old page color.)
 .page {
   @include stack(null);
 
@@ -7,17 +9,6 @@
   justify-content: center;
   min-height: calc(100dvh - var(--shell-top-inset)); /* the minimal TopBar sets body.hasTopBar */
   padding: var(--spacing-400);
-
-  /* The wizard card is --surface-overlay, which resolves to --color-surface-100. Endpoints
-     of surface-100 made the card and its ground the same hex, so the gradient runs on the
-     page/sunken pair instead: 1.219:1 at the stops, 1.399:1 mid. */
-  background: linear-gradient(
-    160deg,
-    var(--surface-page) 0%,
-    var(--surface-sunken) 50%,
-    var(--surface-page) 100%
-  );
-  position: relative;
 
   @include breakpoint(md) {
     padding: var(--spacing-900) var(--spacing-700);

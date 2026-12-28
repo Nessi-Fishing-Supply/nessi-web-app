@@ -1,16 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useToast } from '@/components/indicators/toast/context';
-import CollapsibleCard from '@/components/layout/collapsible-card';
+import InlineBanner from '@/components/indicators/inline-banner';
+import SettingsSection from '@/components/layout/settings-section';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
-import Toggle from '@/components/controls/toggle';
+import ToggleField from '@/components/controls/toggle/toggle-field';
 import { useSellerPreconditions, useToggleSeller } from '@/features/members/hooks/use-seller';
 import { describeSellerDisable } from '@/features/members/utils/seller-disable';
 import type { Member } from '@/features/members/types/member';
-
-import styles from './seller-settings.module.scss';
 
 interface SellerSettingsProps {
   member: Member;
@@ -40,7 +38,7 @@ export default function SellerSettings({ member }: SellerSettingsProps) {
     try {
       await toggleSeller.mutateAsync(value);
       showToast({
-        message: value ? 'Selling is on' : 'Selling is off',
+        message: value ? 'Selling Is On' : 'Selling Is Off',
         description: value
           ? 'You can list your gear now.'
           : 'You can turn it back on anytime from here.',
@@ -65,40 +63,39 @@ export default function SellerSettings({ member }: SellerSettingsProps) {
   };
 
   return (
-    <CollapsibleCard title="Seller settings">
-      <div className={styles.item}>
-        <div className={styles.label}>
-          <span className={styles.labelText}>Sell on your profile</span>
-          <span className={styles.description}>
-            List gear under your own name. Shops have their own settings.
-          </span>
-        </div>
-        <Toggle
-          id="seller-toggle"
-          checked={isSeller}
-          onChange={handleToggle}
-          disabled={isToggleDisabled}
-          ariaLabel={
-            blocked
-              ? `Sell on your profile. Can’t turn off: ${check.blockedReason}`
-              : 'Sell on your profile'
-          }
-        />
-      </div>
+    <SettingsSection id="selling" title="Selling">
+      <ToggleField
+        id="seller-toggle"
+        label="Sell on Your Profile"
+        helperText="List gear under your own name. Shops have their own settings."
+        checked={isSeller}
+        onChange={handleToggle}
+        disabled={isToggleDisabled}
+        ariaLabel={
+          blocked
+            ? `Sell on Your Profile. Can’t turn off: ${check.blockedReason}`
+            : 'Sell on Your Profile'
+        }
+      />
 
-      {blocked && (
-        <div className={styles.preconditionMessage} role="status" aria-live="polite">
-          <p>{check.blockedReason}</p>
-          <p>
-            <Link href="/dashboard/sales" className={styles.link}>
-              Go to Sales
-            </Link>
-          </p>
-        </div>
+      {blocked && check.blockedReason && (
+        <InlineBanner
+          variant="warning"
+          title="Selling can’t be turned off yet"
+          description={check.blockedReason}
+          action={{ label: 'Go to Sales', href: '/dashboard/sales' }}
+          announce="polite"
+        />
       )}
 
+      {/* Said before it happens: what turning the switch off would do. */}
       {isSeller && !blocked && preconditions && (
-        <p className={styles.warning}>{check.consequences.join(' ')}</p>
+        <InlineBanner
+          variant="info"
+          title="If You Turn Selling Off"
+          description={check.consequences.join(' ')}
+          announce="none"
+        />
       )}
 
       <ConfirmationDialog
@@ -110,9 +107,9 @@ export default function SellerSettings({ member }: SellerSettingsProps) {
         }}
         title="Turn off selling?"
         message={check.consequences.join(' ')}
-        confirmLabel="Turn off selling"
+        confirmLabel="Turn Off Selling"
         variant="destructive"
       />
-    </CollapsibleCard>
+    </SettingsSection>
   );
 }

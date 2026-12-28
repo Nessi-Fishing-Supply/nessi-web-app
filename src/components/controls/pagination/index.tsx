@@ -65,7 +65,7 @@ export default function Pagination({
   direction = 'down',
   scrollRoot,
   renderLoading,
-  loadMoreLabel = 'Load more',
+  loadMoreLabel = 'Load More',
   endMessage,
   autoLoad = true,
 }: PaginationProps) {

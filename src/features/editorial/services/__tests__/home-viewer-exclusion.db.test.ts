@@ -76,17 +76,4 @@ describe.skipIf(!reachable)('Home leaves out the viewer’s own listings', () =>
     expect(seen.some(isOzark)).toBe(true);
     expect(seen.filter((row) => row.seller_id === SEED.tom.id)).toEqual([]);
   });
-
-  it('the recent sales strip shows no sale of the viewer’s own', async () => {
-    session.client = clients[SEED.hank.id];
-    const { getRecentSales } = await import('../editorial');
-    const sales = await getRecentSales(50);
-    const { data: own } = await adminClient()
-      .from('listings')
-      .select('id')
-      .or(`seller_id.eq.${SEED.hank.id},shop_id.eq.${SEED.ozark}`)
-      .eq('status', 'sold');
-    const ownIds = new Set((own ?? []).map((r) => r.id as string));
-    expect(sales.filter((s) => ownIds.has(s.id))).toEqual([]);
-  });
 });

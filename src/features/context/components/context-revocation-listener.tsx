@@ -15,7 +15,7 @@ export default function ContextRevocationListener() {
 
       showToast({
         type: 'error',
-        message: 'Access revoked',
+        message: 'Access Revoked',
         description: revocationMessage(shopName),
       });
 

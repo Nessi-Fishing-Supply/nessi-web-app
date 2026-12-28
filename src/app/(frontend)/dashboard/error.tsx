@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { HiOutlineExclamationCircle } from 'react-icons/hi';
 
 import ErrorState from '@/components/indicators/error-state';
+import { SnappedDoodle } from '@/components/media/doodle/snapped';
 
 export default function DashboardError({
   error,
@@ -21,11 +21,11 @@ export default function DashboardError({
   return (
     <ErrorState
       variant="404"
-      icon={<HiOutlineExclamationCircle />}
+      icon={<SnappedDoodle />}
       headline="Something snapped."
       message="Your dashboard didn't load this time. Nothing you've listed or sold is affected."
       description="Try it again — if it keeps happening, give it a few minutes."
-      action={{ label: 'Try again', onClick: reset }}
+      action={{ label: 'Try Again', onClick: reset }}
     />
   );
 }

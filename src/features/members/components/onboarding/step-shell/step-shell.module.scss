@@ -1,0 +1,77 @@
+@use '@/styles/ds' as *;
+
+// The frame of one onboarding step (see index.tsx). One inset for every step, one edge for
+// everything in it: Back, the title, the fields and the buttons all start on the same line.
+
+.step {
+  @include stack(var(--spacing-500));
+
+  flex: 1;
+  padding: var(--spacing-500) var(--spacing-500) 0;
+
+  @include breakpoint(md) {
+    gap: var(--spacing-600);
+    padding: var(--spacing-600) var(--spacing-800) var(--spacing-800);
+  }
+}
+
+// Pulled up and out by its own padding, so the arrow sits on the column edge and the 44px
+// target adds no height to the gap under the stepper.
+.back {
+  @include button-reset;
+  @include cluster(var(--spacing-200));
+  @include ink-step;
+  @include focus-ring;
+
+  align-self: flex-start;
+  min-height: var(--min-touch-target);
+  margin-block: calc(-1 * var(--spacing-300));
+  padding-inline-end: var(--spacing-200);
+  border-radius: var(--radius-200);
+  font-size: var(--font-size-600);
+  font-weight: var(--font-weight-600);
+  color: var(--text-secondary);
+
+  svg {
+    font-size: var(--font-size-750);
+  }
+}
+
+.header {
+  @include stack(var(--spacing-200));
+}
+
+// It takes focus only from the wizard, on a step change, to say where the reader now is: a
+// heading is not a control, so it draws no ring.
+.title {
+  @include page-title;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.subtitle {
+  @include meta-text(var(--font-size-700));
+
+  margin: 0;
+  line-height: var(--line-height-300);
+}
+
+.body {
+  @include stack(var(--spacing-600));
+
+  flex: 1;
+  min-width: 0;
+}
+
+// On a phone the card is as tall as the screen and the actions sit at its foot, sticking above
+// the home indicator when the step scrolls; from md the card is as tall as its content.
+.footer {
+  @include sticky-card-footer(0, var(--spacing-500));
+  @include stack(var(--spacing-200));
+
+  @include breakpoint(md) {
+    padding: 0;
+  }
+}

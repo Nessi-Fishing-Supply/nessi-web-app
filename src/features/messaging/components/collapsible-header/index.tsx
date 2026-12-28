@@ -142,6 +142,7 @@ export default function CollapsibleHeader({
                   <div className={styles.listingThumb}>
                     <Photo
                       {...listingThumbnail(thread.listing.image_url)!}
+                      focus={thread.listing.image_focus}
                       alt={thread.listing.title}
                       fill
                       sizes="48px"
@@ -161,7 +162,7 @@ export default function CollapsibleHeader({
               <p className={styles.listingRef}>
                 About:{' '}
                 <Link href={`/listing/${thread.listing_id}`} className={styles.listingLink}>
-                  View listing
+                  View Listing
                 </Link>
               </p>
             )}
@@ -228,7 +229,7 @@ export default function CollapsibleHeader({
                 )}
               </div>
             </div>
-            <p className={styles.customRequestNote}>Custom gear request</p>
+            <p className={styles.customRequestNote}>Custom Gear Request</p>
           </div>
         )}
 

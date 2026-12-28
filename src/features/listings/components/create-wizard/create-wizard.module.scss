@@ -235,19 +235,6 @@
   font-weight: var(--font-weight-500);
 }
 
-// Review step footer — two stacked buttons
-.reviewActions {
-  @include stack(var(--spacing-200));
-
-  width: 100%;
-
-  @include breakpoint(md) {
-    flex-direction: row-reverse;
-    gap: var(--spacing-300);
-    width: auto;
-  }
-}
-
 // Saving/publishing overlay
 .savingOverlay {
   @include cluster(null, center);

@@ -80,6 +80,16 @@
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 
+  /* Room for a card's hover shadow (--shadow-200 reaches 10px below a card and 8px to its
+     sides). A scroller clips at its own edge, which cut the shadow flat along the top and bottom
+     and took the first card's left side. The padding lets it paint; the matching negative margin
+     and the scroll padding give the space back, so the strip, and the card the row snaps to, sit
+     exactly where they did. The contained variant above sets its own inline values, which
+     already leave this much. */
+  margin: calc(-1 * var(--spacing-300)) calc(-1 * var(--spacing-200));
+  padding: var(--spacing-300) var(--spacing-200);
+  scroll-padding-inline: var(--spacing-200);
+
   @include snap-to-focus;
 
   &::-webkit-scrollbar {

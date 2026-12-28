@@ -1,0 +1,128 @@
+@use '@/styles/ds' as *;
+
+// The collection tiles: one row. A phone and a tablet scroll it sideways with the next tile
+// peeking past the edge (2.3 and 3.3 across), unless there are few enough to share the row; from
+// lg every tile shares the column in equal widths. `tileSizes` in index.tsx follows these.
+.tiles {
+  @include list-reset;
+  @include scroll-row($gap: var(--spacing-300));
+  @include snap-to-focus;
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - var(--spacing-300)) / 2.3);
+  margin-inline: calc(var(--gutter-page-sm) * -1);
+  padding-inline: var(--gutter-page-sm);
+  scroll-padding-inline: var(--gutter-page-sm);
+  overscroll-behavior-x: contain;
+
+  &[data-count='2'] {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  @include breakpoint(md) {
+    grid-auto-columns: calc((100% - var(--spacing-300) * 2) / 3.3);
+    margin-inline: calc(var(--gutter-page-md) * -1);
+    padding-inline: var(--gutter-page-md);
+    scroll-padding-inline: var(--gutter-page-md);
+
+    &[data-count='3'] {
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+
+  @include breakpoint(lg) {
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--spacing-400);
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+.item {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-500); // Home's category tiles: one corner for one kind of tile
+  color: var(--text-on-fill);
+  text-decoration: none;
+
+  // The row scrolls below lg, which would clip an outset ring.
+  @include focus-ring(inset);
+
+  // The chosen collection wears the design system's selected ring (drawn over the photograph,
+  // inside the tile, so the scrolling row cannot clip it) as well as the deeper bar below.
+  &[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--ring-selected);
+    pointer-events: none;
+  }
+}
+
+// The frame reserves the space and is the fill the photograph fades in from. 4:3, but never
+// taller than 240px: two or three tiles across the desktop column would otherwise be 400px tall.
+// The width is stated: left to `auto`, the height cap is carried back through the ratio and the
+// frame comes out narrower than its tile (320px of a 362px tile), leaving a bare strip.
+.frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: var(--dimension-sm);
+  overflow: hidden;
+  background-color: var(--surface-sunken);
+}
+
+.photo {
+  @include media-zoom('.tile');
+}
+
+.icon {
+  position: absolute;
+  inset: 0;
+  width: var(--size-icon-700);
+  height: var(--size-icon-700);
+  margin: auto;
+  color: var(--text-brand);
+}
+
+// The name on a solid bar under the photograph, never on a film over it: white on the forest
+// green is 9.96:1 whatever the seller's picture is, and the count's parchment 9.3:1.
+.bar {
+  @include cluster(var(--spacing-200), space-between, $align: baseline);
+
+  padding: var(--spacing-300) var(--spacing-400);
+  background-color: var(--surface-nav);
+
+  // The chosen collection: a deeper bar, with aria-current carrying it for assistive tech.
+  .tile[aria-current] & {
+    background-color: var(--surface-nav-deep);
+  }
+}
+
+.label {
+  @include truncate;
+  @include link-underline(inverse, '.tile');
+
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+
+  @include breakpoint(lg) {
+    font-size: var(--font-size-800);
+  }
+}
+
+.count {
+  flex: none;
+  font-size: var(--font-size-500);
+  color: var(--text-on-fill-muted);
+}

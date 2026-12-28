@@ -15,9 +15,9 @@ import { noAccessSentence, shopRouteRule } from '@/features/shops/config/shop-ro
 import styles from './nav-gate-sheet.module.scss';
 
 const GUEST_TITLES = {
-  'inbox-guest': 'Sign in to see your messages',
-  'saved-guest': 'Sign in to see your saved gear',
-  'sell-guest': 'Sign in to sell your gear',
+  'inbox-guest': 'Sign In to See Your Messages',
+  'saved-guest': 'Sign In to See Your Saved Gear',
+  'sell-guest': 'Sign In to Sell Your Gear',
 } as const;
 
 type GuestReason = keyof typeof GUEST_TITLES;
@@ -67,7 +67,7 @@ export default function NavGateSheet() {
   };
 
   const handleSwitchToMember = () => {
-    switchToMember(); // toast "Now acting as {member}" is owned by useContextSwitch
+    switchToMember(); // toast "Now Acting as {member}" is owned by useContextSwitch
     closeGate();
     if (reason === 'inbox-no-permission') {
       router.push('/dashboard/messages');
@@ -93,24 +93,24 @@ export default function NavGateSheet() {
         {isGuestReason(reason) ? (
           <>
             <Button ref={firstButtonRef} fullWidth onClick={() => handOffToAuth('login')}>
-              Sign in
+              Sign In
             </Button>
             <Button outline fullWidth onClick={() => handOffToAuth('register')}>
-              Create an account
+              Create an Account
             </Button>
             {reason === 'sell-guest' && (
               <Link href="/sell" className={styles.textLink} onClick={closeGate}>
-                How selling works
+                How Selling Works
               </Link>
             )}
             <button type="button" className={styles.textLink} onClick={closeGate}>
-              Keep browsing
+              Keep Browsing
             </button>
           </>
         ) : (
           <>
             <Button ref={firstButtonRef} fullWidth onClick={handleSwitchToMember}>
-              Switch to my profile
+              Switch to My Profile
             </Button>
             <Button outline fullWidth onClick={closeGate}>
               Stay in {shopName}

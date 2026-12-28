@@ -76,12 +76,12 @@ describe('one primary action per stage', () => {
   }
 });
 
-describe('a deleted counterpart ("Former member") is never offered a message', () => {
+describe('a deleted counterpart ("Former Member") is never offered a message', () => {
   for (const status of STATUSES) {
     for (const method of METHODS) {
       it(`buyer view, ${status}, ${method}`, () => {
         const view = describeBuyerOrder(
-          buyerInput(status, method, { sellerName: 'Former member', sellerGone: true }),
+          buyerInput(status, method, { sellerName: 'Former Member', sellerGone: true }),
           NOW,
         );
         const actions = [view.primary, ...view.secondary];

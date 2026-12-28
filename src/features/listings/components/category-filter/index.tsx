@@ -8,16 +8,24 @@ interface CategoryFilterProps {
   selected: ListingCategory[];
   onChange: (selected: ListingCategory[]) => void;
   counts?: Partial<Record<ListingCategory, number>>;
+  /** Show this many categories and put the rest behind "Show more". */
+  collapseAfter?: number;
 }
 
-export default function CategoryFilter({ selected, onChange, counts }: CategoryFilterProps) {
+export default function CategoryFilter({
+  selected,
+  onChange,
+  counts,
+  collapseAfter,
+}: CategoryFilterProps) {
   return (
     <FilterOptionList
-      legend="Filter by category"
+      legend="Filter by Category"
       options={LISTING_CATEGORIES}
       selected={selected}
       onChange={onChange}
       counts={counts}
+      collapseAfter={collapseAfter}
     />
   );
 }

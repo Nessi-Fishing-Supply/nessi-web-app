@@ -46,8 +46,17 @@
   }
 }
 
+// From lg the steps stand over the step's own column, not across the order summary beside it.
 .stepper {
   margin-bottom: var(--spacing-500);
+
+  @include breakpoint(lg) {
+    max-width: calc(100% - var(--width-order-summary) - var(--spacing-700));
+  }
+
+  @include breakpoint(xl) {
+    max-width: calc(100% - var(--width-buy-column) - var(--spacing-800));
+  }
 }
 
 // Under the stepper on a phone, where its labels are hidden: why the first step is a dash. From md
@@ -81,6 +90,10 @@
     align-items: flex-start;
     gap: var(--spacing-700);
   }
+
+  @include breakpoint(xl) {
+    gap: var(--spacing-800);
+  }
 }
 
 .main {
@@ -98,6 +111,11 @@
     flex: 0 0 var(--width-order-summary);
     position: sticky;
     top: calc(var(--shell-top-inset) + var(--spacing-600));
+  }
+
+  // The purchase column, as on the listing page and in the cart.
+  @include breakpoint(xl) {
+    flex-basis: var(--width-buy-column);
   }
 }
 

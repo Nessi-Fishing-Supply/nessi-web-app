@@ -3,16 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 
 import Button from '@/components/controls/button';
+import Input from '@/components/controls/input';
+import InlineBanner from '@/components/indicators/inline-banner';
 import BottomSheet from '@/components/layout/bottom-sheet';
 import { useToast } from '@/components/indicators/toast/context';
 import { useUpdateListing } from '@/features/listings/hooks/use-listings';
-import {
-  calculateFee,
-  calculateNet,
-  formatPrice,
-  formatPriceExact,
-  centsToInputValue,
-} from '@/features/shared/utils/format';
+import FeeCalculator from '@/features/listings/components/fee-calculator';
+import { formatPrice, centsToInputValue } from '@/features/shared/utils/format';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 
 import styles from './quick-edit-price.module.scss';
@@ -83,7 +80,7 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
           onClose();
           showToast({
             type: 'success',
-            message: 'Price updated',
+            message: 'Price Updated',
             description: `New price: ${formatPrice(newCents)}`,
           });
         },
@@ -108,70 +105,50 @@ export default function QuickEditPrice({ listing, isOpen, onClose }: QuickEditPr
         : feeCents > 999900
           ? 'Enter a price of $9,999.00 or less.'
           : null;
-  const nessiFeeCents = hasValidPrice ? calculateFee(feeCents) : 0;
-  const netCents = hasValidPrice ? calculateNet(feeCents) : 0;
 
   return (
     // The sheet owns the accessible name and the heading. `initialFocusRef` replaces the callback
     // ref that used to focus the input: the sheet stays mounted while closed, so a ref callback
     // would no longer fire on open — the sheet's own open effect does it instead.
     <BottomSheet
-      title="Quick edit price"
+      title="Quick Edit Price"
       isOpen={isOpen}
       onClose={onClose}
       initialFocusRef={inputRef}
     >
       <div className={styles.content}>
-        <div className={styles.fieldGroup}>
-          <label htmlFor="quick-price" className={styles.label}>
-            Price
-          </label>
-          <div className={styles.priceInputWrapper}>
-            <span className={styles.currencyPrefix} aria-hidden="true">
-              $
-            </span>
-            <input
-              ref={inputRef}
-              id="quick-price"
-              type="text"
-              inputMode="decimal"
-              className={styles.priceInput}
-              value={displayValue}
-              onChange={handlePriceChange}
-              onBlur={handleBlur}
-              placeholder="0.00"
-              autoComplete="off"
-              aria-invalid={priceProblem ? 'true' : 'false'}
-              aria-describedby={priceProblem ? 'quick-price-problem' : undefined}
-            />
-          </div>
-          {priceProblem && (
-            <p id="quick-price-problem" className={styles.problem}>
-              {priceProblem}
-            </p>
-          )}
+        {/* The shared price field and the shared breakdown: the same two the wizard's price step
+            shows, so a price reads the same wherever it is set. */}
+        <div className={styles.field}>
+          <Input
+            name="quick-price"
+            label="Price"
+            size="lg"
+            prefix="$"
+            inputMode="decimal"
+            placeholder="0.00"
+            autoComplete="off"
+            inputRef={inputRef}
+            value={displayValue}
+            error={priceProblem ?? undefined}
+            onChange={handlePriceChange}
+            onBlur={handleBlur}
+          />
         </div>
 
         {hasValidPrice && (
-          <div className={styles.feeCard} aria-live="polite" aria-atomic="true">
-            <div className={styles.feeRow}>
-              <span className={styles.feeLabel}>Nessi fee</span>
-              <span className={styles.feeValue}>{formatPriceExact(nessiFeeCents)}</span>
-            </div>
-            <div className={`${styles.feeRow} ${styles.feeRowNet}`}>
-              <span className={styles.feeLabel}>You&apos;ll receive</span>
-              <span className={`${styles.feeValue} ${styles.feeValueNet}`}>
-                {formatPriceExact(netCents)}
-              </span>
-            </div>
+          <div aria-live="polite" aria-atomic="true">
+            <FeeCalculator price={feeCents} />
           </div>
         )}
 
         {listing.watcher_count > 0 && (
-          <p className={styles.watcherNotice} role="status">
-            {listing.watcher_count} {listing.watcher_count === 1 ? 'person is' : 'people are'}{' '}
-            watching. Lowering your price will notify them.
-          </p>
+          <InlineBanner
+            variant="warning"
+            announce="polite"
+            title={`${listing.watcher_count} ${listing.watcher_count === 1 ? 'person is' : 'people are'} watching.`}
+            description="Lowering your price will notify them."
+          />
         )}
 
         <Button

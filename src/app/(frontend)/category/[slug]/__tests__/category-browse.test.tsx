@@ -28,6 +28,17 @@ vi.mock('@/features/listings/hooks/use-search', () => ({
     query.calls.push(filters);
     return query.result;
   },
+  useRefreshSearchResults: () => vi.fn(),
+}));
+
+// The option counts are their own request; these tests are not about them.
+vi.mock('@/features/listings/hooks/use-facet-counts', () => ({
+  useFacetCounts: () => ({ data: undefined }),
+}));
+
+// The open filter panel asks for the price slider's chart data; no query client is mounted here.
+vi.mock('@/features/listings/hooks/use-price-histogram', () => ({
+  usePriceHistogram: () => ({ data: undefined }),
 }));
 
 // The card reaches for a session, a toast provider and two query hooks; this file is about which
@@ -73,8 +84,8 @@ describe('CategoryBrowse', () => {
   it('shows the empty state, with a way out, when the category has nothing in it', () => {
     query.result.data = page([], 0);
     render(<CategoryBrowse slug="line" label="Line" />);
-    expect(screen.getByText('No line listed right now')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Browse all gear' })).toHaveAttribute(
+    expect(screen.getByText('No Line Listed Right Now')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse All Gear' })).toHaveAttribute(
       'href',
       '/search',
     );
@@ -83,7 +94,7 @@ describe('CategoryBrowse', () => {
   it('shows no sort menu and no filters above an empty category', () => {
     query.result.data = page([], 0);
     render(<CategoryBrowse slug="line" label="Line" />);
-    expect(screen.queryByLabelText('Sort by')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Sort By')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument();
   });
 
@@ -103,7 +114,7 @@ describe('CategoryBrowse', () => {
     expect(last.condition).toEqual(['good']);
     expect(last.price_max).toBe(20000);
     expect(last.sort).toBe('price_asc');
-    expect(screen.getByRole('button', { name: 'Remove Good filter' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove Good Filter' })).toBeInTheDocument();
   });
 
   it('ignores a category param that would leave the page', () => {
@@ -113,11 +124,12 @@ describe('CategoryBrowse', () => {
     expect(query.calls.at(-1)!.category).toEqual(['reels']);
   });
 
-  it('offers the search filter set, minus Category', () => {
+  it('offers the search filter set, minus Category', async () => {
     query.result.data = page([{ id: '1', title: 'Penn Battle' }], 1);
     render(<CategoryBrowse slug="reels" label="Reels" />);
+    // The filters start closed; the Filters button brings them in.
     fireEvent.click(screen.getByRole('button', { name: /^Filters/ }));
-    expect(screen.getAllByText('Condition', { selector: 'summary' }).length).toBeGreaterThan(0);
+    expect(await screen.findAllByText('Condition', { selector: 'summary' })).not.toHaveLength(0);
     expect(screen.queryByText('Category', { selector: 'summary' })).not.toBeInTheDocument();
   });
 });

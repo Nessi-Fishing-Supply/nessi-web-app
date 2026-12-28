@@ -43,7 +43,7 @@ export default function CategorySelector({
       aria-invalid={invalid || undefined}
       aria-describedby={describedBy}
     >
-      <legend className="sr-only">Select a category</legend>
+      <legend className="sr-only">Select a Category</legend>
 
       <div className={styles.grid}>
         {LISTING_CATEGORIES.map((category, index) => {

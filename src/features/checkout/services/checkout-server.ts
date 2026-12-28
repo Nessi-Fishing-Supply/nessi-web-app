@@ -600,6 +600,7 @@ export async function getCheckoutStatus(
       return {
         ...order,
         coverPhotoUrl: line.coverPhotoUrl,
+        coverFocus: line.coverFocus,
         sellerName: line.seller?.name ?? null,
         sellerHref: line.seller?.href ?? null,
         amountCents: line.totalCents,

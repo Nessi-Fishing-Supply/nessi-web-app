@@ -1,8 +1,7 @@
 'use client';
 
-import { HiOutlineHeart } from 'react-icons/hi';
-
 import EmptyState from '@/components/layout/empty-state';
+import { FollowingDoodle } from '@/components/media/doodle/following';
 import ErrorState from '@/components/indicators/error-state';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useFollowing, FollowingCard } from '@/features/follows';
@@ -38,7 +37,7 @@ export default function FollowingPage() {
         <ErrorState
           variant="banner"
           message="Couldn’t load the sellers you follow"
-          action={{ label: 'Try again', onClick: () => refetch() }}
+          action={{ label: 'Try Again', onClick: () => refetch() }}
         />
       </div>
     );
@@ -54,10 +53,10 @@ export default function FollowingPage() {
 
       {isEmpty ? (
         <EmptyState
-          icon={<HiOutlineHeart />}
-          message="Not following anyone yet"
+          icon={<FollowingDoodle />}
+          message="Not Following Anyone Yet"
           description="Follow a seller whose gear you like. What they list next turns up on your front page."
-          ctaLabel="Browse gear"
+          ctaLabel="Browse Gear"
           ctaHref="/search"
         />
       ) : (

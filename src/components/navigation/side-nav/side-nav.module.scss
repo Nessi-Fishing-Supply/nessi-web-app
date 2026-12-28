@@ -5,8 +5,7 @@
    < lg: hidden (the detail TopBar carries wayfinding; the md icon rail was
          retired together with the detail bar in SP1 step 7)
    lg+:  var(--width-sidebar) labelled sidebar, sticky under the route-aware top inset
-   Class names are the ones side-nav/index.tsx references since step 5:
-   sideNav · list · link · icon · label
+   Blocks: an unlabeled one (Dashboard, Inbox, Notifications), then Buying, Selling, Settings.
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .sideNav {
@@ -21,10 +20,28 @@
     width: var(--width-sidebar);
     height: calc(100dvh - var(--shell-top-inset));
     overflow-y: auto;
+    gap: var(--spacing-500);
     padding: var(--spacing-600) var(--spacing-300);
+
+    // The icons stand under the top bar's wordmark: the page gutter, less the link's own padding.
+    // They stood 132px to its left, on no line the page had.
+    padding-left: calc(var(--gutter-page-lg) - var(--spacing-400));
     background: var(--surface-page);
     border-right: var(--hairline);
   }
+}
+
+.group {
+  @include stack(var(--spacing-100));
+}
+
+// A block's name, on the icons' line.
+.groupLabel {
+  @include micro-label;
+
+  margin: 0;
+  padding: var(--spacing-200) var(--spacing-400);
+  color: var(--text-secondary);
 }
 
 .list {
@@ -77,4 +94,24 @@
 
 .label {
   @include truncate;
+
+  flex: 1;
+  min-width: 0;
+}
+
+// Unread, at the row's end: the count pill the Filters control uses, in the accent the tab bar's
+// unread dot uses.
+.count {
+  @include cluster(null, center);
+
+  flex-shrink: 0;
+  min-width: var(--size-count);
+  height: var(--size-count);
+  padding: 0 var(--spacing-100);
+  border-radius: var(--radius-pill);
+  background-color: var(--fill-accent-strong);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-400);
+  font-weight: var(--font-weight-700);
+  line-height: var(--line-height-none);
 }

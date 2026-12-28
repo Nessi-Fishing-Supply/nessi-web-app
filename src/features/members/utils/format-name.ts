@@ -10,11 +10,11 @@ export function getMemberInitials(firstName: string, lastName: string): string {
  * What the app calls a person whose account is gone. One name everywhere — orders, sales,
  * reviews, messages, shop members — never "Unknown", "Unknown Member" or an empty string.
  */
-export const FORMER_MEMBER = 'Former member';
+export const FORMER_MEMBER = 'Former Member';
 
 type NameParts = { first_name?: string | null; last_name?: string | null } | null | undefined;
 
-/** "Ana Ruiz" for a member, or "Former member" when the row is missing or nameless. */
+/** "Ana Ruiz" for a member, or "Former Member" when the row is missing or nameless. */
 export function memberDisplayName(member: NameParts): string {
   const name = [member?.first_name, member?.last_name]
     .map((part) => part?.trim())
@@ -34,7 +34,7 @@ type Participant =
 
 /**
  * The name to show for the other side of a conversation or order: the shop's name when they act
- * as a shop, their own name otherwise, "Former member" when they have left.
+ * as a shop, their own name otherwise, "Former Member" when they have left.
  */
 export function participantDisplayName(participant: Participant): string {
   if (participant?.context_type === 'shop' && participant.shop?.shop_name) {

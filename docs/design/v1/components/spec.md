@@ -3,6 +3,12 @@
 Source: `https://0m34aamgen-7200.hosted.obvious.ai/design-system.html`
 Approved: 2026-03-23
 
+> **2026-12-28:** ten of the 37 components scaffolded from this spec were deleted because no page
+> of the app rendered them: tooltip, location-chip, member-badge, shipping-rate-card,
+> category-tile, verification-badge, trust-stat-row, offer-ui, price-drop-alert and
+> recently-sold-ticker (with SellerCard and ConditionTrack, which this spec did not scaffold). Each
+> is marked at its heading below. The catalog is [`placement.md`](./placement.md#removed-2026-12-28).
+
 ---
 
 ## Decisions
@@ -28,6 +34,7 @@ Approved: 2026-03-23
 
 #### tooltip
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `content: string; placement?: 'top' | 'bottom'; children: ReactNode`
 - **Specs:** Dark fill (`--color-neutral-900`), white text, 11px DM Sans Medium, max-width 220px, 6px 10px padding, `--radius-200`. Arrow: 5px CSS border triangle.
 - **Behavior:** Hover on desktop, tap on mobile. Max 80 chars.
@@ -42,11 +49,13 @@ Approved: 2026-03-23
 
 #### location-chip
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `location: string; variant?: 'inline' | 'pill' | 'pickup'`
 - **Specs:** Map pin icon. Inline: 12px regular neutral-600. Pill: sand-200 bg, sand-400 border. Pickup: green-500 color, filled pin.
 
 #### member-badge
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `name: string; icon: string; earned: boolean`
 - **Specs:** Earned: green bg, white text. Locked: fill bg, border, 60% opacity. Tap opens tooltip.
 - **Future service:** `members/services/badges.ts`
@@ -130,12 +139,14 @@ Approved: 2026-03-23
 
 #### shipping-rate-card
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `carrier: string; service: string; price: number; eta: string; isSelected: boolean; isFree?: boolean; onSelect?: () => void`
 - **Specs:** Carrier logo 40x28px. Selected: 2px green border + checkmark. Free: "Free" in green text.
 - **Future service:** `orders/services/shipping.ts`
 
 #### category-tile
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `name: string; image: string; href: string`
 - **Specs:** 1:1 square, 8px radius, photo bg + gradient overlay, label centered bottom (11px semibold uppercase white). Grid: mobile 2-col, desktop 4-col.
 
@@ -167,17 +178,20 @@ Approved: 2026-03-23
 
 #### verification-badge
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `type: string; label: string; variant: 'success' | 'green' | 'orange' | 'maroon' | 'neutral'; icon?: ReactNode`
 - **Specs:** Pill shape, 11px semibold, 6px 12px padding, icon + text. Tap opens tooltip.
 - **Future service:** `members/services/badges.ts`
 
 #### trust-stat-row
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `sellerName: string; avatarUrl?: string; rating: number; salesCount: number; responseTime: string; joinedDate: string; onMessage?: () => void`
 - **Specs:** Avatar + name + rating + message button. 3-stat row with vertical dividers, centered, 10px uppercase labels.
 
 #### offer-ui
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `amount: number; originalPrice: number; expiresAt: Date; status: 'pending' | 'floor-warning' | 'accepted'; floorAmount?: number; onAccept?: () => void; onCounter?: () => void; onDecline?: () => void; onCheckout?: () => void`
 - **Specs:** Pending: orange border, 3 buttons. Floor warning: error bg, "Minimum offer is $X (70%)". Accepted: success bg + checkout CTA. 70% floor enforced client-side.
 
@@ -233,10 +247,12 @@ Approved: 2026-03-23
 
 #### price-drop-alert
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `variant: 'banner' | 'saved-row'; itemName: string; oldPrice: number; newPrice: number; thumbnail?: string`
 - **Specs:** Banner: success bg, dollar icon. Saved row: thumbnail + title + prices + drop badge.
 
 #### recently-sold-ticker
 
+- **Removed 2026-12-28:** built from this spec, never rendered by any page of the app, and deleted by owner decision ("delete unused components"). See [`placement.md`](./placement.md#removed-2026-12-28). The spec below is kept as the record of what was built.
 - **Props:** `sales: { title: string; price: number; thumbnail: string; timeAgo: string }[]`
 - **Specs:** Sand bg, "Recently Sold" header + green pulse dot. Rows: 36px thumbnail + title + timestamp + price. Auto-scroll upward every 4s.

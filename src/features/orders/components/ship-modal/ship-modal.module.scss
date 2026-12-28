@@ -1,61 +1,20 @@
 @use '@/styles/ds' as *;
 
+// The sheet's own inset and home-indicator clearance, as in every other form in a BottomSheet.
+// No gap: the shared fields bring their own 16px, and the well below matches it.
 .form {
-  @include stack(var(--spacing-400));
+  @include stack(null);
 
-  // No padding of its own: the shared Modal's 28px is the panel's inset, as in every other dialog
-  // (this added 16px on top, 44px in all).
-  min-width: var(--width-measure-narrow);
-
-  @include breakpoint(md) {
-    min-width: var(--dimension-xl);
-  }
+  padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
 }
 
-.title {
-  @include dialog-title;
-}
-
-.field {
-  @include stack(var(--spacing-100));
-}
-
-.label {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-  color: var(--text-secondary);
-}
-
-.input,
-.select {
-  min-height: var(--min-touch-target);
-  padding: var(--spacing-200) var(--spacing-300);
-  border: var(--hairline);
-  border-radius: var(--radius-control);
-  font-size: var(--font-size-600);
-  color: var(--text-primary);
-  background-color: var(--surface-overlay);
-
-  // Hover darkens the border one step. (The old transition named a property in front of a
-  // composite token, so the browser dropped it.)
-  @include field-border;
-
-  &:focus {
-    @include field-focus;
-  }
-}
-
-.select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%236b7280'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--spacing-300) center;
-  padding-right: var(--spacing-700);
-}
-
+// The address once more, in a sunken well: on the white dialog a raised (white) card had no edge
+// at all, so the address read as text indented for no reason.
 .shipTo {
   @include stack(var(--spacing-100));
-  @include surface-card($radius: var(--radius-200), $padding: var(--spacing-300));
+  @include surface-card(var(--surface-sunken), $padding: var(--spacing-300) var(--spacing-400));
+
+  margin-bottom: var(--spacing-400);
 }
 
 .shipToLabel {
@@ -66,20 +25,28 @@
 }
 
 .address {
-  @include stack(null);
+  @include stack(var(--spacing-50));
 
   font-size: var(--font-size-600);
   font-style: normal;
   color: var(--text-primary);
 }
 
-.hint {
-  @include meta-text(var(--font-size-500));
-
-  margin: 0;
-  line-height: var(--line-height-400);
-}
-
 .error {
   @include text-error;
+
+  margin: 0;
+}
+
+// Cancel under the primary on a phone; side by side, right-aligned, in the dialog from md.
+.actions {
+  @include stack(var(--spacing-200));
+
+  flex-direction: column-reverse;
+  padding-top: var(--spacing-500);
+
+  @include breakpoint(md) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
 }

@@ -6,14 +6,15 @@ interface TypeBadgeProps {
   className?: string;
 }
 
+/** The same words as the inbox tabs (Questions, Offers, People, Requests), in the singular. */
 const TYPE_MAP: Record<
   ThreadType,
   { color: 'primary' | 'secondary' | 'warning' | 'default'; label: string }
 > = {
-  inquiry: { color: 'primary', label: 'Inquiry' },
+  inquiry: { color: 'primary', label: 'Question' },
   offer: { color: 'warning', label: 'Offer' },
   direct: { color: 'default', label: 'Direct' },
-  custom_request: { color: 'secondary', label: 'Custom request' },
+  custom_request: { color: 'secondary', label: 'Request' },
 };
 
 export default function TypeBadge({ type, className }: TypeBadgeProps) {

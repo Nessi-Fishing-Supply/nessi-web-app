@@ -1,14 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { HiOutlineClock } from 'react-icons/hi';
 import ErrorState from '@/components/indicators/error-state';
+import InlineBanner from '@/components/indicators/inline-banner';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import KpiStatTile from '@/features/dashboard/components/kpi-stat-tile';
 import AvailableBalance from '@/features/orders/components/available-balance';
 import PayoutHistory from '@/features/orders/components/payout-history';
 import { useSellerEarnings } from '@/features/orders/hooks/use-seller-earnings';
-import { formatPriceExact } from '@/features/shared/utils/format';
+import { countLabel, formatPriceExact } from '@/features/shared/utils/format';
 import { describeSellerWork } from '@/features/orders/utils/seller-order-status';
 import type { EarningsBucketResponse } from '@/features/orders/types/payout';
 import MetaLine from '@/components/indicators/meta-line';
@@ -31,13 +31,18 @@ function OrderList({
   bucket: EarningsBucketResponse;
 }) {
   if (bucket.orders.length === 0) return null;
+  // The section's lead already says where this money is. A row repeats it only when the rows
+  // differ ("Held" beside "Held until Dec 30"); four rows reading "Waiting: set up payouts" under
+  // a heading that says so is the same fact five times.
+  const labelsDiffer = new Set(bucket.orders.map((order) => order.moneyLabel)).size > 1;
   return (
     <section className={styles.section} aria-labelledby={id}>
+      {/* The total is the tile above; the heading adds what the tile does not: how many. */}
       <div className={styles.sectionHeader}>
         <h2 id={id} className={styles.sectionTitle}>
           {title}
         </h2>
-        <span className={styles.sectionTotal}>{formatPriceExact(bucket.cents)}</span>
+        <span className={styles.sectionCount}>{countLabel(bucket.orders.length, 'sale')}</span>
       </div>
       <p className={styles.sectionLead}>{lead}</p>
       <ul className={styles.orderList}>
@@ -49,7 +54,10 @@ function OrderList({
                 <MetaLine
                   as="span"
                   className={styles.orderMeta}
-                  parts={[order.buyerName ?? 'Former member', order.moneyLabel]}
+                  parts={[
+                    order.buyerName ?? 'Former Member',
+                    ...(labelsDiffer ? [order.moneyLabel] : []),
+                  ]}
                 />
               </span>
               <span className={styles.orderAmount}>{formatPriceExact(order.netCents)}</span>
@@ -89,14 +97,14 @@ export default function PayoutsPage() {
         <ErrorState
           variant="banner"
           message="Couldn’t load your payouts"
-          action={{ label: 'Try again', onClick: () => void refetch() }}
+          action={{ label: 'Try Again', onClick: () => void refetch() }}
         />
       </div>
     );
   }
 
   const { held, releasing, review, released, payoutsReady, mode } = data;
-  const releasedLabel = payoutsReady ? 'Paid out' : 'Released, waiting for payouts';
+  const releasedLabel = payoutsReady ? 'Paid Out' : 'Released, Waiting for Payouts';
   // What each sale in progress waits on, by its method and stage: "1 waiting for you to ship".
   const workLine = data.work ? describeSellerWork(data.work) : '';
   const hasSales =
@@ -107,28 +115,23 @@ export default function PayoutsPage() {
     <div className={styles.page}>
       <h1 className={styles.heading}>Payouts</h1>
 
+      {/* The app's one notice (InlineBanner), not a card of its own with a colored left edge.
+          Static content, so it is not announced on load. */}
       {!payoutsReady && (
-        <section className={styles.notice} aria-labelledby="payouts-not-connected">
-          <HiOutlineClock className={styles.noticeIcon} aria-hidden="true" />
-          <div className={styles.noticeBody}>
-            <h2 id="payouts-not-connected" className={styles.noticeTitle}>
-              Payouts aren’t connected yet
-            </h2>
-            <p className={styles.noticeText}>
-              You can keep selling. Nessi holds each sale’s money until the buyer confirms, then
-              keeps it for you. Setting up payouts is coming soon, and everything waiting here is
-              paid out once it is.
-            </p>
-          </div>
-        </section>
+        <InlineBanner
+          variant="info"
+          announce="none"
+          title="Payouts Aren’t Connected Yet"
+          description="You can keep selling. Nessi holds each sale’s money until the buyer confirms, then keeps it for you. Setting up payouts is coming soon, and everything waiting here is paid out once it is."
+        />
       )}
 
       <div className={styles.tiles}>
-        <KpiStatTile label="Held for buyers" value={formatPriceExact(held.cents)} />
+        <KpiStatTile label="Held for Buyers" value={formatPriceExact(held.cents)} />
         <KpiStatTile label="Releasing" value={formatPriceExact(releasing.cents)} />
         <KpiStatTile label={releasedLabel} value={formatPriceExact(released.cents)} />
         {review.orders.length > 0 && (
-          <KpiStatTile label="Under review" value={formatPriceExact(review.cents)} />
+          <KpiStatTile label="Under Review" value={formatPriceExact(review.cents)} />
         )}
       </div>
       <p className={styles.tilesNote}>
@@ -144,7 +147,7 @@ export default function PayoutsPage() {
 
       <OrderList
         id="payouts-held"
-        title="Held for buyers"
+        title="Held for Buyers"
         lead="Held until the buyer confirms it arrived as described, or their check period ends."
         bucket={held}
       />
@@ -156,7 +159,7 @@ export default function PayoutsPage() {
       />
       <OrderList
         id="payouts-review"
-        title="Under review"
+        title="Under Review"
         lead="A buyer reported a problem. We review it and email you."
         bucket={review}
       />
@@ -181,7 +184,7 @@ export default function PayoutsPage() {
       {mode === 'test' && data.transfers.length > 0 && (
         <section className={styles.section} aria-labelledby="payouts-test-transfers">
           <h2 id="payouts-test-transfers" className={styles.sectionTitle}>
-            Recorded test transfers
+            Recorded Test Transfers
           </h2>
           <p className={styles.sectionLead}>
             Test payments are on, so releases are recorded here instead of sent.

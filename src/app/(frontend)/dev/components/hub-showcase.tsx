@@ -11,28 +11,28 @@ type KpiTiles = ComponentProps<typeof HubKpiGrid>['tiles'];
 type QuickActions = ComponentProps<typeof HubQuickActions>['actions'];
 
 const SELLER_TILES: KpiTiles = [
-  { id: 'active', label: 'Active listings', value: '12' },
-  { id: 'to-ship', label: 'To ship', value: '2' },
-  { id: 'escrow', label: 'Pending escrow', value: '$412.50' },
+  { id: 'active', label: 'Active Listings', value: '12' },
+  { id: 'to-ship', label: 'To Ship', value: '2' },
+  { id: 'escrow', label: 'Pending Escrow', value: '$412.50' },
   {
     id: 'month',
-    label: 'Sales this month',
+    label: 'Sales This Month',
     value: '5',
     trend: { direction: 'up', value: '+25%', period: 'vs last month' },
   },
 ];
 
 const LOADING_TILES: KpiTiles = [
-  { id: 'active', label: 'Active listings', value: '—', isLoading: true },
-  { id: 'to-ship', label: 'To ship', value: '—', isLoading: true },
-  { id: 'escrow', label: 'Pending escrow', value: '—', isLoading: true },
-  { id: 'month', label: 'Sales this month', value: '—', isLoading: true },
+  { id: 'active', label: 'Active Listings', value: '—', isLoading: true },
+  { id: 'to-ship', label: 'To Ship', value: '—', isLoading: true },
+  { id: 'escrow', label: 'Pending Escrow', value: '—', isLoading: true },
+  { id: 'month', label: 'Sales This Month', value: '—', isLoading: true },
 ];
 
 const SHOP_TILES: KpiTiles = [
   { id: 'active', label: 'Active', value: '31' },
   { id: 'drafts', label: 'Drafts', value: '4' },
-  { id: 'views', label: 'Total views', value: '1,284' },
+  { id: 'views', label: 'Total Views', value: '1,284' },
   { id: 'watchers', label: 'Watchers', value: '57' },
 ];
 
@@ -81,29 +81,29 @@ export default function HubShowcase() {
   return (
     <div className={styles.root}>
       <div className={styles.block}>
-        <p className={styles.label}>Account hub · KPI grid (member seller)</p>
+        <p className={styles.label}>Account Hub · KPI Grid (Member Seller)</p>
         <HubKpiGrid tiles={SELLER_TILES} />
       </div>
 
       <div className={styles.block}>
-        <p className={styles.label}>Account hub · KPI grid (loading)</p>
+        <p className={styles.label}>Account Hub · KPI Grid (Loading)</p>
         <HubKpiGrid tiles={LOADING_TILES} />
       </div>
 
       <div className={styles.block}>
-        <p className={styles.label}>Account hub · KPI grid (shop context, no trend)</p>
+        <p className={styles.label}>Account Hub · KPI Grid (Shop Context, No Trend)</p>
         <HubKpiGrid tiles={SHOP_TILES} note={SHOP_NOTE} />
       </div>
 
       <div className={styles.block}>
         <p className={styles.label}>
-          Account hub · quick actions (badge text via aria-describedby)
+          Account Hub · Quick Actions (Badge Text via aria-describedby)
         </p>
         <HubQuickActions actions={ACTIONS} />
       </div>
 
       <div className={styles.block}>
-        <p className={styles.label}>Account hub · sales card (8 weekly buckets)</p>
+        <p className={styles.label}>Account Hub · Sales Card (8 Weekly Buckets)</p>
         <HubSalesCard weeklyOrders={WEEKLY_ORDERS} ordersLast8Weeks={18} ordersThisWeek={5} />
       </div>
     </div>

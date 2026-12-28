@@ -35,11 +35,11 @@ describe('CartItemCard', () => {
 
   it('names the pickup place in its own capitalization when the line also ships', () => {
     render(<CartItemCard item={item()} onRemove={vi.fn()} />);
-    expect(screen.getByText('Ships, or local pickup in Cedar Key, FL')).toBeInTheDocument();
+    expect(screen.getByText('Ships, or Local Pickup in Cedar Key, FL')).toBeInTheDocument();
   });
 
   it('names the pickup place for a pickup-only line', () => {
     render(<CartItemCard item={item({ shipping_paid_by: null })} onRemove={vi.fn()} />);
-    expect(screen.getByText('Local pickup in Cedar Key, FL only')).toBeInTheDocument();
+    expect(screen.getByText('Local Pickup in Cedar Key, FL Only')).toBeInTheDocument();
   });
 });

@@ -33,14 +33,14 @@ export async function tick(checkbox: Locator) {
 export async function pickPhotos(page: Page, trigger: Locator, files: string[] = PHOTOS) {
   const chooser = page.waitForEvent('filechooser');
   await trigger.click();
-  const sheet = page.getByRole('dialog', { name: 'Add photos' });
+  const sheet = page.getByRole('dialog', { name: 'Add Photos' });
   const first = await Promise.race([
     chooser.then(() => 'chooser' as const),
     sheet.waitFor({ state: 'visible' }).then(() => 'sheet' as const),
   ]);
   if (first === 'sheet') {
     const fromLibrary = page.waitForEvent('filechooser');
-    await sheet.getByRole('button', { name: 'Choose from library' }).click();
+    await sheet.getByRole('button', { name: 'Choose from Library' }).click();
     await (await fromLibrary).setFiles(files);
   } else {
     await (await chooser).setFiles(files);
@@ -56,17 +56,17 @@ export async function searchFor(page: Page, query: string) {
   if (isPhone(page)) {
     const box = page
       .getByRole('main')
-      .getByRole('searchbox', { name: 'Search gear, brands and sellers' });
+      .getByRole('searchbox', { name: 'Search Gear, Brands and Sellers' });
     if (!(await box.isVisible())) {
       await banner.getByRole('button', { name: 'Search' }).click();
     }
     const input = page
-      .getByRole('searchbox', { name: 'Search gear, brands and sellers' })
+      .getByRole('searchbox', { name: 'Search Gear, Brands and Sellers' })
       .or(page.getByRole('combobox', { name: /Search/ }));
     await input.first().fill(query);
     await input.first().press('Enter');
   } else {
-    const box = banner.getByRole('combobox', { name: 'Search fishing gear' });
+    const box = banner.getByRole('combobox', { name: 'Search Fishing Gear' });
     await box.fill(query);
     await box.press('Enter');
   }

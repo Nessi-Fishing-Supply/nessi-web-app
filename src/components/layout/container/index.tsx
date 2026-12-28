@@ -4,7 +4,7 @@ import styles from './container.module.scss';
 interface ContainerProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'className'> {
   children: ReactNode;
   /**
-   * `wide` (default) is the page content column — 1200px, the width every browse and detail
+   * `wide` (default) is the page content column — 1440px, the width every browse and detail
    * surface should share. `prose` is the 600px reading measure for long-form copy.
    */
   size?: 'wide' | 'prose';

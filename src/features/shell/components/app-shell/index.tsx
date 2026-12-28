@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import LogoFull from '@/assets/logos/logo_full.svg';
 import OnboardingBanner from '@/components/navigation/onboarding-banner';
@@ -28,6 +29,13 @@ import { useTabItems } from '@/features/shell/hooks/use-tab-items';
 import useShellStore, { selectAnyShellOverlayOpen } from '@/features/shell/stores/shell-store';
 import DeferredDialogs from './deferred-dialogs';
 import styles from './app-shell.module.scss';
+
+// test/home-wide-1800: the color study's switcher, a test tool. It draws nothing on the server,
+// so it loads after hydration in a chunk of its own: no page carries it in its first-load
+// JavaScript. Remove with the study.
+const ColorSwitcher = dynamic(() => import('@/features/shell/components/color-switcher'), {
+  ssr: false,
+});
 
 export interface AppShellProps {
   children: React.ReactNode;
@@ -100,7 +108,7 @@ function AppShellBody({ children, footer }: AppShellProps) {
   return (
     <>
       <a href={`#${MAIN_CONTENT_ID}`} className={styles.skipLink}>
-        Skip to content
+        Skip to Content
       </a>
       {showTopBar ? (
         <TopBar
@@ -161,6 +169,8 @@ function AppShellBody({ children, footer }: AppShellProps) {
       <div id={SHELL_BOTTOM_PROBE_ID} aria-hidden="true" className={styles.probe} />
       {/* Sign-in, gate, context and search dialogs: split out and mounted on idle or on open. */}
       <DeferredDialogs />
+      {/* test/home-wide-1800: the color study's switcher (lazy, see above). */}
+      <ColorSwitcher />
     </>
   );
 }

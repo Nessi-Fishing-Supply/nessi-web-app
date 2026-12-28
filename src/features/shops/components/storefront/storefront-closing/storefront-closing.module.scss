@@ -1,0 +1,54 @@
+@use '@/styles/ds' as *;
+
+// The closing call, in a forest panel. On --surface-nav the title's white is 9.96:1 and the
+// body's parchment (--text-on-fill-muted) 9.3:1. The buttons are drawn for a light ground, so
+// they sit on an inset card that declares one. The ask is one sentence and two buttons, so the
+// panel is a strip, not a billboard: a section-size title, and the card beside it from md.
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-500);
+  align-items: center;
+
+  @include breakpoint(md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--spacing-800);
+  }
+}
+
+.ask {
+  @include stack(var(--spacing-300));
+}
+
+.title {
+  @include section-title;
+
+  overflow-wrap: anywhere;
+  color: var(--text-on-fill);
+}
+
+.body {
+  max-width: var(--width-prose);
+  margin: 0;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-on-fill-muted);
+}
+
+// The card hugs its two buttons: stretched across a phone it was mostly empty white.
+.card {
+  @include cluster(var(--spacing-300), $wrap: true);
+  @include focus-ground(light);
+  @include surface-card(
+    $ground: var(--surface-overlay),
+    $radius: var(--radius-600),
+    $padding: var(--spacing-400)
+  );
+
+  justify-self: start;
+  color: var(--text-primary);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-500);
+  }
+}

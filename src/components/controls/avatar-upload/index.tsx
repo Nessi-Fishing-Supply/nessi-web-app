@@ -29,6 +29,12 @@ interface AvatarUploadProps {
   upload?: (image: Blob) => Promise<string>;
   /** Called when the upload fails, so the page can say so instead of showing nothing. */
   onError?: (error: unknown) => void;
+  /**
+   * `lg` (default) is the hero circle of onboarding (120px, 148px from md). `md` is the photo
+   * beside its fields on a settings page (80px, 96px from md), where the large one outweighed
+   * everything else in the section.
+   */
+  size?: 'md' | 'lg';
 }
 
 export default function AvatarUpload({
@@ -41,6 +47,7 @@ export default function AvatarUpload({
   extraFormData,
   upload,
   onError,
+  size = 'lg',
 }: AvatarUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [cropSource, setCropSource] = useState<string | null>(null);
@@ -108,7 +115,7 @@ export default function AvatarUpload({
 
   if (readOnly) {
     return (
-      <div className={styles.wrapper}>
+      <div className={styles.wrapper} data-size={size}>
         <div className={`${styles.button} ${styles.static}`}>
           {avatarUrl ? (
             <Image src={avatarUrl} alt={name} fill sizes="120px" style={{ objectFit: 'cover' }} />
@@ -121,12 +128,12 @@ export default function AvatarUpload({
   }
 
   return (
-    <div className={styles.wrapper}>
+    <div className={styles.wrapper} data-size={size}>
       <button
         type="button"
         className={styles.button}
         onClick={handleButtonClick}
-        aria-label="Upload avatar photo"
+        aria-label="Upload Avatar Photo"
         aria-busy={isUploading}
         disabled={disabled || isUploading}
       >
@@ -135,7 +142,7 @@ export default function AvatarUpload({
         ) : (
           <span className={styles.placeholder} aria-hidden="true">
             <HiCamera className={styles.placeholderIcon} />
-            <span className={styles.placeholderText}>Add photo</span>
+            <span className={styles.placeholderText}>Add Photo</span>
           </span>
         )}
 
@@ -161,16 +168,17 @@ export default function AvatarUpload({
         accept="image/*"
         className={styles.hiddenInput}
         onChange={handleFileChange}
-        aria-label="Choose avatar image"
+        aria-label="Choose Avatar Image"
         tabIndex={-1}
       />
 
-      <Modal isOpen={!!cropSource} onClose={handleCancelCrop} title="Crop your photo">
+      <Modal isOpen={!!cropSource} onClose={handleCancelCrop} title="Crop Your Photo">
         {cropSource && (
           <ImageCropper
             imageSrc={cropSource}
             aspect={1}
             cropShape="round"
+            hint="Drag the photo to move it and use Zoom to size it. It is shown as a circle."
             onCrop={handleCrop}
             onCancel={handleCancelCrop}
             loading={isUploading}

@@ -1,14 +1,55 @@
 @use '@/styles/ds' as *;
 
+// Phone: one grouped card, a row per destination, told apart by the row rule. Nine separate
+// full-width cards read as a stack of buttons. The rows are QuickActionCards with their own shell
+// taken off here (they keep it wherever they stand alone); from md they are tiles again.
 .list {
   @include list-reset;
+  @include surface-card($padding: null, $border: true);
 
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-300);
+  overflow: hidden;
+
+  > li + li {
+    border-top: var(--border-width-hairline) solid var(--border-faint);
+  }
+
+  > li > a {
+    border: 0;
+    border-radius: 0;
+  }
+
+  // Inside the clipped card the ring is drawn inward.
+  > li > a:focus-visible {
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
 
   @include breakpoint(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-400);
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+
+    > li + li {
+      border-top: 0;
+    }
+
+    // An odd number of links would leave the last alone beside a hole. The first takes the whole
+    // row instead (the group's lead: Sales, with what waits on the seller), and the rest pair up.
+    > li:first-child:nth-last-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    > li > a {
+      border: var(--hairline);
+      border-radius: var(--radius-card);
+    }
+
+    > li > a:focus-visible {
+      outline-offset: var(--focus-ring-offset);
+    }
   }
 }

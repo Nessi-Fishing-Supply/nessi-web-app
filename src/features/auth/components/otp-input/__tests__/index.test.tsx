@@ -189,7 +189,7 @@ describe('OtpInput', () => {
     await enterDigits(VALID_CODE);
 
     // Verifying: the group is busy, the boxes are still there, and focus stayed in them.
-    expect(screen.getByRole('group', { name: 'Verification code' })).toHaveAttribute(
+    expect(screen.getByRole('group', { name: 'Verification Code' })).toHaveAttribute(
       'aria-busy',
       'true',
     );
@@ -215,7 +215,7 @@ describe('OtpInput', () => {
   it('has correct accessibility attributes on the digit group', () => {
     render(<OtpInput {...defaultProps} />);
 
-    const group = screen.getByRole('group', { name: 'Verification code' });
+    const group = screen.getByRole('group', { name: 'Verification Code' });
     expect(group).toBeInTheDocument();
     expect(group).toHaveAttribute('aria-describedby', 'otp-instructions');
   });

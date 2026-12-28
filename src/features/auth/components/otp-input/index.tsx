@@ -179,7 +179,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
           read-only and the group busy; the status line is a persistent live region beside it. */}
       <div
         role="group"
-        aria-label="Verification code"
+        aria-label="Verification Code"
         aria-describedby="otp-instructions"
         aria-busy={isVerifying}
         className={styles.digitGroup}
@@ -230,7 +230,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
 
       <div className={styles.resendContainer}>
         {cooldown > 0 ? (
-          <span className={styles.cooldownText}>Resend code in {cooldown}s</span>
+          <span className={styles.cooldownText}>Resend Code in {cooldown}s</span>
         ) : (
           <button
             type="button"
@@ -238,7 +238,7 @@ const OtpInput: React.FC<OtpInputProps> = ({
             onClick={handleResend}
             disabled={cooldown > 0}
           >
-            Resend code
+            Resend Code
           </button>
         )}
       </div>

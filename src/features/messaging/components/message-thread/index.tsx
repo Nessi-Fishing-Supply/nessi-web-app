@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, type ReactNode } from 'react';
+import { HiShieldCheck } from 'react-icons/hi';
 import Avatar from '@/components/controls/avatar';
 import MessageNode from '@/features/messaging/components/message-node';
 import ListingNode from '@/features/messaging/components/message-node/listing-node';
@@ -57,6 +58,8 @@ interface MessageThreadProps {
   onOfferAgain?: () => void;
   /** Why the last "Check out at $X" could not go ahead. */
   checkoutProblem?: string | null;
+  /** The log's accessible name: who the conversation is with ("Messages with Priya Nair"). */
+  label?: string;
 }
 
 function formatDateSeparator(dateStr: string): string {
@@ -84,6 +87,24 @@ function isSameDay(a: string, b: string): boolean {
 
 const formatTime = formatMessageTime;
 
+/** Messages a person wrote: the ones drawn as bubbles and gathered into runs. */
+const isBubble = (m: MessageWithSender) => m.type === 'text' || m.type === 'image';
+
+/** Two bubbles belong to one run when one person sent both within this many minutes. */
+const RUN_GAP_MS = 5 * 60_000;
+
+function inSameRun(a: MessageWithSender | null, b: MessageWithSender | null): boolean {
+  return (
+    !!a &&
+    !!b &&
+    isBubble(a) &&
+    isBubble(b) &&
+    a.sender_id === b.sender_id &&
+    isSameDay(a.created_at, b.created_at) &&
+    Math.abs(new Date(b.created_at).getTime() - new Date(a.created_at).getTime()) <= RUN_GAP_MS
+  );
+}
+
 function redactedKinds(metadata: MessageWithSender['metadata']): RedactedKind[] {
   if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return [];
   const value = (metadata as Record<string, unknown>).redacted;
@@ -105,6 +126,7 @@ export default function MessageThread({
   listingAvailability = 'available',
   onOfferAgain,
   checkoutProblem,
+  label = 'Messages',
 }: MessageThreadProps) {
   const offersById = new Map((offers ?? []).map((o) => [o.id, o]));
   const [lightboxImages, setLightboxImages] = useState<ImageAttachment[]>([]);
@@ -123,12 +145,14 @@ export default function MessageThread({
   }, []);
 
   const lastSentMessageIndex = messages.reduce((last, m, i) => {
-    return m.sender_id === currentUserId && (m.type === 'text' || m.type === 'image') ? i : last;
+    return m.sender_id === currentUserId && isBubble(m) ? i : last;
   }, -1);
+
   return (
     <div
       className={`${styles.thread}${className ? ` ${className}` : ''}`}
       role="log"
+      aria-label={label}
       aria-live="polite"
     >
       {viewerMounted ? (
@@ -141,62 +165,98 @@ export default function MessageThread({
             alt: image.alt ?? `Image ${index + 1} of ${lightboxImages.length}`,
           }))}
           initialIndex={lightboxIndex}
-          label="Image viewer"
+          label="Image Viewer"
         />
       ) : null}
       {messages.map((message, index) => {
         const prevMessage = index > 0 ? messages[index - 1] : null;
+        const nextMessage = index < messages.length - 1 ? messages[index + 1] : null;
         const showSeparator =
           !prevMessage || !isSameDay(prevMessage.created_at, message.created_at);
-        const separatorLabel = showSeparator ? formatDateSeparator(message.created_at) : null;
+        const separator = showSeparator ? (
+          <div
+            className={styles.dateSeparator}
+            role="separator"
+            aria-label={formatDateSeparator(message.created_at)}
+          >
+            <span>{formatDateSeparator(message.created_at)}</span>
+          </div>
+        ) : null;
+
+        /** A line that belongs to the conversation, not to either person: centered, no bubble. */
+        const centered = (node: ReactNode) => (
+          <div key={message.id} className={styles.item}>
+            {separator}
+            <div className={styles.nodeRow}>{node}</div>
+          </div>
+        );
 
         if (message.type === 'system' || message.type === 'nudge') {
-          return (
-            <div key={message.id}>
-              {showSeparator && (
-                <div
-                  className={styles.dateSeparator}
-                  role="separator"
-                  aria-label={separatorLabel ?? ''}
-                >
-                  <span>{separatorLabel}</span>
-                </div>
-              )}
-              <div className={styles.nodeRow}>
-                <MessageNode message={message} />
-              </div>
-            </div>
-          );
+          return centered(<MessageNode message={message} />);
         }
 
         if (message.type === 'listing_node') {
-          return (
-            <div key={message.id}>
-              {showSeparator && (
-                <div
-                  className={styles.dateSeparator}
-                  role="separator"
-                  aria-label={separatorLabel ?? ''}
-                >
-                  <span>{separatorLabel}</span>
-                </div>
-              )}
-              <div className={styles.nodeRow}>
-                <ListingNode
-                  metadata={
-                    message.metadata as {
-                      listing_id?: string;
-                      title?: string;
-                      price_cents?: number;
-                      image_url?: string;
-                      status?: string;
-                    } | null
-                  }
-                />
-              </div>
-            </div>
+          return centered(
+            <ListingNode
+              metadata={
+                message.metadata as {
+                  listing_id?: string;
+                  title?: string;
+                  price_cents?: number;
+                  image_url?: string;
+                  status?: string;
+                } | null
+              }
+            />,
           );
         }
+
+        if (message.type === 'custom_request_node') {
+          return centered(<p className={styles.customRequest}>Custom Request</p>);
+        }
+
+        const isSent = message.sender_id === currentUserId;
+        const senderName = `${message.sender.first_name} ${message.sender.last_name}`;
+        // A run is one person's consecutive bubbles a few minutes apart: they sit close together,
+        // and the avatar, the tail corner and the time appear once, on the run's last bubble.
+        const joinsPrev = !showSeparator && inSameRun(prevMessage, message);
+        const joinsNext = inSameRun(message, nextMessage);
+        const isRead =
+          isSent &&
+          index === lastSentMessageIndex &&
+          !!otherParticipantLastReadAt &&
+          new Date(otherParticipantLastReadAt) > new Date(message.created_at);
+
+        /** One person's message: their side, their avatar at the run's end, the time under it. */
+        const sided = (node: ReactNode, groupClassName = '') => (
+          <div key={message.id} className={`${styles.item}${joinsPrev ? ` ${styles.joined}` : ''}`}>
+            {separator}
+            <div className={`${styles.row} ${isSent ? styles.sent : styles.received}`}>
+              {!isSent && (
+                <div className={styles.avatarWrap} aria-hidden="true">
+                  {!joinsNext && (
+                    <Avatar
+                      size="sm"
+                      name={senderName}
+                      imageUrl={message.sender.avatar_url ?? undefined}
+                    />
+                  )}
+                </div>
+              )}
+              <div
+                className={`${styles.bubbleGroup}${joinsNext ? '' : ` ${styles.runEnd}`}${groupClassName ? ` ${groupClassName}` : ''}`}
+              >
+                {node}
+                {!joinsNext && (
+                  <p className={styles.meta}>
+                    <time dateTime={message.created_at}>{formatTime(message.created_at)}</time>
+                    {isRead && <span className={styles.readReceipt}>Read</span>}
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        );
 
         if (message.type === 'offer_node') {
           const meta = message.metadata as Record<string, unknown> | null;
@@ -216,8 +276,6 @@ export default function MessageThread({
           const resolution = row
             ? acceptedOfferResolution(row, viewerId, listingAvailability)
             : null;
-          const isSent = message.sender_id === currentUserId;
-          const senderName = `${message.sender.first_name} ${message.sender.last_name}`;
           const hint =
             role === 'waiting'
               ? 'Waiting for an answer'
@@ -225,177 +283,63 @@ export default function MessageThread({
                 ? 'Waiting for the buyer to check out'
                 : undefined;
 
-          return (
-            <div key={message.id}>
-              {showSeparator && (
-                <div
-                  className={styles.dateSeparator}
-                  role="separator"
-                  aria-label={separatorLabel ?? ''}
-                >
-                  <span>{separatorLabel}</span>
-                </div>
-              )}
-              <div className={`${styles.row} ${isSent ? styles.sent : styles.received}`}>
-                {!isSent && (
-                  <div className={styles.avatarWrap} aria-hidden="true">
-                    <Avatar
-                      size="sm"
-                      name={senderName}
-                      imageUrl={message.sender.avatar_url ?? undefined}
-                    />
-                  </div>
-                )}
-                <div className={styles.bubbleGroup}>
-                  <OfferBubble
-                    amount={row?.amount_cents ?? amountCents}
-                    originalPrice={originalPriceCents}
-                    expiresAt={expiresAt ? new Date(expiresAt) : new Date()}
-                    status={status}
-                    isCounter={!!(row?.parent_offer_id ?? meta?.parent_offer_id)}
-                    hint={hint}
-                    resolution={resolution}
-                    onOfferAgain={onOfferAgain}
-                    {...(role === 'respond' && offerId
-                      ? {
-                          onAccept: onAcceptOffer && (() => onAcceptOffer(offerId)),
-                          onCounter: onCounterOffer && (() => onCounterOffer(offerId)),
-                          onDecline: onDeclineOffer && (() => onDeclineOffer(offerId)),
-                          isPending: isOfferActionPending,
-                        }
-                      : {})}
-                    {...(role === 'checkout' && offerId && onCheckoutOffer
-                      ? {
-                          onCheckout: () => onCheckoutOffer(offerId),
-                          isPending: isOfferActionPending,
-                          checkoutProblem,
-                        }
-                      : {})}
-                  />
-                  <time className={styles.timestamp} dateTime={message.created_at}>
-                    {formatTime(message.created_at)}
-                  </time>
-                </div>
-              </div>
-            </div>
-          );
-        }
-
-        if (message.type === 'custom_request_node') {
-          return (
-            <div key={message.id}>
-              {showSeparator && (
-                <div
-                  className={styles.dateSeparator}
-                  role="separator"
-                  aria-label={separatorLabel ?? ''}
-                >
-                  <span>{separatorLabel}</span>
-                </div>
-              )}
-              <div className={styles.nodeRow}>
-                <p className={styles.customRequest}>Custom request</p>
-              </div>
-            </div>
+          return sided(
+            <OfferBubble
+              amount={row?.amount_cents ?? amountCents}
+              originalPrice={originalPriceCents}
+              expiresAt={expiresAt ? new Date(expiresAt) : new Date()}
+              status={status}
+              isCounter={!!(row?.parent_offer_id ?? meta?.parent_offer_id)}
+              hint={hint}
+              resolution={resolution}
+              onOfferAgain={onOfferAgain}
+              {...(role === 'respond' && offerId
+                ? {
+                    onAccept: onAcceptOffer && (() => onAcceptOffer(offerId)),
+                    onCounter: onCounterOffer && (() => onCounterOffer(offerId)),
+                    onDecline: onDeclineOffer && (() => onDeclineOffer(offerId)),
+                    isPending: isOfferActionPending,
+                  }
+                : {})}
+              {...(role === 'checkout' && offerId && onCheckoutOffer
+                ? {
+                    onCheckout: () => onCheckoutOffer(offerId),
+                    isPending: isOfferActionPending,
+                    checkoutProblem,
+                  }
+                : {})}
+            />,
+            styles.offerGroup,
           );
         }
 
         if (message.type === 'image') {
           const meta = message.metadata as { images?: ImageAttachment[] } | null;
           const images = meta?.images ?? [];
-          const isSent = message.sender_id === currentUserId;
-          const senderName = `${message.sender.first_name} ${message.sender.last_name}`;
-
-          return (
-            <div key={message.id}>
-              {showSeparator && (
-                <div
-                  className={styles.dateSeparator}
-                  role="separator"
-                  aria-label={separatorLabel ?? ''}
-                >
-                  <span>{separatorLabel}</span>
-                </div>
-              )}
-              <div className={`${styles.row} ${isSent ? styles.sent : styles.received}`}>
-                {!isSent && (
-                  <div className={styles.avatarWrap} aria-hidden="true">
-                    <Avatar
-                      size="sm"
-                      name={senderName}
-                      imageUrl={message.sender.avatar_url ?? undefined}
-                    />
-                  </div>
-                )}
-                <div className={styles.bubbleGroup}>
-                  <ImageNode
-                    images={images}
-                    onImageClick={(imgIndex) => handleImageClick(images, imgIndex)}
-                  />
-                  <time className={styles.timestamp} dateTime={message.created_at}>
-                    {formatTime(message.created_at)}
-                  </time>
-                  {isSent &&
-                    index === lastSentMessageIndex &&
-                    otherParticipantLastReadAt &&
-                    new Date(otherParticipantLastReadAt) > new Date(message.created_at) && (
-                      <span className={styles.readReceipt}>Read</span>
-                    )}
-                </div>
-              </div>
-            </div>
+          return sided(
+            <ImageNode
+              images={images}
+              onImageClick={(imgIndex) => handleImageClick(images, imgIndex)}
+            />,
           );
         }
 
         // text (default)
-        const isSent = message.sender_id === currentUserId;
-        const senderName = `${message.sender.first_name} ${message.sender.last_name}`;
-
-        return (
-          <div key={message.id}>
-            {showSeparator && (
-              <div
-                className={styles.dateSeparator}
-                role="separator"
-                aria-label={separatorLabel ?? ''}
-              >
-                <span>{separatorLabel}</span>
-              </div>
-            )}
-            <div className={`${styles.row} ${isSent ? styles.sent : styles.received}`}>
-              {!isSent && (
-                <div className={styles.avatarWrap} aria-hidden="true">
-                  <Avatar
-                    size="sm"
-                    name={senderName}
-                    imageUrl={message.sender.avatar_url ?? undefined}
-                  />
-                </div>
-              )}
-              <div className={styles.bubbleGroup}>
-                <div
-                  className={`${styles.bubble} ${isSent ? styles.bubbleSent : styles.bubbleReceived}`}
-                  aria-label={`${message.sender.first_name}: ${message.content}`}
-                >
-                  {message.content}
-                </div>
-                {isSent && message.is_filtered && (
-                  <p className={styles.filterNote}>
-                    {redactionNote(redactedKinds(message.metadata))}
-                  </p>
-                )}
-                <time className={styles.timestamp} dateTime={message.created_at}>
-                  {formatTime(message.created_at)}
-                </time>
-                {isSent &&
-                  index === lastSentMessageIndex &&
-                  otherParticipantLastReadAt &&
-                  new Date(otherParticipantLastReadAt) > new Date(message.created_at) && (
-                    <span className={styles.readReceipt}>Read</span>
-                  )}
-              </div>
+        return sided(
+          <>
+            <div
+              className={`${styles.bubble} ${isSent ? styles.bubbleSent : styles.bubbleReceived}`}
+              aria-label={`${message.sender.first_name}: ${message.content}`}
+            >
+              {message.content}
             </div>
-          </div>
+            {isSent && message.is_filtered && (
+              <p className={styles.filterNote}>
+                <HiShieldCheck aria-hidden="true" className={styles.filterNoteIcon} />
+                <span>{redactionNote(redactedKinds(message.metadata))}</span>
+              </p>
+            )}
+          </>,
         );
       })}
     </div>

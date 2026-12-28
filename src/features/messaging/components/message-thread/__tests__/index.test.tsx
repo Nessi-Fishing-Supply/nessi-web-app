@@ -72,6 +72,22 @@ const imageMessage: MessageWithSender = {
 };
 
 describe('MessageThread', () => {
+  it('names the message log after who the conversation is with', () => {
+    render(
+      <MessageThread
+        messages={baseMessages}
+        currentUserId={SENDER_ID}
+        label="Messages with Bob Smith"
+      />,
+    );
+    expect(screen.getByRole('log', { name: 'Messages with Bob Smith' })).toBeInTheDocument();
+  });
+
+  it('still names the log when the caller gives no name', () => {
+    render(<MessageThread messages={baseMessages} currentUserId={SENDER_ID} />);
+    expect(screen.getByRole('log', { name: 'Messages' })).toBeInTheDocument();
+  });
+
   it('renders message content for all messages', () => {
     render(<MessageThread messages={baseMessages} currentUserId={SENDER_ID} />);
     expect(screen.getByText('Hey, is this still available?')).toBeInTheDocument();
@@ -185,7 +201,7 @@ describe('MessageThread', () => {
     fireEvent.click(screen.getByRole('button', { name: 'View image 2 of 2' }));
 
     // The viewer's code loads on demand.
-    expect(await screen.findByRole('dialog', { name: 'Image viewer' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Image Viewer' })).toBeInTheDocument();
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
   });
 
@@ -197,7 +213,7 @@ describe('MessageThread', () => {
     fireEvent.click(screen.getByRole('button', { name: 'View image 2 of 2' }));
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close photo viewer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close Photo Viewer' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'View image 1 of 2' }));
@@ -211,5 +227,49 @@ describe('MessageThread', () => {
     // Both messages are on the same day so only one separator (the first)
     const separators = container.querySelectorAll('[role="separator"]');
     expect(separators).toHaveLength(1);
+  });
+});
+
+describe('MessageThread — runs', () => {
+  const at = (id: string, sender: string, time: string, content: string): MessageWithSender => ({
+    ...baseMessages[0],
+    id,
+    sender_id: sender,
+    content,
+    created_at: time,
+    sender: makeSender(sender),
+  });
+
+  it('shows one time per run of messages from one person, under the last of them', () => {
+    const { container } = render(
+      <MessageThread
+        currentUserId={SENDER_ID}
+        messages={[
+          at('a', RECEIVER_ID, '2025-06-01T10:00:00.000Z', 'One'),
+          at('b', RECEIVER_ID, '2025-06-01T10:01:00.000Z', 'Two'),
+          at('c', RECEIVER_ID, '2025-06-01T10:02:00.000Z', 'Three'),
+          at('d', SENDER_ID, '2025-06-01T10:03:00.000Z', 'Mine'),
+        ]}
+      />,
+    );
+    // Two runs (three from Bob, one from Alice): two times, and Bob's avatar once.
+    expect(container.querySelectorAll('time')).toHaveLength(2);
+    const times = Array.from(container.querySelectorAll('time')).map((t) =>
+      t.getAttribute('datetime'),
+    );
+    expect(times).toEqual(['2025-06-01T10:02:00.000Z', '2025-06-01T10:03:00.000Z']);
+  });
+
+  it('starts a new run after a long pause, even from the same person', () => {
+    const { container } = render(
+      <MessageThread
+        currentUserId={SENDER_ID}
+        messages={[
+          at('a', RECEIVER_ID, '2025-06-01T10:00:00.000Z', 'One'),
+          at('b', RECEIVER_ID, '2025-06-01T10:30:00.000Z', 'Much later'),
+        ]}
+      />,
+    );
+    expect(container.querySelectorAll('time')).toHaveLength(2);
   });
 });

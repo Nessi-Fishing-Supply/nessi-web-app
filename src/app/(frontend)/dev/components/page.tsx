@@ -18,20 +18,7 @@
 
 import { useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import {
-  HiArrowRight,
-  HiCheck,
-  HiInbox,
-  HiOutlineCheckCircle,
-  HiOutlineEmojiSad,
-  HiOutlineExclamationCircle,
-  HiOutlineSearchCircle,
-  HiPencil,
-  HiPlus,
-  HiShieldCheck,
-  HiTrash,
-  HiX,
-} from 'react-icons/hi';
+import { HiArrowRight, HiCheck, HiInbox, HiPencil, HiPlus, HiTrash, HiX } from 'react-icons/hi';
 import Image from 'next/image';
 import { isComponentLibraryEnabled } from './library-enabled';
 
@@ -44,7 +31,7 @@ import RadioButton from '@/components/controls/radio-button';
 import Checkbox from '@/components/controls/checkbox';
 import AppLink from '@/components/controls/app-link';
 import Toggle from '@/components/controls/toggle';
-import Tooltip from '@/components/controls/tooltip';
+import ToggleField from '@/components/controls/toggle/toggle-field';
 import Avatar from '@/components/controls/avatar';
 import Tabs from '@/components/controls/tabs';
 import type { TabItem } from '@/components/controls/tabs';
@@ -56,17 +43,15 @@ import PillSelector from '@/components/controls/pill-selector';
 import Pill from '@/components/indicators/pill';
 import type { PillColor } from '@/components/indicators/pill';
 import DateTimeDisplay from '@/components/indicators/date-time-display';
-import LocationChip from '@/components/indicators/location-chip';
-import MemberBadge from '@/components/indicators/member-badge';
 import InlineBanner from '@/components/indicators/inline-banner';
 import NotificationRow from '@/components/indicators/notification-row';
 import SettingsRow from '@/components/indicators/settings-row';
 import ErrorState from '@/components/indicators/error-state';
 import RatingDisplay from '@/components/indicators/rating-display';
 import SellerLine from '@/components/indicators/seller-line';
-import ConditionTrack from '@/components/indicators/condition-track';
 import Toast from '@/components/indicators/toast';
 import { useToast } from '@/components/indicators/toast/context';
+import Spinner from '@/components/indicators/spinner';
 import Skeleton, {
   SkeletonCircle,
   SkeletonGroup,
@@ -84,26 +69,27 @@ import PhotoViewer from '@/components/layout/photo-viewer';
 import type { PhotoViewerItem } from '@/components/layout/photo-viewer';
 import Divider from '@/components/layout/divider';
 import EmptyState from '@/components/layout/empty-state';
+// eslint-disable-next-line no-restricted-imports -- the library shows every drawing
+import {
+  DoneDoodle,
+  FiltersDoodle,
+  SavedDoodle,
+  SearchDoodle,
+  SnappedDoodle,
+} from '@/components/media/doodle';
 import Stepper from '@/components/layout/stepper';
-import SellerCard from '@/components/layout/seller-card';
 import Grid from '@/components/layout/grid';
 import CollapsibleCard from '@/components/layout/collapsible-card';
 
 // ── Listings ─────────────────────────────────────────────────────
-import ListingCard from '@/features/listings/components/listing-card';
 import ListingRow from '@/features/listings/components/listing-row';
 import PriceDisplay from '@/features/listings/components/price-display';
 import FeeCalculator from '@/features/listings/components/fee-calculator';
-import SpecTable from '@/features/listings/components/spec-table';
-import ShippingRateCard from '@/features/listings/components/shipping-rate-card';
-import CategoryTile from '@/features/listings/components/category-tile';
+import ProductSpecs from '@/features/listings/components/product-specs';
 import ConditionBadge from '@/features/listings/components/condition-badge';
-import FilterChip from '@/features/listings/components/filter-chip';
-import FilterPanel from '@/features/listings/components/filter-panel';
 import PhotoManager from '@/features/listings/components/photo-manager';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
-import type { SearchFilters } from '@/features/listings/types/search';
 import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
 
 // ── Messaging ────────────────────────────────────────────────────
@@ -114,9 +100,6 @@ import OfferBubble from '@/features/messaging/components/offer-bubble';
 import OrderTimeline from '@/features/orders/components/order-timeline';
 
 // ── Members ──────────────────────────────────────────────────────
-import VerificationBadge from '@/features/members/components/verification-badge';
-import TrustStatRow from '@/features/members/components/trust-stat-row';
-import OfferUI from '@/features/members/components/offer-ui';
 import FishingIdentity from '@/features/members/components/account/fishing-identity';
 import type { Member } from '@/features/members/types/member';
 
@@ -129,115 +112,53 @@ import QuickActionCard from '@/features/dashboard/components/quick-action-card';
 import Sparkline from '@/features/dashboard/components/sparkline';
 import ShopUpgradePrompt from '@/features/dashboard/components/shop-upgrade-prompt';
 
-// ── Editorial ────────────────────────────────────────────────────
-import ShopHighlight from '@/features/editorial/components/shop-highlight';
-import MakerStoryBlock from '@/features/editorial/components/maker-story-block';
-import PriceDropAlert from '@/features/editorial/components/price-drop-alert';
-import RecentlySoldTicker from '@/features/editorial/components/recently-sold-ticker';
-
 import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
-import TokenLibraryShowcase from './token-library-showcase';
-import NavigationShowcase from './navigation-showcase';
+import BrowseShowcase from './browse-showcase';
+import FoundationShowcase from './foundation-showcase';
+import DoodleShowcase from './doodle-showcase';
 import HubShowcase from './hub-showcase';
+import ListingCardShowcase from './listing-card-showcase';
+import NavigationShowcase from './navigation-showcase';
+import SectionsShowcase from './sections-showcase';
+import ShopsShowcase from './shops-showcase';
+import {
+  Card,
+  DAY_MS,
+  HOUR_MS,
+  PHOTO_BOX,
+  PHOTO_DARK,
+  PHOTO_LIGHT,
+  PHOTO_LURE,
+  PHOTO_REEL,
+  PHOTO_ROD,
+  SectionHead,
+  Specimen,
+  makeListing as makeListingAt,
+  useDemoNow,
+} from './specimen';
+import TokenLibraryShowcase from './token-library-showcase';
 
 import styles from './components.module.scss';
 
-// ═══════════════════════════════════════════════════════════════════
-// Fixture photos
-// ═══════════════════════════════════════════════════════════════════
-
-/**
- * There is no `public/` directory in this repo — it was removed deliberately in `bec45ab3`, and the
- * `/images/placeholder-*.jpg` paths this page used to pass to `next/image` never existed at all.
- * Every photo below is therefore an inline SVG data URI, which `next/image` serves unoptimized.
- *
- * They carry no color literals: the default SVG fill is black and `fill-opacity` alone produces the
- * tint, so a fixture photo cannot smuggle an untokenized color onto the page that documents them.
- */
-function fixturePhoto(label: string, tint: number, width = 480, height = 480) {
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" ` +
-    `viewBox="0 0 ${width} ${height}">` +
-    `<rect width="${width}" height="${height}" fill-opacity="${tint}"/>` +
-    `<circle cx="${width / 2}" cy="${height / 2 - 20}" r="${Math.min(width, height) / 5}" ` +
-    `fill-opacity="${Math.min(tint + 0.06, 1)}"/>` +
-    `<text x="50%" y="${height - 32}" text-anchor="middle" font-family="sans-serif" ` +
-    `font-size="24" fill-opacity="0.5">${label}</text>` +
-    `</svg>`;
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-}
-
-const PHOTO_REEL = fixturePhoto('Reel', 0.1);
-const PHOTO_ROD = fixturePhoto('Rod', 0.14);
-const PHOTO_LURE = fixturePhoto('Lure', 0.08);
-const PHOTO_BOX = fixturePhoto('Tackle box', 0.12);
-const PHOTO_LIGHT = fixturePhoto('Light photo', 0.05);
-const PHOTO_DARK = fixturePhoto('Dark photo', 0.8);
-
-// ═══════════════════════════════════════════════════════════════════
-// Token reference data
-// ═══════════════════════════════════════════════════════════════════
-
-// Swatches name a token, never a hex: the fill is `var(--color-…)` and the printed value is read
-// from the live :root, so this page cannot drift from src/styles/tokens.scss.
-const GREEN_COLORS = [
-  { name: 'primary-100' },
-  { name: 'primary-300' },
-  { name: 'primary-500' },
-  { name: 'primary-600' },
-  { name: 'primary-700' },
+/** The sticky row of in-page links, in page order. */
+const NAV_LINKS = [
+  { href: '#foundation', label: 'Foundation' },
+  { href: '#tokens', label: 'Tokens' },
+  { href: '#navigation', label: 'Navigation' },
+  { href: '#controls', label: 'Controls' },
+  { href: '#forms', label: 'Forms' },
+  { href: '#feedback', label: 'Feedback' },
+  { href: '#overlays', label: 'Overlays' },
+  { href: '#commerce', label: 'Commerce' },
+  { href: '#browse', label: 'Browse' },
+  { href: '#sections', label: 'Page Sections' },
+  { href: '#dashboard', label: 'Dashboard' },
+  { href: '#shops', label: 'Shops' },
+  { href: '#principles', label: 'Principles' },
 ];
 
-const ORANGE_COLORS = [
-  { name: 'accent-100' },
-  { name: 'accent-300' },
-  { name: 'accent-500', desc: 'fills only' },
-  { name: 'accent-700' },
-  { name: 'accent-800', desc: 'orange text' },
-];
-
-const SAND_COLORS = [
-  { name: 'surface-100', desc: 'overlay' },
-  { name: 'surface-200', desc: 'raised' },
-  { name: 'surface-300', desc: 'page' },
-  { name: 'surface-400', desc: 'sunken' },
-  { name: 'surface-800', desc: 'sand text' },
-];
-
-const SURFACE_TOKENS = [
-  { name: '--surface-page', desc: 'surface-300' },
-  { name: '--surface-raised', desc: 'surface-200 · cards' },
-  { name: '--surface-overlay', desc: 'surface-100 · modal' },
-  { name: '--surface-sunken', desc: 'surface-400 · inset' },
-  { name: '--surface-nav', desc: 'primary-500 · top nav' },
-];
-
-const SPACING_ITEMS = [
-  { token: '--spacing-100', px: 4 },
-  { token: '--spacing-200', px: 8 },
-  { token: '--spacing-300', px: 12 },
-  { token: '--spacing-400', px: 16 },
-  { token: '--spacing-600', px: 24 },
-  { token: '--spacing-700', px: 32 },
-  { token: '--spacing-1000', px: 64 },
-];
-
-const RADIUS_ITEMS = [
-  { token: '--radius-100', px: 4 },
-  { token: '--radius-300', px: 8 },
-  { token: '--radius-500', px: 12 },
-  { token: '--radius-600', px: 16 },
-  { token: '--radius-800', label: 'pill', px: 999 },
-];
-
-const SHADOW_ITEMS = [
-  { name: '--shadow-100', value: '0 1px 2px rgb(0 0 0 / 6%)' },
-  { name: '--shadow-200', value: '0 2px 8px rgb(0 0 0 / 8%), 0 1px 2px rgb(0 0 0 / 4%)' },
-  { name: '--shadow-300', value: '0 4px 16px rgb(0 0 0 / 10%), 0 2px 4px rgb(0 0 0 / 6%)' },
-  { name: '--shadow-sell', value: '0 4px 12px rgb(226 119 57 / 45%)' },
-];
-
-const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost', 'dark', 'light', 'danger'] as const;
+const LIGHT_GROUND_VARIANTS = ['primary', 'secondary', 'ghost', 'quiet', 'dark', 'danger'] as const;
+const OUTLINE_VARIANTS = ['primary', 'secondary', 'ghost', 'dark', 'danger', 'light'] as const;
 
 const PILL_COLORS: PillColor[] = [
   'new',
@@ -257,7 +178,7 @@ const PILL_COLORS: PillColor[] = [
 
 const NOTIFICATION_TYPES = [
   { type: 'new_message', title: 'Jane replied about the Stradic' },
-  { type: 'offer_received', title: 'Kyle H. offered $120' },
+  { type: 'offer_received', title: 'Kyle H. Offered $120' },
   { type: 'offer_accepted', title: 'Your offer was accepted' },
   { type: 'offer_declined', title: 'Your offer was declined' },
   { type: 'offer_expired', title: 'That offer ran out of time' },
@@ -266,43 +187,12 @@ const NOTIFICATION_TYPES = [
   { type: 'order_delivered', title: 'Delivered — check it over' },
   { type: 'review_received', title: 'Marcus left you a review' },
   { type: 'price_drop', title: 'A saved rod dropped to $320' },
-  { type: 'offer_countered', title: 'Tom countered at $140' },
+  { type: 'offer_countered', title: 'Tom Countered at $140' },
 ] as const;
-
-// Stable demo dates — Date.now() at render time is a hydration mismatch waiting to happen.
-const DEMO_NOW = new Date('2026-03-23T12:00:00Z');
-const DEMO_20S_AGO = new Date('2026-03-23T11:59:40Z');
-const DEMO_1H_AGO = new Date('2026-03-23T11:00:00Z');
-const DEMO_2H_AGO = new Date('2026-03-23T10:00:00Z');
-const DEMO_30M_AGO = new Date('2026-03-23T11:30:00Z');
-const DEMO_3D_AGO = new Date('2026-03-20T12:00:00Z');
-const DEMO_40D_AGO = new Date('2026-02-11T12:00:00Z');
-const DEMO_TOMORROW = new Date('2026-03-24T12:00:00Z');
-const DEMO_4H_OUT = new Date('2026-03-23T16:00:00Z');
-
-const DAY_MS = 1000 * 60 * 60 * 24;
 
 // ═══════════════════════════════════════════════════════════════════
 // Fixtures
 // ═══════════════════════════════════════════════════════════════════
-
-function makeListing(overrides: Partial<ListingWithPhotos> = {}): ListingWithPhotos {
-  return {
-    id: 'listing-1',
-    title: 'St. Croix Mojo Bass 7′2" MH',
-    status: 'active',
-    condition: 'like_new',
-    price_cents: 14000,
-    view_count: 128,
-    watcher_count: 9,
-    cover_photo_url: PHOTO_ROD,
-    listing_photos: [{ id: 'p1', thumbnail_url: PHOTO_ROD, image_url: PHOTO_ROD }],
-    published_at: new Date(DEMO_NOW.getTime() - 12 * DAY_MS).toISOString(),
-    created_at: new Date(DEMO_NOW.getTime() - 14 * DAY_MS).toISOString(),
-    seller: { kind: 'member', name: 'Nicholas Dobbs', slug: 'nicholas', avatar_url: null },
-    ...overrides,
-  } as unknown as ListingWithPhotos;
-}
 
 const DEMO_MEMBER = {
   id: 'member-1',
@@ -317,14 +207,6 @@ const DEMO_PHOTOS: WizardPhoto[] = [
   { id: 'wp-2', file: null, position: 1, previewUrl: PHOTO_REEL },
   { id: 'wp-3', file: null, position: 2, previewUrl: PHOTO_LURE },
 ];
-
-const DEMO_FILTERS: SearchFilters = {
-  category: ['rods'],
-  condition: ['like_new'],
-  price_min: 5000,
-  price_max: 40000,
-  free_shipping: true,
-};
 
 const VIEWER_ITEMS: PhotoViewerItem[] = [
   { id: 'v1', src: PHOTO_ROD, alt: 'The blank, full length, against a fence' },
@@ -344,68 +226,6 @@ const CAPTIONED_ITEMS: PhotoViewerItem[] = [
   { id: 'c3', src: PHOTO_LURE, alt: 'The hooks', caption: 'Hooks are original and still sharp.' },
 ];
 
-// ═══════════════════════════════════════════════════════════════════
-// Page scaffolding — labels and notes, never component styling
-// ═══════════════════════════════════════════════════════════════════
-
-function Specimen({
-  label,
-  note,
-  children,
-}: {
-  label: string;
-  note?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={styles.specimen}>
-      <p className={styles.specimenLabel}>{label}</p>
-      {children}
-      {note ? <p className={styles.specimenNote}>{note}</p> : null}
-    </div>
-  );
-}
-
-function Card({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className={styles.componentCard}>
-      <div className={styles.componentCardLabel}>{label}</div>
-      {children}
-    </div>
-  );
-}
-
-/** Live :root values for a set of custom properties, read once mounted (the server has none). */
-function useRootValues(names: string[]) {
-  const mounted = useIsMounted();
-  return useMemo(() => {
-    if (!mounted) return {} as Record<string, string>;
-    const style = getComputedStyle(document.documentElement);
-    return Object.fromEntries(names.map((n) => [n, style.getPropertyValue(n).trim()]));
-  }, [mounted, names]);
-}
-
-function ColorRow({ colors }: { colors: { name: string; desc?: string }[] }) {
-  const names = useMemo(() => colors.map((c) => `--color-${c.name}`), [colors]);
-  const values = useRootValues(names);
-  return (
-    <div className={styles.colorRow}>
-      {colors.map((c) => (
-        <div key={c.name} className={styles.colorSwatch}>
-          <div className={styles.swatchFill} style={{ background: `var(--color-${c.name})` }} />
-          <div className={styles.swatchInfo}>
-            <div className={styles.swatchName}>{c.name}</div>
-            <div className={styles.swatchHex}>
-              {values[`--color-${c.name}`] ?? ''}
-              {c.desc ? ` · ${c.desc}` : ''}
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /** The two `<Input>`s that prove the controls still bind to react-hook-form inside a provider. */
 function FormDemo() {
   const methods = useForm({ defaultValues: { title: '', price: '' } });
@@ -415,10 +235,10 @@ function FormDemo() {
       <form onSubmit={(e) => e.preventDefault()}>
         <div className={styles.formGrid}>
           <div className={styles.formItem}>
-            <Input name="title" label="Item title" placeholder="e.g. Shimano Stradic FL 2500…" />
+            <Input name="title" label="Item Title" placeholder="e.g. Shimano Stradic FL 2500…" />
           </div>
           <div className={styles.formItem}>
-            <Input name="price" label="Asking price" placeholder="$0.00" />
+            <Input name="price" label="Asking Price" placeholder="$0.00" />
           </div>
         </div>
       </form>
@@ -426,25 +246,54 @@ function FormDemo() {
   );
 }
 
-/** The toast stack can only be seen live — a static pill cannot show three clocks running. */
+/** The toast stack can only be seen live — a static toast cannot show its clock running. */
 function ToastTrigger() {
   const { showToast } = useToast();
 
   return (
-    <Button
-      variant="secondary"
-      outline
-      onClick={() =>
-        showToast({
-          type: 'success',
-          message: 'Listing published',
-          description: 'Your Shimano Stradic is live on Nessi.',
-          duration: 6000,
-        })
-      }
-    >
-      Fire a toast
-    </Button>
+    <div className={styles.buttonRow}>
+      <Button
+        variant="secondary"
+        outline
+        onClick={() =>
+          showToast({
+            type: 'success',
+            message: 'Listing Published',
+            description: 'Your Shimano Stradic is live on Nessi.',
+            duration: 6000,
+          })
+        }
+      >
+        Fire a Toast
+      </Button>
+      <Button
+        variant="secondary"
+        outline
+        onClick={() =>
+          showToast({
+            type: 'success',
+            message: 'Added to Cart',
+            description: 'Shimano Stradic FL 2500',
+            action: { label: 'View Cart', href: '#feedback' },
+          })
+        }
+      >
+        Fire One with an Action
+      </Button>
+      <Button
+        variant="secondary"
+        outline
+        onClick={() =>
+          showToast({
+            type: 'error',
+            message: 'Payment Failed',
+            description: 'Your card was declined. Nothing was charged.',
+          })
+        }
+      >
+        Fire an Error
+      </Button>
+    </div>
   );
 }
 
@@ -471,6 +320,21 @@ export default function ComponentShowcase() {
 
   const mounted = useIsMounted();
 
+  // Dates the fixtures are told about, measured from now so "2h ago" and "Expires in 4h" are true
+  // on the day the page is opened. (A fixed date until the page has mounted: see `useDemoNow`.)
+  const now = useDemoNow();
+  const at = (offsetMs: number) => new Date(now.getTime() + offsetMs);
+  const DEMO_NOW = now;
+  const DEMO_20S_AGO = at(-20_000);
+  const DEMO_30M_AGO = at(-HOUR_MS / 2);
+  const DEMO_1H_AGO = at(-HOUR_MS);
+  const DEMO_2H_AGO = at(-2 * HOUR_MS);
+  const DEMO_3D_AGO = at(-3 * DAY_MS);
+  const DEMO_40D_AGO = at(-40 * DAY_MS);
+  const DEMO_TOMORROW = at(DAY_MS);
+  const DEMO_4H_OUT = at(4 * HOUR_MS);
+  const makeListing = (overrides: Partial<ListingWithPhotos> = {}) => makeListingAt(overrides, now);
+
   const tabItems: TabItem[] = useMemo(
     () => [{ label: 'Details' }, { label: 'Specs' }, { label: 'Shipping' }, { label: 'Seller' }],
     [],
@@ -480,7 +344,7 @@ export default function ComponentShowcase() {
   if (!isComponentLibraryEnabled(process.env.NODE_ENV, process.env.NEXT_PUBLIC_COMPONENT_LIBRARY)) {
     return (
       <div className={styles.guard}>
-        <h1>Not available</h1>
+        <h1>Not Available</h1>
         <p>The component showcase only runs in development.</p>
       </div>
     );
@@ -491,36 +355,33 @@ export default function ComponentShowcase() {
       {/* ════════════════════════════════════════════════════════════
           Sticky page nav
           ════════════════════════════════════════════════════════════ */}
-      <nav className={styles.topNav}>
+      <nav className={styles.topNav} aria-label="Design System Sections">
         <div className={styles.navBrand}>
           <span className={styles.navLogo}>Nessi</span>
           <span className={styles.navTitle}>Design System</span>
         </div>
         <div className={styles.navLinks}>
-          <a href="#foundation">Foundation</a>
-          <a href="#tokens">Tokens</a>
-          <a href="#navigation">Navigation</a>
-          <a href="#controls">Controls</a>
-          <a href="#forms">Forms</a>
-          <a href="#feedback">Feedback</a>
-          <a href="#overlays">Overlays</a>
-          <a href="#commerce">Commerce</a>
-          <a href="#principles">Principles</a>
+          {NAV_LINKS.map((link) => (
+            <a key={link.href} href={link.href}>
+              {link.label}
+            </a>
+          ))}
         </div>
       </nav>
 
       {/* ════════════════════════════════════════════════════════════
           Hero
           ════════════════════════════════════════════════════════════ */}
-      <section className={styles.hero}>
+      <section className={styles.hero} aria-label="About This Page">
         <div className={styles.heroContent}>
           <div className={styles.heroLabel}>Nessi · Design System</div>
           <h1 className={styles.heroTitle}>
             Built for the <em>water&apos;s edge.</em>
           </h1>
           <p className={styles.heroDesc}>
-            A field-journal design language for the C2C fishing gear marketplace. Every specimen
-            below imports the component that actually ships — no stand-ins, no redrawn markup.
+            The library Nessi is built from: one set of tokens and the real components. Every
+            specimen below imports the component that ships, fed with made-up data. The few that
+            cannot be shown here say so, and why.
           </p>
         </div>
         <div className={styles.heroMeta}>
@@ -530,249 +391,71 @@ export default function ComponentShowcase() {
           </div>
           <div className={styles.heroMetaItem}>
             <div className={styles.heroMetaLabel}>Palette</div>
-            <div className={styles.heroMetaValue}>Parchment / Forest / Burnt Orange</div>
+            <div className={styles.heroMetaValue}>Paper and Oat / Forest / Burnt Orange</div>
           </div>
           <div className={styles.heroMetaItem}>
             <div className={styles.heroMetaLabel}>Fonts</div>
             <div className={styles.heroMetaValue}>DM Sans + DM Serif Display</div>
           </div>
           <div className={styles.heroMetaItem}>
-            <div className={styles.heroMetaLabel}>Contrast floor</div>
+            <div className={styles.heroMetaLabel}>Contrast Floor</div>
             <div className={styles.heroMetaValue}>4.5:1 on every surface</div>
           </div>
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════════════
-          01 — Foundation: color
-          ════════════════════════════════════════════════════════════ */}
-      <section id="foundation" className={styles.section}>
-        <div className={styles.sectionNumber}>01 — Foundation</div>
-        <h2 className={styles.sectionTitle}>Color System</h2>
-        <p className={styles.sectionDesc}>
-          Three families — Forest Green, Burnt Orange, Sand — plus Maroon, all layered on a warm
-          parchment base. Two rules travel with the palette:{' '}
-          <strong>accent-500 fills, accent-800 writes</strong> (the brand orange measures 2.33:1 as
-          text on the page ground and fails everywhere), and secondary text never sits below
-          neutral-700 on a sand surface.
-        </p>
-
-        <div className={styles.colorSection}>
-          <div className={styles.colorGroupLabel}>Forest Green · brand primary</div>
-          <ColorRow colors={GREEN_COLORS} />
-        </div>
-
-        <div className={styles.colorSection}>
-          <div className={styles.colorGroupLabel}>Burnt Orange · accent</div>
-          <ColorRow colors={ORANGE_COLORS} />
-        </div>
-
-        <div className={styles.colorSection}>
-          <div className={styles.colorGroupLabel}>Sand · parchment backgrounds</div>
-          <ColorRow colors={SAND_COLORS} />
-        </div>
-
-        <div className={styles.quoteBlock}>
-          &quot;The page is parchment. Surfaces float above it — never white, never chrome. Every
-          panel, card, and sheet is a different layer of the same warm earth.&quot;
-        </div>
-
-        <div className={styles.colorSection}>
-          <div className={styles.colorGroupLabel}>Surface tokens</div>
-          <div className={styles.surfaceRow}>
-            {SURFACE_TOKENS.map((s) => (
-              <div key={s.name} className={styles.surfaceSwatch}>
-                <div className={styles.surfaceFill} style={{ background: `var(${s.name})` }} />
-                <div className={styles.surfaceInfo}>
-                  <div className={styles.surfaceName}>{s.name}</div>
-                  <div className={styles.surfaceDesc}>{s.desc}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 01 — Foundation: color, type, spacing, shape, depth, page widths. */}
+      <FoundationShowcase />
 
       {/* ════════════════════════════════════════════════════════════
-          01 — Foundation: typography
+          02 — Tokens: every custom property on :root, read live
           ════════════════════════════════════════════════════════════ */}
-      <section className={styles.typographySection}>
-        <div className={`${styles.section} ${styles.sectionHead}`}>
-          <div className={`${styles.sectionNumber} ${styles.sectionNumberDark}`}>
-            01 — Foundation
-          </div>
-          <h2 className={`${styles.sectionTitle} ${styles.sectionTitleDark}`}>Typography</h2>
-          <p className={`${styles.sectionDesc} ${styles.sectionDescDark}`}>
-            Two fonts, one rule: DM Sans handles everything functional. DM Serif Display is reserved
-            for editorial moments — section headers, the wordmark, empty-state headlines. Never on
-            product cards, forms, or prices.
-          </p>
-        </div>
-
-        <div className={styles.typeRow}>
-          <div className={styles.typeMeta}>
-            <div className={styles.typeFont}>DM Serif Display</div>
-            <div className={styles.typeUse}>Editorial only</div>
-          </div>
-          <div className={`${styles.typePreview} ${styles.typeSerif}`}>Maker Spotlight</div>
-        </div>
-
-        <div className={styles.typeRow}>
-          <div className={styles.typeMeta}>
-            <div className={styles.typeFont}>DM Serif Display</div>
-            <div className={styles.typeUse}>Italic · wordmark</div>
-          </div>
-          <div className={`${styles.typePreview} ${styles.typeSerifItalic}`}>Nessi</div>
-        </div>
-
-        <div className={styles.typeRow}>
-          <div className={styles.typeMeta}>
-            <div className={styles.typeFont}>DM Sans 700</div>
-            <div className={styles.typeUse}>--font-size-1100 · price</div>
-          </div>
-          <div className={`${styles.typePreview} ${styles.typePrice}`}>$140</div>
-        </div>
-
-        <div className={styles.typeRow}>
-          <div className={styles.typeMeta}>
-            <div className={styles.typeFont}>DM Sans 500</div>
-            <div className={styles.typeUse}>--font-size-700 · product title</div>
-          </div>
-          <div className={`${styles.typePreview} ${styles.typeProductTitle}`}>
-            Shimano Stradic FL 2500
-          </div>
-        </div>
-
-        <div className={styles.typeRow}>
-          <div className={styles.typeMeta}>
-            <div className={styles.typeFont}>DM Sans 400</div>
-            <div className={styles.typeUse}>--font-size-600 · body</div>
-          </div>
-          <div className={`${styles.typePreview} ${styles.typeBody}`}>
-            Ships from Nashville, TN · usually goes out in one business day.
-          </div>
-        </div>
-
-        <div className={styles.typeRow}>
-          <div className={styles.typeMeta}>
-            <div className={styles.typeFont}>DM Sans 500 · caps</div>
-            <div className={styles.typeUse}>--font-size-100 · nav label</div>
-          </div>
-          <div className={`${styles.typePreview} ${styles.typeNavLabel}`}>Browse</div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════
-          01 — Foundation: spacing, radius, shadow
-          ════════════════════════════════════════════════════════════ */}
-      <section className={styles.section}>
-        <div className={styles.sectionNumber}>01 — Foundation</div>
-        <h2 className={styles.sectionTitle}>Spacing, Radius &amp; Shadow</h2>
-        <p className={styles.sectionDesc}>
-          Base-4 spacing scale (50–1200). Radius ranges from 4px utility corners to the 999px pill.
-          Shadows are layered depth, not decoration.
-        </p>
-
-        <div className={styles.spacingRadiusGrid}>
-          <div className={styles.spacingColumn}>
-            <h4>Spacing scale</h4>
-            {SPACING_ITEMS.map((s) => (
-              <div key={s.token} className={styles.spacingItem}>
-                <div
-                  className={styles.spacingDot}
-                  style={{ width: Math.max(s.px, 6), height: Math.max(s.px, 6) }}
-                />
-                <span className={styles.spacingLabel}>
-                  {s.token} · {s.px}px
-                </span>
-              </div>
-            ))}
-          </div>
-
-          <div className={styles.radiusColumn}>
-            <h4>Radius scale</h4>
-            {RADIUS_ITEMS.map((r) => (
-              <div key={r.token} className={styles.radiusItem}>
-                <div
-                  className={styles.radiusBox}
-                  style={{ borderRadius: r.px >= 999 ? '999px' : r.px }}
-                />
-                <span className={styles.radiusLabel}>
-                  {r.token} · {r.label || `${r.px}px`}
-                </span>
-              </div>
-            ))}
-
-            <h4 className={styles.shadowHeading}>Shadows</h4>
-            <div className={styles.shadowRow}>
-              {SHADOW_ITEMS.map((s) => (
-                <div key={s.name} className={styles.shadowItem}>
-                  <div className={styles.shadowBox} style={{ boxShadow: s.value }} />
-                  <div className={styles.shadowLabel}>{s.name}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════
-          01 — Foundation: the token library (live from :root)
-          ════════════════════════════════════════════════════════════ */}
-      <section id="tokens" className={styles.section}>
-        <div className={styles.sectionNumber}>01 — Foundation</div>
-        <h2 className={styles.sectionTitle}>Token Library</h2>
-        <p className={styles.sectionDesc}>
-          One master file, src/styles/tokens.scss, in three tiers: primitives (the ramps above),
-          semantic roles components read, and shared component sizes. Values below are read live
-          from :root. Components consume tier 2 and 3 through{' '}
-          <code>@use &apos;@/styles/ds&apos;</code> and never write a literal.
-        </p>
+      <section id="tokens" className={styles.section} aria-labelledby="tokens-title">
+        <SectionHead number="02" group="Tokens" title="Token Library" id="tokens-title">
+          One master file, <code>src/styles/tokens.scss</code>, in three tiers: the ramps (tier 1),
+          the roles a component reads (tier 2), and the sizes several components share (tier 3).
+          This list is not typed out: it is every token the stylesheet declares, with the value it
+          has right now, so a token added or repointed today is already here. Components read tiers
+          2 and 3 through <code>@use &apos;@/styles/ds&apos;</code> and never write a literal.
+        </SectionHead>
         <TokenLibraryShowcase />
       </section>
 
       {/* ════════════════════════════════════════════════════════════
-          02 — Navigation. Rendered from the shipped shell components,
+          03 — Navigation. Rendered from the shipped shell components,
           not illustrated: TopBar, PrimaryNav, BottomTabBar and SellFab
           are the same modules AppShell mounts. See navigation-showcase.tsx.
           ════════════════════════════════════════════════════════════ */}
-      <section id="navigation" className={styles.section}>
-        <div className={styles.sectionNumber}>02 — Navigation</div>
-        <h2 className={styles.sectionTitle}>Navigation System</h2>
-        <p className={styles.sectionDesc}>
-          Two nav bars, rendered from the real shell components. The top bar is forest green — brand
-          anchor, search, cart, account — and becomes a parchment <code>detail</code> row (44px back
-          link + readable title) on dashboard sub-pages below 1024px, or a logo-only{' '}
-          <code>minimal</code> row on linear flows. The bottom bar is a floating parchment glass
-          pill: Home · Browse · Sell (FAB) · Inbox · Saved; at 1024px it is removed and the{' '}
-          <code>Primary</code> text row in the top bar takes over. Account lives top-right, never in
-          the bottom row. This page is wrapped by the live shell too, so the previews sit inside
-          frames and the gate triggers open the shell&apos;s own sheet.
-        </p>
+      <section id="navigation" className={styles.section} aria-labelledby="navigation-title">
+        <SectionHead number="03" group="Navigation" title="Navigation" id="navigation-title">
+          Two bars, both the real ones. The top bar is forest green: logo, search, cart and account,
+          with the page links and the Sell button joining it from 1024px. The bottom bar is the
+          floating pill a phone and a tablet get instead of those links: Home, Browse, Sell,
+          Messages, Saved. Account is always top right, never in the bottom row. This page sits
+          inside the live shell too, so each preview is held in a frame.
+        </SectionHead>
 
         <NavigationShowcase />
         <HubShowcase />
       </section>
 
       {/* ════════════════════════════════════════════════════════════
-          03 — Controls
+          04 — Controls
           ════════════════════════════════════════════════════════════ */}
-      <section id="controls" className={styles.section}>
-        <div className={styles.sectionNumber}>03 — Controls</div>
-        <h2 className={styles.sectionTitle}>Controls</h2>
-        <p className={styles.sectionDesc}>
+      <section id="controls" className={styles.section} aria-labelledby="controls-title">
+        <SectionHead number="04" group="Controls" title="Controls" id="controls-title">
           The DS&apos;s button shape with our heights. We take the 999px pill, the border rules, the
           weight and the transition; we keep 44px as the floor, because the DS&apos;s 40/32/48 are
           all below the tap-target minimum and accessibility outranks the design system.
-        </p>
+        </SectionHead>
 
         <Card label="Button">
           <Specimen
-            label="Six variants, at md"
-            note="Every variant renders at the same 44px height. `round` is a documented no-op — every button is a pill now — so it is deliberately not shown."
+            label="The Variants for a Light Ground, at md"
+            note="Every variant is a pill at the same 44px height. Primary is the one action a screen is asking for; secondary is the orange accent; ghost and quiet are the low-key ones; danger deletes."
           >
             <div className={styles.buttonRow}>
-              {BUTTON_VARIANTS.map((variant) => (
+              {LIGHT_GROUND_VARIANTS.map((variant) => (
                 <Button key={variant} variant={variant}>
                   {variant}
                 </Button>
@@ -781,7 +464,20 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="Three sizes"
+            label="The Variants for a Green or Dark Ground"
+            note="`light` and `inverse` are made for the forest band, a photo or a dark panel, where the others would disappear. Shown on that ground: on a white card they are white on white."
+          >
+            <div className={`${styles.groundForest} ${styles.buttonRow}`}>
+              <Button variant="light">light</Button>
+              <Button variant="inverse">inverse</Button>
+              <Button iconOnly variant="light" ariaLabel="Save for Later">
+                <HiCheck />
+              </Button>
+            </div>
+          </Specimen>
+
+          <Specimen
+            label="Three Sizes"
             note="sm holds a 44px tap target below the md breakpoint, then drops to 36px for a fine pointer. Resize to see it."
           >
             <div className={styles.buttonRow}>
@@ -791,9 +487,12 @@ export default function ComponentShowcase() {
             </div>
           </Specimen>
 
-          <Specimen label="Outline modifier">
+          <Specimen
+            label="Outline Modifier"
+            note="The same variants as an outline, for the second action beside a filled one. The outlined `light` is the plain neutral one the app uses for Cancel in a dialog; it belongs on a light ground, not the green."
+          >
             <div className={styles.buttonRow}>
-              {BUTTON_VARIANTS.map((variant) => (
+              {OUTLINE_VARIANTS.map((variant) => (
                 <Button key={variant} variant={variant} outline>
                   {variant}
                 </Button>
@@ -802,20 +501,20 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="With an icon"
+            label="With an Icon"
             note="iconPosition defaults to right; the icon sits inside the pill, not beside it."
           >
             <div className={styles.buttonRow}>
               <Button icon={<HiArrowRight />}>Continue</Button>
               <Button variant="secondary" icon={<HiPlus />} iconPosition="left">
-                Add a photo
+                Add a Photo
               </Button>
             </div>
           </Specimen>
 
           <Specimen
-            label="Icon-only — sizes"
-            note="The disc never drops below 44x44 at any size, even at sm where the labeled button is allowed to shrink. ariaLabel is required: without it the button announces as 'button' and nothing else."
+            label="Icon-Only — Sizes"
+            note="An icon-only button is never smaller than 44 by 44, at any size, and always carries a spoken name for screen readers."
           >
             <div className={styles.buttonRow}>
               <Button iconOnly size="sm" ariaLabel="Close">
@@ -830,32 +529,32 @@ export default function ComponentShowcase() {
             </div>
           </Specimen>
 
-          <Specimen label="Icon-only — variants">
+          <Specimen label="Icon-Only — Variants">
             <div className={styles.buttonRow}>
-              <Button iconOnly variant="primary" ariaLabel="Add a listing">
+              <Button iconOnly variant="primary" ariaLabel="Add a Listing">
                 <HiPlus />
               </Button>
-              <Button iconOnly variant="secondary" ariaLabel="Edit this listing">
+              <Button iconOnly variant="secondary" ariaLabel="Edit This Listing">
                 <HiPencil />
               </Button>
-              <Button iconOnly variant="ghost" ariaLabel="Mark as read">
+              <Button iconOnly variant="ghost" ariaLabel="Mark as Read">
                 <HiCheck />
               </Button>
               <Button iconOnly variant="dark" ariaLabel="Dismiss">
                 <HiX />
               </Button>
-              <Button iconOnly variant="light" ariaLabel="Save for later">
-                <HiCheck />
+              <Button iconOnly variant="quiet" ariaLabel="Close">
+                <HiX />
               </Button>
-              <Button iconOnly variant="danger" ariaLabel="Delete this listing">
+              <Button iconOnly variant="danger" ariaLabel="Delete This Listing">
                 <HiTrash />
               </Button>
             </div>
           </Specimen>
 
           <Specimen
-            label="Icon-only, outlined"
-            note="This is the instance carrying the accent-800 fix: the outlined secondary writes in accent-800 (5.70:1 on the page ground), not accent-500 (2.33:1)."
+            label="Icon-Only, Outlined"
+            note="An outlined orange button writes in the darker orange, because the brand orange is too pale to read as text or as a thin line."
           >
             <div className={styles.buttonRow}>
               <Button iconOnly outline variant="secondary" ariaLabel="Edit">
@@ -865,81 +564,97 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="Disabled and loading"
-            note="Tab onto the loading button and confirm the ring stays circular rather than squaring off — the global focus rule squares corners, so the pill radius is re-asserted."
+            label="Disabled and Loading"
+            note="A disabled button dims and takes no press. A loading one keeps its label and its full color, shows a spinner, and ignores presses until it is done."
           >
             <div className={styles.buttonRow}>
               <Button disabled>Disabled</Button>
               <Button loading>Saving</Button>
-              <Button iconOnly disabled ariaLabel="Delete this listing">
+              <Button iconOnly disabled ariaLabel="Delete This Listing">
                 <HiTrash />
               </Button>
-              <Button iconOnly loading ariaLabel="Deleting this listing">
+              <Button iconOnly loading ariaLabel="Deleting This Listing">
                 <HiTrash />
               </Button>
             </div>
           </Specimen>
 
-          <Specimen label="Full width">
+          <Specimen
+            label="A Button That Is a Link"
+            note="Give a Button an href and it is a real link that looks and focuses like the button. Disabled, it dims exactly like a disabled button and cannot be opened."
+          >
+            <div className={styles.buttonRow}>
+              <Button href="#controls">Button as a Link</Button>
+              <Button href="#controls" variant="secondary" outline>
+                Outline Link
+              </Button>
+              <Button href="#controls" disabled>
+                Disabled Link
+              </Button>
+              <Button disabled>Disabled Button</Button>
+            </div>
+          </Specimen>
+
+          <Specimen label="Full Width">
             <div className={styles.narrow}>
-              <Button fullWidth>List this item</Button>
+              <Button fullWidth>List This Item</Button>
             </div>
           </Specimen>
         </Card>
 
         <Card label="AppLink">
           <Specimen
-            label="Five variants — default, underlined, disabled"
+            label="Five Variants — Default, Underlined, Disabled"
             note="The focus ring is per-variant, so tab through the row rather than only looking at it."
           >
             <div className={styles.stack}>
               <div className={styles.componentRow}>
-                <AppLink href="/">Browse all gear</AppLink>
+                <AppLink href="/">Browse All Gear</AppLink>
                 <AppLink href="/" underline>
-                  Browse all gear
+                  Browse All Gear
                 </AppLink>
                 <AppLink href="/" disabled>
-                  Browse all gear
+                  Browse All Gear
                 </AppLink>
               </div>
               <div className={styles.componentRow}>
                 <AppLink href="/" variant="secondary">
-                  Open your shop
+                  Open Your Shop
                 </AppLink>
                 <AppLink href="/" variant="secondary" underline>
-                  Open your shop
+                  Open Your Shop
                 </AppLink>
                 <AppLink href="/" variant="secondary" disabled>
-                  Open your shop
+                  Open Your Shop
                 </AppLink>
               </div>
               <div className={styles.componentRow}>
                 <AppLink href="/" variant="muted">
-                  Skip for now
+                  Skip for Now
                 </AppLink>
                 <AppLink href="/" variant="muted" underline>
-                  Skip for now
+                  Skip for Now
                 </AppLink>
                 <AppLink href="/" variant="muted" disabled>
-                  Skip for now
+                  Skip for Now
                 </AppLink>
               </div>
               <div className={styles.componentRow}>
                 <AppLink href="/" variant="destructive">
-                  Remove this listing
+                  Remove This Listing
                 </AppLink>
                 <AppLink href="/" variant="destructive" underline>
-                  Remove this listing
+                  Remove This Listing
                 </AppLink>
                 <AppLink href="/" variant="destructive" disabled>
-                  Remove this listing
+                  Remove This Listing
                 </AppLink>
               </div>
             </div>
           </Specimen>
 
           <Specimen
-            label="Inline, in prose"
+            label="Inline, in Prose"
             note="`inline` is the only variant whose underline cannot be turned off, and the only one that has to be read inside a sentence — rendered bare on a blank row it is invisible as a variant, because its whole point is inheriting the prose color."
           >
             <p className={styles.specimenNote}>
@@ -951,68 +666,129 @@ export default function ComponentShowcase() {
             </p>
           </Specimen>
 
-          <Specimen label="Size, icon and full width">
+          <Specimen label="Size, Icon and Full Width">
             <div className={styles.stack}>
               <div className={styles.componentRow}>
                 <AppLink href="/" size="sm">
-                  Small link
+                  Small Link
                 </AppLink>
                 <AppLink href="/" icon={<HiArrowRight />} iconPosition="right">
-                  See the whole shop
+                  See the Whole Shop
                 </AppLink>
               </div>
               <div className={styles.narrow}>
                 <AppLink href="/" fullWidth center>
-                  Start selling
+                  Start Selling
                 </AppLink>
               </div>
             </div>
           </Specimen>
         </Card>
 
-        <Card label="Toggle, tooltip, avatar, quantity stepper">
-          <div className={styles.componentRow}>
-            <Tooltip content="This is a tooltip">
-              <Button variant="secondary" outline>
-                Hover me
-              </Button>
-            </Tooltip>
-            <Avatar name="Kyle H" size="lg" />
-            <Avatar name="Dan M" size="md" />
-            <Avatar name="Caleb" size="sm" isShop />
-            <Avatar name="R" size="xs" />
+        <Card label="Avatar and QuantityStepper">
+          <Specimen
+            label="Avatar: Every Size, a Member and a Shop"
+            note="Both are circles. A shop wears an orange ring, so the two never read as the same kind of seller, and the ring grows with the mark at profile size. Initials stand in until there is a photo."
+          >
+            <div className={styles.componentRow}>
+              <Avatar name="R" size="xs" />
+              <Avatar name="Caleb" size="sm" />
+              <Avatar name="Dan M" size="md" />
+              <Avatar name="Kyle H" size="lg" />
+              <Avatar name="Rae Lee" size="xl" />
+              <Avatar name="Rae Lee" size="2xl" />
+              <Avatar name="Rae Lee" size="3xl" />
+            </div>
+            <div className={`${styles.componentRow} ${styles.rowGap}`}>
+              <Avatar name="Tight Lines" size="sm" isShop />
+              <Avatar name="Tight Lines" size="md" isShop />
+              <Avatar name="Tight Lines" size="lg" isShop />
+              <Avatar name="Tight Lines" size="xl" isShop />
+            </div>
+          </Specimen>
+
+          <Specimen
+            label="QuantityStepper"
+            note="Minus and plus are 44px targets; the number between them is announced as it changes."
+          >
             <QuantityStepper value={qtyValue} onChange={setQtyValue} min={1} max={10} />
-          </div>
-          <div className={styles.toggleRow}>
-            <div className={styles.toggleItem}>
-              <Toggle
-                id="toggle-offers"
+          </Specimen>
+        </Card>
+
+        <Card label="Toggle and ToggleField">
+          <Specimen
+            label="Toggle: The Bare Switch"
+            note="On its own the switch has no visible label, so it is only for a row that already names it. Everywhere else, use ToggleField below."
+          >
+            <div className={styles.toggleRow}>
+              <div className={styles.toggleItem}>
+                <Toggle
+                  id="toggle-offers"
+                  checked={toggleOffers}
+                  onChange={setToggleOffers}
+                  ariaLabel="Accept Offers"
+                />
+                <span>Accept Offers</span>
+              </div>
+              <div className={styles.toggleItem}>
+                <Toggle
+                  id="toggle-off"
+                  checked={false}
+                  onChange={() => {}}
+                  disabled
+                  ariaLabel="Disabled Toggle"
+                />
+                <span>Disabled</span>
+              </div>
+            </div>
+          </Specimen>
+
+          <Specimen
+            label="ToggleField: One Setting That Is On or Off"
+            note="The label and one line of help on the left, the switch on the right; a tap anywhere on the text flips it. In use for free shipping and local pickup in the sell flow, email notifications in settings, and the shop directory's filters."
+          >
+            <div className={`${styles.formWidth} ${styles.stack}`}>
+              <ToggleField
+                id="toggle-field-free-shipping"
+                label="Offer Free Shipping"
+                helperText="You cover the postage, and your listing is marked “Free Shipping”."
                 checked={toggleOffers}
                 onChange={setToggleOffers}
-                ariaLabel="Accept offers"
               />
-              <span>Accept offers</span>
-            </div>
-            <div className={styles.toggleItem}>
-              <Toggle
-                id="toggle-pickup"
-                checked={togglePickup}
-                onChange={setTogglePickup}
-                ariaLabel="Local pickup only"
-              />
-              <span>Local pickup only</span>
-            </div>
-            <div className={styles.toggleItem}>
-              <Toggle
-                id="toggle-off"
-                checked={false}
+              <ToggleField
+                id="toggle-field-disabled"
+                label="Order Updates"
+                helperText="Always on: we have to be able to tell you about your orders."
+                checked
                 onChange={() => {}}
                 disabled
-                ariaLabel="Disabled toggle"
               />
-              <span>Disabled</span>
             </div>
-          </div>
+          </Specimen>
+
+          <Specimen
+            label="ToggleField Opening a Panel"
+            note="How the sell flow uses it: switching it on reveals the fields that setting needs, directly under the switch, and switching it off takes them away again. Try it."
+          >
+            <div className={`${styles.formWidth} ${styles.stack}`}>
+              <ToggleField
+                id="toggle-field-pickup"
+                label="Also Offer Local Pickup"
+                helperText="Buyers nearby can collect it instead and pay nothing for shipping."
+                checked={togglePickup}
+                onChange={setTogglePickup}
+              />
+              {togglePickup ? (
+                <Input
+                  name="pickup-zip"
+                  label="Pickup ZIP Code"
+                  inputMode="numeric"
+                  placeholder="37203"
+                  helperText="Where a buyer would collect it."
+                />
+              ) : null}
+            </div>
+          </Specimen>
         </Card>
 
         <Card label="Tabs">
@@ -1021,13 +797,13 @@ export default function ComponentShowcase() {
               items={tabItems}
               activeIndex={activeTab}
               onChange={setActiveTab}
-              ariaLabel="Listing sections"
+              ariaLabel="Listing Sections"
             />
           </div>
         </Card>
 
         <Card label="PillSelector">
-          <Specimen label="Multi-select chips" note="Selection is a real toggle — click two.">
+          <Specimen label="Multi-Select Chips" note="Selection is a real toggle — click two.">
             <PillSelector
               label="Species"
               options={[
@@ -1045,7 +821,7 @@ export default function ComponentShowcase() {
 
         <Card label="Pagination">
           <Specimen
-            label="Full anatomy — counter, bar, Load more"
+            label="Full Anatomy — Counter, Bar, Load More"
             note="autoLoad is off on every instance here; left on, the observer fires the moment the section scrolls into view and every demo calls its handler."
           >
             <Pagination
@@ -1059,7 +835,7 @@ export default function ComponentShowcase() {
           </Specimen>
           <Specimen
             label="Loading"
-            note="The button goes aria-busy and keeps its label rather than swapping to a spinner."
+            note="The page's own loading rows (here one skeleton line) sit above the counter while the next page arrives. The button goes aria-busy and keeps its label rather than swapping to a spinner."
           >
             <Pagination
               total={284}
@@ -1068,13 +844,13 @@ export default function ComponentShowcase() {
               isLoading
               autoLoad={false}
               onLoadMore={() => {}}
-              renderLoading={() => <SkeletonText width="60%" />}
+              renderLoading={() => <SkeletonText width="100%" />}
             />
           </Specimen>
-          <Specimen label="Button only, no counter — the notifications case">
+          <Specimen label="Button Only, No Counter — The Notifications Case">
             <Pagination hasMore isLoading={false} autoLoad={false} onLoadMore={() => {}} />
           </Specimen>
-          <Specimen label="End of results">
+          <Specimen label="End of Results">
             <Pagination
               hasMore={false}
               isLoading={false}
@@ -1083,10 +859,10 @@ export default function ComponentShowcase() {
               endMessage="You've seen everything"
             />
           </Specimen>
-          <Specimen label="Upward — controls above the content">
+          <Specimen label="Upward — Controls Above the Content">
             <Pagination
               direction="up"
-              loadMoreLabel="Load older messages"
+              loadMoreLabel="Load Older Messages"
               hasMore
               isLoading={false}
               autoLoad={false}
@@ -1097,29 +873,26 @@ export default function ComponentShowcase() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════
-          04 — Form controls
+          05 — Form controls
           ════════════════════════════════════════════════════════════ */}
-      <section id="forms" className={styles.section}>
-        <div className={styles.sectionNumber}>04 — Forms</div>
-        <h2 className={styles.sectionTitle}>Form Controls</h2>
-        <p className={styles.sectionDesc}>
-          All five render standalone, outside any <code>FormProvider</code> — the state this page
-          could not show at all before, because Input used to throw and the other four returned null
-          on a bare page. Focus is <code>:focus-visible</code> only, so tab through a row rather
-          than expecting a focus column.
-        </p>
+      <section id="forms" className={styles.section} aria-labelledby="forms-title">
+        <SectionHead number="05" group="Forms" title="Form Controls" id="forms-title">
+          Five controls, each in every state: resting, filled, error, disabled. They share one
+          corner (<code>--radius-control</code>), one field edge and one focus ring. Focus shows for
+          the keyboard only, so tab through a row to see it.
+        </SectionHead>
 
         <Card label="Input">
           <div className={styles.controlMatrix}>
             <div className={styles.controlCell}>
               <div className={styles.controlCellLabel}>Resting</div>
-              <Input name="demo-title" label="Item title" placeholder="Shimano Stradic FL 2500" />
+              <Input name="demo-title" label="Item Title" placeholder="Shimano Stradic FL 2500" />
             </div>
             <div className={styles.controlCell}>
               <div className={styles.controlCellLabel}>Filled</div>
               <Input
                 name="demo-title-filled"
-                label="Item title"
+                label="Item Title"
                 defaultValue="Shimano Stradic FL 2500"
                 helperText="Brand, model, and size read best in that order."
               />
@@ -1128,18 +901,18 @@ export default function ComponentShowcase() {
               <div className={styles.controlCellLabel}>Error</div>
               <Input
                 name="demo-title-error"
-                label="Item title"
+                label="Item Title"
                 isRequired
                 error="Give this a title buyers can search for."
               />
             </div>
             <div className={styles.controlCell}>
               <div className={styles.controlCellLabel}>Disabled</div>
-              <Input name="demo-title-disabled" label="Item title" defaultValue="Locked" disabled />
+              <Input name="demo-title-disabled" label="Item Title" defaultValue="Locked" disabled />
             </div>
           </div>
           <Specimen
-            label="Password, with strength"
+            label="Password, with Strength"
             note="Exercises the eye toggle's 44x44 invisible hit area, its aria-label swap, and the labeled progressbar."
           >
             <div className={styles.narrow}>
@@ -1261,8 +1034,8 @@ export default function ComponentShowcase() {
                 name="demo-delivery"
                 label="Delivery"
                 options={[
-                  { value: 'ship', label: 'Ship it' },
-                  { value: 'pickup', label: 'Local pickup' },
+                  { value: 'ship', label: 'Ship It' },
+                  { value: 'pickup', label: 'Local Pickup' },
                 ]}
               />
             </div>
@@ -1275,8 +1048,8 @@ export default function ComponentShowcase() {
                 onChange={setRadioValue}
                 helperText="You can offer both."
                 options={[
-                  { value: 'ship', label: 'Ship it' },
-                  { value: 'pickup', label: 'Local pickup' },
+                  { value: 'ship', label: 'Ship It' },
+                  { value: 'pickup', label: 'Local Pickup' },
                 ]}
               />
             </div>
@@ -1288,8 +1061,8 @@ export default function ComponentShowcase() {
                 isRequired
                 error="Say how the buyer gets it."
                 options={[
-                  { value: 'ship', label: 'Ship it' },
-                  { value: 'pickup', label: 'Local pickup' },
+                  { value: 'ship', label: 'Ship It' },
+                  { value: 'pickup', label: 'Local Pickup' },
                 ]}
               />
             </div>
@@ -1301,8 +1074,8 @@ export default function ComponentShowcase() {
                 defaultValue="ship"
                 disabled
                 options={[
-                  { value: 'ship', label: 'Ship it' },
-                  { value: 'pickup', label: 'Local pickup' },
+                  { value: 'ship', label: 'Ship It' },
+                  { value: 'pickup', label: 'Local Pickup' },
                 ]}
               />
             </div>
@@ -1313,13 +1086,13 @@ export default function ComponentShowcase() {
           <div className={styles.controlMatrix}>
             <div className={styles.controlCell}>
               <div className={styles.controlCellLabel}>Resting</div>
-              <Checkbox name="demo-offers" label="Accept offers on this listing" />
+              <Checkbox name="demo-offers" label="Accept Offers on This Listing" />
             </div>
             <div className={styles.controlCell}>
               <div className={styles.controlCellLabel}>Checked</div>
               <Checkbox
                 name="demo-offers-checked"
-                label="Accept offers on this listing"
+                label="Accept Offers on This Listing"
                 checked={checkboxOn}
                 onChange={setCheckboxOn}
                 helperText="Buyers can send you a price; you can counter."
@@ -1336,23 +1109,23 @@ export default function ComponentShowcase() {
             </div>
             <div className={styles.controlCell}>
               <div className={styles.controlCellLabel}>Disabled</div>
-              <Checkbox name="demo-offers-disabled" label="Accept offers" defaultChecked disabled />
+              <Checkbox name="demo-offers-disabled" label="Accept Offers" defaultChecked disabled />
             </div>
           </div>
           <Specimen
-            label="At phone width"
+            label="At Phone Width"
             note="The 22px box inside a 44px row only reads as deliberate at 390px — the tap-target floor is a mobile fix, not a desktop one."
           >
             <div className={styles.narrow}>
-              <Checkbox name="demo-offers-narrow" label="Accept offers on this listing" />
+              <Checkbox name="demo-offers-narrow" label="Accept Offers on This Listing" />
             </div>
           </Specimen>
         </Card>
 
         <Card label="Inside a FormProvider">
           <Specimen
-            label="react-hook-form binding"
-            note="The same Input, registered against a form context instead of holding its own state. Both paths are supported; standalone is the one the showcase could not render before."
+            label="react-hook-form Binding"
+            note="The same Input, registered against a form context instead of holding its own state. Both ways of using it are supported."
           >
             <FormDemo />
           </Specimen>
@@ -1360,7 +1133,7 @@ export default function ComponentShowcase() {
 
         <Card label="PhotoManager">
           <Specimen
-            label="Three photos, reorderable"
+            label="Three Photos, Reorderable"
             note="Drag to reorder; the picker opens as a BottomSheet. Adding a photo needs a file, so the add flow is live but the upload is not. Rendered client-only on purpose: dnd-kit numbers its aria-describedby targets from a module-level counter that does not survive SSR, so a server-rendered PhotoManager hydration-mismatches on every thumbnail. In the app it never SSRs, because the create wizard is reached by navigation."
           >
             {mounted && (
@@ -1376,7 +1149,7 @@ export default function ComponentShowcase() {
 
         <Card label="FishingIdentity">
           <Specimen
-            label="Account section"
+            label="Account Section"
             note="A live component: every control writes straight through to the member row, so on this page the save will fail. It is here for its composition — CollapsibleCard wrapping two PillSelectors, a select and an InlineEdit."
           >
             <FishingIdentity member={DEMO_MEMBER} userId="member-1" />
@@ -1385,40 +1158,43 @@ export default function ComponentShowcase() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════
-          05 — Feedback and indicators
+          06 — Feedback and indicators
           ════════════════════════════════════════════════════════════ */}
-      <section id="feedback" className={styles.section}>
-        <div className={styles.sectionNumber}>05 — Feedback</div>
-        <h2 className={styles.sectionTitle}>Feedback &amp; Indicators</h2>
-        <p className={styles.sectionDesc}>
-          Everything that tells a member what just happened, or what is about to. This is the
-          section the showcase used to mock most heavily; every specimen below is the shipped
-          component.
-        </p>
+      <section id="feedback" className={styles.section} aria-labelledby="feedback-title">
+        <SectionHead
+          number="06"
+          group="Feedback"
+          title="Feedback and Indicators"
+          id="feedback-title"
+        >
+          Everything that tells a member what just happened, or what is about to: toasts, banners,
+          errors, empty states, loading, and the small marks (chips, ratings, dates) that sit beside
+          a name or a price.
+        </SectionHead>
 
         <Card label="Toast">
           <Specimen
-            label="The three variants, static"
-            note="Rendered outside ToastProvider these are plain in-flow pills, not fixed to the viewport — the fixed stack container belongs to the provider now, which is what makes them safe to place inline here."
+            label="The Three Variants, Static"
+            note="A toast is a dark, solid card with a colored mark: the opposite of a banner, which is a pale tint that stays in the page. Shown here in the page; in the app they float (top of a phone, bottom right of a desktop)."
           >
             <div className={styles.toastStack}>
               <Toast
                 visible
                 type="success"
-                message="Listing published"
+                message="Listing Published"
                 description="Your Shimano Stradic is live on Nessi."
                 onDismiss={() => {}}
               />
               <Toast
                 visible
                 type="info"
-                message="Offer sent"
+                message="Offer Sent"
                 description="The seller has 48 hours to reply."
               />
               <Toast
                 visible
                 type="error"
-                message="Payment failed"
+                message="Payment Failed"
                 description="Your card was declined. Try another."
                 onDismiss={() => {}}
               />
@@ -1426,7 +1202,7 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="With and without a dismiss control, and with a subtitle"
+            label="With and Without a Dismiss Control, and with a Subtitle"
             note="onDismiss is the only prop that toggles the close button. The error variant is the one that carries role=alert."
           >
             <div className={styles.toastStack}>
@@ -1439,7 +1215,7 @@ export default function ComponentShowcase() {
               <Toast
                 visible
                 type="success"
-                message="Photos uploaded"
+                message="Photos Uploaded"
                 description="Four photos are attached to this listing."
                 subtitle="The first one is the cover."
                 onDismiss={() => {}}
@@ -1448,8 +1224,24 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="The live stack"
-            note="Press it three times: three pills stack bottom-right, each on its own clock. A fourth press retires the oldest. This is the only way to see the stack — a static pill cannot show it."
+            label="With an Action"
+            note="One link, for the next step: Added to Cart offers View Cart. A toast with an action stays up longer, and the action is always something the page also offers permanently (here, the cart icon in the top bar)."
+          >
+            <div className={styles.toastStack}>
+              <Toast
+                visible
+                type="success"
+                message="Added to Cart"
+                description="Shimano Stradic FL 2500"
+                action={{ label: 'View Cart', href: '#feedback' }}
+                onDismiss={() => {}}
+              />
+            </div>
+          </Specimen>
+
+          <Specimen
+            label="The Live Stack"
+            note="Press one twice: two toasts stack, each on its own clock, and a third press retires the oldest. They slide in and fade out; with Reduce Motion on they simply appear. This is the only way to see the stack and the motion: a still toast cannot show them."
           >
             <ToastTrigger />
           </Specimen>
@@ -1457,25 +1249,25 @@ export default function ComponentShowcase() {
 
         <Card label="InlineBanner">
           <Specimen
-            label="Four variants, with a description"
-            note='Every instance here passes announce="none". Without it, eight banners mounting at once fire eight simultaneous announcements on page load, and two of them are assertive. The info variant renders in brand forest green because --color-info-* duplicates --color-primary-* exactly; that is the token layer, not this component.'
+            label="Four Variants, with a Description"
+            note="The one alert that sits in the page: a pale tint, a hairline of the same hue, dark ink, on the card corner. Success, information, warning, error. Information is the brand green: the token file gives the info color the same ramp as the brand."
           >
             <div className={styles.bannerStack}>
               <InlineBanner
                 variant="success"
-                title="Identity verified"
+                title="Identity Verified"
                 description="You can list gear and take payments on Nessi now."
                 announce="none"
               />
               <InlineBanner
                 variant="info"
-                title="Price drop"
+                title="Price Drop"
                 description="Was $160, now $140 — the seller lowered it this morning."
                 announce="none"
               />
               <InlineBanner
                 variant="warning"
-                title="Finish setting up your profile"
+                title="Finish Setting Up Your Profile"
                 description="Add your fishing identity so buyers know who they're dealing with."
                 announce="none"
               />
@@ -1489,57 +1281,57 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="With an action"
-            note="Hovering the action fills it with the variant's -200 tint; :focus-visible draws a 2px currentcolor outline at --focus-ring-offset."
+            label="With an Action"
+            note="The action is an outlined pill in the banner's own ink, 44px tall, with its own focus ring."
           >
             <div className={styles.bannerStack}>
               <InlineBanner
                 variant="warning"
-                title="Finish setting up your profile"
+                title="Finish Setting Up Your Profile"
                 description="Add your fishing identity so buyers know who they're dealing with."
-                action={{ label: 'Continue setup', onClick: () => {} }}
+                action={{ label: 'Continue Setup', onClick: () => {} }}
                 announce="none"
               />
               <InlineBanner
                 variant="error"
                 title="Payment could not be processed"
                 description="Your card was declined. Nothing was charged."
-                action={{ label: 'Try again', onClick: () => {} }}
+                action={{ label: 'Try Again', onClick: () => {} }}
                 announce="none"
               />
             </div>
           </Specimen>
 
-          <Specimen label="Title only — the compact form">
+          <Specimen label="Title Only — The Compact Form">
             <div className={styles.bannerStack}>
-              <InlineBanner variant="info" title="This conversation is archived" announce="none" />
+              <InlineBanner variant="info" title="This Conversation Is Archived" announce="none" />
               <InlineBanner variant="success" title="Saved" announce="none" />
             </div>
           </Specimen>
 
           <Specimen
             label="At 360px"
-            note="The action wraps onto its own right-aligned line. That wrap is the mobile-first accommodation and is the part most likely to be 'corrected' by a later pass."
+            note="When the action no longer fits beside the words it drops to its own line, right-aligned, instead of squeezing them."
           >
             <div className={styles.narrow}>
               <InlineBanner
                 variant="warning"
-                title="Finish setting up your profile"
+                title="Finish Setting Up Your Profile"
                 description="Add your fishing identity so buyers know who they're dealing with."
-                action={{ label: 'Continue setup', onClick: () => {} }}
+                action={{ label: 'Continue Setup', onClick: () => {} }}
                 announce="none"
               />
             </div>
           </Specimen>
 
           <Specimen
-            label="Global onboarding strip"
-            note="OnboardingBanner takes no props and renders null unless four conditions hold at once — authenticated, member loaded, onboarding incomplete, not dismissed this session — so it cannot render here. This is the InlineBanner it composes; the shell adds the full-bleed strip and a dismiss X."
+            label="Global Onboarding Strip"
+            note="The strip under the top bar that asks a new member to finish their profile is this banner, title and action only. The strip itself only renders for a signed-in member with setup left to do, so it cannot be shown here."
           >
             <InlineBanner
               variant="warning"
-              title="Finish setting up your profile"
-              action={{ label: 'Continue setup', onClick: () => {} }}
+              title="Finish Setting Up Your Profile"
+              action={{ label: 'Continue Setup', onClick: () => {} }}
               announce="none"
             />
           </Specimen>
@@ -1555,73 +1347,110 @@ export default function ComponentShowcase() {
 
           <Specimen
             label="Banner"
-            note="This renders an InlineBanner. It is deliberately identical to the error banner above — that is the fix, not a duplication to clean up."
+            note="This is the error InlineBanner above, on purpose: one alert, not two that drift apart."
           >
             <div className={styles.narrow}>
               <ErrorState
                 variant="banner"
                 message="Couldn’t load your activity"
                 description="Check your connection and try again."
-                action={{ label: 'Try again', onClick: () => {} }}
+                action={{ label: 'Try Again', onClick: () => {} }}
               />
             </div>
           </Specimen>
 
           <Specimen
-            label="404, default headline"
-            note="The 404 variant renders its own h1, so two of them on this page is a document-outline artifact of the showcase, not of the component. It declares no main landmark on purpose — the app shell owns that."
+            label="404, Default Headline"
+            note="A whole-page state: on its own route the headline is the page's one headline. Here it is told to be a lower-level heading, because this page already has one."
           >
             <ErrorState
               variant="404"
+              headlineAs="h3"
               message="There's no shop at this address. It may have been renamed, or the owner has closed it."
               description="Have a look at what else is for sale in the meantime."
-              action={{ label: 'Browse listings', href: '/' }}
+              action={{ label: 'Browse Listings', href: '/' }}
             />
           </Specimen>
 
           <Specimen
-            label="404, overridden headline and glyph"
+            label="404, Overridden Headline and Doodle"
             note="What both error boundaries render. Beside the one above it shows the two CTA forms: a Link you can open in a new tab, and a Button that acts. They look identical and are not."
           >
             <ErrorState
               variant="404"
-              icon={<HiOutlineExclamationCircle />}
+              headlineAs="h3"
+              icon={<SnappedDoodle />}
               headline="Something snapped."
               message="This page didn't load, and that's on our end rather than yours."
               description="Try it again — if it keeps happening, give it a few minutes."
-              action={{ label: 'Try again', onClick: () => {} }}
+              action={{ label: 'Try Again', onClick: () => {} }}
             />
           </Specimen>
         </Card>
 
         <Card label="EmptyState">
-          <Specimen label="Full anatomy — icon, message, description, link CTA">
+          <Specimen label="Full Anatomy — Doodle, Message, Description, Link CTA">
             <EmptyState
-              icon={<HiOutlineSearchCircle />}
-              message='Nothing turned up for "okuma"'
+              icon={<SearchDoodle />}
+              message='Nothing Turned Up for "okuma"'
               description={'Try a broader term — "reel" finds more than a model number.'}
-              ctaLabel="Browse all listings"
+              ctaLabel="Browse All Listings"
               ctaHref="/"
             />
           </Specimen>
           <Specimen
             label="Acting CTA"
-            note="Visually identical to the one above and semantically different: this is a Button, that was a Link. Pass the glyph bare — the component sizes and dims it."
+            note="Visually identical to the one above and semantically different: this is a Button, that was a Link. Pass the doodle bare: the component sizes it and sets its line weight."
           >
             <EmptyState
-              icon={<HiOutlineEmojiSad />}
+              icon={<FiltersDoodle />}
               message="No listings match these filters"
               description="Widening the price range usually turns something up."
-              ctaLabel="Clear all filters"
+              ctaLabel="Clear All Filters"
               onCtaClick={() => {}}
             />
           </Specimen>
-          <Specimen label="Bare — no CTA">
+          <Specimen label="Bare — No CTA">
             <EmptyState
-              icon={<HiOutlineCheckCircle />}
-              message="All caught up"
+              icon={<DoneDoodle />}
+              message="All Caught Up"
               description="New activity on your listings, offers and orders will show up here."
             />
+          </Specimen>
+          <Specimen
+            label="Compact"
+            note="The smaller density, for an empty panel inside a dashboard page where the full-size one would shout."
+          >
+            <EmptyState
+              compact
+              icon={<SavedDoodle />}
+              message="Nothing Saved Yet"
+              description="Tap the heart on a listing and it is kept here."
+              ctaLabel="Browse Gear"
+              ctaHref="#feedback"
+            />
+          </Specimen>
+        </Card>
+
+        <Card label="Doodles">
+          <Specimen
+            label="Every Drawing, by Import Name"
+            note="The illustration of an empty, finished, missing or failed state, in the same hand as the category drawings. One drawing per meaning; import each by name so a page ships only the ones it shows."
+          >
+            <DoodleShowcase />
+          </Specimen>
+        </Card>
+
+        <Card label="Spinner">
+          <Specimen
+            label="Three Sizes"
+            note="For a wait with no shape to hold (a button that is working, a panel that is checking something). A page or a list that is loading uses a Skeleton instead, so nothing jumps when the content arrives."
+          >
+            <div className={styles.componentRow}>
+              <Spinner size="sm" label="Loading" />
+              <Spinner size="md" label="Loading" />
+              <Spinner size="lg" label="Loading" />
+            </div>
           </Specimen>
         </Card>
 
@@ -1634,7 +1463,7 @@ export default function ComponentShowcase() {
               <div className={styles.stackTight}>
                 <div className={styles.componentRow}>
                   <SkeletonCircle size="touch" />
-                  <div className={styles.panelWidth}>
+                  <div className={styles.skeletonLines}>
                     <SkeletonText width="70%" size="lg" />
                     <SkeletonText width="45%" size="sm" />
                   </div>
@@ -1649,8 +1478,11 @@ export default function ComponentShowcase() {
           </Specimen>
         </Card>
 
-        <Card label="Pill, condition badge, verification badge, member badge">
-          <Specimen label="Pill — all fourteen">
+        <Card label="Pill and ConditionBadge">
+          <Specimen
+            label={`Pill: All ${PILL_COLORS.length} Colors`}
+            note="The flat chip: a status, a tag, a count. Uppercase, one line, never a control."
+          >
             <div className={styles.pillRow}>
               {PILL_COLORS.map((color) => (
                 <Pill key={color} color={color}>
@@ -1661,71 +1493,28 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="ConditionBadge — all six tiers"
+            label="ConditionBadge — All Six Tiers"
             note="Six hues, each a pale tint with dark ink of the same hue. The DS ships four; six were kept because condition is the most-scanned attribute on a used-gear listing, and every tier's ink clears 4.5:1 against its own tint. Click one for the tier description."
           >
-            <div className={styles.pillRow}>
-              {CONDITION_TIERS.map((tier) => (
-                <ConditionBadge key={tier.value} condition={tier.value} size="sm" />
-              ))}
-            </div>
-            <div className={styles.pillRow}>
-              {CONDITION_TIERS.map((tier) => (
-                <ConditionBadge key={tier.value} condition={tier.value} size="md" />
-              ))}
-            </div>
-          </Specimen>
-
-          <Specimen
-            label="VerificationBadge — all five"
-            note="Three saturated fills carrying white text, and two tinted chips — a pale ground with dark ink of the same hue, the treatment approved for condition badges. The orange badge was white on an accent-500 fill at 3.03:1; it is now accent-800 on accent-100 at 6.28:1. Shown on --surface-overlay, the ground the two pale chips' edges are tuned against."
-          >
-            <div className={`${styles.groundOverlay} ${styles.pillRow}`}>
-              <VerificationBadge
-                type="trusted"
-                label="Trusted Seller"
-                variant="success"
-                icon={<HiShieldCheck />}
-              />
-              <VerificationBadge
-                type="tournament"
-                label="Tournament Angler"
-                variant="green"
-                icon={<HiShieldCheck />}
-              />
-              <VerificationBadge
-                type="maker"
-                label="Verified Maker"
-                variant="orange"
-                icon={<HiShieldCheck />}
-              />
-              <VerificationBadge
-                type="top"
-                label="Top Seller"
-                variant="maroon"
-                icon={<HiShieldCheck />}
-              />
-              <VerificationBadge
-                type="fly"
-                label="Fly Tier"
-                variant="neutral"
-                icon={<HiShieldCheck />}
-              />
-            </div>
-          </Specimen>
-
-          <Specimen label="MemberBadge — earned and unearned">
-            <div className={styles.pillRow}>
-              <MemberBadge name="Early Adopter" icon="🎣" earned />
-              <MemberBadge name="Top Seller" icon="⭐" earned={false} />
+            <div className={styles.stack}>
+              <div className={styles.pillRow}>
+                {CONDITION_TIERS.map((tier) => (
+                  <ConditionBadge key={tier.value} condition={tier.value} size="sm" />
+                ))}
+              </div>
+              <div className={styles.pillRow}>
+                {CONDITION_TIERS.map((tier) => (
+                  <ConditionBadge key={tier.value} condition={tier.value} size="md" />
+                ))}
+              </div>
             </div>
           </Specimen>
         </Card>
 
         <Card label="RatingDisplay">
           <Specimen
-            label="Averages, counts and the empty state"
-            note="There is no reviews feature yet — no table, no rows — so this component is here for its geometry, not because anything feeds it. Do not wire it onto a listing card until the data exists."
+            label="Averages, Counts and the Empty State"
+            note="Fed by buyer reviews: one per completed order. It sits on a member's profile, the seller strip of a listing and the reviews block. The last row is a seller with no reviews yet."
           >
             <div className={styles.stackTight}>
               <RatingDisplay average={4.9} count={327} />
@@ -1738,7 +1527,7 @@ export default function ComponentShowcase() {
 
         <Card label="SellerLine">
           <Specimen
-            label="Member, shop, truncation, and nothing"
+            label="Member, Shop, Truncation, and Nothing"
             note="The line is neutral-700, not the DS's neutral-500, which fails 4.5:1 at this size. The fourth row is a SellerLine with no seller: it renders nothing at all, and that is the designed behavior rather than a bug."
           >
             <div className={styles.stackTight}>
@@ -1768,7 +1557,7 @@ export default function ComponentShowcase() {
 
         <Card label="DateTimeDisplay">
           <Specimen
-            label="Six formats"
+            label="Six Formats"
             note="The verb is not baked in — it comes from the prefix. The elapsed countdown renders 'Expired' and drops the prefix on purpose."
           >
             <div className={`${styles.groundRaised} ${styles.stackTight}`}>
@@ -1799,23 +1588,9 @@ export default function ComponentShowcase() {
           </Specimen>
         </Card>
 
-        <Card label="LocationChip">
-          <Specimen
-            label="Three variants, plus the prefix escape hatch"
-            note="The pill variant is the one case where the chip's text sits on its own fill rather than the page ground. The pickup variant supplies its own 'Local pickup — ' prefix, so a caller never types it; pass prefix='' to suppress a default."
-          >
-            <div className={styles.componentRow}>
-              <LocationChip location="Ships from Tennessee" />
-              <LocationChip location="Tennessee, USA" variant="pill" />
-              <LocationChip location="Nashville, TN" variant="pickup" />
-              <LocationChip location="Tennessee" prefix="Ships from " />
-            </div>
-          </Specimen>
-        </Card>
-
         <Card label="NotificationRow">
           <Specimen
-            label="Unread and read"
+            label="Unread and Read"
             note="Unread carries a 4px accent left edge, a semibold title and a dot; read carries none of the three. The whole row is one native button — tab to it for the focus ring."
           >
             <div className={styles.groundRaised}>
@@ -1839,7 +1614,7 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="All eleven types"
+            label="All Eleven Types"
             note="Each circle is a distinct token pairing, and this is the only place all eleven render at once."
           >
             <div className={styles.groundRaised}>
@@ -1858,7 +1633,7 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="Long content, no body, and the clock's ladder"
+            label="Long Content, No Body, and the Clock's Ladder"
             note="Titles and descriptions ellipsize on one line each in a narrow column; a null description drops the second line entirely."
           >
             <div className={`${styles.groundRaised} ${styles.narrow}`}>
@@ -1891,31 +1666,31 @@ export default function ComponentShowcase() {
         </Card>
 
         <Card label="SettingsRow, PageHeader, ProgressBar, Stepper, Divider">
-          <Specimen label="SettingsRow — three types">
+          <Specimen label="SettingsRow — Three Types">
             <SettingsRow
-              label="Push notifications"
+              label="Push Notifications"
               type="toggle"
               checked={settingsToggle}
               onChange={setSettingsToggle}
             />
-            <SettingsRow label="Account settings" type="nav" onClick={() => {}} />
-            <SettingsRow label="Member since" type="display" value="March 2024" />
+            <SettingsRow label="Account Settings" type="nav" onClick={() => {}} />
+            <SettingsRow label="Member Since" type="display" value="March 2024" />
           </Specimen>
 
           <Specimen label="PageHeader">
-            <PageHeader title="Listing details" onBack={() => {}} titleAs="p" as="div" />
+            <PageHeader title="Listing Details" onBack={() => {}} titleAs="p" as="div" />
           </Specimen>
 
           <Specimen label="ProgressBar">
-            <ProgressBar value={3} max={5} label="Listing progress" showPercentage />
+            <ProgressBar value={3} max={5} label="Listing Progress" showPercentage />
           </Specimen>
 
           <Specimen
-            label="Stepper — labeled, mid-flow"
+            label="Stepper — Labeled, Mid-Flow"
             note="Labels are absent below md and appear at md by design. The visual circle is 28px (32px at md) and its hit area is 44px, so the buttons measure larger than they look."
           >
             <Stepper
-              ariaLabel="Listing progress"
+              ariaLabel="Listing Progress"
               current={3}
               steps={[
                 { label: 'Photos' },
@@ -1929,11 +1704,11 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="Stepper — with a skipped step"
+            label="Stepper — With a Skipped Step"
             note="Step 5 sits behind the current step and still reads as skipped: a dashed ring, not a filled circle."
           >
             <Stepper
-              ariaLabel="Listing progress"
+              ariaLabel="Listing Progress"
               current={6}
               steps={[
                 { label: 'Photos' },
@@ -1947,12 +1722,12 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="Stepper — clickable (edit wizard)"
+            label="Stepper — Clickable (Edit Wizard)"
             note="Every non-current circle becomes a 44x44 button; tab through it for the focus ring."
           >
             <div className={styles.groundOverlay}>
               <Stepper
-                ariaLabel="Listing progress"
+                ariaLabel="Listing Progress"
                 current={4}
                 onStepClick={() => {}}
                 steps={[
@@ -1967,17 +1742,17 @@ export default function ComponentShowcase() {
             </div>
           </Specimen>
 
-          <Specimen label="Stepper — unlabeled (onboarding)">
-            <Stepper ariaLabel="Onboarding progress" current={2} steps={[{}, {}, {}, {}]} />
+          <Specimen label="Stepper — Unlabeled (Onboarding)">
+            <Stepper ariaLabel="Onboarding Progress" current={2} steps={[{}, {}, {}, {}]} />
           </Specimen>
 
-          <Specimen label="Divider — plain, labeled, vertical">
-            <div className={styles.panelWidth}>
+          <Specimen label="Divider — Plain, Labeled, Vertical">
+            <div className={styles.formWidth}>
               <p className={styles.specimenNote}>Everything above the rule.</p>
               <Divider />
               <p className={styles.specimenNote}>Everything below it.</p>
-              <Divider label="Or continue with" />
-              <Divider label="Shipping and returns" />
+              <Divider label="Or Continue With" />
+              <Divider label="Shipping and Returns" />
               <div className={styles.statRow}>
                 <div className={styles.statBlock}>
                   <div className={styles.statValue}>327</div>
@@ -2000,10 +1775,10 @@ export default function ComponentShowcase() {
 
         <Card label="CollapsibleCard">
           <Specimen
-            label="card variant"
+            label="Card Variant"
             note="Collapsed panels are visibility: hidden, so their controls leave the tab order rather than merely being clipped — tab past a closed section to see it. The whole thing goes still under prefers-reduced-motion."
           >
-            <CollapsibleCard title="Fishing identity" defaultExpanded>
+            <CollapsibleCard title="Fishing Identity" defaultExpanded>
               <p className={styles.specimenNote}>
                 Bass and trout, mostly. Twelve years at it, and the last four of them chasing
                 smallmouth on the Caney Fork.
@@ -2012,7 +1787,7 @@ export default function ComponentShowcase() {
           </Specimen>
 
           <Specimen
-            label="flat variant, stacked"
+            label="Flat Variant, Stacked"
             note="A lone flat card hides the point: stacked, their border-bottoms read as one hairline-separated list. That is the DS accordion."
           >
             <div className={styles.groundOverlay}>
@@ -2037,8 +1812,8 @@ export default function ComponentShowcase() {
 
         <Card label="Grid">
           <Specimen
-            label='preset="listings" — the DS browse grid'
-            note="Two up on a phone, three from 768px, four from 1024px, an 8px gutter at every width, uncapped tracks. This is what browse, search, category and watchlist render. ListingGrid is this preset."
+            label='preset="listings" — The DS Browse Grid'
+            note="Two up on a phone, three from 768px, four from 1024px, with an 8px gutter at every width. This is what search, category, shop, member and Saved render; ListingGrid is this preset. Home uses the wider `listings-wide`, which adds a fifth column from 1536px."
           >
             <Grid preset="listings">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -2049,8 +1824,8 @@ export default function ComponentShowcase() {
             </Grid>
           </Specimen>
           <Specimen
-            label="Legacy column API"
-            note="One up below 768px, then N. The registration form and the home page use this; showing it beside the preset makes the remaining home-vs-browse disagreement visible rather than hidden."
+            label="By Column Count"
+            note="One column below 768px, then the number asked for. For forms: the registration form puts first and last name side by side with it."
           >
             <Grid columns={4}>
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -2074,31 +1849,29 @@ export default function ComponentShowcase() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════
-          06 — Overlays
+          07 — Overlays
           ════════════════════════════════════════════════════════════ */}
-      <section id="overlays" className={styles.section}>
-        <div className={styles.sectionNumber}>06 — Overlays</div>
-        <h2 className={styles.sectionTitle}>Overlays</h2>
-        <p className={styles.sectionDesc}>
+      <section id="overlays" className={styles.section} aria-labelledby="overlays-title">
+        <SectionHead number="07" group="Overlays" title="Overlays" id="overlays-title">
           Every overlay portals into <code>#modal-root</code> and renders nothing until it opens, so
           each one has a trigger rather than an always-on specimen — and the trigger doubles as the
           focus-restoration target worth checking. The choice between a centered modal and a bottom
           sheet is a product decision, not a skin: on a phone they are different interactions.
-        </p>
+        </SectionHead>
 
         <Card label="Modal">
           <div className={styles.buttonRow}>
             <Button variant="secondary" outline onClick={open('modal-titled')}>
-              Titled (default)
+              Titled (Default)
             </Button>
             <Button variant="secondary" outline onClick={open('modal-untitled')}>
-              Untitled — existing call sites
+              Untitled — Existing Call Sites
             </Button>
             <Button variant="secondary" outline onClick={open('modal-alert')}>
-              Destructive confirm
+              Destructive Confirm
             </Button>
             <Button variant="secondary" outline onClick={open('modal-long')}>
-              Long content
+              Long Content
             </Button>
           </div>
           <p className={styles.specimenNote}>
@@ -2113,10 +1886,10 @@ export default function ComponentShowcase() {
         <Card label="ConfirmationDialog">
           <div className={styles.buttonRow}>
             <Button variant="secondary" outline onClick={open('confirm-default')}>
-              Default confirm
+              Default Confirm
             </Button>
             <Button variant="danger" outline onClick={open('confirm-destructive')}>
-              Destructive confirm
+              Destructive Confirm
             </Button>
           </div>
           <p className={styles.specimenNote}>
@@ -2130,30 +1903,30 @@ export default function ComponentShowcase() {
         <Card label="BottomSheet">
           <div className={styles.buttonRow}>
             <Button variant="secondary" outline onClick={open('sheet-plain')}>
-              Content only
+              Content Only
             </Button>
             <Button variant="secondary" outline onClick={open('sheet-cta')}>
               With a CTA
             </Button>
             <Button variant="secondary" outline onClick={open('sheet-long')}>
-              Long content
+              Long Content
             </Button>
           </div>
           <p className={styles.specimenNote}>
-            36x4px sand handle, 17px semibold title, 24px top corners, and a Close button at its
-            44px tap target. The CTA sheet is the one that proves the fix: its footer button must
-            render as the shared Button&apos;s 999px primary pill at the lg height. If it ever comes
-            back as a 10px rectangle, the hand-roll has returned. Closed, the sheet stays in the
-            DOM, inert and hidden — children keep their form state and Tab never reaches inside. At
-            md it centers at --width-modal instead of going edge to edge, and the slide-up is
-            canceled outright, not run fast, under prefers-reduced-motion.
+            A 36x4px handle, a 17px semibold title, 24px top corners, and a Close button at its 44px
+            tap target. The CTA sheet is the one that proves the fix: its footer button must render
+            as the shared Button&apos;s 999px primary pill at the lg height. If it ever comes back
+            as a 10px rectangle, the hand-roll has returned. Closed, the sheet stays in the DOM,
+            inert and hidden — children keep their form state and Tab never reaches inside. At md it
+            centers at --width-modal instead of going edge to edge, and the slide-up is canceled
+            outright, not run fast, under prefers-reduced-motion.
           </p>
         </Card>
 
         <Card label="SlidePanel">
           <div className={styles.buttonRow}>
             <Button variant="secondary" outline onClick={open('panel')}>
-              Open the side panel
+              Open the Side Panel
             </Button>
           </div>
           <p className={styles.specimenNote}>
@@ -2167,16 +1940,16 @@ export default function ComponentShowcase() {
         <Card label="PhotoViewer">
           <div className={styles.buttonRow}>
             <Button variant="secondary" outline onClick={open('viewer-multi')}>
-              Four photos
+              Four Photos
             </Button>
             <Button variant="secondary" outline onClick={open('viewer-single')}>
-              One photo
+              One Photo
             </Button>
             <Button variant="secondary" outline onClick={open('viewer-mid')}>
-              Open on photo 3
+              Open on Photo 3
             </Button>
             <Button variant="secondary" outline onClick={open('viewer-captions')}>
-              With captions
+              With Captions
             </Button>
           </div>
           <p className={styles.specimenNote}>
@@ -2186,13 +1959,13 @@ export default function ComponentShowcase() {
             counter politely. Tab order inside is Close → Previous → Next, trapped. It paints a
             near-black full-bleed scrim at --z-1050 and covers this page while open — that is
             correct, it is a full-screen takeover, and its white glyphs sit on that scrim rather
-            than on the sand ground.
+            than on the page ground.
           </p>
         </Card>
 
         {mounted && (
           <>
-            <Modal isOpen={overlay === 'modal-titled'} onClose={close} title="Report this listing">
+            <Modal isOpen={overlay === 'modal-titled'} onClose={close} title="Report This Listing">
               <p className={styles.dialogBody}>
                 Tell us what&apos;s wrong with it. Reports are private — the seller is not told who
                 sent one.
@@ -2201,7 +1974,7 @@ export default function ComponentShowcase() {
                 <Button variant="secondary" outline onClick={close}>
                   Cancel
                 </Button>
-                <Button onClick={close}>Send report</Button>
+                <Button onClick={close}>Send Report</Button>
               </div>
             </Modal>
 
@@ -2211,7 +1984,7 @@ export default function ComponentShowcase() {
               ariaLabelledBy="demo-untitled-heading"
             >
               <h2 id="demo-untitled-heading" className={styles.dialogHeading}>
-                A caller-supplied heading
+                A Caller-Supplied Heading
               </h2>
               <p className={styles.dialogBody}>
                 The untitled fallback still reserves the close button&apos;s footprint, so a
@@ -2233,15 +2006,15 @@ export default function ComponentShowcase() {
               </p>
               <div className={styles.dialogActions}>
                 <Button variant="secondary" outline onClick={close}>
-                  Keep it
+                  Keep It
                 </Button>
                 <Button variant="danger" onClick={close}>
-                  Delete it
+                  Delete It
                 </Button>
               </div>
             </Modal>
 
-            <Modal isOpen={overlay === 'modal-long'} onClose={close} title="Shipping and returns">
+            <Modal isOpen={overlay === 'modal-long'} onClose={close} title="Shipping and Returns">
               {[
                 'Ship within three business days of payment. The clock starts when the order lands, not when you see it.',
                 'Rods travel in a tube. A rod in a box arrives as two rods, and the claim is yours to file.',
@@ -2256,7 +2029,7 @@ export default function ComponentShowcase() {
                   {line}
                 </p>
               ))}
-              <Button onClick={close}>Got it</Button>
+              <Button onClick={close}>Got It</Button>
             </Modal>
 
             <ConfirmationDialog
@@ -2265,7 +2038,7 @@ export default function ComponentShowcase() {
               onConfirm={close}
               title="Publish this listing?"
               message="It goes live straight away and shows up in browse within a minute or two."
-              confirmLabel="Publish it"
+              confirmLabel="Publish It"
             />
 
             <ConfirmationDialog
@@ -2274,17 +2047,17 @@ export default function ComponentShowcase() {
               onConfirm={close}
               title="Delete this draft?"
               message="The photos go with it. There is no undo."
-              confirmLabel="Delete it"
-              cancelLabel="Keep it"
+              confirmLabel="Delete It"
+              cancelLabel="Keep It"
               variant="destructive"
             />
 
-            <BottomSheet title="Sort by" isOpen={overlay === 'sheet-plain'} onClose={close}>
+            <BottomSheet title="Sort By" isOpen={overlay === 'sheet-plain'} onClose={close}>
               <ul className={styles.sheetList}>
-                <li className={styles.sheetListItem}>Newest first</li>
-                <li className={styles.sheetListItem}>Price, low to high</li>
-                <li className={styles.sheetListItem}>Price, high to low</li>
-                <li className={styles.sheetListItem}>Most watched</li>
+                <li className={styles.sheetListItem}>Newest First</li>
+                <li className={styles.sheetListItem}>Price, Low to High</li>
+                <li className={styles.sheetListItem}>Price, High to Low</li>
+                <li className={styles.sheetListItem}>Most Watched</li>
               </ul>
             </BottomSheet>
 
@@ -2292,16 +2065,16 @@ export default function ComponentShowcase() {
               title="Filters"
               isOpen={overlay === 'sheet-cta'}
               onClose={close}
-              cta={{ label: 'Apply filters', onClick: close }}
+              cta={{ label: 'Apply Filters', onClick: close }}
             >
               <div className={styles.stackTight}>
-                <Checkbox name="sheet-free-shipping" label="Free shipping" defaultChecked />
-                <Checkbox name="sheet-pickup" label="Local pickup available" />
-                <Checkbox name="sheet-shops" label="Shops only" />
+                <Checkbox name="sheet-free-shipping" label="Free Shipping" defaultChecked />
+                <Checkbox name="sheet-pickup" label="Local Pickup Available" />
+                <Checkbox name="sheet-shops" label="Shops Only" />
               </div>
             </BottomSheet>
 
-            <BottomSheet title="Pick a state" isOpen={overlay === 'sheet-long'} onClose={close}>
+            <BottomSheet title="Pick a State" isOpen={overlay === 'sheet-long'} onClose={close}>
               <ul className={styles.sheetList}>
                 {Array.from({ length: 32 }, (_, i) => (
                   <li key={i} className={styles.sheetListItem}>
@@ -2311,7 +2084,7 @@ export default function ComponentShowcase() {
               </ul>
             </BottomSheet>
 
-            <SlidePanel isOpen={overlay === 'panel'} onClose={close} ariaLabel="Order details">
+            <SlidePanel isOpen={overlay === 'panel'} onClose={close} ariaLabel="Order Details">
               <div className={styles.stack}>
                 <h2 className={styles.dialogHeading}>Order #4821</h2>
                 <p className={styles.dialogBody}>
@@ -2319,7 +2092,7 @@ export default function ComponentShowcase() {
                   for three days after it lands, whichever comes first.
                 </p>
                 <Button variant="secondary" outline onClick={close}>
-                  A focusable control inside the panel
+                  A Focusable Control Inside the Panel
                 </Button>
               </div>
             </SlidePanel>
@@ -2328,92 +2101,50 @@ export default function ComponentShowcase() {
               items={VIEWER_ITEMS}
               isOpen={overlay === 'viewer-multi'}
               onClose={close}
-              label="Photo viewer: St. Croix Mojo Bass"
+              label="Photo Viewer: St. Croix Mojo Bass"
             />
             <PhotoViewer
               items={[VIEWER_ITEMS[0]]}
               isOpen={overlay === 'viewer-single'}
               onClose={close}
-              label="Photo viewer: one photo"
+              label="Photo Viewer: One Photo"
             />
             <PhotoViewer
               items={VIEWER_ITEMS}
               isOpen={overlay === 'viewer-mid'}
               onClose={close}
               initialIndex={2}
-              label="Photo viewer: opened on photo 3"
+              label="Photo Viewer: Opened on Photo 3"
             />
             <PhotoViewer
               items={CAPTIONED_ITEMS}
               isOpen={overlay === 'viewer-captions'}
               onClose={close}
-              label="Photo viewer: with captions"
+              label="Photo Viewer: With Captions"
             />
           </>
         )}
       </section>
 
       {/* ════════════════════════════════════════════════════════════
-          07 — Commerce
+          08 — Commerce
           ════════════════════════════════════════════════════════════ */}
-      <section id="commerce" className={styles.section}>
-        <div className={styles.sectionNumber}>07 — Commerce</div>
-        <h2 className={styles.sectionTitle}>Commerce Components</h2>
-        <p className={styles.sectionDesc}>
-          The components that drive the transaction. The listing card here is the real{' '}
-          <code>ListingCard</code> — the mock that used to sit in this slot hard-coded its condition
-          badge colors, faked the watch button as a glyph, and put the price above the title.
-        </p>
+      <section id="commerce" className={styles.section} aria-labelledby="commerce-title">
+        <SectionHead number="08" group="Commerce" title="Commerce" id="commerce-title">
+          What a listing looks like everywhere it appears, and the pieces around a sale: the card in
+          every layout it has, the seller&apos;s own row with its sold and draft states, price,
+          fees, the specs block and the phone&apos;s purchase bar, then offers, messages and an
+          order&apos;s progress.
+        </SectionHead>
 
-        <Card label="ListingCard">
-          <Specimen
-            label="Three cards in the browse grid"
-            note="Its composition — the 1:1 photo, where the price sits, whether the location line comes back — belongs to SP2. What Phase 0 settled is the seller line: the DS card carries a seller, ours used to carry a location, and the owner chose the seller."
-          >
-            <Grid preset="listings">
-              <ListingCard listing={makeListing()} />
-              <ListingCard
-                listing={makeListing({
-                  id: 'listing-2',
-                  title: 'Shimano Stradic FL 2500',
-                  condition: 'good',
-                  price_cents: 12500,
-                  cover_photo_url: PHOTO_REEL,
-                  listing_photos: [
-                    { id: 'p2', thumbnail_url: PHOTO_REEL, image_url: PHOTO_REEL },
-                  ] as unknown as ListingWithPhotos['listing_photos'],
-                  seller: {
-                    kind: 'shop',
-                    name: 'Tight Lines Tackle Co.',
-                    slug: 'tight-lines',
-                    avatar_url: null,
-                    is_verified: true,
-                  },
-                })}
-              />
-              <ListingCard
-                listing={makeListing({
-                  id: 'listing-3',
-                  title: 'Rapala X-Rap, six-pack',
-                  condition: 'new_with_tags',
-                  price_cents: 4200,
-                  cover_photo_url: PHOTO_LURE,
-                  listing_photos: [
-                    { id: 'p3', thumbnail_url: PHOTO_LURE, image_url: PHOTO_LURE },
-                  ] as unknown as ListingWithPhotos['listing_photos'],
-                  seller: null,
-                })}
-              />
-            </Grid>
-          </Specimen>
-        </Card>
+        <ListingCardShowcase />
 
-        <Card label="ListingRow">
+        <Card label="ListingRow · The Seller's Own Listings">
           <Specimen
-            label="Four states"
-            note="The mobile swipe panel (Edit / Delete) is touch-only and inert until dragged, so it will not appear on a desktop showcase; the overflow menu is its keyboard equivalent. Render this group at 390px — none of its numbers scale with the viewport."
+            label="Live, Just Published with No Views Yet, Sold, and Draft"
+            note="How a seller sees their listings in the dashboard, and where the sold and draft states live. On a phone, swiping a row reveals Edit and Delete; the menu at the end of the row does the same for a mouse or a keyboard."
           >
-            <div className={`${styles.groundPage} ${styles.stack}`}>
+            <div className={styles.stack}>
               <ListingRow
                 listing={makeListing()}
                 onActionsClick={() => {}}
@@ -2446,15 +2177,15 @@ export default function ComponentShowcase() {
 
         <Card label="PriceDisplay">
           <Specimen
-            label="Detail context vs card context"
-            note="Two DS rules, side by side: the main listing price is always near-black at 20px bold; a card price is always orange at 14px semibold. The below-average variant also renders 'or offer' — the DS treats below-average as a signal added to the price, so a below-average listing still takes offers."
+            label="Detail Context vs Card Context"
+            note="The price on a listing page and the price on a card, each plain, with a price drop (the old price struck through), marked below average, and with a watcher count."
           >
             <div className={styles.specimenGrid}>
               <div className={styles.stackTight}>
                 <div className={styles.controlCellLabel}>Detail</div>
                 <PriceDisplay price={14000} />
                 <PriceDisplay price={14000} originalPrice={16000} variant="price-drop" />
-                <PriceDisplay price={14000} variant="below-avg" belowAvgLabel="Below market avg" />
+                <PriceDisplay price={14000} variant="below-avg" belowAvgLabel="Below Market Avg" />
                 <PriceDisplay price={14000} watcherCount={12} />
               </div>
               <div className={styles.stackTight}>
@@ -2469,7 +2200,7 @@ export default function ComponentShowcase() {
                 <PriceDisplay
                   price={14000}
                   variant="below-avg"
-                  belowAvgLabel="Below market avg"
+                  belowAvgLabel="Below Market Avg"
                   context="card"
                 />
                 <PriceDisplay price={14000} watcherCount={12} context="card" />
@@ -2477,7 +2208,7 @@ export default function ComponentShowcase() {
             </div>
           </Specimen>
           <Specimen
-            label="Cents and separators"
+            label="Cents and Separators"
             note="Real cents survive; a whole-dollar price drops the .00; thousands get a separator."
           >
             <div className={styles.componentRow}>
@@ -2488,50 +2219,37 @@ export default function ComponentShowcase() {
           </Specimen>
         </Card>
 
-        <Card label="ConditionTrack">
-          <Specimen
-            label="All six tiers"
-            note="The dots sit ON the rail, centered on it — the DS's own diagram reads as if they hang below it, which is the misreading this component was written to avoid. The fill ends at the center of the active dot, not at a rounded percentage."
-          >
-            <div className={styles.stack}>
-              {CONDITION_TIERS.map((tier) => (
-                <ConditionTrack key={tier.value} condition={tier.value} />
-              ))}
-            </div>
-          </Specimen>
-        </Card>
-
         <Card label="FeeCalculator">
-          <Specimen label="Static breakdown — what a seller sees mid-wizard">
+          <Specimen label="Static Breakdown — What a Seller Sees Mid-Wizard">
             <FeeCalculator price={14000} feeRate={0.045} />
           </Specimen>
           <Specimen
-            label="Tiered fee, the real one"
-            note="No feeRate, so it uses calculateFee: $0.99 on a $10 listing, hinted at 9.9%. This is the variant that proves the /sell math survived the merge."
+            label="Tiered Fee, the Real One"
+            note="With no rate passed in, it works the fee out the way a real sale does: $0.99 on a $10 listing, shown as 9.9%."
           >
             <FeeCalculator price={1000} />
           </Specimen>
-          <Specimen label="Shop rate — adds the info note">
+          <Specimen label="Shop Rate — Adds the Info Note">
             <FeeCalculator price={14000} feeRate={0.045} isShop />
           </Specimen>
           <Specimen
-            label="Editable, with a heading"
+            label="Editable, with a Heading"
             note="Type into it to exercise the aria-live payout region; leave it empty to see the placeholder line."
           >
             <FeeCalculator
               editable
-              title="See what you keep"
+              title="See What You Keep"
               description="Enter your listing price to see the exact fee and your payout."
             />
           </Specimen>
           <Specimen
-            label="The full /sell composition"
+            label="The Full /sell Composition"
             note="Before a price is entered the competitors fall back to ~13.25% / ~10%, and Nessi to 'as low as 6%'."
           >
             <FeeCalculator
               editable
               comparison
-              title="See what you keep"
+              title="See What You Keep"
               description="Enter your listing price to see the exact fee and your payout."
             />
           </Specimen>
@@ -2539,7 +2257,7 @@ export default function ComponentShowcase() {
 
         <Card label="WatchButton">
           <Specimen
-            label="Over a light photo and a dark one"
+            label="Over a Light Photo and a Dark One"
             note="This is an on-photo control, not a chrome one: a frosted disc with a white heart, and one of the three sanctioned white fills. It is live — it calls useAuth, useWatchStatus and useWatchToggle — so signed out it will refuse the toggle and say so. Hover darkens the ground and scales it 1.06; focus draws a white ring with a green glow."
           >
             <div className={styles.componentRow}>
@@ -2567,154 +2285,70 @@ export default function ComponentShowcase() {
           </Specimen>
         </Card>
 
-        <Card label="SellerCard">
+        <Card label="ProductSpecs">
           <Specimen
-            label="Member and shop"
-            note="Zero consumers today — it is here so the next surface that needs a seller block finds one instead of building a seventh."
+            label="A Full Listing: Tiles, Then the Basics Beside the Place"
+            note="Up to six tiles for the specs a buyer of the category decides on, then the rest under plain headings, two groups side by side from md. The tiles hold every spec here, so the list does not repeat them. Brand and category link into search."
           >
-            <div className={styles.specimenGrid}>
-              <SellerCard
-                name="Nicholas Dobbs"
-                href="/"
-                meta={['Nashville, TN', 'Member since 2023']}
-                trust={['327 sales', 'Usually replies in 2 hrs']}
-                actionLabel="Message"
-                onAction={() => {}}
-              />
-              <SellerCard
-                name="Tight Lines Tackle Co."
-                href="/"
-                isShop
-                meta={['Nashville, TN']}
-                trust={['1,204 sales', 'Ships same day']}
-                actionLabel="Follow"
-                onAction={() => {}}
-              />
-            </div>
+            <ProductSpecs
+              headingId="specimen-specs-full"
+              listing={{
+                brand: 'Shimano',
+                model: 'Stradic FL 2500HG',
+                category: 'reels',
+                condition: 'like_new',
+                attributes: {
+                  reel_type: 'Spinning',
+                  size: '2500',
+                  hand: 'Switchable',
+                  gear_ratio: '6.0',
+                  max_drag_lb: 24,
+                },
+                location_city: 'Duluth',
+                location_state: 'MN',
+                shipping_paid_by: 'buyer',
+                local_pickup: true,
+              }}
+            />
+          </Specimen>
+          <Specimen
+            label="A Sparse Listing: No Tiles, the Specs in the List"
+            note="With fewer than three of the category's highlights the tile layer is left out and the specs take the right column as their own group."
+          >
+            <ProductSpecs
+              headingId="specimen-specs-sparse"
+              listing={{
+                brand: null,
+                model: null,
+                category: 'rods',
+                condition: 'good',
+                attributes: { rod_type: 'Fly', length_ft: 9 },
+                location_city: null,
+                location_state: 'MT',
+                shipping_paid_by: 'seller',
+                local_pickup: false,
+              }}
+            />
           </Specimen>
         </Card>
 
-        <Card label="TrustStatRow">
+        <Card label="StickyBuyBar · The Phone's Purchase Bar">
           <Specimen
-            label="A half star, and a whole one"
-            note="Stats are separated by the shared Divider's vertical variant — the DS's 1px x 32px sand rule — not by a local gray one. A half star is now half a star: the silhouette carries the fraction, so the fill can be a properly contrasting accent rather than a 1.88:1 tint."
+            label="Not Shown Here, on Purpose"
+            note="On a listing page below 1024px this bar floats at the thumb whenever the page's own button has scrolled out of reach: the photo, the price, one line of context and the one action (Add to Cart for a buyer, Edit Listing for the seller). It cannot be shown honestly on this page. It is fixed to the bottom of the screen, exactly where this page's own tab bar sits, and a listing page has no tab bar. Open any listing on a phone and scroll past its Add to Cart button to see the real one."
           >
-            <div className={styles.stack}>
-              <TrustStatRow
-                sellerName="Kyle Holloway"
-                rating={4.5}
-                salesCount={327}
-                responseTime="Ships in 24h"
-                joinedDate="2023-06-15"
-                onMessage={() => {}}
-              />
-              <TrustStatRow
-                sellerName="Marcus Tran"
-                rating={3}
-                salesCount={41}
-                responseTime="Replies in 2 days"
-                joinedDate="2025-01-04"
-              />
-            </div>
+            <AppLink href="/search" icon={<HiArrowRight />}>
+              Pick a Listing in Browse
+            </AppLink>
           </Specimen>
         </Card>
 
-        <Card label="SpecTable, ShippingRateCard, CategoryTile, FilterChip">
-          <div className={styles.commerceGrid}>
-            <Specimen label="SpecTable">
-              <SpecTable
-                specs={[
-                  { key: 'Gear ratio', value: '6.0:1' },
-                  { key: 'Weight', value: '7.9 oz' },
-                  { key: 'Max drag', value: '24 lb' },
-                  { key: 'Bearings', value: '7+1 BB' },
-                  { key: 'Line capacity', value: '10lb / 120yd' },
-                ]}
-              />
-            </Specimen>
-            <Specimen label="ShippingRateCard — selected, unselected, free">
-              <div className={styles.stackTight}>
-                <ShippingRateCard
-                  carrier="USPS"
-                  service="Priority Mail"
-                  price={895}
-                  eta="2-3 days"
-                  isSelected
-                  onSelect={() => {}}
-                />
-                <ShippingRateCard
-                  carrier="UPS"
-                  service="Ground"
-                  price={1250}
-                  eta="5-7 days"
-                  isSelected={false}
-                  onSelect={() => {}}
-                />
-                <ShippingRateCard
-                  carrier="FedEx"
-                  service="Ground"
-                  price={0}
-                  eta="5-7 days"
-                  isSelected={false}
-                  isFree
-                  onSelect={() => {}}
-                />
-              </div>
-            </Specimen>
-          </div>
-          <div className={styles.commerceGrid}>
-            <Specimen label="CategoryTile">
-              <Grid columns={3} gap="sm">
-                <CategoryTile name="Reels" image={PHOTO_REEL} href="/" />
-                <CategoryTile name="Rods" image={PHOTO_ROD} href="/" />
-                <CategoryTile name="Lures" image={PHOTO_LURE} href="/" />
-              </Grid>
-            </Specimen>
-            <Specimen label="FilterChip — a removable applied filter">
-              <div className={styles.pillRow}>
-                <FilterChip label="Rods" onRemove={() => {}} />
-                <FilterChip label="Like new" onRemove={() => {}} />
-                <FilterChip label="$50 – $400" onRemove={() => {}} />
-                <FilterChip label="Free shipping" onRemove={() => {}} />
-              </div>
-            </Specimen>
-          </div>
-        </Card>
-
-        <Card label="FilterPanel">
+        <Card label="Offers, Messages and an Order's Progress">
           <Specimen
-            label="Desktop column"
-            note="At lg it is this static column; below lg the same component becomes a full-screen overlay with its own focus trap, opened by the browse page's Filters button."
+            label="OfferBubble"
+            note="An offer as it appears in a conversation, with the saving worked out and a clock that counts down."
           >
-            <div className={styles.panelWidth}>
-              <FilterPanel
-                filters={DEMO_FILTERS}
-                onFilterChange={() => {}}
-                onClearAll={() => {}}
-                activeFilterCount={4}
-                resultCount={284}
-                isOpen
-                isMobileOpen={false}
-                onMobileClose={() => {}}
-              />
-            </div>
-          </Specimen>
-        </Card>
-
-        <Card label="Offers and messaging">
-          <div className={styles.commerceGrid}>
-            <Specimen label="OfferUI">
-              <OfferUI
-                amount={12000}
-                originalPrice={14000}
-                expiresAt={DEMO_TOMORROW}
-                status="pending"
-                onAccept={() => {}}
-                onDecline={() => {}}
-                onCounter={() => {}}
-              />
-            </Specimen>
-            <Specimen label="OfferBubble">
+            <div className={styles.formWidth}>
               <OfferBubble
                 amount={12000}
                 originalPrice={14000}
@@ -2724,8 +2358,8 @@ export default function ComponentShowcase() {
                 onCounter={() => {}}
                 onDecline={() => {}}
               />
-            </Specimen>
-          </div>
+            </div>
+          </Specimen>
           <Specimen label="MessageThread">
             <MessageThread
               messages={[
@@ -2775,12 +2409,12 @@ export default function ComponentShowcase() {
           <Specimen label="OrderTimeline">
             <OrderTimeline
               steps={[
-                { label: 'Order placed', timestamp: new Date('2026-03-20T10:00:00Z') },
-                { label: 'Payment confirmed', timestamp: new Date('2026-03-20T10:05:00Z') },
+                { label: 'Order Placed', timestamp: DEMO_3D_AGO },
+                { label: 'Payment Confirmed', timestamp: DEMO_3D_AGO },
                 {
                   label: 'Shipped',
                   description: 'USPS Priority Mail',
-                  timestamp: new Date('2026-03-21T14:00:00Z'),
+                  timestamp: at(-2 * DAY_MS),
                 },
                 { label: 'Delivered' },
               ]}
@@ -2791,283 +2425,178 @@ export default function ComponentShowcase() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════
-          08 — Editorial
+          09 — Browse and filters
           ════════════════════════════════════════════════════════════ */}
-      <section className={styles.editorialSection}>
-        <div className={styles.editorialInner}>
-          <div className={`${styles.sectionNumber} ${styles.sectionNumberDark}`}>
-            08 — Editorial
-          </div>
-          <h2
-            className={`${styles.sectionTitle} ${styles.sectionTitleDark} ${styles.sectionTitleSerif}`}
+      <section id="browse" className={styles.section} aria-labelledby="browse-title">
+        <SectionHead number="09" group="Browse" title="Browse and Filters" id="browse-title">
+          The filter rail and what sits around a page of results. One rail, built from one checkbox
+          list, a two-thumb price slider over a chart of what is for sale, labeled switches, and the
+          category&apos;s own groups (reel type, rod length, brand). Chips above the results say
+          what is applied.
+        </SectionHead>
+        <BrowseShowcase />
+      </section>
+
+      {/* 10 — Page sections, at page width (its own section, outside the 900px column). */}
+      <SectionsShowcase />
+
+      {/* ════════════════════════════════════════════════════════════
+          11 — Dashboard
+          ════════════════════════════════════════════════════════════ */}
+      <section id="dashboard" className={styles.section} aria-labelledby="dashboard-title">
+        <SectionHead number="11" group="Dashboard" title="Dashboard" id="dashboard-title">
+          The account hub&apos;s tiles: a figure with its trend, a shortcut, a small chart, and the
+          card that invites a busy seller to open a shop. The hub itself is shown whole under
+          Navigation.
+        </SectionHead>
+
+        <Card label="KpiStatTile">
+          <Specimen
+            label="Up, Flat and Down"
+            note="The arrow and its color follow the direction; the figure never changes color."
           >
-            The Maker Layer
-          </h2>
-          <p className={`${styles.sectionDesc} ${styles.sectionDescDark}`}>
-            Beyond commerce, Nessi has an editorial dimension. These components use the serif voice
-            and full-bleed imagery to surface the craft behind the gear.
-          </p>
+            <div className={styles.liveComponentsGrid}>
+              <KpiStatTile
+                label="Total Sales"
+                value="$4,280"
+                trend={{ direction: 'up', value: '+12%', period: 'vs last month' }}
+              />
+              <KpiStatTile
+                label="Active Listings"
+                value="23"
+                trend={{ direction: 'flat', value: '0%', period: 'vs last month' }}
+              />
+              <KpiStatTile
+                label="Return Rate"
+                value="1.2%"
+                trend={{ direction: 'down', value: '-0.3%', period: 'vs last month' }}
+              />
+            </div>
+          </Specimen>
+        </Card>
 
-          <div className={styles.editorialQuote}>
-            &quot;Serif lives here — in the editorial moments, the maker stories, the species browse
-            headers. Everywhere else: DM Sans, clean, functional, out of the way.&quot;
-          </div>
+        <Card label="QuickActionCard and Sparkline">
+          <Specimen label="A Shortcut, a Shortcut with a Count, and a Small Chart">
+            <div className={styles.liveComponentsGrid}>
+              <QuickActionCard
+                icon={<HiPlus />}
+                label="New Listing"
+                subtitle="List something for sale"
+                href="#dashboard"
+              />
+              <QuickActionCard
+                icon={<HiInbox />}
+                label="Messages"
+                subtitle="3 unread"
+                badge={3}
+                href="#dashboard"
+              />
+              <div className={styles.liveCard}>
+                <div className={styles.liveCardLabel}>Sparkline</div>
+                <Sparkline data={[12, 18, 14, 22, 28, 24, 30, 26, 32, 36, 28, 34]} />
+              </div>
+            </div>
+          </Specimen>
+        </Card>
 
-          <ol className={styles.editorialList}>
-            <li className={styles.editorialListItem}>
-              <span className={styles.editorialListNum}>01</span>
-              <span className={styles.editorialListText}>
-                <strong>Maker Story Block</strong> — serif headline, pull quote, narrative
-                paragraph. A sanctioned serif moment.
-              </span>
-            </li>
-            <li className={styles.editorialListItem}>
-              <span className={styles.editorialListNum}>02</span>
-              <span className={styles.editorialListText}>
-                <strong>Shop Highlight</strong> — full-bleed hero with an overlay gradient, identity
-                tags, and a three-item preview grid.
-              </span>
-            </li>
-            <li className={styles.editorialListItem}>
-              <span className={styles.editorialListNum}>03</span>
-              <span className={styles.editorialListText}>
-                <strong>Species Browse Row</strong> — horizontal scroll, circular species pills,
-                deep links into filtered browse.
-              </span>
-            </li>
-            <li className={styles.editorialListItem}>
-              <span className={styles.editorialListNum}>04</span>
-              <span className={styles.editorialListText}>
-                <strong>Social Proof Strip</strong> — a green stats band, or a parchment activity
-                line. Trust without clutter.
-              </span>
-            </li>
-            <li className={styles.editorialListItem}>
-              <span className={styles.editorialListNum}>05</span>
-              <span className={styles.editorialListText}>
-                <strong>Recently Sold Ticker</strong> — proof of market activity on a sand surface,
-                with a live green dot.
-              </span>
-            </li>
-          </ol>
-        </div>
+        <Card label="ShopUpgradePrompt">
+          <Specimen label="Shown to a Seller with Enough Listings and Sales to Want a Shop">
+            <ShopUpgradePrompt
+              listingCount={15}
+              totalSales={42}
+              onUpgrade={() => {}}
+              onDismiss={() => {}}
+            />
+          </Specimen>
+        </Card>
       </section>
 
-      <section className={styles.section}>
-        <div className={styles.sectionNumber}>08 — Editorial (live)</div>
-        <h2 className={styles.sectionTitle}>Editorial Components</h2>
-        <p className={styles.sectionDesc}>
-          Four, down from seven. <code>FeaturedListingCard</code>, <code>SocialProofStrip</code> and{' '}
-          <code>SpeciesBrowseRow</code> were retired on 2026-09-09 — each had been through its Phase
-          0 pass and none of them had a surface left to render on. The reasons are in{' '}
-          <code>src/features/editorial/CLAUDE.md</code>; git has the code. Of what remains, only the
-          price-drop banner is a live region — the saved row deliberately is not.
-        </p>
-
-        <Specimen label="PriceDropAlert — banner">
-          <PriceDropAlert
-            variant="banner"
-            itemName="Shimano Stradic FL 2500"
-            oldPrice={16000}
-            newPrice={14000}
-          />
-        </Specimen>
-
-        <Specimen
-          label="PriceDropAlert — saved row"
-          note="With an href, so the 44px link target is visible."
-        >
-          <PriceDropAlert
-            variant="saved-row"
-            itemName={'G. Loomis NRX+ 7′3"'}
-            oldPrice={38000}
-            newPrice={32000}
-            thumbnail={PHOTO_ROD}
-            href="/"
-          />
-        </Specimen>
-
-        <Specimen label="RecentlySoldTicker">
-          <RecentlySoldTicker
-            sales={[
-              {
-                title: 'Shimano Stradic FL 2500',
-                price: 14000,
-                thumbnail: PHOTO_REEL,
-                timeAgo: '2 min ago',
-              },
-              {
-                title: 'G. Loomis NRX+ 7′3"',
-                price: 32000,
-                thumbnail: PHOTO_ROD,
-                timeAgo: '8 min ago',
-              },
-              {
-                title: 'Rapala X-Rap (6-pack)',
-                price: 4200,
-                thumbnail: PHOTO_LURE,
-                timeAgo: '15 min ago',
-              },
-            ]}
-          />
-        </Specimen>
-
-        <Specimen label="MakerStoryBlock">
-          <MakerStoryBlock
-            quote="Every rod I build starts with a conversation about the water."
-            author="Kyle Holloway"
-            shopName="Holloway Custom Rods"
-            image={PHOTO_ROD}
-            narrative="What started as a hobby in a Tennessee garage became a full-time craft. Kyle hand-wraps every guide, selects every blank, and tests each rod on his home waters before it ships."
-            ctaLabel="Visit the shop"
-            ctaHref="/"
-          />
-        </Specimen>
-
-        <Specimen label="ShopHighlight">
-          <ShopHighlight
-            shopName="Holloway Custom Rods"
-            location="Nashville, TN"
-            heroImage={PHOTO_ROD}
-            quote="Built for the people who know their gear. Every rod hand-wrapped in Tennessee."
-            identityTags={['Bass', 'Custom Rods', 'Handmade']}
-            previewItems={[
-              { price: 28000, image: PHOTO_ROD },
-              { price: 22000, image: PHOTO_REEL },
-              { price: 34000, image: PHOTO_LURE },
-            ]}
-            rating={4.9}
-            salesCount={327}
-            shopUrl="/"
-          />
-        </Specimen>
-      </section>
+      {/* The shops directory at full page width (its own section, outside the 900px column). */}
+      <ShopsShowcase />
 
       {/* ════════════════════════════════════════════════════════════
-          09 — Dashboard
+          13 — Principles
           ════════════════════════════════════════════════════════════ */}
-      <section className={styles.section}>
-        <div className={styles.sectionNumber}>09 — Dashboard</div>
-        <h2 className={styles.sectionTitle}>Dashboard Components</h2>
-
-        <div className={styles.liveComponentsGrid}>
-          <KpiStatTile
-            label="Total sales"
-            value="$4,280"
-            trend={{ direction: 'up', value: '+12%', period: 'vs last month' }}
-          />
-          <KpiStatTile
-            label="Active listings"
-            value="23"
-            trend={{ direction: 'flat', value: '0%', period: 'vs last month' }}
-          />
-          <KpiStatTile
-            label="Return rate"
-            value="1.2%"
-            trend={{ direction: 'down', value: '-0.3%', period: 'vs last month' }}
-          />
-        </div>
-
-        <div className={styles.liveComponentsGrid}>
-          <QuickActionCard
-            icon={<HiPlus />}
-            label="New listing"
-            subtitle="List something for sale"
-            href="/dashboard/listings/new"
-          />
-          <QuickActionCard
-            icon={<HiInbox />}
-            label="Messages"
-            subtitle="3 unread"
-            badge={3}
-            href="/dashboard/messages"
-          />
-          <div className={styles.liveCard}>
-            <div className={styles.liveCardLabel}>Sparkline</div>
-            <Sparkline data={[12, 18, 14, 22, 28, 24, 30, 26, 32, 36, 28, 34]} />
-          </div>
-        </div>
-
-        <Specimen label="ShopUpgradePrompt">
-          <ShopUpgradePrompt
-            listingCount={15}
-            totalSales={42}
-            onUpgrade={() => {}}
-            onDismiss={() => {}}
-          />
-        </Specimen>
-      </section>
-
-      {/* ════════════════════════════════════════════════════════════
-          10 — Principles
-          ════════════════════════════════════════════════════════════ */}
-      <section id="principles" className={styles.section}>
-        <div className={styles.sectionNumber}>10 — Principles</div>
-        <h2 className={styles.sectionTitle}>Design Principles</h2>
-        <p className={styles.sectionDesc}>
-          Non-negotiables built into the token layer itself. They cannot be overridden without
-          intentional effort — and that&apos;s the point.
-        </p>
+      <section id="principles" className={styles.section} aria-labelledby="principles-title">
+        <SectionHead number="13" group="Principles" title="Design Principles" id="principles-title">
+          The rules the library is held to. Most are enforced by the stylesheet checks, so breaking
+          one takes deliberate effort.
+        </SectionHead>
 
         <div className={styles.principlesGrid}>
           <div className={styles.principleItem}>
-            <h4>Photo is the card</h4>
+            <h3>Paper, White, and One Band</h3>
             <p>
-              Product cards have no white box. The image is the card. Metadata floats on parchment
-              beneath, and the condition badge overlays the photo corner.
+              The page is Paper. Cards, menus and dialogs are white on it. Oat is the one band
+              color, for the places Nessi explains instead of sells. Nothing invents a fourth
+              ground.
             </p>
           </div>
           <div className={styles.principleItem}>
-            <h4>Serif is rare</h4>
+            <h3>The photo is the card</h3>
             <p>
-              DM Serif Display appears only in editorial sections, the wordmark, and select
-              empty-state headlines. Never on product titles, nav, forms, or prices.
+              A listing card has no box at rest: the photograph is the card, and the title, price
+              and seller sit on the page beneath it. Under the pointer it lifts onto white with a
+              soft shadow.
             </p>
           </div>
           <div className={styles.principleItem}>
-            <h4>No raw white surfaces</h4>
+            <h3>One Shape per Kind of Thing</h3>
             <p>
-              Every surface uses a token: <code>--surface-page</code>, <code>--surface-raised</code>
-              , <code>--surface-overlay</code>, <code>--surface-sunken</code>. White survives as a
-              text and icon color, on the toggle knob, on the carousel controls, and on controls
-              floating over an arbitrary photo.
+              Buttons and chips are pills. Fields and cards share one corner. A page panel has the
+              large one. A shape that disagrees with its neighbors is a bug, not a variant.
             </p>
           </div>
           <div className={styles.principleItem}>
-            <h4>accent-500 fills, accent-800 writes</h4>
+            <h3>The serif names things</h3>
             <p>
-              The brand orange measures 2.33:1 on the page ground. It is unambiguous as a fill and
-              fails as text on every surface in this palette; accent-800 is the first step that
-              still reads as the same orange and passes.
+              DM Serif Display is for the headline of a page or a hero, the wordmark and a
+              maker&apos;s quotation. Never on a card title, navigation, a form or a price.
             </p>
           </div>
           <div className={styles.principleItem}>
-            <h4>Accessibility outranks the DS</h4>
+            <h3>Every value is a token</h3>
             <p>
-              We take the DS&apos;s button shape and reject its heights: 40/32/48 are all below the
-              44px tap-target floor. Where the two disagree, the floor wins.
+              No color, size or shadow is written by hand in a component. Components ask for a role
+              (<code>--surface-raised</code>, <code>--text-secondary</code>) and the token file
+              decides what it is, which is how the whole site moved from Sand to Paper in one place.
             </p>
           </div>
           <div className={styles.principleItem}>
-            <h4>Account isn&apos;t a tab</h4>
+            <h3>accent-500 fills, accent-800 writes</h3>
             <p>
-              The bottom nav serves repeat journeys. Account is a destination, not a loop — it lives
-              top-right as an avatar with an orange notification dot.
+              The brand orange is unmistakable as a fill and too pale to read as text on any ground
+              in this palette. accent-800 is the first step that still reads as the same orange and
+              passes.
             </p>
           </div>
           <div className={styles.principleItem}>
-            <h4>Sell is the throne</h4>
+            <h3>Accessibility outranks the design system</h3>
             <p>
-              The Sell FAB is 48px burnt orange, floats above the nav baseline, and carries no
-              label. Visual weight signals the primary action without competing with navigation.
+              Every control is at least 44px to the touch, every state has a visible focus ring, and
+              body text clears 4.5:1. Where the design system and the floor disagree, the floor
+              wins.
             </p>
           </div>
           <div className={styles.principleItem}>
-            <h4>The reference page never lies</h4>
+            <h3>Two Page Widths</h3>
             <p>
-              Every specimen on this page imports the component that ships. A stand-in that
-              disagrees with the real thing is worse than an absent entry, because a reviewer cannot
-              tell which one is real.
+              Home is 1440px wide; every other route is 1200px. The top bar and the footer follow
+              the page between them, so everything shares one left edge.
+            </p>
+          </div>
+          <div className={styles.principleItem}>
+            <h3>Account is not a tab</h3>
+            <p>
+              The bottom bar serves repeat journeys. Account is a destination, not a loop: it lives
+              top right as an avatar with an orange dot for anything new.
+            </p>
+          </div>
+          <div className={styles.principleItem}>
+            <h3>This page never lies</h3>
+            <p>
+              Every specimen imports the component that ships. A stand-in that disagrees with the
+              real thing is worse than a missing entry, because nobody can tell which one is real.
             </p>
           </div>
         </div>
@@ -3076,15 +2605,15 @@ export default function ComponentShowcase() {
       {/* ════════════════════════════════════════════════════════════
           Footer
           ════════════════════════════════════════════════════════════ */}
-      <section className={styles.footerCta}>
-        <h2 className={styles.footerTitle}>
+      <section className={styles.footerCta} aria-label="In Closing">
+        <p className={styles.footerTitle}>
           Built for the people
           <br />
           who know their gear.
-        </h2>
+        </p>
         <p className={styles.footerDesc}>
-          One parchment background, a fixed token scale, and a component layer that this page can be
-          trusted to describe.
+          One Paper ground, one set of tokens, and a component layer this page can be trusted to
+          describe.
         </p>
       </section>
 

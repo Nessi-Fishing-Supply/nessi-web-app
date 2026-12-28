@@ -1,79 +1,124 @@
 @use '@/styles/ds' as *;
 
-////////////////////
-/// Maker Story Block
-///
-/// Secondary type — the photo caption and the cite line — moved off --color-neutral-500/-600
-/// onto --text-secondary, neutral-700 (6.26:1 on the page ground). The 3px --border-accent rule beside the
-/// pull quote stays: it is a decorative fill, and "accent-500 fills, accent-800 writes"
-/// covers exactly this case.
-////////////////////
+// The maker story, an editorial spread inside a raised `Panel inset="flush"`
+// (test/home-wide-1800).
 
-.block {
-  @include stack(var(--spacing-500));
+// Secondary type (the cite line and the narrative) is --text-secondary, neutral-700: 6.26:1 on
+// the page ground and more on the raised one. The 3px --border-accent rule beside the pull quote
+// is a decorative fill: "accent-500 fills, accent-800 writes" covers exactly this case. The
+// caption is the only type on the photograph and sits on a solid --film-strong plate (6.98:1 for
+// white over a pure-white photo).
 
-  @include breakpoint(md) {
-    flex-direction: row;
-    align-items: flex-start;
-    gap: var(--spacing-700);
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 .figure {
-  @include stack(var(--spacing-200));
-
-  margin: 0;
-  flex-shrink: 0;
-}
-
-.imageWrap {
   position: relative;
-  width: 100%;
-  height: var(--size-maker-photo);
-  border-radius: var(--radius-300);
+  aspect-ratio: 4 / 3;
+  margin: 0;
   overflow: hidden;
 
   // The frame the photo fades in from (components/media/photo).
   background-color: var(--surface-sunken);
 
   @include breakpoint(md) {
-    width: var(--size-maker-photo);
+    aspect-ratio: 16 / 9;
+  }
+
+  // First in the markup (a phone reads the picture, then the story), second on screen: the
+  // photograph is the right half, as tall as the story and never less than a real picture.
+  @include breakpoint(lg) {
+    order: 1;
+    aspect-ratio: auto;
+    min-height: var(--dimension-3xl);
   }
 }
 
 .caption {
-  @include meta-text;
-
-  text-align: center;
+  position: absolute;
+  bottom: var(--spacing-300);
+  left: var(--spacing-300);
+  max-width: calc(100% - var(--spacing-300) * 2);
+  padding: var(--spacing-100) var(--spacing-300);
+  border-radius: var(--radius-300);
+  background: var(--film-strong);
+  color: var(--text-on-fill);
+  font-size: var(--font-size-400);
+  line-height: var(--line-height-300);
 }
 
-.content {
-  @include stack(var(--spacing-400));
-
-  flex: 1;
+// Centers the copy against the photograph, and in its own half once that is wider than the
+// reading measure.
+.story {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
+  padding: var(--spacing-600) var(--spacing-500) var(--spacing-700);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-800);
+  }
+
+  @include breakpoint(xl) {
+    padding: var(--spacing-1000);
+  }
+}
+
+.copy {
+  width: 100%;
+  max-width: var(--width-prose);
+}
+
+.text {
+  @include stack(var(--spacing-500));
+
+  @include breakpoint(xl) {
+    gap: var(--spacing-600);
+  }
 }
 
 .pullQuote {
   margin: 0;
-  padding-left: var(--spacing-400);
+  padding-left: var(--spacing-500);
   border-left: var(--border-width-heavy) solid var(--border-accent);
 }
 
+// The hero of the block: 28px on a phone, 32 from md, 40 from xl, 48 from xxl. About 25
+// characters a line at each step, so a sentence sets in three or four lines.
 .quoteText {
-  font-size: var(--font-size-800);
-  font-style: italic;
+  margin: 0 0 var(--spacing-300);
   font-family: var(--font-family-serif);
-  color: var(--text-strong);
-  line-height: var(--line-height-300);
-  margin: 0 0 var(--spacing-200);
+  font-size: var(--font-size-1300);
+  font-style: italic;
+  line-height: var(--line-height-100);
+  color: var(--text-primary);
+  text-wrap: balance;
+
+  @include breakpoint(xl) {
+    font-size: var(--font-size-1400);
+  }
+
+  @include breakpoint(xxl) {
+    font-size: var(--font-size-1500);
+  }
 }
 
 .cite {
-  @include meta-text(var(--font-size-500));
+  @include meta-text(var(--font-size-600));
 
   display: block;
   font-style: normal;
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-700);
+  }
 }
 
 .shopName {
@@ -82,10 +127,14 @@
 }
 
 .narrative {
-  @include meta-text(var(--font-size-600));
+  @include meta-text(var(--font-size-700));
 
-  line-height: var(--line-height-400);
   margin: 0;
+  line-height: var(--line-height-400);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-800);
+  }
 }
 
 // The CTA is the shared ghost `Button`; this places it at the start of the column.

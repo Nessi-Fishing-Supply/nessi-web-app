@@ -21,7 +21,7 @@
     max-width: var(--width-page-max);
   }
 
-  // The reading measure, for long-form copy where 1200px would be unreadable.
+  // The reading measure, for long-form copy where the page column would be unreadable.
   &[data-size='prose'] {
     max-width: var(--width-prose);
   }

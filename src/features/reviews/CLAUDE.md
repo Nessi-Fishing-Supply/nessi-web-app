@@ -38,7 +38,7 @@ Design history: `docs/superpowers/specs/2026-09-04-seller-reviews-design.md`.
 
 | Who is deleted       | What happens                                                                                                                                        |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The reviewer (buyer) | `reviewer_id` is `ON DELETE SET NULL`. The review and its rating stay and render as **"Former member"**, because it describes a sale that happened. |
+| The reviewer (buyer) | `reviewer_id` is `ON DELETE SET NULL`. The review and its rating stay and render as **"Former Member"**, because it describes a sale that happened. |
 | The order            | `order_id` is `ON DELETE CASCADE`. Orders are not deleted in practice (buyer → SET NULL, seller → RESTRICT).                                        |
 | The subject member   | `on_member_delete_reviews` (AFTER DELETE) deletes reviews about them. A member with orders cannot be deleted anyway (`orders.seller_id` RESTRICT).  |
 | The subject shop     | Shops are soft-deleted, so reviews stay. A hard delete fires `on_shop_delete_reviews` (AFTER DELETE).                                               |
@@ -47,7 +47,7 @@ Both subject triggers were BEFORE DELETE until migration `20261201000600`: the r
 refreshed the aggregates on the very row being deleted, and Postgres refused the delete ("tuple to
 be deleted was already modified"). AFTER DELETE, the subject is gone and the refresh updates
 nothing. Verified in rolled-back transactions for a shop and a member with reviews, and for a
-reviewer's account deletion (reviews kept as "Former member", checkouts cascade).
+reviewer's account deletion (reviews kept as "Former Member", checkouts cascade).
 | The reviewed listing | `listing_id` is `ON DELETE SET NULL`; `listing_title` is a snapshot, so the card still says what was bought. |
 
 No storage objects, so nothing to add to `DELETE /api/auth/delete-account`.
@@ -65,10 +65,10 @@ No storage objects, so nothing to add to `DELETE /api/auth/delete-account`.
 | `hooks/use-order-review.ts`    | The buyer's review state for one order — `['reviews','order',id]`                                        |
 | `hooks/use-create-review.ts`   | Mutation; invalidates `['reviews']`                                                                      |
 | `components/reviews-section/`  | Profile section: heading with count, `RatingDisplay`, two-column cards from `md`, Load more, empty state |
-| `components/review-card/`      | One review: avatar, first name or "Former member", month/year, stars, text, "Bought <item>"              |
+| `components/review-card/`      | One review: avatar, first name or "Former Member", month/year, stars, text, "Bought <item>"              |
 | `components/review-stars/`     | Static whole-star row, one labeled image                                                                 |
 | `components/star-input/`       | Radio-based 1–5 picker (keyboard and screen reader native)                                               |
-| `components/leave-review/`     | Order-panel entry point: "Leave a review" → modal form; shows "Your review" once written                 |
+| `components/leave-review/`     | Order-panel entry point: "Leave a Review" → modal form; shows "Your Review" once written                 |
 
 ## API
 

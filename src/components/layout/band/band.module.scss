@@ -21,8 +21,9 @@
     background: var(--surface-page);
   }
 
+  // The explanatory band: the same ground as `Panel tone="band"`, so the two always agree.
   &[data-tone='raised'] {
-    background: var(--surface-raised);
+    background: var(--surface-band);
   }
 
   &[data-tone='sunken'] {

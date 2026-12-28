@@ -169,13 +169,13 @@ All four answer 401 for a signed-out caller and carry `AUTH_CACHE_HEADERS`.
 
 - `page.tsx` (server) — `metadata.title = 'Notifications'`, renders the client component
 - `notifications-page.tsx` (client) — `limit` state seeded from `NOTIFICATIONS_PAGE_SIZE`; a
-  "Mark all as read" button shown only while something is unread. The shared `Pagination`
+  "Mark All as Read" button shown only while something is unread. The shared `Pagination`
   (`@/components/controls/pagination`) supplies Load more **and** auto-load on scroll, enabled while
   `!atCap && total > notifications.length && limit < NOTIFICATIONS_MAX`; once
   `notifications.length >= NOTIFICATIONS_MAX` the line "Showing your latest 100 notifications"
   takes over. The results counter is deliberately **not** wired up: the API serves at most
   `NOTIFICATIONS_MAX` rows while `total` counts every notification, so at the cap it would read
-  "Showing 100 of 150" and promise fifty that will never arrive. Empty state "All caught up" via the
+  "Showing 100 of 150" and promise fifty that will never arrive. Empty state "All Caught Up" via the
   shared `EmptyState`; `ErrorState variant="banner"` with Retry. Loading is `SkeletonGroup` +
   `SkeletonCircle` + `SkeletonText`, never a local shimmer.
 - Registered in the shell route registry (`src/features/shell/config/routes.ts`) as an exact row with

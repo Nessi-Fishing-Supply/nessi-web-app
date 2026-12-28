@@ -74,9 +74,24 @@
   // against the viewBox), while the label's glyphs run to their edge with almost no side
   // bearing. So the eye sees 14.5px on the left against 12px on the right. Adding the
   // difference to the right restores the balance to ~14.5 vs 14.
-  padding: 0 calc(var(--spacing-300) + var(--spacing-50)) 0 var(--spacing-300);
+  padding: 0 var(--spacing-300);
   color: var(--text-on-fill);
   opacity: var(--opacity-dim);
+
+  // Between lg and xl the bar has room for the labels or for a usable search field, not both:
+  // with the glyphs in, the field shrank until its placeholder was cut off after two words. So
+  // the row is labels alone until xl, where the glyphs and the optical padding come back.
+  .icon {
+    display: none;
+  }
+
+  @include breakpoint(xl) {
+    padding: 0 calc(var(--spacing-300) + var(--spacing-50)) 0 var(--spacing-300);
+
+    .icon {
+      display: block;
+    }
+  }
 
   // The shared :focus-visible above outlines in --color-primary-500, which is exactly what
   // --surface-nav resolves to — so on the green TopBar that ring is the same colour as the bar

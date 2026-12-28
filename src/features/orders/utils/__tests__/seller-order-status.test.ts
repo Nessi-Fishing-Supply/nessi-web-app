@@ -143,17 +143,17 @@ describe('describeSellerMoney', () => {
 describe('describeSellerOrder', () => {
   it('a paid shipping order: ship it, by the date the buyer can report it', () => {
     const view = describeSellerOrder(order(), notReady, NOW);
-    expect(view.label).toBe('To ship');
+    expect(view.label).toBe('To Ship');
     expect(view.tone).toBe('action');
     expect(view.primary).toBe('ship');
-    expect(view.headline).toBe('Ship it to Dana Rivers');
+    expect(view.headline).toBe('Ship It to Dana Rivers');
     // Paid Nov 30, the buyer can report "not shipped" after 5 days: Dec 5.
     expect(view.nextStep).toMatch(/by Dec 5/);
   });
 
   it('a paid pickup order: arrange it by message, then mark it picked up', () => {
     const view = describeSellerOrder(order({ fulfillment_method: 'pickup' }), notReady, NOW);
-    expect(view.label).toBe('Arrange pickup');
+    expect(view.label).toBe('Arrange Pickup');
     expect(view.primary).toBe('message_buyer');
     expect(view.secondary).toContain('mark_picked_up');
   });
@@ -182,7 +182,7 @@ describe('describeSellerOrder', () => {
 
   it('names a deleted buyer as a former member', () => {
     const view = describeSellerOrder(order({ buyerName: null }), notReady, NOW);
-    expect(view.headline).toBe('Ship it to the buyer');
+    expect(view.headline).toBe('Ship It to the Buyer');
   });
 });
 
@@ -197,7 +197,7 @@ describe('sales tabs', () => {
   it('names the tabs so a collected pickup fits as well as a shipped parcel', () => {
     const labels = SALES_TABS.map((t) => t.label);
     expect(labels).not.toContain('Shipped');
-    expect(SALES_TABS.find((t) => t.key === salesTabFor('delivered'))?.label).toBe('With buyer');
+    expect(SALES_TABS.find((t) => t.key === salesTabFor('delivered'))?.label).toBe('With Buyer');
     for (const tab of SALES_TABS) expect(tab.label.length).toBeLessThanOrEqual(12);
   });
 

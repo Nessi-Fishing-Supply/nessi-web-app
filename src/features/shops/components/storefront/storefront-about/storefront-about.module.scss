@@ -1,0 +1,138 @@
+@use '@/styles/ds' as *;
+
+// About: an editorial split in a raised panel. The story takes the wider side and is held to the
+// reading measure; "Who runs it" is a lighter inset card beside it from lg, under it before.
+
+// An anchor jump stops this section clear of the sticky in-page nav (one 44px row and its rules).
+.section {
+  scroll-margin-top: calc(var(--min-touch-target) + var(--spacing-500));
+}
+
+// The hairline keeps the panel's edge when the page ground is close to --surface-raised.
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-700);
+  border: var(--hairline);
+
+  @include breakpoint(lg) {
+    align-items: start;
+    gap: var(--spacing-900);
+
+    &[data-owner='true'] {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+}
+
+.story {
+  min-width: 0;
+}
+
+.prose {
+  max-width: var(--width-prose);
+  margin: 0;
+  font-size: var(--font-size-800);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+
+  & + & {
+    margin-top: var(--spacing-400);
+  }
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-900);
+  }
+}
+
+.tags {
+  @include list-reset;
+  @include cluster(var(--spacing-200), $wrap: true);
+
+  margin-top: var(--spacing-600);
+}
+
+.tag {
+  padding: var(--spacing-100) var(--spacing-300);
+  border: var(--border-width-hairline) solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-500);
+  color: var(--text-secondary);
+}
+
+// A sunken well, not a second white card: on the Paper ground the panel is already white, and a
+// white card inside it was separated by a hairline alone.
+.owner {
+  @include stack(var(--spacing-400));
+  @include surface-card(
+    $ground: var(--surface-sunken),
+    $radius: var(--radius-600),
+    $padding: var(--spacing-500)
+  );
+
+  @include breakpoint(md) {
+    padding: var(--spacing-600);
+  }
+}
+
+.ownerLabel {
+  @include micro-label;
+
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.ownerHead {
+  @include cluster(var(--spacing-400));
+}
+
+.ownerText {
+  @include stack(var(--spacing-100));
+
+  min-width: 0;
+}
+
+.ownerName {
+  @include card-title;
+
+  font-size: var(--font-size-900);
+  overflow-wrap: anywhere;
+}
+
+.ownerFacts {
+  @include list-reset;
+  @include meta-text(var(--font-size-600));
+}
+
+.ownerBio {
+  margin: 0;
+  font-size: var(--font-size-700);
+  line-height: var(--line-height-400);
+  color: var(--text-strong);
+}
+
+// The shop page's link to the person behind it: ink with the orange underline, which carries the
+// affordance on its own (the treatment this link had before the storefront). The underline firms
+// to the ink on hover; the text color and the thickness never change.
+.ownerLink {
+  @include focus-ring;
+  @include motion(control);
+
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--min-touch-target);
+  border-radius: var(--radius-200);
+  font-size: var(--font-size-700);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-accent);
+  text-decoration-thickness: var(--underline-thickness-strong);
+  text-underline-offset: var(--underline-offset);
+
+  @include hover {
+    text-decoration-color: currentcolor;
+  }
+}

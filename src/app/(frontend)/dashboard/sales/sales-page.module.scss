@@ -1,8 +1,8 @@
 @use '@/styles/ds' as *;
 
 /* Sales mirrors the buyer's orders page: a list beside the open sale at lg, a slide-in panel
-   below it. A row opens the sale; its one quick action (Ship, Mark as picked up) sits under the
-   row text on phone, full width, so it never covers the title or the price. */
+   below it. A row opens the sale; its quick action (Ship, Mark as picked up) sits under the row
+   text on a phone, full width, and at the row's right end from md. */
 
 .page {
   @include dashboard-page;
@@ -45,15 +45,46 @@
   @include stack;
 }
 
-// The row keeps the card's full width at every size and the actions sit under it, right-aligned:
-// beside it (a 1fr | auto grid) two buttons and the pill squeezed the title to a few words.
+// One sale in the list: the same card as an order on the buyer's page (order-card.module.scss).
+// A white card with a hairline, the open one ringed in green. The whole card opens the sale (the
+// row button's ::after covers it); the quick action sits above that, under the text on a phone
+// and at the right end of the row from md.
 .orderItem {
-  @include stack(var(--spacing-200));
-  @include surface-card($padding: var(--spacing-300), $elevation: var(--shadow-100));
+  @include surface-card($padding: var(--spacing-300), $border: true);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-300);
+
+  @include interactive-surface(var(--surface-raised), $not: '.orderItemSelected');
+
+  &:has(.orderRow:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @include breakpoint(md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    // No column gap: a row with no action has an empty second column, and a gap beside it pushed
+    // its pill 12px in from where the buyer's order card puts the same pill.
+    column-gap: 0;
+    align-items: center;
+    padding: var(--spacing-300) var(--spacing-400);
+  }
 }
 
 .orderItemSelected {
-  box-shadow: var(--ring-selected), var(--shadow-100);
+  border-color: var(--border-selected);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-selected);
+
+  // Beside the open sale (lg) the panel carries the same action: one control for it, not two.
+  .orderActions {
+    @include breakpoint(lg) {
+      display: none;
+    }
+  }
 }
 
 .orderRow {
@@ -63,27 +94,27 @@
   width: 100%;
   min-width: 0;
   text-align: left;
-  border-radius: var(--radius-200);
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+  // Stretched over the card: the list item is the positioned ancestor, and draws the ring.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
   }
 
-  @include interactive-surface;
-
-  .orderTitle {
-    @include link-underline($from: '.orderRow');
+  &:focus-visible {
+    outline: none;
   }
 }
 
 .orderThumb {
   position: relative;
-  width: var(--size-thumb-md);
-  height: var(--size-thumb-md);
-  border-radius: var(--radius-200);
+  width: var(--size-thumb-line);
+  height: var(--size-thumb-line);
+  border-radius: var(--radius-300);
   overflow: hidden;
-  background-color: var(--surface-overlay);
+  background-color: var(--surface-sunken);
 }
 
 .placeholder {
@@ -108,30 +139,37 @@
   color: var(--text-primary);
 }
 
-// The buyer and what the seller receives (MetaLine); the middot inherits this ink (1.4.3).
-.orderMeta {
+// The buyer and what the seller receives (MetaLine), then where the money is; the middot
+// inherits this ink (1.4.3).
+.orderMeta,
+.moneyLine {
   @include meta-text(var(--font-size-500));
 
   display: block;
-}
-
-.moneyLine {
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  color: var(--text-primary);
 }
 
 .orderPill {
   display: flex;
 }
 
+// Above the row button's stretched target. Full width under the text on a phone; a column at the
+// row's right end from md, so one button or two never squeeze the title.
+.orderActions,
+.orderNotice {
+  position: relative;
+  z-index: 1;
+}
+
 .orderActions {
   @include stack(var(--spacing-200));
 
   @include breakpoint(md) {
-    flex-direction: row;
-    justify-content: flex-end;
+    margin-left: var(--spacing-300);
   }
+}
+
+.orderNotice {
+  grid-column: 1 / -1;
 }
 
 .actionError {
@@ -150,7 +188,7 @@
   display: none;
 
   @include breakpoint(lg) {
-    @include surface-card($padding: null, $elevation: var(--shadow-100));
+    @include surface-card($padding: null, $border: true);
 
     display: block;
     position: sticky;
@@ -159,13 +197,4 @@
     max-height: calc(100dvh - var(--shell-top-inset) - var(--spacing-800));
     overflow-y: auto;
   }
-}
-
-.detailPlaceholder {
-  @include cluster(null, center);
-  @include meta-text(var(--font-size-600));
-
-  min-height: var(--dimension-md);
-  padding: var(--spacing-600);
-  text-align: center;
 }

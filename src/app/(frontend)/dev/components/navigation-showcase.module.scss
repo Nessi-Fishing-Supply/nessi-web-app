@@ -42,9 +42,14 @@
 
 .shellFrame {
   position: relative;
+
+  // The bars inside carry the shell's own stacking order (the top bar is z 400). Left to escape,
+  // a specimen bar painted OVER the real top bar and this page's row of links as it scrolled
+  // under them. The frame is its own stacking context, so nothing inside outranks the page.
+  isolation: isolate;
   overflow: hidden;
   border: var(--hairline);
-  border-radius: var(--radius-500);
+  border-radius: var(--radius-card);
   background: var(--surface-page);
 
   // TopBar switches to its lg composition on the *viewport*, but this frame is only as wide as the
@@ -91,18 +96,27 @@
   color: var(--text-on-fill);
 
   svg {
+    flex-shrink: 0;
     width: var(--spacing-500);
     height: var(--spacing-500);
   }
 
+  // From lg it fills the bar's search slot and gives way like the real field does. Sized by its
+  // words instead, it could not shrink and ran under the cart icon.
   @include breakpoint(lg) {
     justify-content: flex-start;
     gap: var(--spacing-200);
-    width: auto;
-    min-width: calc(var(--spacing-1200) * 2);
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
     padding: 0 var(--spacing-300);
+
+    // The real field's own fill and edge (site-search.module.scss): it was pure white here, a
+    // different field from the one in the bar at the top of this very page.
+    border: var(--border-width-hairline) solid var(--border-field);
     border-radius: var(--radius-pill);
-    background: var(--surface-overlay);
+    background: var(--surface-sunken);
     color: var(--text-secondary);
 
     svg {
@@ -116,8 +130,14 @@
   display: none;
   font-size: var(--font-size-600);
 
+  // Zero wide, then grown to the room there is: the words never set the field's width, so the
+  // field can give way to the cart and the account beside it.
   @include breakpoint(lg) {
-    display: inline;
+    @include truncate;
+
+    display: block;
+    flex: 1 1 0;
+    width: 0;
   }
 }
 

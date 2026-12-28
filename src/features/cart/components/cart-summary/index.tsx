@@ -32,11 +32,11 @@ export default function CartSummary({
 }: CartSummaryProps) {
   /* "Order total" only when it is the whole truth. With a rate still to come it is what is known
      so far, and the line under it says what is missing. */
-  const totalLabel = totals.hasUnknownShipping ? 'Total so far' : 'Order total';
+  const totalLabel = totals.hasUnknownShipping ? 'Total So Far' : 'Order Total';
 
   return (
     <div className={styles.summary}>
-      <h2 className={styles.heading}>Order summary</h2>
+      <h2 className={styles.heading}>Order Summary</h2>
 
       <dl className={styles.lineItems}>
         <div className={styles.lineRow}>
@@ -64,13 +64,16 @@ export default function CartSummary({
       </dl>
 
       <div className={styles.actions}>
-        <CheckoutButton
-          isAuthenticated={isAuthenticated}
-          blockedReason={blockedReason}
-          note={checkoutNote}
-          fullWidth
-          reasonId="cart-summary-checkout-reason"
-        />
+        {/* From lg only: below it the page's fixed bar carries the same button and its reason. */}
+        <div className={styles.checkout}>
+          <CheckoutButton
+            isAuthenticated={isAuthenticated}
+            blockedReason={blockedReason}
+            note={checkoutNote}
+            fullWidth
+            reasonId="cart-summary-checkout-reason"
+          />
+        </div>
         <BuyerProtection variant="compact" />
         <p className={styles.disclaimer}>
           Items in your cart are not reserved and may sell before checkout.
@@ -82,7 +85,7 @@ export default function CartSummary({
           onClick={onClearCart}
           disabled={isClearing}
         >
-          {isClearing ? 'Clearing…' : 'Clear cart'}
+          {isClearing ? 'Clearing…' : 'Clear Cart'}
         </button>
       </div>
     </div>

@@ -13,7 +13,7 @@ interface ConditionFilterProps {
 export default function ConditionFilter({ selected, onChange, counts }: ConditionFilterProps) {
   return (
     <FilterOptionList
-      legend="Filter by condition"
+      legend="Filter by Condition"
       options={CONDITION_TIERS}
       selected={selected}
       onChange={onChange}

@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom';
 import { useRouter } from 'next/navigation';
 
 import BottomSheet from '@/components/layout/bottom-sheet';
+import InlineBanner from '@/components/indicators/inline-banner';
 import { MODAL_ROOT_ID } from '@/features/shared/constants/dom-ids';
 import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
 import type { ListingStatus, SellerListing } from '@/features/listings/types/listing';
@@ -70,19 +71,19 @@ export default function ListingActionsMenu({
 
   if (status === 'draft') {
     actions.push({
-      label: 'Resume draft',
+      label: 'Resume Draft',
       onClick: () => go(`/dashboard/listings/new?draftId=${listing.id}`),
     });
   } else {
     if (isLive || onHold || status === 'sold') {
-      actions.push({ label: 'View listing', onClick: () => go(`/listing/${listing.id}`) });
+      actions.push({ label: 'View Listing', onClick: () => go(`/listing/${listing.id}`) });
     }
     actions.push({ label: 'Edit', onClick: () => go(`/dashboard/listings/${listing.id}/edit`) });
     actions.push({ label: 'Duplicate', onClick: onDuplicate });
   }
 
   if (isLive || onHold) {
-    actions.push({ label: 'Mark as sold', onClick: onMarkSold, disabled: onHold });
+    actions.push({ label: 'Mark as Sold', onClick: onMarkSold, disabled: onHold });
     actions.push({ label: 'Deactivate', onClick: onDeactivate, disabled: onHold });
   }
 
@@ -94,10 +95,15 @@ export default function ListingActionsMenu({
 
   const holdNote =
     onHold && listing.hold_until ? (
-      <p id={noteId} className={styles.holdNote}>
-        A buyer is checking out with this right now. Mark as sold, Deactivate and Delete come back
-        when the hold ends at {formatHoldTime(listing.hold_until)}.
-      </p>
+      <InlineBanner
+        id={noteId}
+        variant="warning"
+        // Static while the menu is open, and already the description of each disabled action.
+        announce="none"
+        className={styles.holdNote}
+        title="A buyer is checking out with this right now."
+        description={`Mark as Sold, Deactivate and Delete come back when the hold ends at ${formatHoldTime(listing.hold_until)}.`}
+      />
     ) : null;
 
   const list = (

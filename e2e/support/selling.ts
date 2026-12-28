@@ -19,21 +19,21 @@ export function uniqueTitle(base: string) {
 }
 
 /**
- * First-time seller entry from the marketing page: "Get started" → seller terms → "How do you want
- * to sell?" → the listing wizard. `as` picks "Sell on your profile" or "Create a shop".
+ * First-time seller entry from the marketing page: "Get Started" → seller terms → "How do you want
+ * to sell?" → the listing wizard. `as` picks "Sell on Your Profile" or "Create a Shop".
  */
 export async function startSellingFirstTime(page: Page, as: 'profile' | 'shop' = 'profile') {
   await page.goto('/sell');
-  await page.getByRole('main').getByRole('button', { name: 'Get started' }).click();
-  const terms = page.getByRole('dialog', { name: 'Start selling on Nessi' });
+  await page.getByRole('main').getByRole('button', { name: 'Get Started' }).click();
+  const terms = page.getByRole('dialog', { name: 'Start Selling on Nessi' });
   await expect(terms.getByRole('button', { name: 'Next' })).toBeDisabled();
   await tick(terms.getByRole('checkbox', { name: /seller terms/ }));
   await terms.getByRole('button', { name: 'Next' }).click();
   const how = page.getByRole('dialog', { name: 'How do you want to sell?' });
   await how
-    .getByRole('radio', { name: as === 'profile' ? /^Sell on your profile/ : /^Create a shop/ })
+    .getByRole('radio', { name: as === 'profile' ? /^Sell on Your Profile/ : /^Create a Shop/ })
     .check();
-  await how.getByRole('button', { name: 'Get started' }).click();
+  await how.getByRole('button', { name: 'Get Started' }).click();
 }
 
 /** Walks the six-step wizard from step 1 and publishes. Returns the new listing's URL path. */
@@ -47,7 +47,7 @@ export async function fillWizardAndPublish(page: Page, listing: ListingInput): P
   await main.getByRole('button', { name: 'Next' }).click();
 
   await expect(
-    main.getByRole('heading', { level: 1, name: 'Category and condition' }),
+    main.getByRole('heading', { level: 1, name: 'Category and Condition' }),
   ).toBeVisible();
   await tick(main.getByRole('radio', { name: listing.category ?? 'Reels', exact: true }));
   await tick(main.getByRole('radio', { name: listing.condition ?? 'Good', exact: true }));
@@ -74,8 +74,8 @@ export async function fillWizardAndPublish(page: Page, listing: ListingInput): P
   await expect(main.getByRole('heading', { level: 1, name: 'Pricing' })).toBeVisible();
   await main.getByRole('textbox', { name: /^Price/ }).fill(listing.priceDollars);
   if (listing.delivery.kind === 'pickup') {
-    await main.getByRole('button', { name: /^Local pickup only/ }).click();
-    await expect(main.getByRole('button', { name: /^Local pickup only/ })).toHaveAttribute(
+    await main.getByRole('button', { name: /^Local Pickup Only/ }).click();
+    await expect(main.getByRole('button', { name: /^Local Pickup Only/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -83,25 +83,26 @@ export async function fillWizardAndPublish(page: Page, listing: ListingInput): P
     await main.getByRole('combobox', { name: /^State/ }).selectOption(listing.delivery.state);
     await main.getByRole('button', { name: 'Next' }).click();
   } else {
-    await main.getByRole('button', { name: /^I'll ship this item/ }).click();
+    await main.getByRole('button', { name: /^I'll Ship This Item/ }).click();
     await main.getByRole('button', { name: 'Next' }).click();
     await expect(main.getByRole('heading', { level: 1, name: 'Shipping' })).toBeVisible();
-    await main.getByRole('spinbutton', { name: 'Weight in pounds' }).fill('1');
-    await main.getByRole('spinbutton', { name: 'Weight in ounces' }).fill('4');
-    await tick(main.getByRole('radio', { name: 'Buyer pays shipping' }));
+    await main.getByRole('spinbutton', { name: 'Weight in Pounds' }).fill('1');
+    await main.getByRole('spinbutton', { name: 'Weight in Ounces' }).fill('4');
+    // The buyer pays unless the seller offers free shipping: the switch starts off.
+    await expect(main.getByRole('switch', { name: 'Offer Free Shipping' })).not.toBeChecked();
     await main
-      .getByRole('textbox', { name: /^Shipping price/ })
+      .getByRole('textbox', { name: /^Shipping Price/ })
       .fill(listing.delivery.shippingDollars);
     await main.getByRole('button', { name: 'Next' }).click();
   }
 
   await expect(main.getByRole('heading', { level: 1, name: 'Review' })).toBeVisible();
-  const preview = main.getByRole('figure', { name: 'How buyers will see it' });
+  const preview = main.getByRole('figure', { name: 'How Buyers Will See It' });
   await expect(preview.getByRole('heading', { name: listing.title })).toBeVisible();
-  await main.getByRole('button', { name: 'Publish listing' }).click();
+  await main.getByRole('button', { name: 'Publish Listing' }).click();
 
   await expect(page).toHaveURL(/\/listing\/[0-9a-f-]{36}$/, { timeout: 30_000 });
-  await expect(toast(page, 'Listing published')).toBeVisible();
+  await expect(toast(page, 'Listing Published')).toBeVisible();
   await expect(main.getByRole('heading', { level: 1, name: listing.title })).toBeVisible();
   return new URL(page.url()).pathname;
 }

@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useController, useForm, FormProvider } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
 import BottomSheet from '@/components/layout/bottom-sheet';
 import Input from '@/components/controls/input';
 import Select from '@/components/controls/select';
-import Checkbox from '@/components/controls/checkbox';
+import ToggleField from '@/components/controls/toggle/toggle-field';
 import Button from '@/components/controls/button';
 import { useToast } from '@/components/indicators/toast/context';
 import InlineBanner from '@/components/indicators/inline-banner';
@@ -72,6 +72,8 @@ export default function AddressFormModal({
     resolver: yupResolver(addressSchema) as any,
     defaultValues: toFormValues(address, holderName),
   });
+  // The same form field the checkbox was: a boolean saved with the rest on Add / Save.
+  const { field: isDefault } = useController({ name: 'is_default', control: methods.control });
 
   // A refusal the member can fix (a name or address already saved, the five-address cap) is
   // shown in the sheet beside what to change; only an unexpected failure is a toast.
@@ -113,7 +115,7 @@ export default function AddressFormModal({
         {
           onSuccess: () => {
             showToast({
-              message: 'Address saved',
+              message: 'Address Saved',
               description: 'Your changes are in place.',
               type: 'success',
             });
@@ -134,7 +136,7 @@ export default function AddressFormModal({
         onSuccess: (created) => {
           onSaved?.(created);
           showToast({
-            message: 'Address added',
+            message: 'Address Added',
             description: 'You can choose it at checkout.',
             type: 'success',
           });
@@ -156,7 +158,7 @@ export default function AddressFormModal({
 
   return (
     <BottomSheet
-      title={isEditMode ? 'Edit address' : 'Add an address'}
+      title={isEditMode ? 'Edit Address' : 'Add an Address'}
       isOpen={isOpen}
       onClose={close}
     >
@@ -172,21 +174,21 @@ export default function AddressFormModal({
             )}
             <Input
               name="recipient_name"
-              label="Full name"
+              label="Full Name"
               isRequired
               autoComplete="shipping name"
             />
 
             <Input
               name="line1"
-              label="Street address"
+              label="Street Address"
               isRequired
               autoComplete="shipping address-line1"
             />
 
             <Input
               name="line2"
-              label="Apartment, suite, unit (optional)"
+              label="Apartment, Suite, Unit (Optional)"
               autoComplete="shipping address-line2"
             />
 
@@ -201,12 +203,12 @@ export default function AddressFormModal({
                 isRequired
                 autoComplete="shipping address-level1"
               />
-              <Input name="zip" label="ZIP code" isRequired autoComplete="shipping postal-code" />
+              <Input name="zip" label="ZIP Code" isRequired autoComplete="shipping postal-code" />
             </div>
 
             <Input
               name="phone"
-              label="Phone (optional)"
+              label="Phone (Optional)"
               type="tel"
               autoComplete="shipping tel"
               helperText="Only for the carrier, if they need to reach you."
@@ -214,19 +216,24 @@ export default function AddressFormModal({
 
             <Input
               name="label"
-              label="Name this address (optional)"
+              label="Name This Address (Optional)"
               placeholder="Home, Cabin, Work"
               autoComplete="off"
             />
 
-            <Checkbox name="is_default" label="Use as my default address" />
+            <ToggleField
+              id="is_default"
+              label="Use as My Default Address"
+              checked={Boolean(isDefault.value)}
+              onChange={isDefault.onChange}
+            />
 
             <div className={styles.actions}>
               <Button type="button" variant="light" outline onClick={close} disabled={isPending}>
                 Cancel
               </Button>
               <Button type="submit" variant="primary" loading={isPending}>
-                {isEditMode ? 'Save address' : 'Add address'}
+                {isEditMode ? 'Save Address' : 'Add Address'}
               </Button>
             </div>
           </form>

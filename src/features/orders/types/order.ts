@@ -39,6 +39,9 @@ export type OrderWithListing = Order & {
   listing: {
     title: string;
     cover_photo_url: string | null;
+    /** The cover's focal point (`coverFocus`). Absent on rows loaded without it. */
+    cover_focal_x?: number | null;
+    cover_focal_y?: number | null;
     /** The listing's published pickup area ("City, ST"), never a street address. */
     location_city?: string | null;
     location_state?: string | null;
@@ -70,7 +73,7 @@ export type TimelineStepDef = {
 export const TIMELINE_STEPS: TimelineStepDef[] = [
   {
     key: 'paid',
-    label: 'Payment confirmed',
+    label: 'Payment Confirmed',
     getDescription: (order) =>
       order.created_at ? `Paid on ${formatDate(order.created_at)}` : undefined,
   },
@@ -92,7 +95,7 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
   },
   {
     key: 'verification',
-    label: 'Buyer verification',
+    label: 'Buyer Verification',
     getDescription: (order) => {
       if (order.verification_deadline) {
         const deadline = new Date(order.verification_deadline);
@@ -108,7 +111,7 @@ export const TIMELINE_STEPS: TimelineStepDef[] = [
   },
   {
     key: 'released',
-    label: 'Funds released',
+    label: 'Funds Released',
     getDescription: (order) =>
       order.released_at ? `Released on ${formatDate(order.released_at)}` : undefined,
   },
@@ -135,6 +138,6 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   delivered: 'Delivered',
   verification: 'Verification',
   released: 'Released',
-  disputed: 'Under review',
+  disputed: 'Under Review',
   refunded: 'Refunded',
 };

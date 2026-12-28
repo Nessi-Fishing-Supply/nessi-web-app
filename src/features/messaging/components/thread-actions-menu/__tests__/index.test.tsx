@@ -52,16 +52,16 @@ const menuProps = {
   memberId: 'dana',
   name: 'Dana Whitfield',
   profileHref: '/member/dana',
-  profileLabel: 'View profile',
+  profileLabel: 'View Profile',
   canBlock: true,
 };
 
 describe('Block from a conversation’s ⋮ menu', () => {
-  it('opens a menu with View profile and Block, and blocks only after confirming', async () => {
+  it('opens a menu with View Profile and Block, and blocks only after confirming', async () => {
     renderWithQuery(<ThreadActionsMenu {...menuProps} />);
     fireEvent.click(screen.getByRole('button', { name: 'More options for Dana Whitfield' }));
     const menu = screen.getByRole('menu');
-    expect(within(menu).getByRole('menuitem', { name: 'View profile' })).toHaveAttribute(
+    expect(within(menu).getByRole('menuitem', { name: 'View Profile' })).toHaveAttribute(
       'href',
       '/member/dana',
     );
@@ -74,7 +74,7 @@ describe('Block from a conversation’s ⋮ menu', () => {
     await waitFor(() => expect(api.blockMember).toHaveBeenCalledWith('dana'));
     await waitFor(() =>
       expect(showToast).toHaveBeenCalledWith(
-        expect.objectContaining({ message: 'You blocked Dana Whitfield' }),
+        expect.objectContaining({ message: 'You Blocked Dana Whitfield' }),
       ),
     );
   });
@@ -88,10 +88,10 @@ describe('Block from a conversation’s ⋮ menu', () => {
   });
 
   it('offers no Block in a conversation with a shop', () => {
-    renderWithQuery(<ThreadActionsMenu {...menuProps} canBlock={false} profileLabel="View shop" />);
+    renderWithQuery(<ThreadActionsMenu {...menuProps} canBlock={false} profileLabel="View Shop" />);
     fireEvent.click(screen.getByRole('button', { name: 'More options for Dana Whitfield' }));
     expect(screen.queryByRole('menuitem', { name: /Block/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'View shop' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'View Shop' })).toBeInTheDocument();
   });
 
   it('closes on Escape and returns focus to its button', () => {

@@ -24,7 +24,7 @@ export default function StartSellingCta({ onStartSelling }: StartSellingCtaProps
         </p>
       </div>
       <Button onClick={onStartSelling} variant="secondary" size="sm">
-        Start selling
+        Start Selling
       </Button>
     </div>
   );

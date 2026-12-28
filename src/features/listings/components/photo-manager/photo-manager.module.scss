@@ -8,7 +8,10 @@
 // Grid of photo thumbnails
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(var(--size-thumb-lg), 1fr));
+
+  // Three across on a phone: a tile holds two 44px controls on its right edge, and the 80px tile
+  // this grid used to make had room for one.
+  grid-template-columns: repeat(auto-fill, minmax(var(--size-thumb-xl), 1fr));
   gap: var(--spacing-200);
 
   @include breakpoint(md) {
@@ -169,14 +172,13 @@
   }
 }
 
-// Remove (top-right): a 44px transparent target around a small scrim disc, so the control keeps
-// its tap target without a dark block over the photo.
-.deleteButton {
+// The tile's two controls, each a 44px transparent target around a small scrim disc, so they keep
+// their tap targets without a dark block over the photo: Remove top-right, Edit bottom-right.
+.tileButton {
   @include button-reset;
   @include cluster(null, flex-end, $align: flex-start);
 
   position: absolute;
-  top: 0;
   right: 0;
   width: var(--min-touch-target);
   height: var(--min-touch-target);
@@ -184,10 +186,6 @@
   color: var(--text-on-fill);
   font-size: var(--font-size-600);
   z-index: var(--z-local-3);
-
-  // Shown while the thumbnail is hovered or holds focus, and always where there is no hover.
-  @include reveal('.thumbnail');
-  @include motion(control, opacity);
 
   // The visible disc. A photo is an arbitrary ground, so it carries its own scrim.
   > svg {
@@ -214,6 +212,26 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--border-width-hairline);
   }
+}
+
+.deleteButton {
+  top: 0;
+
+  // Shown while the thumbnail is hovered or holds focus, and always where there is no hover.
+  @include reveal('.thumbnail');
+  @include motion(control, opacity);
+}
+
+// Always shown: a seller has to be able to find it without hovering.
+.editButton {
+  bottom: 0;
+  align-items: flex-end;
+}
+
+.coverHint {
+  @include meta-text(var(--font-size-500));
+
+  margin: var(--spacing-300) 0 0;
 }
 
 // Add more button (grid item)

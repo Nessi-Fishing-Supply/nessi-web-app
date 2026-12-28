@@ -57,8 +57,9 @@
   pointer-events: none;
 }
 
-// The same field as the Sort select beside it: its height, border and ground, so the two sit on
-// one baseline. The pill corner marks it as search.
+// The same field as the Sort select beside it: its height, border, ground and corner, so the two
+// read as one row of controls. The glyph marks it as search; a pill beside a square-cornered
+// select was two shapes for one kind of thing.
 .searchInput {
   @include field-shell;
   @include field-border;
@@ -66,7 +67,6 @@
   width: 100%;
   height: var(--height-input);
   padding: 0 var(--spacing-300) 0 var(--spacing-800);
-  border-radius: var(--radius-pill);
 
   /* 16px: anything smaller makes iOS zoom the page when the field takes focus. */
   font-size: var(--font-size-750);

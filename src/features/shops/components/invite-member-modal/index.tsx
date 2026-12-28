@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Modal from '@/components/layout/modal';
 import Button from '@/components/controls/button';
+import Input from '@/components/controls/input';
+import DialogBody from '@/features/shops/components/dialog-body';
 import RoleSelect from '@/features/shops/components/role-select';
 import { useCreateInvite } from '@/features/shops/hooks/use-shop-invites';
 import { validateInviteInput } from '@/features/shops/validations/invite';
@@ -84,14 +86,22 @@ export default function InviteMemberModal({
     );
   };
 
-  const hasError = !!fieldError || !!apiError;
-  const errorMessage = fieldError ?? apiError;
-
   if (unsent) {
     return (
-      <Modal isOpen={isOpen} onClose={handleClose} title="Invite created, email not sent">
-        <div className={styles.content}>
-          <p className={styles.description}>
+      <Modal isOpen={isOpen} onClose={handleClose} title="Invite Created, Email Not Sent">
+        <DialogBody
+          actions={
+            <>
+              <Button variant="light" outline onClick={handleClose}>
+                Done
+              </Button>
+              <Button variant="primary" onClick={async () => setCopied(await copyText(unsent.url))}>
+                {copied ? 'Copied' : 'Copy Link'}
+              </Button>
+            </>
+          }
+        >
+          <p>
             We couldn&apos;t email <strong>{unsent.email}</strong>.{' '}
             {unsent.notified
               ? 'They have a Nessi account, so they will also see the invite in their notifications. '
@@ -100,11 +110,11 @@ export default function InviteMemberModal({
           </p>
           <div className={styles.field}>
             <label htmlFor="invite-link" className={styles.label}>
-              Invite link
+              Invite Link
             </label>
             <input
               id="invite-link"
-              className={styles.input}
+              className={styles.link}
               type="text"
               readOnly
               value={unsent.url}
@@ -114,84 +124,58 @@ export default function InviteMemberModal({
           <p className="sr-only" role="status" aria-live="polite">
             {copied ? 'Link copied' : ''}
           </p>
-          <div className={styles.actions}>
-            <Button variant="ghost" onClick={handleClose}>
-              Done
-            </Button>
-            <Button variant="primary" onClick={async () => setCopied(await copyText(unsent.url))}>
-              {copied ? 'Copied' : 'Copy link'}
-            </Button>
-          </div>
-        </div>
+        </DialogBody>
       </Modal>
     );
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Invite a member">
-      <div className={styles.content}>
-        <p className={styles.description}>
-          Enter the email address of the person you want to invite and select a role for them.
-        </p>
+    <Modal isOpen={isOpen} onClose={handleClose} title="Invite a Member">
+      <DialogBody
+        actions={
+          <>
+            <Button variant="light" outline onClick={handleClose} disabled={createInvite.isPending}>
+              Cancel
+            </Button>
+            <Button variant="primary" onClick={handleSubmit} loading={createInvite.isPending}>
+              Send Invite
+            </Button>
+          </>
+        }
+      >
+        <p>We email them a link to join the shop. It works for 7 days.</p>
 
-        <div className={styles.field}>
-          <label htmlFor="invite-email" className={styles.label}>
-            Email address
-          </label>
-          <input
-            id="invite-email"
-            type="email"
-            className={`${styles.input}${hasError && fieldError ? ` ${styles.inputError}` : ''}`}
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              if (fieldError) setFieldError(null);
-            }}
-            placeholder="member@example.com"
-            autoComplete="email"
-            aria-required="true"
-            aria-describedby={hasError && fieldError ? 'invite-email-error' : undefined}
-            aria-invalid={!!fieldError || undefined}
-            disabled={createInvite.isPending}
-          />
-          {fieldError && (
-            <p
-              id="invite-email-error"
-              className={styles.errorMessage}
-              role="alert"
-              aria-live="assertive"
-            >
-              {fieldError}
-            </p>
-          )}
-        </div>
+        <Input
+          name="invite-email"
+          type="email"
+          label="Email Address"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (fieldError) setFieldError(null);
+          }}
+          placeholder="name@example.com"
+          autoComplete="email"
+          isRequired
+          error={fieldError ?? undefined}
+          disabled={createInvite.isPending}
+        />
 
-        <div className={styles.field}>
-          <label className={styles.label}>Role</label>
-          <RoleSelect
-            roles={roles}
-            currentRoleId={roleId}
-            onChange={(id) => setRoleId(id)}
-            disabled={createInvite.isPending}
-            ariaLabel="Role for invited member"
-          />
-        </div>
+        <RoleSelect
+          name="invite-role"
+          label="Role"
+          roles={roles}
+          currentRoleId={roleId}
+          onChange={(id) => setRoleId(id)}
+          disabled={createInvite.isPending}
+        />
 
         {apiError && (
-          <p className={styles.errorMessage} role="alert" aria-live="assertive">
-            {errorMessage}
-          </p>
+          <div className={styles.error} role="alert" aria-live="assertive">
+            {apiError}
+          </div>
         )}
-
-        <div className={styles.actions}>
-          <Button variant="ghost" onClick={handleClose} disabled={createInvite.isPending}>
-            Cancel
-          </Button>
-          <Button variant="primary" onClick={handleSubmit} loading={createInvite.isPending}>
-            Send invite
-          </Button>
-        </div>
-      </div>
+      </DialogBody>
     </Modal>
   );
 }

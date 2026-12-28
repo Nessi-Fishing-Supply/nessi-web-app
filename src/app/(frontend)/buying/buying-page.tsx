@@ -22,7 +22,7 @@ import styles from './buying-page.module.scss';
 const STEPS = [
   {
     n: '01',
-    title: 'Find it',
+    title: 'Find It',
     body: 'Search by name or brand, or browse by category. Every listing shows the photos, the condition in the seller’s own words, the price and what shipping costs.',
   },
   {
@@ -32,26 +32,26 @@ const STEPS = [
   },
   {
     n: '03',
-    title: 'It ships',
+    title: 'It Ships',
     body: 'The seller packs it and adds the carrier and tracking number. You get an email when it ships, and the tracking sits on your order under Orders in your account.',
   },
   {
     n: '04',
-    title: 'Check it',
-    body: 'When your order is marked delivered you have three days to look it over. If it is what was described, tap “Item arrived as described”.',
+    title: 'Check It',
+    body: 'When your order is marked delivered you have three days to look it over. If it is what was described, tap “Item Arrived as Described”.',
   },
   {
     n: '05',
-    title: 'Seller is paid',
+    title: 'Seller Is Paid',
     body: 'The money goes to the seller when you confirm. If you say nothing, the order is confirmed for you once the three days are up, and it is released then.',
   },
 ];
 
 const FACTS = [
-  { label: 'Check window', value: '3 days', note: 'From the day it is marked delivered.' },
-  { label: 'Checkout hold', value: '10 min', note: 'The gear is yours while you pay.' },
-  { label: 'Lowest offer', value: '70%', note: 'Of the asking price.' },
-  { label: 'Seller replies', value: '24 hours', note: 'Or the offer lapses.' },
+  { label: 'Check Window', value: '3 days', note: 'From the day it is marked delivered.' },
+  { label: 'Checkout Hold', value: '10 min', note: 'The gear is yours while you pay.' },
+  { label: 'Lowest Offer', value: '70%', note: 'Of the asking price.' },
+  { label: 'Seller Replies', value: '24 hours', note: 'Or the offer lapses.' },
 ];
 
 export default function BuyingPage() {
@@ -69,10 +69,10 @@ export default function BuyingPage() {
           </p>
           <div className={styles.heroActions}>
             <Button href="/search" variant="secondary">
-              Browse gear
+              Browse Gear
             </Button>
             <Button href="/help" variant="inverse">
-              Get help
+              Get Help
             </Button>
           </div>
         </Container>
@@ -81,7 +81,7 @@ export default function BuyingPage() {
       <Band as="section" aria-labelledby="buying-how">
         <Container>
           <h2 id="buying-how" className={styles.sectionTitle}>
-            How a purchase runs
+            How a Purchase Runs
           </h2>
           <ol className={styles.steps}>
             {STEPS.map((step) => (
@@ -100,7 +100,7 @@ export default function BuyingPage() {
       <Band tone="raised" as="section" aria-labelledby="buying-numbers">
         <Container>
           <h2 id="buying-numbers" className={styles.sectionTitle}>
-            The numbers
+            The Numbers
           </h2>
           <dl className={styles.facts}>
             {FACTS.map((fact) => (
@@ -115,14 +115,14 @@ export default function BuyingPage() {
       </Band>
 
       <Band as="section" aria-labelledby="buying-wrong">
-        <Container size="prose">
+        <Container className={styles.split}>
           <h2 id="buying-wrong" className={styles.sectionTitle}>
-            If it is not as described
+            If It Is Not as Described
           </h2>
           <div className={styles.prose}>
             <p>
-              Do not tap “Item arrived as described”. Instead, open the order and tap “Report a
-              problem” before your three days are up: say what went wrong and describe it. That
+              Do not tap “Item Arrived as Described”. Instead, open the order and tap “Report a
+              Problem” before your three days are up: say what went wrong and describe it. That
               holds the payment straight away, so the seller is not paid while we look. Keep
               photographs of what you received; we will ask for them by email.
             </p>
@@ -140,9 +140,9 @@ export default function BuyingPage() {
       </Band>
 
       <Band tone="raised" as="section" aria-labelledby="buying-talk">
-        <Container size="prose">
+        <Container className={styles.split}>
           <h2 id="buying-talk" className={styles.sectionTitle}>
-            Offers and messages
+            Offers and Messages
           </h2>
           <div className={styles.prose}>
             <p>
@@ -159,7 +159,7 @@ export default function BuyingPage() {
           </div>
           <p className={styles.closing}>
             Questions we have not answered? <Link href="/help">Help</Link> has the rest. Selling
-            instead? <Link href="/sell">How selling works</Link>.
+            instead? <Link href="/sell">How Selling Works</Link>.
           </p>
         </Container>
       </Band>

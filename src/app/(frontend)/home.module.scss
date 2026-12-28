@@ -1,5 +1,10 @@
 @use '@/styles/ds' as *;
 
+/* The page's one rhythm (test/home-wide-1800). The gap here is the only space between sections,
+   64px rising to 80px from lg, and the same space again before the footer; a section adds no
+   outer margin or padding of its own, and one that renders nothing leaves no grid item and so no
+   gap. The opening (hero and trust band) is one grid item and meets the top bar. */
+
 .page {
   display: grid;
 
@@ -8,59 +13,44 @@
   // wider than the viewport, which on a phone widens the layout viewport and takes the fixed shell
   // chrome off screen with it.
   grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--spacing-1000);
+  padding-bottom: var(--spacing-1000);
+
+  @include breakpoint(lg) {
+    row-gap: var(--spacing-1100);
+    padding-bottom: var(--spacing-1100);
+  }
 }
 
-/* ── Section headers ─────────────────────────────────────────────
-   Eyebrow, then a LIGHT large heading. The weight is the design system's own page language: it
-   sets section titles in DM Sans 300 at a large size, which reads as editorial rather than as an
-   app's bold section label. */
+// The category row belongs to the opening: 48px under the trust band, not a full section gap. A
+// marketplace with nothing stocked renders no row, and then no space either (`:empty` ignores the
+// comment nodes a Suspense boundary leaves behind).
+.categories {
+  padding-top: var(--spacing-800);
 
-.sectionHead {
-  @include cluster(var(--spacing-400), space-between, $align: flex-end);
-
-  margin-bottom: var(--spacing-500);
+  &:empty {
+    display: none;
+  }
 }
 
-.eyebrow {
-  @include micro-label;
+/* "From sellers you follow" and "Recently viewed" are one stop in the rhythm, not two. They are
+   client components that render nothing when empty, so the wrapper hides itself with them
+   (`:empty` ignores the comment nodes React may leave). `ListingScrollStrip` is shared with other
+   pages and pads itself 16 / 20 / 24px top and bottom; the wrapper gives that back so the pair
+   sits on the page gap like every other section. */
 
-  display: block;
-  margin-bottom: var(--spacing-200);
-  color: var(--text-secondary);
-}
+.strips {
+  margin-block: calc(var(--spacing-400) * -1);
 
-.sectionTitle {
-  @include band-title;
-}
-
-/* Subordinate to .sectionTitle on purpose. The category rail is a way IN to browse, not a chapter
-   of the page — at the full 48px it competed with "Just listed" for the same attention, and at the
-   10px eyebrow it read as a caption. This sits between: unmistakably a heading, clearly not the
-   main event. Weight 500 rather than the section title's 300, because light weights need scale to
-   carry and this one does not have it. */
-
-.railTitle {
-  @include section-title;
-}
-
-.sectionLink {
-  @include touch-target;
-
-  flex: none;
-  padding-bottom: var(--spacing-100);
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-500);
-  color: var(--text-brand);
-  white-space: nowrap;
-
-  /* "See all": underline on hover and focus, like every standalone link. It had no hover. */
-  @include link-underline;
-}
-
-.stripBand {
-  padding-block: var(--spacing-700);
+  &:empty {
+    display: none;
+  }
 
   @include breakpoint(md) {
-    padding-block: var(--spacing-800);
+    margin-block: calc(var(--spacing-500) * -1);
+  }
+
+  @include breakpoint(lg) {
+    margin-block: calc(var(--spacing-600) * -1);
   }
 }

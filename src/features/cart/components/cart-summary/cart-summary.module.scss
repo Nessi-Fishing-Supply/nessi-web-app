@@ -77,6 +77,16 @@
   align-items: stretch;
 }
 
+// The cart page's fixed bar is the checkout control below lg; two in one phone screen is one too
+// many.
+.checkout {
+  display: none;
+
+  @include breakpoint(lg) {
+    display: block;
+  }
+}
+
 .clearButton {
   @include button-reset;
   @include touch-target;

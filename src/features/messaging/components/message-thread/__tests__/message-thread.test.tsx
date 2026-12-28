@@ -96,7 +96,7 @@ describe('MessageThread — who can answer an offer (audit SB-B3)', () => {
         {...handlers()}
       />,
     );
-    expect(screen.getByText('Counter-offer')).toBeInTheDocument();
+    expect(screen.getByText('Counter-Offer')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /accept/i })).toBeInTheDocument();
   });
 
@@ -196,7 +196,7 @@ describe('MessageThread — an accepted offer that can no longer be used', () =>
   it('after the buyer paid, reads "Bought at" for the buyer with a link to the order', () => {
     renderAs(BUYER_ID, accepted({ consumed_at: inHours(0), consumed_order_id: 'order-1' }), 'sold');
     expect(screen.getByText('Bought at $50')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View your order' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View Your Order' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /check out/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/price held/i)).not.toBeInTheDocument();
   });
@@ -208,24 +208,24 @@ describe('MessageThread — an accepted offer that can no longer be used', () =>
       'sold',
     );
     expect(screen.getByText('Sold at $50')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'View the sale' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View the Sale' })).toBeInTheDocument();
   });
 
   it('when the item sold to someone else, both sides are told and the checkout is gone', () => {
     renderAs(BUYER_ID, accepted(), 'sold');
-    expect(screen.getByText('Sold to another buyer')).toBeInTheDocument();
+    expect(screen.getByText('Sold to Another Buyer')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /check out/i })).not.toBeInTheDocument();
     cleanup();
     renderAs(SELLER_ID, accepted(), 'sold');
-    expect(screen.getByText('Sold to another buyer')).toBeInTheDocument();
+    expect(screen.getByText('Sold to Another Buyer')).toBeInTheDocument();
   });
 
   it('when the listing was taken down, both sides are told and the checkout is gone', () => {
     renderAs(BUYER_ID, accepted(), 'unavailable');
-    expect(screen.getByText('No longer listed')).toBeInTheDocument();
+    expect(screen.getByText('No Longer Listed')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /check out/i })).not.toBeInTheDocument();
     cleanup();
     renderAs(SELLER_ID, accepted(), 'unavailable');
-    expect(screen.getByText('No longer listed')).toBeInTheDocument();
+    expect(screen.getByText('No Longer Listed')).toBeInTheDocument();
   });
 });

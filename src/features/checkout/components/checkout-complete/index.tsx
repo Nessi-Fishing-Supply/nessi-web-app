@@ -6,11 +6,14 @@ import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { HiCheckCircle, HiOutlineClock, HiXCircle } from 'react-icons/hi';
 import Container from '@/components/layout/container';
+import { DeclinedDoodle } from '@/components/media/doodle/declined';
+import { DoneDoodle } from '@/components/media/doodle/done';
+import { WaitingDoodle } from '@/components/media/doodle/waiting';
 import InlineBanner from '@/components/indicators/inline-banner';
 import BuyerProtection from '@/components/indicators/buyer-protection';
 import Button from '@/components/controls/button';
+import Spinner from '@/components/indicators/spinner';
 import { useAuth } from '@/features/auth/context';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import { useCheckoutStatus } from '@/features/checkout/hooks/use-checkout';
@@ -65,13 +68,13 @@ export default function CheckoutComplete() {
     return (
       <Container className={styles.page}>
         <div className={styles.panel}>
-          <h1 className={styles.title}>Nothing to confirm here</h1>
+          <h1 className={styles.title}>Nothing to Confirm Here</h1>
           <p className={styles.lead}>
             We couldn’t find that checkout. If you paid, your orders are in your account.
           </p>
           <div className={styles.actions}>
             <Button href="/dashboard/orders" variant="primary">
-              Your orders
+              Your Orders
             </Button>
           </div>
         </div>
@@ -83,7 +86,9 @@ export default function CheckoutComplete() {
     return (
       <Container className={styles.page}>
         <div className={styles.panel}>
-          <HiXCircle className={`${styles.mark} ${styles.markError}`} aria-hidden="true" />
+          <span className={styles.mark} aria-hidden="true">
+            <DeclinedDoodle />
+          </span>
           <h1 className={styles.title}>Your payment didn’t go through</h1>
           <p className={styles.lead}>
             The bank didn’t approve it, or the check was canceled. Nothing was charged. If your hold
@@ -91,10 +96,10 @@ export default function CheckoutComplete() {
           </p>
           <div className={styles.actions}>
             <Button href="/checkout?step=pay" variant="primary">
-              Try again
+              Try Again
             </Button>
             <Button href="/cart" variant="ghost">
-              Back to cart
+              Back to Cart
             </Button>
           </div>
         </div>
@@ -108,7 +113,9 @@ export default function CheckoutComplete() {
     return (
       <Container className={styles.page}>
         <div className={styles.panel}>
-          <HiXCircle className={`${styles.mark} ${styles.markError}`} aria-hidden="true" />
+          <span className={styles.mark} aria-hidden="true">
+            <DeclinedDoodle />
+          </span>
           <h1 className={styles.title}>We couldn’t complete this order</h1>
           <p className={styles.lead}>
             Something didn’t add up when your payment came through, so we refunded it in full and
@@ -117,10 +124,10 @@ export default function CheckoutComplete() {
           </p>
           <div className={styles.actions}>
             <Button href="/cart" variant="primary">
-              Back to cart
+              Back to Cart
             </Button>
             <Button href="/search" variant="ghost">
-              Keep browsing
+              Keep Browsing
             </Button>
           </div>
         </div>
@@ -132,9 +139,16 @@ export default function CheckoutComplete() {
     return (
       <Container className={styles.page}>
         <div className={styles.panel} role="status" aria-live="polite">
-          <HiOutlineClock className={`${styles.mark} ${styles.markPending}`} aria-hidden="true" />
+          {/* Still working: the ring turns. Once it has given up waiting, a still clock. */}
+          {gaveUp ? (
+            <span className={styles.mark} aria-hidden="true">
+              <WaitingDoodle />
+            </span>
+          ) : (
+            <Spinner size="lg" className={styles.markPending} />
+          )}
           <h1 className={styles.title}>
-            {gaveUp ? 'Payment received' : 'Confirming your payment…'}
+            {gaveUp ? 'Payment Received' : 'Confirming your payment…'}
           </h1>
           <p className={styles.lead}>
             {gaveUp
@@ -144,7 +158,7 @@ export default function CheckoutComplete() {
           {gaveUp && (
             <div className={styles.actions}>
               <Button href="/dashboard/orders" variant="primary">
-                Your orders
+                Your Orders
               </Button>
             </div>
           )}
@@ -162,85 +176,90 @@ export default function CheckoutComplete() {
   return (
     <Container className={styles.page}>
       <div className={styles.panel}>
-        <HiCheckCircle className={`${styles.mark} ${styles.markSuccess}`} aria-hidden="true" />
+        <span className={styles.mark} aria-hidden="true">
+          <DoneDoodle />
+        </span>
         <h1 className={styles.title}>
-          {orders.length > 0 ? 'Order placed' : 'Your payment was refunded'}
+          {orders.length > 0 ? 'Order Placed' : 'Your Payment Was Refunded'}
         </h1>
         {orders.length > 0 && (
           <p className={styles.lead}>{confirmationLead(data.chargedCents ?? data.totalCents)}</p>
         )}
 
+        {/* One receipt: what was bought, then where it goes. */}
         {orders.length > 0 && (
-          <ul className={styles.orders} aria-label="Your new orders">
-            {orders.map((order) => (
-              <li key={order.id} className={styles.order}>
-                <span className={styles.orderThumb}>
-                  {order.coverPhotoUrl ? (
-                    <Photo
-                      {...listingThumbnail(order.coverPhotoUrl)!}
-                      alt=""
-                      fill
-                      sizes="64px"
-                      style={{ objectFit: 'cover' }}
-                    />
-                  ) : null}
-                </span>
-                <div className={styles.orderBody}>
-                  <div className={styles.orderHead}>
-                    <Link
-                      href={`/dashboard/orders?orderId=${order.id}`}
-                      className={styles.orderLink}
-                    >
-                      {order.title}
-                    </Link>
-                    {order.amountCents !== undefined && (
-                      <span className={styles.orderPrice}>
-                        {formatPriceExact(order.amountCents)}
-                      </span>
+          <div className={styles.receipt}>
+            <ul className={styles.orders} aria-label="Your New Orders">
+              {orders.map((order) => (
+                <li key={order.id} className={styles.order}>
+                  <span className={styles.orderThumb}>
+                    {order.coverPhotoUrl ? (
+                      <Photo
+                        {...listingThumbnail(order.coverPhotoUrl)!}
+                        focus={order.coverFocus}
+                        alt=""
+                        fill
+                        sizes="64px"
+                        style={{ objectFit: 'cover' }}
+                      />
+                    ) : null}
+                  </span>
+                  <div className={styles.orderBody}>
+                    <div className={styles.orderHead}>
+                      <Link
+                        href={`/dashboard/orders?orderId=${order.id}`}
+                        className={styles.orderLink}
+                      >
+                        {order.title}
+                      </Link>
+                      {order.amountCents !== undefined && (
+                        <span className={styles.orderPrice}>
+                          {formatPriceExact(order.amountCents)}
+                        </span>
+                      )}
+                    </div>
+                    {order.sellerName && (
+                      <MetaLine
+                        className={styles.orderMeta}
+                        parts={[
+                          <>
+                            From{' '}
+                            {order.sellerHref ? (
+                              <Link href={order.sellerHref} className={styles.sellerLink}>
+                                {order.sellerName}
+                              </Link>
+                            ) : (
+                              order.sellerName
+                            )}
+                          </>,
+                          order.quantity && order.quantity > 1 ? `Qty ${order.quantity}` : null,
+                        ]}
+                      />
                     )}
+                    <p className={styles.orderNext}>{confirmationNextStep(order)}</p>
                   </div>
-                  {order.sellerName && (
-                    <MetaLine
-                      className={styles.orderMeta}
-                      parts={[
-                        <>
-                          From{' '}
-                          {order.sellerHref ? (
-                            <Link href={order.sellerHref} className={styles.sellerLink}>
-                              {order.sellerName}
-                            </Link>
-                          ) : (
-                            order.sellerName
-                          )}
-                        </>,
-                        order.quantity && order.quantity > 1 ? `Qty ${order.quantity}` : null,
-                      ]}
-                    />
-                  )}
-                  <p className={styles.orderNext}>{confirmationNextStep(order)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {address && (
-          <section className={styles.shipTo} aria-labelledby="confirmation-ship-to">
-            <h2 id="confirmation-ship-to" className={styles.shipToTitle}>
-              Shipping to
-            </h2>
-            <address className={styles.address}>
-              <span>{address.name}</span>
-              <span>
-                {address.line1}
-                {address.line2 ? `, ${address.line2}` : ''}
-              </span>
-              <span>
-                {address.city}, {address.state} {address.zip}
-              </span>
-              {address.phone && <span>{address.phone}</span>}
-            </address>
-          </section>
+                </li>
+              ))}
+            </ul>
+            {address && (
+              <section className={styles.shipTo} aria-labelledby="confirmation-ship-to">
+                <h2 id="confirmation-ship-to" className={styles.shipToTitle}>
+                  Shipping To
+                </h2>
+                <address className={styles.address}>
+                  <span>{address.name}</span>
+                  <span>
+                    {address.line1}
+                    {address.line2 ? `, ${address.line2}` : ''}
+                  </span>
+                  <span>
+                    {address.city}, {address.state} {address.zip}
+                  </span>
+                  {address.phone && <span>{address.phone}</span>}
+                </address>
+              </section>
+            )}
+          </div>
         )}
 
         {refunded.length > 0 && (
@@ -249,8 +268,8 @@ export default function CheckoutComplete() {
             announce="none"
             title={
               refunded.length === 1
-                ? `${refunded[0].title} sold before your payment finished`
-                : `${refunded.length} items sold before your payment finished`
+                ? `${refunded[0].title} Sold Before Your Payment Finished`
+                : `${refunded.length} Items Sold Before Your Payment Finished`
             }
             description={`We refunded ${formatPriceExact(
               refunded.reduce((sum, line) => sum + line.amountCents, 0),
@@ -260,10 +279,10 @@ export default function CheckoutComplete() {
 
         <div className={styles.actions}>
           <Button href="/dashboard/orders" variant="primary">
-            View your orders
+            View Your Orders
           </Button>
           <Button href="/search" variant="ghost">
-            Keep browsing
+            Keep Browsing
           </Button>
         </div>
       </div>

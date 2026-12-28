@@ -15,7 +15,7 @@ export async function generateMetadata({
   const listing = await getListingByIdServer(id);
 
   if (!listing) {
-    return { title: 'Listing not found' };
+    return { title: 'Listing Not Found' };
   }
 
   return { title: `Edit ${listing.title}` };

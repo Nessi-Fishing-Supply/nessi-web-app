@@ -5,6 +5,10 @@
   align-items: center;
   gap: var(--spacing-200);
   min-height: var(--min-touch-target);
+
+  // Pulled out by its own padding, so the value starts on the same edge as the label above it
+  // (it sat 8px to the right of every label) and the state layer reaches past the text.
+  margin-inline-start: calc(var(--spacing-200) * -1);
   padding: var(--spacing-100) var(--spacing-200);
   background: none;
   border: none;
@@ -46,9 +50,8 @@
   color: var(--text-secondary);
   font-size: var(--font-size-500);
 
-  // Hidden until the value is hovered or focused, and always shown where there is no hover.
-  @include motion(control, opacity);
-  @include reveal('.displayValue');
+  // Always shown. Hidden until hover, a value that can be edited read as plain text on every
+  // screen with a pointer, and a settings page of them read as a page of static lines.
 }
 
 .editContainer {
@@ -61,7 +64,6 @@
   width: 100%;
   padding: var(--spacing-200) var(--spacing-300);
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
   color: var(--text-primary);
   background-color: var(--surface-raised);
   border: var(--border-width-hairline) solid var(--border-control);
@@ -70,6 +72,7 @@
   min-height: var(--min-touch-target);
 
   @include field-border;
+  @include field-text;
 
   &:focus-visible {
     @include field-focus;
@@ -90,7 +93,7 @@
 }
 
 .textarea {
-  min-height: calc(var(--min-touch-target) * 2);
+  min-height: var(--height-textarea);
   resize: vertical;
   line-height: var(--line-height-300);
 }
@@ -120,7 +123,9 @@
   padding: var(--spacing-200);
   background-color: var(--fill-primary);
   border: none;
-  border-radius: var(--radius-100);
+
+  // Round, like every other icon-only button; they were the app's only square buttons.
+  border-radius: var(--radius-pill);
   color: var(--text-on-fill);
   font-size: var(--font-size-700);
   cursor: pointer;
@@ -174,26 +179,24 @@
 
 .compactInput {
   width: 100%;
-  padding: var(--spacing-200) var(--spacing-300);
+  padding: 0 var(--spacing-400);
   font-family: var(--font-family-sans);
-  font-size: var(--font-size-700);
-  color: var(--text-primary);
-  background-color: var(--surface-raised);
-  border: var(--hairline);
-  border-radius: var(--radius-control);
   box-sizing: border-box;
-  min-height: var(--min-touch-target);
 
+  // The app's field: the shell and height of Input and Select, so it lines up beside one (it was
+  // 4px shorter with a paler border).
+  min-height: var(--height-input);
+
+  @include field-shell;
   @include field-border;
+  @include field-text;
 
   &::placeholder {
     color: var(--text-secondary);
   }
 
-  &:focus {
-    outline: none;
-    border-color: var(--focus-ring-color);
-    background-color: var(--surface-raised);
+  &:focus-visible {
+    @include field-focus;
   }
 
   &:disabled {

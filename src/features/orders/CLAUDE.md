@@ -17,7 +17,7 @@ Sellers mark orders as shipped (providing tracking). The buyer marks it arrived 
 | `id`                       | UUID        | PK, `gen_random_uuid()`                                        |
 | `listing_id`               | UUID        | NOT NULL, FK `listings(id)`                                    |
 | `buyer_id`                 | UUID        | NULL, FK `members(id)` — NULL on account deletion              |
-| `seller_id`                | UUID        | NULL, FK `members(id)` ON DELETE SET NULL — "Former member"    |
+| `seller_id`                | UUID        | NULL, FK `members(id)` ON DELETE SET NULL — "Former Member"    |
 | `buyer_email`              | TEXT        | NOT NULL — snapshot at purchase time                           |
 | `amount_cents`             | INTEGER     | NOT NULL — total charged to buyer                              |
 | `nessi_fee_cents`          | INTEGER     | NOT NULL — platform fee retained by Nessi                      |
@@ -264,7 +264,7 @@ Each step is rendered in one of three states driven by comparing the step index 
 - `active` (index === currentStep) — highlighted circle, current position
 - `pending` (index > currentStep) — muted circle, not yet reached
 
-Accessibility: `<ol aria-label="Order progress">`, decorative connector lines and icons use `aria-hidden="true"`, timestamps rendered with `<time dateTime={…}>`.
+Accessibility: `<ol aria-label="Order Progress">`, decorative connector lines and icons use `aria-hidden="true"`, timestamps rendered with `<time dateTime={…}>`.
 
 To render the standard 5-step order progress, map `TIMELINE_STEPS` from `types/order.ts` to `TimelineStep[]`:
 
@@ -346,7 +346,7 @@ Rules: `utils/lifecycle.ts` (`deliveredUpdate`, `canBuyerConfirmDelivery`, `buye
                                                                              └─ window ends (cron) ┤
                                                                                                    ▼
                                                                          fund release (Stripe) [released]
-Dispute: charge.dispute.created, or the buyer's "Report a problem" (shipped → end of the 3-day window)
+Dispute: charge.dispute.created, or the buyer's "Report a Problem" (shipped → end of the 3-day window)
          → [disputed] → manual review → [refunded] or [released]
 ```
 
@@ -415,7 +415,7 @@ unavailable line. Full rule and tests: `src/features/blocks/CLAUDE.md`.
 
 ## Problem reports (buyer disputes)
 
-The buyer's "Report a problem" on the order panel (`report-problem-modal/`) is the in-app form of
+The buyer's "Report a Problem" on the order panel (`report-problem-modal/`) is the in-app form of
 the 3-day promise on `/buying`, `/help` and the buyer-protection block.
 
 - **When:** `canBuyerReportProblem(order)` — escrow `held`, status in `problemReportStatuses(method)`
@@ -442,8 +442,8 @@ the 3-day promise on `/buying`, `/help` and the buyer-protection block.
 - **Who hears:** the seller gets an `order_problem_reported` notification (link `/dashboard/sales?orderId=<id>`)
   and the `order-disputed` email; the buyer gets the same email; the report itself is emailed to
   `support@nessifishingsupply.com` (`problem-reported.ts`).
-- **What both see:** `OrderReviewNotice` ("Under review", the reason and description, what
-  happens next) on the buyer's panel and under the row on Sales' "Under review" tab.
+- **What both see:** `OrderReviewNotice` ("Under Review", the reason and description, what
+  happens next) on the buyer's panel and under the row on Sales' "Under Review" tab.
 - **Resolution is manual.** There is no admin UI. The team refunds in Stripe or releases by hand,
   then sets the order (`refunded`, or `released` with `escrow_status = 'released'`) and the
   dispute (`status = 'resolved'`, `resolution`, `resolved_at`) in SQL. The copy promises only
@@ -468,7 +468,7 @@ method, deadlines → pill label + tone, headline, one next-step sentence, prima
 actions, which report the link opens, the line beside it). The orders list row (`OrderCard`) and
 the page (`OrderDetailPanel`) both use it. `buyerOrderTimeline` gives sentence-case steps with one
 date each ("Paid, Shipped, Arrived, Complete"; pickup "Paid, Collected, Complete"; a report ends
-on "Under review", a refund on "Refunded"), all done on a finished order. `orderSellerDisplay`
+on "Under Review", a refund on "Refunded"), all done on a finished order. `orderSellerDisplay`
 names the shop (linked to `/shop/<slug>`) when the listing has one, else the member. The embed
 carries `listing.location_city/state` (the published pickup area, never a street) and
 `listing.shop(shop_name, slug)`, `seller.slug`. `STATUS_LABELS`/`TIMELINE_STEPS`/
@@ -477,7 +477,7 @@ carries `listing.location_city/state` (the published pickup area, never a street
 ## The seller's view (`utils/seller-order-status.ts`, 2026-12-02)
 
 The seller side mirrors the buyer's. `describeSellerOrder(order, { payoutsReady })` gives the pill
-label + tone ("To ship", "Arrange pickup", "Shipped", "Arrived", "Complete", "Under review",
+label + tone ("To Ship", "Arrange Pickup", "Shipped", "Arrived", "Complete", "Under Review",
 "Refunded"), headline, next step and actions (`ship`, `mark_picked_up`, `message_buyer`).
 `describeSellerMoney` is the one money line: "Held by Nessi until you ship…", "Held until the buyer
 confirms, or Dec 5" (shipped: `shipped_at` + 30 + 3 days), "Releasing" (claim in flight, or check
@@ -489,9 +489,9 @@ or the tab holding `?orderId=`).
 
 - **Sales** (`dashboard/sales/sales-page.tsx`, prefetched by its server `page.tsx`) is list + `SellerOrderPanel` like the buyer's orders page:
   `?orderId=` opens the sale (SlidePanel below `lg`, a column at `lg`). The panel shows the item,
-  buyer, full ship-to address (recipient and phone when the snapshot has them) with "Copy address",
+  buyer, full ship-to address (recipient and phone when the snapshot has them) with "Copy Address",
   or the pickup arrangement, the money breakdown (item, shipping, Nessi fee, you receive) with the
-  money line, progress and the actions. "Message buyer" / "Arrange pickup" open (or reuse) a
+  money line, progress and the actions. "Message buyer" / "Arrange Pickup" open (or reuse) a
   `direct` thread between the person handling the sale and the buyer.
 - **Ship dialog** repeats the address and checks the tracking number loosely
   (`utils/tracking-number.ts`: letters/digits, per-carrier length, a named carrier's number carries
@@ -594,7 +594,7 @@ Both cron endpoints are protected by `CRON_SECRET` header validation (same patte
 
 **Fire-and-forget emails** — Email dispatch happens after the order update succeeds. Route handlers do not `await` email calls and do not return errors to the client if email fails. This keeps the order mutation fast and decoupled from email deliverability.
 
-**No one deletes an account with an order in flight** — `DELETE /api/auth/delete-account` refuses while the member is buyer or seller on an order in `paid`, `shipped`, `delivered`, `verification` or `disputed` (see `src/features/auth/CLAUDE.md`). A finished order survives either party's deletion with that side null; `orderSellerDisplay` and the Sales row name the missing party "Former member". The TS types still say `seller_id: string` (see the launch checklist).
+**No one deletes an account with an order in flight** — `DELETE /api/auth/delete-account` refuses while the member is buyer or seller on an order in `paid`, `shipped`, `delivered`, `verification` or `disputed` (see `src/features/auth/CLAUDE.md`). A finished order survives either party's deletion with that side null; `orderSellerDisplay` and the Sales row name the missing party "Former Member". The TS types still say `seller_id: string` (see the launch checklist).
 
 **Buyer `null` on deletion** — `buyer_id` is nullable (`ON DELETE SET NULL`). Order history is preserved for the seller even after the buyer deletes their account. `buyer_email` is a snapshot at purchase time and is always present.
 
@@ -602,10 +602,10 @@ Both cron endpoints are protected by `CRON_SECRET` header validation (same patte
 
 A `fulfillment_method = 'pickup'` order never ships and has no address. The buyer's order panel
 replaces tracking and the address with "arrange pickup with the seller by message" (a Message
-the seller button) and shows no Shipped step in the timeline ("Picked up" instead of Delivered).
+the seller button) and shows no Shipped step in the timeline ("Picked Up" instead of Delivered).
 `canBuyerConfirmDelivery(status, method)` / `canBuyerAccept(status, method)` allow a pickup order
 from `paid`, so the buyer confirms receipt with the same "it arrived" / accept actions. The
-seller's sales page shows "Arrange pickup" (to messages) and **"Mark as picked up"** (confirm
+seller's sales page shows "Arrange Pickup" (to messages) and **"Mark as Picked Up"** (confirm
 dialog → `POST /api/orders/[id]/picked-up`, `canSellerMarkPickedUp`) instead of Ship. Marking it
 applies `deliveredUpdate()`: the buyer gets the 3-day window and the "delivered" email, then
 auto-release pays the seller. If neither party acts, the auto-deliver cron treats a pickup order

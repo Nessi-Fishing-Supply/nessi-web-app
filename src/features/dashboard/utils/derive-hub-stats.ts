@@ -152,7 +152,7 @@ export function deriveHubStats({
     const view = describeBuyerOrder(toBuyerOrderInput(order), now);
     nextUp.push({
       id: order.id,
-      title: order.listing?.title ?? 'Your order',
+      title: order.listing?.title ?? 'Your Order',
       label: view.label,
       tone: view.tone,
       headline: view.headline,

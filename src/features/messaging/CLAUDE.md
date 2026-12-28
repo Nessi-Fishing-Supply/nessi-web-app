@@ -235,11 +235,21 @@ Reusable `'use client'` button for initiating direct message threads from server
 
 Small colored pill displaying the thread type. Wraps the `Pill` component with thread-type-specific color mapping: inquiry=primary (blue), offer=warning (amber), direct=default (gray), custom_request=secondary (purple). Props: `{ type: ThreadType }`.
 
+The labels are the member's words, the same ones the inbox tabs use: `inquiry` reads "Question", `custom_request` reads "Request", `offer` reads "Offer". A row never shows the badge for a `direct` thread: a person-to-person conversation needs no label.
+
 ### ThreadList / ThreadRow
 
 **Files:** `src/features/messaging/components/thread-list/index.tsx`, `thread-row.tsx`
 
 Thread list container and individual thread row for the `/messages` inbox page. ThreadList wraps threads in semantic `<ul>`/`<li>`. ThreadRow displays avatar, name (bold if unread), TypeBadge, message preview (truncated), relative timestamp, and unread dot indicator. Each row links to `/messages/{thread_id}`.
+
+Row anatomy (2026-12-28): a 48px avatar, then up to three lines on one grid. Line 1 is the name, the TypeBadge and the time pushed to the right edge; line 2 is the listing title (absent on a direct thread); line 3 is the preview with the unread dot at its right edge. Unread is the dot plus the name in the bold weight and the preview in the primary ink. The open conversation (`activeThreadId`) sits on `--surface-sunken` with a brand edge and carries `aria-current="page"`.
+
+### InboxPanel
+
+**File:** `src/features/messaging/components/inbox-panel/index.tsx`
+
+The inbox column: the "Messages" title, the conversation-type `Tabs` (with unread counts) and the `ThreadList`, with its loading, error and empty states. One component for `/dashboard/messages` and for the column beside an open conversation, so the title, the tab rail and the rows stay in the same place when a conversation opens. Props: `{ activeThreadId?: string, headingLevel?: 1 | 2 }` (the inbox page's title is the `<h1>`; beside a conversation it is an `<h2>`). It takes no `className`: the page wraps it in its own column element, which owns the width and when the column shows.
 
 ### CollapsibleHeader
 
@@ -287,13 +297,17 @@ Compact inline listing card rendered when `message_type = 'listing_node'`. Props
 
 **File:** `src/features/messaging/components/message-thread/index.tsx`
 
-Full production chat thread UI. Props: `{ messages: MessageWithSender[], currentUserId: string, className? }`. Renders each message according to its type: plain text as chat bubbles (sender right, receiver left), system/nudge messages via `MessageNode`, `listing_node` messages via `ListingNode`, `offer_node` messages via `OfferBubble`, and `image` messages via `ImageNode` with the shared `PhotoViewer`. Inserts date separator labels between messages from different calendar days. Has `role="log"` and `aria-live="polite"` for screen reader announcements.
+Full production chat thread UI. Props: `{ messages: MessageWithSender[], currentUserId: string, className? }`. Renders each message according to its type: plain text as chat bubbles (sender right, receiver left), system/nudge messages via `MessageNode`, `listing_node` messages via `ListingNode`, `offer_node` messages via `OfferBubble`, and `image` messages via `ImageNode` with the shared `PhotoViewer`. Inserts date separator labels between messages from different calendar days. Has `role="log"` and `aria-live="polite"` for screen reader announcements, and a name: `label` ("Messages with Priya Nair", passed by the thread page; "Messages" when omitted).
+
+Messages are grouped into **runs** (2026-12-28): consecutive bubbles from one person within five minutes of each other, on the same day. A run shows the sender's avatar once (beside its last bubble), one time under its last bubble (with "Read" for the viewer's own last message), a 2px gap inside the run and 12px between runs, and the tail corner only on the run's last bubble. Received bubbles are flat on `--surface-sunken`, sent ones on `--fill-primary`; every bubble, photo grid, offer card and filter note shares `--radius-400`. A filtered message's note (`redactionNote`) is a warning-tinted line with a shield under the sender's own bubble.
 
 ### OfferBubble
 
 **File:** `src/features/messaging/components/offer-bubble/index.tsx`
 
 Inline offer display rendered inside the message thread when `message_type = 'offer_node'`. Handles all five offer statuses: `pending`, `accepted`, `declined`, `countered`, and `expired`. Displays offer amount, status badge, and buyer/seller context. Accept/counter/decline action buttons are shown to the seller when status is `pending`. Accepts an `isPending` prop (used for `aria-busy`) to indicate an in-flight offer action.
+
+Card anatomy (2026-12-28): eyebrow ("Offer" / "Counter-Offer") with the status as a `Pill` at the right (the focus target after an answer is the `<p>` that holds it); the amount with a "N% Off" chip and "Listed at $X"; a clock line ("Expires in …" / "Price held for …"); then, under a rule, whose turn it is: a line for the side that waits, or the answers as shared `Button`s on one row (Accept primary, Counter ghost, Decline danger outline, `aria-label="Decline Offer"`). Only a **live** offer (pending, or accepted and not yet resolved) wears the DS orange border; an answered, expired or used one takes a hairline and the secondary ink so it recedes. The card has one width in the thread (`--dimension-md`, capped by the bubble column).
 
 ### TypingIndicator
 
@@ -334,7 +348,7 @@ expired), `offerRoleFor(offer, userId)` → `respond | waiting | checkout | awai
 `pickLiveOffer(offers)`.
 
 **Accepting leads to checkout.** Accept sets `expires_at` to now + 4 hours (the checkout window).
-The buyer sees "Check out at $X" on the bubble, which adds the listing to the cart and opens
+The buyer sees "Check Out at $X" on the bubble, which adds the listing to the cart and opens
 `/checkout`; `checkout-deps.loadCandidates` reads the buyer's accepted, unexpired offer for each
 listing and `buildCheckoutLine` prices one unit at the agreed amount (never above the asking
 price), so the price is enforced on the server. The review step labels it "Your accepted offer".

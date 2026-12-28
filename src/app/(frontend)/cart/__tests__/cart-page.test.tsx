@@ -41,6 +41,31 @@ vi.mock('@/features/listings/components/also-liked-strip', () => ({
 // STORAGE_KEY in @/features/cart/utils/guest-cart
 const GUEST_CART_KEY = 'nessi_cart';
 
+// One row as GET /api/cart/guest returns it.
+const GUEST_ROW = {
+  id: 'guest-listing-1',
+  listing_id: 'listing-1',
+  quantity: 1,
+  price_at_add: 4500,
+  fulfillment_method: null,
+  hold: null,
+  listing: {
+    title: 'Penn Battle III 3000',
+    price_cents: 4500,
+    cover_photo_url: null,
+    listing_photos: [],
+    status: 'active',
+    condition: 'good',
+    quantity: 1,
+    shipping_paid_by: 'seller',
+    shipping_price_cents: null,
+    local_pickup: false,
+    location_city: null,
+    location_state: null,
+    seller: null,
+  },
+};
+
 function createWrapper() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -51,6 +76,7 @@ function createWrapper() {
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
   authState.user = null;
   authState.isLoading = false;
@@ -59,20 +85,30 @@ beforeEach(() => {
 });
 
 describe('CartPage — guest', () => {
-  it('opens the login modal from the checkout button instead of linking to /auth/login', () => {
+  it('opens the login modal from the checkout button instead of linking to /auth/login', async () => {
     localStorage.setItem(
       GUEST_CART_KEY,
       JSON.stringify([
         { listingId: 'listing-1', priceAtAdd: 4500, addedAt: new Date().toISOString() },
       ]),
     );
+    // The guest cart's rows come from /api/cart/guest; the checkout button sits with the totals,
+    // so it exists once they do.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify([GUEST_ROW]), { status: 200 })),
+    );
     render(<CartPage />, { wrapper: createWrapper() });
+
+    // The order summary's and the phone bar's (a stylesheet shows one per width; none loads here).
+    const buttons = await screen.findAllByRole('button', { name: 'Sign In to Check Out' });
+    expect(buttons).toHaveLength(2);
 
     // There is no standalone login route; auth is dialog-only.
     expect(screen.queryByRole('link', { name: /sign in/i })).toBeNull();
     expect(document.querySelector('a[href="/auth/login"]')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in to check out' }));
+    fireEvent.click(buttons[0]);
 
     expect(useAuthModalStore.getState().modal).toBe('login');
     expect(cartService.getCart).not.toHaveBeenCalled();
@@ -83,7 +119,7 @@ describe('CartPage — guest', () => {
     render(<CartPage />, { wrapper: createWrapper() });
     // /search is the surface that lists everything; `/` is an editorial page that happens to
     // carry a grid. Someone who has just been told their cart is empty wants the former.
-    expect(screen.getByRole('link', { name: 'Browse gear' })).toHaveAttribute('href', '/search');
+    expect(screen.getByRole('link', { name: 'Browse Gear' })).toHaveAttribute('href', '/search');
     expect(useAuthModalStore.getState().modal).toBeNull();
   });
 });

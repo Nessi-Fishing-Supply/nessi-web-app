@@ -63,14 +63,14 @@ describe('InviteAccept', () => {
     authState.user = { id: 'member-1' };
     render(<InviteAccept invite={invite} isAuthenticated />);
 
-    expect(screen.getByRole('button', { name: 'Accept invitation' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Accept Invitation' })).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
   it('offers sign up and sign in to a signed-out visitor', () => {
     render(<InviteAccept invite={invite} isAuthenticated={false} />);
 
-    expect(screen.getByRole('button', { name: 'Create an account' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Create an Account' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign In' })).toBeInTheDocument();
   });
 });

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import ProsePage, { ProseContents } from '@/components/layout/prose-page';
 
 export const metadata: Metadata = {
-  title: 'Terms of service',
+  title: 'Terms of Service',
   description:
     'A draft of the terms for buying and selling on Nessi, under review and not yet in effect.',
 };
@@ -51,7 +51,7 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     id: 'these-terms',
-    title: 'These terms and who we are',
+    title: 'These Terms and Who We Are',
     body: (
       <>
         <p>
@@ -71,7 +71,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'who-can-use',
-    title: 'Who can use Nessi',
+    title: 'Who Can Use Nessi',
     body: (
       <>
         <p>
@@ -100,7 +100,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'our-role',
-    title: 'What Nessi is, and what it is not',
+    title: 'What Nessi Is, and What It Is Not',
     body: (
       <>
         <p>
@@ -136,18 +136,18 @@ const SECTIONS: Section[] = [
           seller sold it elsewhere or removed it), that part of your payment is refunded
           automatically and no order is created for it.
         </p>
-        <h3>The hold, and the three-day check</h3>
+        <h3>The Hold, and the Three-Day Check</h3>
         <p>Once you have paid, Nessi holds the money. The order then moves like this:</p>
         <ol>
           <li>The seller ships the item and adds the carrier and tracking number.</li>
           <li>
-            The order is marked delivered when you tap “It arrived” on your order, or, for a local
+            The order is marked delivered when you tap “It Arrived” on your order, or, for a local
             pickup, when the seller marks it picked up. If neither happens, it is treated as
             delivered 30 days after it shipped (or 30 days after payment, for a pickup).
           </li>
           <li>
             From that moment you have three days to look the item over. If it is what was described,
-            tap “Item arrived as described” and the money is released to the seller.
+            tap “Item Arrived as Described” and the money is released to the seller.
           </li>
           <li>
             If you do nothing, the order is confirmed for you once the three days are up, and the
@@ -158,10 +158,10 @@ const SECTIONS: Section[] = [
           Once you confirm, or the three days pass, the money has gone to the seller and cannot be
           called back through Nessi. Take the look seriously.
         </p>
-        <h3>Reporting a problem</h3>
+        <h3>Reporting a Problem</h3>
         <p>
           If the item is not as described, arrives damaged, is the wrong item, or never arrives, do
-          not confirm the order. Open it and tap “Report a problem” before your three days end (you
+          not confirm the order. Open it and tap “Report a Problem” before your three days end (you
           can report from the moment it ships, or from payment for a pickup). Reporting holds the
           payment straight away, and tells the seller.
         </p>
@@ -183,7 +183,7 @@ const SECTIONS: Section[] = [
     title: 'Selling',
     body: (
       <>
-        <h3>Your listing</h3>
+        <h3>Your Listing</h3>
         <p>
           When you list an item you are telling buyers the truth about it. That means you own it and
           are free to sell it; the photographs are of the actual item; the condition you pick and
@@ -195,7 +195,7 @@ const SECTIONS: Section[] = [
           While a buyer is checking out, the item is held for them and you cannot take it down or
           mark it sold. After a sale, the listing stays visible on Nessi marked as sold.
         </p>
-        <h3>Shipping and pickup</h3>
+        <h3>Shipping and Pickup</h3>
         <p>
           You decide on each listing whether you ship, offer local pickup, or both, and who pays for
           shipping. If you ship, pack the item so it arrives in the condition you described, ship it
@@ -207,7 +207,7 @@ const SECTIONS: Section[] = [
           time with the buyer by message, meet somewhere public, and mark the order picked up once
           the buyer has the item. Meeting in person is at your own and the buyer’s risk.
         </p>
-        <h3>When you get paid</h3>
+        <h3>When You Get Paid</h3>
         <p>
           You are paid when the buyer confirms the order, or when the three-day check ends without a
           report. To receive money you need a connected Stripe account, and Stripe’s own terms apply
@@ -219,7 +219,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'fees',
-    title: 'Fees and taxes',
+    title: 'Fees and Taxes',
     body: (
       <>
         <p>
@@ -227,7 +227,7 @@ const SECTIONS: Section[] = [
           or 99¢ if the item price is under $15. The fee is taken from your payout; it is never
           added to what the buyer pays. It is charged on the item price only, not on shipping, and
           any shipping the buyer paid goes to you. No other fee is taken from your payout. The fee
-          calculator on <Link href="/sell">How selling works</Link> shows what you keep at any
+          calculator on <Link href="/sell">How Selling Works</Link> shows what you keep at any
           price.
         </p>
         <p>
@@ -273,7 +273,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'offers-messages',
-    title: 'Offers and messages',
+    title: 'Offers and Messages',
     body: (
       <>
         <h3>Offers</h3>
@@ -305,7 +305,7 @@ const SECTIONS: Section[] = [
           The same screening applies to listings, profiles, shop pages and reviews. Nessi may read
           messages when a problem is reported on an order or a member is reported.
         </p>
-        <h3>Keep the sale on Nessi</h3>
+        <h3>Keep the Sale on Nessi</h3>
         <p>
           Do not use Nessi to find a buyer or seller and then complete the sale somewhere else, or
           to avoid the fee. A sale made off Nessi has no payment hold, and we cannot help with it.
@@ -315,7 +315,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'not-allowed',
-    title: 'What is not allowed',
+    title: 'What Is Not Allowed',
     body: (
       <>
         <p>
@@ -360,13 +360,13 @@ const SECTIONS: Section[] = [
         the seller or shop: a rating from one to five stars and, if they like, a few words. Reviews
         are public and cannot be edited or deleted by their author. Write about the sale and the
         gear, honestly. Nessi may hide a review that breaks these terms. If you delete your account,
-        your reviews stay on Nessi and show as written by a “Former member”.
+        your reviews stay on Nessi and show as written by a “Former Member”.
       </p>
     ),
   },
   {
     id: 'your-content',
-    title: 'Your photos and listings',
+    title: 'Your Photos and Listings',
     body: (
       <>
         <p>
@@ -386,7 +386,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'reporting-blocking',
-    title: 'Reporting and blocking',
+    title: 'Reporting and Blocking',
     body: (
       <p>
         You can report a listing, a member, a shop or a message from where you see it. Reports are
@@ -398,7 +398,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'cancellations',
-    title: 'Cancellations, refunds and chargebacks',
+    title: 'Cancellations, Refunds and Chargebacks',
     body: (
       <>
         <p>
@@ -422,7 +422,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'suspension',
-    title: 'Suspension and termination',
+    title: 'Suspension and Termination',
     body: (
       <p>
         We may remove a listing, a review or a message, limit what an account can do, or suspend or
@@ -435,7 +435,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'deleting-account',
-    title: 'Deleting your account',
+    title: 'Deleting Your Account',
     body: (
       <>
         <p>
@@ -467,7 +467,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'liability',
-    title: 'Limitation of liability',
+    title: 'Limitation of Liability',
     body: (
       <p>
         To the fullest extent the law allows, Nessi is not liable for indirect, incidental or
@@ -480,11 +480,11 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'disputes',
-    title: 'Disputes and governing law',
+    title: 'Disputes and Governing Law',
     body: (
       <>
         <p>
-          A disagreement between a buyer and a seller about an order goes through “Report a problem”
+          A disagreement between a buyer and a seller about an order goes through “Report a Problem”
           while the payment is held, as described under Buying.
         </p>
         <p>
@@ -498,7 +498,7 @@ const SECTIONS: Section[] = [
   },
   {
     id: 'changes',
-    title: 'Changes to these terms',
+    title: 'Changes to These Terms',
     body: (
       <p>
         We may change these terms. When we do, we will update the date at the top of this page, and
@@ -529,20 +529,20 @@ const NUMBERED = SECTIONS.map((section, index) => ({
 export default function TermsPage() {
   return (
     <ProsePage
-      title="Terms of service"
+      title="Terms of Service"
       meta={`Last updated ${DRAFT_DATE}`}
       intro="The rules for buying and selling on Nessi, in plain words."
-      noticeLabel="Draft for review"
+      noticeLabel="Draft for Review"
       notice={
         <>
           This is a first draft, written on {DRAFT_DATE}, and it is not in effect. It has not been
           reviewed by a lawyer, it is not a contract between you and Nessi, and it will change
           before launch. Places where a decision is still open are marked. How buying works today is
-          on <Link href="/buying">How buying works</Link>.
+          on <Link href="/buying">How Buying Works</Link>.
         </>
       }
     >
-      <h2 id="short-version">The short version</h2>
+      <h2 id="short-version">The Short Version</h2>
       <ul>
         <li>
           Nessi is where the sale happens. The sale itself is between the buyer and the seller.

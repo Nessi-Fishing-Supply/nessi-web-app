@@ -98,7 +98,7 @@ describe('while the session resolves', () => {
 });
 
 describe('listing actions menu → dialogs', () => {
-  it('Mark as sold opens its dialog and confirms through the status mutation', async () => {
+  it('Mark as Sold opens its dialog and confirms through the status mutation', async () => {
     render(<ListingsDashboard />);
     const menu = await openMenu();
     fireEvent.click(within(menu).getByRole('button', { name: /mark as sold/i }));

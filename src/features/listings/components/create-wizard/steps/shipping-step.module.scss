@@ -4,119 +4,38 @@
   @include stack(var(--spacing-800));
 }
 
+// A titled group. Margins rather than a flex gap: a <legend> is not a flex item, so a gap never
+// reached "Package weight" and it sat on its fields.
 .section {
-  @include stack(var(--spacing-300));
-}
-
-// Reset fieldset browser defaults while preserving semantic grouping
-.fieldset {
-  @include stack(var(--spacing-300));
-
-  border: none;
+  min-width: 0;
   margin: 0;
   padding: 0;
+  border: none;
 }
 
 .heading {
   @include section-title;
+
+  margin-bottom: var(--spacing-200);
+  padding: 0;
 }
 
-// Weight row — two inputs side by side
+// Two short measure fields: sized for the digits they hold, and wide enough that the pounds
+// field's error ("Add the package weight") stays on one line beneath it.
 .weightRow {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, var(--dimension-2xs)));
   gap: var(--spacing-300);
 }
 
-// Shared input+suffix container
-.inputWithSuffix {
-  @include cluster(var(--spacing-100));
-
-  flex: 1;
+// A control under its group's switch. The shared field's own bottom margin is the page's to give.
+.field {
+  margin-top: var(--spacing-400);
 }
 
-.numberInput {
-  width: 100%;
-  min-width: 0;
-  padding: var(--spacing-200) var(--spacing-300);
-  border: var(--border-width-hairline) solid var(--border-control);
-  border-radius: var(--radius-control);
-  font-size: var(--font-size-800);
-  font-family: var(--font-family-sans);
-  color: var(--text-primary);
-
-  // Matches the shared Input/Select/TextArea field fill.
-  background: var(--surface-overlay);
-  appearance: textfield;
-  min-height: var(--min-touch-target);
-
-  &::-webkit-inner-spin-button,
-  &::-webkit-outer-spin-button {
-    appearance: none;
-  }
-
-  &:focus-visible {
-    @include field-focus;
-  }
-
-  // Hover darkens the border one step; focus stays green.
-  @include field-border;
-}
-
-// The unit is part of the value it follows, so it clears 4.5:1 too: --text-secondary is 7.63:1
-// on --surface-overlay (neutral-500 was 2.53:1).
-.suffix {
-  @include meta-text(var(--font-size-500));
-
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-// Radio group
-.radioGroup {
-  @include stack(var(--spacing-300));
-}
-
-.radioOption {
-  @include cluster(var(--spacing-300));
-
-  padding: var(--spacing-300) var(--spacing-400);
-  border: var(--hairline);
-  border-radius: var(--radius-card);
-  cursor: pointer;
-  min-height: var(--min-touch-target);
-
-  // This option has no fill of its own, so it shows the wizard body. The warm state layer
-  // composites over it; the border stays put (green is the selected and focus color).
-  @include interactive-surface($not: '.radioOptionSelected');
-
-  &:has(.radioInput:focus-visible) {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
-
-  // Same failure as the hover above: an overlay wash on an overlay body left the border as the
-  // ONLY selected cue. This is the wash CategorySelector.tileSelected and
-  // PricingStep.shippingOptionSelected already use, so the three selectors in the sell flow read
-  // as one control. It lands on the body at #e8e9e4 — neutral-900 label 13.96:1.
-  // The selected option absorbs hover.
-  &.radioOptionSelected {
-    border-color: var(--border-selected);
-    background-color: color-mix(in srgb, var(--fill-primary) 8%, transparent);
-  }
-}
-
-.radioInput {
-  width: var(--size-icon-300);
-  height: var(--size-icon-300);
-  flex-shrink: 0;
-  accent-color: var(--fill-primary);
-  cursor: pointer;
-}
-
-.radioLabel {
-  font-size: var(--font-size-800);
-  color: var(--text-primary);
+.weightRow > *,
+.field > * {
+  margin-bottom: 0;
 }
 
 // Box guide inside CollapsibleCard
@@ -142,15 +61,10 @@
   }
 }
 
-// Validation error
-.error {
-  @include text-error;
-}
-
 // --text-secondary clears 4.5:1 on the --surface-overlay wizard body.
 .hint {
   @include meta-text(var(--font-size-500));
 
-  margin: 0;
+  margin: 0 0 var(--spacing-400);
   line-height: var(--line-height-300);
 }

@@ -27,7 +27,7 @@ export default function BuyerProtection({ variant = 'block' }: BuyerProtectionPr
         <span>
           Your payment is held until the gear arrives and you confirm it.{' '}
           <Link href="/buying" className={styles.link}>
-            How buying works
+            How Buying Works
           </Link>
         </span>
       </p>
@@ -39,7 +39,7 @@ export default function BuyerProtection({ variant = 'block' }: BuyerProtectionPr
       <div className={styles.head}>
         <HiOutlineShieldCheck className={styles.icon} aria-hidden="true" />
         <h2 id="buyer-protection-heading" className={styles.title}>
-          Buyer protection
+          Buyer Protection
         </h2>
       </div>
       <ul className={styles.list}>
@@ -51,7 +51,7 @@ export default function BuyerProtection({ variant = 'block' }: BuyerProtectionPr
         </li>
       </ul>
       <Link href="/buying" className={styles.link}>
-        How buying works
+        How Buying Works
       </Link>
     </section>
   );

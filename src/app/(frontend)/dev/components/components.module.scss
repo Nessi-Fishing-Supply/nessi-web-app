@@ -1,17 +1,12 @@
 @use '@/styles/ds' as *;
 
-// This page documents the rules, so it has to obey them. Three of them bite here specifically.
+// This page documents the rules, so it has to obey them: every value below is a token, text
+// clears 4.5:1 on the ground it sits on, and nothing here styles a component. If a specimen looks
+// wrong, the component is wrong, which is the point of the page.
 
-// 1. Never a raw color. Every value below is a token, including the ones on the dark and green
-//    grounds — white text there is `--color-white`, and de-emphasized text is a sand step, not
-//    white at some opacity, because white-at-40% on `--color-neutral-900` measures 3.79:1.
-
-// 2. Secondary text clears 4.5:1. `--color-neutral-500` and `-600` measure 2.08:1 to 4.32:1 on
-//    the three sand surfaces and both are gone from this file; `--color-neutral-700` is the first
-//    step that passes (6.26:1 on the page, 7.63:1 on the overlay).
-
-// 3. Never white as a surface. The two swatch captions used to be `background: white` on the very
-//    page that prints "never white, never chrome" above them.
+// The ground is Paper (`--surface-page`), specimen cards are white on a hairline
+// (`--surface-raised`), and a specimen that needs another ground is given one by name
+// (`.groundRaised`, `.groundForest`), never by a color written here.
 
 // ─── Page Shell ─────────────────────────────────────────────────
 .page {
@@ -19,30 +14,38 @@
   color: var(--text-primary);
   font-family: var(--font-family-sans);
   min-height: 100vh;
+
+  // An in-page link lands its section below BOTH sticky bars: the document's own scroll padding
+  // clears the app's top bar, and this clears the library's row of links under it.
+  > section[id],
+  [data-anchor] {
+    scroll-margin-top: var(--height-nav-top);
+  }
 }
 
-// ─── Sticky Top Nav ─────────────────────────────────────────────
+// ─── Sticky row of section links ────────────────────────────────
+// Under the app's top bar at every width. On a phone the brand keeps its wordmark and the links
+// scroll sideways, so a phone can jump between sections too (they used to be hidden below md).
 .topNav {
+  @include cluster(var(--spacing-300));
+
   position: sticky;
   top: var(--shell-top-inset);
   z-index: var(--z-sticky);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 var(--spacing-400);
   height: var(--height-nav-top);
+  padding-left: var(--spacing-400);
   background: var(--surface-page);
   border-bottom: var(--hairline);
 
   @include breakpoint(md) {
-    padding: 0 var(--spacing-600);
+    padding-left: var(--spacing-600);
   }
 }
 
 .navBrand {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-200);
+  @include cluster(var(--spacing-200));
+
+  flex-shrink: 0;
 
   .navLogo {
     font-family: var(--font-family-serif);
@@ -55,29 +58,45 @@
   .navTitle {
     @include micro-label;
 
+    display: none;
     color: var(--text-secondary);
+
+    @include breakpoint(lg) {
+      display: inline;
+    }
   }
 }
 
 .navLinks {
-  display: none;
-  gap: var(--spacing-400);
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  padding-right: var(--spacing-400);
+  overflow-x: auto;
+  scrollbar-width: none;
 
   @include breakpoint(md) {
-    display: flex;
+    padding-right: var(--spacing-600);
   }
 
   a {
+    @include link-underline;
+    @include focus-ring(inset);
+
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    min-height: var(--min-touch-target);
+    padding: 0 var(--spacing-200);
     font-size: var(--font-size-500);
     font-weight: var(--font-weight-500);
     color: var(--text-secondary);
+    white-space: nowrap;
 
-    @include link-underline;
-
-    &:focus-visible {
-      outline: var(--focus-ring-width) solid var(--focus-ring-color);
-      outline-offset: var(--focus-ring-offset);
-      border-radius: var(--radius-100);
+    // The first link starts the row; from the second on the row is pushed to the right edge
+    // when there is room to spare.
+    &:first-child {
+      margin-left: auto;
     }
   }
 }
@@ -144,11 +163,9 @@
   margin: var(--spacing-800) auto 0;
   width: 100%;
 
-  @include breakpoint(sm) {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
+  // Two by two on a phone: four across squeezed "Mobile-first" onto two lines at 390px.
   @include breakpoint(md) {
+    grid-template-columns: repeat(4, 1fr);
     padding: 0 var(--spacing-600);
   }
 }
@@ -181,10 +198,6 @@
   }
 }
 
-.sectionHead {
-  padding: 0;
-}
-
 .sectionNumber {
   @include micro-label;
 
@@ -193,10 +206,8 @@
 }
 
 .sectionTitle {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1300);
-  font-weight: var(--font-weight-400);
-  color: var(--text-primary);
+  @include page-title;
+
   margin: 0 0 var(--spacing-300);
 }
 
@@ -222,314 +233,6 @@
   }
 }
 
-// Same three blocks, on the two dark grounds. Sand steps rather than translucent white:
-// --color-surface-500 measures 10.79:1 on --color-neutral-900, white-at-40% measures 3.79:1.
-.sectionNumberDark {
-  color: var(--text-on-dark-quiet);
-}
-
-.sectionTitleDark {
-  color: var(--text-on-fill);
-}
-
-.sectionTitleSerif {
-  font-family: var(--font-family-serif);
-}
-
-.sectionDescDark {
-  color: var(--text-on-nav-quiet);
-}
-
-// ─── Color Swatches ─────────────────────────────────────────────
-.colorSection {
-  margin-bottom: var(--spacing-600);
-}
-
-.colorGroupLabel {
-  @include micro-label;
-
-  color: var(--text-secondary);
-  margin-bottom: var(--spacing-300);
-}
-
-.colorRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-200);
-
-  @include breakpoint(sm) {
-    grid-template-columns: repeat(5, 1fr);
-  }
-}
-
-.colorSwatch {
-  border: var(--hairline);
-  border-radius: var(--radius-300);
-  overflow: hidden;
-}
-
-.swatchFill {
-  height: var(--spacing-1000);
-
-  @include breakpoint(md) {
-    height: var(--spacing-1100);
-  }
-}
-
-.swatchInfo {
-  padding: var(--spacing-200);
-  background: var(--surface-overlay);
-
-  .swatchName {
-    font-size: var(--font-size-300);
-    font-weight: var(--font-weight-500);
-    color: var(--text-strong);
-  }
-
-  .swatchHex {
-    font-size: var(--font-size-200);
-    font-family: var(--font-family-mono);
-    color: var(--text-secondary);
-    margin-top: var(--spacing-50);
-  }
-}
-
-// ─── Quote Block ────────────────────────────────────────────────
-.quoteBlock {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1000);
-  line-height: var(--line-height-300);
-  color: var(--text-strong);
-  margin: var(--spacing-600) 0;
-  max-width: var(--width-column);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1300);
-  }
-}
-
-// ─── Surface Tokens ─────────────────────────────────────────────
-.surfaceRow {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-200);
-
-  @include breakpoint(sm) {
-    grid-template-columns: repeat(5, 1fr);
-  }
-}
-
-.surfaceSwatch {
-  border: var(--hairline);
-  border-radius: var(--radius-300);
-  overflow: hidden;
-}
-
-.surfaceFill {
-  height: var(--spacing-1000);
-}
-
-.surfaceInfo {
-  padding: var(--spacing-200);
-  background: var(--surface-overlay);
-
-  .surfaceName {
-    font-size: var(--font-size-200);
-    font-weight: var(--font-weight-600);
-    font-family: var(--font-family-mono);
-    color: var(--text-strong);
-  }
-
-  .surfaceDesc {
-    font-size: var(--font-size-200);
-    color: var(--text-secondary);
-    margin-top: var(--spacing-50);
-  }
-}
-
-// ─── Typography Section ─────────────────────────────────────────
-.typographySection {
-  background: var(--surface-inverse);
-  color: var(--text-on-fill);
-  padding: var(--spacing-800) var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-1000) var(--spacing-600);
-  }
-}
-
-.typeRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-200);
-  padding: var(--spacing-500) 0;
-  border-bottom: var(--border-width-hairline) solid var(--border-on-dark);
-  max-width: var(--dimension-5xl);
-  margin: 0 auto;
-
-  @include breakpoint(sm) {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--spacing-400);
-  }
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.typeMeta {
-  flex-shrink: 0;
-
-  @include breakpoint(sm) {
-    width: var(--spacing-1200);
-  }
-
-  .typeFont {
-    @include micro-label;
-
-    color: var(--text-on-nav-quiet);
-  }
-
-  .typeUse {
-    font-size: var(--font-size-200);
-    color: var(--text-on-dark-quiet);
-    margin-top: var(--spacing-50);
-  }
-}
-
-// One class per specimen, because an inline `style={{ fontSize: '36px' }}` is a raw px font size
-// on the page that documents the type scale.
-.typePreview {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text-on-fill);
-}
-
-.typeSerif {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1400);
-  font-weight: var(--font-weight-400);
-}
-
-.typeSerifItalic {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1400);
-  font-style: italic;
-  font-weight: var(--font-weight-400);
-}
-
-.typePrice {
-  font-size: var(--font-size-1100);
-  font-weight: var(--font-weight-700);
-}
-
-.typeProductTitle {
-  font-size: var(--font-size-700);
-  font-weight: var(--font-weight-500);
-}
-
-.typeBody {
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-400);
-}
-
-.typeNavLabel {
-  @include micro-label;
-}
-
-// ─── Spacing & Radius Section ───────────────────────────────────
-.spacingRadiusGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-600);
-
-  @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.spacingColumn,
-.radiusColumn {
-  h4 {
-    @include micro-label;
-
-    color: var(--text-secondary);
-    margin: 0 0 var(--spacing-400);
-  }
-}
-
-.spacingItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  margin-bottom: var(--spacing-300);
-}
-
-.spacingDot {
-  background: var(--fill-primary);
-  border-radius: var(--radius-pill);
-  flex-shrink: 0;
-}
-
-.spacingLabel {
-  font-size: var(--font-size-400);
-  font-family: var(--font-family-mono);
-  color: var(--text-secondary);
-}
-
-.radiusItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-300);
-  margin-bottom: var(--spacing-300);
-}
-
-.radiusBox {
-  width: var(--spacing-800);
-  height: var(--spacing-800);
-  background: var(--surface-raised);
-  border: var(--hairline);
-  flex-shrink: 0;
-}
-
-.radiusLabel {
-  font-size: var(--font-size-400);
-  font-family: var(--font-family-mono);
-  color: var(--text-secondary);
-}
-
-.shadowHeading {
-  margin-top: var(--spacing-600);
-}
-
-.shadowRow {
-  display: flex;
-  gap: var(--spacing-400);
-  flex-wrap: wrap;
-}
-
-.shadowItem {
-  text-align: center;
-}
-
-.shadowBox {
-  width: var(--spacing-1100);
-  height: var(--height-input-lg);
-  background: var(--surface-raised);
-  border-radius: var(--radius-300);
-  margin-bottom: var(--spacing-100);
-}
-
-.shadowLabel {
-  font-size: var(--font-size-300);
-  font-family: var(--font-family-mono);
-  color: var(--text-secondary);
-}
-
 // ─── Specimen scaffolding ───────────────────────────────────────
 // Every component on this page renders inside a `.specimen`: a label, the real component, and an
 // optional note. Nothing here styles a component — if a specimen looks wrong, the component is
@@ -537,9 +240,13 @@
 .componentCard {
   background: var(--surface-raised);
   border: var(--hairline);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-500);
+  border-radius: var(--radius-card);
+  padding: var(--spacing-400);
   margin-bottom: var(--spacing-400);
+
+  @include breakpoint(md) {
+    padding: var(--spacing-500);
+  }
 }
 
 .componentCardLabel {
@@ -557,7 +264,7 @@
 }
 
 .specimen {
-  margin-bottom: var(--spacing-500);
+  margin-bottom: var(--spacing-600);
 
   &:last-child {
     margin-bottom: 0;
@@ -581,11 +288,17 @@
 
 .specimenGrid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-400);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-600) var(--spacing-500);
+  margin-bottom: var(--spacing-600);
 
   @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  // The grid's own gap spaces its specimens.
+  > .specimen {
+    margin-bottom: 0;
   }
 }
 
@@ -602,22 +315,30 @@
 }
 
 // Specimen grounds. A component that only ever renders on one surface hides half its edges.
-.groundPage {
-  background: var(--surface-page);
-  border-radius: var(--radius-500);
+// Each ground is drawn with a hairline: on Paper, a white or page-colored box with no edge is
+// invisible against the white card around it.
+.groundRaised,
+.groundOverlay,
+.groundForest {
+  border-radius: var(--radius-card);
   padding: var(--spacing-400);
 }
 
 .groundRaised {
   background: var(--surface-raised);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-400);
+  border: var(--hairline);
 }
 
 .groundOverlay {
   background: var(--surface-overlay);
-  border-radius: var(--radius-500);
-  padding: var(--spacing-400);
+  border: var(--hairline);
+}
+
+// The green of the top bar and the forest panels: where `light` and `inverse` controls live.
+.groundForest {
+  @include focus-ground(dark);
+
+  background: var(--surface-nav);
 }
 
 // 360px is the width the DS's wrapping accommodations were written for.
@@ -630,8 +351,28 @@
   max-width: var(--dimension-2xs);
 }
 
-.panelWidth {
+// A form's column: a field, a switch row, a rate card.
+.formWidth {
+  max-width: var(--width-modal);
+}
+
+// The browse filter rail's width.
+.railWidth {
+  max-width: var(--width-filter-panel);
+}
+
+// The lines beside a skeleton avatar. They take the row's remaining width (a bare max-width
+// inside a flex row collapsed them to nothing).
+.skeletonLines {
+  @include stack(var(--spacing-200));
+
+  flex: 1;
+  min-width: 0;
   max-width: var(--width-menu);
+}
+
+.rowGap {
+  margin-top: var(--spacing-300);
 }
 
 // ─── Divider demo: the DS's three-stat seller row ───────────────
@@ -639,6 +380,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-400);
+  margin-top: var(--spacing-400);
 }
 
 .statBlock {
@@ -743,28 +485,88 @@
 }
 
 // ─── Commerce / live component grids ────────────────────────────
-.commerceGrid {
+.liveComponentsGrid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-400);
 
   @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.liveComponentsGrid {
+// ─── The browse rail beside its results ─────────────────────────
+.railStage {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--spacing-400);
-
-  @include breakpoint(md) {
-    grid-template-columns: 1fr 1fr;
-  }
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-500);
 
   @include breakpoint(lg) {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: var(--width-filter-panel) minmax(0, 1fr);
+    gap: var(--spacing-600);
   }
+}
+
+.railColumn {
+  min-width: 0;
+}
+
+// Below lg the rail is the full-screen sheet, so the column holds only the button that opens it.
+.railOpener {
+  @include breakpoint(lg) {
+    display: none;
+  }
+}
+
+.railResults {
+  @include stack(var(--spacing-400));
+
+  min-width: 0;
+}
+
+// The results beside the rail: two rows of two on a phone, one row of three from md (the fourth
+// card is only there to finish the phone's second row).
+.railCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-200);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > :nth-child(n + 4) {
+      display: none;
+    }
+  }
+}
+
+// ─── A row of listing cards, as Home and a shop page lay them out ─
+// A sideways-scrolling row on a phone and a tablet; whole cards across from lg.
+.cardRow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: var(--dimension-2xs);
+  gap: var(--spacing-200);
+  overflow-x: auto;
+
+  @include breakpoint(lg) {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: visible;
+
+    &[data-across='3'] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    &[data-across='5'] {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+}
+
+.cardRowCell {
+  min-width: 0;
 }
 
 .liveCard {
@@ -868,67 +670,6 @@
   align-items: center;
 }
 
-// ─── Editorial Section ──────────────────────────────────────────
-.editorialSection {
-  background: var(--surface-inverse);
-  color: var(--text-on-fill);
-  padding: var(--spacing-800) var(--spacing-400);
-
-  @include breakpoint(md) {
-    padding: var(--spacing-1000) var(--spacing-600);
-  }
-}
-
-.editorialInner {
-  max-width: var(--dimension-5xl);
-  margin: 0 auto;
-}
-
-.editorialQuote {
-  font-family: var(--font-family-serif);
-  font-size: var(--font-size-1000);
-  line-height: var(--line-height-300);
-  color: var(--text-on-nav-soft);
-  margin: var(--spacing-600) 0;
-  max-width: var(--width-column);
-
-  @include breakpoint(md) {
-    font-size: var(--font-size-1300);
-  }
-}
-
-.editorialList {
-  list-style: none;
-  padding: 0;
-  margin: var(--spacing-600) 0 0;
-}
-
-.editorialListItem {
-  display: flex;
-  gap: var(--spacing-400);
-  padding: var(--spacing-400) 0;
-  border-top: var(--border-width-hairline) solid var(--border-on-dark);
-
-  .editorialListNum {
-    font-size: var(--font-size-400);
-    font-weight: var(--font-weight-600);
-    color: var(--text-on-dark-quiet);
-    flex-shrink: 0;
-    width: var(--spacing-600);
-  }
-
-  .editorialListText {
-    font-size: var(--font-size-600);
-    line-height: var(--line-height-400);
-    color: var(--text-on-nav-quiet);
-
-    strong {
-      color: var(--text-on-fill);
-      font-weight: var(--font-weight-600);
-    }
-  }
-}
-
 // ─── Principles Section ─────────────────────────────────────────
 .principlesGrid {
   display: grid;
@@ -941,18 +682,25 @@
 }
 
 .principleItem {
-  h4 {
-    @include micro-label;
+  padding-top: var(--spacing-400);
+  border-top: var(--hairline);
 
-    color: var(--text-secondary);
+  h3 {
+    @include card-title;
+
     margin: 0 0 var(--spacing-200);
   }
 
   p {
     font-size: var(--font-size-600);
     line-height: var(--line-height-400);
-    color: var(--text-strong);
+    color: var(--text-secondary);
     margin: 0;
+  }
+
+  code {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-400);
   }
 }
 

@@ -2,7 +2,8 @@ import { createClient } from '@/libs/supabase/server';
 import { settleListingOffersServer } from '@/features/messaging/services/settle-listing-offers';
 import { canManageListing } from '@/libs/shop-permissions';
 import { AUTH_CACHE_HEADERS } from '@/libs/api-headers';
-import { scanText, logModerationFlag } from '@/libs/moderation';
+import { findRefusedField, scanText, logModerationFlag } from '@/libs/moderation';
+import { LISTING_TEXT_FIELDS } from '@/features/listings/constants/moderated-fields';
 import { checkListingWriteFields } from '@/features/listings/validations/listing-write';
 import {
   findChangedListingProblem,
@@ -184,27 +185,23 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       }
     }
 
-    // Text moderation: scan title and description if present
+    const refused = findRefusedField(filteredBody, {
+      labels: LISTING_TEXT_FIELDS,
+      context: 'listing',
+      memberId: user.id,
+      sourceId: id,
+    });
+    if (refused) {
+      return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
+    }
+
+    // Contact details are taken out of the title and description if present
     const textFields = ['title', 'description'] as const;
     for (const field of textFields) {
       const value = filteredBody[field];
       if (typeof value !== 'string' || value.trim().length === 0) continue;
 
       const scanResult = scanText(value, 'listing');
-
-      if (scanResult.action === 'block') {
-        void logModerationFlag({
-          memberId: user.id,
-          context: 'listing',
-          action: 'block',
-          originalContent: scanResult.originalContent,
-          sourceId: id,
-        });
-        return NextResponse.json(
-          { error: `The ${field} contains content that violates our community guidelines.` },
-          { status: 422, headers: AUTH_CACHE_HEADERS },
-        );
-      }
 
       if (scanResult.action === 'redact') {
         filteredBody[field] = scanResult.filteredContent;

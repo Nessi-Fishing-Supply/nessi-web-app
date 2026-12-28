@@ -107,8 +107,8 @@ describe('one check for both wizards and the API', () => {
       errors: { weightOz: 'Add the package weight' },
     });
     // A field that was already wrong and is changed, still wrong, is refused too.
-    const shortTitle = { ...valid, title: 'Rod' };
-    expect(findChangedListingProblem(shortTitle, { ...shortTitle, title: 'Rod!' })?.step).toBe(3);
+    const noTitle = { ...valid, title: '' };
+    expect(findChangedListingProblem(noTitle, { ...noTitle, title: '   ' })?.step).toBe(3);
   });
 
   it('reads a stored row the way the wizards do', () => {

@@ -14,7 +14,7 @@ function stubMatchMedia(matches: boolean) {
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  document.body.style.overflow = '';
+  document.documentElement.style.overflowY = '';
   if (!document.getElementById('modal-root')) {
     const el = document.createElement('div');
     el.id = 'modal-root';
@@ -44,15 +44,15 @@ describe('SlidePanel below lg', () => {
     expect(screen.getByText('Body')).toBeInTheDocument();
   });
 
-  it('locks body scroll while open and releases it on close', () => {
+  it('locks page scroll while open and releases it on close', () => {
     const { rerender } = renderPanel(true);
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflowY).toBe('hidden');
     rerender(
       <SlidePanel isOpen={false} onClose={vi.fn()} ariaLabel="Filters">
         <p>Body</p>
       </SlidePanel>,
     );
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflowY).toBe('');
   });
 
   it('calls onClose on Escape', () => {
@@ -147,10 +147,10 @@ describe('SlidePanel at lg and up', () => {
     expect(screen.queryByText('Body')).not.toBeInTheDocument();
   });
 
-  it('does not lock body scroll or close on Escape in the static column', () => {
+  it('does not lock page scroll or close on Escape in the static column', () => {
     const onClose = vi.fn();
     renderPanel(true, onClose);
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflowY).toBe('');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -183,7 +183,7 @@ describe('SlidePanel hydrating at lg with the panel already open', () => {
     const heading = screen.getByRole('heading', { name: 'Your orders' });
     expect(heading).not.toHaveFocus();
     expect(heading).not.toHaveAttribute('tabindex');
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflowY).toBe('');
     expect(screen.getByRole('region', { name: 'Order details' })).toHaveTextContent('Body');
     container.remove();
   });

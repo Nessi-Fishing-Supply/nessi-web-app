@@ -46,10 +46,10 @@ describe('ErrorState — banner variant', () => {
       <ErrorState
         variant="banner"
         message="Something went wrong"
-        action={{ label: 'Try again', onClick }}
+        action={{ label: 'Try Again', onClick }}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
@@ -109,26 +109,32 @@ describe('ErrorState — 404 variant', () => {
 
   // The app shell already renders a <main>. A second one here gave every 404 two main landmarks.
   it('declares no main landmark of its own', () => {
-    render(<ErrorState variant="404" message="Page not found" />);
+    render(<ErrorState variant="404" message="Page Not Found" />);
     expect(screen.queryByRole('main')).not.toBeInTheDocument();
   });
 
   it('hides its glyph from screen readers', () => {
-    const { container } = render(<ErrorState variant="404" message="Page not found" />);
+    const { container } = render(<ErrorState variant="404" message="Page Not Found" />);
     expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
   });
 
-  it('accepts a glyph override', () => {
-    render(
-      <ErrorState variant="404" message="Page not found" icon={<svg data-testid="glyph" />} />,
+  it('draws its own doodle when the caller passes none', () => {
+    const { container } = render(<ErrorState variant="404" message="Page Not Found" />);
+    expect(container.querySelectorAll('svg[viewBox="0 0 120 120"]')).toHaveLength(1);
+  });
+
+  it('accepts a doodle override, in place of its own', () => {
+    const { container } = render(
+      <ErrorState variant="404" message="Page Not Found" icon={<svg data-testid="glyph" />} />,
     );
     expect(screen.getByTestId('glyph')).toBeInTheDocument();
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
   });
 
   it('renders an acting CTA as a button and calls it', () => {
     const onClick = vi.fn();
     render(
-      <ErrorState variant="404" message="Page not found" action={{ label: 'Go home', onClick }} />,
+      <ErrorState variant="404" message="Page Not Found" action={{ label: 'Go home', onClick }} />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Go home' }));
     expect(onClick).toHaveBeenCalledTimes(1);
@@ -138,15 +144,15 @@ describe('ErrorState — 404 variant', () => {
     render(
       <ErrorState
         variant="404"
-        message="Page not found"
-        action={{ label: 'Browse listings', href: '/' }}
+        message="Page Not Found"
+        action={{ label: 'Browse Listings', href: '/' }}
       />,
     );
-    expect(screen.getByRole('link', { name: 'Browse listings' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Browse Listings' })).toHaveAttribute('href', '/');
   });
 
   it('renders no CTA when no action is given', () => {
-    render(<ErrorState variant="404" message="Page not found" />);
+    render(<ErrorState variant="404" message="Page Not Found" />);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });

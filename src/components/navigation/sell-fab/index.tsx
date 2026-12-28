@@ -43,7 +43,7 @@ export default function SellFab({
       type="button"
       className={classes}
       onClick={onClick}
-      aria-label="Sell your gear"
+      aria-label="Sell Your Gear"
       aria-busy={busy ? true : undefined}
       data-preload-dialog="sell auth"
     >

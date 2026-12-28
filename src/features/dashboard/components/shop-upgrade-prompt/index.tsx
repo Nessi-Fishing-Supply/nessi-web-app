@@ -30,13 +30,13 @@ export default function ShopUpgradePrompt({
 }: ShopUpgradePromptProps) {
   return (
     <div className={`${styles.prompt}${className ? ` ${className}` : ''}`}>
-      <span className={styles.pill}>Free to open</span>
-      <h2 className={styles.headline}>Open your shop</h2>
+      <span className={styles.pill}>Free to Open</span>
+      <h2 className={styles.headline}>Open Your Shop</h2>
       <p className={styles.subtext}>
         You have {countLabel(listingCount, 'listing')} and {countLabel(totalSales, 'sale')}. A shop
         is free and your current listings stay on your profile.
       </p>
-      <ul className={styles.benefits} aria-label="Shop benefits">
+      <ul className={styles.benefits} aria-label="Shop Benefits">
         {benefits.map((benefit) => (
           <li key={benefit} className={styles.benefitItem}>
             <HiCheck className={styles.benefitIcon} aria-hidden="true" />
@@ -46,7 +46,7 @@ export default function ShopUpgradePrompt({
       </ul>
       <div className={styles.actions}>
         <Button variant="light" onClick={onUpgrade}>
-          Open my shop
+          Open My Shop
         </Button>
         <Button variant="inverse" onClick={onDismiss}>
           Later

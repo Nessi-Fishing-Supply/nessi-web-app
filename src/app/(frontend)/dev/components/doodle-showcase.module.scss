@@ -1,0 +1,41 @@
+@use '@/styles/ds' as *;
+
+.grid {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-600) var(--spacing-400);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.cell {
+  @include centered-state(var(--spacing-100));
+}
+
+// The empty state's frame: its size, its line weight, and the card this page shows it on.
+.frame {
+  --art-ground: var(--surface-raised);
+  --art-line: calc(var(--border-width-strong) * 1.25);
+
+  display: block;
+  width: var(--size-thumb-xl);
+  height: var(--size-thumb-xl);
+  margin-bottom: var(--spacing-100);
+}
+
+.name {
+  color: var(--text-primary);
+  font-size: var(--font-size-400);
+}
+
+.stands {
+  @include meta-text(var(--font-size-400));
+}

@@ -133,7 +133,7 @@ Three Supabase Storage buckets:
 | `listing-images` | `{user_id}/{listing_id}/thumbs/{uuid}.webp` | `src/app/api/listings/upload/route.ts`                      | Listing photo thumbnail (512x512 cover WebP)   |
 | `profile-assets` | `members/{user_id}/avatar.webp`             | `src/app/api/members/avatar/route.ts`                       | Member avatar (200x200 WebP via Sharp)         |
 | `profile-assets` | `shops/{shop_id}/avatar.webp`               | `src/app/api/shops/avatar/route.ts`                         | Shop avatar (200x200 WebP via Sharp)           |
-| `profile-assets` | `shops/{shop_id}/hero-banner.webp`          | `src/app/api/shops/hero-banner/route.ts`                    | Shop hero banner (max 1200x400 WebP)           |
+| `profile-assets` | `shops/{shop_id}/hero-banner.webp`          | `src/app/api/shops/hero-banner/route.ts`                    | Shop hero banner (max 1800x600 WebP)           |
 | `message-images` | `threads/{thread_id}/{msg_id}/{uuid}.webp`  | `src/app/api/messaging/threads/[thread_id]/upload/route.ts` | Message image attachments (max 1200x1200 WebP) |
 
 The three buckets and their storage policies are created by migration
@@ -149,7 +149,7 @@ RLS policies enforce per-user access. Member assets use user JWT (RLS checks `me
 | Listing upload     | **20MB** | JPEG, PNG, WebP, **HEIC, HEIF** | full max 2000x2000 WebP q80 + 512x512 cover thumb q68 |
 | Member avatar      | 5MB      | JPEG, PNG, WebP, GIF            | 200x200 cover WebP q80                                |
 | Shop avatar        | 5MB      | JPEG, PNG, WebP, GIF            | 200x200 cover WebP q80                                |
-| Shop hero banner   | 5MB      | JPEG, PNG, WebP, GIF            | max 1200x400 WebP q85                                 |
+| Shop hero banner   | 5MB      | JPEG, PNG, WebP, GIF            | max 1800x600 WebP q85                                 |
 | Message attachment | 5MB      | JPEG, PNG, WebP, GIF            | max 1200x1200 WebP q80 (max 4 per message)            |
 
 The listing route is the outlier by design: phone cameras produce large HEIC files, so it accepts
@@ -158,6 +158,10 @@ that writes a second object (the thumbnail) — anything that deletes or migrate
 handle the `thumbs/` prefix too. Both sizes live in `src/features/listings/utils/listing-photo-variants.ts`.
 Thumbnails written before 2026-12-03 are 400x400; `node scripts/regenerate-thumbnails.mjs` rewrites
 them at the current size from the full photo (local stack by default; see the script header).
+The thumbnail is cut around the photo's focal point (below). Re-framing a stored photo
+(`PATCH /api/listings/[id]/photos/[photoId]`) writes a **new uuid-named** `thumbs/` object and
+deletes the old one, so the URL changes with the content and the 31-day cache never serves a stale
+crop.
 
 **The `listing-images` path is prefixed with `{user_id}`, not `listings/`.** Storage RLS and the
 cascade cleanup in `DELETE /api/auth/delete-account` both key off that prefix (it lists
@@ -217,15 +221,22 @@ All images in Nessi follow a strict pipeline: **validate → optimize → store 
 
   | Surface                                                                   | `sizes`                                                                              |
   | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-  | `ListingCard layout="grid"` (Home, shop, member, Saved)                   | `(max-width: 767px) calc(50vw - 36px), (max-width: 1023px) calc(33vw - 40px), 250px` |
-  | `ListingCard layout="results"` (search, category: beside the filter rail) | `… calc(33vw - 40px), 200px`                                                         |
+  | `ListingCard layout="grid"` (Saved: beside the dashboard's side nav)      | `(max-width: 767px) calc(50vw - 36px), (max-width: 1023px) calc(33vw - 40px), 250px` |
+  | `ListingCard layout="profileGrid"` (shop, member: `ListingGrid wide`)     | `… (max-width: 1439px) calc(25vw - 44px), (max-width: 1535px) 316px, 247px`          |
+  | `ListingCard layout="shopRow"` (a shop's "Popular in This Shop")          | `… (max-width: 1439px) calc(33.33vw - 48px), 432px`                                  |
+  | `ListingCard layout="results"` (search, category: rail closed by default) | `… calc(33vw - 40px), 250px`                                                         |
   | `ListingCard layout="row"` (Home merchandised rows)                       | `(max-width: 767px) calc(42vw - 33px), (max-width: 1023px) calc(33vw - 40px), 250px` |
-  | `ListingCard layout="strip"` (`ListingScrollStrip`)                       | `(max-width: 1023px) 144px, 210px`                                                   |
+  | `ListingCard layout="strip"` (`ListingScrollStrip`)                       | `(max-width: 1023px) 144px, 240px`                                                   |
   | Category tiles (Home, Browse)                                             | `(max-width: 767px) calc(40vw - 22px), 190px`                                        |
   | Heroes (Home, category, sell)                                             | `100vw`                                                                              |
-  | Shop banner                                                               | `(max-width: 1199px) 100vw, 1120px`                                                  |
-  | Listing gallery stage                                                     | `(max-width: 480px) 100vw, (max-width: 768px) 80vw, 600px`                           |
+  | Shop banner                                                               | `(max-width: 1439px) 100vw, 1360px`                                                  |
+  | Shop card cover (directory: 3-up from lg, 4-up from 1536)                 | `… (max-width: 1439px) calc(33.33vw - 43px), (max-width: 1535px) 437px, 322px`       |
+  | Listing gallery stage (the page column less the 440px buy column from xl) | `… (max-width: 1279px) 600px, (max-width: 1439px) calc(100vw - 560px), 880px`        |
+  | Cart line photo                                                           | `(max-width: 1279px) 80px, 120px`                                                    |
   | Fixed thumbnails, avatars                                                 | their pixel size (`48px`, `52px`, `64px`, `80px` …)                                  |
+
+  The page column is 1360px at most (`--width-page-max` 1440px less the 40px gutters), on every
+  route; a `sizes` value stops growing at 1440px.
 
   The candidate widths are `images.deviceSizes` / `images.imageSizes` in `next.config.mjs` (capped
   at 1920; small sizes 48–512). Adding a rendering size? Check a candidate covers it at DPR 1–3.
@@ -240,6 +251,27 @@ srcMaxWidth }`: the stored `thumbnail_url`, else the `thumbs/` URL derived from 
   both through the optimizer. Never pass `src` alone where the rendering can pass 512 device px. Use it for cards, rows, cart lines, order and sale thumbnails, checkout,
   the ticker, message context and the gallery's thumbnail rail; never for the gallery stage, the
   viewer, heroes or the shop highlight's wide tiles.
+- **Every cropped listing photo honors its focal point.** A seller frames each photo in the photo
+  editor; it is stored as `listing_photos.focal_x` / `focal_y` (0–100, percent from the left / top,
+  default 50) and the cover's is copied by trigger to `listings.cover_focal_x` / `cover_focal_y`
+  for surfaces that read only `cover_photo_url`. `Photo` takes `focus={{ x, y }}` and renders it as
+  `object-position`; get the value with `photoFocus(photo)` or `coverFocus(listing)`
+  (`src/features/listings/utils/photo-focus.ts`), which return nothing for the center. The
+  thumbnail is cut with the same arithmetic, so one `focus` is right for both srcset sources.
+  **Adding a cropped rendering of a listing photo:** select `focal_x, focal_y` with the photo (or
+  `cover_focal_x, cover_focal_y` with the listing), pass `focus` to `Photo`, and if the frame is a
+  new shape add it to `LISTING_PHOTO_FRAMES` (`src/features/listings/utils/photo-frames.ts`), the
+  one list the editor's previews, its crop shapes and its smallest-crop rule read.
+- **Every frame crops except the full-screen `PhotoViewer`**, so what is cut is decided per image,
+  never left to the center. Shapes: listing photos 1:1 (cards, rows, thumbnails), 5:4 (gallery from
+  `xl`), 4:3 (shop tiles), up to 4:1 (Home hero, a shop with no banner); shop banners 2:1 on a phone
+  to 4:1; avatars 1:1; category photos 1:1 on a phone, 4:3 from `md`. Listing photos carry a focal
+  point; avatars and banners are cropped to shape at upload; a category photo sets `imagePosition`
+  in `config/categories.ts`. The framing lives in the image or in data, never in a stylesheet.
+- **Adding a seeded image:** check it shows the item named. Listing photos are 1200px or more on
+  the long side; look at each in a square, in 4:3 and in a 4:1 strip, and if the subject is cut add
+  its focal point to `supabase/seeds/photo-framing.sql` (keyed by URL). Banners are 3:1 (`w=1800&h=600`)
+  with the subject in the middle third of the width; avatars and category photos are square.
 - **Use `fill` layout** when the image should fill its container. Parent must have
   `position: relative` and a size. **Use `width`/`height`** for fixed-size inline images.
 - **Always provide `alt` text** — descriptive for content images, empty `alt=""` for decorative
@@ -406,6 +438,31 @@ All file and folder names use **kebab-case**, enforced by `eslint-plugin-check-f
 - **Folders:** `forgot-password-form/`, `product-card/` (not `forgotPasswordForm/`)
 - **Exceptions:** Next.js dynamic routes `[id]` and route groups `(frontend)` are excluded from enforcement
 - **Exports:** React components use PascalCase (`export default function LoginForm`), hooks use camelCase with `use` prefix (`export function useAllProducts`)
+
+## Capitalization
+
+**Title Case for names, sentence case for sentences** (the owner's decision, 2026-12-28: "I want title
+case across the site"; it replaces the sentence-case rule of 2026-12-03).
+
+- **Title Case** for anything that names a page, a section, a thing or an action: page, section, card and
+  dialog titles, browser tab titles, buttons and stand-alone links, navigation, tabs and steppers, chips,
+  badges and status labels, filter and sort options, form labels, column headers, menu items, short titles
+  of toasts, banners and empty states, email headings and buttons, and an `aria-label` that names a control.
+- **Sentence case** for anything read as prose: body copy, helper text, placeholders, tooltips, error and
+  validation messages, descriptions, screen-reader announcements, counts and data lines ("Sold 3 days ago"),
+  email subject lines, links inside a sentence, and a title that is an error ("Couldn’t save your
+  changes"), a question ("Delete this listing?") or ends in punctuation ("Pay now."). A short title that
+  makes a statement is still a title: "Your Order Shipped", "Your Cart Is Empty" (the owner, 2026-12-28). Never re-case what a member typed.
+- **Small words stay small**: a, an, the; and, but, or, nor, for, so, yet; prepositions of four letters or
+  fewer (to, of, in, on, at, by, with, from). Always capitalize the first and the last word, the word after
+  a colon or a dash, and a phrasal verb's particle. Five examples: "Add to Cart", "Sign In to Check Out",
+  "More from This Shop", "Price: Low to High", "Set Up Payouts".
+- **Write it in the string**, never with `text-transform`. Brands, acronyms and units keep their own spelling.
+- **Change the label, its tests and its e2e references together**: the component, `__tests__`, `e2e/`, the
+  fixture in `/dev/components`, and any doc that quotes it.
+- **The converter is `src/test-utils/title-case.ts`** (`titleCase`, `isTitleCase`). Two guards read it:
+  `src/test-utils/__tests__/title-case-labels.test.ts` (labels exported as data) and `src/libs/ui-copy`
+  (button labels). A new list of labels goes into the first.
 
 ## Code Quality
 

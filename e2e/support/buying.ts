@@ -51,23 +51,23 @@ export async function newPerson(
   return { context, page: await context.newPage() };
 }
 
-/** On a listing page: "Add to cart", then the page offers the cart instead. */
+/** On a listing page: "Add to Cart", then the page offers the cart instead. */
 export async function addToCart(page: Page) {
   const main = page.getByRole('main');
   await settle(page);
-  await main.getByRole('button', { name: 'Add to cart' }).click();
-  await expect(toast(page, 'Added to cart')).toBeVisible();
-  await expect(main.getByRole('link', { name: 'In your cart · View cart' })).toBeVisible();
+  await main.getByRole('button', { name: 'Add to Cart' }).click();
+  await expect(toast(page, 'Added to Cart')).toBeVisible();
+  await expect(main.getByRole('link', { name: 'In Your Cart · View Cart' })).toBeVisible();
 }
 
 /** On the Address step with no saved address: add one through the dialog; it is then selected. */
 export async function addAddressAtCheckout(page: Page, address: Address = BOZEMAN) {
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: 'Where should it go?' })).toBeVisible();
-  await expect(main.getByRole('button', { name: 'Review order' })).toBeDisabled();
-  await main.getByRole('button', { name: 'Add an address' }).click();
-  await fillAddressDialog(page, 'Add an address', address);
-  const shipTo = main.getByRole('group', { name: 'Ship to' });
+  await expect(main.getByRole('button', { name: 'Review Order' })).toBeDisabled();
+  await main.getByRole('button', { name: 'Add an Address' }).click();
+  await fillAddressDialog(page, 'Add an Address', address);
+  const shipTo = main.getByRole('group', { name: 'Ship To' });
   await expect(
     shipTo.getByRole('radio', { name: new RegExp(`${address.street}.*${address.city}`) }),
   ).toBeChecked();
@@ -77,14 +77,14 @@ export async function fillAddressDialog(
   page: Page,
   dialogName: string,
   address: Address,
-  submit = 'Add address',
+  submit = 'Add Address',
 ) {
   const dialog = page.getByRole('dialog', { name: dialogName });
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('textbox', { name: /^Street address/ }).fill(address.street);
+  await dialog.getByRole('textbox', { name: /^Street Address/ }).fill(address.street);
   await dialog.getByRole('textbox', { name: /^City/ }).fill(address.city);
   await dialog.getByRole('combobox', { name: /^State/ }).selectOption(address.state);
-  await dialog.getByRole('textbox', { name: /^ZIP code/ }).fill(address.zip);
+  await dialog.getByRole('textbox', { name: /^ZIP Code/ }).fill(address.zip);
   await dialog.getByRole('button', { name: submit }).click();
   await expect(dialog).toBeHidden();
 }
@@ -92,19 +92,19 @@ export async function fillAddressDialog(
 export type TestOutcome = 'succeeds' | 'declined' | 'confirm';
 
 const OUTCOME_LABEL: Record<TestOutcome, string> = {
-  succeeds: 'Payment succeeds',
-  declined: 'Card is declined',
-  confirm: 'Bank asks to confirm, then it succeeds',
+  succeeds: 'Payment Succeeds',
+  declined: 'Card Is Declined',
+  confirm: 'Bank Asks to Confirm, Then It Succeeds',
 };
 
 /** On the Pay step: pick a test outcome and press Pay. Returns nothing; assert after. */
 export async function payWithTestOutcome(page: Page, outcome: TestOutcome, totalLabel: string) {
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: 'Test payment' })).toBeVisible();
+  await expect(main.getByRole('heading', { name: 'Test Payment' })).toBeVisible();
   await tick(main.getByRole('radio', { name: OUTCOME_LABEL[outcome] }));
-  await main.getByRole('button', { name: `Pay ${totalLabel} (test)` }).click();
+  await main.getByRole('button', { name: `Pay ${totalLabel} (Test)` }).click();
   if (outcome === 'confirm') {
-    await main.getByRole('button', { name: 'Confirm payment' }).click();
+    await main.getByRole('button', { name: 'Confirm Payment' }).click();
   }
 }
 
@@ -115,20 +115,20 @@ export async function payWithTestOutcome(page: Page, outcome: TestOutcome, total
 export async function goToPayStep(page: Page) {
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
-  const review = main.getByRole('button', { name: 'Review order' });
+  const review = main.getByRole('button', { name: 'Review Order' });
   if (await review.isVisible()) await review.click();
   await expect(page).toHaveURL(/step=review/);
   await expect(main.getByRole('timer', { name: 'Time left on your hold' })).toBeVisible();
-  await main.getByRole('button', { name: 'Continue to payment' }).click();
+  await main.getByRole('button', { name: 'Continue to Payment' }).click();
   await expect(page).toHaveURL(/step=pay/);
 }
 
-/** Pays successfully from the Pay step and waits for "Order placed". */
+/** Pays successfully from the Pay step and waits for "Order Placed". */
 export async function paySuccessfully(page: Page, totalLabel: string) {
   await payWithTestOutcome(page, 'succeeds', totalLabel);
   await expect(page).toHaveURL(/\/checkout\/complete\?checkout=/, { timeout: 30_000 });
   await expect(
-    page.getByRole('main').getByRole('heading', { level: 1, name: 'Order placed' }),
+    page.getByRole('main').getByRole('heading', { level: 1, name: 'Order Placed' }),
   ).toBeVisible({ timeout: 30_000 });
 }
 
@@ -136,7 +136,7 @@ export async function paySuccessfully(page: Page, totalLabel: string) {
 export async function checkoutFromCart(page: Page) {
   await page.goto('/cart');
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { level: 1, name: 'Your cart' })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: 'Your Cart' })).toBeVisible();
   await main.getByRole('link', { name: 'Checkout' }).first().click();
   await expect(page).toHaveURL(/\/checkout/);
 }

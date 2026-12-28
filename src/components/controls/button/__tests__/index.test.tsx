@@ -193,11 +193,11 @@ describe('Button', () => {
         <form onSubmit={onSubmit}>
           <input aria-label="Email" />
           <Button type="submit" loading>
-            Sign in
+            Sign In
           </Button>
         </form>,
       );
-      fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
       expect(onSubmit).not.toHaveBeenCalled();
     });
 
@@ -337,11 +337,11 @@ describe('Button', () => {
   describe('className and the quiet variant', () => {
     it('adds a placement class alongside its own, never instead of them', () => {
       render(
-        <Button className="placed" variant="quiet" iconOnly ariaLabel="Close dialog">
+        <Button className="placed" variant="quiet" iconOnly ariaLabel="Close Dialog">
           <span aria-hidden="true" />
         </Button>,
       );
-      const button = screen.getByRole('button', { name: 'Close dialog' });
+      const button = screen.getByRole('button', { name: 'Close Dialog' });
       expect(button).toHaveClass('placed');
       expect(button.className).toMatch(/(^|\s)_base_/);
     });
@@ -389,8 +389,8 @@ describe('Button', () => {
     });
 
     it('takes keyboard focus like any link', () => {
-      render(<Button href="/cart">View cart</Button>);
-      const link = screen.getByRole('link', { name: 'View cart' });
+      render(<Button href="/cart">View Cart</Button>);
+      const link = screen.getByRole('link', { name: 'View Cart' });
       link.focus();
       expect(document.activeElement).toBe(link);
     });

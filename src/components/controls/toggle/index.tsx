@@ -11,6 +11,8 @@ interface ToggleProps {
   ariaLabel?: string;
   /** The id of the visible label. A `<label for>` naming a button is not honored everywhere. */
   ariaLabelledBy?: string;
+  /** The id of help text read after the name (`ToggleField` passes its one-line help). */
+  ariaDescribedBy?: string;
 }
 
 function Toggle({
@@ -20,6 +22,7 @@ function Toggle({
   disabled = false,
   ariaLabel,
   ariaLabelledBy,
+  ariaDescribedBy,
 }: ToggleProps) {
   const handleClick = useCallback(() => {
     if (disabled) return;
@@ -36,6 +39,7 @@ function Toggle({
       aria-disabled={disabled}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy}
+      aria-describedby={ariaDescribedBy}
       onClick={handleClick}
     >
       <span className={styles.thumb} />

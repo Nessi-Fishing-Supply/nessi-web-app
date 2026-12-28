@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import CheckoutComplete from '@/features/checkout/components/checkout-complete';
 
 export const metadata: Metadata = {
-  title: 'Order confirmation',
+  title: 'Order Confirmation',
   robots: { index: false, follow: false },
 };
 

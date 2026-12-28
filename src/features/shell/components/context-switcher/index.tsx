@@ -41,13 +41,13 @@ export default function ContextSwitcher({ className, onSwitched }: ContextSwitch
 
   const memberName = member
     ? formatMemberName(member.first_name, member.last_name)
-    : 'Your profile';
+    : 'Your Profile';
   const options: SwitcherOption[] = [
     {
       id: 'member',
       kind: 'member',
       name: memberName,
-      hint: 'Personal profile',
+      hint: 'Personal Profile',
       avatarUrl: member?.avatar_url ?? undefined,
       colorSeed: user?.id ?? 'member',
       select: () => {
@@ -114,7 +114,7 @@ export default function ContextSwitcher({ className, onSwitched }: ContextSwitch
   return (
     <ul
       role="listbox"
-      aria-label="Act as"
+      aria-label="Act As"
       className={`${styles.list}${className ? ` ${className}` : ''}`}
     >
       {options.map((option, index) => {

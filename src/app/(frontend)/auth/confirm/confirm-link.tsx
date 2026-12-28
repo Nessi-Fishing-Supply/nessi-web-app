@@ -9,9 +9,9 @@ import { resendVerification, sendResetCode, verifyOtp } from '@/features/auth/se
 import styles from './confirm.module.scss';
 
 const COPY = {
-  signup: { title: 'Confirm your account', action: 'Confirm and sign in' },
-  recovery: { title: 'Reset your password', action: 'Continue to a new password' },
-  email_change: { title: 'Confirm your new email', action: 'Confirm email change' },
+  signup: { title: 'Confirm Your Account', action: 'Confirm and Sign In' },
+  recovery: { title: 'Reset Your Password', action: 'Continue to a New Password' },
+  email_change: { title: 'Confirm Your New Email', action: 'Confirm Email Change' },
 } as const;
 
 type LinkType = keyof typeof COPY;
@@ -142,7 +142,7 @@ function EmailForm({
       <input type="hidden" name="type" value={type} />
       <div className={styles.field}>
         <label htmlFor={id} className={styles.label}>
-          Email address
+          Email Address
         </label>
         <input
           id={id}
@@ -195,7 +195,7 @@ function NewLinkOrCode({
   if (type === 'email_change') {
     return (
       <p className={styles.footnote}>
-        Start the change again from <Link href="/dashboard/account">Account settings</Link>; we’ll
+        Start the change again from <Link href="/dashboard/account">Account Settings</Link>; we’ll
         send a new code and link to the new address.
       </p>
     );
@@ -248,7 +248,7 @@ function NewLinkOrCode({
       <form onSubmit={sendNewLink} className={styles.form}>
         <div className={styles.field}>
           <label htmlFor={emailId} className={styles.label}>
-            Email address
+            Email Address
           </label>
           <input
             id={emailId}
@@ -262,7 +262,7 @@ function NewLinkOrCode({
           />
         </div>
         <Button type="submit" variant={secondary ? 'ghost' : 'primary'} fullWidth loading={busy}>
-          Send me a new link
+          Send Me a New Link
         </Button>
       </form>
       {sent && (
@@ -276,7 +276,7 @@ function NewLinkOrCode({
         <form onSubmit={submitCode} className={styles.form}>
           <div className={styles.field}>
             <label htmlFor={codeId} className={styles.label}>
-              Code from the email
+              Code from the Email
             </label>
             <input
               id={codeId}
@@ -290,12 +290,12 @@ function NewLinkOrCode({
             />
           </div>
           <Button type="submit" variant="ghost" fullWidth loading={busy}>
-            {type === 'recovery' ? 'Use the code' : 'Confirm with the code'}
+            {type === 'recovery' ? 'Use the Code' : 'Confirm with the Code'}
           </Button>
         </form>
       ) : (
         <button type="button" className={styles.textButton} onClick={() => setShowCode(true)}>
-          Use the code from the email instead
+          Use the Code from the Email Instead
         </button>
       )}
 

@@ -30,7 +30,7 @@ export default function ShareButton({ listingId, listingTitle }: Props) {
       await navigator.clipboard.writeText(url);
       showToast({
         type: 'success',
-        message: 'Link copied',
+        message: 'Link Copied',
         description: 'The listing URL has been copied to your clipboard.',
       });
     } catch {
@@ -48,7 +48,7 @@ export default function ShareButton({ listingId, listingTitle }: Props) {
       variant="quiet"
       className={styles.shareButton}
       onClick={handleShare}
-      ariaLabel="Share this listing"
+      ariaLabel="Share This Listing"
       icon={<HiOutlineShare aria-hidden="true" />}
     />
   );

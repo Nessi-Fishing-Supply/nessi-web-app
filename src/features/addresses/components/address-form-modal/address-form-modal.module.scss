@@ -1,7 +1,9 @@
 @use '@/styles/ds' as *;
 
+// Each field closes with the form field's own 16px margin; the stack adds none of its own (it
+// used to add a second 16px, so eight fields ran to two phone screens).
 .form {
-  @include stack(var(--spacing-400));
+  @include stack(null);
 
   padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
 }
@@ -20,7 +22,7 @@
   @include stack;
 
   flex-direction: column-reverse;
-  padding-top: var(--spacing-200);
+  padding-top: var(--spacing-500);
 
   @include breakpoint(md) {
     flex-direction: row;

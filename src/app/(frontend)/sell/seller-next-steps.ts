@@ -28,7 +28,7 @@ export function sellerNextSteps({
     const title = latest.title?.trim();
     steps.push({
       id: 'draft',
-      label: title ? `Finish your draft: ${title}` : 'Finish your draft',
+      label: title ? `Finish Your Draft: ${title}` : 'Finish Your Draft',
       href: `/dashboard/listings/new?draftId=${latest.id}`,
     });
   }

@@ -22,6 +22,13 @@ export type CategoryConfig = {
    * says nothing; a wrong picture is worse than none.
    */
   image?: string;
+  /**
+   * Where the photograph is anchored when its frame is not its shape: a CSS `object-position`.
+   * The sources are squares and the category header shows them 4:3 from md, which trims an eighth
+   * off the top and off the bottom. Set it when the subject sits in a trimmed band (a reel on the
+   * bottom edge, a hook hanging low); leave it out when the subject is in the middle.
+   */
+  imagePosition?: string;
 };
 
 const CATEGORY_MAP: Record<ListingCategory, CategoryConfig> = {
@@ -32,6 +39,7 @@ const CATEGORY_MAP: Record<ListingCategory, CategoryConfig> = {
       'Buy and sell fishing rods — spinning, casting, fly, and ice rods from top brands at great prices.',
     tagline: "Spinning, casting, fly and ice. One angler's spare is another's favorite.",
     image: '/categories/rods.jpg',
+    imagePosition: 'center bottom',
     enumValue: 'rods',
   },
   reels: {
@@ -50,6 +58,7 @@ const CATEGORY_MAP: Record<ListingCategory, CategoryConfig> = {
       'Find fishing lures for every technique — crankbaits, soft plastics, jigs, swimbaits, and more.',
     tagline: 'Cranks, plastics, jigs and swimbaits — most of them already fished.',
     image: '/categories/lures.jpg',
+    imagePosition: 'center 85%',
     enumValue: 'lures',
   },
   flies: {
@@ -78,6 +87,7 @@ const CATEGORY_MAP: Record<ListingCategory, CategoryConfig> = {
       'Shop fishing line — monofilament, fluorocarbon, braid, and fly line for fresh and saltwater fishing.',
     tagline: 'Mono, fluoro, braid and fly line. Bought by the spool, used by the yard.',
     enumValue: 'line',
+    image: '/categories/line.jpg',
   },
   apparel: {
     slug: 'apparel',
@@ -95,6 +105,7 @@ const CATEGORY_MAP: Record<ListingCategory, CategoryConfig> = {
       'Buy and sell fishing electronics — fish finders, depth finders, GPS units, and trolling motors.',
     tagline: 'Finders, GPS and trolling motors, usually off a boat that just got upgraded.',
     enumValue: 'electronics',
+    image: '/categories/electronics.jpg',
   },
   watercraft: {
     slug: 'watercraft',
@@ -103,6 +114,8 @@ const CATEGORY_MAP: Record<ListingCategory, CategoryConfig> = {
       'Shop fishing watercraft — kayaks, canoes, float tubes, jon boats, and inflatable fishing vessels.',
     tagline: 'Kayaks, canoes, float tubes and jon boats. Big to ship, worth the drive.',
     enumValue: 'watercraft',
+    image: '/categories/watercraft.jpg',
+    imagePosition: 'center bottom',
   },
   other: {
     slug: 'other',
@@ -111,6 +124,7 @@ const CATEGORY_MAP: Record<ListingCategory, CategoryConfig> = {
       'Browse miscellaneous fishing gear — accessories, tools, nets, coolers, and anything that does not fit another category.',
     tagline: "Nets, tools, coolers, and the gear that doesn't fit anywhere else.",
     enumValue: 'other',
+    image: '/categories/other.jpg',
   },
 };
 

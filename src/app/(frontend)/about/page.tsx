@@ -14,7 +14,7 @@ export default function AboutPage() {
       title="About Nessi"
       intro="Nessi is a marketplace for used fishing gear — rods, reels, lures, flies, tackle and the rest — built so that anglers can buy and sell with each other without either side carrying the risk."
     >
-      <h2>Why it exists</h2>
+      <h2>Why It Exists</h2>
       <p>
         Good fishing gear outlives the person who bought it. A rod that no longer suits the water
         you fish is still someone else&rsquo;s next favorite rod. The problem has never been supply
@@ -22,7 +22,7 @@ export default function AboutPage() {
         marketplaces solve that by leaving you to work it out.
       </p>
 
-      <h2>How a sale works</h2>
+      <h2>How a Sale Works</h2>
       <p>
         Payment is held from the moment a buyer checks out. It is not released to the seller when
         the parcel is dropped off, or when the carrier says it arrived — it is released once the
@@ -35,7 +35,7 @@ export default function AboutPage() {
         is the whole product.
       </p>
 
-      <h2>What it costs</h2>
+      <h2>What It Costs</h2>
       <p>
         Sellers pay a percentage of the sale, and nothing else — no listing fee, no monthly fee, no
         charge for photographs or for staying listed. The exact number, and what you take home at
@@ -49,7 +49,7 @@ export default function AboutPage() {
         team. Both sell into the same marketplace on the same terms.
       </p>
 
-      <h2>Where it is</h2>
+      <h2>Where It Is</h2>
       <p>
         Nessi is early. The gear is real, the sales are real, and a lot of the surface is still
         being built. If something here is wrong or missing, it is more than likely already on a list

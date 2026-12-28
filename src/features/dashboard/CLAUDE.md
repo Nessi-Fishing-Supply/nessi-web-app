@@ -3,15 +3,15 @@
 ## Overview
 
 > **2026-12-02 layout (audit SS-S31, SS-S32, SB-S7, SB-P14).** The hub takes `dashboard-page` width
-> and at `lg` is two columns: left, "Your selling" (sellers only: tiles incl. "Held for you", a money
+> and at `lg` is two columns: left, "Your Selling" (sellers only: tiles incl. "Held for You", a money
 > note when released money waits for payouts, sales card, Sales/Listings/Payouts actions) **above**
-> "Your buying" (`HubBuyerOrders`: `stats.buyerNextUp`, the member's orders in progress with
+> "Your Buying" (`HubBuyerOrders`: `stats.buyerNextUp`, the member's orders in progress with
 > `describeBuyerOrder`'s label and next step, action first; then Orders/Messages/Saved/Following/
 > Notifications/Account actions); right, Activity, then either the calm `StartSellingCta` (never
 > sold) or the Grow section (sellers). A member who never sold sees no selling section. Payouts is a
 > quick action for every seller (the page works without Stripe). `salesTrend` is `null` with no
 > sales last month and states the count ("2 last month") under a base of 5. `/dashboard` has its own
-> title ("Your account"). The section list below predates this.
+> title ("Your Account"). The section list below predates this.
 
 > **2026-12-03 (verify-seller #4/#8).** Shop context: staff with Orders get the shop's sales
 > tiles (to ship / to hand over, in progress, held, released) from `deriveHubStats` over the
@@ -19,7 +19,7 @@
 > enabled `can('orders')`) plus Sales and Payouts actions; the "Shop sales reporting is coming"
 > note is gone. `/api/listings/seller` returns the shop's listings to every role with Listings,
 > so a Manager's tiles match the owner's. `HubStats` gained `toHandOver` and `withBuyer`
-> (`countSellerWork`); "To ship" counts shipping orders only.
+> (`countSellerWork`); "To Ship" counts shipping orders only.
 
 > **2026-12-03 (verify-buyer #9).** Member context orders the two halves by what waits on the
 > member: `utils/hub-section-order.ts` (`hubSectionOrder`) counts selling (paid orders to ship or
@@ -74,15 +74,20 @@ Quick Action Card, Sparkline and Shop Upgrade Prompt.
 
 - **components/account-hub/** — the page body; calls `useHubSummary()` once and composes every section below
 - **components/hub-header/** — `Avatar size="lg" decorative`, plus:
-  - member context: `<h1>Welcome back, {name}</h1>`, a "View profile" link to `/member/{slug}` when the
+  - member context: `<h1>Welcome back, {name}</h1>`, a "View Profile" link to `/member/{slug}` when the
     member has a slug
   - shop context: `<h1>{shop_name}</h1>`, a meta line "{follower_count} followers · Logged in as {member}",
-    and a "View shop page" link to `/shop/{slug}`
+    and a "View Shop Page" link to `/shop/{slug}`
   - both: a `SettingsRow type="nav"` labeled `Acting as {name}` with `value="Switch"`, rendered only when
     `shops.length > 0`, calling the `onSwitch` prop (`AccountHub` passes `useShellStore.use.openContextSheet()`)
 - **components/hub-kpi-grid/** — `{ tiles: HubKpiTile[]; note?: string }`; the grid renders only when
-  `tiles.length > 0`, 2-up at base and 4-up at `md`. `HubKpiTile = { id, label, value, trend?, isLoading? }`
-- **components/hub-quick-actions/** — `{ actions: HubQuickAction[] }` rendering `QuickActionCard`s.
+  `tiles.length > 0`, 2-up at base, 4-up at `md`, and 2-up again from `lg` (the hub is two columns
+  there and this one is 400 to 650px wide: four across clipped a money figure at 1024). At `lg` it
+  shares its two columns with the quick actions under it. `HubSkeleton`'s tile grid should mirror
+  this. `HubKpiTile = { id, label, value, trend?, isLoading? }`
+- **components/hub-quick-actions/** — `{ actions: HubQuickAction[] }` rendering `QuickActionCard`s
+  (one grouped card of rows on a phone, two columns of tiles from `md`; with an odd number of
+  actions the first takes the whole row, so no link is ever left alone beside a hole).
   `HubQuickAction = { id, icon, label, href, badge?, badgeLabel?, badgeLoading?, subtitle? }` —
   `badgeLoading` reserves the badge slot with an em dash and marks the link `aria-busy` while a count
   query loads. **There is no `highlighted` prop.**
@@ -90,12 +95,14 @@ Quick Action Card, Sparkline and Shop Upgrade Prompt.
   beside an `aria-hidden` figure, with an sr-only "{n} orders in the last 8 weeks, {m} this week"
   carrying the same numbers
 - **components/hub-activity/** — the latest `HUB_ACTIVITY_LIMIT` (5) `NotificationItem` rows, an
-  `<h2>Activity</h2>` with "See all" → `/dashboard/notifications`, an empty state ("No activity yet"),
+  `<h2>Activity</h2>` with "See All" → `/dashboard/notifications`, an empty state ("No Activity Yet"),
   and `ErrorState variant="banner"` + Retry
 - **components/hub-skeleton/** — the hub's loading view; a `SkeletonGroup label="Loading your dashboard"`
   around a `SkeletonCircle` + two `SkeletonText` header lines, a four-bone grid and three row bones
-- **components/kpi-stat-tile/** — label + value + optional trend; `isLoading` renders `—` with `aria-busy`
-  and suppresses the trend row. `KpiTrend = { direction: 'up' | 'down' | 'flat'; value: string; period: string }`
+- **components/kpi-stat-tile/** — label + value + optional trend; the trend sits beside the value
+  (two short lines the figure's height), never under it, so a tile with a trend is as tall as one
+  without and a row of tiles has no empty space. `isLoading` renders `—` with `aria-busy` and
+  suppresses the trend. `KpiTrend = { direction: 'up' | 'down' | 'flat'; value: string; period: string }`
 - **components/quick-action-card/** — icon + label + badge + chevron `Link`. The link is named by
   `aria-labelledby` (the label only); `subtitle` and the sr-only badge sentence are folded into
   `aria-describedby`. A badge over 99 renders `99+`
@@ -219,15 +226,15 @@ otherwise up/down with a rounded percentage (`100%` when last month was 0) and t
 **Member context** (`AccountHub`, top to bottom):
 
 1. `HubHeader`
-2. Attention — `InlineBanner variant="warning" announce="none"` "Finish setting up your profile" with a
-   "Continue setup" action pushing `/onboarding`, shown while `!member.onboarding_completed_at`; then
+2. Attention — `InlineBanner variant="warning" announce="none"` "Finish Setting Up Your Profile" with a
+   "Continue Setup" action pushing `/onboarding`, shown while `!member.onboarding_completed_at`; then
    `MemberCompleteness`
 3. `StartSellingCta` for non-sellers, opening the shell's shared seller-onboarding modal via
    `useShellStore.use.openSellerOnboarding()`
-4. KPI grid for sellers under an `<h2>Your selling</h2>` — Active listings, To ship, Pending escrow,
+4. KPI grid for sellers under an `<h2>Your Selling</h2>` — Active listings, To ship, Pending escrow,
    Sales this month (the only tile carrying `salesTrend`)
 5. `HubSalesCard`, when `isSeller && stats.nonEmptyWeeks >= 2`
-6. Quick actions under `<h2>Quick actions</h2>` — Messages, Notifications, Orders, Saved
+6. Quick actions under `<h2>Quick Actions</h2>` — Messages, Notifications, Orders, Saved
    (`/dashboard/watchlist`), Following, then Listings + Sales for sellers, Payouts when the seller also
    has `is_stripe_connected`, and finally Account settings
 7. Grow — `ShopUpgradePrompt` when `showShopUpgrade` and it has not been dismissed this render
@@ -238,10 +245,10 @@ otherwise up/down with a rounded percentage (`100%` when last month was 0) and t
 
 **Shop context:** the shop header (shop avatar, follower count, "Logged in as {member}"). KPI tiles come
 from the context-scoped `useSellerListings()` alone — Active, Drafts, Total views, Watchers, no trend —
-under an `<h2>Shop performance</h2>`, and only when `can('listings')`; the grid always carries the note
+under an `<h2>Shop Performance</h2>`, and only when `can('listings')`; the grid always carries the note
 "Shop sales reporting is coming — your personal sales are under your member profile". Quick actions are
 gated with `can()`: Messages (`messaging`), Notifications (**unconditional** — notifications are per-user
-and no shop permission gates them), Listings (`listings`), "Roles & permissions" (`members`, badge =
+and no shop permission gates them), Listings (`listings`), "Roles & Permissions" (`members`, badge =
 pending invites), Shop settings (`shop_settings`), and Team (`members`, subtitle
 "{n} of {MAX_MEMBERS_PER_SHOP} members", or "Ownership transfer pending" when one is). **There is no
 Sales quick action and there are no sales, escrow or payout tiles** — `/api/orders/seller` and
@@ -256,7 +263,7 @@ render in both contexts; `RecentlyViewedStrip` and the Grow section are member-o
   through `badgeLoading` (no layout shift), and `HubActivity` shows its own skeleton
 - **Error:** two sections carry an `ErrorState variant="banner"` — the selling stats (`listings` +
   `sellerOrders`) and Activity (`notifications`) — each retrying only its own failed queries, so one
-  failing endpoint never blanks the hub. The selling-stats action swaps Retry for "Sign in again"
+  failing endpoint never blanks the hub. The selling-stats action swaps Retry for "Sign In Again"
   (opening the login modal via `useAuthModalStore.getState().openLogin()`) when a failure is a
   `FetchError` with status 401
 - **Empty:** a seller whose listings query succeeded with 0 active listings gets a panel under the KPI
@@ -279,7 +286,7 @@ render in both contexts; `RecentlyViewedStrip` and the Grow section are member-o
 
 A member with incomplete onboarding sees the same nudge twice on `/dashboard`: once from
 `OnboardingBanner`'s global chrome strip (mounted by `AppShell`) and once from the account hub's own
-`InlineBanner`. Same title, same variant, same "Continue setup" action. This predates Phase 0 — it was
+`InlineBanner`. Same title, same variant, same "Continue Setup" action. This predates Phase 0 — it was
 just less obvious when the two looked different. Someone owning the hub should decide which instance
 suppresses itself.
 

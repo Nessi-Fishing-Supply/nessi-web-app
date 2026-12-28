@@ -8,7 +8,7 @@ import RadioButton from '../index';
 import styles from '../radio-button.module.scss';
 
 const OPTIONS = [
-  { value: 'pickup', label: 'Local pickup' },
+  { value: 'pickup', label: 'Local Pickup' },
   { value: 'shipping', label: 'Shipping' },
 ];
 
@@ -24,7 +24,7 @@ describe('RadioButton', () => {
         <RadioButton name="delivery" label="Delivery" options={OPTIONS} />
       </Harness>,
     );
-    const radio = screen.getByLabelText('Local pickup');
+    const radio = screen.getByLabelText('Local Pickup');
     expect(radio).toHaveClass(styles.radio);
     expect(radio.className).not.toBe('radio');
   });
@@ -44,7 +44,7 @@ describe('RadioButton', () => {
         <RadioButton name="delivery" label="Delivery" options={OPTIONS} />
       </Harness>,
     );
-    expect(screen.getByLabelText('Local pickup')).toHaveAttribute('id', 'delivery-pickup');
+    expect(screen.getByLabelText('Local Pickup')).toHaveAttribute('id', 'delivery-pickup');
     expect(screen.getByLabelText('Shipping')).toHaveAttribute('id', 'delivery-shipping');
   });
 
@@ -71,7 +71,7 @@ describe('RadioButton', () => {
     fireEvent.click(screen.getByLabelText('Shipping'));
     expect(screen.getByTestId('form-value')).toHaveTextContent('shipping');
     expect(screen.getByLabelText('Shipping')).toBeChecked();
-    expect(screen.getByLabelText('Local pickup')).not.toBeChecked();
+    expect(screen.getByLabelText('Local Pickup')).not.toBeChecked();
   });
 
   it('reflects the value already in form state', () => {
@@ -80,7 +80,7 @@ describe('RadioButton', () => {
         <RadioButton name="delivery" label="Delivery" options={OPTIONS} />
       </Harness>,
     );
-    expect(screen.getByLabelText('Local pickup')).toBeChecked();
+    expect(screen.getByLabelText('Local Pickup')).toBeChecked();
   });
 
   it('marks the group required, since ARIA puts aria-required on radiogroup not radio', () => {
@@ -223,7 +223,7 @@ describe('RadioButton with no form context', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Local pickup')).toBeChecked();
+    expect(screen.getByLabelText('Local Pickup')).toBeChecked();
 
     fireEvent.click(screen.getByLabelText('Shipping'));
 
@@ -246,7 +246,7 @@ describe('RadioButton with no form context', () => {
     fireEvent.click(screen.getByLabelText('Shipping'));
 
     expect(onChange).toHaveBeenCalledWith('shipping');
-    expect(screen.getByLabelText('Local pickup')).toBeChecked();
+    expect(screen.getByLabelText('Local Pickup')).toBeChecked();
   });
 
   it('keeps every a11y attribute off the form path', () => {
@@ -268,7 +268,7 @@ describe('RadioButton with no form context', () => {
 
   it('honors a distinct id when two groups share a name', () => {
     render(<RadioButton name="delivery" id="delivery-b" label="Delivery" options={OPTIONS} />);
-    expect(screen.getByLabelText('Local pickup')).toHaveAttribute('id', 'delivery-b-pickup');
+    expect(screen.getByLabelText('Local Pickup')).toHaveAttribute('id', 'delivery-b-pickup');
   });
 
   it('disables every radio in the group when asked', () => {

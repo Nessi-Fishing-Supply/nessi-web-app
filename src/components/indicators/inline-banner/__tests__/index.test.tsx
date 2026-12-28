@@ -52,13 +52,13 @@ describe('InlineBanner', () => {
 
   it('renders no live region when announce="none"', () => {
     const { container } = render(
-      <InlineBanner variant="warning" title="Finish setting up your profile" announce="none" />,
+      <InlineBanner variant="warning" title="Finish Setting Up Your Profile" announce="none" />,
     );
     const root = container.firstElementChild!;
     expect(root).not.toHaveAttribute('role');
     expect(root).not.toHaveAttribute('aria-live');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByText('Finish setting up your profile')).toBeInTheDocument();
+    expect(screen.getByText('Finish Setting Up Your Profile')).toBeInTheDocument();
   });
 
   it('lets announce override the variant default', () => {
@@ -71,13 +71,13 @@ describe('InlineBanner', () => {
     const { container } = render(
       <InlineBanner
         variant="warning"
-        title="Finish setting up your profile"
+        title="Finish Setting Up Your Profile"
         description="Add your fishing identity so buyers know who they're dealing with."
-        action={{ label: 'Continue setup', onClick: vi.fn() }}
+        action={{ label: 'Continue Setup', onClick: vi.fn() }}
       />,
     );
     const root = container.firstElementChild!;
-    const button = screen.getByRole('button', { name: 'Continue setup' });
+    const button = screen.getByRole('button', { name: 'Continue Setup' });
     // DS anatomy: Icon + Content + Action as three row siblings of the banner root.
     expect(button.parentElement).toBe(root);
     // The description must not be an ancestor of the action.
@@ -99,6 +99,40 @@ describe('InlineBanner', () => {
     // A native <button> activates on Enter and Space; jsdom surfaces that as a click.
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders a navigating action as a real link, in the same slot as a button action', () => {
+    const { container } = render(
+      <InlineBanner
+        variant="error"
+        title="Close your open sales first"
+        action={{ label: 'Go to Sales', href: '/dashboard/sales' }}
+      />,
+    );
+    const link = screen.getByRole('link', { name: 'Go to Sales' });
+    expect(link).toHaveAttribute('href', '/dashboard/sales');
+    expect(link.parentElement).toBe(container.firstElementChild);
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('carries an id so a control can be described by the banner', () => {
+    render(
+      <>
+        <InlineBanner
+          id="hold-note"
+          variant="warning"
+          announce="none"
+          title="A buyer is checking out with this right now."
+          description="Delete comes back when the hold ends."
+        />
+        <button type="button" disabled aria-describedby="hold-note">
+          Delete
+        </button>
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveAccessibleDescription(
+      'A buyer is checking out with this right now. Delete comes back when the hold ends.',
+    );
   });
 
   it('hides the variant icon from assistive tech', () => {

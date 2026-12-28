@@ -3,24 +3,165 @@
 .root {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-300);
+  gap: var(--spacing-500);
 }
 
 /* ── Toolbar ─────────────────────────────────────────────────────
-   Filters on the left, sort on the right, at every width. On a phone the trigger used to be an
-   unlabeled funnel; it now says what it is and how many filters are on (audit P7). */
+   Filters, what is on, how many results, and the sort. On a phone the two controls share the
+   first line and the chips and the count each take a full line under it. From md it is one row:
+   Filters, the chips (wrapping in the space between), then the count and the sort at the right.
+   Beside an open rail (lg) it takes the layout's two columns: the button over the rail, the rest
+   over the grid, so the first chip and the first photograph share a left edge.
+   The DOM order is the reading order; only the phone moves the sort up beside the button. */
 
 .toolbar {
-  @include section-header(var(--spacing-300));
+  @include cluster(var(--spacing-200) var(--spacing-300), space-between, $wrap: true);
+
+  @include breakpoint(md) {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  @include breakpoint(lg) {
+    &[data-rail='open'] {
+      display: grid;
+      grid-template-columns: var(--width-filter-panel) minmax(0, 1fr);
+      gap: var(--spacing-600);
+      justify-items: start;
+    }
+  }
+}
+
+// Everything after the button. Not a box on a phone, where its children wrap with the button.
+.toolbarMain {
+  display: contents;
+
+  @include breakpoint(md) {
+    @include cluster(var(--spacing-300), $align: flex-start);
+
+    flex: 1;
+    min-width: 0;
+    justify-self: stretch;
+  }
+}
+
+.chips {
+  // The page gutter, for the chip row to run out through on a phone.
+  --chips-bleed: var(--gutter-page-sm);
+
+  order: 1;
+  flex: 1 0 100%;
+  min-width: 0;
+
+  /* The chips are shorter than the 44px controls beside them; this centers their first line on
+     the controls' center line, and keeps it there when they wrap to a second. */
+  @include breakpoint(md) {
+    order: 0;
+    flex: 1 1 0;
+    padding-block: calc((var(--min-touch-target) - var(--spacing-700)) * 0.5);
+  }
+}
+
+/* On a phone the count starts a line of its own (half the row is more than the first line has
+   left) and leaves the other half to "Match my profile". */
+.count {
+  @include meta-text(var(--font-size-600));
+  @include cluster(null);
+
+  order: 2;
+  flex: 1 0 50%;
+  margin: 0;
+  min-height: var(--spacing-700);
+
+  @include breakpoint(md) {
+    order: 0;
+    flex: 0 0 auto;
+    min-height: var(--min-touch-target);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
+
+.sort {
+  flex-shrink: 0;
+}
+
+// A quiet text action in the sort note ("Use my location", "Change your picks"): the chips' own
+// "Clear all" recipe, with room for a leading glyph.
+.textAction {
+  @include button-reset;
+  @include cluster(var(--spacing-100));
+  @include touch-target;
+  @include focus-ring;
+  @include link-underline;
+
+  flex-shrink: 0;
+  min-height: var(--spacing-700);
+  color: var(--text-brand);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  white-space: nowrap;
+
+  > svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
+  }
+}
+
+/* The order in force and where it is measured from: a note on the band ground, Nessi explaining
+   itself, with the pin that "Near me" carries everywhere else. The pin, the sentence, and the
+   action at the end of the line (under the sentence on a phone). Takes no room while it has
+   nothing to say; the live region inside stays in the page so the next note is announced. */
+.sortNote {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--spacing-100) var(--spacing-300);
+  align-items: center;
+
+  @include breakpoint(md) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  &[data-shown='true'] {
+    margin-bottom: var(--spacing-500);
+    padding: var(--spacing-300) var(--spacing-400);
+    border-radius: var(--radius-card);
+    background-color: var(--surface-band);
+  }
+
+  > svg {
+    width: var(--size-icon-400);
+    height: var(--size-icon-400);
+    color: var(--text-brand);
+  }
+
+  > p {
+    grid-column: 2;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--font-size-600);
+    line-height: var(--line-height-300);
+  }
+
+  > button,
+  > a {
+    grid-column: 2;
+    justify-self: start;
+
+    @include breakpoint(md) {
+      grid-column: 3;
+    }
+  }
 }
 
 .filterToggle {
   @include cluster;
 
   display: inline-flex;
+  flex-shrink: 0;
   min-height: var(--min-touch-target);
   padding: 0 var(--spacing-400);
-  border: var(--hairline);
+  border: var(--border-width-hairline) solid var(--border-control);
   border-radius: var(--radius-pill);
   background-color: var(--surface-overlay);
   color: var(--text-primary);
@@ -44,6 +185,7 @@
     outline-offset: var(--focus-ring-offset);
   }
 
+  // Filters are on. Whether the rail is open is plain to see and changes nothing here.
   &[data-active='true'] {
     border-color: var(--border-selected);
     background-color: var(--surface-brand-soft);
@@ -55,8 +197,8 @@
   @include cluster(null, center);
 
   display: inline-flex;
-  min-width: var(--size-icon-400);
-  height: var(--size-icon-400);
+  min-width: var(--size-count);
+  height: var(--size-count);
   padding: 0 var(--spacing-100);
   border-radius: var(--radius-pill);
   background-color: var(--fill-primary);
@@ -66,24 +208,17 @@
   line-height: var(--line-height-none);
 }
 
-.count {
-  @include meta-text(var(--font-size-600));
-
-  margin: 0;
-  min-height: var(--spacing-500);
-}
-
 /* ── Panel + grid ────────────────────────────────────────────────
-   One column on a phone (the panel is a sheet there). From lg the panel is a rail beside the
-   grid when it is open. */
+   One column below lg (the panel is a sheet there). From lg the panel is a rail beside the grid
+   while it is open, which it is from the first paint. */
 
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--spacing-500);
+  gap: var(--spacing-600);
 
   @include breakpoint(lg) {
-    &[data-sidebar='open'] {
+    &[data-rail='open'] {
       grid-template-columns: var(--width-filter-panel) minmax(0, 1fr);
     }
   }
@@ -91,4 +226,67 @@
 
 .results {
   min-width: 0;
+}
+
+/* The grid of cards. A card keeps its photograph inside padding of its own (the room its hover
+   surface is drawn in), so the grid is pulled out by exactly that padding: the photographs, not
+   the invisible card edges, line up with the toolbar above, the rail beside and the page title.
+
+   Columns follow the room the grid has. On the wide column (1360px from 1440): two on a phone,
+   three on a tablet; beside the rail three at lg and four from xl; with the rail folded away
+   four and five. A card is 205 to 265px wide in every case, which is what its `results` photo
+   `sizes` (200px) was written for. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-200);
+  margin: calc(var(--spacing-200) * -1);
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: calc(var(--spacing-300) * -1);
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    .layout[data-rail='open'] & {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @include breakpoint(xl) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    .layout[data-rail='open'] & {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+/* "For you": the line in the grid where the listings that fit the visitor's picks end and
+   everything else begins. A whole row of the grid, its words between two hairlines, inset by the
+   card's own padding so the rules end on the photographs' edges. */
+.restDivider {
+  @include cluster(var(--spacing-400));
+
+  grid-column: 1 / -1;
+  padding: var(--spacing-400) var(--spacing-200);
+  color: var(--text-secondary);
+
+  @include breakpoint(md) {
+    padding-inline: var(--spacing-300);
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: var(--border-width-hairline);
+    background: var(--border-default);
+  }
+
+  > span {
+    @include micro-label;
+  }
 }

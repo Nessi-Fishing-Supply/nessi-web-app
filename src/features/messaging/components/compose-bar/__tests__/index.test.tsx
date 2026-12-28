@@ -29,7 +29,7 @@ async function flushFrame() {
   });
 }
 
-const trigger = () => screen.getByRole('button', { name: 'Open action menu' });
+const trigger = () => screen.getByRole('button', { name: 'Open Action Menu' });
 
 beforeEach(() => {
   cleanup();
@@ -53,9 +53,9 @@ describe('ComposeBar "+" menu (A-S7)', () => {
     trigger().focus();
     fireEvent.click(trigger());
     await flushFrame();
-    expect(screen.getByRole('menuitem', { name: 'Make an offer' })).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: 'Make an Offer' })).toHaveFocus();
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
-    expect(screen.getByRole('menuitem', { name: 'Send a photo' })).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: 'Send a Photo' })).toHaveFocus();
   });
 
   it('Tab closes the menu and moves to the message box, not <body>', async () => {
@@ -76,12 +76,12 @@ describe('ComposeBar "+" menu (A-S7)', () => {
     expect(trigger()).toHaveFocus();
   });
 
-  it('Make an offer hands focus to the trigger before opening the offer sheet', async () => {
+  it('Make an Offer hands focus to the trigger before opening the offer sheet', async () => {
     const onMakeOffer = vi.fn(() => expect(trigger()).toHaveFocus());
     renderBar(onMakeOffer);
     fireEvent.click(trigger());
     await flushFrame();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Make an offer' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Make an Offer' }));
     expect(onMakeOffer).toHaveBeenCalledTimes(1);
   });
 });
@@ -93,7 +93,7 @@ describe('ComposeBar when sending is not possible', () => {
     send.fail = "You can't send messages in this conversation.";
     render(<ComposeBar threadId="t1" />);
     fireEvent.change(box(), { target: { value: 'Is this still available?' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send Message' }));
     expect(send.calls).toEqual(['Is this still available?']);
     expect(screen.getByRole('alert')).toHaveTextContent(
       "You can't send messages in this conversation.",
@@ -105,12 +105,12 @@ describe('ComposeBar when sending is not possible', () => {
     send.fail = 'Network error';
     render(<ComposeBar threadId="t1" />);
     fireEvent.change(box(), { target: { value: 'Hi' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send Message' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Network error');
     send.fail = null;
     fireEvent.change(box(), { target: { value: 'Hi there' } });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Send message' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send Message' }));
     expect(box().value).toBe('');
   });
 

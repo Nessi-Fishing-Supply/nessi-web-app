@@ -3,11 +3,11 @@ import { isPhone, settle } from './ui';
 
 /**
  * The detail of an order (buyer) or a sale (seller). On a phone it is a dialog named "Order
- * details" / "Sale details"; on a desktop the same content renders inline as a region with the
+ * details" / "Sale Details"; on a desktop the same content renders inline as a region with the
  * same name.
  */
 export function detailPanel(page: Page, kind: 'order' | 'sale'): Locator {
-  const name = kind === 'order' ? 'Order details' : 'Sale details';
+  const name = kind === 'order' ? 'Order Details' : 'Sale Details';
   if (isPhone(page)) return page.getByRole('dialog', { name });
   return page.getByRole('main').getByRole('region', { name });
 }
@@ -17,14 +17,14 @@ export async function openOrder(page: Page, title: string, status?: string) {
   await page.goto('/dashboard/orders');
   await settle(page);
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { level: 1, name: 'Your orders' })).toBeVisible();
+  await expect(main.getByRole('heading', { level: 1, name: 'Your Orders' })).toBeVisible();
   // Each order card is a button named by the listing title and described by its status.
   const row = main.getByRole('button', { name: title, exact: true });
   await expect(row).toBeVisible();
   if (status) await expect(row).toHaveAccessibleDescription(status);
   await row.click();
   await expect(row).toHaveAttribute('aria-current', 'true');
-  await expect(page.getByRole('button', { name: 'Close order details' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close Order Details' })).toBeVisible();
   const panel = detailPanel(page, 'order');
   await expect(panel).toBeVisible();
   return panel;
@@ -34,7 +34,7 @@ export async function openOrder(page: Page, title: string, status?: string) {
 export async function openSale(
   page: Page,
   title: string,
-  tab?: 'To do' | 'With buyer' | 'Under review' | 'Completed',
+  tab?: 'To Do' | 'With Buyer' | 'Under Review' | 'Completed',
 ) {
   await page.goto('/dashboard/sales');
   await settle(page);
@@ -42,12 +42,12 @@ export async function openSale(
   await expect(main.getByRole('heading', { level: 1, name: 'Sales' })).toBeVisible();
   if (tab) {
     await main
-      .getByRole('navigation', { name: 'Sales status filter' })
+      .getByRole('navigation', { name: 'Sales Status Filter' })
       .getByRole('button', { name: new RegExp(`^${tab} \\d+$`) })
       .click();
   }
   await main.getByRole('button', { name: new RegExp(`^${escape(title)} `) }).click();
-  await expect(page.getByRole('button', { name: 'Close sale details' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close Sale Details' })).toBeVisible();
   return detailPanel(page, 'sale');
 }
 

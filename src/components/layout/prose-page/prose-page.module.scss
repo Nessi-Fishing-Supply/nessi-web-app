@@ -94,7 +94,9 @@
   padding: var(--spacing-500);
   border-left: var(--border-width-heavy) solid var(--border-accent);
   border-radius: var(--radius-200);
-  background: var(--surface-overlay);
+
+  // Nessi talking, in a short panel: the band tint, where the article itself is on the page.
+  background: var(--surface-band);
   font-size: var(--font-size-700);
   line-height: var(--line-height-400);
   color: var(--text-strong);
@@ -118,13 +120,11 @@
 }
 
 /* Table of contents. It sits inside `.body`, so it restates only what differs from running text:
-   a quieter ground, a tighter list, and links that read as a list rather than as prose. */
+   a card of its own, a tighter list, and links that read as a list rather than as prose. */
 .body .contents {
+  @include surface-card(var(--surface-overlay), $padding: var(--spacing-500), $border: true);
+
   margin: 0 0 var(--spacing-800);
-  padding: var(--spacing-500);
-  border: var(--hairline);
-  border-radius: var(--radius-200);
-  background: var(--surface-page);
 }
 
 .contentsLabel {

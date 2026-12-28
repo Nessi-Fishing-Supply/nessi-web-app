@@ -23,6 +23,6 @@ describe('shippingLabel', () => {
   });
 
   it('names local pickup when every line is collected', () => {
-    expect(shippingLabel('pickup', 0)).toBe('Local pickup');
+    expect(shippingLabel('pickup', 0)).toBe('Local Pickup');
   });
 });

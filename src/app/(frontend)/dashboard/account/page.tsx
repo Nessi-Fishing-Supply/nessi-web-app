@@ -2,17 +2,18 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { HiChevronRight, HiExternalLink, HiOutlineShieldExclamation } from 'react-icons/hi';
+import { HiChevronRight } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import { useMember } from '@/features/members/hooks/use-member';
 import { useLogout } from '@/features/shell/hooks/use-logout';
+import SettingsSection from '@/components/layout/settings-section';
+import AccountAccess from '@/features/members/components/account/account-access';
 import { useContextSwitch } from '@/features/shell/hooks/use-context-switch';
 import { useToast } from '@/components/indicators/toast/context';
 import Modal from '@/components/layout/modal';
 import Button from '@/components/controls/button';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import ErrorState from '@/components/indicators/error-state';
-import MemberCompleteness from '@/features/members/components/member-completeness';
 import PersonalInfo from '@/features/members/components/account/personal-info';
 import FishingIdentity from '@/features/members/components/account/fishing-identity';
 import Notifications from '@/features/members/components/account/notifications';
@@ -24,11 +25,23 @@ import type { Member } from '@/features/members/types/member';
 import MetaLine from '@/components/indicators/meta-line';
 import styles from './account.module.scss';
 
+/** The page's sections, in order, for the jump links under the title. */
+const SECTIONS = [
+  { id: 'profile', label: 'Profile' },
+  { id: 'fishing', label: 'Fishing Identity' },
+  { id: 'emails', label: 'Emails' },
+  { id: 'addresses', label: 'Addresses' },
+  { id: 'selling', label: 'Selling' },
+  { id: 'privacy', label: 'Privacy' },
+  { id: 'sign-in', label: 'Sign-In' },
+] as const;
+
 /**
- * Account settings. One primary action per view: each section owns its own (Add address, Save),
- * and the page itself has none. Signing out and deleting the account are the page's foot, quiet,
- * and apart from each other — sign-out as an outline button, deletion as a red text button that
- * opens a dialog which explains, checks and only then confirms.
+ * Account settings: one column of `SettingsSection` cards, every one open, with jump links
+ * under the title (it used to be five closed accordions beside a profile card that repeated the
+ * name, the handle and the email). Each section owns its one action; the page has none. Signing
+ * out and deleting the account close the page, apart from each other, and deletion opens a
+ * dialog which explains, checks and only then confirms.
  */
 export default function Account() {
   const { user, isLoading: authLoading } = useAuth();
@@ -41,7 +54,6 @@ export default function Account() {
   const [blockers, setBlockers] = useState<DeletionBlockers | null>(null);
 
   // Single sign-out implementation: context reset + signingOut flag + hard redirect
-  const signOut = useLogout();
   const signOutAfterDelete = useLogout('/?account_deleted=true');
 
   const closeDeleteModal = () => {
@@ -79,18 +91,13 @@ export default function Account() {
   if (authLoading || memberLoading) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>Your account</h1>
-        <SkeletonGroup className={styles.layout} label="Loading your account">
-          <span className={styles.skeletonSidebar}>
-            <Skeleton height="100%" radius="lg" />
-          </span>
-          <span className={styles.skeletonMain}>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <span key={i} className={styles.skeletonSection}>
-                <Skeleton height="100%" radius="lg" />
-              </span>
-            ))}
-          </span>
+        <h1 className={styles.title}>Account Settings</h1>
+        <SkeletonGroup className={styles.sections} label="Loading your account">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <span key={i} className={styles.skeletonSection}>
+              <Skeleton height="100%" radius="lg" />
+            </span>
+          ))}
         </SkeletonGroup>
       </div>
     );
@@ -99,11 +106,11 @@ export default function Account() {
   if (isError || !member) {
     return (
       <div className={styles.page}>
-        <h1 className={styles.title}>Your account</h1>
+        <h1 className={styles.title}>Account Settings</h1>
         <ErrorState
           variant="banner"
           message="Couldn’t load your account"
-          action={{ label: 'Try again', onClick: () => refetch() }}
+          action={{ label: 'Try Again', onClick: () => refetch() }}
         />
       </div>
     );
@@ -114,65 +121,54 @@ export default function Account() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Your account</h1>
+        <h1 className={styles.title}>Account Settings</h1>
         <p className={styles.subtitle}>Your profile, addresses and the emails we send you.</p>
-        {member.slug && (
-          <Link href={`/member/${member.slug}`} className={styles.viewProfile}>
-            View public profile <HiExternalLink aria-hidden="true" />
-          </Link>
-        )}
       </header>
 
-      <div className={styles.layout}>
-        <aside className={styles.sidebar}>
-          <div className={styles.profileCard}>
-            <PersonalInfo member={member as Member} userId={userId} />
-          </div>
+      {/* Every section is open on the page; these jump to one. */}
+      <nav className={styles.jump} aria-label="Account Sections">
+        <ul className={styles.jumpList}>
+          {SECTIONS.map((section) => (
+            <li key={section.id}>
+              <a href={`#${section.id}`} className={styles.jumpLink}>
+                {section.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
-          <MemberCompleteness member={member as Member} />
+      <div className={styles.sections}>
+        <PersonalInfo member={member as Member} userId={userId} />
+        <FishingIdentity member={member as Member} userId={userId} />
+        <Notifications member={member as Member} userId={userId} />
+        <AddressList />
+        <SellerSettings member={member as Member} />
+        <LinkedAccounts />
 
-          <Link href="/dashboard/account/blocked-members" className={styles.sidebarLink}>
-            <HiOutlineShieldExclamation aria-hidden="true" />
-            <span>Blocked members</span>
-            <HiChevronRight className={styles.sidebarLinkChevron} aria-hidden="true" />
-          </Link>
-        </aside>
+        <SettingsSection
+          id="privacy"
+          title="Blocked Members"
+          description="Members you block can’t message you, make offers to you or buy from you."
+          action={
+            <Button href="/dashboard/account/blocked-members" variant="light" outline size="sm">
+              Manage
+            </Button>
+          }
+        />
 
-        <div className={styles.main}>
-          <FishingIdentity member={member as Member} userId={userId} />
-          <Notifications member={member as Member} userId={userId} />
-          <AddressList />
-          <SellerSettings member={member as Member} />
-          <LinkedAccounts />
+        <AccountAccess />
 
-          <footer className={styles.foot} aria-label="Session and account">
-            <div className={styles.footRow}>
-              <div>
-                <p className={styles.footLabel}>Signed in as</p>
-                <p className={styles.footValue}>{user?.email}</p>
-              </div>
-              <Button variant="light" outline onClick={signOut}>
-                Sign out
-              </Button>
-            </div>
-            <div className={styles.footRow}>
-              <div>
-                <p className={styles.footLabel}>Delete account</p>
-                <p className={styles.footHint}>
-                  Removes your profile, listings and photos. Orders and reviews stay for the other
-                  person, under &ldquo;Former member&rdquo;.
-                </p>
-              </div>
-              <button
-                type="button"
-                className={styles.deleteButton}
-                onClick={() => setDeleteModalOpen(true)}
-              >
-                Delete account
-              </button>
-            </div>
-          </footer>
-        </div>
+        <SettingsSection
+          tone="danger"
+          title="Delete Account"
+          description="Removes your profile, listings and photos. Orders and reviews stay for the other person, under “Former Member”."
+          action={
+            <Button variant="danger" outline size="sm" onClick={() => setDeleteModalOpen(true)}>
+              Delete Account
+            </Button>
+          }
+        />
       </div>
 
       <Modal
@@ -183,7 +179,7 @@ export default function Account() {
         {hasBlockers && blockers ? (
           <div className={styles.dialog}>
             <h2 id="delete-account-heading" className={styles.dialogTitle}>
-              Finish these first
+              Finish These First
             </h2>
             <p className={styles.dialogText}>
               Your account can be deleted once nothing below still needs you. Nothing has been
@@ -193,7 +189,7 @@ export default function Account() {
             {blockers.shops.length > 0 && (
               <section className={styles.blockerGroup} aria-labelledby="blocker-shops">
                 <h3 id="blocker-shops" className={styles.blockerHeading}>
-                  {blockers.shops.length === 1 ? 'A shop you own' : 'Shops you own'}
+                  {blockers.shops.length === 1 ? 'A Shop You Own' : 'Shops You Own'}
                 </h3>
                 <p className={styles.blockerHint}>Transfer or close each shop.</p>
                 <ul className={styles.blockerList}>
@@ -205,7 +201,7 @@ export default function Account() {
                         onClick={() => switchToShop(shop.id, shop.shop_name)}
                       >
                         <span className={styles.blockerTitle}>{shop.shop_name}</span>
-                        <span className={styles.blockerState}>Shop settings</span>
+                        <span className={styles.blockerState}>Shop Settings</span>
                         <HiChevronRight aria-hidden="true" />
                       </Link>
                     </li>
@@ -217,7 +213,7 @@ export default function Account() {
             {blockers.orders.length > 0 && (
               <section className={styles.blockerGroup} aria-labelledby="blocker-orders">
                 <h3 id="blocker-orders" className={styles.blockerHeading}>
-                  {blockers.orders.length === 1 ? 'An order in progress' : 'Orders in progress'}
+                  {blockers.orders.length === 1 ? 'An Order in Progress' : 'Orders in Progress'}
                 </h3>
                 <p className={styles.blockerHint}>
                   Each one has to be completed, refunded or resolved, so the other person is not
@@ -246,7 +242,7 @@ export default function Account() {
 
             <div className={styles.dialogActions}>
               <Button variant="primary" onClick={closeDeleteModal}>
-                Got it
+                Got It
               </Button>
             </div>
           </div>
@@ -258,14 +254,14 @@ export default function Account() {
             <p className={styles.dialogText}>
               Your profile, listings, saved addresses, messages you sent and every photo you
               uploaded are removed. Orders you bought or sold and reviews you wrote stay for the
-              other person, shown as &ldquo;Former member&rdquo;. This can&apos;t be undone.
+              other person, shown as &ldquo;Former Member&rdquo;. This can&apos;t be undone.
             </p>
             <div className={styles.dialogActions}>
               <Button variant="light" outline onClick={closeDeleteModal} disabled={isDeleting}>
-                Keep my account
+                Keep My Account
               </Button>
               <Button variant="danger" onClick={handleDeleteAccount} loading={isDeleting}>
-                Delete account
+                Delete Account
               </Button>
             </div>
           </div>

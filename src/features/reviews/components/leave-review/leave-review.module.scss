@@ -1,8 +1,10 @@
 @use '@/styles/ds' as *;
 
+// Nessi asking, not the order's own facts: the explanatory band ground, so the block has an edge
+// on the white panel (a raised card there was white on white).
 .section {
   @include stack(var(--spacing-200));
-  @include surface-card;
+  @include surface-card(var(--surface-band), $border: true);
 
   align-items: flex-start;
 }
@@ -25,8 +27,12 @@
   white-space: pre-line;
 }
 
+// The sheet's own inset and home-indicator clearance, as in every other form in a BottomSheet
+// (without it the buttons sat on the dialog's bottom edge, and on the phone's home indicator).
 .form {
   @include stack(var(--spacing-500));
+
+  padding-bottom: calc(var(--spacing-600) + var(--shell-bottom-safe));
 }
 
 .error {

@@ -1,11 +1,14 @@
 'use client';
 
+import { refusalMessage } from '@/libs/fetch-error';
 import { useEffect, useState } from 'react';
 import { HiCheckCircle, HiXCircle } from 'react-icons/hi';
 import AvatarUpload from '@/components/controls/avatar-upload';
 import InlineEdit from '@/components/controls/inline-edit';
 import HeroBannerUpload from '@/features/shops/components/hero-banner-upload';
 import Modal from '@/components/layout/modal';
+import SettingsSection from '@/components/layout/settings-section';
+import DialogBody from '@/features/shops/components/dialog-body';
 import Button from '@/components/controls/button';
 import {
   useUpdateShop,
@@ -96,7 +99,7 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
         message: 'Couldn’t save the change',
         description: is409
           ? 'That handle was just taken by someone else'
-          : 'Couldn’t update handle',
+          : (refusalMessage(err) ?? 'Couldn’t update handle'),
         type: 'error',
         duration: 4000,
       });
@@ -144,16 +147,17 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
 
   return (
     <>
-      <section className={styles.card}>
-        <h2 className={styles.heading}>Shop details</h2>
-        {readOnly && (
-          <p className={styles.readOnlyNote}>
-            You can see these settings. Only the owner can change them.
-          </p>
-        )}
-        <div className={styles.content}>
-          <div className={styles.avatarSection}>
-            <span className={styles.fieldLabel}>Shop photo</span>
+      <SettingsSection
+        title="Photo and Banner"
+        description={
+          readOnly
+            ? 'You can see these settings. Only the owner can change them.'
+            : 'Your shop’s photo, and the wide photo across the top of its page.'
+        }
+      >
+        <div className={styles.media}>
+          <div className={styles.photo}>
+            <span className={styles.fieldLabel}>Shop Photo</span>
             <AvatarUpload
               name={shop.shop_name ?? ''}
               avatarUrl={shop.avatar_url ?? null}
@@ -165,8 +169,8 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
             />
           </div>
 
-          <div className={styles.bannerSection}>
-            <span className={styles.fieldLabel}>Shop banner</span>
+          <div className={styles.banner}>
+            <span className={styles.fieldLabel}>Shop Banner</span>
             <HeroBannerUpload
               shopId={shop.id}
               heroBannerUrl={shop.hero_banner_url ?? null}
@@ -175,97 +179,107 @@ export default function ShopDetailsSection({ shop, readOnly = false }: ShopDetai
               readOnly={readOnly}
               disabled={updateShop.isPending}
             />
-          </div>
-
-          <div className={styles.fields}>
-            <div className={styles.fieldRow}>
-              <span className={styles.fieldLabel}>Shop name</span>
-              <div className={styles.fieldValue}>
-                <InlineEdit
-                  value={shop.shop_name ?? ''}
-                  onSave={handleShopNameSave}
-                  placeholder="Add a shop name"
-                  ariaLabel="shop name"
-                  readOnly={readOnly}
-                />
-              </div>
-            </div>
-
-            <div className={styles.fieldRow}>
-              <span className={styles.fieldLabel}>Handle</span>
-              <div className={styles.fieldValue}>
-                <InlineEdit
-                  value={shop.slug ?? ''}
-                  onSave={handleSlugSave}
-                  onChange={handleSlugChange}
-                  placeholder="Add a handle"
-                  validating={isChecking || slugTaken}
-                  ariaLabel="shop handle"
-                  readOnly={readOnly}
-                />
-                {showAvailabilityIcon && slugAvailable && !isChecking && (
-                  <span className={styles.availabilityIcon}>
-                    <HiCheckCircle className={styles.iconSuccess} aria-hidden="true" />
-                    <span className="sr-only">Handle is available</span>
-                  </span>
-                )}
-                {showAvailabilityIcon && slugTaken && (
-                  <span className={styles.availabilityIcon}>
-                    <HiXCircle className={styles.iconError} aria-hidden="true" />
-                    <span className="sr-only">Handle is taken</span>
-                  </span>
-                )}
-                {slugTaken && (
-                  <p className={styles.errorText} role="alert">
-                    That handle is already taken
-                  </p>
-                )}
-                {draftSlug.length > 0 && (
-                  <p className={styles.slugPreview} aria-live="polite">
-                    @{draftSlug}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className={styles.fieldRow}>
-              <span className={styles.fieldLabel}>Description</span>
-              <div className={styles.fieldValue}>
-                <InlineEdit
-                  value={shop.description ?? ''}
-                  onSave={handleDescriptionSave}
-                  maxLength={500}
-                  multiline
-                  placeholder="Tell buyers about your shop"
-                  ariaLabel="shop description"
-                  readOnly={readOnly}
-                />
-              </div>
-            </div>
+            {!readOnly && (
+              <p className={styles.hint}>
+                A wide photo works best. You crop it to fit before it is saved.
+              </p>
+            )}
           </div>
         </div>
-      </section>
+      </SettingsSection>
 
-      <Modal isOpen={isSlugModalOpen} onClose={handleSlugModalCancel} title="Change your handle?">
-        <div className={styles.modalContent}>
-          <p>Changing your handle will break any existing links to your shop. Are you sure?</p>
-          <div className={styles.modalActions}>
-            <Button
-              variant="ghost"
-              onClick={handleSlugModalCancel}
-              disabled={updateShopSlug.isPending}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="primary"
-              onClick={handleSlugConfirm}
-              loading={updateShopSlug.isPending}
-            >
-              Yes, change handle
-            </Button>
-          </div>
+      <SettingsSection
+        title="Shop Details"
+        description="Its name, the handle in its web address, and what you tell buyers about it."
+      >
+        <div className={styles.field}>
+          <span className={styles.fieldLabel}>Shop Name</span>
+          <InlineEdit
+            value={shop.shop_name ?? ''}
+            onSave={handleShopNameSave}
+            placeholder="Add a shop name"
+            ariaLabel="shop name"
+            readOnly={readOnly}
+          />
         </div>
+
+        <div className={styles.field}>
+          <span className={styles.fieldLabel}>Handle</span>
+          <InlineEdit
+            value={shop.slug ?? ''}
+            onSave={handleSlugSave}
+            onChange={handleSlugChange}
+            placeholder="Add a handle"
+            validating={isChecking || slugTaken}
+            ariaLabel="shop handle"
+            readOnly={readOnly}
+          />
+          {showAvailabilityIcon && slugAvailable && !isChecking && (
+            <p className={`${styles.status} ${styles.statusOk}`}>
+              <HiCheckCircle aria-hidden="true" />
+              Handle is available
+            </p>
+          )}
+          {slugTaken && (
+            <p className={`${styles.status} ${styles.statusError}`} role="alert">
+              <HiXCircle aria-hidden="true" />
+              That handle is already taken
+            </p>
+          )}
+          {draftSlug.length > 0 && (
+            <p className={styles.hint} aria-live="polite">
+              Your shop’s address will be /shop/{draftSlug}
+            </p>
+          )}
+        </div>
+
+        <div className={styles.field}>
+          <span className={styles.fieldLabel}>Description</span>
+          <InlineEdit
+            value={shop.description ?? ''}
+            onSave={handleDescriptionSave}
+            maxLength={500}
+            multiline
+            placeholder="Tell buyers about your shop"
+            ariaLabel="shop description"
+            readOnly={readOnly}
+          />
+        </div>
+      </SettingsSection>
+
+      <Modal
+        isOpen={isSlugModalOpen}
+        onClose={handleSlugModalCancel}
+        title="Change your handle?"
+        role="alertdialog"
+        dismissOnScrim={false}
+      >
+        <DialogBody
+          actions={
+            <>
+              <Button
+                variant="light"
+                outline
+                onClick={handleSlugModalCancel}
+                disabled={updateShopSlug.isPending}
+              >
+                Keep Current Handle
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleSlugConfirm}
+                loading={updateShopSlug.isPending}
+              >
+                Change Handle
+              </Button>
+            </>
+          }
+        >
+          <p>
+            Your shop moves to <strong>/shop/{pendingSlug}</strong>. Links to the old address,
+            anywhere you have shared them, stop working.
+          </p>
+        </DialogBody>
       </Modal>
     </>
   );

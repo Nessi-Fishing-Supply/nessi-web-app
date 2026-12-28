@@ -9,13 +9,18 @@ import styles from './empty-state.module.scss';
  * listings component. It lived in `features/listings/` and that is why eighteen other stylesheets
  * hand-roll a centered "nothing here" block of their own.
  *
- * DS anatomy, top to bottom: a 48px icon at half opacity, a serif headline of at most six words, a
- * description no wider than 280px, and a primary CTA. The DS's rule for the copy is worth
- * repeating: an empty state is a marketing moment, never a raw "No results found."
+ * Anatomy, top to bottom: an illustration (a doodle from `components/media/doodle`, 96px at full
+ * strength; 80px in the compact density), a serif headline of at most six words, a description
+ * no wider than 280px, and a primary CTA. The DS drew a 48px stock glyph at half opacity here;
+ * the owner replaced it with Nessi's own drawings on 2026-12-28. The DS's rule for the copy is
+ * worth repeating: an empty state is a marketing moment, never a raw "No results found."
  */
 
 interface EmptyStateProps {
-  /** A `react-icons` glyph. Sized and dimmed by this component — pass it bare. */
+  /**
+   * The illustration: a doodle, passed bare (`icon={<CartDoodle />}`). This component sizes it
+   * and sets its line weight. One drawing per meaning; never a stock icon glyph.
+   */
   icon?: ReactNode;
   /** The headline. Six words at most; it is set in the display serif. */
   message: string;

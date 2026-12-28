@@ -1,40 +1,35 @@
 @use '@/styles/ds' as *;
 
+// Roles & permissions: the settings page pattern (see the shop settings page's stylesheet).
+
 .page {
   @include dashboard-form-page;
 }
 
 .header {
   @include stack(var(--spacing-100));
-
-  margin-bottom: var(--spacing-500);
 }
 
 .title {
   @include page-title;
 }
 
-.lede {
-  color: var(--text-secondary);
-  font-size: var(--font-size-500);
+.subtitle {
+  @include meta-text(var(--font-size-500));
+
+  margin: 0;
 }
 
-.sectionTitle {
-  @include section-title;
+.sections {
+  @include stack(var(--spacing-400));
 
-  margin-bottom: var(--spacing-300);
-}
-
-.roles {
-  @include stack(null);
-
-  margin-top: var(--spacing-600);
+  @include breakpoint(md) {
+    gap: var(--spacing-500);
+  }
 }
 
 .tabPanel {
-  padding-top: var(--spacing-400);
-}
+  @include focus-ring;
 
-.membersSection {
-  @include stack(var(--spacing-500));
+  border-radius: var(--radius-200);
 }

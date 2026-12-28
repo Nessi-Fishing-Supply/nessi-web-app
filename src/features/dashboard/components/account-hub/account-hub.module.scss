@@ -41,12 +41,10 @@
 
 .emptySeller {
   @include stack(var(--spacing-300));
-  @include surface-card;
+  @include surface-card($border: true);
 
   align-items: flex-start;
-  box-shadow:
-    inset var(--border-width-heavy) 0 0 var(--border-accent),
-    var(--shadow-100);
+  box-shadow: inset var(--border-width-heavy) 0 0 var(--border-accent);
 }
 
 .emptyText {
@@ -56,5 +54,5 @@
 }
 
 .logoutRow {
-  @include surface-card($padding: null, $elevation: var(--shadow-100));
+  @include surface-card($padding: null, $border: true);
 }

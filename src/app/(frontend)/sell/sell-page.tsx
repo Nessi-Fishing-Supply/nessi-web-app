@@ -16,17 +16,17 @@ import styles from './sell-page.module.scss';
 const STEPS = [
   {
     n: '01',
-    title: 'List it',
+    title: 'List It',
     body: 'Photographs, a price, and a few honest lines about how hard you fished it. Five minutes, and nothing to pay to put it up.',
   },
   {
     n: '02',
-    title: 'It sells',
+    title: 'It Sells',
     body: 'The buyer pays and Nessi holds the money. You get the address, you ship, and the hold stays put until the gear lands.',
   },
   {
     n: '03',
-    title: 'The hold releases',
+    title: 'The Hold Releases',
     body: 'When the buyer has it in hand and says it is what you described, or on its own if they go quiet. Payouts to your bank are coming soon; until then, released money waits for you on Nessi.',
   },
 ];
@@ -43,7 +43,9 @@ export default function SellPage() {
           fetchPriority="high"
           sizes="100vw"
           className={styles.heroPhoto}
-          style={{ objectFit: 'cover' }}
+          // The reels are along the bottom of the photograph; a wide desktop hero cut centered
+          // showed sky and wake and lost them. Anchoring lower keeps them in every width.
+          style={{ objectFit: 'cover', objectPosition: 'center 70%' }}
         />
         {/* Plateau then fade. The copy sits well off the base edge, which is the only place a
             plain `to top` gradient reaches full strength — and this photograph has a bright sky
@@ -66,7 +68,7 @@ export default function SellPage() {
       <Band as="section" aria-labelledby="sell-how">
         <Container>
           <h2 id="sell-how" className={styles.sectionTitle}>
-            How a sale runs
+            How a Sale Runs
           </h2>
           <ol className={styles.steps}>
             {STEPS.map((step) => (
@@ -83,9 +85,9 @@ export default function SellPage() {
       </Band>
 
       <Band tone="raised" as="section" aria-labelledby="sell-fees">
-        <Container size="prose">
+        <Container className={styles.split}>
           <h2 id="sell-fees" className={styles.sectionTitle}>
-            What you keep
+            What You Keep
           </h2>
           <p className={styles.sectionLead}>
             Put in a price and the arithmetic is right there. The same calculator runs on every

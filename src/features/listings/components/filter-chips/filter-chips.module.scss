@@ -1,40 +1,61 @@
 @use '@/styles/ds' as *;
 
+$bleed: calc((var(--min-touch-target) - var(--spacing-700)) * 0.5);
+
+/* One row on a phone: the chips scroll sideways and "Clear all" stays put at the end of them.
+   Where the page hands down its gutter (`--chips-bleed`, set by the results toolbar) the row
+   runs out through it to the screen's edge on the left, and on the right too when there is no
+   "Clear all" to stop at: a chip that is cut is cut by the screen, which says "this scrolls",
+   not by an invisible line a gutter in. At rest the first chip is on the column's edge.
+   From md the chips wrap and "Clear all" flows after the last one, on whichever line that is. */
 .container {
-  @include cluster(var(--spacing-300), $wrap: true);
+  @include cluster(var(--spacing-200));
 
-  flex: 1;
   min-width: 0;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: var(--spacing-200);
-  overflow-x: auto;
+  margin-inline: calc(var(--chips-bleed, 0px) * -1);
+  padding-right: var(--chips-bleed, 0);
 
   @include breakpoint(md) {
     flex-wrap: wrap;
-    overflow-x: visible;
+    margin-inline: 0;
+    padding-right: 0;
   }
 }
 
+.chips {
+  @include scroll-row(false, var(--spacing-200));
+
+  min-width: 0;
+  padding-left: var(--chips-bleed, 0);
+
+  // A scroller clips. The padding keeps each remove control's 44px hit area (and its focus ring)
+  // inside the box; the negative margin gives the height back to the row.
+  padding-block: $bleed;
+  margin-block: calc($bleed * -1);
+
+  &:last-child {
+    margin-right: calc(var(--chips-bleed, 0px) * -1);
+    padding-right: var(--chips-bleed, 0);
+  }
+
+  // The chips become the container's own items, so they and "Clear all" share one wrapping flow.
+  @include breakpoint(md) {
+    display: contents;
+  }
+}
+
+// The chips' height and type, so the row has one center line; 44px to a finger.
 .clearAll {
   @include button-reset;
-
-  flex-shrink: 0;
-  font-size: var(--font-size-400);
-  color: var(--text-brand);
-  font-weight: var(--font-weight-600);
-  white-space: nowrap;
-  min-height: var(--min-touch-target);
-  padding: 0 var(--spacing-200);
-
+  @include touch-target;
+  @include focus-ring;
   @include link-underline;
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    border-radius: var(--radius-100);
-  }
+  flex-shrink: 0;
+  min-height: var(--spacing-700);
+  padding-inline: var(--spacing-100);
+  color: var(--text-brand);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  white-space: nowrap;
 }

@@ -2,16 +2,28 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { HiSearch, HiOutlineX } from 'react-icons/hi';
 import Button from '@/components/controls/button';
-import DesktopSearchDropdown from '@/features/listings/components/desktop-search-dropdown';
 import { useAutocomplete } from '@/features/listings/hooks/use-autocomplete';
 import { useRecentSearches } from '@/features/listings/hooks/use-recent-searches';
 import type { AutocompleteSuggestion } from '@/features/listings/types/search';
 import type { ListingCategory } from '@/features/listings/types/listing';
+import { useDeferredMount } from '@/features/shell/hooks/use-deferred-mount';
 import useShellStore from '@/features/shell/stores/shell-store';
 import styles from './site-search.module.scss';
+
+// The suggestions popup (recent searches, the quick categories, the suggestion list) is closed
+// on every first paint, so its code is split out of the JavaScript every page loads first
+// (about 2 KB gzip). `loadDropdown` warms the same chunk once the browser
+// is idle, or at once when the field is first used, so the popup is there by the time it is
+// asked for; until then the popup's wrapper is simply empty.
+const loadDropdown = () => import('@/features/listings/components/desktop-search-dropdown');
+const DesktopSearchDropdown = dynamic(
+  () => import('@/features/listings/components/desktop-search-dropdown'),
+  { ssr: false },
+);
 
 export interface SiteSearchProps {
   className?: string;
@@ -70,6 +82,11 @@ export default function SiteSearch({ className }: SiteSearchProps) {
     useRecentSearches();
   const { data: suggestions = [] } = useAutocomplete(query);
   const hasSuggestions = suggestions.length > 0 && query.length >= 2;
+
+  const dropdownWanted = useDeferredMount(open || expanded);
+  useEffect(() => {
+    if (dropdownWanted) void loadDropdown();
+  }, [dropdownWanted]);
 
   /**
    * Retracts the row (and any open suggestions popup). Focus is handed back to the
@@ -258,7 +275,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
       className={`${styles.form} ${className ?? ''}`}
       role="search"
       data-site-search=""
-      aria-label="Site search"
+      aria-label="Site Search"
       onKeyDown={handleFormKeyDown}
       onSubmit={handleSubmit}
     >
@@ -279,12 +296,13 @@ export default function SiteSearch({ className }: SiteSearchProps) {
       <div id={ROW_ID} className={styles.row} data-expanded={expanded ? 'true' : 'false'}>
         <div className={styles.inner}>
           <label htmlFor={INPUT_ID} className="sr-only">
-            Search fishing gear
+            Search Fishing Gear
           </label>
+          {/* One magnifier, and it is the submit button: it is last in the markup (so Tab goes
+              field, clear, search) and is ordered first by the stylesheet. The field used to carry
+              a decorative magnifier on the left and this button on the right, two of the same
+              glyph in one pill. */}
           <div className={styles.field}>
-            <span className={styles.icon}>
-              <HiSearch aria-hidden="true" />
-            </span>
             <input
               ref={inputRef}
               id={INPUT_ID}
@@ -321,7 +339,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
                 variant="quiet"
                 className={styles.clear}
                 onClick={clearInput}
-                ariaLabel="Clear search"
+                ariaLabel="Clear Search"
               >
                 <HiOutlineX aria-hidden="true" />
               </Button>
@@ -331,7 +349,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
               variant="quiet"
               className={styles.submit}
               type="submit"
-              ariaLabel="Submit search"
+              ariaLabel="Submit Search"
             >
               <HiSearch aria-hidden="true" />
             </Button>
@@ -341,7 +359,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
             // it and leaves focus on the input). Its own id/role give the
             // combobox a valid aria-controls target even when there are no
             // suggestions to render the LIST_ID listbox for.
-            <div id={DROPDOWN_ID} role="dialog" aria-label="Search suggestions">
+            <div id={DROPDOWN_ID} role="dialog" aria-label="Search Suggestions">
               <DesktopSearchDropdown
                 isOpen={open}
                 query={query}

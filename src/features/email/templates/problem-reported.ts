@@ -29,7 +29,7 @@ export function problemReported({
     `<tr><td style="padding: 4px 16px 4px 0; color: #6b7280; font-size: 14px;">${label}</td><td style="padding: 4px 0; color: #111827; font-size: 14px;">${value}</td></tr>`;
 
   const body = `
-    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Problem reported: ${safeTitle}</h2>
+    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">Problem Reported: ${safeTitle}</h2>
     <p style="margin: 0 0 16px; color: #374151; font-size: 16px; line-height: 1.6;">
       The order is frozen (status and escrow <strong>disputed</strong>); no release will run until it is resolved by hand.
     </p>

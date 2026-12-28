@@ -1,9 +1,11 @@
 @use '@/styles/ds' as *;
 
-// The buyer's order page. Reads top to bottom as the buyer asks: where is it and what do I do
-// (status block), what did I buy (item), where is it going (delivery), how far along is it
-// (progress), what did I pay (price). Blocks are separated by hairlines, not boxes, at the
-// listing page's density.
+// The order page, for both people on it: the buyer's `OrderDetailPanel` and the seller's
+// `SellerOrderPanel` render from this one stylesheet, so the header, the blocks, the money
+// receipt and the progress track are the same thing on both sides. Top to bottom: where it
+// stands and what to do (status block), the item, where it goes, then progress and the money.
+// Blocks are separated by hairlines, not boxes, at the listing page's density; the one box is
+// the money receipt, a sunken well.
 
 .panel {
   @include stack(var(--spacing-500));
@@ -97,7 +99,9 @@
   height: var(--size-thumb-lg);
   border-radius: var(--radius-300);
   overflow: hidden;
-  background-color: var(--surface-raised);
+
+  // The well: the frame behind a photo that has not arrived has to read on the white panel.
+  background-color: var(--surface-sunken);
 
   @include breakpoint(md) {
     width: var(--size-thumb-xl);
@@ -126,6 +130,7 @@
   color: var(--text-primary);
   overflow-wrap: anywhere;
 
+  @include touch-target;
   @include link-underline;
 
   &:focus-visible {
@@ -159,6 +164,7 @@
   font-weight: var(--font-weight-600);
   color: var(--text-primary);
 
+  @include touch-target;
   @include link-underline(prose);
 
   &:focus-visible {
@@ -238,8 +244,11 @@
   }
 }
 
+// The money as a receipt: a sunken well, label left and figure right on one baseline, the total
+// under a rule and one step larger. (It was bare rows of gray text straight on the panel.)
 .priceList {
   @include stack(var(--spacing-200));
+  @include surface-card(var(--surface-sunken), $padding: var(--spacing-300) var(--spacing-400));
 
   margin: 0;
 }
@@ -248,6 +257,7 @@
   @include meta-text(var(--font-size-600));
 
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--spacing-300);
 
@@ -258,19 +268,65 @@
 
   dd {
     font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
   }
 }
 
 .priceTotal {
   @include hairline(top);
 
-  padding-top: var(--spacing-200);
-  font-weight: var(--font-weight-700);
+  margin-top: var(--spacing-100);
+  padding-top: var(--spacing-300);
+  font-weight: var(--font-weight-600);
   color: var(--text-primary);
+
+  dd {
+    font-size: var(--font-size-700);
+    font-weight: var(--font-weight-700);
+  }
 }
 
 .orderMeta {
   @include meta-text(var(--font-size-500));
 
   margin: 0;
+}
+
+// ---- The seller's side only ----
+
+.blockHeader {
+  @include section-header;
+}
+
+// A quiet text button beside the heading: copying the address is the seller's next move. A 44px
+// target whose negative margins keep the heading row at the label's own height, with its text
+// ending on the panel's right edge.
+.copyBtn {
+  @include button-reset;
+  @include cluster(var(--spacing-100));
+
+  display: inline-flex;
+  min-height: var(--min-touch-target);
+  margin-block: calc(-1 * var(--spacing-300));
+  margin-right: calc(-1 * var(--spacing-200));
+  padding: 0 var(--spacing-200);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  color: var(--text-brand);
+
+  @include interactive-tint;
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+// Where the seller's money is, in a sentence, above the receipt.
+.moneyLine {
+  margin: 0;
+  font-size: var(--font-size-600);
+  line-height: var(--line-height-400);
+  color: var(--text-primary);
 }

@@ -39,7 +39,7 @@ export default function FlagTrigger({
     <>
       <button type="button" className={styles.triggerButton} onClick={openFlagSheet}>
         <HiOutlineFlag aria-hidden="true" />
-        Report this {targetType}
+        Report This {targetType.charAt(0).toUpperCase() + targetType.slice(1)}
       </button>
 
       {sheetMounted && (

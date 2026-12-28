@@ -31,7 +31,7 @@ export default function ImagePreviewStrip({
   if (files.length === 0) return null;
 
   return (
-    <div className={styles.strip} role="region" aria-label="Selected images">
+    <div className={styles.strip} role="region" aria-label="Selected Images">
       <ul className={styles.thumbnailList}>
         {files.map((file, index) => {
           const url = objectUrls[index];
@@ -46,7 +46,7 @@ export default function ImagePreviewStrip({
                   type="button"
                   className={styles.removeBtn}
                   onClick={() => onRemove(index)}
-                  aria-label="Remove image"
+                  aria-label="Remove Image"
                 >
                   <HiOutlineX aria-hidden="true" />
                 </button>
@@ -70,7 +70,7 @@ export default function ImagePreviewStrip({
           disabled={isPending}
           loading={isPending}
           loader={null}
-          ariaLabel="Send images"
+          ariaLabel="Send Images"
           icon={<HiPaperAirplane aria-hidden="true" className={styles.sendIcon} />}
         />
       </div>

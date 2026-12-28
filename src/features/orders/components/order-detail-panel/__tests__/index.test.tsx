@@ -86,7 +86,7 @@ describe('OrderDetailPanel (buyer)', () => {
     render(<OrderDetailPanel order={order()} onClose={() => {}} />);
     expect(screen.getByText(/Pickup in Lyons, CO/)).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Arrange the pickup with Gulfside Salt Co.' }),
+      screen.getByRole('heading', { name: 'Arrange the Pickup with Gulfside Salt Co.' }),
     ).toBeInTheDocument();
   });
 
@@ -123,7 +123,7 @@ describe('OrderDetailPanel (buyer)', () => {
         onClose={() => {}}
       />,
     );
-    const progress = screen.getByRole('list', { name: 'Order progress' });
+    const progress = screen.getByRole('list', { name: 'Order Progress' });
     expect(progress.querySelector('[aria-current="step"]')).toBeNull();
     expect(progress.querySelectorAll('time')).toHaveLength(4);
   });
@@ -135,7 +135,7 @@ describe('OrderDetailPanel (buyer)', () => {
     expect(
       screen.getByText(/If it hasn’t shipped by .+, you can report it here\./),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Report it' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Report It' })).not.toBeInTheDocument();
   });
 
   it('offers the report once the seller has had 5 days', () => {
@@ -145,10 +145,10 @@ describe('OrderDetailPanel (buyer)', () => {
         onClose={() => {}}
       />,
     );
-    expect(screen.getByRole('button', { name: 'Report it' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Report It' })).toBeInTheDocument();
   });
 
-  it('after "It arrived" removes the button, focus lands on the new status heading, not the page', async () => {
+  it('after "It Arrived" removes the button, focus lands on the new status heading, not the page', async () => {
     const shipped = order({
       fulfillment_method: 'shipping',
       status: 'shipped',
@@ -157,7 +157,7 @@ describe('OrderDetailPanel (buyer)', () => {
       shipped_at: ago(1),
     });
     const { rerender } = render(<OrderDetailPanel order={shipped} onClose={() => {}} />);
-    const arrived = screen.getByRole('button', { name: 'It arrived' });
+    const arrived = screen.getByRole('button', { name: 'It Arrived' });
     arrived.focus();
     // This user acted in the panel (recorded without running the button's own handler).
     fireEvent.click(arrived.parentElement!);
@@ -172,7 +172,7 @@ describe('OrderDetailPanel (buyer)', () => {
         onClose={() => {}}
       />,
     );
-    expect(screen.queryByRole('button', { name: 'It arrived' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'It Arrived' })).toBeNull();
     await act(async () => {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       await new Promise<void>((resolve) => setTimeout(resolve, 60));

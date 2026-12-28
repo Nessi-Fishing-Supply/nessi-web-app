@@ -233,10 +233,10 @@ describe('deriveHubStats', () => {
     expect(stats.buyerNextUp.map((o) => o.id)).toEqual(['check', 'waiting']);
     expect(stats.buyerNextUp[0]).toMatchObject({
       title: 'Rod',
-      label: 'Check it over',
+      label: 'Check It Over',
       tone: 'action',
     });
-    expect(stats.buyerNextUp[1].label).toBe('Waiting to ship');
+    expect(stats.buyerNextUp[1].label).toBe('Waiting to Ship');
   });
 
   it('buckets seller orders into 8 weekly windows ending now, oldest first', () => {

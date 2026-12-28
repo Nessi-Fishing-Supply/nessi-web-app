@@ -56,7 +56,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       dispatchNotification({
         userId,
         type: 'order_delivered',
-        title: 'The buyer confirmed it arrived',
+        title: 'The Buyer Confirmed It Arrived',
         body: `${order.listing?.title ?? 'Your item'}: payment releases when they accept, or after the 3-day check.`,
         data: { order_id: id },
         link: notificationLinks.sellerOrder(id),

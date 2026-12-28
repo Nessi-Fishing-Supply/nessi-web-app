@@ -1,19 +1,67 @@
 @use '@/styles/ds' as *;
 
+// Blocked members: the settings pages' column and title, then one card of ruled rows.
+
 .page {
-  @include dashboard-page;
+  @include dashboard-form-page;
 }
 
 .header {
-  @include section-header;
+  @include stack(var(--spacing-100));
+}
+
+// The way back to account settings. Below lg the shell's detail bar already has it.
+.back {
+  display: none;
+
+  @include breakpoint(lg) {
+    @include cluster(var(--spacing-50));
+
+    align-self: flex-start;
+    min-height: var(--min-touch-target);
+    font-size: var(--font-size-500);
+    font-weight: var(--font-weight-600);
+    color: var(--text-brand-strong);
+    border-radius: var(--radius-100);
+
+    @include link-underline;
+    @include focus-ring;
+  }
 }
 
 .heading {
   @include page-title;
 }
 
+.subtitle {
+  @include meta-text(var(--font-size-500));
+
+  max-width: var(--width-prose);
+  margin: 0;
+  line-height: var(--line-height-300);
+}
+
+// The settings section's card shell, for a list with no heading of its own.
+.card {
+  @include surface-card(
+    $radius: var(--radius-500),
+    $padding: var(--spacing-200) var(--spacing-400),
+    $border: true,
+    $elevation: var(--shadow-100)
+  );
+
+  @include breakpoint(md) {
+    padding-inline: var(--spacing-600);
+  }
+}
+
 .list {
-  @include stack(var(--spacing-200));
+  @include list-reset;
+  @include stack(null);
+}
+
+.item + .item {
+  border-top: var(--hairline);
 }
 
 .skeletonList {

@@ -7,6 +7,9 @@ vi.mock('@/features/reservations/services/reservation-server', () => ({
   cleanupExpiredReservationsServer: vi.fn(),
 }));
 
+const logModerationFlag = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock('@/libs/moderation/log-flag', () => ({ logModerationFlag }));
+
 vi.mock('@/features/messaging/services/settle-listing-offers', () => ({
   settleListingOffersServer: vi.fn(async () => undefined),
 }));
@@ -127,6 +130,23 @@ describe('PATCH /api/listings/[id]/status during a checkout hold', () => {
     const res = await patchStatus({ status: 'archived' });
     expect(res.status).toBe(200);
     expect(rows[0].status).toBe('archived');
+  });
+
+  it.each([
+    { title: 'Personal Sex Slave' },
+    { title: 'Spinning reel', brand: 'F*cking Penn' },
+    { title: 'Spinning reel', attributes: { color: 'whore red' } },
+  ])('does not put refused language back on sale: %o', async (text) => {
+    Object.assign(rows[0], { status: 'archived', ...text });
+
+    const res = await patchStatus({ status: 'active' });
+
+    expect(res.status).toBe(422);
+    expect((await res.json()).error).toMatch(/language we don’t allow/);
+    expect(rows[0].status).toBe('archived');
+    expect(logModerationFlag).toHaveBeenCalledWith(
+      expect.objectContaining({ memberId: 'seller-1', action: 'block', sourceId: 'l1' }),
+    );
   });
 
   it('taking a listing down ends its open offers as no longer listed', async () => {

@@ -82,7 +82,7 @@ describe('OrderCard', () => {
 
   it("speaks the buyer's words for the status, not the escrow ledger", () => {
     render(<OrderCard order={createMockOrder({ status: 'shipped' })} />);
-    expect(screen.getByText('On its way')).toBeInTheDocument();
+    expect(screen.getByText('On Its Way')).toBeInTheDocument();
     cleanup();
     render(
       <OrderCard order={createMockOrder({ status: 'released', escrow_status: 'released' })} />,
@@ -107,11 +107,11 @@ describe('OrderCard', () => {
     expect(screen.queryByText('John Smith')).not.toBeInTheDocument();
   });
 
-  it('renders thumbnail image with sizes="80px"', () => {
+  it('renders thumbnail image with sizes="64px"', () => {
     render(<OrderCard order={createMockOrder()} />);
     const img = screen.getByAltText('Shimano Stradic FL 2500');
     expect(img).toBeInTheDocument();
-    expect(img).toHaveAttribute('sizes', '80px');
+    expect(img).toHaveAttribute('sizes', '64px');
   });
 
   it('renders placeholder when cover_photo_url is null', () => {

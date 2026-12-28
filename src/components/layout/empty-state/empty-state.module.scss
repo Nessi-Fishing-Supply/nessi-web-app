@@ -3,7 +3,7 @@
 ////////////////////
 /// Empty State — Design System v1
 ///
-/// Icon (48px, 50% opacity) → serif headline (22px) → description (14px, max 280px) → primary CTA.
+/// Illustration (96px doodle) → serif headline (22px) → description (14px, max 280px) → primary CTA.
 /// The measure is deliberately narrow: an empty state is read in one glance, and a description
 /// running the full width of a browse grid stops being a glance.
 ////////////////////
@@ -19,22 +19,21 @@
   }
 }
 
-/// The glyph is sized off the type ramp and drawn at 1em, so a react-icons SVG inherits the DS's
-/// 48px without the caller passing a size. Decorative and aria-hidden, so the half opacity has no
-/// contrast obligation.
+/// The illustration's frame: a doodle fills it, at full strength, in the line weight that reads
+/// as bold at this size (`--art-line`; the stroke does not scale with the drawing).
 .icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  --art-line: calc(var(--border-width-strong) * 1.25);
+
+  display: block;
+  width: var(--size-thumb-xl);
+  height: var(--size-thumb-xl);
   margin-bottom: var(--spacing-100);
   color: var(--text-brand);
-  font-size: var(--font-size-1600);
-  opacity: var(--opacity-faint);
 
   > svg {
     display: block;
-    width: 1em;
-    height: 1em;
+    width: 100%;
+    height: 100%;
   }
 }
 
@@ -69,6 +68,13 @@
 /// The dashboard density: an empty panel inside a page rather than a page of its own.
 .container[data-density='compact'] {
   padding: var(--spacing-700) var(--spacing-400);
+
+  .icon {
+    --art-line: var(--border-width-strong);
+
+    width: var(--size-thumb-lg);
+    height: var(--size-thumb-lg);
+  }
 
   .message {
     font-size: var(--font-size-900);

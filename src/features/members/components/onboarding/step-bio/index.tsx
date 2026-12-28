@@ -1,19 +1,19 @@
 'use client';
 
+import { refusalMessage } from '@/libs/fetch-error';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import Button from '@/components/controls/button';
+import Textarea from '@/components/controls/text-area';
 import { useToast } from '@/components/indicators/toast/context';
 import { useAuth } from '@/features/auth/context';
 import { useUpdateMember, useCompleteOnboarding } from '@/features/members/hooks/use-member';
 import useOnboardingStore from '@/features/members/stores/onboarding-store';
 import { onboardingNextStep } from '@/features/members/utils/onboarding-next-step';
-
-import styles from './step-bio.module.scss';
+import StepShell from '@/features/members/components/onboarding/step-shell';
 
 const MAX_CHARS = 280;
-const WARN_THRESHOLD = 260;
 
 export default function StepBio() {
   const router = useRouter();
@@ -35,7 +35,6 @@ export default function StepBio() {
 
   const charCount = bio.length;
   const isOverLimit = charCount > MAX_CHARS;
-  const isNearLimit = charCount > WARN_THRESHOLD;
 
   const handleBioChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
@@ -69,10 +68,10 @@ export default function StepBio() {
 
       reset();
       router.push(next.href);
-    } catch {
+    } catch (err) {
       showToast({
         message: 'Couldn’t save your profile',
-        description: 'Try again in a moment.',
+        description: refusalMessage(err) ?? 'Try again in a moment.',
         type: 'error',
       });
     }
@@ -81,63 +80,45 @@ export default function StepBio() {
   const isPending = updateMember.isPending || completeOnboarding.isPending;
 
   return (
-    <div className={styles.container}>
-      <button type="button" className={styles.backLink} onClick={prevStep}>
-        Back
-      </button>
-
-      <div className={styles.stepHeader}>
-        <h2 className={styles.stepTitle}>Tell your story</h2>
-        <p className={styles.stepSubtitle}>
-          A short bio helps build trust with buyers and sellers.
-        </p>
-      </div>
-
-      <div className={styles.fieldGroup}>
-        <label htmlFor="bio" className={styles.label}>
-          Bio
-        </label>
-        <textarea
-          id="bio"
-          className={styles.textarea}
-          value={bio}
-          onChange={handleBioChange}
-          maxLength={MAX_CHARS + 1}
-          placeholder="How long you've been fishing, where you fish, what you target. Buyers and sellers want to know who they're dealing with."
-          aria-describedby="bio-counter"
-          aria-label="Tell buyers and sellers about yourself"
-          rows={5}
-        />
-        <span
-          id="bio-counter"
-          className={`${styles.charCounter} ${isNearLimit ? styles.charCounterWarn : ''}`}
-          aria-live="polite"
-        >
-          {charCount} / {MAX_CHARS}
-        </span>
-      </div>
-
-      <div className={styles.actions}>
-        <Button
-          type="button"
-          fullWidth
-          loading={isPending}
-          disabled={isOverLimit}
-          onClick={() => handleFinish(false)}
-        >
-          Finish
-        </Button>
-
-        <button
-          type="button"
-          className={styles.skipLink}
-          onClick={() => handleFinish(true)}
-          disabled={isPending}
-          aria-label="Skip bio and complete setup"
-        >
-          Skip
-        </button>
-      </div>
-    </div>
+    <StepShell
+      title="Tell Your Story"
+      subtitle="A few lines about who you are. It shows at the top of your profile."
+      onBack={prevStep}
+      footer={
+        <>
+          <Button
+            type="button"
+            fullWidth
+            loading={isPending}
+            disabled={isOverLimit}
+            onClick={() => handleFinish(false)}
+          >
+            Finish
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            fullWidth
+            onClick={() => handleFinish(true)}
+            disabled={isPending}
+            ariaLabel="Skip Bio and Complete Setup"
+          >
+            Skip for Now
+          </Button>
+        </>
+      }
+    >
+      <Textarea
+        name="bio"
+        label="Bio"
+        value={bio}
+        onChange={handleBioChange}
+        maxLength={MAX_CHARS + 1}
+        rows={5}
+        placeholder="How long you’ve been fishing, where you fish, what you target."
+        helperText={`${charCount} of ${MAX_CHARS} characters`}
+        error={isOverLimit ? `Keep it to ${MAX_CHARS} characters.` : undefined}
+      />
+    </StepShell>
   );
 }

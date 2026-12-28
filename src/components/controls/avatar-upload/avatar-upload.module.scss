@@ -29,6 +29,13 @@
     height: var(--size-thumb-3xl);
   }
 
+  // The settings-row size: see `size` in index.tsx. One size at every width: the "Add photo"
+  // label needs the 96px circle.
+  [data-size='md'] & {
+    width: var(--size-thumb-xl);
+    height: var(--size-thumb-xl);
+  }
+
   &:focus-visible {
     outline: var(--border-width-heavy) solid var(--border-accent);
     outline-offset: var(--spacing-100);
@@ -66,6 +73,11 @@
   @include breakpoint(md) {
     width: var(--spacing-800);
     height: var(--spacing-800);
+  }
+
+  [data-size='md'] & {
+    width: var(--spacing-600);
+    height: var(--spacing-600);
   }
 }
 
@@ -123,6 +135,15 @@
     width: var(--min-touch-target);
     height: var(--min-touch-target);
     font-size: var(--font-size-800);
+  }
+
+  // On the smaller circle the badge steps down with it and sits on the rim.
+  [data-size='md'] & {
+    bottom: calc(var(--spacing-50) * -1);
+    right: calc(var(--spacing-50) * -1);
+    width: var(--spacing-700);
+    height: var(--spacing-700);
+    font-size: var(--font-size-600);
   }
 }
 

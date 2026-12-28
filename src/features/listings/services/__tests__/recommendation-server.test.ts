@@ -76,7 +76,7 @@ describe('More from this seller', () => {
   });
 });
 
-describe('You might also like', () => {
+describe('You Might Also Like', () => {
   it('reads the categories of what the member viewed', async () => {
     const { getRecentlyViewedIds } =
       await import('@/features/recently-viewed/services/recently-viewed-server');

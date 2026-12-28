@@ -3,7 +3,6 @@
 import { endSentence } from '@/features/shared/utils/sentence';
 import { type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { HiOutlineLockClosed, HiOutlineSwitchHorizontal } from 'react-icons/hi';
 import useContextStore from '@/features/context/stores/context-store';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
 import {
@@ -14,6 +13,9 @@ import {
 import { useIsMounted } from '@/features/shared/hooks/use-is-mounted';
 import useShellStore from '@/features/shell/stores/shell-store';
 import EmptyState from '@/components/layout/empty-state';
+import { LockDoodle } from '@/components/media/doodle/lock';
+import { SwitchDoodle } from '@/components/media/doodle/switch';
+import DashboardLoading from '@/features/shell/components/route-loading/dashboard-loading';
 import styles from './shop-route-guard.module.scss';
 
 interface ShopRouteGuardProps {
@@ -26,8 +28,8 @@ interface ShopRouteGuardProps {
  * list. Shop-only pages (settings, roles) ask a member acting as themselves to switch. It never
  * redirects: a hard load used to bounce the owner to
  * /dashboard because the decision ran before the persisted context and the permission query had
- * answered (audit SS-S4). Until both have, it shows a loading line; then the page, or a page that
- * says why it is closed and what to do about it.
+ * answered (audit SS-S4). Until both have, it shows the route's loading shape; then the page, or a
+ * page that says why it is closed and what to do about it.
  */
 export default function ShopRouteGuard({ children }: ShopRouteGuardProps) {
   const pathname = usePathname();
@@ -47,13 +49,10 @@ export default function ShopRouteGuard({ children }: ShopRouteGuardProps) {
 
   // The context lives in localStorage: nothing is decided from the server render.
   if (!isMounted || (activeContext.type === 'shop' && isPending)) {
-    return (
-      <div className={styles.page}>
-        <p className={styles.loading} role="status" aria-live="polite">
-          Loading {matchedRoute.title.toLowerCase()}…
-        </p>
-      </div>
-    );
+    // The route's own loading shape, the one `dashboard/loading.tsx` has just shown. This was a
+    // line of text ("Loading listings…") on an otherwise empty page, so a hard load of Listings,
+    // Inbox, Sales or Payouts went skeleton, then a blank page with one line, then the page.
+    return <DashboardLoading />;
   }
 
   if (activeContext.type === 'member') {
@@ -61,10 +60,10 @@ export default function ShopRouteGuard({ children }: ShopRouteGuardProps) {
       <div className={styles.page}>
         <h1 className={styles.title}>{matchedRoute.title}</h1>
         <EmptyState
-          icon={<HiOutlineSwitchHorizontal />}
-          message="Switch to a shop first"
+          icon={<SwitchDoodle />}
+          message="Switch to a Shop First"
           description="This page belongs to a shop. Switch to the shop you want to manage, and it opens here."
-          ctaLabel="Switch to a shop"
+          ctaLabel="Switch to a Shop"
           onCtaClick={openContextSheet}
         />
       </div>
@@ -76,14 +75,14 @@ export default function ShopRouteGuard({ children }: ShopRouteGuardProps) {
       <div className={styles.page}>
         <h1 className={styles.title}>{matchedRoute.title}</h1>
         <EmptyState
-          icon={<HiOutlineLockClosed />}
-          message="Not part of your role"
+          icon={<LockDoodle />}
+          message="Not Part of Your Role"
           description={
             role
               ? noAccessSentence(activeContext.shopName, matchedRoute.area)
               : endSentence(`You're no longer a member of ${activeContext.shopName ?? 'this shop'}`)
           }
-          ctaLabel="Back to the shop dashboard"
+          ctaLabel="Back to the Shop Dashboard"
           ctaHref="/dashboard"
         />
       </div>

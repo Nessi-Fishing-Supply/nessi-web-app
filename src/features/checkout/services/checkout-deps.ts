@@ -38,7 +38,7 @@ import type { SellerIdentity } from '@/features/listings/types/listing';
  */
 
 const LISTING_COLUMNS =
-  'id, title, cover_photo_url, price_cents, quantity, status, seller_id, shop_id, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, deleted_at';
+  'id, title, cover_photo_url, cover_focal_x, cover_focal_y, price_cents, quantity, status, seller_id, shop_id, shipping_paid_by, shipping_price_cents, local_pickup, location_city, location_state, deleted_at';
 
 export type CheckoutRow = {
   id: string;

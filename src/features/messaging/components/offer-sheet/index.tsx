@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useId, useCallback } from 'react';
+import Photo from '@/components/media/photo';
+import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
 import Button from '@/components/controls/button';
 import BottomSheet from '@/components/layout/bottom-sheet';
 import { useToast } from '@/components/indicators/toast/context';
@@ -10,6 +12,7 @@ import {
   validateOfferAmount,
   calculateDefaultOffer,
   calculateMinOffer,
+  OFFER_EXPIRY_HOURS,
 } from '@/features/messaging/utils/offer-validation';
 import { formatPrice, formatPriceExact, centsToInputValue } from '@/features/shared/utils/format';
 import styles from './offer-sheet.module.scss';
@@ -20,6 +23,10 @@ interface OfferSheetProps {
   listingId: string;
   listingTitle: string;
   listingPriceCents: number;
+  /** The listing's photo, shown beside its title when the caller has it. */
+  listingImageUrl?: string | null;
+  /** The cover's focal point (`coverFocus(listing)`); absent when it is the center. */
+  listingImageFocus?: { x: number; y: number } | null;
   sellerId: string;
   mode: 'create' | 'counter';
   currentOfferAmountCents?: number;
@@ -32,6 +39,9 @@ interface OfferSheetProps {
  * (`docs/design/v1/components/extraction.md:416`). It was named a sheet and rendered as a centered
  * modal; the owner's 2026-09-05 ruling put the component and its name back in agreement.
  */
+/** The amounts offered as one-tap choices: this much off the asking price. */
+const SUGGESTED_DISCOUNTS = [5, 10, 15, 20];
+
 function dollarsToCents(dollars: string): number {
   const parsed = parseFloat(dollars);
   if (isNaN(parsed)) return 0;
@@ -44,6 +54,8 @@ export default function OfferSheet({
   listingId,
   listingTitle,
   listingPriceCents,
+  listingImageUrl,
+  listingImageFocus,
   sellerId,
   mode,
   currentOfferAmountCents,
@@ -79,7 +91,7 @@ export default function OfferSheet({
   const createOffer = useCreateOffer({
     onSuccess: (offer) => {
       showToast({
-        message: 'Offer sent',
+        message: 'Offer Sent',
         description: 'Your offer has been submitted to the seller.',
         type: 'success',
       });
@@ -99,7 +111,7 @@ export default function OfferSheet({
     offerId: offerId ?? '',
     onSuccess: () => {
       showToast({
-        message: 'Counter-offer sent',
+        message: 'Counter-Offer Sent',
         description: 'Your counter offer has been submitted.',
         type: 'success',
       });
@@ -158,26 +170,60 @@ export default function OfferSheet({
   ]);
 
   const isValid = amountCents > 0 && !error;
-  const buyerFee = 0; // placeholder
-  const totalCents = amountCents + buyerFee;
+  const thumbnail = listingImageUrl ? listingThumbnail(listingImageUrl) : null;
+  const theirOfferCents = mode === 'counter' ? currentOfferAmountCents : undefined;
+
+  // One-tap amounts, as a share off the asking price: only the ones that can be sent, and never
+  // the amount already on the table.
+  const suggestions = SUGGESTED_DISCOUNTS.map((percent) => ({
+    percent,
+    cents: Math.round((listingPriceCents * (100 - percent)) / 100),
+  })).filter(
+    ({ cents }) => validateOfferAmount(cents, listingPriceCents).valid && cents !== theirOfferCents,
+  );
+  const pickSuggestion = (cents: number) => {
+    setInputValue(centsToInputValue(cents));
+    setError(null);
+  };
+
+  // What the typed amount means against the asking price, said under the field as it changes.
+  const percentOff =
+    isValid && listingPriceCents > 0
+      ? Math.round(((listingPriceCents - amountCents) / listingPriceCents) * 100)
+      : 0;
 
   return (
     // The sheet renders the heading and owns the accessible name, so the hand-rolled <h2> is gone.
     <BottomSheet
-      title={mode === 'create' ? 'Make an offer' : 'Counter-offer'}
+      title={mode === 'create' ? 'Make an Offer' : 'Counter-Offer'}
       isOpen={isOpen}
       onClose={onClose}
     >
       <div className={styles.listingContext}>
-        <div>
+        {thumbnail && (
+          <div className={styles.listingThumb}>
+            <Photo
+              {...thumbnail}
+              focus={listingImageFocus}
+              alt=""
+              fill
+              sizes="48px"
+              style={{ objectFit: 'cover' }}
+            />
+          </div>
+        )}
+        <div className={styles.listingText}>
           <p className={styles.listingTitle}>{listingTitle}</p>
-          <p className={styles.listingPrice}>Listed at {formatPrice(listingPriceCents)}</p>
+          <p className={styles.listingPrice}>
+            Listed at {formatPrice(listingPriceCents)}
+            {theirOfferCents ? ` · their offer ${formatPriceExact(theirOfferCents)}` : ''}
+          </p>
         </div>
       </div>
 
       <div className={styles.inputGroup}>
         <label className={styles.inputLabel} htmlFor="offer-amount">
-          {mode === 'create' ? 'Your offer' : 'Your counter-offer'}
+          {mode === 'create' ? 'Your Offer' : 'Your Counter-Offer'}
         </label>
         <div className={styles.inputWrapper}>
           <span className={styles.currencySymbol} aria-hidden="true">
@@ -199,27 +245,40 @@ export default function OfferSheet({
             aria-describedby={error ? errorId : undefined}
           />
         </div>
-        {error && (
+        {error ? (
           <p id={errorId} className={styles.errorMessage} role="alert">
             {error}
+          </p>
+        ) : (
+          <p className={styles.inputHelp}>
+            {percentOff > 0 ? `${percentOff}% off the asking price` : 'Enter an amount'}
           </p>
         )}
       </div>
 
-      <div className={styles.feeBreakdown}>
-        <div className={styles.feeRow}>
-          <span>Offer amount</span>
-          <span>{formatPriceExact(amountCents)}</span>
+      {suggestions.length > 0 && (
+        <div className={styles.suggestions} role="group" aria-label="Suggested Amounts">
+          {suggestions.map(({ percent, cents }) => (
+            <button
+              key={percent}
+              type="button"
+              className={styles.suggestion}
+              aria-pressed={amountCents === cents}
+              disabled={isPending}
+              onClick={() => pickSuggestion(cents)}
+            >
+              <span className={styles.suggestionAmount}>{formatPrice(cents)}</span>
+              <span className={styles.suggestionNote}>{percent}% Off</span>
+            </button>
+          ))}
         </div>
-        <div className={styles.feeRow}>
-          <span>Buyer fee</span>
-          <span>{formatPriceExact(buyerFee)}</span>
-        </div>
-        <div className={`${styles.feeRow} ${styles.feeRowTotal}`}>
-          <span>Total</span>
-          <span>{formatPriceExact(totalCents)}</span>
-        </div>
-      </div>
+      )}
+
+      <p className={styles.terms}>
+        {mode === 'create'
+          ? `The seller has ${OFFER_EXPIRY_HOURS} hours to accept, counter or decline. Nothing is charged until you check out.`
+          : `They have ${OFFER_EXPIRY_HOURS} hours to accept, counter or decline.`}
+      </p>
 
       {/* The DS sheet's CTA is the shared Button. BottomSheet's own `cta` prop cannot express a
           disabled or loading action, so it lives in the body's footer instead — see the handoff. */}
@@ -232,7 +291,7 @@ export default function OfferSheet({
           loading={isPending}
           disabled={!isValid}
         >
-          {mode === 'create' ? 'Send offer' : 'Send counter-offer'}
+          {mode === 'create' ? 'Send Offer' : 'Send Counter-Offer'}
         </Button>
       </div>
     </BottomSheet>

@@ -24,6 +24,8 @@ vi.mock('@/features/editorial/services/editorial', () => ({
 
 const prefetchSearchResults = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock('@/features/listings/services/prefetch-search-results', () => ({ prefetchSearchResults }));
+const browseViewer = vi.hoisted(() => vi.fn(async () => ({ profile: null, location: null })));
+vi.mock('@/features/listings/services/browse-viewer', () => ({ getBrowseViewer: browseViewer }));
 vi.mock('@/libs/query-client-server', () => ({
   makeServerQueryClient: () => new QueryClient(),
 }));

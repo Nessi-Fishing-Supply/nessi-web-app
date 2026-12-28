@@ -2,6 +2,7 @@
 
 import { countLabel, formatCount } from '@/features/shared/utils/format';
 import { useEffect, useMemo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { HiOutlineSearch } from 'react-icons/hi';
 
@@ -25,7 +26,6 @@ import ListingActionsMenu from '@/features/listings/components/listing-actions-m
 import MarkSoldModal from '@/features/listings/components/mark-sold-modal';
 import { listingActionErrorDescription } from '@/features/listings/utils/listing-action-error';
 import DeleteListingModal from '@/features/listings/components/delete-listing-modal';
-import QuickEditPrice from '@/features/listings/components/quick-edit-price';
 import {
   DASHBOARD_STATUS_TABS,
   DASHBOARD_TAB_LABELS,
@@ -40,9 +40,18 @@ import {
   type SellerListingSort,
 } from '@/features/listings/utils/seller-listings';
 import { LG_MEDIA_QUERY } from '@/features/shared/hooks/use-media-query';
+import { useDeferredMount } from '@/features/shell/hooks/use-deferred-mount';
 import type { SellerListing } from '@/features/listings/types/listing';
 
 import styles from './listings-dashboard.module.scss';
+
+// The price sheet opens from a row's price and is closed on every first paint. Its field and the
+// fee breakdown (about 5 KB gzip) are split out of the page's first load; `loadQuickEditPrice`
+// warms the same chunk once the browser is idle, so the sheet is there when a price is tapped.
+const loadQuickEditPrice = () => import('@/features/listings/components/quick-edit-price');
+const QuickEditPrice = dynamic(() => import('@/features/listings/components/quick-edit-price'), {
+  ssr: false,
+});
 
 type ModalType = 'actions' | 'mark-sold' | 'delete' | 'quick-price' | null;
 
@@ -58,6 +67,10 @@ export default function ListingsDashboard() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SellerListingSort>('newest');
   const [openModal, setOpenModal] = useState<ModalType>(null);
+  const quickPriceWanted = useDeferredMount(openModal === 'quick-price');
+  useEffect(() => {
+    if (quickPriceWanted) void loadQuickEditPrice();
+  }, [quickPriceWanted]);
   // Kept until the dialog it feeds has closed: every dialog below renders only with a target.
   const [targetListing, setTargetListing] = useState<SellerListing | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
@@ -132,7 +145,7 @@ export default function ListingsDashboard() {
       onSuccess: (newDraft) => {
         showToast({
           type: 'success',
-          message: 'Listing duplicated as draft',
+          message: 'Listing Duplicated as Draft',
           description: 'Add photos to publish.',
         });
         router.push(`/dashboard/listings/new?draftId=${newDraft.id}`);
@@ -152,8 +165,8 @@ export default function ListingsDashboard() {
     closeModal();
     const done =
       status === 'archived'
-        ? { message: 'Listing deactivated', description: 'Hidden from public search.' }
-        : { message: 'Listing activated', description: 'Now visible to buyers.' };
+        ? { message: 'Listing Deactivated', description: 'Hidden from public search.' }
+        : { message: 'Listing Activated', description: 'Now visible to buyers.' };
     updateStatus.mutate(
       { id: listing.id, status },
       {
@@ -178,7 +191,7 @@ export default function ListingsDashboard() {
           closeModal();
           showToast({
             type: 'success',
-            message: 'Marked as sold',
+            message: 'Marked as Sold',
             description: 'Congratulations on the sale.',
           });
         },
@@ -197,7 +210,7 @@ export default function ListingsDashboard() {
         closeModal();
         showToast({
           type: 'success',
-          message: wasDraft ? 'Draft deleted' : 'Listing deleted',
+          message: wasDraft ? 'Draft Deleted' : 'Listing Deleted',
           description: 'It has been removed.',
         });
       },
@@ -210,13 +223,13 @@ export default function ListingsDashboard() {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1 className={styles.heading}>Your listings</h1>
+        <h1 className={styles.heading}>Your Listings</h1>
         <Button variant="primary" onClick={() => router.push('/dashboard/listings/new')}>
-          Create listing
+          Create Listing
         </Button>
       </div>
 
-      <nav aria-label="Listing status filter">
+      <nav aria-label="Listing Status Filter">
         <div className={styles.tabScroller}>
           {DASHBOARD_STATUS_TABS.map((tab) => {
             const count = sellerTabCount(allListings, tab);
@@ -241,7 +254,7 @@ export default function ListingsDashboard() {
         <div className={styles.toolbar}>
           <div className={styles.search}>
             <label htmlFor="listing-search" className="sr-only">
-              Search your listings
+              Search Your Listings
             </label>
             <HiOutlineSearch className={styles.searchIcon} aria-hidden="true" />
             <input
@@ -275,7 +288,7 @@ export default function ListingsDashboard() {
         <ErrorState
           variant="banner"
           message="Couldn’t load your listings"
-          action={{ label: 'Try again', onClick: () => refetch() }}
+          action={{ label: 'Try Again', onClick: () => refetch() }}
         />
       ) : isLoading ? (
         <SkeletonGroup label="Loading your listings" className={styles.list}>
@@ -287,23 +300,23 @@ export default function ListingsDashboard() {
            lines — and each gets the one action that gets them out. */
         query.trim() ? (
           <EmptyState
-            message="No matching listings"
+            message="No Matching Listings"
             description={`Nothing you have listed matches “${query.trim()}”.`}
-            ctaLabel="Clear search"
+            ctaLabel="Clear Search"
             onCtaClick={() => setQuery('')}
           />
         ) : activeTab === 'all' ? (
           <EmptyState
-            message="Nothing listed yet"
+            message="Nothing Listed Yet"
             description="Photographs, a price, and a few honest lines about how hard you fished it. Five minutes, and nothing to pay to put it up."
-            ctaLabel="Create your first listing"
+            ctaLabel="Create Your First Listing"
             ctaHref="/dashboard/listings/new"
           />
         ) : (
           <EmptyState
-            message="Nothing here right now"
+            message="Nothing Here Right Now"
             description={`No listings in ${DASHBOARD_TAB_LABELS[activeTab].toLowerCase()} right now.`}
-            ctaLabel="See all listings"
+            ctaLabel="See All Listings"
             onCtaClick={() => setActiveTab('all')}
           />
         )

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 // The page is a client component and cannot export metadata; without this the tab kept the
 // site's generic title (accessibility audit A-M1).
 export const metadata: Metadata = {
-  title: 'Your listings',
+  title: 'Your Listings',
 };
 
 export default function ListingsLayout({ children }: { children: React.ReactNode }) {

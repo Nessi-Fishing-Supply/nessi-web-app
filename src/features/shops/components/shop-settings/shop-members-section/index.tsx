@@ -29,6 +29,11 @@ import { useShopRoles } from '@/features/shops/hooks/use-shop-roles';
 import { useShopInvites } from '@/features/shops/hooks/use-shop-invites';
 import { useToast } from '@/components/indicators/toast/context';
 import Modal from '@/components/layout/modal';
+import ConfirmationDialog from '@/components/layout/confirmation-dialog';
+import SettingsSection from '@/components/layout/settings-section';
+import Input from '@/components/controls/input';
+import Pill from '@/components/indicators/pill';
+import DialogBody from '@/features/shops/components/dialog-body';
 import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
 import RoleSelect from '@/features/shops/components/role-select';
@@ -114,40 +119,36 @@ function MemberRow({
 
   return (
     <li className={styles.memberRow}>
-      <div className={styles.memberInfo}>
-        <Avatar
-          size="md"
-          name={displayName}
-          imageUrl={avatarUrl ?? undefined}
-          colorSeed={member.member_id}
-          decorative
-        />
-        <div className={styles.memberDetails}>
-          <span className={styles.memberName}>
-            {displayName}
-            {isCurrentUser && (
-              <span className={styles.youBadge} aria-label="(you)">
-                {' '}
-                (you)
-              </span>
-            )}
-          </span>
-          {handle && <span className={styles.memberHandle}>@{handle}</span>}
-        </div>
-        <span
-          className={`${styles.memberRole} ${styles[`role-${roleLabel.toLowerCase()}`] ?? ''}`}
-          aria-label={`Role: ${roleLabel}`}
-        >
-          {roleLabel}
+      <Avatar
+        size="md"
+        name={displayName}
+        imageUrl={avatarUrl ?? undefined}
+        colorSeed={member.member_id}
+        decorative
+      />
+      <div className={styles.memberDetails}>
+        <span className={styles.memberName}>
+          {displayName}
+          {isCurrentUser && <span className={styles.you}> (you)</span>}
         </span>
+        {handle && <span className={styles.memberHandle}>@{handle}</span>}
       </div>
+      {/* One mark for every role: the shared Pill, the owner's in the brand tint. The role is the
+          last text in the row. */}
+      <span className={styles.memberRole}>
+        <span className="sr-only">Role: </span>
+        <Pill color={isOwnerRole ? 'primary' : 'default'}>{roleLabel}</Pill>
+      </span>
 
       {showLeaveButton && (
         <Button
           variant="danger"
+          outline
+          size="sm"
+          className={styles.rowAction}
           onClick={() => onAction({ type: 'leave', member })}
           disabled={isPending}
-          ariaLabel="Leave this shop"
+          ariaLabel="Leave This Shop"
           icon={<HiLogout aria-hidden="true" />}
           iconPosition="left"
         >
@@ -156,7 +157,7 @@ function MemberRow({
       )}
 
       {showMenu && (
-        <div className={styles.menuWrapper}>
+        <div className={`${styles.rowAction} ${styles.menuWrapper}`}>
           <button
             ref={triggerRef}
             type="button"
@@ -176,7 +177,7 @@ function MemberRow({
               ref={menuRef}
               className={styles.menu}
               role="menu"
-              aria-label="Member actions"
+              aria-label="Member Actions"
               onKeyDown={onMenuKeyDown}
             >
               <button
@@ -189,7 +190,7 @@ function MemberRow({
                 }}
               >
                 <HiSwitchHorizontal aria-hidden="true" />
-                Change role
+                Change Role
               </button>
               <button
                 type="button"
@@ -207,9 +208,8 @@ function MemberRow({
                 }}
               >
                 <HiShieldCheck aria-hidden="true" />
-                Transfer ownership
+                Transfer Ownership
               </button>
-              <div className={styles.menuDivider} role="separator" />
               <button
                 type="button"
                 className={`${styles.menuItem} ${styles.menuItemDanger}`}
@@ -220,7 +220,7 @@ function MemberRow({
                 }}
               >
                 <HiUserRemove aria-hidden="true" />
-                Remove from shop
+                Remove from Shop
               </button>
             </div>
           )}
@@ -290,7 +290,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         onSuccess: () => {
           showToast({
             type: 'success',
-            message: 'Member removed',
+            message: 'Member Removed',
             description: `${getMemberDisplayName(member)} has been removed from this shop.`,
           });
         },
@@ -330,7 +330,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         onSuccess: (data) => {
           showToast({
             type: 'success',
-            message: `Role updated to ${data.roleName}`,
+            message: `Role Updated to ${data.roleName}`,
             description: `${getMemberDisplayName(member)}'s role has been updated.`,
           });
         },
@@ -359,10 +359,10 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
       // Nothing has changed yet: the request waits for the other person (audit SS-S9).
       showToast({
         type: 'success',
-        message: `We've asked ${name} to accept`,
+        message: `We've Asked ${name} to Accept`,
         description: result.emailSent
           ? `Nothing changes until they do. The request expires ${formatDate(result.expiresAt)}.`
-          : `We couldn't email them${result.notified ? ', but they will see it in their notifications' : ''}. Use "Copy accept link" to send it yourself. Nothing changes until they accept.`,
+          : `We couldn't email them${result.notified ? ', but they will see it in their notifications' : ''}. Use "Copy Accept Link" to send it yourself. Nothing changes until they accept.`,
       });
       closeModal();
     } catch (error) {
@@ -384,7 +384,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         onSuccess: () =>
           showToast({
             type: 'success',
-            message: 'Transfer request canceled',
+            message: 'Transfer Request Canceled',
             description: 'Nothing has changed. You are still the owner.',
           }),
         onError: () =>
@@ -425,7 +425,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
       queryClient.invalidateQueries({ queryKey: ['shops'] });
       showToast({
         type: 'success',
-        message: `You left ${shop.shop_name}`,
+        message: `You Left ${shop.shop_name}`,
         description: 'You no longer have access to this shop.',
       });
       closeModal();
@@ -447,69 +447,68 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
   const leavePhrase = `I ${leaveTarget} want to leave ${shop.shop_name}`;
   const isLeavePhraseMatch = modalAction?.type === 'leave' && confirmName === leavePhrase;
 
+  const changeRoleTarget =
+    modalAction?.type === 'changeRole' ? getMemberDisplayName(modalAction.member) : '';
+  const removeTarget =
+    modalAction?.type === 'remove' ? getMemberDisplayName(modalAction.member) : '';
+
   return (
     <>
-      <section className={styles.card} aria-labelledby="shop-members-heading">
-        <div className={styles.sectionHeader}>
-          <div>
-            <h2 id="shop-members-heading" className={styles.heading}>
-              Members
-            </h2>
-            <p className={styles.description}>
-              {!isLoading && !isError
-                ? `${countLabel(memberCount, 'member')}${
-                    pendingInviteCount > 0
-                      ? ` and ${pendingInviteCount} open ${pendingInviteCount === 1 ? 'invite' : 'invites'}`
-                      : ''
-                  }. A shop has room for ${MAX_MEMBERS_PER_SHOP}, invites included.`
-                : 'People who have access to this shop.'}
-            </p>
+      <SettingsSection
+        headingId="shop-members-heading"
+        title="Members"
+        description={
+          <>
+            {!isLoading && !isError
+              ? `${countLabel(memberCount, 'member')}${
+                  pendingInviteCount > 0
+                    ? ` and ${pendingInviteCount} open ${pendingInviteCount === 1 ? 'invite' : 'invites'}`
+                    : ''
+                }. A shop has room for ${MAX_MEMBERS_PER_SHOP}, invites included.`
+              : 'People who have access to this shop.'}
             {isOwner && isAtCap && (
-              <p className={styles.description}>
+              <>
+                {' '}
                 The shop is full. Revoke an open invite or remove a member to invite someone new.
-              </p>
+              </>
             )}
-          </div>
-          {isOwner && (
-            <span
-              title={
-                isAtCap
-                  ? `Maximum of ${MAX_MEMBERS_PER_SHOP} members reached (includes pending invites)`
-                  : undefined
-              }
+          </>
+        }
+        action={
+          // No wrapper around the button: the description above already says when the shop is
+          // full, and an inline wrapper around this block-level button hid it from a pointer test.
+          isOwner && (
+            <Button
+              variant="primary"
+              onClick={() => setIsInviteModalOpen(true)}
+              disabled={isAtCap}
+              icon={<HiUserAdd aria-hidden="true" />}
+              iconPosition="left"
+              ariaLabel="Invite Member"
             >
-              <Button
-                variant="primary"
-                onClick={() => setIsInviteModalOpen(true)}
-                disabled={isAtCap}
-                icon={<HiUserAdd aria-hidden="true" />}
-                iconPosition="left"
-                ariaLabel="Invite member"
-              >
-                Invite
-              </Button>
-            </span>
-          )}
-        </div>
-
-        {isOwner && pendingTransfer && (
-          <InlineBanner
-            variant="info"
-            announce="none"
-            className={styles.transferBanner}
-            title={`Waiting for ${transfereeName} to accept ownership`}
-            description={`Nothing changes until they accept. If they do, they become the owner and you become a Manager. The request expires ${formatDate(pendingTransfer.expires_at)}.`}
-            action={{
-              label: cancelTransfer.isPending ? 'Canceling…' : 'Cancel request',
-              onClick: handleCancelTransfer,
-            }}
-          />
-        )}
-        {isOwner && pendingTransfer && (
-          <div className={styles.transferLink}>
-            <Button variant="secondary" size="sm" onClick={handleCopyTransferLink}>
-              {transferLinkCopied ? 'Link copied' : 'Copy accept link'}
+              Invite
             </Button>
+          )
+        }
+      >
+        {isOwner && pendingTransfer && (
+          <div className={styles.transfer}>
+            <InlineBanner
+              variant="info"
+              announce="none"
+              title={`Waiting for ${transfereeName} to Accept Ownership`}
+              description={`Nothing changes until they accept. If they do, they become the owner and you become a Manager. The request expires ${formatDate(pendingTransfer.expires_at)}.`}
+              action={{
+                label: cancelTransfer.isPending ? 'Canceling…' : 'Cancel Request',
+                onClick: handleCancelTransfer,
+              }}
+            />
+            <div className={styles.transferLink}>
+              <span>You can also send {transfereeName} the link yourself.</span>
+              <Button variant="light" outline size="sm" onClick={handleCopyTransferLink}>
+                {transferLinkCopied ? 'Link Copied' : 'Copy Accept Link'}
+              </Button>
+            </div>
             <p className="sr-only" role="status" aria-live="polite">
               {transferLinkCopied ? 'Accept link copied' : ''}
             </p>
@@ -533,7 +532,7 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
         )}
 
         {!isLoading && !isError && members && members.length > 0 && (
-          <ul className={styles.memberList} aria-label="Shop members">
+          <ul className={styles.memberList} aria-label="Shop Members">
             {members.map((member) => (
               <MemberRow
                 key={member.id}
@@ -549,31 +548,26 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
           </ul>
         )}
 
-        {/* Change Role Modal */}
-        <Modal isOpen={modalAction?.type === 'changeRole'} onClose={closeModal} title="Change role">
-          {modalAction?.type === 'changeRole' && (
-            <div className={styles.confirmModal}>
-              <p className={styles.confirmMessage}>
-                Select a new role for <strong>{getMemberDisplayName(modalAction.member)}</strong>.
-              </p>
-              <div className={styles.roleSelectWrapper}>
-                <RoleSelect
-                  roles={roles}
-                  currentRoleId={selectedRoleId ?? modalAction.member.role_id}
-                  onChange={(roleId) => setSelectedRoleId(roleId)}
-                  ariaLabel={`New role for ${getMemberDisplayName(modalAction.member)}`}
-                />
-              </div>
-              {selectedRoleId && selectedRoleId !== modalAction.member.role_id && (
-                <p className={styles.confirmHint}>
-                  This will change their role from{' '}
-                  <strong>{getRoleLabel(modalAction.member.role_id, roles)}</strong> to{' '}
-                  <strong>{getRoleLabel(selectedRoleId, roles)}</strong> and immediately update
-                  their permissions.
-                </p>
-              )}
-              <div className={styles.confirmActions}>
-                <Button variant="ghost" onClick={closeModal}>
+        {/* Invitations are part of the roster: they hold a place until answered. With none there
+            is nothing to show, so there is no block (it was a card of its own saying so). */}
+        {isOwner && (
+          <PendingInvitesList
+            invites={listedInvites}
+            roles={roles}
+            shopId={shop.id}
+            isOwner={isOwner}
+            isLoading={invitesLoading}
+            isError={invitesError}
+          />
+        )}
+      </SettingsSection>
+
+      <Modal isOpen={modalAction?.type === 'changeRole'} onClose={closeModal} title="Change Role">
+        {modalAction?.type === 'changeRole' && (
+          <DialogBody
+            actions={
+              <>
+                <Button variant="light" outline onClick={closeModal}>
                   Cancel
                 </Button>
                 <Button
@@ -581,73 +575,54 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                   onClick={handleConfirmRoleChange}
                   disabled={!selectedRoleId || selectedRoleId === modalAction.member.role_id}
                 >
-                  Change role
+                  Change Role
                 </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
+              </>
+            }
+          >
+            <p>
+              Choose what <strong>{changeRoleTarget}</strong> can do in {shop.shop_name}. It takes
+              effect right away.
+            </p>
+            <RoleSelect
+              name="change-role"
+              label={`New Role for ${changeRoleTarget}`}
+              hideLabel
+              roles={roles}
+              currentRoleId={selectedRoleId ?? modalAction.member.role_id}
+              onChange={(roleId) => setSelectedRoleId(roleId)}
+            />
+          </DialogBody>
+        )}
+      </Modal>
 
-        {/* Remove Member Modal */}
-        <Modal isOpen={modalAction?.type === 'remove'} onClose={closeModal} title="Remove member?">
-          {modalAction?.type === 'remove' && (
-            <div className={styles.confirmModal}>
-              <p className={styles.confirmMessage}>
-                Remove <strong>{getMemberDisplayName(modalAction.member)}</strong> from this shop?
-                They will lose all access immediately. This action cannot be undone.
-              </p>
-              <div className={styles.confirmActions}>
-                <Button variant="ghost" onClick={closeModal}>
-                  Cancel
-                </Button>
-                <Button variant="danger" onClick={handleConfirmRemove}>
-                  Remove member
-                </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
+      <ConfirmationDialog
+        isOpen={modalAction?.type === 'remove'}
+        onClose={closeModal}
+        onConfirm={handleConfirmRemove}
+        title="Remove member?"
+        message={`${removeTarget} loses access to ${shop.shop_name} right away. To bring them back you invite them again.`}
+        confirmLabel="Remove Member"
+        variant="destructive"
+      />
 
-        {/* Transfer Ownership — requires typing full confirmation phrase */}
-        <Modal
-          isOpen={modalAction?.type === 'transfer'}
-          onClose={closeModal}
-          title="Transfer shop ownership"
-        >
-          {modalAction?.type === 'transfer' && (
-            <div className={styles.confirmModal}>
-              <p className={styles.confirmMessage}>
-                We&apos;ll ask <strong>{getMemberDisplayName(modalAction.member)}</strong> to accept
-                ownership of <strong>{shop.shop_name}</strong>
-                {periodAfter(shop.shop_name)}
-              </p>
-              <ul className={styles.confirmList}>
-                <li>Nothing changes until they accept. They have 7 days.</li>
-                <li>
-                  When they accept, they become the owner and you become a Manager: you keep access
-                  to the shop but lose owner controls.
-                </li>
-                <li>You can cancel the request until then.</li>
-              </ul>
-              <p className={styles.confirmMessage} id="transfer-confirm-hint">
-                To confirm, type <strong className={styles.confirmPhrase}>{transferPhrase}</strong>{' '}
-                below.
-              </p>
-              <label htmlFor="transfer-confirm-input" className="sr-only">
-                Transfer confirmation phrase
-              </label>
-              <input
-                id="transfer-confirm-input"
-                className={styles.confirmInput}
-                type="text"
-                value={confirmName}
-                onChange={(e) => setConfirmName(e.target.value)}
-                placeholder={transferPhrase}
-                aria-describedby="transfer-confirm-hint"
-                autoComplete="off"
-              />
-              <div className={styles.confirmActions}>
-                <Button variant="ghost" onClick={closeModal} disabled={transferOwnership.isPending}>
+      {/* Transfer ownership: the full phrase has to be typed. */}
+      <Modal
+        isOpen={modalAction?.type === 'transfer'}
+        onClose={closeModal}
+        title="Transfer Shop Ownership"
+        dismissOnScrim={false}
+      >
+        {modalAction?.type === 'transfer' && (
+          <DialogBody
+            actions={
+              <>
+                <Button
+                  variant="light"
+                  outline
+                  onClick={closeModal}
+                  disabled={transferOwnership.isPending}
+                >
                   Cancel
                 </Button>
                 <Button
@@ -656,63 +631,71 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                   disabled={!isTransferPhraseMatch}
                   loading={transferOwnership.isPending}
                 >
-                  Send request
+                  Send Request
                 </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
+              </>
+            }
+          >
+            <p>
+              We&apos;ll ask <strong>{getMemberDisplayName(modalAction.member)}</strong> to accept
+              ownership of <strong>{shop.shop_name}</strong>
+              {periodAfter(shop.shop_name)}
+            </p>
+            <ul>
+              <li>Nothing changes until they accept. They have 7 days.</li>
+              <li>
+                When they accept, they become the owner and you become a Manager: you keep access to
+                the shop but lose owner controls.
+              </li>
+              <li>You can cancel the request until then.</li>
+            </ul>
+            <p>
+              To confirm, type <span className={styles.confirmPhrase}>{transferPhrase}</span> below.
+            </p>
+            <Input
+              name="transfer-confirm-input"
+              ariaLabel="Transfer Confirmation Phrase"
+              value={confirmName}
+              onChange={(e) => setConfirmName(e.target.value)}
+              autoComplete="off"
+            />
+          </DialogBody>
+        )}
+      </Modal>
 
-        {/* Invite Member Modal */}
-        <InviteMemberModal
-          isOpen={isInviteModalOpen}
-          onClose={() => setIsInviteModalOpen(false)}
-          shopId={shop.id}
-          roles={roles}
-          onSuccess={(email) => {
-            setIsInviteModalOpen(false);
-            showToast({
-              type: 'success',
-              message: 'Invitation emailed',
-              description: `We emailed an invite to ${email}.`,
-            });
-          }}
-        />
+      <InviteMemberModal
+        isOpen={isInviteModalOpen}
+        onClose={() => setIsInviteModalOpen(false)}
+        shopId={shop.id}
+        roles={roles}
+        onSuccess={(email) => {
+          setIsInviteModalOpen(false);
+          showToast({
+            type: 'success',
+            message: 'Invitation Emailed',
+            description: `We emailed an invite to ${email}.`,
+          });
+        }}
+      />
 
-        {/* Leave Shop — requires typing full confirmation phrase */}
-        <Modal isOpen={modalAction?.type === 'leave'} onClose={closeModal} title="Leave shop?">
-          {modalAction?.type === 'leave' && (
-            <div className={styles.confirmModal}>
-              <p className={styles.confirmMessage}>
-                You are about to leave <strong>{shop.shop_name}</strong>. This will:
-              </p>
-              <ul className={styles.confirmList}>
-                <li>Immediately revoke your access to this shop</li>
-                <li>
-                  Leave your listings and contributions intact, but you can no longer manage them
-                </li>
-                <li>Switch your context back to your member profile</li>
-              </ul>
-              <p className={styles.confirmMessage} id="leave-confirm-hint">
-                To confirm, type <strong className={styles.confirmPhrase}>{leavePhrase}</strong>{' '}
-                below.
-              </p>
-              <label htmlFor="leave-confirm-input" className="sr-only">
-                Leave confirmation phrase
-              </label>
-              <input
-                id="leave-confirm-input"
-                className={styles.confirmInput}
-                type="text"
-                value={confirmName}
-                onChange={(e) => setConfirmName(e.target.value)}
-                placeholder={leavePhrase}
-                aria-describedby="leave-confirm-hint"
-                autoComplete="off"
-              />
-              <div className={styles.confirmActions}>
-                <Button variant="ghost" onClick={closeModal} disabled={removeShopMember.isPending}>
-                  Cancel
+      {/* Leave shop: the full phrase has to be typed. */}
+      <Modal
+        isOpen={modalAction?.type === 'leave'}
+        onClose={closeModal}
+        title="Leave shop?"
+        dismissOnScrim={false}
+      >
+        {modalAction?.type === 'leave' && (
+          <DialogBody
+            actions={
+              <>
+                <Button
+                  variant="light"
+                  outline
+                  onClick={closeModal}
+                  disabled={removeShopMember.isPending}
+                >
+                  Stay
                 </Button>
                 <Button
                   variant="danger"
@@ -720,24 +703,32 @@ export default function ShopMembersSection({ shop }: ShopMembersSectionProps) {
                   disabled={!isLeavePhraseMatch}
                   loading={removeShopMember.isPending}
                 >
-                  Leave shop
+                  Leave Shop
                 </Button>
-              </div>
-            </div>
-          )}
-        </Modal>
-      </section>
-
-      {isOwner && (
-        <PendingInvitesList
-          invites={listedInvites}
-          roles={roles}
-          shopId={shop.id}
-          isOwner={isOwner}
-          isLoading={invitesLoading}
-          isError={invitesError}
-        />
-      )}
+              </>
+            }
+          >
+            <p>
+              You are about to leave <strong>{shop.shop_name}</strong>.
+            </p>
+            <ul>
+              <li>You lose access to this shop right away.</li>
+              <li>Your listings and contributions stay, but you can no longer manage them.</li>
+              <li>You go back to acting as your own profile.</li>
+            </ul>
+            <p>
+              To confirm, type <span className={styles.confirmPhrase}>{leavePhrase}</span> below.
+            </p>
+            <Input
+              name="leave-confirm-input"
+              ariaLabel="Leave Confirmation Phrase"
+              value={confirmName}
+              onChange={(e) => setConfirmName(e.target.value)}
+              autoComplete="off"
+            />
+          </DialogBody>
+        )}
+      </Modal>
     </>
   );
 }

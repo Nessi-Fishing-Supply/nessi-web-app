@@ -1,18 +1,28 @@
 'use client';
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { HiOutlineUser } from 'react-icons/hi';
 import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
 import { useAuth } from '@/features/auth/context';
-import AccountMenu from '@/features/shell/components/account-menu';
 import { ACCOUNT_MENU_ID, ACCOUNT_TRIGGER_ID } from '@/features/shell/constants';
+import { useDeferredMount } from '@/features/shell/hooks/use-deferred-mount';
 import { useShellBadges } from '@/features/shell/hooks/use-shell-badges';
 import { useShellIdentity } from '@/features/shell/hooks/use-shell-identity';
 import useAuthModalStore from '@/features/shell/stores/auth-modal-store';
 import useShellStore from '@/features/shell/stores/shell-store';
 import styles from './account-trigger.module.scss';
+
+// The popover (its links, the identity switcher, sign-out) only exists for a signed-in member at
+// lg and only after a click, so its code is split out of the JavaScript every page loads first
+// (about 4 KB gzip that a guest never ran). It mounts closed once the browser is idle, or at once
+// when opened or when the trigger is pointed at or focused, so the click finds it ready.
+const loadAccountMenu = () => import('@/features/shell/components/account-menu');
+const AccountMenu = dynamic(() => import('@/features/shell/components/account-menu'), {
+  ssr: false,
+});
 
 /**
  * Top-right account control of the brand TopBar.
@@ -27,6 +37,7 @@ export default function AccountTrigger() {
   const { accountDot } = useShellBadges();
   const accountMenuOpen = useShellStore.use.accountMenuOpen();
   const toggleAccountMenu = useShellStore.use.toggleAccountMenu();
+  const menuMounted = useDeferredMount(accountMenuOpen);
 
   if (!isReady) {
     return <span aria-hidden="true" className={styles.placeholder} />;
@@ -37,7 +48,7 @@ export default function AccountTrigger() {
       <Button
         iconOnly
         variant="quiet"
-        ariaLabel="Sign in"
+        ariaLabel="Sign In"
         className={styles.guest}
         data-preload-dialog="auth"
         onClick={(event) =>
@@ -80,10 +91,12 @@ export default function AccountTrigger() {
         aria-controls={ACCOUNT_MENU_ID}
         aria-label={label}
         onClick={toggleAccountMenu}
+        onPointerEnter={() => void loadAccountMenu()}
+        onFocus={() => void loadAccountMenu()}
       >
         {avatar}
       </button>
-      <AccountMenu />
+      {menuMounted ? <AccountMenu /> : null}
     </div>
   );
 }

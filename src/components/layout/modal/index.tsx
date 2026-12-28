@@ -79,7 +79,7 @@ const Modal: React.FC<ModalProps> = ({
           iconOnly
           className={styles.closeButton}
           onClick={onClose}
-          ariaLabel="Close dialog"
+          ariaLabel="Close Dialog"
         >
           <HiOutlineX aria-hidden="true" />
         </Button>

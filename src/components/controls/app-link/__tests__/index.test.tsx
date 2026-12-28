@@ -29,8 +29,8 @@ beforeEach(() => {
 
 describe('AppLink', () => {
   it('renders an internal link with its href', () => {
-    render(<AppLink href="/browse">Browse gear</AppLink>);
-    expect(screen.getByRole('link', { name: 'Browse gear' })).toHaveAttribute('href', '/browse');
+    render(<AppLink href="/browse">Browse Gear</AppLink>);
+    expect(screen.getByRole('link', { name: 'Browse Gear' })).toHaveAttribute('href', '/browse');
   });
 
   it('opens an external link safely in a new tab', () => {
@@ -109,10 +109,10 @@ describe('AppLink', () => {
     it('applies a real inline style, which the old `style` variant prop made impossible', () => {
       render(
         <AppLink href="/browse" style={{ marginTop: '8px' }}>
-          Browse gear
+          Browse Gear
         </AppLink>,
       );
-      expect(screen.getByRole('link', { name: 'Browse gear' })).toHaveStyle({ marginTop: '8px' });
+      expect(screen.getByRole('link', { name: 'Browse Gear' })).toHaveStyle({ marginTop: '8px' });
     });
   });
 

@@ -55,10 +55,8 @@
     );
   }
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
+  // At `sm` the chip sits on a listing photo, where the plain green ring measured 2.00:1.
+  @include focus-ring-on-photo;
 
   /* The DS chip is 22px tall; a tap target must be 44x44. An overlay grows the target without
      inflating the chip.
@@ -197,6 +195,12 @@
 /// Parchment, not white. The DS's first non-negotiable is that surfaces float above the ground
 /// and are never white; this popover opens over the sand page and over listing cards, both light
 /// grounds, so it takes `--surface-overlay`. --text-secondary goes 8.15:1 -> 7.63:1 on it.
+///
+/// Fixed, and rendered on the body (see the component): as a child of the badge it was clipped
+/// by the listing card's photo well and by a phone's scroll rows. The component writes `top` and
+/// `left` inline from the badge's rect (`left` is the badge's center, which the transform centers
+/// the panel on) and `data-side` for the side it landed on. The tooltip tier puts it above the
+/// photo, a card's stretched link, the top bar and an open dialog.
 ////////////////////
 
 // `--popover-shift` is set inline when the centered panel would overflow the viewport; the arrow
@@ -204,10 +208,9 @@
 .popover {
   --popover-shift: 0%;
 
-  position: absolute;
-  left: 50%;
+  position: fixed;
   transform: translateX(calc(-50% + var(--popover-shift)));
-  z-index: var(--z-sticky);
+  z-index: var(--z-tooltip);
   width: max-content;
   max-width: var(--width-measure-narrow);
   padding: var(--spacing-200) var(--spacing-300);
@@ -218,14 +221,6 @@
   font-size: var(--font-size-500);
   line-height: var(--line-height-300);
   color: var(--text-secondary);
-}
-
-.top {
-  bottom: calc(100% + var(--spacing-200));
-}
-
-.bottom {
-  top: calc(100% + var(--spacing-200));
 }
 
 ////////////////////
@@ -248,7 +243,7 @@
   border-left: var(--badge-arrow-edge) solid transparent;
   border-right: var(--badge-arrow-edge) solid transparent;
 
-  .top & {
+  .popover[data-side='top'] & {
     bottom: calc(var(--badge-arrow-edge) * -1);
     border-top: var(--badge-arrow-edge) solid var(--border-default);
 
@@ -265,7 +260,7 @@
     }
   }
 
-  .bottom & {
+  .popover[data-side='bottom'] & {
     top: calc(var(--badge-arrow-edge) * -1);
     border-bottom: var(--badge-arrow-edge) solid var(--border-default);
 

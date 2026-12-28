@@ -3,27 +3,27 @@ import { getAuthGateCopy, getRegisterTitle } from '../gate-copy';
 
 describe('getAuthGateCopy', () => {
   it('has a plain sign-in headline with no reason', () => {
-    expect(getAuthGateCopy(null, null)).toEqual({ title: 'Sign in', description: null });
+    expect(getAuthGateCopy(null, null)).toEqual({ title: 'Sign In', description: null });
   });
 
   it('states the benefit before the ask for every reason', () => {
-    expect(getAuthGateCopy('save-listing', null).title).toBe('Sign in to save this listing');
-    expect(getAuthGateCopy('make-offer', null).title).toBe('Sign in to make an offer');
-    expect(getAuthGateCopy('message-seller', null).title).toBe('Sign in to message the seller');
-    expect(getAuthGateCopy('follow', null).title).toBe('Sign in to follow');
-    expect(getAuthGateCopy('checkout', null).title).toBe('Sign in to check out');
+    expect(getAuthGateCopy('save-listing', null).title).toBe('Sign In to Save This Listing');
+    expect(getAuthGateCopy('make-offer', null).title).toBe('Sign In to Make an Offer');
+    expect(getAuthGateCopy('message-seller', null).title).toBe('Sign In to Message the Seller');
+    expect(getAuthGateCopy('follow', null).title).toBe('Sign In to Follow');
+    expect(getAuthGateCopy('checkout', null).title).toBe('Sign In to Check Out');
   });
 
   it('names the seller or shop when a subject is passed', () => {
     expect(getAuthGateCopy('message-seller', 'Osprey Tackle').title).toBe(
-      'Sign in to message Osprey Tackle',
+      'Sign In to Message Osprey Tackle',
     );
-    expect(getAuthGateCopy('follow', 'Reel Deals').title).toBe('Sign in to follow Reel Deals');
+    expect(getAuthGateCopy('follow', 'Reel Deals').title).toBe('Sign In to Follow Reel Deals');
     expect(getAuthGateCopy('make-offer', 'Shimano Stella').title).toBe(
-      'Sign in to make an offer on Shimano Stella',
+      'Sign In to Make an Offer on Shimano Stella',
     );
     expect(getAuthGateCopy('save-listing', 'Shimano Stella').title).toBe(
-      'Sign in to save Shimano Stella',
+      'Sign In to Save Shimano Stella',
     );
   });
 
@@ -55,12 +55,12 @@ describe('getAuthGateCopy', () => {
 });
 
 describe('getRegisterTitle', () => {
-  it('is "Create an account" on the form', () => {
-    expect(getRegisterTitle()).toBe('Create an account');
-    expect(getRegisterTitle('form')).toBe('Create an account');
+  it('is "Create an Account" on the form', () => {
+    expect(getRegisterTitle()).toBe('Create an Account');
+    expect(getRegisterTitle('form')).toBe('Create an Account');
   });
 
-  it('is "Check your email" once the code has been sent', () => {
-    expect(getRegisterTitle('code')).toBe('Check your email');
+  it('is "Check Your Email" once the code has been sent', () => {
+    expect(getRegisterTitle('code')).toBe('Check Your Email');
   });
 });

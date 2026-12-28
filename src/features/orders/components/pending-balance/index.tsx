@@ -22,7 +22,7 @@ export default function PendingBalance() {
 
   return (
     <div className={styles.card}>
-      <p className={styles.label}>Held for buyers</p>
+      <p className={styles.label}>Held for Buyers</p>
       <p className={styles.amount}>{formatPriceExact(pendingTotal)}</p>
       <p className={styles.detail}>
         {heldOrders.length === 0

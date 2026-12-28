@@ -13,7 +13,7 @@ let raise: (() => void) | null = null;
 function ShellRaiser() {
   const { showToast } = useToast();
   useEffect(() => {
-    raise = () => showToast({ type: 'success', message: 'Email verified', description: '' });
+    raise = () => showToast({ type: 'success', message: 'Email Verified', description: '' });
   }, [showToast]);
   return null;
 }
@@ -59,10 +59,10 @@ describe('ToastProvider during hydration', () => {
     raise?.();
     // Wait for the toast to paint rather than for a fixed time: on a busy machine 20ms is not
     // always enough, and the assertions below are about what is on screen once it has.
-    for (let i = 0; i < 100 && !container.textContent?.includes('Email verified'); i++) {
+    for (let i = 0; i < 100 && !container.textContent?.includes('Email Verified'); i++) {
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    expect(container.textContent).toContain('Email verified');
+    expect(container.textContent).toContain('Email Verified');
     expect(container.textContent).toContain('Server-rendered listing');
     expect(container.textContent).not.toContain('Loading…');
   });

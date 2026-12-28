@@ -9,6 +9,7 @@ import {
 } from '@/features/shops/hooks/use-ownership-transfer';
 import useContextStore from '@/features/context/stores/context-store';
 import Button from '@/components/controls/button';
+import InlineBanner from '@/components/indicators/inline-banner';
 import { useToast } from '@/components/indicators/toast/context';
 import type { TransferAcceptData } from '@/features/shops/types/shop';
 import styles from './transfer-accept.module.scss';
@@ -33,7 +34,7 @@ export default function TransferAccept({ transfer }: Props) {
         useContextStore.getState().switchToShop(data.shopId, data.shopName);
         showToast({
           type: 'success',
-          message: `You now own ${data.shopName}`,
+          message: `You Now Own ${data.shopName}`,
           description: `${transfer.fromMemberName} is a Manager now.`,
         });
         router.push('/dashboard');
@@ -51,7 +52,7 @@ export default function TransferAccept({ transfer }: Props) {
       onSuccess: () => {
         showToast({
           type: 'success',
-          message: 'Request declined',
+          message: 'Request Declined',
           description: endSentence(
             `Nothing has changed. ${transfer.fromMemberName} still owns ${transfer.shopName}`,
           ),
@@ -69,12 +70,12 @@ export default function TransferAccept({ transfer }: Props) {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.errorState}>
-            <h1 className={styles.errorTitle}>Transfer expired</h1>
+            <h1 className={styles.errorTitle}>Transfer Expired</h1>
             <p className={styles.errorMessage}>
               This ownership transfer request has expired. Ask the current owner to send a new one.
             </p>
             <Button onClick={() => router.push('/dashboard')} variant="dark" outline>
-              Back to dashboard
+              Back to Dashboard
             </Button>
           </div>
         </div>
@@ -101,11 +102,7 @@ export default function TransferAccept({ transfer }: Props) {
           <p className={styles.expiry}>Expires on {expiryDate}</p>
         </div>
 
-        {apiError && (
-          <div role="alert" aria-live="assertive" className={styles.apiError}>
-            {apiError}
-          </div>
-        )}
+        {apiError && <InlineBanner variant="error" title={apiError} className={styles.apiError} />}
 
         <div className={styles.actions}>
           <Button
@@ -114,7 +111,7 @@ export default function TransferAccept({ transfer }: Props) {
             disabled={declineMutation.isPending}
             fullWidth
           >
-            Accept ownership
+            Accept Ownership
           </Button>
           <Button
             onClick={handleDecline}

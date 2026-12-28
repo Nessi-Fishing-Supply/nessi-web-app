@@ -48,7 +48,7 @@ Server-side validation enforced in `addToCartServer` and `mergeGuestCartServer`:
 - `utils/cart-quantity.ts` — `checkCartQuantity` (server rejects above `listings.quantity`, `PATCH /api/cart/[id]`, `POST /api/cart`) and `clampCartQuantity` (guest merge clamps).
 - **Local pickup (audit M4).** `cart_items.fulfillment_method` (`shipping` | `pickup` | null =
   default) records the buyer's choice where a listing offers both; `CartItemCard` renders a
-  two-option radiogroup ("Ship it" / "Local pickup in City, ST") for signed-in carts and a plain
+  two-option radiogroup ("Ship It" / "Local pickup in City, ST") for signed-in carts and a plain
   "local pickup" line otherwise. `PATCH /api/cart/[id]` with `{ fulfillment_method }`
   (`updateCartFulfillmentServer`, guarded by `utils/fulfillment-choice.ts`) saves it;
   `useUpdateCartFulfillment` is optimistic. Totals resolve each line with the listings feature's
@@ -82,8 +82,8 @@ Server-side validation enforced in `addToCartServer` and `mergeGuestCartServer`:
   `merging`, merges, fetches the merged cart, invalidates `['checkout', uid]`, then `finish()`es.
   Lines the guest did not add (`linesSavedEarlier`) set a `notice` (`mergeNotice`) and
   `returnToCart`. `/checkout` waits (skeleton) while a merge is pending or a guest cart is still in
-  localStorage, then, if `returnToCart`, goes to `/cart`, which shows "Your saved cart is back"
-  until "Got it" and clears `returnToCart`. Nothing added → straight on to checkout. An open
+  localStorage, then, if `returnToCart`, goes to `/cart`, which shows "Your Saved Cart Is Back"
+  until "Got It" and clears `returnToCart`. Nothing added → straight on to checkout. An open
   checkout from before the merge whose lines differ from the cart (`checkoutMatchesCart`) is
   ignored and restarted (`cartChanged`, cleared when a checkout starts).
 - **Guest merge** — `mergeGuestCartServer` treats all guest data as untrusted: validates UUID format, re-fetches listings from DB, ignores guest-provided prices, skips invalid/own/duplicate items, and respects the 25-item cap.
@@ -165,7 +165,7 @@ The guest cart enables unauthenticated users to add items to a localStorage-back
 
 | Outcome        | Toast type  | Message                     |
 | -------------- | ----------- | --------------------------- |
-| Success        | `'success'` | "Added to cart"             |
+| Success        | `'success'` | "Added to Cart"             |
 | Cart full (25) | `'error'`   | "Cart is full (25 items)"   |
 | Error          | `'error'`   | Error message from mutation |
 
@@ -187,7 +187,7 @@ The guest cart enables unauthenticated users to add items to a localStorage-back
 
 **Features:**
 
-- Price change notice: old price struck through + "Price changed" warning pill when `price_at_add !== listing.price_cents`
+- Price change notice: old price struck through + "Price Changed" warning pill when `price_at_add !== listing.price_cents`
 - Remove button: `aria-label="Remove {title} from cart"`, 44x44px minimum tap target (WCAG)
 - All images via `next/image` with `sizes="80px"`
 
@@ -204,7 +204,7 @@ The guest cart enables unauthenticated users to add items to a localStorage-back
 - **page.tsx** — Server component with `{ title: 'Your Cart' }` metadata
 - **cart-page.tsx** — Client component orchestrating all cart states:
   - Loading: skeleton placeholders matching cart layout
-  - Empty: centered icon + "Your cart is empty" + "Start Shopping" CTA
+  - Empty: centered icon + "Your Cart Is Empty" + "Start Shopping" CTA
   - Authenticated: items grouped by seller (header with 32px avatar + name + profile link), two-column layout at lg+, sticky sidebar summary, mobile sticky checkout bar, "You Might Also Like" recommendations strip (below layout, above sticky bar)
   - Guest: minimal item list with a "Sign In to Checkout" `Button` that calls `useAuthModalStore.getState().openLogin()` (no `/auth/login` link)
   - Stale items: auto-removal on mount + dismissible banner with per-item reasons

@@ -59,7 +59,7 @@ const row = (o: Partial<Row>): Row => ({
   id: 'n1',
   user_id: 'u1',
   type: 'shop_invite',
-  title: 'Olive invited you to join Tackle Box',
+  title: 'Olive Invited You to Join Tackle Box',
   body: 'As Contributor.',
   link: '/invite/tok-1',
   data: null,

@@ -352,7 +352,7 @@ describe("the seller never ships (the buyer's way out of a stalled order)", () =
       NOW,
     );
     expect(late.find((r) => r.value === 'not_shipped')?.label).toBe(
-      'Seller hasn\u2019t arranged the pickup',
+      'Seller Hasn\u2019t Arranged the Pickup',
     );
     expect(late.map((r) => r.value)).not.toContain('never_arrived');
   });

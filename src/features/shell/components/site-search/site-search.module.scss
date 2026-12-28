@@ -124,26 +124,20 @@
   border-radius: var(--radius-pill);
   background: var(--surface-sunken);
 
+  @include motion(control, box-shadow);
+
+  /* Active: the field brightens a step and takes a soft halo, with no hard ring. It used to draw
+     a solid 2px outline against its own 1px border, two hard lines around a pill. The caret, the
+     lighter ground and the halo together are the focus signal; the halo alone is 3:1 or better on
+     both grounds it lands on (green ink at 28% on the light row, white at 45% on the forest bar). */
   &:focus-within {
-    @include field-focus;
+    @include field-focus(soft);
 
-    /* lg: the field sits on the forest bar, where the primary ring is the bar's own ground and
-       would vanish. There the ring takes the inverse color, drawn outside the border (9.96:1). */
+    background: var(--surface-overlay);
+
     @include breakpoint(lg) {
-      @include field-focus(inverse);
+      @include field-focus(soft-inverse);
     }
-  }
-}
-
-.icon {
-  @include cluster(null);
-
-  flex-shrink: 0;
-  color: var(--text-warm-muted); /* 3.31:1, non-text glyph */
-
-  > svg {
-    width: var(--size-icon-200);
-    height: var(--size-icon-200);
   }
 }
 
@@ -159,6 +153,9 @@
   font-size: var(--font-size-750);
   line-height: var(--line-height-100);
   appearance: none;
+
+  /* A hint that does not fit ends in an ellipsis, not half a letter (the bar at 1024). */
+  text-overflow: ellipsis;
 
   &::placeholder {
     /* 6.82:1 — the DS's own #7a6e62 placeholder is 3.31:1, fails AA for text. */
@@ -185,6 +182,18 @@
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: calc(var(--focus-ring-offset) * -1);
   }
+}
+
+/* The two discs sit flush in the ends of the pill: each cancels the field's own inline padding,
+   so the glyph is the same distance from either end. The magnifier leads (and gives back part of
+   the gap so the text does not start a disc and a half in). */
+.submit {
+  order: -1;
+  margin-inline: calc(var(--spacing-300) * -1) calc(var(--spacing-200) * -1);
+}
+
+.clear {
+  margin-inline-end: calc(var(--spacing-300) * -1);
 }
 
 @media (prefers-reduced-motion: reduce) {

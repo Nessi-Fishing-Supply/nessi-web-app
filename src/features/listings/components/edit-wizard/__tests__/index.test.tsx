@@ -4,6 +4,7 @@ import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
+import { FetchError } from '@/libs/fetch-error';
 import useEditWizardStore from '@/features/listings/stores/edit-wizard-store';
 import EditWizard from '../index';
 
@@ -64,6 +65,8 @@ const listing: ListingWithPhotos = {
   status: 'active',
   is_visible: true,
   cover_photo_url: null,
+  cover_focal_x: 50,
+  cover_focal_y: 50,
   location_city: null,
   location_state: null,
   favorite_count: 0,
@@ -84,6 +87,8 @@ const listing: ListingWithPhotos = {
       thumbnail_url: null,
       position: 0,
       created_at: '',
+      focal_x: 50,
+      focal_y: 50,
     },
     {
       id: 'p2',
@@ -92,6 +97,8 @@ const listing: ListingWithPhotos = {
       thumbnail_url: null,
       position: 1,
       created_at: '',
+      focal_x: 50,
+      focal_y: 50,
     },
     {
       id: 'p3',
@@ -100,6 +107,8 @@ const listing: ListingWithPhotos = {
       thumbnail_url: null,
       position: 2,
       created_at: '',
+      focal_x: 50,
+      focal_y: 50,
     },
   ],
 };
@@ -183,7 +192,7 @@ describe('EditWizard — Save', () => {
     renderWizard();
     fireEvent.click(screen.getByRole('button', { name: 'Delete photo 2' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save Changes' })[0]);
 
     await vi.waitFor(() =>
       expect(photoApi.setListingPhotoOrder).toHaveBeenCalledWith('listing-1', ['p1', 'p3']),
@@ -192,13 +201,30 @@ describe('EditWizard — Save', () => {
     expect(updateListing).not.toHaveBeenCalled();
   });
 
+  it('says why when the text is refused, not "try again"', async () => {
+    const reason = 'The title has language we don’t allow on Nessi. Change it, then try again.';
+    updateListing.mockRejectedValueOnce(new FetchError(reason, 422));
+    renderWizard();
+    act(() => useEditWizardStore.getState().setField('title', 'Refused words'));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save Changes' })[0]);
+    expect(await screen.findByText(reason)).toBeInTheDocument();
+  });
+
+  it('keeps the general message for any other failure', async () => {
+    updateListing.mockRejectedValueOnce(new FetchError('boom', 500));
+    renderWizard();
+    act(() => useEditWizardStore.getState().setField('title', 'Fine words'));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save Changes' })[0]);
+    expect(await screen.findByText(/Saving failed. Your changes are still here/)).toBeVisible();
+  });
+
   it('stops on the field at fault, inline, instead of a toast', async () => {
     renderWizard();
     act(() => {
       useEditWizardStore.getState().setField('shippingPaidBy', 'buyer');
       useEditWizardStore.getState().setField('shippingPriceCents', 0);
     });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save Changes' })[0]);
 
     expect(await screen.findByRole('alert', { name: /fix/i })).toHaveTextContent(
       'Add what the buyer pays for shipping',
@@ -219,13 +245,13 @@ describe('EditWizard — errors clear as each field becomes valid (verify-seller
         useEditWizardStore.getState().setField(key as never, value as never);
       }
     });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save Changes' })[0]);
     await screen.findByRole('alert', { name: /fix/i });
   }
 
-  it('Details: a long-enough title clears the title error', async () => {
-    await refuseSaveWith({ title: 'Short' });
-    expect(summary()).toHaveTextContent('Title must be at least 10');
+  it('Details: typing a title clears the title error', async () => {
+    await refuseSaveWith({ title: '' });
+    expect(summary()).toHaveTextContent('Title is required');
     act(() => useEditWizardStore.getState().setField('title', 'Sage X 9ft 5wt fly rod'));
     await vi.waitFor(() => expect(summary()).toBeNull());
   });
@@ -270,7 +296,7 @@ describe('EditWizard — errors clear as each field becomes valid (verify-seller
       fireEvent.click(screen.getByRole('button', { name: `Delete photo ${n}` }));
       fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
     }
-    fireEvent.click(screen.getAllByRole('button', { name: 'Save changes' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save Changes' })[0]);
     await screen.findByRole('alert', { name: /fix/i });
 
     const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;

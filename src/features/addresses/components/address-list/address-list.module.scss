@@ -1,29 +1,17 @@
 @use '@/styles/ds' as *;
 
-.container {
-  @include stack(var(--spacing-400));
-}
-
-.toolbar {
-  @include stack(var(--spacing-200));
-
-  align-items: flex-start;
-}
-
-.count,
-.capNote {
-  @include meta-text(var(--font-size-500));
-}
+// Saved addresses: rows ruled apart inside the section card, never a box inside the box.
 
 .list {
   @include list-reset;
-  @include stack;
+  @include stack(null);
 }
 
-.empty {
-  @include meta-text(var(--font-size-600));
+.item {
+  padding-block: var(--spacing-400);
+  border-top: var(--hairline);
 
-  text-align: center;
-  padding: var(--spacing-600) 0;
-  margin: 0;
+  &:last-child {
+    padding-bottom: 0;
+  }
 }

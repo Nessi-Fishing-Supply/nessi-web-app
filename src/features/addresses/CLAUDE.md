@@ -77,9 +77,14 @@ Saved shipping addresses for authenticated buyers — store and reuse up to 5 ad
 
 A `BottomSheet` (sheet on phone, dialog from md): Full name, Street address, Apartment (optional),
 City on its own row, State and ZIP sharing a row in equal halves, Phone (optional), Name this address
-(optional), default checkbox; Cancel is `light outline`, the one primary is Add/Save. The card's
-actions are quiet (`ghost` Edit / Make default, red text Delete that asks first) so the section's
-only accent is "Add address". Both API routes validate with `stripUnknown`.
+(optional), a "Use as My Default Address" switch (`ToggleField`, saved with the form); Cancel is `light outline`, the one primary is Add/Save. Fields are
+spaced by the form field's own margin only (the form's stack adds none).
+
+`AddressList` is a `SettingsSection` ("Shipping Addresses", `id="addresses"`) whose header action
+is the section's only accent, "Add Address"; its description counts the saved addresses against
+the cap. Each `AddressCard` is a ruled row inside that one card, not a card of its own. Its
+actions are quiet (`ghost` Edit / Make default, red text Delete that asks first) and sit at the
+row's far end from md. Both API routes validate with `stripUnknown`.
 
 ## Related Features
 

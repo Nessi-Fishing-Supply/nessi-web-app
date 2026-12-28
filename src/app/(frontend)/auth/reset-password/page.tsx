@@ -49,7 +49,7 @@ function EmailStep({ onSuccess }: { onSuccess: (email: string) => void }) {
 
   return (
     <FormProvider {...methods}>
-      <h1>Reset your password</h1>
+      <h1>Reset Your Password</h1>
       <p>Enter the email you signed up with and we&apos;ll send you a code.</p>
       <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error && (
@@ -59,7 +59,7 @@ function EmailStep({ onSuccess }: { onSuccess: (email: string) => void }) {
         )}
         <Input name="email" label="Email" type="email" isRequired autoComplete="email" />
         <Button type="submit" fullWidth loading={isLoading}>
-          Send reset code
+          Send Reset Code
         </Button>
       </form>
     </FormProvider>
@@ -90,7 +90,7 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
 
   return (
     <FormProvider {...methods}>
-      <h1>Set a new password</h1>
+      <h1>Set a New Password</h1>
       <p>Choose a strong password for your account.</p>
       <form onSubmit={methods.handleSubmit(handleSubmit)} className="authForm" noValidate>
         {error && (
@@ -100,7 +100,7 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
         )}
         <Input
           name="password"
-          label="New password"
+          label="New Password"
           type="password"
           isRequired
           autoComplete="new-password"
@@ -108,13 +108,13 @@ function PasswordStep({ onSuccess }: { onSuccess: () => void }) {
         <PasswordChecklist name="password" id="reset-password-rules" />
         <Input
           name="confirmPassword"
-          label="Confirm password"
+          label="Confirm Password"
           type="password"
           isRequired
           autoComplete="new-password"
         />
         <Button type="submit" fullWidth loading={isLoading}>
-          Update password
+          Update Password
         </Button>
       </form>
     </FormProvider>
@@ -152,7 +152,7 @@ export default function ResetPassword() {
         )}
         {step === 'otp' && (
           <>
-            <h1>Check your email</h1>
+            <h1>Check Your Email</h1>
             <OtpInput
               email={email}
               mentionLink
@@ -169,7 +169,7 @@ export default function ResetPassword() {
             onSuccess={() => {
               showToast({
                 type: 'success',
-                message: 'Password updated',
+                message: 'Password Updated',
                 description: 'You are signed in with your new password.',
               });
               router.push('/');

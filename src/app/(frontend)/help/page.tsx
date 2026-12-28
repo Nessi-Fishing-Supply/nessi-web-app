@@ -32,7 +32,7 @@ export default function HelpPage() {
       <p>
         You pay by card through Stripe, and Nessi holds the money. It is not sent to the seller when
         you pay, only after you have the gear and confirm it. The full walk-through is on{' '}
-        <Link href="/buying">How buying works</Link>.
+        <Link href="/buying">How Buying Works</Link>.
       </p>
 
       <h2>When does the seller get paid?</h2>
@@ -40,12 +40,12 @@ export default function HelpPage() {
         When the buyer confirms the gear arrived as described. Once an order is marked delivered the
         buyer has three days to check it; if they say nothing in that time, it is confirmed for
         them. Sellers can see how this works from their side on{' '}
-        <Link href="/sell">How selling works</Link>.
+        <Link href="/sell">How Selling Works</Link>.
       </p>
 
       <h2>What if it is not as described?</h2>
       <p>
-        Do not confirm the order. Open it from your orders and tap “Report a problem” within the
+        Do not confirm the order. Open it from your orders and tap “Report a Problem” within the
         three days. The payment is held from that moment, and a person looks at it and emails you.
         We decide each case by hand, so we cannot promise a particular outcome in advance, and we
         cannot reopen an order once it has been confirmed.
@@ -55,7 +55,7 @@ export default function HelpPage() {
       <p>
         The seller adds a carrier and tracking number when they ship, and you can follow it from
         your order. If the tracking stalls, message the seller first; if that gets nowhere, report
-        it from the order (“Report a problem”, then “Never arrived”) and we will hold the payment
+        it from the order (“Report a Problem”, then “Never Arrived”) and we will hold the payment
         while we look into it.
       </p>
 

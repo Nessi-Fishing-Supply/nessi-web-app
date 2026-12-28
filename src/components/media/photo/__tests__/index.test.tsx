@@ -104,6 +104,39 @@ describe('Photo', () => {
     expect(img).toHaveAttribute('data-photo', 'loaded');
   });
 
+  it('keeps the focal point in view: focus becomes object-position', () => {
+    render(<Photo src="/a.webp" alt="Reel" fill sizes="200px" focus={{ x: 20, y: 80 }} />);
+    expect(screen.getByRole('img', { name: 'Reel' }).style.objectPosition).toBe('20% 80%');
+  });
+
+  it('adds the focal point to the caller style instead of replacing it', () => {
+    render(
+      <Photo
+        src="/a.webp"
+        alt="Reel"
+        fill
+        sizes="200px"
+        style={{ objectFit: 'cover' }}
+        focus={{ x: 0, y: 100 }}
+      />,
+    );
+    const img = screen.getByRole('img', { name: 'Reel' });
+    expect(img.style.objectFit).toBe('cover');
+    expect(img.style.objectPosition).toBe('0% 100%');
+  });
+
+  it('sets no position when focus is absent, null or the center', () => {
+    const { rerender } = render(<Photo src="/a.webp" alt="Reel" fill sizes="200px" />);
+    const img = screen.getByRole('img', { name: 'Reel' });
+    expect(img.style.objectPosition).toBe('');
+
+    rerender(<Photo src="/a.webp" alt="Reel" fill sizes="200px" focus={null} />);
+    expect(img.style.objectPosition).toBe('');
+
+    rerender(<Photo src="/a.webp" alt="Reel" fill sizes="200px" focus={{ x: 50, y: 50 }} />);
+    expect(img.style.objectPosition).toBe('');
+  });
+
   it('still calls the caller onLoad', () => {
     const onLoad = vi.fn();
     render(<Photo src="/a.webp" alt="Reel" fill sizes="200px" onLoad={onLoad} />);

@@ -1,3 +1,5 @@
+import { LISTING_TEXT_FIELDS } from '@/features/listings/constants/moderated-fields';
+import { findRefusedField } from '@/libs/moderation';
 import { createClient } from '@/libs/supabase/server';
 import { settleListingOffersServer } from '@/features/messaging/services/settle-listing-offers';
 import { canManageListing } from '@/libs/shop-permissions';
@@ -113,6 +115,20 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
           { error: message, field, step: problem.step },
           { status: 400, headers: AUTH_CACHE_HEADERS },
         );
+      }
+    }
+
+    // Going live is checked whatever the listing was before: a draft or an archived listing may have
+    // been written before a word was refused.
+    if (status === 'active') {
+      const refused = findRefusedField(listing, {
+        labels: LISTING_TEXT_FIELDS,
+        context: 'listing',
+        memberId: user.id,
+        sourceId: id,
+      });
+      if (refused) {
+        return NextResponse.json({ error: refused }, { status: 422, headers: AUTH_CACHE_HEADERS });
       }
     }
 

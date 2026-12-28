@@ -16,6 +16,8 @@ export type ThreadListingDetails = {
   title: string;
   price_cents: number;
   image_url: string | null;
+  /** The cover's focal point (percent from the left / top); absent when it is the center. */
+  image_focus?: { x: number; y: number };
   condition: string | null;
   /** `listing_status`; with `deleted_at`, says whether an accepted offer can still be used. */
   status?: string | null;

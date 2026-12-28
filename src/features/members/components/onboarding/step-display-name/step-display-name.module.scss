@@ -1,47 +1,22 @@
 @use '@/styles/ds' as *;
 
-.container {
-  @include stack(null);
+// The photo, then what makes a good one: stacked on a phone, side by side from md.
+.photo {
+  @include stack(var(--spacing-400));
 
-  min-height: 100%;
-}
-
-.formBody {
-  @include stack(var(--spacing-700));
-
-  flex: 1;
-  padding: var(--spacing-700) var(--spacing-400);
-  align-items: center;
+  align-items: flex-start;
 
   @include breakpoint(md) {
-    padding: var(--spacing-800) var(--spacing-700);
+    flex-direction: row;
+    align-items: center;
+    gap: var(--spacing-600);
   }
 }
 
-.stepHeader {
-  text-align: center;
-}
+.hint {
+  @include meta-text(var(--font-size-600));
 
-.stepTitle {
-  @include section-title;
-}
-
-.stepSubtitle {
-  font-size: var(--font-size-500);
-  color: var(--text-secondary);
-  margin: var(--spacing-100) 0 0;
-  line-height: var(--line-height-300);
-}
-
-.avatarSection {
-  display: flex;
-  justify-content: center;
-}
-
-.footer {
-  @include sticky-card-footer(var(--spacing-700), var(--spacing-400));
-
-  @include breakpoint(md) {
-    padding: var(--spacing-600) var(--spacing-700) var(--spacing-700);
-  }
+  max-width: var(--dimension-lg);
+  margin: 0;
+  line-height: var(--line-height-400);
 }

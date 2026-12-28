@@ -64,10 +64,12 @@
     "@svgr/webpack": "^8.1.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
+    "@types/d3-geo": "^3.1.1",
     "@types/node": "^25.5.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.1",
+    "d3-geo": "^3.1.2",
     "eslint": "^9.23.0",
     "eslint-config-next": "^16.4.6",
     "eslint-config-prettier": "^10.1.8",
@@ -78,8 +80,10 @@
     "prettier": "^3.8.1",
     "stylelint": "^17.4.0",
     "stylelint-config-standard-scss": "^17.0.0",
+    "topojson-client": "^3.1.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
+    "us-atlas": "^3.0.1",
     "vitest": "^4.1.0"
   },
   "packageManager": "pnpm@10.13.1+sha256.0f9ed48d808996ae007835fb5c4641cf9a300def2eddc9e957d9bbe4768c5f28"

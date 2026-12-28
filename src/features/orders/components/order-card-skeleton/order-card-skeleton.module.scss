@@ -2,34 +2,27 @@
 
 .card {
   @include cluster(var(--spacing-300), $align: flex-start);
-  @include surface-card(
-    null,
-    $radius: var(--radius-200),
-    $padding: var(--spacing-300),
-    $border: true
-  );
 
-  /* The real order card reserves this rail for its escrow status stripe. Holding the space
-     keeps the row from jumping sideways when the order arrives. */
-  border-left: var(--border-width-heavy) solid transparent;
+  /* The real order card's shell (order-card.module.scss): a white card, the card corner, the
+     hairline on every side. This one had no ground, a 6px corner and a transparent left edge
+     reserved for a status stripe the card no longer draws, so it read as a box with a side
+     missing. */
+  @include surface-card($padding: var(--spacing-300), $border: true);
 
   @include breakpoint(md) {
     align-items: center;
-    padding: var(--spacing-400);
+    padding: var(--spacing-300) var(--spacing-400);
   }
 }
 
-/* The real `.thumbnail` in order-card.module.scss: thumb-md, thumb-lg from md. */
+/* The real `.thumbnail`: the line-item size, its corner and the sunken well the photo loads into
+   (it was 80px from md beside a 64px photo, so every row was taller than the order it became). */
 .thumbnail {
-  display: block;
   flex-shrink: 0;
-  width: var(--size-thumb-md);
-  height: var(--size-thumb-md);
-
-  @include breakpoint(md) {
-    width: var(--size-thumb-lg);
-    height: var(--size-thumb-lg);
-  }
+  width: var(--size-thumb-line);
+  height: var(--size-thumb-line);
+  border-radius: var(--radius-300);
+  background-color: var(--surface-sunken);
 }
 
 .details {

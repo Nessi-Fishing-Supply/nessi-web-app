@@ -1,0 +1,41 @@
+@use '@/styles/ds' as *;
+
+/* Home's one grid of cards: two across a phone, three a tablet, four from lg. A ListingCard pads
+   its own photo (8px, 12px from md), so the grid is pulled out by that much and the first and
+   last photographs sit on the column's edges, under the heading. The ninth card completes the
+   tablet's third row and is hidden everywhere else. */
+
+.grid {
+  @include list-reset;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-400) var(--spacing-200);
+  margin-inline: calc(-1 * var(--spacing-200));
+
+  > :nth-child(n + 9) {
+    display: none;
+  }
+
+  @include breakpoint(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-inline: calc(-1 * var(--spacing-300));
+
+    > :nth-child(9) {
+      display: block;
+    }
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--spacing-600);
+
+    > :nth-child(9) {
+      display: none;
+    }
+  }
+}
+
+.item {
+  min-width: 0;
+}

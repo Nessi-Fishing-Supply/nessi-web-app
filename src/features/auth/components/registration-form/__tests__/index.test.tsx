@@ -54,7 +54,7 @@ describe('RegisterForm', () => {
     await fillAndSubmitForm();
 
     await waitFor(() => {
-      expect(screen.getByText(/an account with that email already exists\./i)).toBeInTheDocument();
+      expect(screen.getByText(/that email already has an account/i)).toBeInTheDocument();
     });
   });
 
@@ -65,9 +65,40 @@ describe('RegisterForm', () => {
     await fillAndSubmitForm();
 
     await waitFor(() => {
-      expect(screen.getByText(/an account with that email already exists\./i)).toBeInTheDocument();
+      expect(screen.getByText(/that email already has an account/i)).toBeInTheDocument();
     });
     expect(screen.queryByText('DUPLICATE_EMAIL')).not.toBeInTheDocument();
+  });
+
+  // The reported bug: pressing Create account with a taken email looked like nothing happened,
+  // because the only feedback was one line of text at the top of a tall dialog.
+  it('marks the email field as the problem and moves focus to it when the email is taken', async () => {
+    vi.mocked(registerMock).mockRejectedValueOnce(new Error('DUPLICATE_EMAIL'));
+
+    render(<RegisterForm onSwitchToLogin={vi.fn()} />);
+    await fillAndSubmitForm();
+
+    const email = screen.getByRole('textbox', { name: /email/i });
+    await waitFor(() => expect(email).toHaveAttribute('aria-invalid', 'true'));
+    expect(email).toHaveAccessibleDescription(/already has an account/i);
+    expect(document.activeElement).toBe(email);
+  });
+
+  it('brings the error into view when the account could not be created', async () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      vi.mocked(registerMock).mockRejectedValueOnce(new Error('Network error'));
+
+      render(<RegisterForm onSwitchToLogin={vi.fn()} />);
+      await fillAndSubmitForm();
+
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Network error'));
+      expect(scrollIntoView).toHaveBeenCalled();
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
   });
 
   it('renders a Sign in button when DUPLICATE_EMAIL error is shown', async () => {
@@ -155,7 +186,7 @@ describe('RegisterForm', () => {
 
     await waitFor(() => {
       expect(onSuccess).toHaveBeenCalledWith({
-        message: 'Verification successful',
+        message: 'Verification Successful',
         email: 'jane@example.com',
       });
     });

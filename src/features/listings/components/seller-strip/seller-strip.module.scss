@@ -31,6 +31,12 @@
   }
 }
 
+// A shop's avatar wears a ring outside its own box (Avatar: a 2px outline, 1px off the photo).
+// Inset by that much, the ring's outer edge sits on the column's edge instead of 3px past it.
+.infoShop {
+  padding-left: calc(var(--border-width-strong) + var(--border-width-hairline));
+}
+
 .name {
   @include truncate;
 

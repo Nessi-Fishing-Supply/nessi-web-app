@@ -14,6 +14,7 @@
 #        journey-states     one order at every stage, two offers, five price drops
 #        audit-notifications the notifications those orders would have written
 #        demo-extras        saved items, follows and a shipping address for the buyers
+#        photo-framing      the focal point of each seeded photo, so every frame crops it well
 #   3. Prints the personas to sign in as.
 #
 # Everything a rehearsal or a demo created (accounts, listings, orders, carts, messages) is gone
@@ -37,6 +38,7 @@ SEEDS=(
   journey-states
   audit-notifications
   demo-extras
+  photo-framing
 )
 
 if ! docker ps --format '{{.Names}}' | grep -qx "$DB_CONTAINER"; then

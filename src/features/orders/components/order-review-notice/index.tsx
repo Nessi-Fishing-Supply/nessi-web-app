@@ -31,24 +31,24 @@ export default function OrderReviewNotice({
   const reportedOn = dispute ? formatDate(dispute.created_at) : null;
 
   return (
-    <section className={styles.notice} aria-label={reportOnly ? 'Your report' : 'Under review'}>
+    <section className={styles.notice} aria-label={reportOnly ? 'Your Report' : 'Under Review'}>
       {!reportOnly && (
         <div className={styles.head}>
           <HiOutlineShieldExclamation className={styles.icon} aria-hidden="true" />
-          <p className={styles.title}>Under review</p>
+          <p className={styles.title}>Under Review</p>
         </div>
       )}
 
       {dispute && (
         <dl className={styles.report}>
           <div>
-            <dt>{role === 'buyer' ? 'You reported' : 'The buyer reported'}</dt>
+            <dt>{role === 'buyer' ? 'You Reported' : 'The Buyer Reported'}</dt>
             <dd>
               {reason}, {reportedOn}
             </dd>
           </div>
           <div>
-            <dt>{role === 'buyer' ? 'What you wrote' : 'Their words'}</dt>
+            <dt>{role === 'buyer' ? 'What You Wrote' : 'Their Words'}</dt>
             <dd className={styles.description}>{dispute.description}</dd>
           </div>
         </dl>

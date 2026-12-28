@@ -6,7 +6,7 @@
    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 
 .page {
-  @include dashboard-page;
+  @include dashboard-form-page;
 }
 
 .header {
@@ -23,182 +23,61 @@
   margin: 0;
 }
 
-.viewProfile {
+/* ── Jump links: a row of quiet pills, scrolling sideways on a phone out to the screen's edges ── */
+.jump {
+  margin-inline: calc(var(--gutter-page-sm) * -1);
+
+  @include breakpoint(md) {
+    margin-inline: 0;
+  }
+}
+
+.jumpList {
+  @include list-reset;
+  @include scroll-row($snap: false, $gap: var(--spacing-200));
+
+  padding-inline: var(--gutter-page-sm);
+  overscroll-behavior-x: contain;
+
+  @include breakpoint(md) {
+    flex-wrap: wrap;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+.jumpLink {
   display: inline-flex;
   align-items: center;
-  align-self: flex-start;
-  gap: var(--spacing-50);
   min-height: var(--min-touch-target);
-  color: var(--text-brand-strong);
+  padding: 0 var(--spacing-400);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-raised);
   font-size: var(--font-size-500);
-  font-weight: var(--font-weight-600);
-
-  @include link-underline;
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-    border-radius: var(--radius-100);
-  }
-}
-
-/* ── Two columns from lg: the person on the left, their settings on the right ── */
-.layout {
-  @include stack(var(--spacing-500));
-
-  @include breakpoint(lg) {
-    display: grid;
-    grid-template-columns: var(--width-menu) minmax(0, 1fr);
-    gap: var(--spacing-600);
-    align-items: start;
-  }
-}
-
-.sidebar {
-  @include stack(var(--spacing-400));
-
-  @include breakpoint(lg) {
-    position: sticky;
-    top: calc(var(--shell-top-inset) + var(--spacing-600));
-  }
-}
-
-.profileCard {
-  @include surface-card($radius: var(--radius-500), $padding: null, $border: true);
-
-  overflow: hidden;
-}
-
-.sidebarLink {
-  @include cluster(var(--spacing-300));
-  @include surface-card(
-    $radius: var(--radius-500),
-    $padding: var(--spacing-300) var(--spacing-400),
-    $border: true
-  );
-
-  min-height: var(--min-touch-target);
-  font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   color: var(--text-primary);
   text-decoration: none;
+  white-space: nowrap;
 
-  > span {
-    flex: 1;
-  }
-
-  svg {
-    flex-shrink: 0;
-    font-size: var(--font-size-800);
-    color: var(--text-secondary);
-  }
-
-  // The warm state layer over the link's raised ground (it used to LIGHTEN to overlay).
   @include interactive-surface(var(--surface-raised));
 
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
+  // The row scrolls on a phone, which would clip an outset ring.
+  @include focus-ring(inset);
 }
 
-.sidebarLinkChevron {
-  font-size: var(--font-size-700);
-}
-
-.main {
+/* ── The sections: one column, one gap ── */
+.sections {
   @include stack(var(--spacing-400));
 
   min-width: 0;
-  max-width: var(--width-column);
 
   @include breakpoint(md) {
     gap: var(--spacing-500);
   }
 }
 
-/* ── Foot: session and deletion, quiet and apart ── */
-.foot {
-  @include stack(null);
-  @include hairline(top);
-
-  margin-top: var(--spacing-400);
-}
-
-.footRow {
-  @include stack;
-
-  padding: var(--spacing-500) 0;
-
-  & + & {
-    @include hairline(top);
-  }
-
-  @include breakpoint(md) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-600);
-  }
-
-  > button {
-    align-self: flex-start;
-    flex-shrink: 0;
-
-    @include breakpoint(md) {
-      align-self: center;
-    }
-  }
-}
-
-.footLabel {
-  margin: 0;
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--text-primary);
-}
-
-.footValue,
-.footHint {
-  @include meta-text(var(--font-size-500));
-
-  margin: var(--spacing-50) 0 0;
-  overflow-wrap: anywhere;
-}
-
-.deleteButton {
-  @include button-reset;
-
-  min-height: var(--min-touch-target);
-  padding: 0 var(--spacing-300);
-  margin-inline-start: calc(-1 * var(--spacing-300));
-  font-size: var(--font-size-600);
-  font-weight: var(--font-weight-600);
-  color: var(--text-error);
-  border-radius: var(--radius-200);
-
-  @include breakpoint(md) {
-    margin-inline-start: 0;
-  }
-
-  @include link-underline;
-
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--border-error-strong);
-    outline-offset: var(--focus-ring-offset);
-  }
-}
-
 /* ── Loading ── */
-.skeletonSidebar {
-  display: block;
-  height: calc(var(--spacing-1200) * 4);
-}
-
-.skeletonMain {
-  @include stack(var(--spacing-400));
-}
-
 .skeletonSection {
   display: block;
   height: calc(var(--spacing-1200) * 2);

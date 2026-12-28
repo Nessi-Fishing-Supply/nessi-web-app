@@ -68,21 +68,21 @@ describe('deleteAccount — refuses before touching anything', () => {
           id: 'o1',
           role: 'buyer',
           title: 'Shimano reel',
-          state: 'On its way',
+          state: 'On Its Way',
           href: '/dashboard/orders?orderId=o1',
         },
         {
           id: 'o2',
           role: 'seller',
           title: 'Fly rod',
-          state: 'To ship',
+          state: 'To Ship',
           href: '/dashboard/sales?orderId=o2',
         },
         {
           id: 'o3',
           role: 'buyer',
           title: 'Waders',
-          state: 'Under review',
+          state: 'Under Review',
           href: '/dashboard/orders?orderId=o3',
         },
       ]);
@@ -106,7 +106,7 @@ describe('deleteAccount — refuses before touching anything', () => {
     const result = await deleteAccount(repo, USER);
     if (result.ok || result.reason !== 'BLOCKED') throw new Error('expected BLOCKED');
     const states = result.blockers.orders.map((o) => o.state);
-    expect(states).toEqual(['Arrange pickup', 'Arrange pickup']);
+    expect(states).toEqual(['Arrange Pickup', 'Arrange Pickup']);
     expect(states.join(' ')).not.toMatch(/ship/i);
   });
 

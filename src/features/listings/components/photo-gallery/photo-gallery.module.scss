@@ -1,6 +1,8 @@
 @use '@/styles/ds' as *;
 
-/* A square on phone and tablet, a fixed-height well at lg. The height comes from `padding-bottom`,
+/* A square on phone and tablet, a fixed-height well at lg, and from xl a 5:4 well that grows with
+   its column (the listing page gives the photographs the width the buy column does not need).
+   Below lg the height comes from `padding-bottom`,
    so everything that fills the well must be absolutely positioned: a child in normal flow has a
    content height of 0 inside it. The single-photo slide used to be in flow, which is why every
    one-photo listing rendered a blank 0px photo on phone and tablet. */
@@ -29,6 +31,13 @@
     &::-webkit-scrollbar {
       display: none;
     }
+  }
+
+  // The stage sets the row's height from xl. Size containment takes the rail's own height out of
+  // that sum, so however many thumbnails it holds it stretches to the stage and scrolls inside.
+  @include breakpoint(xl) {
+    contain: size;
+    max-height: none;
   }
 }
 
@@ -70,6 +79,11 @@
   padding-bottom: 100%;
   overflow: hidden;
 
+  // The stage is a card like the ones beside and below it (the specs panel, buyer protection, the
+  // listing cards' photos), so it takes their corner at every width. On a phone it sits inside the
+  // page gutters, not edge to edge, and had square corners there; at lg it had its own 8px.
+  border-radius: var(--radius-card);
+
   // A warm sunken well behind the photo — never the cool near-white the DS rules out.
   background-color: var(--surface-sunken);
 
@@ -78,7 +92,11 @@
     min-width: 0;
     padding-bottom: 0;
     height: var(--height-gallery);
-    border-radius: var(--radius-300);
+  }
+
+  @include breakpoint(xl) {
+    height: auto;
+    aspect-ratio: 5 / 4;
   }
 }
 
@@ -132,8 +150,11 @@
 }
 
 .emptyIcon {
-  font-size: var(--font-size-1300);
-  color: var(--text-secondary);
+  --art-line: calc(var(--border-width-strong) * 1.25);
+
+  display: block;
+  width: var(--size-thumb-xl);
+  height: var(--size-thumb-xl);
 }
 
 .emptyText {

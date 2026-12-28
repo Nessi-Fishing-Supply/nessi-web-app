@@ -8,7 +8,7 @@ export default function NotFound() {
       variant="404"
       headline="That transfer link is done."
       message="Transfer links only work once, and they expire. Ask the shop owner to send you a new one."
-      action={{ label: 'Back to dashboard', href: '/dashboard' }}
+      action={{ label: 'Back to Dashboard', href: '/dashboard' }}
     />
   );
 }

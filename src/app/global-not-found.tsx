@@ -5,7 +5,7 @@ import { NOT_FOUND_PATHNAME } from '@/features/shell/constants';
 
 export const metadata: Metadata = {
   // Absolute: no layout wraps this file, so the `%s | Nessi` template never applies (A-M1).
-  title: { absolute: 'Page not found | Nessi' },
+  title: { absolute: 'Page Not Found | Nessi' },
   description: 'That page does not exist. Search Nessi or browse used fishing gear.',
 };
 

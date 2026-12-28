@@ -53,11 +53,11 @@ export default function ProblemBanner({
         <div className={styles.actions}>
           {onRemoveAndContinue && removable.length === count && (
             <Button size="sm" variant="primary" onClick={onRemoveAndContinue} loading={isRemoving}>
-              {count === 1 ? 'Remove it and continue' : 'Remove them and continue'}
+              {count === 1 ? 'Remove It and Continue' : 'Remove Them and Continue'}
             </Button>
           )}
           <Link href="/cart" className={styles.cartLink}>
-            Edit your cart
+            Edit Your Cart
           </Link>
         </div>
       </div>

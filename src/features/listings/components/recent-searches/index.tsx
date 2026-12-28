@@ -21,14 +21,14 @@ export default function RecentSearches({
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        <h3 className={styles.title}>Recent searches</h3>
+        <h3 className={styles.title}>Recent Searches</h3>
         <button
           type="button"
           className={styles.clearAll}
           onMouseDown={(e) => e.preventDefault()}
           onClick={onClearAll}
         >
-          Clear all
+          Clear All
         </button>
       </div>
       <ul className={styles.list} role="list">

@@ -21,8 +21,8 @@ export default function WizardErrorSummary({
     <div className={styles.summary} role="alert" aria-labelledby={headingId}>
       <p id={headingId} className={styles.heading}>
         {messages.length === 1
-          ? 'Fix this to continue'
-          : `Fix these ${messages.length} to continue`}
+          ? 'Fix This to Continue'
+          : `Fix These ${messages.length} to Continue`}
       </p>
       <ul className={styles.list}>
         {messages.map((message) => (

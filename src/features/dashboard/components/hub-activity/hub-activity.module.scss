@@ -39,7 +39,7 @@
 .list,
 .empty,
 .skeleton {
-  @include surface-card($padding: null, $elevation: var(--shadow-100));
+  @include surface-card($padding: null, $border: true);
 }
 
 .list,

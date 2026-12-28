@@ -1,52 +1,46 @@
 @use '@/styles/ds' as *;
 
+// The header band of a category page: the shops directory's skeleton (eyebrow, display title, one
+// line of copy on the band ground) with the category's photograph in a small frame at the far end.
+
 .hero {
-  // Controls here sit on a photo or a dark ground: every focus ring inside takes the inverse color.
-  @include focus-ground(dark);
-
-  position: relative;
   display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-  isolation: isolate;
+  align-items: center;
 
-  /* Deliberately shorter than the front door's hero. That one is the page; this one is a label on
-     a grid, and a full-height plate would push the first row of gear below the fold. */
-  &[data-photo='true'] {
-    min-height: var(--height-hero-compact);
-  }
-
-  // No photograph: a forest plate carrying the same type, sized to the copy rather than to an image.
-  &[data-photo='false'] {
-    background: var(--surface-nav);
-  }
+  // The loading placeholder reads the same token, so the grid does not move when the band arrives.
+  min-height: var(--height-hero-compact);
+  background-color: var(--surface-band);
 }
 
-.photo {
-  z-index: var(--z-local-under);
-}
-
-.scrim {
-  // A translucent black film (exceptions.md ruling 6): up from the floor on a phone, in from the
-  // left at md. The films live in tokens.scss.
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--film-plate);
+// A phone: the heading and the photograph share a row, the copy runs full width beneath them.
+// From md the photograph stands beside both, so the band is as tall as the photograph.
+.inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'heading photo'
+    'tagline tagline';
+  gap: var(--spacing-200) var(--spacing-400);
+  padding-block: var(--spacing-400);
 
   @include breakpoint(md) {
-    background: var(--film-plate-wide);
+    grid-template-areas:
+      'heading photo'
+      'tagline photo';
+    column-gap: var(--spacing-700);
+    padding-block: var(--spacing-600);
   }
 }
 
-.inner {
+.heading {
   @include stack(var(--spacing-200));
 
-  align-items: flex-start;
-  padding-block: var(--spacing-700);
+  grid-area: heading;
+  align-self: center;
 
+  // The two rows share the photograph's height: the heading sits on the copy, not apart from it.
   @include breakpoint(md) {
-    padding-block: var(--spacing-800);
+    align-self: end;
   }
 }
 
@@ -54,19 +48,42 @@
   @include micro-label;
 
   margin: 0;
-  color: var(--text-on-nav-accent);
+  color: var(--text-accent);
 }
 
 .title {
   @include display-title;
 
-  color: var(--text-on-fill-muted);
+  color: var(--text-primary);
 }
 
 .tagline {
+  grid-area: tagline;
+  align-self: start;
   margin: 0;
-  max-width: var(--measure-md);
   font-size: var(--font-size-700);
   line-height: var(--line-height-300);
-  color: var(--text-on-nav);
+  color: var(--text-strong);
+  text-wrap: balance;
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-800);
+  }
+}
+
+// The frame is the placeholder the photograph arrives in, and it reserves the space.
+.frame {
+  position: relative;
+  grid-area: photo;
+  align-self: center;
+  height: var(--size-thumb-line);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background-color: var(--surface-sunken);
+
+  @include breakpoint(md) {
+    height: var(--size-thumb-2xl);
+    aspect-ratio: 4 / 3;
+  }
 }

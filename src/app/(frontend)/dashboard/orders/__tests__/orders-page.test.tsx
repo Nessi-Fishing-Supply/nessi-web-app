@@ -50,10 +50,10 @@ describe('OrdersPage — empty state', () => {
     orderService.getOrders.mockResolvedValue([]);
     render(<OrdersPage />, { wrapper: createWrapper() });
 
-    const link = await screen.findByRole('link', { name: 'Browse gear' });
+    const link = await screen.findByRole('link', { name: 'Browse Gear' });
     expect(link).toHaveAttribute('href', '/search');
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Nothing bought yet' }),
+      screen.getByRole('heading', { level: 2, name: 'Nothing Bought Yet' }),
     ).toBeInTheDocument();
   });
 });

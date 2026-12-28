@@ -1,6 +1,5 @@
 import { get, post } from '@/libs/fetch';
-import type { SearchFilters, AutocompleteSuggestion } from '../types/search';
-import type { PaginatedListings } from './listing';
+import type { SearchFilters, SearchResultsPage } from '../types/search';
 import { searchFiltersToParams } from './search-params';
 
 const BASE_URL = '/api/listings';
@@ -10,11 +9,11 @@ function buildSearchQueryString(filters: SearchFilters): string {
   return str ? `?${str}` : '';
 }
 
-export const searchListings = async (params: SearchFilters = {}): Promise<PaginatedListings> =>
-  get<PaginatedListings>(`${BASE_URL}/search${buildSearchQueryString(params)}`);
+export const searchListings = async (params: SearchFilters = {}): Promise<SearchResultsPage> =>
+  get<SearchResultsPage>(`${BASE_URL}/search${buildSearchQueryString(params)}`);
 
-export const getAutocompleteSuggestions = async (q: string): Promise<AutocompleteSuggestion[]> =>
-  get<AutocompleteSuggestion[]>(`${BASE_URL}/autocomplete?q=${encodeURIComponent(q)}`);
+// Lives in `autocomplete.ts` so the shell can import it without this file's filter configuration.
+export { getAutocompleteSuggestions } from './autocomplete';
 
 export const trackSearchSuggestion = async (term: string): Promise<void> => {
   try {

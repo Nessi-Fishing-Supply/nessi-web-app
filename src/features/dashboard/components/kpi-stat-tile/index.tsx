@@ -46,14 +46,20 @@ export default function KpiStatTile({
       aria-busy={isLoading || undefined}
     >
       <p className={styles.label}>{label}</p>
-      <p className={styles.value}>{isLoading ? '—' : value}</p>
-      {trend && TrendIcon && !isLoading && (
-        <div className={`${styles.trend} ${trendClasses[trend.direction]}`}>
-          <TrendIcon className={styles.trendIcon} aria-hidden="true" />
-          <span className={styles.trendValue}>{trend.value}</span>
-          <span className={styles.trendPeriod}>{trend.period}</span>
-        </div>
-      )}
+      {/* The comparison sits beside the figure, two short lines the figure's height, so a tile
+          with a trend is exactly as tall as one without. */}
+      <div className={styles.figure}>
+        <p className={styles.value}>{isLoading ? '—' : value}</p>
+        {trend && TrendIcon && !isLoading && (
+          <p className={`${styles.trend} ${trendClasses[trend.direction]}`}>
+            <span className={styles.trendDelta}>
+              <TrendIcon className={styles.trendIcon} aria-hidden="true" />
+              <span className={styles.trendValue}>{trend.value}</span>
+            </span>{' '}
+            <span className={styles.trendPeriod}>{trend.period}</span>
+          </p>
+        )}
+      </div>
     </div>
   );
 }

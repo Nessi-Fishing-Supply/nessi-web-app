@@ -143,7 +143,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const notified = await createNotificationServer(newOwnerId, 'shop_ownership_transfer', {
-    title: `${ownerName} wants to make you the owner of ${shopName}`,
+    title: `${ownerName} Wants to Make You the Owner of ${shopName}`,
     body: 'Nothing changes until you accept.',
     link: notificationLinks.shopTransfer(token),
   })

@@ -4,6 +4,7 @@ import {
   MERCH_MIN_LISTINGS,
   hasEnoughStock,
   selectPriceDrops,
+  withoutRepeats,
 } from '@/features/editorial/utils/merchandising';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 
@@ -62,5 +63,38 @@ describe('selectPriceDrops', () => {
 
   it('ignores drops for listings that are not in the active set', () => {
     expect(selectPriceDrops([drop('gone', 10000, 9000)], [listing('a', 9000)], NOW)).toEqual([]);
+  });
+});
+
+describe('withoutRepeats', () => {
+  const row = (id: string, ids: string[]) => ({
+    id,
+    items: ids.map((i) => ({ listing: { id: i } })),
+  });
+  const ids = (r: { items: { listing: { id: string } }[] }) => r.items.map((i) => i.listing.id);
+
+  it('moves what the page has already shown to the back of each row', () => {
+    const [first] = withoutRepeats([row('a', ['1', '2', '3', '4'])], ['1', '3'], 3);
+    expect(ids(first)).toEqual(['2', '4', '1']);
+  });
+
+  it('counts the cards an earlier row took as shown for the rows after it', () => {
+    const [first, second] = withoutRepeats(
+      [row('a', ['1', '2', '3']), row('b', ['2', '1', '4', '5'])],
+      [],
+      2,
+    );
+    expect(ids(first)).toEqual(['1', '2']);
+    expect(ids(second)).toEqual(['4', '5']);
+  });
+
+  it('does not count a card that was cut from an earlier row', () => {
+    const [, second] = withoutRepeats([row('a', ['1', '2', '3']), row('b', ['3', '9'])], [], 2);
+    expect(ids(second)).toEqual(['3', '9']);
+  });
+
+  it('keeps every other field of the row and never drops a row', () => {
+    const rows = withoutRepeats([{ ...row('a', ['1']), title: 'A' }], ['1'], 5);
+    expect(rows).toEqual([{ id: 'a', title: 'A', items: [{ listing: { id: '1' } }] }]);
   });
 });

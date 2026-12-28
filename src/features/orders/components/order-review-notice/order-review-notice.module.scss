@@ -4,11 +4,7 @@
 // the order is waiting on a person.
 .notice {
   @include stack(var(--spacing-200));
-  @include surface-card(
-    var(--surface-warning),
-    $radius: var(--radius-200),
-    $padding: var(--spacing-300)
-  );
+  @include surface-card(var(--surface-warning), $padding: var(--spacing-300) var(--spacing-400));
   @include hairline(all, var(--border-warning));
 
   color: var(--text-warning);

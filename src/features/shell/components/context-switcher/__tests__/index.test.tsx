@@ -52,7 +52,7 @@ beforeEach(() => {
 describe('ContextSwitcher', () => {
   it('renders an "Act as" listbox with the member row selected and one option per shop', async () => {
     renderSwitcher();
-    expect(screen.getByRole('listbox', { name: 'Act as' })).toBeInTheDocument();
+    expect(screen.getByRole('listbox', { name: 'Act As' })).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(3));
     const options = screen.getAllByRole('option');
     expect(options[0]).toHaveTextContent('Ava Stone');
@@ -86,7 +86,7 @@ describe('ContextSwitcher', () => {
       shopName: 'Reel Deals',
     });
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'Now acting as Reel Deals' }),
+      expect.objectContaining({ message: 'Now Acting as Reel Deals' }),
     );
     expect(onSwitched).toHaveBeenCalledTimes(1);
     expect(screen.getAllByRole('option')[1]).toHaveAttribute('aria-selected', 'true');

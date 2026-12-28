@@ -26,7 +26,7 @@ export default function MessageNode({ message }: MessageNodeProps) {
         <InlineBanner
           variant="info"
           announce="none"
-          title="Heads up"
+          title="Heads Up"
           description={message.content ?? ''}
         />
       </div>

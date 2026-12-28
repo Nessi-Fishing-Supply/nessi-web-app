@@ -35,7 +35,9 @@ vi.mock('@/features/listings/hooks/use-listings', () => ({
   useIncrementViewCount: () => ({ mutate: vi.fn() }),
   useDuplicateListing: () => ({ mutate: vi.fn(), isPending: false }),
 }));
-vi.mock('@/features/recently-viewed', () => ({ addRecentlyViewed: vi.fn() }));
+vi.mock('@/features/recently-viewed/utils/recently-viewed', () => ({
+  addRecentlyViewed: vi.fn(),
+}));
 
 // Children with their own data needs are out of scope here; the offer sheet reports when it opens.
 const { Empty } = vi.hoisted(() => ({ Empty: () => null }));
@@ -47,11 +49,17 @@ vi.mock('@/features/listings/components/share-button', () => ({ default: Empty }
 vi.mock('@/features/listings/components/similar-items-strip', () => ({ default: Empty }));
 vi.mock('@/features/listings/components/more-from-seller-strip', () => ({ default: Empty }));
 vi.mock('@/features/cart/components/add-to-cart-button', () => ({ default: Empty }));
+vi.mock('@/features/listings/components/sticky-buy-bar', () => ({ default: Empty }));
 vi.mock('@/features/watchlist/components/watch-button', () => ({ default: Empty }));
 vi.mock('@/features/messaging/components/offer-sheet', () => ({
-  default: ({ isOpen }: { isOpen: boolean }) =>
-    isOpen ? <div role="dialog" aria-label="Make an offer sheet" /> : null,
+  default: ({ isOpen, listingImageUrl }: { isOpen: boolean; listingImageUrl?: string | null }) =>
+    isOpen ? (
+      <div role="dialog" aria-label="Make an Offer sheet" data-photo={listingImageUrl ?? ''} />
+    ) : null,
 }));
+
+const COVER_PHOTO =
+  'http://127.0.0.1:54321/storage/v1/object/public/listing-images/seller-1/l-1/cover.webp';
 
 const listing = {
   id: 'l-1',
@@ -65,6 +73,7 @@ const listing = {
   condition: 'like_new',
   attributes: {},
   listing_photos: [],
+  cover_photo_url: COVER_PHOTO,
   description: null,
   brand: null,
   model: null,
@@ -95,9 +104,9 @@ beforeEach(() => {
 });
 
 describe('ListingDetail member actions before the session is known', () => {
-  it('Make an offer from a signed-in member opens the offer sheet, never the sign-in sheet', async () => {
+  it('Make an Offer from a signed-in member opens the offer sheet, never the sign-in sheet', async () => {
     const { rerender } = renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Make an offer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make an Offer' }));
     expect(useAuthModalStore.getState().modal).toBeNull();
 
     authState.isLoading = false;
@@ -112,12 +121,14 @@ describe('ListingDetail member actions before the session is known', () => {
 
     expect(useAuthModalStore.getState().modal).toBeNull();
     // The sheet's code loads on demand (next/dynamic), so it appears a tick after the tap.
-    expect(await screen.findByRole('dialog', { name: 'Make an offer sheet' })).toBeInTheDocument();
+    const sheet = await screen.findByRole('dialog', { name: 'Make an Offer sheet' });
+    // The sheet is handed the listing's cover photo, so it can show it beside the title.
+    expect(sheet).toHaveAttribute('data-photo', COVER_PHOTO);
   });
 
-  it('Message seller from a signed-in member opens the conversation, never the sign-in sheet', () => {
+  it('Message Seller from a signed-in member opens the conversation, never the sign-in sheet', () => {
     const { rerender } = renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Message seller' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Message Seller' }));
     expect(useAuthModalStore.getState().modal).toBeNull();
     expect(createThread).not.toHaveBeenCalled();
 
@@ -138,9 +149,9 @@ describe('ListingDetail member actions before the session is known', () => {
     );
   });
 
-  it('Make an offer from a visitor who turns out to be a guest opens the offer gate once', () => {
+  it('Make an Offer from a visitor who turns out to be a guest opens the offer gate once', () => {
     const { rerender } = renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Make an offer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Make an Offer' }));
 
     authState.isLoading = false;
     rerender(
@@ -155,13 +166,13 @@ describe('ListingDetail member actions before the session is known', () => {
     expect(s.modal).toBe('login');
     expect(s.reason).toBe('make-offer');
     expect(s.subject).toBe('Shimano Stella 4000');
-    expect(screen.queryByRole('dialog', { name: 'Make an offer sheet' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Make an Offer sheet' })).toBeNull();
   });
 
   it('a known guest is gated immediately', () => {
     authState.isLoading = false;
     renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Message seller' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Message Seller' }));
     const s = useAuthModalStore.getState();
     expect(s.modal).toBe('login');
     expect(s.reason).toBe('message-seller');
@@ -187,7 +198,7 @@ describe('ListingDetail: a tap made before the page is interactive', () => {
     document.body.appendChild(container);
 
     // The server paint: nothing inert, so the tap lands, and it is marked as taken.
-    const offer = screen.getByRole('button', { name: 'Make an offer' });
+    const offer = screen.getByRole('button', { name: 'Make an Offer' });
     expect(container.querySelector('[inert]')).toBeNull();
     fireEvent.click(offer);
     expect(offer).toHaveAttribute('data-early-pressed', 'true');
@@ -197,8 +208,8 @@ describe('ListingDetail: a tap made before the page is interactive', () => {
     authState.user = { id: 'buyer-1' };
     render(page, { container, hydrate: true });
     expect(useAuthModalStore.getState().modal).toBeNull();
-    expect(await screen.findByRole('dialog', { name: 'Make an offer sheet' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Make an offer' })).not.toHaveAttribute(
+    expect(await screen.findByRole('dialog', { name: 'Make an Offer sheet' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Make an Offer' })).not.toHaveAttribute(
       'data-early-action',
     );
     container.remove();

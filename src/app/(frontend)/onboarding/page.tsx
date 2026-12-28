@@ -3,7 +3,7 @@ import OnboardingWizard from '@/features/members/components/onboarding/onboardin
 import styles from './onboarding.module.scss';
 
 export const metadata: Metadata = {
-  title: 'Set up your profile',
+  title: 'Set Up Your Profile',
 };
 
 export default function OnboardingPage() {

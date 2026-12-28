@@ -8,8 +8,8 @@ import Button from '@/components/controls/button';
 import useOnboardingStore from '@/features/members/stores/onboarding-store';
 import type { OnboardingIntent } from '@/features/members/types/onboarding';
 
+import StepShell from '@/features/members/components/onboarding/step-shell';
 import optionCard from '@/features/members/components/option-card/option-card.module.scss';
-import styles from './step-intent.module.scss';
 
 const INTENT_OPTIONS: {
   value: OnboardingIntent;
@@ -20,13 +20,13 @@ const INTENT_OPTIONS: {
   {
     value: 'buyer',
     icon: <HiShoppingBag aria-hidden="true" />,
-    title: "I'm here to buy",
+    title: "I'm Here to Buy",
     description: 'Browse and purchase fishing gear from other anglers.',
   },
   {
     value: 'seller',
     icon: <HiCurrencyDollar aria-hidden="true" />,
-    title: 'I want to buy and sell',
+    title: 'I Want to Buy and Sell',
     description: 'List your gear for sale and shop from others.',
   },
 ];
@@ -73,22 +73,19 @@ export default function StepIntent() {
   };
 
   return (
-    <form className={styles.container} onSubmit={handleSubmit} noValidate>
-      <div className={styles.header}>
-        <button type="button" className={optionCard.back} onClick={prevStep}>
-          Back
-        </button>
-      </div>
-
-      <div className={styles.stepHeader}>
-        <h2 className={styles.stepTitle}>How do you plan to use Nessi?</h2>
-        <p className={styles.stepSubtitle}>
-          You can always change this later in your account settings.
-        </p>
-      </div>
-
+    <StepShell
+      title="How do you plan to use Nessi?"
+      subtitle="You can change this any time in your account settings."
+      onBack={prevStep}
+      onSubmit={handleSubmit}
+      footer={
+        <Button type="submit" fullWidth disabled={!selected}>
+          Next
+        </Button>
+      }
+    >
       <div
-        className={`${optionCard.cards} ${styles.cards}`}
+        className={optionCard.cards}
         role="radiogroup"
         aria-label="How do you plan to use Nessi?"
       >
@@ -114,12 +111,6 @@ export default function StepIntent() {
           );
         })}
       </div>
-
-      <div className={styles.footer}>
-        <Button type="submit" fullWidth disabled={!selected}>
-          Next
-        </Button>
-      </div>
-    </form>
+    </StepShell>
   );
 }

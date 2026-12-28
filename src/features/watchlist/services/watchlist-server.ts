@@ -78,7 +78,8 @@ export async function getWatchedListingsServer(userId: string): Promise<WatchedL
     .from('watchers')
     .select('watched_at, listings(*, listing_photos(*))')
     .eq('user_id', userId)
-    .order('watched_at', { ascending: false });
+    .order('watched_at', { ascending: false })
+    .order('position', { referencedTable: 'listings.listing_photos', ascending: true });
 
   if (error) {
     throw new Error(`Couldn’t get watched listings: ${error.message}`);

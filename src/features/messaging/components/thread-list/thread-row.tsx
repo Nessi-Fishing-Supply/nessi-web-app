@@ -41,6 +41,11 @@ function relativeLabel(dateStr: string): string | null {
   return null;
 }
 
+/**
+ * One conversation in the inbox, on one grid: the avatar, then three lines that share a left
+ * edge (who, what it is about, the latest message), with the time on the first line's right and
+ * the unread dot on the last line's right.
+ */
 export default function ThreadRow({ thread, currentUserId, isActive, basePath }: ThreadRowProps) {
   const other = thread.participants.find((p) => p.member.id !== currentUserId);
 
@@ -55,35 +60,37 @@ export default function ThreadRow({ thread, currentUserId, isActive, basePath }:
   const isUnread = thread.my_unread_count > 0;
   const otherIsOnline = isOnline(other?.member.last_seen_at ?? null);
   const href = basePath ? `${basePath}/${thread.id}` : `/dashboard/messages/${thread.id}`;
+  const rowClassName = [styles.row, isActive && styles.active, isUnread && styles.unread]
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <IntentLink href={href} className={`${styles.row}${isActive ? ` ${styles.active}` : ''}`}>
+    <IntentLink href={href} className={rowClassName} aria-current={isActive ? 'page' : undefined}>
       <div className={styles.avatarWrap}>
-        <Avatar name={displayName} imageUrl={displayAvatar} size="md" isOnline={otherIsOnline} />
+        <Avatar name={displayName} imageUrl={displayAvatar} size="lg" isOnline={otherIsOnline} />
       </div>
       <div className={styles.content}>
-        <div className={styles.header}>
-          <span className={`${styles.name}${isUnread ? ` ${styles.unread}` : ''}`}>
-            {displayName}
-          </span>
-          <TypeBadge type={thread.type} />
+        <div className={styles.line}>
+          <span className={styles.name}>{displayName}</span>
+          {/* A conversation with no listing is a person-to-person one: it needs no label. */}
+          {thread.type !== 'direct' && <TypeBadge type={thread.type} />}
+          <span className={styles.timestamp}>{formatRelativeTime(thread.last_message_at)}</span>
         </div>
         {thread.listing && <p className={styles.listingTitle}>{thread.listing.title}</p>}
-        <p className={styles.preview}>
-          {thread.last_message_preview === IMAGE_MESSAGE_PREVIEW && (
-            <HiCamera aria-hidden="true" className={styles.previewIcon} />
+        <div className={styles.line}>
+          <p className={styles.preview}>
+            {thread.last_message_preview === IMAGE_MESSAGE_PREVIEW && (
+              <HiCamera aria-hidden="true" className={styles.previewIcon} />
+            )}
+            {thread.last_message_preview ?? ''}
+          </p>
+          {isUnread && (
+            <>
+              <span className={styles.dot} aria-hidden="true" />
+              <span className="sr-only">Unread</span>
+            </>
           )}
-          {thread.last_message_preview ?? ''}
-        </p>
-      </div>
-      <div className={styles.meta}>
-        <span className={styles.timestamp}>{formatRelativeTime(thread.last_message_at)}</span>
-        {isUnread && (
-          <>
-            <span className={styles.dot} aria-hidden="true" />
-            <span className="sr-only">Unread</span>
-          </>
-        )}
+        </div>
       </div>
     </IntentLink>
   );

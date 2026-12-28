@@ -31,7 +31,7 @@ export function newMessage({
     : '';
 
   const body = `
-    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">New message from ${safeSender}</h2>
+    <h2 style="margin: 0 0 16px; color: #111827; font-size: 20px; font-weight: 700; line-height: 1.3;">New Message from ${safeSender}</h2>
     ${shopContext}
     <p style="margin: 0 0 24px; color: #374151; font-size: 16px; line-height: 1.6;">
       ${safePreview}
@@ -41,7 +41,7 @@ export function newMessage({
       <tr>
         <td style="border-radius: 6px; background-color: #2563eb;">
           <a href="${threadUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; color: #ffffff; font-size: 15px; font-weight: 600; text-decoration: none; border-radius: 6px; background-color: #2563eb;">
-            View message
+            View Message
           </a>
         </td>
       </tr>

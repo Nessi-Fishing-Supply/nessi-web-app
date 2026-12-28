@@ -1,7 +1,23 @@
 @use '@/styles/ds' as *;
 
+// A photo wide enough for the full-size heart and the hover arrows (see `.card`).
+@mixin roomy-photo {
+  --card-heart: var(--min-touch-target);
+  --card-heart-icon: var(--size-icon-400);
+  --card-arrows: grid;
+}
+
 .card {
   @include stack(var(--spacing-200));
+
+  /* What the photo carries, by how wide it is. Under about 170px (two-up on a phone, and a
+     scroll strip's 136 to 157px photos right up to xl) the heart is a 32px disc and there are
+     no arrows: two arrows and a 44px heart covered most of a 136px photo, and a tablet shows
+     them without waiting for a hover. From md (xl in a strip) the photo is 190px or more, so
+     the heart is 44px and the arrows come with the pointer. */
+  --card-heart: var(--spacing-700);
+  --card-heart-icon: var(--size-icon-200);
+  --card-arrows: none;
 
   position: relative;
   width: 100%;
@@ -16,12 +32,42 @@
   @include breakpoint(md) {
     gap: var(--spacing-400);
     padding: var(--spacing-300);
+
+    &:not([data-layout='strip']) {
+      @include roomy-photo;
+    }
   }
 
-  // No shadow and no lift: the DS card has "No white background. No border. No shadow." It used
-  // to take --shadow-500 (the MODAL elevation) on hover and whenever anything inside had focus,
-  // drawing a phantom box around a card with no surface. Hover now zooms the photo inside its
-  // frame and underlines the title (both below), pure CSS and pointer-only.
+  @include breakpoint(xl) {
+    &[data-layout='strip'] {
+      @include roomy-photo;
+    }
+  }
+
+  /* At rest the card is the DS's: "No white background. No border. No shadow." Under the pointer
+     it becomes one object (owner decision, test/home-wide-1800, after Reverb's card): the card
+     elevation, --shadow-200, on the card's own radius, over a --surface-raised fill. The fill is
+     what makes it a card and not a glow: this root has no ground of its own, and a shadow around
+     nothing is the phantom box the old --shadow-500 hover drew. Both sit inside the padding the
+     card already has, so nothing moves, and nothing scales (the photo's hover zoom was removed
+     in the same decision). It departs from `interactive-lift`'s "never on a photo card", and
+     skips that mixin's pressed step, which would dip the whole card on every arrow press.
+
+     Keyboard focus anywhere inside lifts it the same way; `:has(:focus-visible)`, not
+     `:focus-within`, so a clicked badge or heart does not leave the card raised. The title
+     link's ring above is an outline and is untouched. Hover also shows the photo arrows and
+     underlines the title (both below). */
+  @include motion(surface);
+
+  @include hover {
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-200);
+  }
+
+  &:has(:focus-visible) {
+    background-color: var(--surface-raised);
+    box-shadow: var(--shadow-200);
+  }
 }
 
 .carousel {
@@ -67,52 +113,42 @@
     z-index: var(--z-local-3);
   }
 
-  /* 32px on a phone, where a 44px disc covered a third of a two-up photo; 44px from md up. The
-     tap target stays 44px either way: the ::after grows the hit area past the visible disc by
-     6px on every side. */
+  /* 32px or 44px by the photo's width (`--card-heart`, set on `.card`). The tap target is 44px
+     either way: the ::after grows the hit area past a 32px disc by 6px on every side, and by
+     nothing past a 44px one. */
   .watchButton {
     position: absolute;
     top: var(--spacing-200);
     right: var(--spacing-200);
     z-index: var(--z-local-3);
-    width: var(--spacing-700);
-    height: var(--spacing-700);
+    width: var(--card-heart);
+    height: var(--card-heart);
 
     svg {
-      width: var(--size-icon-200);
-      height: var(--size-icon-200);
+      width: var(--card-heart-icon);
+      height: var(--card-heart-icon);
     }
 
     &::after {
       content: '';
       position: absolute;
-      inset: calc((var(--min-touch-target) - var(--spacing-700)) / -2);
-    }
-
-    @include breakpoint(md) {
-      width: var(--min-touch-target);
-      height: var(--min-touch-target);
-
-      svg {
-        width: var(--size-icon-400);
-        height: var(--size-icon-400);
-      }
-
-      &::after {
-        content: none;
-      }
+      inset: calc((var(--min-touch-target) - var(--card-heart)) / -2);
     }
   }
+
+  // The strip's keyboard ring, drawn on the frame's own overlay: the strip's outline sat under
+  // its slides, so focus on the photos showed nothing. Two-tone, for any photograph.
+  &:has(.photos:focus-visible)::after {
+    @include ring-on-photo(inset);
+  }
+}
+
+.photo {
+  object-fit: cover;
 }
 
 // Above the title's stretched ::after, or the overlay swallows the touch-drag and the strip cannot
 // be swiped at all. This is the whole reason the layering is explicit.
-
-.photo {
-  object-fit: cover;
-
-  @include media-zoom('.card', '.titleLink');
-}
 
 .photos {
   @include scroll-row($gap: 0);
@@ -122,20 +158,53 @@
   height: 100%;
   overscroll-behavior-x: contain;
 
-  // The frame clips anything outside it, so the keyboard ring is drawn just inside the edge.
-  &:focus-visible {
-    outline-offset: calc(var(--focus-ring-offset) * -1);
-  }
+  // Drawn by `.carousel::after`, above the slides.
+  @include focus-ring-handed-off;
 }
 
 .slide {
   position: relative;
-
-  // Clips the zoomed photo, so the scale never adds scrollable overflow to the strip.
-  overflow: hidden;
   flex: 0 0 100%;
   height: 100%;
   scroll-snap-align: center;
+}
+
+/* Previous / next over the photo: the listing gallery's arrow (photo-gallery.module.scss), so the
+   two read as one control. A 32px parchment disc with a hairline and the card elevation,
+   centered on the photo's height and inset from its edge. Above the strip (2) and the title's
+   stretched ::after (1), so a press scrolls and never opens the listing. Hidden where the photo
+   is too small for it (`--card-arrows` on `.card`) and the strip is swiped; otherwise it
+   appears while the card is hovered (and stays shown where there is no hover to wait for, a
+   tablet). */
+.arrow {
+  position: absolute;
+  top: 50%;
+  z-index: var(--z-local-3);
+  display: var(--card-arrows);
+  place-items: center;
+  width: var(--spacing-700);
+  height: var(--spacing-700);
+  padding: 0;
+  font-size: var(--font-size-900);
+  color: var(--text-primary);
+  cursor: pointer;
+  background-color: var(--surface-overlay);
+  border: var(--hairline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-200);
+  transform: translateY(-50%);
+
+  @include interactive-surface(var(--surface-overlay));
+  @include motion(surface, opacity);
+  @include reveal('.card');
+}
+
+.arrowPrev {
+  left: var(--spacing-200);
+}
+
+.arrowNext {
+  right: var(--spacing-200);
 }
 
 .contentWrapper {
@@ -151,6 +220,13 @@
 
     @include breakpoint(md) {
       font-size: var(--font-size-500);
+    }
+
+    // test/home-wide-1800: Home's grid cards are the largest on the site, so the title steps up.
+    @include breakpoint(xl) {
+      .card[data-layout='homeGrid'] & {
+        font-size: var(--font-size-600);
+      }
     }
   }
 
@@ -200,20 +276,17 @@
 
     @include link-underline;
 
-    /* A 32px band over the name — 4px up into the 8px gap, 12px down through the card's own
-       padding — where the rest of the app's floor is 44. Measured, the bare link was 93x17.
+    /* The app's 44px floor on a phone (accessibility audit, 2026-12-28; it was a 32px band, and
+       the bare link measured 93x17). Nothing visible moves: the target is the mixin's ::after.
+       It is not centered on the name. It goes up through the 8px gap and stops there, so it
+       never takes a tap meant for the title, the card's primary link, and the rest goes down,
+       over the shipping line or the card's own padding. It stays over the name's own width
+       (44px at least), never the full column, so the card's lower half still opens the listing. */
+    @include touch-target;
 
-       44 is deliberately NOT the target here, and this is a recorded deviation
-       (docs/design/v1/components/exceptions.md). The card's primary action is the listing, and
-       the whole card is that target via the title's stretched ::after. A 44px band across a
-       109px compact card is a fifth of its area handed to a secondary link: someone aiming at
-       the card's lower half would land on the seller's profile instead of the gear. It stays
-       over the name's own width for the same reason, never the full column. 32px clears WCAG
-       2.2 AA's actual 24px minimum with room to spare. */
     &::after {
-      content: '';
-      position: absolute;
-      inset: calc(var(--spacing-100) * -1) 0 calc(var(--spacing-300) * -1);
+      inset-block: calc(var(--spacing-200) * -1)
+        calc(100% + var(--spacing-200) - var(--min-touch-target));
     }
 
     // A fine pointer does not need the slop, and the hover underline already marks the target.

@@ -1,0 +1,19 @@
+@use '@/styles/ds' as *;
+
+// The section title's own line box (the zero-width space gives it the title's height), with the
+// header's margin under it, so the grid below starts where it will.
+.head {
+  @include section-title;
+  @include cluster(null);
+
+  margin-bottom: var(--spacing-500);
+
+  &::before {
+    content: '\200b';
+  }
+}
+
+.heroPlate {
+  height: var(--height-hero);
+  background-color: var(--surface-nav);
+}

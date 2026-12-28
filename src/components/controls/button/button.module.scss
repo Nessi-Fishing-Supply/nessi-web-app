@@ -43,6 +43,10 @@
   // keeps full opacity so the spinner stays visible. aria-busy separates the two states: a busy
   // button keeps pointer events, so `cursor: wait` below can actually paint. The `:not` guard stays
   // so a button that is both disabled and loading still shows the spinner undimmed.
+  // A disabled link button is an `<a aria-disabled>` with no href, which `:disabled` never
+  // matches: it rendered at full strength beside a dimmed `<button>`. It takes the same treatment
+  // by attribute; a busy link carries aria-busy as well and stays undimmed.
+  &[aria-disabled='true']:not([aria-busy='true']),
   &:disabled:not([aria-busy='true']) {
     opacity: var(--opacity-disabled);
     pointer-events: none;

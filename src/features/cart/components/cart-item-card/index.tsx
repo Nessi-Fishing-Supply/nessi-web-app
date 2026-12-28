@@ -2,6 +2,7 @@
 
 import Photo from '@/components/media/photo';
 import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import { coverFocus, photoFocus } from '@/features/listings/utils/photo-focus';
 import IntentLink from '@/components/navigation/intent-link';
 import { HiOutlineLocationMarker, HiOutlineX } from 'react-icons/hi';
 
@@ -46,10 +47,13 @@ export default function CartItemCard({
   const offers = getFulfillmentOptions(listing);
   const method = resolveFulfillment(listing, item.fulfillment_method);
   const place = pickupLocationLabel(listing);
-  const pickupText = place ? `Local pickup in ${place}` : 'Local pickup';
+  const pickupText = place ? `Local Pickup in ${place}` : 'Local Pickup';
   const choiceName = `fulfillment-${item.id}`;
 
   const thumbnailUrl = listing.cover_photo_url ?? listing.listing_photos[0]?.image_url ?? null;
+  const focus = listing.cover_photo_url
+    ? coverFocus(listing)
+    : photoFocus(listing.listing_photos[0]);
   const href = `/listing/${item.listing_id}`;
 
   const offerPrice = item.offer_price_cents ?? null;
@@ -69,9 +73,10 @@ export default function CartItemCard({
         {thumbnailUrl ? (
           <Photo
             {...listingThumbnail(thumbnailUrl)!}
+            focus={focus}
             alt=""
             fill
-            sizes="80px"
+            sizes="(max-width: 1279px) 80px, 120px"
             style={{ objectFit: 'cover' }}
           />
         ) : (
@@ -106,7 +111,7 @@ export default function CartItemCard({
 
         {offerPrice != null && (
           <div className={styles.heldNotice}>
-            <Pill color="success">Offer price</Pill>
+            <Pill color="success">Offer Price</Pill>
             {item.quantity > 1 && (
               <span className={styles.heldText}>For one; the rest at the listed price.</span>
             )}
@@ -115,7 +120,7 @@ export default function CartItemCard({
 
         {hasPriceChanged && (
           <div className={styles.priceChangedNotice}>
-            <Pill color="warning">Price changed</Pill>
+            <Pill color="warning">Price Changed</Pill>
           </div>
         )}
 
@@ -161,7 +166,7 @@ export default function CartItemCard({
                   onChange={() => onFulfillmentChange(option)}
                   className={styles.fulfillmentInput}
                 />
-                {option === 'shipping' ? 'Ship it' : pickupText}
+                {option === 'shipping' ? 'Ship It' : pickupText}
               </label>
             ))}
           </div>
@@ -170,8 +175,8 @@ export default function CartItemCard({
             <HiOutlineLocationMarker aria-hidden="true" />
             {/* Never lowercase the whole phrase: it lowercased the place ("cedar key, fl"). */}
             {offers.ships
-              ? `Ships, or local pickup${place ? ` in ${place}` : ''}`
-              : `${pickupText} only`}
+              ? `Ships, or Local Pickup${place ? ` in ${place}` : ''}`
+              : `${pickupText} Only`}
           </p>
         ) : null}
 

@@ -18,14 +18,17 @@ export interface PrimaryNavProps {
 
 /**
  * The lg+ text row of the brand TopBar: the same TabItem[] as the BottomTabBar
- * (gating/active logic lives in useTabItems). Hidden below lg
+ * (gating/active logic lives in useTabItems), less Home: the logo right beside this row already
+ * goes there. The phone's bottom bar keeps its Home tab. Hidden below lg
  * with display:none so exactly one "Primary" navigation is exposed per viewport.
  */
 export default function PrimaryNav({ items, sell, className }: PrimaryNavProps) {
+  const links = items.filter((item) => item.id !== 'home');
+
   return (
     <nav aria-label="Primary" className={`${styles.nav} ${className ?? ''}`}>
       <ul className={styles.list}>
-        {items.map((item) => (
+        {links.map((item) => (
           <li key={item.id} className={styles.item}>
             <TabBarItem item={item} variant="row" />
           </li>

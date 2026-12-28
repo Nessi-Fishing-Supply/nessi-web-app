@@ -85,7 +85,7 @@ describe('ToastProvider', () => {
               type: 'success',
               message: 'Added to cart',
               description: 'Reel',
-              action: { label: 'View cart', href: '/cart' },
+              action: { label: 'View Cart', href: '/cart' },
             })
           }
         >
@@ -104,9 +104,9 @@ describe('ToastProvider', () => {
     expect(screen.getByText(/Alt\+T/)).toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 't', code: 'KeyT', altKey: true });
-    expect(screen.getByRole('link', { name: 'View cart' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'View Cart' })).toHaveFocus();
 
-    fireEvent.keyDown(screen.getByRole('link', { name: 'View cart' }), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('link', { name: 'View Cart' }), { key: 'Escape' });
     expect(screen.queryByText('Added to cart')).not.toBeInTheDocument();
     expect(add).toHaveFocus();
   });
@@ -163,7 +163,7 @@ describe('ToastProvider', () => {
     click('show first');
     click('show second');
 
-    const closeButtons = screen.getAllByRole('button', { name: 'Dismiss notification' });
+    const closeButtons = screen.getAllByRole('button', { name: 'Dismiss Notification' });
     expect(closeButtons).toHaveLength(2);
     fireEvent.click(closeButtons[0]);
 
@@ -242,7 +242,7 @@ describe('ToastProvider', () => {
             open dialog
           </button>
           <Trigger label="add to cart" message="Added to cart" />
-          <Modal isOpen={open} onClose={() => setOpen(false)} ariaLabel="Sign in to check out">
+          <Modal isOpen={open} onClose={() => setOpen(false)} ariaLabel="Sign In to Check Out">
             <Trigger label="fail" message="Sign-in failed" type="error" />
             <Trigger label="note" message="Address added" />
             <button type="button" onClick={() => setOpen(false)}>
@@ -261,14 +261,14 @@ describe('ToastProvider', () => {
       );
       click('open dialog');
       click('fail');
-      const close = screen.getByRole('button', { name: 'Dismiss notification' });
+      const close = screen.getByRole('button', { name: 'Dismiss Notification' });
       fireEvent.pointerDown(close, { pointerType: 'touch' });
       fireEvent.mouseDown(close);
       fireEvent.mouseUp(close);
       fireEvent.click(close);
 
       expect(screen.queryByText('Sign-in failed')).not.toBeInTheDocument();
-      expect(screen.getByRole('dialog', { name: 'Sign in to check out' })).toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'Sign In to Check Out' })).toBeInTheDocument();
     });
 
     it('a press on the page behind still closes the dialog (the exemption is only the toast)', () => {
@@ -297,7 +297,7 @@ describe('ToastProvider', () => {
       expect(screen.getByText('Added to cart')).toBeInTheDocument();
       // Alt+T does not reach a held toast: it would pull focus out of the dialog.
       fireEvent.keyDown(document, { key: 't', code: 'KeyT', altKey: true });
-      expect(screen.queryByRole('button', { name: 'Dismiss notification' })).not.toHaveFocus();
+      expect(screen.queryByRole('button', { name: 'Dismiss Notification' })).not.toHaveFocus();
 
       click('done');
       act(() => vi.advanceTimersByTime(TOAST_DURATIONS.success - 1));
@@ -317,8 +317,8 @@ describe('ToastProvider', () => {
       click('note');
       // Reachable (not held) and counting down while the dialog stays open.
       fireEvent.keyDown(document, { key: 't', code: 'KeyT', altKey: true });
-      expect(screen.getByRole('button', { name: 'Dismiss notification' })).toHaveFocus();
-      fireEvent.blur(screen.getByRole('button', { name: 'Dismiss notification' }));
+      expect(screen.getByRole('button', { name: 'Dismiss Notification' })).toHaveFocus();
+      fireEvent.blur(screen.getByRole('button', { name: 'Dismiss Notification' }));
       act(() => screen.getByRole('button', { name: 'done' }).focus());
       act(() => vi.advanceTimersByTime(TOAST_DURATIONS.success));
       expect(screen.queryByText('Address added')).not.toBeInTheDocument();
@@ -405,7 +405,7 @@ describe('page-top banners', () => {
       return (
         <>
           <div data-page-top-banner="">
-            Finish setting up your profile <button type="button">Continue setup</button>
+            Finish Setting Up Your Profile <button type="button">Continue Setup</button>
           </div>
           <button
             type="button"
@@ -434,7 +434,7 @@ describe('page-top banners', () => {
       const { showToast } = useToast();
       return (
         <>
-          <div data-page-top-banner="">Draft for review</div>
+          <div data-page-top-banner="">Draft for Review</div>
           <button
             type="button"
             onClick={() => showToast({ type: 'success', message: 'Saved', description: '' })}

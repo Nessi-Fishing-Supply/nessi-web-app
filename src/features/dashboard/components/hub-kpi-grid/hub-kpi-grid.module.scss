@@ -4,6 +4,10 @@
   @include stack(var(--spacing-300));
 }
 
+// Two across on a phone, four across on a tablet (one 720px column). From lg the hub is two
+// columns and this one is 400 to 650px wide: four tiles across clipped "$487.60" at 1024 and
+// crowded it at 1440, so it is two by two there, on the same two columns as the quick actions
+// beneath it.
 .grid {
   @include list-reset;
 
@@ -14,6 +18,10 @@
   @include breakpoint(md) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--spacing-400);
+  }
+
+  @include breakpoint(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

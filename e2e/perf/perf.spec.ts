@@ -62,7 +62,8 @@ const PAGES: KeyPage[] = [
   {
     name: 'category',
     path: '/category/reels',
-    lcp: { kind: 'selector', selector: '[data-lcp="category-hero"]' },
+    // The header's photo is a small frame beside the title; the first card is the LCP.
+    lcp: { kind: 'selector', selector: '[data-lcp="card-photo"]' },
   },
   {
     // A seeded active listing with photos (audit-density seed): gallery photo 1 is the LCP.

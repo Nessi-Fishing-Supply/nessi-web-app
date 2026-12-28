@@ -12,17 +12,32 @@
   margin-bottom: var(--spacing-400);
 }
 
+.listingThumb {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--size-thumb-sm);
+  height: var(--size-thumb-sm);
+  border-radius: var(--radius-300);
+  overflow: hidden;
+  background-color: var(--surface-sunken);
+}
+
+.listingText {
+  @include stack(var(--spacing-50));
+
+  min-width: 0;
+}
+
 .listingTitle {
   margin: 0;
-  font-size: var(--font-size-500);
+  font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   line-height: var(--line-height-200);
   color: var(--text-primary);
 }
 
-// The quieter neutral-600 was 3.95:1 on the sheet's --surface-raised ground.
 .listingPrice {
-  @include meta-text(var(--font-size-400));
+  @include meta-text(var(--font-size-500));
 
   margin: 0;
 }
@@ -30,7 +45,7 @@
 .inputGroup {
   @include stack(var(--spacing-100));
 
-  margin-bottom: var(--spacing-400);
+  margin-bottom: var(--spacing-300);
 }
 
 .inputLabel {
@@ -39,16 +54,22 @@
   color: var(--text-primary);
 }
 
+// The amount and its "$" share one size: 16px on a phone (iPhone Safari zooms the page when a
+// smaller field takes focus), 15px from md.
 .inputWrapper {
   @include cluster(null);
 
   position: relative;
+  font-size: var(--font-size-750);
+
+  @include breakpoint(md) {
+    font-size: var(--font-size-700);
+  }
 }
 
 .currencySymbol {
   position: absolute;
   left: var(--spacing-300);
-  font-size: var(--font-size-700);
   font-weight: var(--font-weight-600);
   color: var(--text-secondary);
   pointer-events: none;
@@ -64,7 +85,7 @@
   // Lighter than the sheet it sits on, so the field reads as a well rather than as flat sheet.
   background-color: var(--surface-overlay);
   color: var(--text-primary);
-  font-size: var(--font-size-700);
+  font-size: inherit;
   font-weight: var(--font-weight-600);
 
   // Hover darkens the border one step. (The old transition named a property in front of a
@@ -98,27 +119,67 @@
   @include text-error(var(--font-size-400));
 }
 
-.feeBreakdown {
-  @include stack(var(--spacing-200));
+// What the amount means, under the field: the same slot the error takes.
+.inputHelp {
+  @include meta-text(var(--font-size-400));
 
-  // --surface-raised would land 1.000:1 on the sheet and the card would disappear; --surface-page
-  // keeps the one-step separation the card had against the centered modal's --surface-overlay.
-  @include surface-card(var(--surface-page), $padding: var(--spacing-300));
+  margin: 0;
+}
 
+// One-tap amounts: equal tiles on one row. The chosen one takes the selected ring and the brand
+// wash, the same selected look as an option card.
+.suggestions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--spacing-200);
   margin-bottom: var(--spacing-400);
 }
 
-.feeRow {
-  @include section-header(null);
-  @include meta-text(var(--font-size-500));
+.suggestion {
+  @include button-reset;
+  @include stack(var(--spacing-50));
+
+  align-items: center;
+  min-height: var(--min-touch-target);
+  padding: var(--spacing-200) var(--spacing-100);
+  border: var(--hairline);
+  border-radius: var(--radius-control);
+  background-color: var(--surface-overlay);
+
+  @include interactive-surface(var(--surface-overlay), '[aria-pressed="true"]');
+
+  &[aria-pressed='true'] {
+    border-color: var(--border-selected);
+    background-color: var(--surface-brand-soft);
+    box-shadow: var(--ring-selected);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+  }
 }
 
-.feeRowTotal {
-  @include hairline(top);
-
-  padding-top: var(--spacing-200);
+.suggestionAmount {
+  font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   color: var(--text-primary);
+}
+
+.suggestionNote {
+  @include meta-text(var(--font-size-300));
+}
+
+.terms {
+  @include meta-text(var(--font-size-400));
+
+  margin: 0 0 var(--spacing-400);
 }
 
 // The sheet body has no bottom gutter of its own — its content owns it, plus the home indicator.

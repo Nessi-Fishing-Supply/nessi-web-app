@@ -12,9 +12,15 @@
 
   background: var(--surface-page);
 
+  /* One frame with the top bar: both read the page measure, so the bar's wordmark and its Sell
+     button stand at the same edges as this frame, the wordmark over the navigation's icons and
+     Sell over the page's right edge. */
   @include breakpoint(lg) {
     flex-direction: row;
+    width: 100%;
+    max-width: var(--width-page-max);
     min-height: calc(100dvh - var(--shell-top-inset));
+    margin-inline: auto;
   }
 }
 

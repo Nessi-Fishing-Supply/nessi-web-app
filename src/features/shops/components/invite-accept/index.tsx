@@ -6,6 +6,7 @@ import { useAuth } from '@/features/auth/context';
 import { useAcceptInvite } from '@/features/shops/hooks/use-shop-invites';
 import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
+import InlineBanner from '@/components/indicators/inline-banner';
 import Skeleton, { SkeletonGroup } from '@/components/indicators/skeleton';
 import { useToast } from '@/components/indicators/toast/context';
 import type { InvitePageData } from '@/features/shops/types/invite';
@@ -33,7 +34,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       onSuccess: (data) => {
         showToast({
           type: 'success',
-          message: `You've joined ${data.shopName}`,
+          message: `You've Joined ${data.shopName}`,
           description: 'You now have access to this shop.',
         });
         router.push('/dashboard');
@@ -60,7 +61,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.errorState}>
-            <h1 className={styles.errorTitle}>Invitation expired</h1>
+            <h1 className={styles.errorTitle}>Invitation Expired</h1>
             <p className={styles.errorMessage}>
               This invitation has expired. Ask the shop owner to send a new one.
             </p>
@@ -75,7 +76,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.errorState}>
-            <h1 className={styles.errorTitle}>Already accepted</h1>
+            <h1 className={styles.errorTitle}>Already Accepted</h1>
             <p className={styles.errorMessage}>This invitation has already been accepted.</p>
           </div>
         </div>
@@ -88,7 +89,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
       <div className={styles.page}>
         <div className={styles.card}>
           <div className={styles.errorState}>
-            <h1 className={styles.errorTitle}>Invitation revoked</h1>
+            <h1 className={styles.errorTitle}>Invitation Revoked</h1>
             <p className={styles.errorMessage}>This invitation has been revoked.</p>
           </div>
         </div>
@@ -116,11 +117,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
           <p className={styles.expiry}>Expires {expiryDate}</p>
         </div>
 
-        {apiError && (
-          <div role="alert" aria-live="assertive" className={styles.apiError}>
-            {apiError}
-          </div>
-        )}
+        {apiError && <InlineBanner variant="error" title={apiError} className={styles.apiError} />}
 
         {authLoading ? (
           <SkeletonGroup label="Checking your sign-in" className={styles.actionSkeleton}>
@@ -128,7 +125,7 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
           </SkeletonGroup>
         ) : isAuthenticated ? (
           <Button onClick={handleAccept} loading={acceptMutation.isPending} fullWidth>
-            Accept invitation
+            Accept Invitation
           </Button>
         ) : (
           <div className={styles.unauthState}>
@@ -141,10 +138,10 @@ export function InviteAccept({ invite, isAuthenticated: serverAuth }: Props) {
               }
               fullWidth
             >
-              Create an account
+              Create an Account
             </Button>
             <Button onClick={() => router.push('?login=true')} variant="dark" outline fullWidth>
-              Sign in
+              Sign In
             </Button>
           </div>
         )}

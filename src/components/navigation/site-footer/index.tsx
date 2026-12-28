@@ -20,7 +20,8 @@ const SHOP_LINKS: FooterLink[] = [
   { href: '/category/flies', label: 'Flies' },
   { href: '/category/tackle', label: 'Tackle' },
   { href: '/category/apparel', label: 'Apparel' },
-  { href: '/search', label: 'Browse all gear' },
+  { href: '/search', label: 'Browse All Gear' },
+  { href: '/shops', label: 'Shops on Nessi' },
 ];
 
 /**
@@ -30,16 +31,16 @@ const SHOP_LINKS: FooterLink[] = [
  *
  * The first one shares a destination with the call to action above, deliberately labeled for what
  * that page actually is — a fee calculator and an explanation — rather than repeating the button's
- * words. Two identical "Sell your gear" links a few hundred pixels apart is not two entry points,
+ * words. Two identical "Sell Your Gear" links a few hundred pixels apart is not two entry points,
  * it is one link rendered twice.
  */
 const NESSI_LINKS: FooterLink[] = [
-  { href: '/buying', label: 'How buying works' },
-  { href: '/sell', label: 'How selling works' },
+  { href: '/buying', label: 'How Buying Works' },
+  { href: '/sell', label: 'How Selling Works' },
   { href: '/help', label: 'Help' },
   { href: '/about', label: 'About Nessi' },
-  { href: '/terms', label: 'Terms of service' },
-  { href: '/privacy', label: 'Privacy policy' },
+  { href: '/terms', label: 'Terms of Service' },
+  { href: '/privacy', label: 'Privacy Policy' },
 ];
 
 /**
@@ -63,7 +64,7 @@ export default function SiteFooter() {
             Got gear that deserves <em>another season?</em>
           </p>
           <Link href="/sell" className={styles.ctaAction} prefetch={false}>
-            Sell your gear
+            Sell Your Gear
           </Link>
         </div>
 

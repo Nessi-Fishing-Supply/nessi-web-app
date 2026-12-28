@@ -11,7 +11,7 @@ interface EditShopButtonProps {
 }
 
 /**
- * "Edit shop" on the owner's own public shop page (audit SS-P10). Shop settings open in the
+ * "Edit Shop" on the owner's own public shop page (audit SS-P10). Shop settings open in the
  * shop's context, so it switches to the shop first and then goes there.
  */
 export default function EditShopButton({ shopId, shopName }: EditShopButtonProps) {
@@ -29,7 +29,7 @@ export default function EditShopButton({ shopId, shopName }: EditShopButtonProps
         router.push('/dashboard/shop/settings');
       }}
     >
-      Edit shop
+      Edit Shop
     </Button>
   );
 }

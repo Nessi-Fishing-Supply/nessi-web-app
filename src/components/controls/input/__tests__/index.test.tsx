@@ -218,3 +218,25 @@ describe('Input with no form context', () => {
     expect(screen.getByLabelText('Email')).toBeDisabled();
   });
 });
+
+describe('Input units and outside descriptions', () => {
+  it('keeps a unit out of the accessible name and the value', () => {
+    render(<Input name="price" label="Price" prefix="$" value="145.00" onChange={() => {}} />);
+    const field = screen.getByRole('textbox', { name: 'Price' });
+    expect(field).toHaveValue('145.00');
+    expect(screen.getByText('$')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('names an unlabeled field of a pair from ariaLabel', () => {
+    render(<Input name="oz" type="number" suffix="oz" ariaLabel="Weight in Ounces" />);
+    expect(screen.getByRole('spinbutton', { name: 'Weight in Ounces' })).toBeInTheDocument();
+  });
+
+  it('adds an outside description to its own', () => {
+    render(<Input name="price" label="Price" helperText="In dollars" describedBy="payout" />);
+    expect(screen.getByRole('textbox', { name: 'Price' })).toHaveAttribute(
+      'aria-describedby',
+      'price-helper payout',
+    );
+  });
+});

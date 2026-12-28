@@ -1,40 +1,83 @@
 @use '@/styles/ds' as *;
 
-.wrapper {
-  @include cluster;
+/* One pill at the Filters button's height, shape, edge and type. The select inside has no box of
+   its own and fills the pill, so the whole pill opens the menu; the label and the two glyphs are
+   drawn over it and let the pointer through. */
+.pill {
+  @include cluster(null);
+
+  position: relative;
+  height: var(--min-touch-target);
+  border: var(--border-width-hairline) solid var(--border-control);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-overlay);
+
+  @include interactive-surface(var(--surface-overlay));
+
+  &:has(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+.glyph,
+.label,
+.chevron {
+  position: absolute;
+  pointer-events: none;
+}
+
+.glyph,
+.chevron {
+  width: var(--size-icon-400);
+  height: var(--size-icon-400);
+  color: var(--text-secondary);
+}
+
+// A phone shows the glyph where a wider screen spells out "Sort by".
+.glyph {
+  left: var(--spacing-400);
+
+  @include breakpoint(md) {
+    display: none;
+  }
 }
 
 .label {
-  @include meta-text(var(--font-size-500));
+  display: none;
 
-  white-space: nowrap;
-  flex-shrink: 0;
+  @include breakpoint(md) {
+    @include meta-text(var(--font-size-600));
+
+    display: block;
+    left: var(--spacing-400);
+    white-space: nowrap;
+  }
+}
+
+.chevron {
+  right: var(--spacing-300);
 }
 
 .select {
-  min-height: var(--min-touch-target);
-  padding: var(--spacing-200) var(--spacing-300);
-  font-size: var(--font-size-500);
-  font-family: var(--font-family-sans);
+  height: 100%;
+  margin: 0;
+  padding: 0 var(--spacing-800) 0 var(--spacing-900);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
   color: var(--text-primary);
-  background-color: var(--surface-overlay);
-  border: var(--border-width-hairline) solid var(--border-control);
-  border-radius: var(--radius-control);
-  cursor: pointer;
+  font-family: inherit;
+  font-weight: var(--font-weight-600);
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23808080' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right var(--spacing-300) center;
-  padding-right: var(--spacing-800);
+  cursor: pointer;
 
-  // Hover darkens the border one step (it used to lighten to neutral-500).
-  @include field-border;
+  // The ring is the pill's.
+  @include focus-ring-handed-off;
+  @include field-text(var(--font-size-600));
 
-  &:focus-visible {
-    @include field-focus;
-  }
-
+  // Room for "Sort by" in front of the value.
   @include breakpoint(md) {
-    font-size: var(--font-size-750);
+    padding-left: calc(var(--spacing-1000) + var(--spacing-200));
   }
 }

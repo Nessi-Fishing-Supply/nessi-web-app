@@ -58,14 +58,14 @@ export default function AuthQueryListener(): null {
     if (accountDeleted) {
       showToast({
         type: 'success',
-        message: 'Your account has been deleted',
+        message: 'Your Account Has Been Deleted',
         description: "We're sorry to see you go.",
       });
     }
     if (verified) {
       showToast({
         type: 'success',
-        message: 'Email verified',
+        message: 'Email Verified',
         description: isAuthenticated
           ? 'Your email address is confirmed.'
           : 'Sign in to get started.',

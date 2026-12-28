@@ -10,7 +10,6 @@ import { HiChevronLeft } from 'react-icons/hi';
 import { useAuth } from '@/features/auth/context';
 import useContextStore from '@/features/context/stores/context-store';
 import { useShopPermissions } from '@/features/shops/hooks/use-shop-permissions';
-import { useThreads } from '@/features/messaging/hooks/use-threads';
 import { useThread } from '@/features/messaging/hooks/use-thread';
 import { useMessages } from '@/features/messaging/hooks/use-messages';
 import { useMarkRead } from '@/features/messaging/hooks/use-mark-read';
@@ -28,23 +27,20 @@ import {
   pickLiveOffer,
   type ListingAvailability,
 } from '@/features/messaging/utils/offer-state';
-import { inboxTabs } from '@/features/messaging/utils/inbox-tabs';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import type { OfferStatus } from '@/features/messaging/types/offer';
 import { isOnline } from '@/features/messaging/hooks/use-online-status';
 import Pagination from '@/components/controls/pagination';
-import Tabs from '@/components/controls/tabs';
-import type { TabItem } from '@/components/controls/tabs';
 import Avatar from '@/components/controls/avatar';
 import Button from '@/components/controls/button';
 import Pill, { type PillColor } from '@/components/indicators/pill';
 import Spinner from '@/components/indicators/spinner';
 import ErrorState from '@/components/indicators/error-state';
-import { SkeletonCircle, SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
+import { SkeletonGroup, SkeletonText } from '@/components/indicators/skeleton';
 import InlineBanner from '@/components/indicators/inline-banner';
 import ConfirmationDialog from '@/components/layout/confirmation-dialog';
 import { acceptOfferConfirmation } from '@/features/messaging/utils/offer-accept-confirmation';
-import ThreadList from '@/features/messaging/components/thread-list';
+import InboxPanel from '@/features/messaging/components/inbox-panel';
 import MessageThread from '@/features/messaging/components/message-thread';
 import ComposeBar from '@/features/messaging/components/compose-bar';
 import {
@@ -81,24 +77,11 @@ interface ThreadPageProps {
 export default function ThreadPage({ threadId }: ThreadPageProps) {
   const router = useRouter();
   const { user } = useAuth();
-  const [activeTabIndex, setActiveTabIndex] = useState(0);
   const [isDeclineDialogOpen, setIsDeclineDialogOpen] = useState(false);
   const [isAcceptDialogOpen, setIsAcceptDialogOpen] = useState(false);
   const [isOfferSheetOpen, setIsOfferSheetOpen] = useState(false);
   const [offerSheetMode, setOfferSheetMode] = useState<'create' | 'counter'>('create');
   const [showNewMessagePill, setShowNewMessagePill] = useState(false);
-
-  // Thread list data
-  const { data: allThreads, isLoading: isListLoading } = useThreads();
-  const tabs = inboxTabs(allThreads);
-  const activeType = (tabs[activeTabIndex] ?? tabs[0]).type;
-  const threads = activeType ? allThreads?.filter((t) => t.type === activeType) : allThreads;
-
-  const tabItems: TabItem[] = tabs.map(({ label, type }) => {
-    const relevantThreads = type ? allThreads?.filter((t) => t.type === type) : allThreads;
-    const unreadCount = relevantThreads?.reduce((sum, t) => sum + t.my_unread_count, 0) ?? 0;
-    return { label, count: unreadCount > 0 ? unreadCount : undefined };
-  });
 
   // Active thread data
   const {
@@ -298,7 +281,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
         : null;
   const currentUserRole = currentUserParticipant?.role;
   const otherIsShop = otherParticipant?.context_type === 'shop' && !!otherParticipant.shop;
-  const profileLabel = otherIsShop ? 'View shop' : 'View profile';
+  const profileLabel = otherIsShop ? 'View Shop' : 'View Profile';
   // Blocks are between members: offered only member to member, never with or as a shop.
   const canBlockOther =
     !!otherParticipant &&
@@ -352,13 +335,13 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
     : liveOfferStatus;
   const liveOfferHint =
     liveOfferRole === 'respond'
-      ? 'Waiting for you'
+      ? 'Waiting for You'
       : liveOfferRole === 'waiting'
         ? `Waiting for ${otherDisplayName}`
         : liveOfferRole === 'checkout'
-          ? 'Ready to check out'
+          ? 'Ready to Check Out'
           : liveOfferRole === 'awaiting_payment'
-            ? 'Waiting for checkout'
+            ? 'Waiting for Checkout'
             : null;
 
   const messages = data
@@ -374,51 +357,18 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
 
   return (
     <div className={styles.shell} ref={shellRef} style={{ height: shellHeight }}>
-      {/* ─── Left: Thread list (desktop only) ─── */}
+      {/* The page's <h1> comes first in the document, ahead of the inbox column's <h2>. It is
+          visually hidden (out of flow), so where it sits changes nothing on screen. */}
+      <h1 className="sr-only">
+        {otherParticipant ? `Conversation with ${otherDisplayName}` : 'Conversation'}
+      </h1>
+      {/* ─── Left: the inbox column (desktop only) ─── */}
       <div className={styles.listPanel}>
-        <div className={styles.listHeader}>
-          {/* An <h2>: the page's one <h1> names the conversation, in the chat panel, which is
-              the only panel shown on a phone (audit A-M2). */}
-          <h2 className={styles.heading}>Messages</h2>
-        </div>
-        <div className={styles.tabsWrap}>
-          <Tabs
-            items={tabItems}
-            activeIndex={activeTabIndex}
-            onChange={setActiveTabIndex}
-            ariaLabel="Conversation types"
-            fit
-          />
-        </div>
-        <div className={styles.listContent}>
-          {isListLoading ? (
-            <SkeletonGroup className={styles.skeleton} label="Loading your conversations">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className={styles.skeletonRow}>
-                  <SkeletonCircle size="md" />
-                  <div className={styles.skeletonBody}>
-                    <SkeletonText width="55%" />
-                    <SkeletonText width="75%" size="sm" />
-                  </div>
-                </div>
-              ))}
-            </SkeletonGroup>
-          ) : threads && user ? (
-            <ThreadList
-              threads={threads}
-              currentUserId={user.id}
-              activeThreadId={threadId}
-              basePath="/dashboard/messages"
-            />
-          ) : null}
-        </div>
+        <InboxPanel activeThreadId={threadId} headingLevel={2} />
       </div>
 
       {/* ─── Center: Chat area ─── */}
       <div className={styles.chatPanel}>
-        <h1 className="sr-only">
-          {otherParticipant ? `Conversation with ${otherDisplayName}` : 'Conversation'}
-        </h1>
         {/* Mobile back header */}
         <div className={styles.mobileHeader}>
           <Button
@@ -426,7 +376,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
             variant="quiet"
             className={styles.backBtn}
             onClick={() => router.push('/dashboard/messages')}
-            ariaLabel="Back to messages"
+            ariaLabel="Back to Messages"
           >
             <HiChevronLeft aria-hidden="true" />
           </Button>
@@ -488,7 +438,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   <span className={styles.chatHeaderName}>{otherDisplayName}</span>
                   <span className={styles.chatHeaderStatus}>
                     {isOnline(otherParticipant.member.last_seen_at ?? null)
-                      ? 'Active now'
+                      ? 'Active Now'
                       : 'Offline'}
                   </span>
                 </div>
@@ -520,6 +470,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   <div className={styles.contextBarThumb}>
                     <Photo
                       {...listingThumbnail(thread.listing.image_url)!}
+                      focus={thread.listing.image_focus}
                       alt=""
                       fill
                       sizes="32px"
@@ -535,20 +486,23 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
             )}
             {liveOffer && liveOfferStatus && (
               <div className={styles.contextBarOffer}>
-                <span className={styles.contextBarOfferAmount}>
-                  {liveOffer.parent_offer_id ? 'Counter-offer' : 'Offer'}:{' '}
-                  {formatPriceExact(liveOffer.amount_cents)}
-                </span>
-                {liveOfferResolution?.link && (
-                  <Link href={liveOfferResolution.link.href} className={styles.contextBarOfferLink}>
-                    {liveOfferResolution.link.label}
-                  </Link>
+                {/* A settled offer's chip already carries the amount ("Bought at $135"). */}
+                {!liveOfferResolution && (
+                  <span className={styles.contextBarOfferAmount}>
+                    {liveOffer.parent_offer_id ? 'Counter-Offer' : 'Offer'}:{' '}
+                    {formatPriceExact(liveOffer.amount_cents)}
+                  </span>
                 )}
                 <Pill color={OFFER_BADGE_COLOR[liveOfferBadge ?? ''] ?? 'default'}>
                   {liveOfferResolution?.title ??
                     liveOfferHint ??
                     OFFER_STATUS_LABEL[liveOfferStatus]}
                 </Pill>
+                {liveOfferResolution?.link && (
+                  <Link href={liveOfferResolution.link.href} className={styles.contextBarOfferLink}>
+                    {liveOfferResolution.link.label}
+                  </Link>
+                )}
               </div>
             )}
           </div>
@@ -567,7 +521,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
               variant="banner"
               message="Couldn’t load this conversation"
               action={{
-                label: 'Try again',
+                label: 'Try Again',
                 onClick: () => {
                   refetchThread();
                   refetchMessages();
@@ -583,7 +537,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
               onLoadMore={handleLoadOlder}
               hasMore={!!hasNextPage}
               isLoading={isFetchingNextPage}
-              loadMoreLabel="Load older messages"
+              loadMoreLabel="Load Older Messages"
               renderLoading={() => (
                 <SkeletonGroup label="Loading older messages" className={styles.loadingMore}>
                   <SkeletonText width="70%" size="sm" />
@@ -609,6 +563,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                 listingAvailability={listingAvailability}
                 onOfferAgain={handleMakeOffer}
                 checkoutProblem={checkoutProblem}
+                label={otherParticipant ? `Messages with ${otherDisplayName}` : undefined}
               />
             )}
             {showNewMessagePill && (
@@ -621,9 +576,9 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
                   });
                   setShowNewMessagePill(false);
                 }}
-                aria-label="Scroll to new message"
+                aria-label="Scroll to New Message"
               >
-                New message
+                New Message
               </button>
             )}
           </div>
@@ -638,10 +593,10 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
               variant="info"
               title={
                 iBlockedOther
-                  ? `You blocked ${otherDisplayName}`
+                  ? `You Blocked ${otherDisplayName}`
                   : thread?.status === 'archived'
-                    ? 'This conversation is archived'
-                    : 'This conversation is closed'
+                    ? 'This Conversation Is Archived'
+                    : 'This Conversation Is Closed'
               }
               description={
                 iBlockedOther
@@ -676,7 +631,7 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
             offerActions.accept.mutate();
             setIsAcceptDialogOpen(false);
           }}
-          confirmLabel="Accept offer"
+          confirmLabel="Accept Offer"
           {...acceptOfferConfirmation({
             amountCents: liveOffer.amount_cents,
             itemTitle: thread?.listing?.title,
@@ -705,6 +660,8 @@ export default function ThreadPage({ threadId }: ThreadPageProps) {
           listingId={listingId}
           listingTitle={listingTitle}
           listingPriceCents={listingPriceCents}
+          listingImageUrl={thread?.listing?.image_url}
+          listingImageFocus={thread?.listing?.image_focus}
           sellerId={sellerId}
           mode={offerSheetMode}
           currentOfferAmountCents={liveOffer?.amount_cents}

@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'mixins/breakpoints' as *;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -73,6 +74,50 @@
   --color-surface-700: #a89278;
   --color-surface-800: #7a6e62;
   --color-surface-900: #4a3f35;
+
+  // Color study (test/home-wide-1800): five candidate grounds to replace the sand, each a whole
+  // surface set on the sand ramp's own steps — 100 overlay · 200 raised · 300 page · 400 sunken
+  // and chip edge · 500 hairline and skeleton base · 600 strong hairline and skeleton bone. Every
+  // step is at least as light as the sand step it stands in for, so no ink loses contrast. The
+  // blocks at the foot of this file switch them in; nothing reads these directly.
+  --color-bone-100: #fff; // warm off-white: the sand's hue at a third of its saturation
+  --color-bone-200: #fcfbf8;
+  --color-bone-300: #f4f1ea;
+  --color-bone-400: #e8e4d8;
+  --color-bone-500: #dcd7c9;
+  --color-bone-600: #c9c2b2;
+  --color-paper-100: #fff; // near white: the marketplace standard
+  --color-paper-200: #fff;
+  --color-paper-300: #fbfaf8;
+  --color-paper-400: #f0ede7;
+  --color-paper-500: #e0dcd4;
+  --color-paper-600: #cdc8be;
+  --color-stone-100: #fff; // neutral warm gray
+  --color-stone-200: #fbfbf9;
+  --color-stone-300: #eeede9;
+  --color-stone-400: #e1dfda;
+  --color-stone-500: #d5d3cc;
+  --color-stone-600: #c1beb6;
+  --color-mist-100: #fff; // green-gray, from the brand green
+  --color-mist-200: #f9fbfa;
+  --color-mist-300: #eef2ef;
+  --color-mist-400: #dfe6e1;
+  --color-mist-500: #cfd8d3;
+  --color-mist-600: #bbc6bf;
+  --color-harbor-100: #fff; // cool blue-gray
+  --color-harbor-200: #f9fafb;
+  --color-harbor-300: #eef1f3;
+  --color-harbor-400: #dfe5e9;
+  --color-harbor-500: #d1d8de;
+  --color-harbor-600: #bcc5cc;
+
+  // The band tints of the same study: the ground of an explanatory panel, one paired with each
+  // ground above (sage/bone, oat/paper, clay/stone, pine/mist, driftwood/harbor).
+  --color-tint-sage: #dfe9e1; // pale green from the brand hue
+  --color-tint-oat: #f0eadd; // warm sand
+  --color-tint-clay: #f3e1d1; // pale terracotta from the orange accent
+  --color-tint-pine: #dbe6df; // a deeper green-gray
+  --color-tint-driftwood: #eae4da; // warm greige
 
   // Destructive (maroon)
   --color-destructive-100: #f5d0d0;
@@ -159,6 +204,7 @@
   --font-size-1400: 32px;
   --font-size-1500: 40px;
   --font-size-1600: 48px; // the empty-state / 404 icon glyph; deliberately not responsive
+  --font-size-1700: 64px; // a display figure: the storefront name on a wide banner
   --font-weight-300: 300;
   --font-weight-400: 400;
   --font-weight-500: 500;
@@ -213,6 +259,7 @@
   --shadow-sell: 0 4px 12px rgb(226 119 57 / 45%);
   --shadow-focus-primary: 0 0 0 3px rgb(30 74 64 / 28%);
   --shadow-focus-accent: 0 0 0 3px rgb(226 119 57 / 28%);
+  --shadow-focus-inverse: 0 0 0 3px rgb(255 255 255 / 45%); // a field's halo on the forest bar
   --shadow-focus-error: 0 0 0 3px rgb(185 28 28 / 22%);
   --shadow-focus-success: 0 0 0 3px rgb(26 107 67 / 22%);
 
@@ -239,7 +286,7 @@
   // below (--width-*, --height-*) are built from these steps where they coincide.
   --dimension-3xs: 140px; // a label column; a compact control's minimum width
   --dimension-2xs: 180px; // a skeleton title; one card's width
-  --dimension-xs: 220px; // a popover menu at md; the tooltip cap
+  --dimension-xs: 220px; // a popover menu at md
   --dimension-sm: 240px; // a message photo grid; the sidebar; a flex item's wrap basis
   --dimension-md: 300px; // a loading or empty panel's floor; the crop area
   --dimension-lg: 320px; // a chat bubble, an inline notice, a select at md
@@ -324,8 +371,6 @@
   --text-on-brand: var(--color-primary-100); // body copy on a deep-green gradient card
   --text-on-brand-muted: var(--color-primary-200); // a quiet line or glyph on deep green
   --text-on-dark-quiet: var(--color-surface-600); // a numeral or caption on a near-black band
-  --text-on-photo-muted: rgb(255 255 255 / 85%); // secondary white type on a photo film
-  --text-accent-display: var(--color-accent-700); // an orange figure at 24px+ only (3.62:1)
   --text-warm: var(--color-surface-900); // sand-family ink: warm glyphs on a sand ground
   --text-warm-muted: var(--color-surface-800); // icons and 24px+ text only (3.8:1 on the page)
   --text-disabled: var(--color-neutral-600); // disabled labels (exempt from 1.4.3), not quiet text
@@ -341,14 +386,31 @@
   --surface-raised: var(--color-surface-200);
   --surface-overlay: var(--color-surface-100);
   --surface-sunken: var(--color-surface-400);
+  --surface-band: var(--band-paired); // an explanatory panel or band: Nessi talking, not selling
   --surface-sunken-strong: var(--color-surface-500); // skeleton base, empty photo frames
   --surface-nav: var(--color-primary-500);
   --surface-nav-field: color-mix(in srgb, var(--color-white) 13%, transparent);
   --surface-nav-pill: rgb(237 224 203 / 82%); // surface-300 at 82%; backdrop-filter adds the blur
-  --surface-inverse: var(--color-neutral-900); // the toast, the tooltip
+  --surface-inverse: var(--color-neutral-900); // the toast
   --surface-knob: var(--color-white);
   --surface-disc: var(--color-white); // the light disc under a glyph floating on a photo film
   --surface-nav-deep: var(--color-primary-600); // a deeper band under the green footer
+
+  // Color study (test/home-wide-1800): what each choice in the ColorSwitcher is, by name. These
+  // never change with the choice (the swatches read them), unlike --surface-* above, which the
+  // blocks at the foot of this file repoint. `--band-paired` is the band a ground brings with it.
+  --ground-sand: var(--color-surface-300);
+  --ground-bone: var(--color-bone-300);
+  --ground-paper: var(--color-paper-300);
+  --ground-stone: var(--color-stone-300);
+  --ground-mist: var(--color-mist-300);
+  --ground-harbor: var(--color-harbor-300);
+  --band-paired: var(--color-surface-200);
+  --band-sage: var(--color-tint-sage);
+  --band-oat: var(--color-tint-oat);
+  --band-clay: var(--color-tint-clay);
+  --band-pine: var(--color-tint-pine);
+  --band-driftwood: var(--color-tint-driftwood);
 
   // Status grounds: the soft wash behind a status message or chip.
   --surface-brand-soft: var(--color-primary-100);
@@ -403,48 +465,6 @@
     rgb(0 0 0 / 52%) 100%
   );
 
-  // Category plate (the browse hero): up from the floor on a phone, in from the left at md.
-  --film-plate: linear-gradient(
-    to top,
-    rgb(0 0 0 / 88%) 0%,
-    rgb(0 0 0 / 80%) 34%,
-    rgb(0 0 0 / 34%) 68%,
-    rgb(0 0 0 / 8%) 100%
-  );
-  --film-plate-wide: linear-gradient(
-    to right,
-    rgb(0 0 0 / 86%) 0%,
-    rgb(0 0 0 / 74%) 40%,
-    rgb(0 0 0 / 22%) 74%,
-    rgb(0 0 0 / 4%) 100%
-  );
-
-  // A labeled photo tile (category tile, shop-highlight tile): DS extraction.md:263, "black 0.65
-  // to transparent", held at 65% to 36% so the label band sits on full strength.
-  --film-tile: linear-gradient(
-    to top,
-    rgb(0 0 0 / 65%) 0%,
-    rgb(0 0 0 / 65%) 36%,
-    rgb(0 0 0 / 0%) 76%
-  );
-
-  // The home category tiles: a deeper base for a two-line label.
-  --film-tile-deep: linear-gradient(
-    to top,
-    rgb(0 0 0 / 78%) 0%,
-    rgb(0 0 0 / 62%) 34%,
-    rgb(0 0 0 / 18%) 72%,
-    rgb(0 0 0 / 4%) 100%
-  );
-
-  // The shop-highlight banner: the tile film, held longer for the shop name and its line.
-  --film-feature: linear-gradient(
-    to top,
-    rgb(0 0 0 / 65%) 0%,
-    rgb(0 0 0 / 65%) 40%,
-    rgb(0 0 0 / 0%) 80%
-  );
-
   // ── Brand gradients. The shop-upgrade card's deep green:
   --gradient-brand-deep: linear-gradient(
     135deg,
@@ -469,7 +489,9 @@
   --border-default: var(--color-surface-500);
   --border-strong: var(--color-surface-600); // a hairline that must read on sunken grounds
   --border-soft: var(--color-surface-400); // a chip edge on a raised ground
-  --border-control: var(--color-neutral-400); // unselected radio and checkbox rings, drop zones
+  // The edge of an empty control: checkbox and radio rings, drop zones, pill selects. The field
+  // border, because a control's boundary must clear 3:1 (1.4.11); neutral-400 was 1.71:1 on white.
+  --border-control: var(--border-field);
   --border-contrast: var(--color-neutral-600); // a neutral outline that must clear 3:1 (1.4.11)
   --border-brand: var(--color-primary-500); // a green outline: the ghost button, a brand chip
   --border-brand-soft: var(--color-primary-300); // the edge of a selected soft-green chip
@@ -604,6 +626,7 @@
   --motion-settle: var(--duration-200);
   --motion-media: var(--duration-300);
   --ease-standard: var(--easing-out);
+  --ease-exit: var(--easing-in); // dismissals only: a surface leaving the screen (the purchase bar)
 
   // Explicit property lists. Never `all`: it animates layout and the focus outline.
   --transition-control:
@@ -624,6 +647,7 @@
   --radius-card: var(--radius-400);
   --radius-control: var(--radius-400); // inputs, selects, text areas, field-like controls
   --radius-pill: var(--radius-800);
+  --radius-panel: var(--radius-600); // a contained page panel (24px from md, below)
 
   // ── Page gutters (Container, the dashboard column): 16 → 24 at md → 40 at lg.
   --gutter-page-sm: var(--spacing-400);
@@ -634,8 +658,7 @@
   --width-sidebar-rail: 64px;
   --width-sidebar: var(--dimension-sm);
   --width-popover: 200px;
-  --width-tooltip: var(--dimension-xs); // DS tooltip max-width
-  --width-filter-panel: 260px;
+  --width-filter-panel: 280px; // DS: components/extraction.md, Filter Panel — "sidebar drawer 280px"
   --width-measure-narrow: 280px; // DS empty-state description measure
   --width-menu: var(--dimension-lg);
   --width-thread-list: 340px;
@@ -649,7 +672,15 @@
   --width-prose: 600px;
   --width-wizard: 680px;
   --width-column: 720px;
-  --width-page-max: 1200px;
+
+  // The page, on every route: the top bar, the footer and each page's column read this one
+  // measure, so nothing moves sideways between routes (until 2026-12-28 it was 1200px with a
+  // 1440px opt-in for Home, Browse and the dashboard, and the bar's edges jumped between them).
+  // 1440 with the 40px gutters is a 1360px column; the 1600px one first tried read as stretched.
+  // A 16-inch MacBook Pro (1728 wide) keeps 184px of air either side; a 1440 laptop is filled
+  // gutter to gutter. Reading and form pages hold a narrower block inside it (--width-prose,
+  // --width-column), they never widen with it.
+  --width-page-max: 1440px;
 
   // Reading measures, in characters (decision V10: 16/18/20ch → sm, 40/44/46ch → md, 52/60 → lg).
   --measure-figure: 4ch; // the placeholder width of a loading number
@@ -667,7 +698,7 @@
   --height-viewport-major: 80vh; // a centered auth card's column; the search overlay's cap
 
   // ── Hero heights (the photo bands). Each grows at md (responsive overrides below).
-  --height-hero-compact: 15rem; // a category plate: a label on a grid, not the page
+  --height-hero-compact: 9.25rem; // a category's header band: a label on a grid, not the page
   --height-hero: 26rem; // the home hero
   --height-hero-tall: 30rem; // the sell hero, which carries a second block of copy
 
@@ -687,7 +718,7 @@
   //       so an error toast stays readable (the DS's two tables disagree: components/extraction.md
   //       :431 puts the viewer at 600, extraction.md:765 the toast at 600)
   //   Toast ....................... --z-toast (600)
-  //   Tooltip, focused skip link .. --z-tooltip (700)
+  //   Popover, focused skip link .. --z-tooltip (700)
   // Local stacking inside a component that sets `isolation: isolate` uses --z-local-*.
   --z-sticky: var(--z-200);
   --z-sticky-raised: var(--z-300);
@@ -723,10 +754,6 @@
   --height-row-tall: 64px; // a row or tile that holds a 40px disc plus padding
   --height-textarea: 120px; // a free-text field's floor; 140px at md
 
-  // DS: components/extraction.md:107 (Tooltips) — 6px 10px padding, off the spacing ramp.
-  --tooltip-padding-block: 6px;
-  --tooltip-padding-inline: 10px;
-
   // Chat bubbles cap at 75% of the thread, 65% from md.
   --width-bubble: 75%;
 
@@ -759,7 +786,7 @@
   --size-icon-disc: 36px; // a round icon badge (notification row)
   --size-icon-disc-lg: 40px; // a quick-action tile's icon disc
   --size-count: 20px; // a count badge's floor (height and min-width)
-  --size-arrow: 5px; // DS: components/extraction.md:107 — a tooltip or popover arrow
+  --size-arrow: 5px; // DS: components/extraction.md:107 — a popover arrow
   --size-check: 22px; // the checkbox and radio box (DS: 22px with a 44px hit area)
   --size-dot: 8px;
   --size-dot-lg: 10px;
@@ -783,14 +810,17 @@
   --height-crop-area: var(--dimension-md);
   --height-crop-area-lg: var(--dimension-2xl);
   --height-gallery: var(--dimension-3xl); // the listing photo stage at lg
-  --size-maker-photo: 200px; // DS: components/extraction.md:372 — the maker story photo, square at md
-  --height-shop-highlight-hero: 160px; // DS: components/extraction.md:368 — shop highlight hero
   --width-order-summary: 340px; // the checkout summary column at lg
   --width-cart-summary: 24rem; // the cart summary column at lg
   --width-sell-actions: 28rem; // the signed-in seller's block in the sell hero
   --width-desktop-frame: 64rem; // the showcase's desktop frame: the lg breakpoint
   --width-detail-gallery: 58%; // the listing detail photo column's share at lg
-  --width-ticker-card: 78%; // a recently-sold card's share of the ticker on a phone
+  // The purchase column from xl: the listing page's buy column, the cart's and the checkout's
+  // order summary. One width on the page's right edge, so the button that moves a purchase on
+  // stands in the same place on all three.
+  --width-buy-column: 440px;
+  --width-toast-min: 280px; // DS toast, components/extraction.md:471: "min 280px, max 380px"
+  --width-toast-max: 380px;
 
   // The filter list's checkbox tick (DS: components/extraction.md:90), inside an 18px box.
   --filter-tick-width: 5px;
@@ -868,7 +898,7 @@
     --font-size-1300: 32px;
     --font-size-1400: 40px;
     --font-size-1500: 48px;
-    --height-hero-compact: 19rem;
+    --height-hero-compact: 10.5rem;
     --height-hero: 32rem;
     --height-hero-tall: 34rem;
     --height-textarea: 140px;
@@ -881,5 +911,163 @@
 @include breakpoint(lg) {
   :root {
     --height-nav-top: 72px;
+  }
+}
+
+// xxl (test/home-wide-1800): the home hero is taller on a wide screen. At 32rem a 1728px-wide
+// photograph was a 3.4:1 ribbon; 38rem leaves the trust strip in view on a 16-inch laptop.
+@include breakpoint(md) {
+  :root {
+    --radius-panel: var(--radius-700);
+  }
+}
+
+// From lg the home hero takes a share of the window's height, within limits: on a laptop the trust
+// band and the first row of things to shop have to fit on the first screen under it (440px in a
+// 960px-tall window, 368px at 800px, never more than 480px).
+@include breakpoint(lg) {
+  :root {
+    --height-hero: clamp(22rem, 46vh, 30rem);
+  }
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+/// Color study (test/home-wide-1800): page grounds and band tints
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// The owner chose Paper with the Oat band (2026-12-28), so that pair is what the site wears with
+// no attribute. The ColorSwitcher (src/features/shell/components/color-switcher) sets
+// `data-ground` and `data-band` on <html> to look at another; `data-ground="sand"` matches no
+// block below and so shows the roles as declared above, the sand the site wore before.
+
+// A ground repoints the ROLES, not the sand ramp. The roles are declared on :root, which is the
+// same element, so everything built from them (--hairline, --fade-footer, a module's color-mix)
+// follows. The ramp itself stays sand because parchment is also the ink on the green bar, the
+// footer, a hero and a dark band (--text-on-nav*, --text-on-fill-muted, --text-on-dark-quiet,
+// --focus-ring-color-inverse): that is the brand chrome, its four steps are its hierarchy, and
+// it does not change here. No ink changes either: the surfaces carry them.
+
+// The role names are interpolated on purpose. Tests and scripts read this file as text and take a
+// token's first or its last definition, so a second literal `--surface-page:` would change what
+// they measure.
+$ground-roles: (
+  'surface-overlay': 1,
+  'surface-raised': 2,
+  'condition-like-new-ground': 2,
+  'surface-page': 3,
+  'surface-sunken': 4,
+  'border-soft': 4,
+
+  // The row rule inside a card was neutral-100, a line lighter than the cream card it crossed. On
+  // a white card that is 1.06:1 and gone; the well's step reads (1.17:1) and stays under the
+  // hairline (1.36:1).
+  'border-faint': 4,
+  'surface-sunken-strong': 5,
+  'border-default': 5,
+  'border-strong': 6,
+  'fill-skeleton': 6,
+
+  // The light button is a surface of this family, wherever it sits: it rests on the overlay step
+  // and darkens through the page and the well (the sand went 100 / 200 / 300).
+  'fill-light': 1,
+  'fill-light-hover': 3,
+  'fill-light-pressed': 4,
+);
+
+// $ramp: the ground's six steps, 100 to 600. $band: the tint it brings with it. $default: the
+// ground the site wears with no attribute at all, so the server's own HTML is already in it.
+@mixin ground($name, $ramp, $band, $default: false) {
+  $selector: "html[data-ground='#{$name}']";
+
+  @if $default {
+    $selector: 'html:not([data-ground]), #{$selector}';
+  }
+
+  #{$selector} {
+    @each $role, $step in $ground-roles {
+      --#{$role}: #{list.nth($ramp, $step)};
+    }
+
+    // The phone tab bar's glass was the sand at 82%: it is the page it floats over.
+    --#{'surface-nav-pill'}: color-mix(in srgb, #{list.nth($ramp, 3)} 82%, transparent);
+    --#{'band-paired'}: #{$band};
+  }
+}
+
+@include ground(
+  bone,
+  (
+    var(--color-bone-100),
+    var(--color-bone-200),
+    var(--color-bone-300),
+    var(--color-bone-400),
+    var(--color-bone-500),
+    var(--color-bone-600)
+  ),
+  var(--band-sage)
+);
+@include ground(
+  paper,
+  (
+    var(--color-paper-100),
+    var(--color-paper-200),
+    var(--color-paper-300),
+    var(--color-paper-400),
+    var(--color-paper-500),
+    var(--color-paper-600)
+  ),
+  var(--band-oat),
+  $default: true
+);
+@include ground(
+  stone,
+  (
+    var(--color-stone-100),
+    var(--color-stone-200),
+    var(--color-stone-300),
+    var(--color-stone-400),
+    var(--color-stone-500),
+    var(--color-stone-600)
+  ),
+  var(--band-clay)
+);
+@include ground(
+  mist,
+  (
+    var(--color-mist-100),
+    var(--color-mist-200),
+    var(--color-mist-300),
+    var(--color-mist-400),
+    var(--color-mist-500),
+    var(--color-mist-600)
+  ),
+  var(--band-pine)
+);
+@include ground(
+  harbor,
+  (
+    var(--color-harbor-100),
+    var(--color-harbor-200),
+    var(--color-harbor-300),
+    var(--color-harbor-400),
+    var(--color-harbor-500),
+    var(--color-harbor-600)
+  ),
+  var(--band-driftwood)
+);
+
+// A band chosen by hand. These come after the grounds and match their specificity, so a chosen
+// band beats the one a ground brings; with no ground it tints today's sand page.
+$bands: (
+  sage: var(--band-sage),
+  oat: var(--band-oat),
+  clay: var(--band-clay),
+  pine: var(--band-pine),
+  driftwood: var(--band-driftwood),
+);
+
+@each $name, $tint in $bands {
+  html[data-band='#{$name}'] {
+    --#{'surface-band'}: #{$tint};
   }
 }

@@ -14,7 +14,7 @@ export default function PayoutHistory() {
   if (isLoading) {
     return (
       <div className={styles.container}>
-        <h2 className={styles.heading}>Payout history</h2>
+        <h2 className={styles.heading}>Payout History</h2>
         <SkeletonGroup className={styles.skeletonList} label="Loading your payout history">
           <Skeleton height="thumb-sm" radius="sm" />
           <Skeleton height="thumb-sm" radius="sm" />
@@ -27,15 +27,15 @@ export default function PayoutHistory() {
   if (transfers.length === 0) {
     return (
       <div className={styles.container}>
-        <h2 className={styles.heading}>Payout history</h2>
-        <p className={styles.empty}>No payouts yet</p>
+        <h2 className={styles.heading}>Payout History</h2>
+        <p className={styles.empty}>No Payouts Yet</p>
       </div>
     );
   }
 
   return (
     <div className={styles.container}>
-      <h2 className={styles.heading}>Payout history</h2>
+      <h2 className={styles.heading}>Payout History</h2>
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <caption className="sr-only">
@@ -52,7 +52,7 @@ export default function PayoutHistory() {
                 Fee
               </th>
               <th scope="col" className={styles.alignRight}>
-                Net received
+                Net Received
               </th>
             </tr>
           </thead>
@@ -62,11 +62,13 @@ export default function PayoutHistory() {
                 <td>{formatDate(t.createdAt)}</td>
                 <td>
                   {t.orderId ? (
+                    // A payout is for a sale: it opens in the seller's Sales, where every other
+                    // link to a sale goes. (`/dashboard/orders/<id>` is not a route.)
                     <IntentLink
-                      href={`/dashboard/orders/${t.orderId}`}
+                      href={`/dashboard/sales?orderId=${encodeURIComponent(t.orderId)}`}
                       className={styles.orderLink}
                     >
-                      View order
+                      View Order
                     </IntentLink>
                   ) : (
                     <span className={styles.noOrder}>—</span>

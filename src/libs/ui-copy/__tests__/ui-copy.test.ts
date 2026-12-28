@@ -11,7 +11,10 @@ const ROOT = resolve(__dirname, '../../../..');
  * reason. Keep this short: the fix is almost always to rewrite the string.
  */
 const ALLOWLIST: Record<string, string> = {
-  // The showcase demonstrates the banned toast so reviewers can see what the guide replaced.
+  'src/app/(frontend)/dev/components/page.tsx: light':
+    'The label is the variant’s own name, written as the prop takes it, like the rows beside it ' +
+    'that print theirs from the prop.',
+  'src/app/(frontend)/dev/components/page.tsx: inverse': 'As above: the variant’s own name.',
 };
 
 function walk(dir: string, out: string[] = []): string[] {
@@ -42,8 +45,8 @@ describe('scanUiCopy', () => {
             <p>Something went wrong</p>
             <Input placeholder={busy ? 'Saving' : 'Saved successfully'} />
             <p>Listing published!</p>
-            <Button>Save Changes</Button>
-            <Button label="Back to Dashboard" />
+            <Button>Save changes</Button>
+            <Button label="Back to dashboard" />
           </div>
         );
       }`;
@@ -54,12 +57,12 @@ describe('scanUiCopy', () => {
       'no "Something went wrong": Something went wrong',
       'no "successfully": Saved successfully',
       'no "!" at the end: Listing published!',
-      'sentence case on buttons: Save Changes',
-      'sentence case on buttons: Back to Dashboard',
+      'Title Case on buttons: Save changes',
+      'Title Case on buttons: Back to dashboard',
     ]);
   });
 
-  it('ignores comments, errors, class names, logic strings and proper nouns', () => {
+  it('ignores comments, errors, class names, logic strings, sentences and labels composed with data', () => {
     const source = `
       // Please do not flag this: it is a comment.
       export function B() {
@@ -70,6 +73,11 @@ describe('scanUiCopy', () => {
             {/* Oops */}
             <Button>Pay with Stripe</Button>
             <Button>Copy ID</Button>
+            <Button>Sign In to Check Out</Button>
+            <Button>Yes, delete it.</Button>
+            <Button>Show {count} more</Button>
+            <Button label={\`Remove \${title} from your cart\`} />
+            <button>&minus;</button>
             <p>Couldn’t save your profile. Check your connection and try again.</p>
           </div>
         );
@@ -92,9 +100,13 @@ describe('scanUiCopy', () => {
 describe('UI copy across the app', () => {
   it('follows the voice guide (docs/design/v1/voice-and-tone.md, "UI copy conventions")', () => {
     const violations: string[] = [];
+    const used = new Set<string>();
     const record = (file: string, found: CopyViolation[]) => {
       for (const v of found) {
-        if (ALLOWLIST[`${file}: ${v.text}`] !== undefined) continue;
+        if (ALLOWLIST[`${file}: ${v.text}`] !== undefined) {
+          used.add(`${file}: ${v.text}`);
+          continue;
+        }
         violations.push(`${file}:${v.line}  ${v.rule}  "${v.text}"`);
       }
     };
@@ -111,5 +123,7 @@ describe('UI copy across the app', () => {
     }
 
     expect(violations).toEqual([]);
+    // An entry nothing trips any longer is stale: the string changed, so the exception goes too.
+    expect(Object.keys(ALLOWLIST).filter((key) => !used.has(key))).toEqual([]);
   });
 });

@@ -2,14 +2,17 @@
 
 .dropdown {
   position: absolute;
-  top: 100%;
+
+  /* A panel of its own, a step below the field, rounded on all four corners. It used to hang
+     flush under the field with a square, borderless top, which only works under a square field;
+     this one is a pill, so the flat top read as a clipped edge. */
+  top: calc(100% + var(--spacing-200));
   left: 0;
   right: 0;
   z-index: var(--z-sheet-panel);
   background-color: var(--surface-overlay);
   border: var(--hairline);
-  border-top: none;
-  border-radius: 0 0 var(--radius-500) var(--radius-500);
+  border-radius: var(--radius-500);
   box-shadow: var(--shadow-300);
   max-height: var(--dimension-2xl);
   overflow-y: auto;

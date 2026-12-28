@@ -8,7 +8,7 @@ import BottomSheet from '../index';
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
-  document.body.style.overflow = '';
+  document.documentElement.style.overflowY = '';
   if (!document.getElementById('modal-root')) {
     const el = document.createElement('div');
     el.id = 'modal-root';
@@ -62,20 +62,20 @@ describe('BottomSheet', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('locks body scroll while open and restores it on close', () => {
+  it('locks page scroll while open and restores it on close', () => {
     const { rerender } = render(
       <BottomSheet title="Test" isOpen onClose={vi.fn()}>
         <p>Content</p>
       </BottomSheet>,
     );
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflowY).toBe('hidden');
 
     rerender(
       <BottomSheet title="Test" isOpen={false} onClose={vi.fn()}>
         <p>Content</p>
       </BottomSheet>,
     );
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflowY).toBe('');
   });
 
   it('traps Tab inside the sheet', () => {
@@ -210,7 +210,7 @@ describe('BottomSheet', () => {
     function Harness() {
       const firstRef = useRef<HTMLButtonElement>(null);
       return (
-        <BottomSheet title="Sign in" isOpen onClose={() => {}} initialFocusRef={firstRef}>
+        <BottomSheet title="Sign In" isOpen onClose={() => {}} initialFocusRef={firstRef}>
           <button type="button" ref={firstRef}>
             First action
           </button>
@@ -227,7 +227,7 @@ describe('BottomSheet', () => {
   // The invariant that keeps hydration sound is that the SERVER renders nothing at all.
   it('renders nothing on the server, so the first client render matches it', () => {
     const closed = renderToString(
-      <BottomSheet title="Sign in to continue" isOpen={false} onClose={() => {}}>
+      <BottomSheet title="Sign In to Continue" isOpen={false} onClose={() => {}}>
         <button type="button">Continue</button>
       </BottomSheet>,
     );
@@ -235,7 +235,7 @@ describe('BottomSheet', () => {
 
     // ...and the same holds for an open sheet: portals never belong in server output.
     const open = renderToString(
-      <BottomSheet title="Sign in to continue" isOpen onClose={() => {}}>
+      <BottomSheet title="Sign In to Continue" isOpen onClose={() => {}}>
         <button type="button">Continue</button>
       </BottomSheet>,
     );

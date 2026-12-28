@@ -105,6 +105,10 @@ const eslintConfig = defineConfig([
               importNames: ['FlagTrigger', 'FlagBottomSheet'],
               message: "Import the component itself: '@/features/flags/components/flag-trigger'.",
             },
+            {
+              name: '@/components/media/doodle',
+              message: "Import the drawing itself: '@/components/media/doodle/cart'.",
+            },
           ],
         },
       ],

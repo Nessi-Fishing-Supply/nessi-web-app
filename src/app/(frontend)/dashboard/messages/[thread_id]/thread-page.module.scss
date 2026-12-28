@@ -14,8 +14,8 @@
   }
 }
 
-// ─── Left: Thread list panel (desktop only) ─────────
-// The same measure as the inbox's own list panel, so the list does not change width when a
+// ─── Left: the inbox column (desktop only) ──────────
+// The same measure as the inbox page's own column, so the list does not change width when a
 // conversation opens.
 
 .listPanel {
@@ -25,35 +25,14 @@
     @include stack(null);
     @include hairline(right);
 
+    flex: none;
     width: var(--width-thread-list);
-    flex-shrink: 0;
     min-height: 0;
   }
 
   @include breakpoint(xl) {
     width: var(--width-thread-list-lg);
   }
-}
-
-.listHeader {
-  padding: var(--spacing-500) var(--spacing-400) var(--spacing-200);
-}
-
-.heading {
-  @include section-title;
-}
-
-.tabsWrap {
-  // The tabs pad themselves (`fit`), so the wrap's inset is the small step: four tabs fit the
-  // column instead of clipping the last one.
-  padding: 0 var(--spacing-200);
-  border-bottom: var(--hairline);
-}
-
-.listContent {
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0;
 }
 
 // ─── Center: Chat panel ─────────────────────────────
@@ -167,11 +146,11 @@
   }
 }
 
-// Context bar — listing + offer inline below header
-// Below md the listing takes the whole first row and the offer the second. Side by side at 390,
-// the offer (amount + status pill, never shrinking) left the listing title about 3px: one letter.
+// Context bar: what the conversation is about, and where the offer stands.
+// Below md the listing takes the first row and the offer the second. Side by side at 390, the
+// offer (amount + status chip, never shrinking) left the listing title about 3px: one letter.
 .contextBar {
-  @include cluster(var(--spacing-100) var(--spacing-300), $wrap: true);
+  @include cluster(var(--spacing-200) var(--spacing-400), $wrap: true);
   @include hairline;
 
   padding: var(--spacing-200) var(--spacing-400);
@@ -180,15 +159,20 @@
 }
 
 .contextBarListing {
-  @include cluster;
+  @include cluster(var(--spacing-300));
 
   text-decoration: none;
   color: inherit;
   min-width: 0;
+  min-height: var(--min-touch-target);
   flex: 1 1 100%;
 
+  // From md the listing and the offer share a row when the pane has room for both. The listing
+  // keeps a floor: beside the thread list at 1024 the pane is about 440px, and without the floor
+  // the title shrank to nothing and the price was drawn over the offer. There the offer wraps
+  // to its own row, as it does on a phone.
   @include breakpoint(md) {
-    flex: 1 1 0;
+    flex: 1 1 var(--dimension-sm);
   }
 
   @include link-underline;
@@ -205,43 +189,42 @@
   flex-shrink: 0;
   width: var(--size-thumb-2xs);
   height: var(--size-thumb-2xs);
-  border-radius: var(--radius-100);
+  border-radius: var(--radius-300);
   overflow: hidden;
 
-  // The photo well behind the listing thumbnail. --color-neutral-100 measured 1.006:1 against
-  // the --surface-overlay .contextBar it sits on, so the slot vanished until the image loaded.
-  // --surface-sunken is the ramp's well step, matching photo-gallery's image ground.
+  // The photo well behind the listing thumbnail, until the image loads.
   background-color: var(--surface-sunken);
 }
 
 .contextBarListingTitle {
   @include truncate;
-  @include meta-text;
 
   flex: 0 1 auto;
+  font-size: var(--font-size-600);
   font-weight: var(--font-weight-500);
+  color: var(--text-primary);
 }
 
 .contextBarListingPrice {
-  font-size: var(--font-size-400);
-  font-weight: var(--font-weight-600);
-  color: var(--text-primary);
+  @include meta-text(var(--font-size-600));
+
   flex-shrink: 0;
 }
 
+// The offer's line: the amount and its chip together on the left; a settled offer's link to the
+// order sits at the far end of the row on a phone.
 .contextBarOffer {
-  @include section-header(var(--spacing-200));
+  @include cluster(var(--spacing-200));
 
   flex: 1 1 100%;
 
   @include breakpoint(md) {
-    flex: 0 0 auto;
-    margin-left: auto;
+    flex: 0 1 auto;
   }
 }
 
 .contextBarOfferAmount {
-  font-size: var(--font-size-400);
+  font-size: var(--font-size-600);
   font-weight: var(--font-weight-600);
   color: var(--text-primary);
 }
@@ -250,15 +233,21 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--min-touch-target);
-  font-size: var(--font-size-400);
+  margin-left: auto;
+  font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
-  color: var(--text-accent);
+  color: var(--text-brand-strong);
 
-  @include link-underline(prose);
+  @include link-underline;
 
   &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--border-accent);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-100);
+  }
+
+  @include breakpoint(md) {
+    margin-left: var(--spacing-200);
   }
 }
 
@@ -270,7 +259,7 @@
   overflow-y: auto;
   min-height: 0;
   justify-content: flex-end;
-  background-color: var(--surface-raised);
+  background-color: var(--surface-overlay);
   position: relative;
 }
 
@@ -345,24 +334,4 @@
 
   flex: 1;
   color: var(--text-brand);
-}
-
-// ─── Skeleton (thread list) ──────────────────────────
-
-.skeleton {
-  @include stack(null);
-}
-
-// The divider matches the real thread row so the list does not redraw its rules on arrival.
-.skeletonRow {
-  @include cluster(var(--spacing-300));
-  @include hairline;
-
-  padding: var(--spacing-300) var(--spacing-400);
-}
-
-.skeletonBody {
-  @include stack(var(--spacing-200));
-
-  flex: 1;
 }

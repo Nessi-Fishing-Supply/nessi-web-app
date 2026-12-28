@@ -1,5 +1,6 @@
 import { calculateFee } from '@/features/shared/utils/format';
 import { pickupLocationLabel, resolveFulfillment } from '@/features/listings/utils/fulfillment';
+import { coverFocus } from '@/features/listings/utils/photo-focus';
 import type {
   CheckoutFulfillment,
   FulfillmentMethod,
@@ -69,6 +70,7 @@ export function buildCheckoutLine(candidate: CheckoutCandidate): CheckoutLine {
     },
     title: listing.title,
     coverPhotoUrl: listing.cover_photo_url,
+    coverFocus: coverFocus(listing),
     unitPriceCents: agreed ?? listing.price_cents,
     priceAtAddCents: candidate.priceAtAddCents,
     quantity,

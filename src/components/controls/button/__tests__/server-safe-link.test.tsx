@@ -36,11 +36,11 @@ describe('Button href from a Server Component', () => {
   it('renders an anchor with the label as its name, and passes Link no function', () => {
     render(
       <Button href="/listing/1" variant="secondary">
-        View listing
+        View Listing
       </Button>,
     );
 
-    const link = screen.getByRole('link', { name: 'View listing' });
+    const link = screen.getByRole('link', { name: 'View Listing' });
     expect(link).toHaveAttribute('href', '/listing/1');
     expect(linkProps).toHaveLength(1);
     expect(functionProps(linkProps[0])).toEqual([]);
@@ -65,9 +65,9 @@ describe('Button href from a Server Component', () => {
   });
 
   it('EmptyState with ctaHref renders its CTA link with no function prop', () => {
-    render(<EmptyState message="Nothing saved yet" ctaLabel="Browse gear" ctaHref="/browse" />);
+    render(<EmptyState message="Nothing saved yet" ctaLabel="Browse Gear" ctaHref="/browse" />);
 
-    expect(screen.getByRole('link', { name: 'Browse gear' })).toHaveAttribute('href', '/browse');
+    expect(screen.getByRole('link', { name: 'Browse Gear' })).toHaveAttribute('href', '/browse');
     expect(functionProps(linkProps[0])).toEqual([]);
   });
 });

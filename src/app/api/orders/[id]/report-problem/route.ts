@@ -119,7 +119,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       dispatchNotification({
         userId,
         type: 'order_problem_reported',
-        title: 'A buyer reported a problem',
+        title: 'A Buyer Reported a Problem',
         body: `${reasonLabel}: ${listingTitle}. Your payment is on hold while we review it.`,
         data: { order_id: id, dispute_id: disputeId },
         link: notificationLinks.sellerOrder(id),
@@ -129,7 +129,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       dispatchNotification({
         userId: order.buyer_id,
         type: 'order_problem_received',
-        title: 'We got your report',
+        title: 'We Got Your Report',
         body: `${listingTitle}: the seller's payment is on hold while we look into it.`,
         data: { order_id: id, dispute_id: disputeId },
         link: notificationLinks.buyerOrder(id),

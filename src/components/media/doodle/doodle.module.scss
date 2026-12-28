@@ -1,0 +1,40 @@
+@use '@/styles/ds' as *;
+
+// The doodle fills whatever frames it: the frame (an empty state's icon slot, a card's mark) sets
+// the size. It may draw a hair past its box, so a tick near the edge is never clipped.
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--text-brand);
+  fill: none;
+  stroke: currentcolor;
+
+  // A doodle's line, the same one the category drawings use. The frame says how heavy
+  // (`--art-line`), in screen pixels: the stroke does not scale with the drawing, so each size
+  // gets the weight that reads as bold there.
+  stroke-width: var(--art-line, var(--border-width-strong));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  * {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+// A part filled solid with the line's own ink.
+.ink {
+  fill: currentcolor;
+}
+
+// The one small orange part.
+.accent {
+  fill: var(--fill-accent);
+}
+
+// A line drawn across an inked part, in the paper's color. The frame names its paper
+// (`--art-ground`); unnamed, it is the page.
+.cut {
+  stroke: var(--art-ground, var(--surface-page));
+}

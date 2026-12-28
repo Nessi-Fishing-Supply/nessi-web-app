@@ -16,7 +16,7 @@ export function notifyOrderReleased(params: {
     dispatchNotification({
       userId: params.buyerId,
       type: 'order_released',
-      title: 'Order complete',
+      title: 'Order Complete',
       body: `${params.listingTitle}: the seller has been paid. You can leave a review.`,
       data: { order_id: params.orderId },
       link: notificationLinks.buyerOrder(params.orderId),
@@ -26,7 +26,7 @@ export function notifyOrderReleased(params: {
     dispatchNotification({
       userId,
       type: 'order_released',
-      title: 'Payment released',
+      title: 'Payment Released',
       body: `${params.listingTitle}: released from the hold. Sales shows when it’s paid out.`,
       data: { order_id: params.orderId },
       link: notificationLinks.sellerOrder(params.orderId),

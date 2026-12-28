@@ -6,7 +6,7 @@ import path from 'node:path';
  * Remove everything the suite created, after every run.
  *
  * The journeys register dozens of members and publish listings with a placeholder photo. Left in
- * place they fill Home's "Just listed" and "Recently sold" with test rows, which looks exactly
+ * place they fill Home's "Just Listed" and "Recently sold" with test rows, which looks exactly
  * like the app losing its images. The SQL is one transaction and only touches rows it can tie to
  * an `e2e-…@nessi.test` account (see `support/cleanup.sql`, also printed in the README).
  *

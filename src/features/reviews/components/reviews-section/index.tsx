@@ -1,7 +1,7 @@
 'use client';
 
-import { HiOutlineChatAlt2 } from 'react-icons/hi';
 import Button from '@/components/controls/button';
+import { ReviewsDoodle } from '@/components/media/doodle/reviews';
 import RatingDisplay from '@/components/indicators/rating-display';
 import ReviewCard from '@/features/reviews/components/review-card';
 import { useSubjectReviews } from '@/features/reviews/hooks/use-subject-reviews';
@@ -21,6 +21,12 @@ interface ReviewsSectionProps {
   initialPage: ReviewsPage;
   /** The viewer is looking at their own profile: the empty state speaks to them, not about them. */
   isOwn?: boolean;
+  /**
+   * Placement only: a page with its own sticky in-page nav passes the class that carries its
+   * sections' shared anchor offset (the storefront's), so "#reviews" stops where its siblings do.
+   * Without one the section keeps a small margin under the top bar.
+   */
+  className?: string;
 }
 
 /**
@@ -36,6 +42,7 @@ export default function ReviewsSection({
   count,
   initialPage,
   isOwn = false,
+  className,
 }: ReviewsSectionProps) {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isError } = useSubjectReviews(
     subjectType,
@@ -48,18 +55,28 @@ export default function ReviewsSection({
   const headingId = `reviews-heading-${subjectId}`;
 
   return (
-    <section className={styles.section} aria-labelledby={headingId} id="reviews">
+    <section
+      className={`${styles.section} ${className ?? styles.anchor}`}
+      aria-labelledby={headingId}
+      id="reviews"
+    >
       <div className={styles.header}>
+        {/* The count is said once: by the rating beside the heading ("4.7 across 3 reviews"), or
+            in the heading only when there is no average to show it with. */}
         <h2 id={headingId} className={styles.heading}>
           Reviews
-          {total > 0 && <span className={styles.headingCount}> ({formatCount(total)})</span>}
+          {total > 0 && average == null && (
+            <span className={styles.headingCount}> ({formatCount(total)})</span>
+          )}
         </h2>
         {total > 0 && average != null && <RatingDisplay average={average} count={total} />}
       </div>
 
       {reviews.length === 0 ? (
         <div className={styles.empty}>
-          <HiOutlineChatAlt2 className={styles.emptyIcon} aria-hidden="true" />
+          <span className={styles.emptyIcon} aria-hidden="true">
+            <ReviewsDoodle />
+          </span>
           <p className={styles.emptyTitle}>No reviews yet.</p>
           <p className={styles.emptyText}>
             {isOwn
@@ -89,7 +106,7 @@ export default function ReviewsSection({
                 onClick={() => void fetchNextPage()}
                 loading={isFetchingNextPage}
               >
-                Load more reviews
+                Load More Reviews
               </Button>
             </div>
           )}

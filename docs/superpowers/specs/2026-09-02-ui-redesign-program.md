@@ -11,6 +11,11 @@ This document exists so that **no surface and no component is unowned**. Every r
 component in the design-system catalog is assigned to exactly one phase below. If you add a route or a
 component, add it here too.
 
+**2026-12-28: twelve catalogued components were removed, not adopted.** They are listed, with the
+phase that owned each one's adoption and the reason, under
+[Components removed 2026-12-28](#components-removed-2026-12-28). Mentions of them further down are
+marked where they stand, not deleted.
+
 It is a roadmap, not a spec. Each phase gets its own spec (`docs/superpowers/specs/`) and plan
 (`docs/superpowers/plans/`) when it starts.
 
@@ -204,12 +209,12 @@ The catalog's Notes column names the gap for each:
 | Text Link                                  | `src/components/controls/app-link`                     | DS defines more link variants                    |
 | Divider                                    | `src/components/layout/divider`                        | labelled variant                                 |
 | Date Time Display                          | `src/components/indicators/date-time-display`          | relative / absolute / countdown                  |
-| Location Chip                              | `src/components/indicators/location-chip`              | inline, pill, local-pickup                       |
+| Location Chip (removed 2026-12-28)         | `src/components/indicators/location-chip`              | inline, pill, local-pickup                       |
 | Price Display                              | `src/features/listings/components/price-display`       | standard, below-average, price-drop              |
 | Inline Banner                              | `src/components/indicators/inline-banner`              | warning, error, info, success                    |
 | Error State                                | `src/components/indicators/error-state`                | inline form, page banner, 404                    |
 | Social Proof Strip                         | `src/features/editorial/components/social-proof-strip` | stat strip + activity feed                       |
-| Price Drop Alert                           | `src/features/editorial/components/price-drop-alert`   | banner + saved-tab row                           |
+| Price Drop Alert (removed 2026-12-28)      | `src/features/editorial/components/price-drop-alert`   | banner + saved-tab row                           |
 | Navigation System                          | `src/components/navigation/`                           | **owned by SP1 — DONE**                          |
 | **Toast**                                  | `src/components/indicators/toast`                      | styled as a banner; DS makes it a solid pill     |
 | Input                                      | `src/components/controls/input`                        | near-black 1px border where the DS is 1.5px sand |
@@ -221,6 +226,9 @@ Rating Display · Seller Card · Condition Track · Accordion · Stepper · Pagi
 Listing Performance Row · **Skeleton Loader**
 
 Six landed in `f43cee65`; `Stepper` and `Pagination` followed in the component batch.
+
+**2026-12-28:** Seller Card and Condition Track were built here and never adopted by a page; both
+were removed (see [Components removed 2026-12-28](#components-removed-2026-12-28)).
 
 **Two of the eight were catalogued wrong, and the errors were in opposite directions:**
 
@@ -381,6 +389,7 @@ surfaced a route that ought to exist and does not — a limitation worth remembe
 4. **Lay out the rebuilt card**, and decide where `LocationChip` reappears now that the seller line has
    taken the one 11px line the DS card has room for. Phase 0 delivered the data, the type, `SellerLine`
    and the swap; the composition (price above title, the 1:1 square photo) is SP2's.
+   **Closed 2026-12-28:** `LocationChip` never reappeared on the card and was removed unused.
 5. **Join the seller onto the search route.** `src/app/api/listings/search/route.ts` does not, so the
    search grid renders cards with no seller line. Three lines: import `LISTING_CARD_SELECT` and
    `attachSellers` from `@/features/listings/services/listing-seller`, swap the **three**
@@ -407,9 +416,12 @@ surfaced a route that ought to exist and does not — a limitation worth remembe
    (`listing-detail.tsx:300`) hand-rolls all three primitives it should compose: a raw `next/image`
    plus an initials span instead of `Avatar`, a bespoke `.shopBadge` instead of `Pill`, a bespoke
    `.newBadge`, and its own `getShopInitials` at `seller-strip/index.tsx:20`.
+   **2026-12-28:** the `SellerCard` half of this item is closed the other way. The listing page
+   kept `SellerStrip`, nothing ever rendered `SellerCard`, and it was removed unused.
 4. **Adopt `LocationChip` on listing detail.** Location renders as a plain spec-table row
    (`listing-detail.tsx:344-350`) with no map pin. `HiLocationMarker` appears in exactly one file in
    the app — `location-chip/index.tsx:35` — so no surface draws a pin today.
+   **Closed 2026-12-28:** not adopted; `LocationChip` was removed unused.
 5. **`cart-page`'s `.staleBanner` is `InlineBanner`'s `warning` variant retyped**
    (`cart-page.module.scss:165-175`, rendered at `cart-page.tsx:246`): `--color-warning-100` ground,
    `--color-warning-200` border, and no icon. Adopt the shared banner.
@@ -510,6 +522,50 @@ This document exists so no surface is unowned, so these two are recorded rather 
   9 template files. Outside this program's token rules (inline styles in email, not app surfaces) and
   outside every phase, but it is a live brand inconsistency the never-white sweep surfaced. **Needs an
   owner in the email domain.**
+
+---
+
+## Components removed 2026-12-28
+
+An audit of the test branch `test/home-wide-1800` found twelve built components that no page of
+the app rendered. Each was imported only by `/dev/components` (in a section named "Built, not on a
+page yet"), by its own tests and, for three, by a barrel re-export that nothing read. The owner
+was asked whether to give each a page or delete it, and answered: "delete unused components".
+
+Eleven had never been on a page. The twelfth, RecentlySoldTicker, was on Home (under the hero,
+from 2026-09-09) until the wide Home recomposition on that branch dropped the recently-sold
+section, which left it with no page either. Bringing that section back means restoring the ticker
+and its query, `getRecentSales`.
+
+This document assigns every catalogued component to a phase, so the assignment is closed here
+rather than dropped. "Adoption owner" is the phase the catalog
+([`placement.md`](../../design/v1/components/placement.md)) named for putting the component on a
+page; a dash means the catalog named none.
+
+| Component          | Was at                                                    | Adoption owner | Removed    | Reason                                                                                            |
+| ------------------ | --------------------------------------------------------- | -------------- | ---------- | ------------------------------------------------------------------------------------------------- |
+| Tooltip            | `src/components/controls/tooltip/`                        | —              | 2026-12-28 | No page rendered it. The condition badge's popover is its own code.                               |
+| VerificationBadge  | `src/features/members/components/verification-badge/`     | SP7            | 2026-12-28 | No page rendered it. Member data carries no badge types to show.                                  |
+| MemberBadge        | `src/components/indicators/member-badge/`                 | SP7            | 2026-12-28 | No page rendered it. Member data carries no earned badges.                                        |
+| LocationChip       | `src/components/indicators/location-chip/`                | SP2 / SP3      | 2026-12-28 | No page rendered it. The card gave its line to the seller; the listing page writes its own place. |
+| ConditionTrack     | `src/components/indicators/condition-track/`              | —              | 2026-12-28 | No page rendered it. Listings show condition with `ConditionBadge`.                               |
+| SellerCard         | `src/components/layout/seller-card/`                      | SP3 / SP7      | 2026-12-28 | No page rendered it. The listing page kept `SellerStrip`.                                         |
+| TrustStatRow       | `src/features/members/components/trust-stat-row/`         | SP7            | 2026-12-28 | No page rendered it. The member profile shows its rating with `RatingDisplay`.                    |
+| OfferUI            | `src/features/members/components/offer-ui/`               | SP6            | 2026-12-28 | No page rendered it. Offers run through `OfferBubble` and `OfferSheet` in messaging.              |
+| ShippingRateCard   | `src/features/listings/components/shipping-rate-card/`    | SP4            | 2026-12-28 | No page rendered it. Checkout has no choice of carrier rates.                                     |
+| CategoryTile       | `src/features/listings/components/category-tile/`         | SP2            | 2026-12-28 | No page rendered it. Home and Browse use the editorial category tiles.                            |
+| PriceDropAlert     | `src/features/editorial/components/price-drop-alert/`     | —              | 2026-12-28 | No page rendered it. Home's price-drop row uses `price-drop-card`.                                |
+| RecentlySoldTicker | `src/features/editorial/components/recently-sold-ticker/` | —              | 2026-12-28 | Home's recently-sold section was its one page; the wide recomposition dropped that section.       |
+
+Removed with them because nothing else read them: six tokens (`--width-tooltip`,
+`--tooltip-padding-block`, `--tooltip-padding-inline`, `--width-ticker-card`, `--film-tile`,
+`--text-accent-display`), three barrel exports, the recently-sold query `getRecentSales` with its
+`RecentSale` type, and the "Unused" section of `/dev/components`, which now has thirteen sections.
+Definition-of-done item 5 (`/dev/components` is an accurate showcase of what actually ships) is
+closer for it: every specimen left on that page is something a page renders.
+
+If one of these is wanted later, restore its folder from the commit before the removal and give it
+a page in the same change; a component with no page cannot be verified by looking at the app.
 
 ---
 

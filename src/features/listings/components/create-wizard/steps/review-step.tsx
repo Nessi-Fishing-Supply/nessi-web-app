@@ -4,7 +4,10 @@ import ListingCard from '@/features/listings/components/listing-card';
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
 import { getCategoryLabel } from '@/features/listings/constants/category';
 import { CONDITION_TIERS } from '@/features/listings/constants/condition';
-import type { WizardPhoto } from '@/features/listings/stores/wizard-photo-store';
+import {
+  wizardPhotoPreviewUrl,
+  type WizardPhoto,
+} from '@/features/listings/stores/wizard-photo-store';
 import { formatListingAttributes } from '@/features/listings/utils/listing-attributes';
 import { pickupLocationLabel } from '@/features/listings/utils/fulfillment';
 import type {
@@ -12,7 +15,8 @@ import type {
   ListingCondition,
   ListingWithPhotos,
 } from '@/features/listings/types/listing';
-import { calculateFee, calculateNet, formatPriceExact } from '@/features/shared/utils/format';
+import FeeCalculator from '@/features/listings/components/fee-calculator';
+import { formatPriceExact } from '@/features/shared/utils/format';
 
 import styles from './review-step.module.scss';
 
@@ -48,24 +52,23 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
 
   const previewListing = {
     id: 'listing-preview',
-    title: title || 'Untitled listing',
+    title: title || 'Untitled Listing',
     price_cents: priceCents,
     condition: (condition ?? 'good') as ListingCondition,
     shipping_paid_by: pickupOnly ? null : shippingPaidBy,
     listing_photos: photos.map((p, position) => ({
       id: p.id,
       listing_id: 'listing-preview',
-      image_url: p.previewUrl,
-      thumbnail_url: p.previewUrl,
+      image_url: wizardPhotoPreviewUrl(p),
+      thumbnail_url: wizardPhotoPreviewUrl(p),
       position,
+      focal_x: p.focus?.x ?? 50,
+      focal_y: p.focus?.y ?? 50,
       created_at: '',
     })),
   } as unknown as ListingWithPhotos;
 
   const conditionTier = condition ? CONDITION_TIERS.find((t) => t.value === condition) : null;
-
-  const feeCents = calculateFee(priceCents);
-  const netCents = calculateNet(priceCents);
 
   const isDescriptionTruncated = description.length > MAX_DESCRIPTION_LENGTH;
   const displayDescription = isDescriptionTruncated
@@ -74,16 +77,26 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
 
   return (
     <div className={styles.step}>
-      <h2 className={styles.heading}>Review your listing</h2>
+      <h2 className={styles.heading}>Review Your Listing</h2>
 
-      {/* The card buyers will see in search and browse, built from what is in the wizard. It is a
-          picture of the card, so nothing in it can be clicked or focused. */}
-      <figure className={styles.preview}>
-        <div className={styles.previewFrame} inert>
-          <ListingCard listing={previewListing} />
-        </div>
-        <figcaption className={styles.previewCaption}>How buyers will see it</figcaption>
-      </figure>
+      {/* What the buyer sees beside what the seller keeps. The card is the one buyers get in
+          search and browse, built from what is in the wizard, in its `preview` form: a picture
+          of it, with no save heart or photo arrows and nothing that can be clicked or focused. */}
+      <div className={styles.overview}>
+        <figure className={styles.preview}>
+          <figcaption className={styles.label}>How Buyers Will See It</figcaption>
+          <div className={styles.previewFrame}>
+            <ListingCard listing={previewListing} preview />
+          </div>
+        </figure>
+
+        <section className={styles.earnings} aria-labelledby="review-earnings">
+          <h3 id="review-earnings" className={styles.label}>
+            What You Keep
+          </h3>
+          <FeeCalculator price={priceCents} />
+        </section>
+      </div>
 
       <div className={styles.summary}>
         <h3 className={styles.summaryHeading}>Details</h3>
@@ -131,17 +144,17 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
             <dt className={styles.detailLabel}>Shipping</dt>
             <dd className={styles.detailValue}>
               {pickupOnly
-                ? 'Local pickup only'
+                ? 'Local Pickup Only'
                 : offersPickup
-                  ? "I'll ship, or local pickup"
-                  : "I'll ship"}
+                  ? "I'll Ship, or Local Pickup"
+                  : "I'll Ship"}
             </dd>
           </div>
 
           {offersPickup && (
             <div className={styles.detailRow}>
-              <dt className={styles.detailLabel}>Pickup area</dt>
-              <dd className={styles.detailValue}>{pickupPlace ?? 'Not set'}</dd>
+              <dt className={styles.detailLabel}>Pickup Area</dt>
+              <dd className={styles.detailValue}>{pickupPlace ?? 'Not Set'}</dd>
             </div>
           )}
 
@@ -156,7 +169,7 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
 
               {shippingPaidBy && (
                 <div className={styles.detailRow}>
-                  <dt className={styles.detailLabel}>Shipping paid by</dt>
+                  <dt className={styles.detailLabel}>Shipping Paid By</dt>
                   <dd className={styles.detailValue}>
                     {shippingPaidBy === 'buyer' ? 'Buyer' : 'Seller'}
                   </dd>
@@ -165,31 +178,13 @@ export default function ReviewStep({ photos }: ReviewStepProps) {
 
               {shippingPaidBy === 'buyer' && shippingPriceCents > 0 && (
                 <div className={styles.detailRow}>
-                  <dt className={styles.detailLabel}>Shipping price</dt>
+                  <dt className={styles.detailLabel}>Shipping Price</dt>
                   <dd className={styles.detailValue}>{formatPriceExact(shippingPriceCents)}</dd>
                 </div>
               )}
             </>
           )}
         </dl>
-
-        <div className={styles.feeBreakdown}>
-          <h3 className={styles.summaryHeading}>Earnings</h3>
-          <dl className={styles.feeList}>
-            <div className={styles.feeRow}>
-              <dt className={styles.feeLabel}>List price</dt>
-              <dd className={styles.feeValue}>{formatPriceExact(priceCents)}</dd>
-            </div>
-            <div className={styles.feeRow}>
-              <dt className={styles.feeLabel}>Nessi fee</dt>
-              <dd className={styles.feeValue}>−{formatPriceExact(feeCents)}</dd>
-            </div>
-            <div className={`${styles.feeRow} ${styles.feeRowNet}`}>
-              <dt className={styles.feeLabelNet}>You receive</dt>
-              <dd className={styles.feeValueNet}>{formatPriceExact(netCents)}</dd>
-            </div>
-          </dl>
-        </div>
       </div>
     </div>
   );

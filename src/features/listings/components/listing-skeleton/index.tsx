@@ -1,4 +1,4 @@
-import Skeleton, { SkeletonText } from '@/components/indicators/skeleton';
+import { SkeletonText } from '@/components/indicators/skeleton';
 
 import styles from './listing-skeleton.module.scss';
 
@@ -21,9 +21,7 @@ export default function ListingSkeleton({ count = 8, label }: ListingSkeletonPro
       ) : null}
       {Array.from({ length: count }).map((_, index) => (
         <div key={index} className={styles.card} aria-hidden="true">
-          <span className={styles.image}>
-            <Skeleton height="100%" />
-          </span>
+          <span className={styles.image} />
           <div className={styles.content}>
             <SkeletonText />
             <SkeletonText width="50%" />

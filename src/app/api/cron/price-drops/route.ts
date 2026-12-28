@@ -50,7 +50,7 @@ export async function GET(request: Request) {
         dispatchNotification({
           userId: watcher.user_id,
           type: 'price_drop',
-          title: `Price drop: ${formatPriceExact(notification.new_price_cents)}`,
+          title: `Price Drop: ${formatPriceExact(notification.new_price_cents)}`,
           body: `${listingTitle} was ${formatPriceExact(notification.old_price_cents)}.`,
           data: { listing_id: notification.listing_id },
           link: notificationLinks.listing(notification.listing_id),

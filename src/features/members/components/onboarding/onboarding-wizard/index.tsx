@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/features/auth/context';
 import useOnboardingStore from '@/features/members/stores/onboarding-store';
@@ -35,6 +35,17 @@ export default function OnboardingWizard() {
     }
   }, [isLoading, isAuthenticated, router]);
 
+  // Next and Back replace the step, and the button that had focus goes with it: focus fell to the
+  // page, so a keyboard or screen reader user started again from the top bar. It lands on the new
+  // step's heading instead (the step's question). Not on arrival: only when the step changes.
+  const stepContentRef = useRef<HTMLDivElement>(null);
+  const shownStep = useRef(currentStep);
+  useEffect(() => {
+    if (shownStep.current === currentStep) return;
+    shownStep.current = currentStep;
+    stepContentRef.current?.querySelector<HTMLElement>('h1')?.focus();
+  }, [currentStep]);
+
   if (isLoading) {
     return (
       <SkeletonGroup label="Loading" className={styles.loading}>
@@ -57,9 +68,9 @@ export default function OnboardingWizard() {
   return (
     <div className={styles.wizard}>
       <div className={styles.progressWrapper}>
-        <Stepper steps={stepperSteps} current={visualStep} ariaLabel="Onboarding progress" />
+        <Stepper steps={stepperSteps} current={visualStep} ariaLabel="Onboarding Progress" />
       </div>
-      <div className={styles.stepContent}>
+      <div key={currentStep} ref={stepContentRef} className={styles.stepContent}>
         {currentStep === 1 && <StepDisplayName />}
         {currentStep === 2 && <StepIntent />}
         {currentStep === 3 && <StepFishingIdentity />}

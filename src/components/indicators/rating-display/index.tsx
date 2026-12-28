@@ -65,7 +65,7 @@ export default function RatingDisplay({
     if (!showEmptyState) return null;
     return (
       <span className={`${styles.root} ${styles[size]} ${styles.empty} ${className ?? ''}`}>
-        New seller — no reviews yet
+        New Seller — No Reviews Yet
       </span>
     );
   }

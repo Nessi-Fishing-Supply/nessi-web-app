@@ -23,3 +23,8 @@
   margin-top: var(--spacing-100);
   text-align: right;
 }
+
+// The title's advice sits under its counter, apart from the field it is about.
+.advice {
+  margin-top: var(--spacing-200);
+}

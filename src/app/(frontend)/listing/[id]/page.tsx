@@ -17,7 +17,7 @@ export async function generateMetadata({
   // owner, for a shop listing) has no title either.
   const loaded = await loadListingPage(id);
   if (!loaded) {
-    return { title: 'Listing not found' };
+    return { title: 'Listing Not Found' };
   }
   const { listing } = loaded;
 

@@ -2,12 +2,17 @@
 
 .section {
   @include stack(var(--spacing-400));
+}
 
-  scroll-margin-top: calc(var(--height-nav-top) + var(--spacing-400));
+// Where "#reviews" stops when the page gives no offset of its own. The document's scroll padding
+// already clears the top bar (globals.scss); this is only air under it. (It used to add the bar's
+// height a second time, so the section landed lower than its siblings on the shop page.)
+.anchor {
+  scroll-margin-top: var(--spacing-400);
 }
 
 .header {
-  @include cluster(var(--spacing-200) var(--spacing-400), space-between, true, baseline);
+  @include cluster(var(--spacing-200) var(--spacing-400), space-between, true);
 }
 
 .heading {
@@ -18,7 +23,9 @@
   color: var(--text-secondary);
 }
 
-/* One column on a phone, two from md: reviews are prose, and a three-up row of prose is a wall. */
+/* One column on a phone, two from md, three from xl. Reviews are prose: two across the page
+   column at xl would be 100-character lines, and three is the reading measure (443px a card at
+   1440). The first page is six, so the rows end full either way. */
 .list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -27,9 +34,18 @@
 
   gap: var(--spacing-300);
 
+  // Two cards in a row end on one line, whichever of them has more to say.
+  > li {
+    display: flex;
+  }
+
   @include breakpoint(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-400);
+  }
+
+  @include breakpoint(xl) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -41,16 +57,16 @@
   @include text-error(var(--font-size-400));
 }
 
-/* The DS empty-state anatomy at section scale: dimmed glyph, a short serif line, one sentence. */
+/* The empty-state anatomy at section scale: a doodle, a short serif line, one sentence. */
 .empty {
   @include centered-state(var(--spacing-200));
-  @include surface-card($padding: var(--spacing-700) var(--spacing-400));
+  @include surface-card($padding: var(--spacing-700) var(--spacing-400), $border: true);
 }
 
 .emptyIcon {
-  font-size: var(--font-size-1300);
-  color: var(--text-secondary);
-  opacity: var(--opacity-faint);
+  display: block;
+  width: var(--size-thumb-lg);
+  height: var(--size-thumb-lg);
 }
 
 .emptyTitle {

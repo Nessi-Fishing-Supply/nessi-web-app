@@ -32,15 +32,15 @@ describe('PhotoViewer', () => {
 
   it('exposes a modal dialog named by the label prop', () => {
     render(
-      <PhotoViewer items={THREE} isOpen onClose={vi.fn()} label="Photo viewer: Shimano Stradic" />,
+      <PhotoViewer items={THREE} isOpen onClose={vi.fn()} label="Photo Viewer: Shimano Stradic" />,
     );
-    const dialog = screen.getByRole('dialog', { name: 'Photo viewer: Shimano Stradic' });
+    const dialog = screen.getByRole('dialog', { name: 'Photo Viewer: Shimano Stradic' });
     expect(dialog).toHaveAttribute('aria-modal', 'true');
   });
 
   it('falls back to a generic dialog name when no label is given', () => {
     render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
-    expect(screen.getByRole('dialog', { name: 'Photo viewer' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Photo Viewer' })).toBeInTheDocument();
   });
 
   it("uses each item's own alt text, and a positional fallback when it has none", () => {
@@ -59,21 +59,21 @@ describe('PhotoViewer', () => {
   it('hides the counter and the paging controls for a single photo', () => {
     render(<PhotoViewer items={ONE} isOpen onClose={vi.fn()} />);
     expect(screen.queryByText('1 / 1')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Previous image' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Next image' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Previous Image' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Next Image' })).not.toBeInTheDocument();
   });
 
   it('renders labeled prev/next buttons for multiple photos', () => {
     render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
-    expect(screen.getByRole('button', { name: 'Previous image' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next image' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous Image' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next Image' })).toBeInTheDocument();
   });
 
   it('pages forward from the Next button', async () => {
     render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
     expect(screen.getByText('1 / 3')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next Image' }));
     await waitFor(() => expect(screen.getByText('2 / 3')).toBeInTheDocument());
   });
 
@@ -81,18 +81,18 @@ describe('PhotoViewer', () => {
     const onClose = vi.fn();
     render(<PhotoViewer items={THREE} isOpen onClose={onClose} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next Image' }));
     await waitFor(() => expect(screen.getByText('2 / 3')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'Close photo viewer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close Photo Viewer' }));
 
     expect(onClose).toHaveBeenCalledWith(1);
   });
 
   it('wraps from the first photo to the last with Previous, as the old loop did', () => {
     render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Previous image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Previous Image' }));
     expect(screen.getByText('3 / 3')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next Image' }));
     expect(screen.getByText('1 / 3')).toBeInTheDocument();
   });
 
@@ -235,7 +235,7 @@ describe('PhotoViewer', () => {
       render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
       tap();
       tap();
-      fireEvent.click(screen.getByRole('button', { name: 'Next image' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Next Image' }));
       expect(zoomedSlide()).toHaveAttribute('data-zoomed', 'false');
       await waitFor(() => expect(box().style.transform).toBe(''));
     });
@@ -253,7 +253,7 @@ describe('PhotoViewer', () => {
   it('closes from the labeled close button', () => {
     const onClose = vi.fn();
     render(<PhotoViewer items={THREE} isOpen onClose={onClose} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Close photo viewer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close Photo Viewer' }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -273,9 +273,9 @@ describe('PhotoViewer', () => {
 
   it('traps Tab focus inside the dialog, wrapping last -> first', () => {
     render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
-    const close = screen.getByRole('button', { name: 'Close photo viewer' });
+    const close = screen.getByRole('button', { name: 'Close Photo Viewer' });
     // Prev/next follow the photo strip in the Tab order, so Next is the last stop.
-    const next = screen.getByRole('button', { name: 'Next image' });
+    const next = screen.getByRole('button', { name: 'Next Image' });
 
     next.focus();
     fireEvent.keyDown(document, { key: 'Tab' });
@@ -297,11 +297,11 @@ describe('PhotoViewer', () => {
     expect(trigger).toHaveFocus();
   });
 
-  it('locks body scroll while open and restores it on close', () => {
+  it('locks page scroll while open and restores it on close', () => {
     const { rerender } = render(<PhotoViewer items={THREE} isOpen onClose={vi.fn()} />);
-    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.documentElement.style.overflowY).toBe('hidden');
     rerender(<PhotoViewer items={THREE} isOpen={false} onClose={vi.fn()} />);
-    expect(document.body.style.overflow).toBe('');
+    expect(document.documentElement.style.overflowY).toBe('');
   });
 
   // The regression the old lightboxes needed a `key` prop to work around: the component is not

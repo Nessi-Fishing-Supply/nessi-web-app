@@ -99,7 +99,8 @@
 }
 
 .optionDescription {
-  @include meta-text(var(--font-size-200));
+  // 13px, the app's meta size: this is a sentence a seller reads to choose, and it was 10px.
+  @include meta-text(var(--font-size-500));
 
   margin-top: var(--spacing-50);
   line-height: var(--line-height-300);
@@ -111,7 +112,9 @@
   @include hairline(all);
 
   width: 100%;
-  border-radius: var(--radius-100);
+
+  // The card corner, like the option tiles and choice cards this list sits beside.
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 

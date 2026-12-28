@@ -88,15 +88,15 @@ describe('NavGateSheet', () => {
     renderSheet();
     openGate('inbox-guest');
     expect(
-      screen.getByRole('dialog', { name: 'Sign in to see your messages' }),
+      screen.getByRole('dialog', { name: 'Sign In to See Your Messages' }),
     ).toBeInTheDocument();
     openGate('saved-guest');
     expect(
-      screen.getByRole('dialog', { name: 'Sign in to see your saved gear' }),
+      screen.getByRole('dialog', { name: 'Sign In to See Your Saved Gear' }),
     ).toBeInTheDocument();
     openGate('sell-guest');
-    expect(screen.getByRole('dialog', { name: 'Sign in to sell your gear' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'How selling works' })).toHaveAttribute(
+    expect(screen.getByRole('dialog', { name: 'Sign In to Sell Your Gear' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'How Selling Works' })).toHaveAttribute(
       'href',
       '/sell',
     );
@@ -105,7 +105,7 @@ describe('NavGateSheet', () => {
     expect(
       screen.getByRole('dialog', { name: "Your role can't view messages for Reel Deals" }),
     ).toBeInTheDocument();
-    // The same words the Inbox page's route guard says, from the same route table.
+    // The same words the Messages page's route guard says, from the same route table.
     expect(
       screen.getByText(
         "Your role in Reel Deals doesn't include messages. Ask the owner if you need it.",
@@ -124,7 +124,7 @@ describe('NavGateSheet', () => {
     const continueWith: Continuation = { kind: 'href', href: '/dashboard/messages' };
     renderSheet();
     openGate('inbox-guest', opener, continueWith);
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign In' }));
     expect(useShellStore.getState().gate).toBeNull();
     expect(useAuthModalStore.getState().modal).toBe('login');
     expect(useAuthModalStore.getState().returnFocusTo).toBe(opener);
@@ -135,7 +135,7 @@ describe('NavGateSheet', () => {
     const opener = document.createElement('button');
     renderSheet();
     openGate('sell-guest', opener, { kind: 'sell' });
-    fireEvent.click(screen.getByRole('button', { name: 'Create an account' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create an Account' }));
     expect(useShellStore.getState().gate).toBeNull();
     expect(useAuthModalStore.getState().modal).toBe('register');
     expect(useAuthModalStore.getState().returnFocusTo).toBe(opener);
@@ -145,23 +145,23 @@ describe('NavGateSheet', () => {
   it('"Keep browsing" clears the gate without any continuation', () => {
     renderSheet();
     openGate('saved-guest', null, { kind: 'href', href: '/dashboard/watchlist' });
-    fireEvent.click(screen.getByRole('button', { name: 'Keep browsing' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep Browsing' }));
     expect(useShellStore.getState().gate).toBeNull();
     expect(useAuthModalStore.getState().modal).toBeNull();
     expect(useAuthModalStore.getState().continueWith).toBeNull();
   });
 
-  it('"Switch to my profile" switches context, toasts the member name and pushes the Inbox for inbox-no-permission', () => {
+  it('"Switch to my profile" switches context, toasts the member name and pushes the Messages for inbox-no-permission', () => {
     authState.user = { id: 'u1' };
     asShop();
     renderSheet();
     openGate('inbox-no-permission');
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to my profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to My Profile' }));
     expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
     expect(showToast).toHaveBeenCalledTimes(1);
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Now acting as Ada Lovelace',
+      message: 'Now Acting as Ada Lovelace',
       description: 'Your context has been switched.',
     });
     expect(nav.push).toHaveBeenCalledWith('/dashboard/messages');
@@ -174,10 +174,10 @@ describe('NavGateSheet', () => {
     asShop();
     renderSheet();
     openGate('sell-no-permission');
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to my profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to My Profile' }));
     expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
     expect(showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'success', message: 'Now acting as Ada Lovelace' }),
+      expect.objectContaining({ type: 'success', message: 'Now Acting as Ada Lovelace' }),
     );
     expect(useShellStore.getState().pendingSell).toBe(true);
     expect(nav.push).not.toHaveBeenCalled();
@@ -190,24 +190,24 @@ describe('NavGateSheet', () => {
     openGate('inbox-no-permission');
     // e.g. a context revocation landed while the sheet was open
     act(() => useContextStore.getState().switchToMember());
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to my profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to My Profile' }));
     expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
     expect(showToast).not.toHaveBeenCalled();
     expect(nav.push).toHaveBeenCalledWith('/dashboard/messages');
     expect(useShellStore.getState().gate).toBeNull();
   });
 
-  it('still switches and toasts a "your profile" fallback when the member row is not cached yet', () => {
+  it('still switches and toasts a "Your Profile" fallback when the member row is not cached yet', () => {
     authState.user = { id: 'u1' };
     getMember.mockReturnValue(new Promise(() => {}));
     asShop();
     renderSheet({ seedMember: false });
     openGate('sell-no-permission');
-    fireEvent.click(screen.getByRole('button', { name: 'Switch to my profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to My Profile' }));
     expect(useContextStore.getState().activeContext).toEqual({ type: 'member' });
     expect(showToast).toHaveBeenCalledWith({
       type: 'success',
-      message: 'Now acting as your profile',
+      message: 'Now Acting as Your Profile',
       description: 'Your context has been switched.',
     });
     expect(useShellStore.getState().pendingSell).toBe(true);
@@ -226,14 +226,14 @@ describe('NavGateSheet', () => {
   it('moves initial focus to the first action button', async () => {
     renderSheet();
     openGate('inbox-guest');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Sign In' })).toHaveFocus());
   });
 
   it('keeps its buttons inert while closed', () => {
     renderSheet();
-    const signIn = screen.getByRole('button', { name: 'Sign in', hidden: true });
+    const signIn = screen.getByRole('button', { name: 'Sign In', hidden: true });
     expect(signIn.closest('[inert]')).not.toBeNull();
     openGate('inbox-guest');
-    expect(screen.getByRole('button', { name: 'Sign in' }).closest('[inert]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Sign In' }).closest('[inert]')).toBeNull();
   });
 });

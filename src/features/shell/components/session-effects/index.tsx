@@ -69,7 +69,7 @@ export default function SessionEffects(): null {
         router.replace('/');
         showToast({
           type: 'success',
-          message: "You've been signed out",
+          message: "You've Been Signed Out",
           description: 'Sign in again to get back to your account.',
         });
       }

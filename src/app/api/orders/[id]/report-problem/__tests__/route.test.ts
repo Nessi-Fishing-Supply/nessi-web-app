@@ -221,7 +221,7 @@ describe('POST /api/orders/[id]/report-problem', () => {
       expect(dispatchNotification).toHaveBeenCalledWith(
         expect.objectContaining({
           userId: SELLER,
-          body: expect.stringContaining('hasn’t shipped'),
+          body: expect.stringContaining('Hasn’t Shipped'),
         }),
       );
     });

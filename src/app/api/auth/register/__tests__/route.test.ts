@@ -34,6 +34,17 @@ describe('POST /api/auth/register', () => {
     vi.mocked(validateRegisterInput).mockReturnValue(null);
   });
 
+  it('refuses an offensive name before an account is made', async () => {
+    const signUp = vi.fn();
+    vi.mocked(createAdminClient).mockReturnValue({ auth: { signUp } } as any);
+
+    const response = await POST(makeRequest({ ...validBody, lastName: 'Sexslave' }));
+
+    expect(response.status).toBe(422);
+    expect((await response.json()).error).toMatch(/last name has language we don’t allow/);
+    expect(signUp).not.toHaveBeenCalled();
+  });
+
   it('returns 409 with DUPLICATE_EMAIL when signUp returns "User already registered" error', async () => {
     const mockSupabase = {
       auth: {

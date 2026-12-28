@@ -13,16 +13,24 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const STALE_AFTER_DAYS = 30;
 
 /** The title a draft saved before it had one is stored under. It is not a title. */
-export const UNTITLED_DRAFT_TITLE = 'Untitled draft';
+export const UNTITLED_DRAFT_TITLE = 'Untitled Draft';
+
+/**
+ * Whether a stored title is that stand-in. Compared without case: drafts saved before the site's
+ * labels moved to Title Case carry "Untitled draft", and they are no more titled than new ones.
+ */
+export function isUntitledDraftTitle(title: string | null | undefined): boolean {
+  return (title ?? '').trim().toLowerCase() === UNTITLED_DRAFT_TITLE.toLowerCase();
+}
 
 export type SellerListingSort = 'newest' | 'price_high' | 'price_low' | 'watched' | 'attention';
 
 export const SELLER_LISTING_SORTS: { value: SellerListingSort; label: string }[] = [
   { value: 'newest', label: 'Newest' },
-  { value: 'price_high', label: 'Price: high to low' },
-  { value: 'price_low', label: 'Price: low to high' },
-  { value: 'watched', label: 'Most watched' },
-  { value: 'attention', label: 'Needs attention' },
+  { value: 'price_high', label: 'Price: High to Low' },
+  { value: 'price_low', label: 'Price: Low to High' },
+  { value: 'watched', label: 'Most Watched' },
+  { value: 'attention', label: 'Needs Attention' },
 ];
 
 /** A buyer's checkout hold is live: the listing is `reserved` and the hold has not ended. */
@@ -145,7 +153,7 @@ export function draftProgress(listing: ListingWithPhotos): DraftProgress {
   const hasPickupArea = !!listing.location_city?.trim() && !!listing.location_state;
 
   if ((listing.listing_photos?.length ?? 0) < 2) gaps.push({ gap: 'photos', step: 1 });
-  if (title.length < 10 || title === UNTITLED_DRAFT_TITLE) gaps.push({ gap: 'title', step: 3 });
+  if (title.length < 10 || isUntitledDraftTitle(title)) gaps.push({ gap: 'title', step: 3 });
   if (description.length < 20) gaps.push({ gap: 'description', step: 3 });
   if ((listing.price_cents ?? 0) < 100) gaps.push({ gap: 'price', step: 4 });
 

@@ -3,18 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useWizardStore } from '@/features/listings/components/create-wizard/wizard-store-context';
-import {
-  calculateFee,
-  calculateNet,
-  formatPrice,
-  formatPriceExact,
-  centsToInputValue,
-} from '@/features/shared/utils/format';
+import { centsToInputValue } from '@/features/shared/utils/format';
 
-import { FEE_COMPETITORS } from '@/features/listings/components/fee-calculator';
+import Input from '@/components/controls/input';
+import FeeCalculator from '@/features/listings/components/fee-calculator';
 
 import PickupLocationFields from './pickup-location-fields';
-import MetaLine from '@/components/indicators/meta-line';
 import { priceProblem } from '@/features/listings/validations/listing';
 import styles from './pricing-step.module.scss';
 
@@ -73,76 +67,37 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
   }, []);
 
   const hasValidPrice = priceProblem(feeDisplay) === null;
-  const nessiFeeCents = hasValidPrice ? calculateFee(feeDisplay) : 0;
-  const netCents = hasValidPrice ? calculateNet(feeDisplay) : 0;
 
-  const errorId = 'price-error';
   // Live checking as the seller types, else the reason Next refused.
-  const priceError = validationError ?? errors.priceCents ?? null;
+  const priceError = validationError ?? errors.priceCents ?? undefined;
 
   return (
     <div className={styles.step}>
       <section className={styles.section}>
-        <h2 className={styles.heading}>Set your price</h2>
+        <h2 className={styles.heading}>Set Your Price</h2>
 
-        <div className={styles.fieldGroup}>
-          <label className={styles.label} htmlFor="price-input">
-            Price
-            <span aria-hidden="true">*</span>
-            <span className="sr-only"> (required)</span>
-          </label>
-
-          <div className={`${styles.priceInputWrapper} ${priceError ? styles.inputError : ''}`}>
-            <span className={styles.currencyPrefix} aria-hidden="true">
-              $
-            </span>
-            <input
-              id="price-input"
-              type="text"
-              inputMode="decimal"
-              className={styles.priceInput}
-              value={displayValue}
-              onChange={handlePriceChange}
-              onBlur={handleBlur}
-              placeholder="0.00"
-              aria-required="true"
-              aria-invalid={priceError ? 'true' : 'false'}
-              aria-describedby={priceError ? errorId : undefined}
-              autoComplete="off"
-            />
-          </div>
-
-          {priceError && (
-            <small id={errorId} className={styles.errorText}>
-              {priceError}
-            </small>
-          )}
+        <div className={styles.priceField}>
+          <Input
+            name="price-input"
+            label="Price"
+            size="lg"
+            prefix="$"
+            inputMode="decimal"
+            placeholder="0.00"
+            autoComplete="off"
+            isRequired
+            value={displayValue}
+            error={priceError}
+            onChange={handlePriceChange}
+            onBlur={handleBlur}
+          />
         </div>
 
+        {/* The calculator from /sell, on this price: the fee, what is left, and the same sale
+            on the other marketplaces. */}
         {hasValidPrice && (
-          <div className={styles.feeCard} aria-live="polite" aria-atomic="true">
-            <div className={styles.feeRow}>
-              <span className={styles.feeLabel}>Nessi fee</span>
-              <span className={styles.feeValue}>{formatPriceExact(nessiFeeCents)}</span>
-            </div>
-            <div className={`${styles.feeRow} ${styles.feeRowNet}`}>
-              <span className={styles.feeLabel}>You&apos;ll receive</span>
-              <span className={`${styles.feeValue} ${styles.feeValueNet}`}>
-                {formatPriceExact(netCents)}
-              </span>
-            </div>
-
-            <div className={styles.feeComparison}>
-              <span className={styles.feeComparisonLabel}>How we compare</span>
-              <MetaLine
-                as="span"
-                className={styles.feeComparisonItem}
-                parts={FEE_COMPETITORS.map(
-                  (platform) =>
-                    `${platform.name}: ~${formatPrice(Math.round(feeDisplay * platform.rate))} fee (${platform.rateLabel.replace('~', '')})`,
-                )}
-              />
-            </div>
+          <div className={styles.fees} aria-live="polite" aria-atomic="true">
+            <FeeCalculator price={feeDisplay} comparison />
             {/* Where the money goes, said where the price is set (SS-S13). */}
             <p className={styles.feeNote}>
               Nessi holds the buyer’s payment until they have it. Payouts to your bank are coming
@@ -153,7 +108,7 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.heading}>Shipping preference</h2>
+        <h2 className={styles.heading}>Shipping Preference</h2>
         {isWatercraft && (
           <p className={styles.pickupHint}>
             Boats are big to ship and worth the drive. Most watercraft sell with local pickup:
@@ -161,14 +116,14 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
           </p>
         )}
 
-        <div className={styles.shippingToggle} role="group" aria-label="Shipping preference">
+        <div className={styles.shippingToggle} role="group" aria-label="Shipping Preference">
           <button
             type="button"
             className={`${styles.shippingOption} ${shippingPreference === 'ship' ? styles.shippingOptionSelected : ''}`}
             aria-pressed={shippingPreference === 'ship'}
             onClick={() => handleShippingChange('ship')}
           >
-            <span className={styles.shippingOptionTitle}>I&apos;ll ship this item</span>
+            <span className={styles.shippingOptionTitle}>I&apos;ll Ship This Item</span>
             <span className={styles.shippingOptionDescription}>
               Ship to buyers anywhere in the US
             </span>
@@ -181,7 +136,7 @@ export default function PricingStep({ errors = {} }: { errors?: Record<string, s
             onClick={() => handleShippingChange('local_pickup')}
           >
             <span className={styles.shippingOptionTitle}>
-              Local pickup only
+              Local Pickup Only
               {isWatercraft && <span className={styles.recommended}>Recommended</span>}
             </span>
             <span className={styles.shippingOptionDescription}>

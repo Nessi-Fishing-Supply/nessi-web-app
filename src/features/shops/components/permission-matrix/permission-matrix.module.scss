@@ -1,137 +1,77 @@
 @use '@/styles/ds' as *;
 
-.matrix {
-  width: 100%;
-}
+// A role's access as a list: the area on the left, one mark on the right (see index.tsx).
 
-// Mobile: stacked card list
-.mobileList {
+.list {
   @include list-reset;
   @include stack(null);
+  @include hairline(all);
+
+  border-radius: var(--radius-card);
+}
+
+.row {
+  @include cluster(var(--spacing-300), $justify: space-between);
+
+  min-height: var(--height-row);
+  padding: var(--spacing-300);
+
+  & + & {
+    @include hairline(top);
+  }
 
   @include breakpoint(md) {
-    display: none;
+    padding-inline: var(--spacing-400);
   }
 }
 
-.mobileRow {
-  @include section-header(var(--spacing-300));
+.area {
+  @include stack(null);
 
-  padding: var(--spacing-300) 0;
-  border-bottom: var(--hairline);
-
-  &:last-child {
-    border-bottom: none;
-  }
+  min-width: 0;
 }
 
-.mobileFeatureLabel {
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-500);
-  color: var(--text-secondary);
-}
-
-.mobileLevelBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-100);
-  padding: var(--spacing-100) var(--spacing-300);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-size-300);
-  font-weight: var(--font-weight-500);
-  min-height: var(--spacing-700);
-
-  &.level-full {
-    background: var(--surface-success);
-    color: var(--text-success-strong);
-  }
-
-  &.level-view {
-    background: var(--surface-brand-soft);
-    color: var(--text-brand-deep);
-  }
-
-  &.level-none {
-    background: var(--surface-raised);
-    color: var(--text-secondary);
-  }
-}
-
-// Desktop: table/grid layout
-.table {
-  display: none;
-
-  @include breakpoint(md) {
-    display: grid;
-    grid-template-columns: 1fr repeat(3, minmax(var(--spacing-1100), 1fr));
-    border: var(--hairline);
-    border-radius: var(--radius-200);
-    overflow: hidden;
-  }
-}
-
-.headerRow {
-  display: contents;
-}
-
-.headerCell {
-  @include micro-label;
-
-  padding: var(--spacing-300) var(--spacing-400);
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-  border-bottom: var(--hairline);
-  text-align: center;
-
-  &:first-child {
-    text-align: left;
-  }
-}
-
-.tableRow {
-  display: contents;
-
-  &:last-child > * {
-    border-bottom: none;
-  }
-}
-
-.featureCell {
-  @include cluster(null);
-
-  padding: var(--spacing-300) var(--spacing-400);
-  font-size: var(--font-size-500);
-  font-weight: var(--font-weight-500);
-  color: var(--text-secondary);
-  border-bottom: var(--hairline);
-  min-height: var(--min-touch-target);
-}
-
-.levelLabel {
-  font-size: var(--font-size-300);
-  font-weight: var(--font-weight-500);
-}
-
-.levelCell {
-  @include cluster(var(--spacing-100), $justify: center);
-
-  padding: var(--spacing-300) var(--spacing-400);
-  border-bottom: var(--hairline);
+.label {
   font-size: var(--font-size-600);
-  min-height: var(--min-touch-target);
+  font-weight: var(--font-weight-600);
+  color: var(--text-primary);
+}
 
-  &.active-full {
-    background: var(--surface-success);
+.covers {
+  @include meta-text(var(--font-size-500));
+}
+
+// One mark per row, in three tones that do not rely on hue alone: each carries its own icon and
+// words. Full is the success tint, view the brand tint, none a bare muted line with no chip.
+.level {
+  @include cluster(var(--spacing-100));
+
+  flex: none;
+  min-height: var(--height-btn-xs);
+  padding-inline: var(--spacing-300);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-500);
+  font-weight: var(--font-weight-600);
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    font-size: var(--size-icon-200);
+  }
+
+  &[data-level='full'] {
+    background-color: var(--surface-success);
     color: var(--text-success-strong);
   }
 
-  &.active-view {
-    background: var(--surface-brand-soft);
+  &[data-level='view'] {
+    background-color: var(--surface-brand-soft);
     color: var(--text-brand-deep);
   }
 
-  &.active-none {
-    background: var(--surface-raised);
+  &[data-level='none'] {
+    padding-inline: 0;
+    font-weight: var(--font-weight-500);
     color: var(--text-secondary);
   }
 }

@@ -35,7 +35,9 @@
   color: var(--text-primary);
 }
 
+// The same space off the label as every field's asterisk (`field-label`).
 .requiredIndicator {
+  margin-inline-start: var(--spacing-100);
   color: var(--text-error);
 }
 

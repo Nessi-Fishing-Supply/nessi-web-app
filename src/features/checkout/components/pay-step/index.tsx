@@ -141,9 +141,9 @@ export function PayButton({
 export type TestPaymentChoice = Exclude<TestPaymentOutcome, 'complete_authentication'>;
 
 const TEST_OUTCOME_OPTIONS: { value: TestPaymentChoice; label: string }[] = [
-  { value: 'succeed', label: 'Payment succeeds' },
-  { value: 'decline', label: 'Card is declined' },
-  { value: 'authenticate', label: 'Bank asks to confirm, then it succeeds' },
+  { value: 'succeed', label: 'Payment Succeeds' },
+  { value: 'decline', label: 'Card Is Declined' },
+  { value: 'authenticate', label: 'Bank Asks to Confirm, Then It Succeeds' },
 ];
 
 interface TestPaymentProps {
@@ -177,7 +177,7 @@ function TestPayment({ outcome, onOutcome, awaitingAuthentication, disabled }: T
       {awaitingAuthentication ? (
         <InlineBanner
           variant="warning"
-          title="Your bank wants to confirm this payment"
+          title="Your Bank Wants to Confirm This Payment"
           description="Test step: confirm below to finish paying, as you would in your bank’s app."
         />
       ) : (
@@ -223,7 +223,7 @@ export function TestPayButton({
       icon={<HiOutlineLockClosed aria-hidden="true" />}
       iconPosition="left"
     >
-      {awaitingAuthentication ? 'Confirm payment' : `Pay ${formatPriceExact(amountCents)} (test)`}
+      {awaitingAuthentication ? 'Confirm Payment' : `Pay ${formatPriceExact(amountCents)} (Test)`}
     </Button>
   );
 }
@@ -234,7 +234,7 @@ export default function PayStep({ state, error, holdEnded, test }: PayStepProps)
 
   return (
     <div className={styles.pay}>
-      <h2 className={styles.title}>{state === 'test' ? 'Test payment' : 'Pay by card'}</h2>
+      <h2 className={styles.title}>{state === 'test' ? 'Test Payment' : 'Pay by Card'}</h2>
 
       {state === 'not_configured' && (
         <InlineBanner

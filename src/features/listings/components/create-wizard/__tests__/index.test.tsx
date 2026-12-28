@@ -100,7 +100,7 @@ describe('resuming a saved draft', () => {
   it('publishes the draft itself — no new listing — keeping its photos', async () => {
     render(<CreateWizard initialDraft={draft()} />);
     await screen.findByRole('heading', { level: 1, name: 'Review' });
-    fireEvent.click(screen.getByRole('button', { name: 'Publish listing' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish Listing' }));
 
     await waitFor(() => expect(api.updateListingStatus).toHaveBeenCalledWith('draft-1', 'active'));
     expect(api.createListing).not.toHaveBeenCalled();
@@ -122,7 +122,7 @@ describe('Next never fails silently', () => {
     act(() => {
       useCreateWizardStore.setState({ step: 2, category: null, condition: null });
     });
-    await screen.findByRole('heading', { level: 1, name: 'Category and condition' });
+    await screen.findByRole('heading', { level: 1, name: 'Category and Condition' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
@@ -162,11 +162,11 @@ describe('a new listing never leaves an orphaned draft', () => {
 
     render(<CreateWizard />);
     await screen.findByRole('heading', { level: 1, name: 'Review' });
-    fireEvent.click(screen.getByRole('button', { name: 'Publish listing' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish Listing' }));
     expect(await screen.findByText(/publishing failed/i)).toBeInTheDocument();
     expect(showToast).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Publish listing' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish Listing' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/listing/new-1'));
     expect(api.createListing).toHaveBeenCalledTimes(1);
     expect(api.updateListing).toHaveBeenCalledWith('new-1', expect.any(Object));
@@ -213,10 +213,10 @@ describe('errors clear as each field becomes valid (verify-seller #2)', () => {
     await waitFor(() => expect(summary()).toBeNull());
   });
 
-  it('Details: a long-enough title clears the title error', async () => {
-    await openAt(3, { title: 'Short' });
+  it('Details: typing a title clears the title error', async () => {
+    await openAt(3, { title: '' });
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await waitFor(() => expect(summary()).toHaveTextContent('Title must be at least 10'));
+    await waitFor(() => expect(summary()).toHaveTextContent('Title is required'));
     act(() => useCreateWizardStore.getState().setField('title', 'Shimano Stradic FL 2500'));
     await waitFor(() => expect(summary()).toBeNull());
   });

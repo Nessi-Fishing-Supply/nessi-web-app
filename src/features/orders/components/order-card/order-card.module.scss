@@ -1,23 +1,20 @@
 @use '@/styles/ds' as *;
 
+// One order in the list. The same card as a sale on the seller's Sales page: a white card with a
+// hairline all the way round, the status pill on the right from md, the open one ringed in green.
+// (It used to draw a transparent 3px left border for a selection bar, so on the white page every
+// card looked like its left edge had been cut off.)
 .card {
   @include status-row('.thumbnail', '.status');
-  @include surface-card(
-    null,
-    $radius: var(--radius-200),
-    $padding: var(--spacing-300),
-    $border: true
-  );
+  @include surface-card($padding: var(--spacing-300), $border: true);
 
   position: relative;
   min-height: var(--min-touch-target);
-  border-left: var(--border-width-heavy) solid transparent;
-  background-color: transparent;
   color: inherit;
   cursor: pointer;
 
-  // The warm state layer over whatever ground the list sits on; the selected card absorbs it.
-  @include interactive-surface($not: '.selected');
+  // The warm state layer over the card's own ground; the selected card absorbs it.
+  @include interactive-surface(var(--surface-raised), $not: '.selected');
 
   // The ring belongs to the whole card, which is what the button's ::after makes clickable.
   &:has(.select:focus-visible) {
@@ -26,28 +23,24 @@
   }
 
   @include breakpoint(md) {
-    padding: var(--spacing-400);
+    padding: var(--spacing-300) var(--spacing-400);
   }
 }
 
+// The open order: the hairline turns green and doubles, on every side, at the card's own radius.
 .selected {
-  border-left-color: var(--border-selected);
-  background-color: var(--surface-brand-soft);
+  border-color: var(--border-selected);
+  box-shadow: inset 0 0 0 var(--border-width-hairline) var(--border-selected);
 }
 
 .thumbnail {
   position: relative;
   flex-shrink: 0;
-  width: var(--size-thumb-md);
-  height: var(--size-thumb-md);
-  border-radius: var(--radius-100);
+  width: var(--size-thumb-line);
+  height: var(--size-thumb-line);
+  border-radius: var(--radius-300);
   overflow: hidden;
-  background-color: var(--surface-raised);
-
-  @include breakpoint(md) {
-    width: var(--size-thumb-lg);
-    height: var(--size-thumb-lg);
-  }
+  background-color: var(--surface-sunken);
 }
 
 .placeholder {
@@ -101,7 +94,7 @@
 // ink: decorative, but visible text, so 1.4.3 applies.
 .seller,
 .meta {
-  @include meta-text(var(--font-size-400));
+  @include meta-text(var(--font-size-500));
 
   margin: 0;
 }

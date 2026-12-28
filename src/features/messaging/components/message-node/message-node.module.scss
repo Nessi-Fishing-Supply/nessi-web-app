@@ -3,12 +3,19 @@
 .system {
   @include meta-text(var(--font-size-400));
 
+  max-width: var(--dimension-3xl);
   margin: 0;
-  padding: var(--spacing-200) var(--spacing-400);
+  padding: var(--spacing-100) var(--spacing-400);
   text-align: center;
+  text-wrap: balance;
 }
 
-.nudge,
+// Nessi speaking inside the thread: held to a reading measure, never the pane's full width.
+.nudge {
+  width: 100%;
+  max-width: var(--dimension-3xl);
+}
+
 .listingNodeWrap {
   display: flex;
   justify-content: center;
@@ -85,7 +92,7 @@
 
 .imageGrid {
   display: grid;
-  gap: var(--spacing-100);
+  gap: var(--spacing-50);
   width: var(--dimension-sm);
   border-radius: var(--radius-card);
   overflow: hidden;
@@ -96,16 +103,18 @@
 }
 
 .imageGridSingle {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.imageGridDouble {
-  grid-template-columns: 1fr 1fr;
+.imageGridDouble,
+.imageGridTriple {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.imageGridQuad {
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+// Three photos: two above and the third across the full width, so the grid has no empty cell.
+.imageGridTriple > :last-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 2 / 1;
 }
 
 // The well behind a loading attachment: --surface-sunken, as .listingNodeThumbEmpty.

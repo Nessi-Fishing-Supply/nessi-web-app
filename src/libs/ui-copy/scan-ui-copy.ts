@@ -12,11 +12,17 @@
  * - every string in an email template (`src/features/email/templates/`), and the text of the
  *   Supabase auth emails (`supabase/templates/*.html`).
  *
- * Code comments, `console.*`, thrown `Error` messages and test files are never read. Title Case
- * is checked on button labels only (the text of a `<Button>` / `<button>` and its `label`-like
- * props), where the guide is unambiguous and proper nouns are rare.
+ * Code comments, `console.*`, thrown `Error` messages and test files are never read.
+ *
+ * Capitalization (root `CLAUDE.md`, "Capitalization": Title Case for names, since 2026-12-28) is
+ * checked on button labels only, where the rule is unambiguous: the text of a `<Button>` /
+ * `<button>` when that text is its whole content, and the plain strings of its `label`-like
+ * props. A label that reads as a sentence is left alone, and so is one composed with data (a
+ * template string, or text beside an expression), which no rule can case without knowing the data.
  */
 import ts from 'typescript';
+
+import { isTitleCase, looksLikeSentence } from '@/test-utils/title-case';
 
 export interface CopyViolation {
   file: string;
@@ -35,39 +41,11 @@ const RULES: Array<{ rule: string; test: (text: string) => boolean }> = [
   { rule: 'no "!" at the end', test: (t) => /[\p{L}\p{N})]!+["'’”]?$/u.test(t.trim()) },
 ];
 
-/** Words that keep their capital inside a sentence-case label. */
-const PROPER_NOUNS = new Set([
-  'Nessi',
-  'Stripe',
-  'Apple',
-  'Google',
-  'Pay',
-  'PayPal',
-  'Connect',
-  'Express',
-  'USPS',
-  'UPS',
-  'FedEx',
-  'DHL',
-  'I',
-]);
-
 const COPY_PROP =
   /^(aria-label|aria-description|alt|label|.*Label|title|.*Title|placeholder|message|.*Message|description|.*Description|heading|subheading|subtitle|hint|helperText|helpText|caption|body|cta|confirmText|cancelText|emptyText|text)$/;
 
 const BUTTON_TAGS = new Set(['Button', 'button']);
 const BUTTON_LABEL_PROP = /^(label|.*Label|confirmText|cancelText|cta|children)$/;
-
-function isTitleCase(text: string): boolean {
-  const words = text.trim().split(/\s+/);
-  if (words.length < 2) return false;
-  return words.slice(1).some((raw) => {
-    const word = raw.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
-    if (word.length < 2 || PROPER_NOUNS.has(word)) return false;
-    if (word === word.toUpperCase()) return false; // an acronym: "ID", "PDF"
-    return /^\p{Lu}/u.test(word);
-  });
-}
 
 function check(
   file: string,
@@ -83,8 +61,10 @@ function check(
   for (const { rule, test } of RULES) {
     if (test(clean)) out.push({ file, line, rule, text: clean });
   }
-  if (buttonLabel && isTitleCase(clean)) {
-    out.push({ file, line, rule: 'sentence case on buttons', text: clean });
+  // Character references ("&minus;", "&apos;") are markup, not words.
+  const label = clean.replace(/&#?\w+;/g, '');
+  if (buttonLabel && /\p{L}/u.test(label) && !isTitleCase(label) && !looksLikeSentence(label)) {
+    out.push({ file, line, rule: 'Title Case on buttons', text: clean });
   }
 }
 
@@ -157,8 +137,15 @@ function scanTs(file: string, source: string, out: CopyViolation[], everyString:
 
     if (ts.isJsxText(node)) {
       const parent = node.parent;
-      const inButton = ts.isJsxElement(parent) && BUTTON_TAGS.has(tagName(parent.openingElement));
-      check(file, sf, node, node.text, out, inButton);
+      // The label only when the text is all the button holds: a piece of text beside an
+      // expression ("Show {count} more") is a fragment, and a fragment has no first or last word.
+      const isWholeLabel =
+        ts.isJsxElement(parent) &&
+        BUTTON_TAGS.has(tagName(parent.openingElement)) &&
+        parent.children.every(
+          (child) => child === node || (ts.isJsxText(child) && !child.text.trim()),
+        );
+      check(file, sf, node, node.text, out, isWholeLabel);
     } else if (ts.isJsxAttribute(node) && node.initializer) {
       const name = node.name.getText();
       if (COPY_PROP.test(name) || BUTTON_LABEL_PROP.test(name)) {
@@ -167,7 +154,9 @@ function scanTs(file: string, source: string, out: CopyViolation[], everyString:
         const init = node.initializer;
         const expr = ts.isJsxExpression(init) ? init.expression : init;
         if (expr && (COPY_PROP.test(name) || name === 'children')) {
-          stringsIn(expr, (n, text) => check(file, sf, n, text, out, buttonLabel));
+          stringsIn(expr, (n, text) =>
+            check(file, sf, n, text, out, buttonLabel && !ts.isTemplateExpression(n)),
+          );
         }
       }
     } else if (ts.isCallExpression(node) && TOAST_CALL.test(node.expression.getText())) {

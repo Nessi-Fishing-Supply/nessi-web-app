@@ -16,6 +16,11 @@ interface ListingScrollStripProps {
    * at lg lays the cards out as one row of whole cards instead of a scroller that clips the last.
    */
   contained?: boolean;
+  /**
+   * Every listing here is one seller's and the title already names them ("More from Osprey
+   * Tackle"): the cards leave their seller line out.
+   */
+  hideSeller?: boolean;
 }
 
 export default function ListingScrollStrip({
@@ -24,6 +29,7 @@ export default function ListingScrollStrip({
   ariaLabel,
   isLoading = false,
   contained = false,
+  hideSeller = false,
 }: ListingScrollStripProps) {
   if (!isLoading && listings.length === 0) {
     return null;
@@ -59,7 +65,7 @@ export default function ListingScrollStrip({
           : listings.map((listing) => (
               <div key={listing.id} className={styles.item}>
                 {/* Never preloaded: a strip is never a route's LCP element. */}
-                <ListingCard listing={listing} layout="strip" />
+                <ListingCard listing={listing} layout="strip" hideSeller={hideSeller} />
               </div>
             ))}
       </div>

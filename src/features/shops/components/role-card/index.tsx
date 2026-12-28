@@ -1,37 +1,25 @@
-'use client';
-
-import { HiLockClosed } from 'react-icons/hi';
-import Pill from '@/components/indicators/pill';
 import PermissionMatrix from '@/features/shops/components/permission-matrix';
+import { ROLE_SUMMARIES } from '@/features/shops/components/role-select';
 import type { ShopRole } from '@/features/shops/types/permissions';
 import styles from './role-card.module.scss';
-
-const ROLE_DESCRIPTIONS: Record<string, string> = {
-  owner: 'Full access to all shop features and settings',
-  manager: 'Can manage listings, orders, and messaging but cannot manage members',
-  contributor: 'Can create and manage listings only',
-};
 
 interface RoleCardProps {
   role: ShopRole;
 }
 
+/**
+ * One role, in the "What Each Role Can Do" section: a sentence saying what it is for, then its
+ * access to each area. The tab above already names the role, and the section says the roles are
+ * fixed, so the card repeats neither (it used to restate the name beside a lock and a "System"
+ * chip, inside a second bordered box).
+ */
 export default function RoleCard({ role }: RoleCardProps) {
-  const description = ROLE_DESCRIPTIONS[role.slug] ?? '';
+  const summary = ROLE_SUMMARIES[role.slug];
 
   return (
-    <div className={styles.card}>
-      <div className={styles.header}>
-        <h3 className={styles.name}>{role.name}</h3>
-        {role.is_system && (
-          <div className={styles.badges}>
-            <HiLockClosed className={styles.lockIcon} aria-hidden="true" />
-            <Pill color="default">System</Pill>
-          </div>
-        )}
-      </div>
-      {description && <p className={styles.description}>{description}</p>}
-      <PermissionMatrix permissions={role.permissions} disabled={role.is_system} />
+    <div className={styles.role}>
+      {summary && <p className={styles.summary}>{summary}</p>}
+      <PermissionMatrix permissions={role.permissions} />
     </div>
   );
 }

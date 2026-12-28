@@ -29,14 +29,10 @@
   }
 }
 
-// Unread is carried by three channels, none of them a background tint: a tint would have to be
-// lighter than --surface-raised on the activity list and darker than it in the showcase. The 4px
-// accent edge is the DS's own toast idiom, and --color-accent-700 measures 4.05:1 on the raised
-// list and 3.62:1 on the page ground — both clear WCAG 1.4.11's 3:1 bar for a state indicator,
-// which --color-accent-500 (2.61:1 / 2.33:1) does not.
-.unread {
-  box-shadow: inset var(--border-width-ring) 0 0 0 var(--fill-accent-strong);
-}
+// Unread is one mark and one weight: the accent dot under the time, and the title in the
+// stronger weight (the half that survives a color-blind read). The row used to carry an accent
+// bar down its left edge as well: two orange markers for one state, and on a rounded row the
+// bar bent into a bracket at both ends.
 
 .iconCircle {
   flex-shrink: 0;
@@ -48,7 +44,8 @@
 }
 
 .icon {
-  font-size: var(--font-size-600);
+  width: var(--size-icon-300);
+  height: var(--size-icon-300);
   color: var(--text-on-fill);
 }
 
@@ -129,13 +126,14 @@
 // --color-neutral-600 measures 3.95:1 on the raised list — under the 4.5:1 AA bar for 12px body
 // text. neutral-700 is 7.01:1 and reads as the same quiet gray.
 .description {
+  // Two lines, not one: on a phone a single line cut the sentence before it said anything
+  // ("Plano 3700 tackle box set is on its …").
+  @include line-clamp(2);
+
   font-size: var(--font-size-400);
   font-weight: var(--font-weight-400);
   color: var(--text-secondary);
   line-height: var(--line-height-300);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .meta {

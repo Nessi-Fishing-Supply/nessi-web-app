@@ -8,11 +8,13 @@ import BuyerProtection from '@/components/indicators/buyer-protection';
 import { useToast } from '@/components/indicators/toast/context';
 import FlagTrigger from '@/features/flags/components/flag-trigger';
 import PhotoGallery from '@/features/listings/components/photo-gallery';
+import StickyBuyBar from '@/features/listings/components/sticky-buy-bar';
 import AddToCartButton from '@/features/cart/components/add-to-cart-button';
 import WatchButton from '@/features/watchlist/components/watch-button';
-import { formatPrice } from '@/features/shared/utils/format';
 import { useIncrementViewCount, useDuplicateListing } from '@/features/listings/hooks/use-listings';
-import { addRecentlyViewed } from '@/features/recently-viewed';
+import { coverFocus, photoFocus } from '@/features/listings/utils/photo-focus';
+// The util's own module, not the feature barrel, which would bring the strip and its hooks along.
+import { addRecentlyViewed } from '@/features/recently-viewed/utils/recently-viewed';
 import { useMemberAction } from '@/features/auth/hooks/use-member-action';
 import { useCreateThread } from '@/features/messaging/hooks/use-create-thread';
 import useContextStore from '@/features/context/stores/context-store';
@@ -106,7 +108,7 @@ export function ListingGallery({ listing, currentUserId }: GalleryProps) {
             setIsLightboxOpen(false);
             setReturnPhoto({ index });
           }}
-          label={`Photo viewer: ${listing.title}`}
+          label={`Photo Viewer: ${listing.title}`}
         />
       ) : null}
     </div>
@@ -123,8 +125,8 @@ interface ActionsProps {
 
 /**
  * What the viewer can do with the listing: buy, offer and message (or edit and duplicate their
- * own, or switch identity), the offer sheet, and the phone's sticky purchase bar. The bar is
- * `position: fixed`, so rendering it here rather than at the end of the page moves nothing.
+ * own, or switch identity), the offer sheet, and the phone's purchase bar (`StickyBuyBar`, which
+ * renders itself into `<body>` as floating chrome).
  */
 export function ListingBuyActions({
   listing,
@@ -140,10 +142,10 @@ export function ListingBuyActions({
   const offerSheetMounted = useDeferredMount(isOfferSheetOpen);
   // Shown in place of the offer sheet when an offer could only fail (the viewer blocked the seller).
   const [offerNote, setOfferNote] = useState<string | null>(null);
-  // The inline buy buttons. The sticky bar only appears once they have scrolled off the top, so a
-  // buyer never sees two Add to Cart buttons stacked on the same screen.
-  const [buyEl, setBuyEl] = useState<HTMLDivElement | null>(null);
-  const [buyScrolledAway, setBuyScrolledAway] = useState(false);
+  // The page's own primary action: Add to cart, or Edit listing for its seller. The phone's
+  // purchase bar stands in for it whenever it is not fully on screen, so a buyer never sees two
+  // Add to cart buttons at once and is never without one.
+  const [primaryEl, setPrimaryEl] = useState<HTMLDivElement | null>(null);
 
   const duplicateMutation = useDuplicateListing();
   const { mutate: createThread, isPending: isThreadPending } = useCreateThread({
@@ -158,15 +160,6 @@ export function ListingBuyActions({
       });
     },
   });
-
-  useEffect(() => {
-    if (!buyEl || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setBuyScrolledAway(!entry.isIntersecting && entry.boundingClientRect.top < 0);
-    });
-    observer.observe(buyEl);
-    return () => observer.disconnect();
-  }, [buyEl]);
 
   const { isShopContext, isOwnListing, isOwnShopListing } = useListingOwnership(
     listing,
@@ -185,7 +178,7 @@ export function ListingBuyActions({
       onSuccess: (newDraft) => {
         showToast({
           type: 'success',
-          message: 'Listing duplicated as draft',
+          message: 'Listing Duplicated as Draft',
           description: 'Add photos to publish.',
         });
         router.push(`/dashboard/listings/new?draftId=${newDraft.id}`);
@@ -257,31 +250,30 @@ export function ListingBuyActions({
     <>
       {/* Action buttons */}
       {isSold ? (
-        <>
-          <div className={styles.soldBanner}>
-            <span className={styles.soldText}>This listing has sold</span>
+        /* No "This listing has sold" box: the line above ("Sold · Dec 25, 2026") already says
+           it, in the price's own place and size. Only the seller has something to do here. */
+        isOwnListing && (
+          <div className={styles.actionButtons}>
+            <Button
+              variant="secondary"
+              outline
+              fullWidth
+              onClick={handleDuplicate}
+              loading={duplicateMutation.isPending}
+            >
+              {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as Draft'}
+            </Button>
           </div>
-          {isOwnListing && (
-            <div className={styles.actionButtons}>
-              <Button
-                variant="secondary"
-                outline
-                fullWidth
-                onClick={handleDuplicate}
-                loading={duplicateMutation.isPending}
-              >
-                {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as draft'}
-              </Button>
-            </div>
-          )}
-        </>
+        )
       ) : isOwnListing ? (
         <div className={styles.actionButtons}>
           {/* One interactive element: Button in its link mode. It used to be a link wrapping
               a <Button> of the same name — two tab stops, one action. */}
-          <Button href={`/dashboard/listings/${listing.id}/edit`} fullWidth>
-            Edit listing
-          </Button>
+          <div ref={setPrimaryEl}>
+            <Button href={`/dashboard/listings/${listing.id}/edit`} fullWidth>
+              Edit Listing
+            </Button>
+          </div>
           <Button
             variant="secondary"
             outline
@@ -289,7 +281,7 @@ export function ListingBuyActions({
             onClick={handleDuplicate}
             loading={duplicateMutation.isPending}
           >
-            {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as draft'}
+            {duplicateMutation.isPending ? 'Duplicating...' : 'Duplicate as Draft'}
           </Button>
         </div>
       ) : isOwnShopListing ? (
@@ -301,22 +293,24 @@ export function ListingBuyActions({
             <Button
               variant="secondary"
               outline
-              ariaLabel="Switch account"
+              ariaLabel="Switch Account"
               onClick={() => useShellStore.getState().openContextSheet()}
             >
               Switch
             </Button>
           </div>
-          <div className={styles.actionButtons} ref={setBuyEl}>
-            <AddToCartButton
-              listingId={listing.id}
-              priceCents={listing.price_cents}
-              currentUserId={currentUserId}
-              sellerId={listing.seller_id}
-              shopId={listing.shop_id}
-              fullWidth
-              emphasis="primary"
-            />
+          <div className={styles.actionButtons}>
+            <div ref={setPrimaryEl}>
+              <AddToCartButton
+                listingId={listing.id}
+                priceCents={listing.price_cents}
+                currentUserId={currentUserId}
+                sellerId={listing.seller_id}
+                shopId={listing.shop_id}
+                fullWidth
+                emphasis="primary"
+              />
+            </div>
             <Button
               variant="secondary"
               fullWidth
@@ -326,7 +320,7 @@ export function ListingBuyActions({
               {...offerEarly.earlyActionProps}
               aria-describedby={offerNote ? 'listing-offer-note' : undefined}
             >
-              Make an offer
+              Make an Offer
             </Button>
             {offerNote && (
               <p id="listing-offer-note" className={styles.offerNote} role="status">
@@ -344,7 +338,7 @@ export function ListingBuyActions({
           <Button
             variant="secondary"
             outline
-            ariaLabel="Switch account"
+            ariaLabel="Switch Account"
             onClick={() => useShellStore.getState().openContextSheet()}
           >
             Switch
@@ -352,21 +346,23 @@ export function ListingBuyActions({
         </div>
       ) : (
         <>
-          <div className={styles.actionButtons} ref={setBuyEl}>
+          <div className={styles.actionButtons}>
             {/* No "Buy Now". There was one, `disabled` on every listing in the app with
               aria-label "Buy Now — Coming Soon", drawn as the filled primary directly above a
               working Add to Cart that was drawn as the outlined alternative. The loudest
               control on the busiest page did nothing, and the one that worked looked like the
               alternative to it. Checkout runs through the cart; the cart button says so. */}
-            <AddToCartButton
-              listingId={listing.id}
-              priceCents={listing.price_cents}
-              currentUserId={currentUserId}
-              sellerId={listing.seller_id}
-              shopId={listing.shop_id}
-              fullWidth
-              emphasis="primary"
-            />
+            <div ref={setPrimaryEl}>
+              <AddToCartButton
+                listingId={listing.id}
+                priceCents={listing.price_cents}
+                currentUserId={currentUserId}
+                sellerId={listing.seller_id}
+                shopId={listing.shop_id}
+                fullWidth
+                emphasis="primary"
+              />
+            </div>
             <Button
               variant="secondary"
               fullWidth
@@ -376,7 +372,7 @@ export function ListingBuyActions({
               {...offerEarly.earlyActionProps}
               aria-describedby={offerNote ? 'listing-offer-note' : undefined}
             >
-              Make an offer
+              Make an Offer
             </Button>
             {offerNote && (
               <p id="listing-offer-note" className={styles.offerNote} role="status">
@@ -391,7 +387,7 @@ export function ListingBuyActions({
               {...messageEarly.earlyActionProps}
               aria-busy={isThreadPending || messageAction.busy}
             >
-              {isThreadPending ? 'Opening chat...' : 'Message seller'}
+              {isThreadPending ? 'Opening Chat...' : 'Message Seller'}
             </button>
           </div>
           <div className={styles.protection}>
@@ -399,20 +395,16 @@ export function ListingBuyActions({
           </div>
         </>
       )}
-      {/* Sticky purchase bar — mobile only, hidden for own member listings and shop context */}
-      {!isSold && !isOwnListing && !isShopContext && buyScrolledAway && (
-        <div className={styles.stickyBar} data-action-bar="lg">
-          <div className={styles.stickyPrice}>{formatPrice(listing.price_cents)}</div>
-          <AddToCartButton
-            listingId={listing.id}
-            priceCents={listing.price_cents}
-            currentUserId={currentUserId}
-            sellerId={listing.seller_id}
-            shopId={listing.shop_id}
-            fullWidth={false}
-            emphasis="primary"
-          />
-        </div>
+      {/* The phone's purchase bar, wherever the page has a primary action: a buyer's Add to cart
+          or the seller's Edit listing. Not on a sold listing, and not for a shop identity looking
+          at someone else's listing (a shop cannot buy; the page offers Switch instead). */}
+      {!isSold && (isOwnListing || !isShopContext) && (
+        <StickyBuyBar
+          anchor={primaryEl}
+          listing={listing}
+          currentUserId={currentUserId}
+          mode={isOwnListing ? 'own' : 'buy'}
+        />
       )}
       {offerSheetMounted ? (
         <OfferSheet
@@ -421,6 +413,11 @@ export function ListingBuyActions({
           listingId={listing.id}
           listingTitle={listing.title}
           listingPriceCents={listing.price_cents}
+          // The cover photo; the sheet renders its thumbnail (`listingThumbnail`) beside the title.
+          listingImageUrl={listing.cover_photo_url ?? listing.listing_photos?.[0]?.image_url}
+          listingImageFocus={
+            listing.cover_photo_url ? coverFocus(listing) : photoFocus(listing.listing_photos?.[0])
+          }
           sellerId={listing.seller_id}
           mode="create"
           onOfferCreated={({ thread_id }) => router.push(`/dashboard/messages/${thread_id}`)}

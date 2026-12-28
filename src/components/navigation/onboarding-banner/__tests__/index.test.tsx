@@ -62,12 +62,12 @@ describe('OnboardingBanner', () => {
     renderBanner();
     const status = await screen.findByRole('status');
     expect(status).toHaveAttribute('aria-live', 'polite');
-    expect(status).toHaveTextContent('Finish setting up your profile');
+    expect(status).toHaveTextContent('Finish Setting Up Your Profile');
   });
 
   it('sends the action to onboarding', async () => {
     renderBanner();
-    const action = await screen.findByRole('button', { name: 'Continue setup' });
+    const action = await screen.findByRole('button', { name: 'Continue Setup' });
     fireEvent.click(action);
     expect(nav.push).toHaveBeenCalledWith('/onboarding');
   });
@@ -75,7 +75,7 @@ describe('OnboardingBanner', () => {
   it('keeps the dismiss control outside the live region', async () => {
     renderBanner();
     const status = await screen.findByRole('status');
-    const close = screen.getByRole('button', { name: 'Dismiss profile completion reminder' });
+    const close = screen.getByRole('button', { name: 'Dismiss Profile Completion Reminder' });
     expect(status).not.toContainElement(close);
   });
 
@@ -105,7 +105,7 @@ describe('OnboardingBanner', () => {
   it('dismissal is persisted to sessionStorage and survives a remount', async () => {
     renderBanner();
     const close = await screen.findByRole('button', {
-      name: 'Dismiss profile completion reminder',
+      name: 'Dismiss Profile Completion Reminder',
     });
     fireEvent.click(close);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
@@ -135,6 +135,6 @@ describe('OnboardingBanner', () => {
     );
 
     expect(html).toContain('role="status"');
-    expect(html).toContain('Finish setting up your profile');
+    expect(html).toContain('Finish Setting Up Your Profile');
   });
 });

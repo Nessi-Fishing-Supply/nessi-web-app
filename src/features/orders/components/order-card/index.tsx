@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import Photo from '@/components/media/photo';
 import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import { coverFocus } from '@/features/listings/utils/photo-focus';
 import { HiOutlinePhotograph } from 'react-icons/hi';
 
 import Pill from '@/components/indicators/pill';
@@ -46,9 +47,10 @@ export default function OrderCard({ order, isSelected = false, onSelect }: Order
         {order.listing?.cover_photo_url ? (
           <Photo
             {...listingThumbnail(order.listing.cover_photo_url)!}
+            focus={coverFocus(order.listing)}
             alt={title}
             fill
-            sizes="80px"
+            sizes="64px"
             style={{ objectFit: 'cover' }}
           />
         ) : (

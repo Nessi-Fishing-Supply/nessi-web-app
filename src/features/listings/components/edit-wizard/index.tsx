@@ -6,12 +6,15 @@ import { useRouter } from 'next/navigation';
 import Button from '@/components/controls/button';
 import Stepper from '@/components/layout/stepper';
 import { useToast } from '@/components/indicators/toast/context';
+import { refusalMessage } from '@/libs/fetch-error';
 import useEditWizardStore from '@/features/listings/stores/edit-wizard-store';
 import { WizardStoreProvider } from '@/features/listings/components/create-wizard/wizard-store-context';
 import { useUpdateListing } from '@/features/listings/hooks/use-listings';
 import type { ListingWithPhotos } from '@/features/listings/types/listing';
 import {
+  applyPhotoEdit,
   serverPhotosToWizard,
+  type PhotoEdit,
   type WizardPhoto,
 } from '@/features/listings/stores/wizard-photo-store';
 import { commitWizardPhotos } from '@/features/listings/utils/commit-wizard-photos';
@@ -40,7 +43,7 @@ const STEPPER_LABELS = ['Photos', 'Category', 'Details', 'Pricing', 'Shipping', 
 
 const STEP_LABELS: Record<number, string> = {
   1: 'Photos',
-  2: 'Category and condition',
+  2: 'Category and Condition',
   3: 'Details',
   4: 'Pricing',
   5: 'Shipping',
@@ -123,6 +126,19 @@ export default function EditWizard({ listing }: EditWizardProps) {
       updatePhotos(
         photosRef.current.filter((p) => p.id !== id).map((p, position) => ({ ...p, position })),
       );
+    },
+    [updatePhotos],
+  );
+
+  // An edit from the photo editor: a new framing, or a cropped copy that replaces the photo
+  // (`applyPhotoEdit`). Like every other photo change here, it is written on Save.
+  const handlePhotoEdit = useCallback(
+    (id: string, edit: PhotoEdit) => {
+      const photo = photosRef.current.find((p) => p.id === id);
+      if (!photo) return;
+      const edited = applyPhotoEdit(photo, edit);
+      if (edited.id !== photo.id && !photo.serverId) URL.revokeObjectURL(photo.previewUrl);
+      updatePhotos(photosRef.current.map((p) => (p.id === id ? edited : p)));
     },
     [updatePhotos],
   );
@@ -234,7 +250,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
     if (Object.keys(changedData).length === 0 && !photosChanged) {
       showToast({
         type: 'success',
-        message: 'No changes',
+        message: 'No Changes',
         description: 'Nothing has been modified.',
       });
       return;
@@ -251,13 +267,13 @@ export default function EditWizard({ listing }: EditWizardProps) {
       }
       showToast({
         type: 'success',
-        message: 'Changes saved',
+        message: 'Changes Saved',
         description: 'Your listing has been updated.',
       });
       useEditWizardStore.getState().reset();
       router.push(`/listing/${listing.id}`);
-    } catch {
-      setFormError('Saving failed. Your changes are still here: try again.');
+    } catch (err) {
+      setFormError(refusalMessage(err) ?? 'Saving failed. Your changes are still here: try again.');
     } finally {
       setSaving(false);
     }
@@ -279,6 +295,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
             onPhotosChange={updatePhotos}
             onPhotosAdd={handlePhotosAdd}
             onPhotoRemove={handlePhotoRemove}
+            onPhotoEdit={handlePhotoEdit}
             error={stepErrors.photoCount}
           />
         );
@@ -335,7 +352,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
             disabled={saving}
             aria-busy={saving}
           >
-            Save changes
+            Save Changes
           </button>
 
           <div className={styles.stepper}>
@@ -343,7 +360,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
               steps={stepperSteps}
               current={step}
               onStepClick={goToStep}
-              ariaLabel="Listing sections"
+              ariaLabel="Listing Sections"
             />
           </div>
         </header>
@@ -365,7 +382,7 @@ export default function EditWizard({ listing }: EditWizardProps) {
             </p>
           )}
           <Button variant="primary" fullWidth onClick={handleSave} loading={saving}>
-            Save changes
+            Save Changes
           </Button>
           <Button variant="secondary" fullWidth outline onClick={handleCancel} disabled={saving}>
             Cancel

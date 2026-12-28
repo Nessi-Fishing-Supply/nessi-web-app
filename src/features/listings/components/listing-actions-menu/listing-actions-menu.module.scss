@@ -6,6 +6,14 @@
 .actionList {
   @include list-reset;
   @include stack(var(--spacing-50));
+
+  // Delete is the one action that cannot be undone: a rule sets it apart from the rest.
+  > li:has(.actionDanger) {
+    @include hairline(top);
+
+    margin-top: var(--spacing-100);
+    padding-top: var(--spacing-100);
+  }
 }
 
 .actionButton {
@@ -50,13 +58,9 @@
   @include interactive-tint($scale: null);
 }
 
+// Placement only: the shared warning banner above the list.
 .holdNote {
-  @include surface-card(var(--surface-warning), $padding: var(--spacing-300));
-
   margin: 0 0 var(--spacing-300);
-  color: var(--text-warning);
-  font-size: var(--font-size-500);
-  line-height: var(--line-height-400);
 }
 
 .popover {
@@ -80,8 +84,11 @@
 }
 
 .popoverTitle {
-  margin: 0;
-  padding: var(--spacing-200) var(--spacing-300);
+  @include hairline;
+
+  // Which listing the menu is about, as the menu's header: ruled off from the actions.
+  margin: 0 0 var(--spacing-100);
+  padding: var(--spacing-200) var(--spacing-300) var(--spacing-300);
   font-size: var(--font-size-500);
   font-weight: var(--font-weight-600);
   color: var(--text-primary);

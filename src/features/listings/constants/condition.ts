@@ -26,20 +26,20 @@ export type ConditionTier = {
 export const CONDITION_TIERS: ConditionTier[] = [
   {
     value: 'new_with_tags',
-    label: 'New with tags',
-    shortLabel: 'New with tags',
+    label: 'New with Tags',
+    shortLabel: 'New with Tags',
     description: 'Brand new, never used. Original tags, packaging, and warranty intact.',
   },
   {
     value: 'new_without_tags',
-    label: 'New without tags',
-    shortLabel: 'New, no tags',
+    label: 'New Without Tags',
+    shortLabel: 'New, No Tags',
     description: 'Brand new and unused, but original tags or packaging have been removed.',
   },
   {
     value: 'like_new',
-    label: 'Like new',
-    shortLabel: 'Like new',
+    label: 'Like New',
+    shortLabel: 'Like New',
     description:
       'Used once or twice with no visible wear. Looks and performs like it just came out of the box.',
   },
@@ -58,8 +58,8 @@ export const CONDITION_TIERS: ConditionTier[] = [
   },
   {
     value: 'poor',
-    label: 'Poor / for parts',
-    shortLabel: 'For parts',
+    label: 'Poor / For Parts',
+    shortLabel: 'For Parts',
     description:
       'Heavy wear, damage, or missing parts. Best suited for parts, repair, or a project.',
   },

@@ -29,7 +29,7 @@ export type BuyerOrderInput = {
   sellerName: string;
   /** "City, ST" for a pickup order, as the listing published it. Never a street address. */
   pickupPlace?: string | null;
-  /** The seller deleted their account ("Former member"): there is no one to message. */
+  /** The seller deleted their account ("Former Member"): there is no one to message. */
   sellerGone?: boolean;
 };
 
@@ -90,9 +90,9 @@ function describeBuyerOrderStage(order: BuyerOrderInput, now: Date): BuyerOrderV
       if (isPickup) {
         const where = order.pickupPlace ? ` in ${order.pickupPlace}` : '';
         return {
-          label: 'Arrange pickup',
+          label: 'Arrange Pickup',
           tone: 'action',
-          headline: `Arrange the pickup with ${seller}`,
+          headline: `Arrange the Pickup with ${seller}`,
           nextStep: `Agree a time and place${where} by message, then tell us once you have it. Your payment stays held until then.`,
           primary: 'message_seller',
           secondary: ['confirm_collected'],
@@ -104,9 +104,9 @@ function describeBuyerOrderStage(order: BuyerOrderInput, now: Date): BuyerOrderV
         };
       }
       return {
-        label: 'Waiting to ship',
+        label: 'Waiting to Ship',
         tone: 'waiting',
-        headline: `Waiting for ${seller} to ship`,
+        headline: `Waiting for ${seller} to Ship`,
         nextStep:
           'Your payment is held until the gear reaches you. You’ll see tracking here once it ships.',
         primary: 'message_seller',
@@ -122,9 +122,9 @@ function describeBuyerOrderStage(order: BuyerOrderInput, now: Date): BuyerOrderV
       const shipped = order.shipped_at ? ` on ${shortDate(order.shipped_at)}` : '';
       const carrier = order.carrier ? ` with ${order.carrier}` : '';
       return {
-        label: 'On its way',
+        label: 'On Its Way',
         tone: 'waiting',
-        headline: 'On its way',
+        headline: 'On Its Way',
         nextStep: `${seller} shipped it${shipped}${carrier}. When it arrives, tell us and you’ll have ${VERIFICATION_WINDOW_DAYS} days to check it over.`,
         primary: 'confirm_arrived',
         secondary: ['accept', 'message_seller'],
@@ -140,9 +140,9 @@ function describeBuyerOrderStage(order: BuyerOrderInput, now: Date): BuyerOrderV
       const headline = isPickup ? 'You have it. Check it over' : 'It arrived. Check it over';
       if (!open) {
         return {
-          label: 'Paying seller',
+          label: 'Paying Seller',
           tone: 'waiting',
-          headline: isPickup ? 'You have it' : 'It arrived',
+          headline: isPickup ? 'You Have It' : 'It Arrived',
           nextStep: deadline
             ? `The check period ended on ${shortDate(deadline)}, so ${seller} is being paid.`
             : `${seller} is being paid.`,
@@ -153,7 +153,7 @@ function describeBuyerOrderStage(order: BuyerOrderInput, now: Date): BuyerOrderV
         };
       }
       return {
-        label: 'Check it over',
+        label: 'Check It Over',
         tone: 'action',
         headline,
         nextStep: `If it’s as described, confirm it and ${seller} gets paid. You have until ${shortDate(deadline)} to report a problem; after that they’re paid automatically.`,
@@ -182,9 +182,9 @@ function describeBuyerOrderStage(order: BuyerOrderInput, now: Date): BuyerOrderV
 
     case 'disputed':
       return {
-        label: 'Under review',
+        label: 'Under Review',
         tone: 'attention',
-        headline: 'Under review',
+        headline: 'Under Review',
         nextStep: `Your payment is on hold and ${seller} hasn’t been paid. We’re reviewing it and will email you.`,
         primary: null,
         secondary: ['message_seller'],
@@ -207,9 +207,9 @@ function describeBuyerOrderStage(order: BuyerOrderInput, now: Date): BuyerOrderV
 
     default:
       return {
-        label: 'In progress',
+        label: 'In Progress',
         tone: 'waiting',
-        headline: 'In progress',
+        headline: 'In Progress',
         nextStep: 'We’ll update this page as the order moves.',
         primary: null,
         secondary: ['message_seller'],
@@ -250,7 +250,7 @@ export function buyerOrderTimeline(order: BuyerOrderInput): {
     while (reached < base.length - 1 && base[reached].date) reached += 1;
     const done = base.slice(0, reached);
     if (order.status === 'disputed') {
-      return { steps: [...done, { label: 'Under review', date: null }], currentStep: done.length };
+      return { steps: [...done, { label: 'Under Review', date: null }], currentStep: done.length };
     }
     const steps = [...done, { label: 'Refunded', date: null }];
     return { steps, currentStep: steps.length };
@@ -272,7 +272,7 @@ export function orderSellerDisplay(order: {
   const seller = order.seller;
   // No seller row: they deleted their account (orders.seller_id ON DELETE SET NULL). The order
   // keeps its listing and amounts; the person is named the way a deleted reviewer is.
-  if (!seller) return { name: 'Former member', href: null };
+  if (!seller) return { name: 'Former Member', href: null };
   const name = `${seller.first_name} ${seller.last_name}`.trim() || 'The seller';
   return { name, href: seller.slug ? `/member/${seller.slug}` : null };
 }

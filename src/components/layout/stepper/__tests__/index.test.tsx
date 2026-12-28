@@ -19,8 +19,8 @@ beforeEach(() => {
 
 describe('Stepper', () => {
   it('names the nav landmark from ariaLabel', () => {
-    render(<Stepper steps={LABELED} current={1} ariaLabel="Listing progress" />);
-    expect(screen.getByRole('navigation', { name: 'Listing progress' })).toBeInTheDocument();
+    render(<Stepper steps={LABELED} current={1} ariaLabel="Listing Progress" />);
+    expect(screen.getByRole('navigation', { name: 'Listing Progress' })).toBeInTheDocument();
   });
 
   it('falls back to a generic nav name', () => {

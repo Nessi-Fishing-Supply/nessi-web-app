@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import Photo from '@/components/media/photo';
 import { listingThumbnail } from '@/features/listings/utils/listing-thumbnail';
+import { coverFocus } from '@/features/listings/utils/photo-focus';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -34,7 +35,8 @@ import {
 } from '@/features/orders/utils/order-actions';
 import { formatPriceExact } from '@/features/shared/utils/format';
 import type { OrderWithListing } from '@/features/orders/types/order';
-import styles from './seller-order-panel.module.scss';
+// One stylesheet for both sides of an order: the buyer's panel owns it.
+import styles from '@/features/orders/components/order-detail-panel/order-detail-panel.module.scss';
 import { formatDate } from '@/features/shared/utils/dates';
 import { useRecoverFocus } from '@/features/shared/hooks/use-recover-focus';
 
@@ -92,7 +94,7 @@ export default function SellerOrderPanel({
   const view = describeSellerOrder(input, { payoutsReady });
   const { steps, currentStep } = buyerOrderTimeline(toBuyerOrderInput(order));
   const isPickup = order.fulfillment_method === 'pickup';
-  const buyerName = input.buyerName ?? 'Former member';
+  const buyerName = input.buyerName ?? 'Former Member';
   const address = order.shipping_address as ShippingAddress | null;
   const lines = address ? addressLines(address) : [];
   const openDispute = order.disputes?.find((d) => d.status === 'open') ?? null;
@@ -124,7 +126,7 @@ export default function SellerOrderPanel({
       await navigator.clipboard.writeText(lines.join('\n'));
       showToast({
         type: 'success',
-        message: 'Address copied',
+        message: 'Address Copied',
         description: 'Paste it into your shipping label.',
       });
     } catch {
@@ -142,7 +144,7 @@ export default function SellerOrderPanel({
       case 'ship':
         return (
           <Button key={action} variant={variant} fullWidth onClick={onShip}>
-            Mark as shipped
+            Mark as Shipped
           </Button>
         );
       case 'mark_picked_up':
@@ -154,7 +156,7 @@ export default function SellerOrderPanel({
             loading={markPickedUpPending}
             onClick={onMarkPickedUp}
           >
-            Mark as picked up
+            Mark as Picked Up
           </Button>
         );
       case 'message_buyer':
@@ -188,7 +190,7 @@ export default function SellerOrderPanel({
           variant="quiet"
           className={styles.closeBtn}
           onClick={onClose}
-          ariaLabel="Close sale details"
+          ariaLabel="Close Sale Details"
         >
           <HiOutlineX aria-hidden="true" />
         </Button>
@@ -211,6 +213,7 @@ export default function SellerOrderPanel({
           {order.listing?.cover_photo_url ? (
             <Photo
               {...listingThumbnail(order.listing.cover_photo_url)!}
+              focus={coverFocus(order.listing)}
               alt=""
               fill
               sizes="(max-width: 480px) 80px, 96px"
@@ -225,7 +228,7 @@ export default function SellerOrderPanel({
             {order.listing?.title ?? 'Item'}
           </Link>
           <p className={styles.soldBy}>
-            Bought by <span className={styles.sellerName}>{buyerName}</span>
+            Bought By <span className={styles.sellerName}>{buyerName}</span>
           </p>
           {order.quantity > 1 && <p className={styles.soldBy}>Quantity {order.quantity}</p>}
         </div>
@@ -234,12 +237,12 @@ export default function SellerOrderPanel({
       <section className={styles.block} aria-labelledby={`sale-${order.id}-delivery`}>
         <div className={styles.blockHeader}>
           <h3 id={`sale-${order.id}-delivery`} className={styles.blockTitle}>
-            {isPickup ? 'Local pickup' : 'Ship to'}
+            {isPickup ? 'Local Pickup' : 'Ship To'}
           </h3>
           {!isPickup && lines.length > 0 && (
             <button type="button" className={styles.copyBtn} onClick={() => void copyAddress()}>
               <HiOutlineClipboardCopy aria-hidden="true" />
-              Copy address
+              Copy Address
             </button>
           )}
         </div>
@@ -283,7 +286,7 @@ export default function SellerOrderPanel({
 
       <section className={styles.block} aria-labelledby={`sale-${order.id}-money`}>
         <h3 id={`sale-${order.id}-money`} className={styles.blockTitle}>
-          Your money
+          Your Money
         </h3>
         <p className={styles.moneyLine}>{view.money.sentence}</p>
         <dl className={styles.priceList}>
@@ -292,17 +295,17 @@ export default function SellerOrderPanel({
             <dd>{formatPriceExact(itemCents)}</dd>
           </div>
           <div className={styles.priceRow}>
-            <dt>{isPickup ? 'Local pickup' : 'Shipping paid by the buyer'}</dt>
+            <dt>{isPickup ? 'Local Pickup' : 'Shipping Paid by the Buyer'}</dt>
             <dd>
               {order.shipping_cost_cents > 0 ? formatPriceExact(order.shipping_cost_cents) : 'Free'}
             </dd>
           </div>
           <div className={styles.priceRow}>
-            <dt>Nessi fee</dt>
+            <dt>Nessi Fee</dt>
             <dd>−{formatPriceExact(order.nessi_fee_cents)}</dd>
           </div>
           <div className={`${styles.priceRow} ${styles.priceTotal}`}>
-            <dt>You receive</dt>
+            <dt>You Receive</dt>
             <dd>{formatPriceExact(sellerNetCents(order))}</dd>
           </div>
         </dl>

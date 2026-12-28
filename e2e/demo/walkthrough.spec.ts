@@ -58,9 +58,9 @@ async function scrollTo(page: Page, y: number) {
 }
 
 async function send(page: Page, text: string) {
-  const compose = page.getByRole('form', { name: 'Compose message' });
+  const compose = page.getByRole('form', { name: 'Compose Message' });
   await compose.getByRole('textbox', { name: 'Type a message' }).fill(text);
-  await compose.getByRole('button', { name: 'Send message' }).click();
+  await compose.getByRole('button', { name: 'Send Message' }).click();
 }
 
 async function openThreadWith(page: Page, otherName: string) {
@@ -75,14 +75,14 @@ async function openThreadWith(page: Page, otherName: string) {
   await settle(page);
 }
 
-/** On the Pay step: choose "Payment succeeds", pay whatever the total is, wait for the receipt. */
+/** On the Pay step: choose "Payment Succeeds", pay whatever the total is, wait for the receipt. */
 async function payTestPayment(page: Page) {
   const main = page.getByRole('main');
-  await expect(main.getByRole('heading', { name: 'Test payment' })).toBeVisible();
-  await tick(main.getByRole('radio', { name: 'Payment succeeds' }));
+  await expect(main.getByRole('heading', { name: 'Test Payment' })).toBeVisible();
+  await tick(main.getByRole('radio', { name: 'Payment Succeeds' }));
   await main.getByRole('button', { name: /^Pay \$[\d,.]+ \(test\)$/ }).click();
   await expect(page).toHaveURL(/\/checkout\/complete\?checkout=/, { timeout: 30_000 });
-  await expect(main.getByRole('heading', { level: 1, name: 'Order placed' })).toBeVisible({
+  await expect(main.getByRole('heading', { level: 1, name: 'Order Placed' })).toBeVisible({
     timeout: 30_000,
   });
 }
@@ -109,13 +109,13 @@ test('1. A guest browses: home, search, filters, category, listing, shop', async
   if (isPhone(page)) {
     await main.getByRole('button', { name: /^Filters/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Filters' });
-    await tick(sheet.getByRole('checkbox', { name: /^Like new/ }));
+    await tick(sheet.getByRole('checkbox', { name: /^Like New/ }));
     await shot(page, 'filters');
     await sheet.getByRole('button', { name: /^Show/ }).click();
   } else {
     const rail = main.getByRole('region', { name: 'Filters' });
     if (!(await rail.isVisible())) await main.getByRole('button', { name: /^Filters/ }).click();
-    await tick(rail.getByRole('checkbox', { name: /^Like new/ }));
+    await tick(rail.getByRole('checkbox', { name: /^Like New/ }));
   }
   await settle(page);
   await shot(page, 'search-filtered');
@@ -128,7 +128,7 @@ test('1. A guest browses: home, search, filters, category, listing, shop', async
   await settle(page);
   await expect(main.getByRole('heading', { level: 1, name: FUEGO.title })).toBeVisible();
   await shot(page, 'listing');
-  await main.getByRole('region', { name: 'Product specs' }).scrollIntoViewIfNeeded();
+  await main.getByRole('region', { name: 'Product Specs' }).scrollIntoViewIfNeeded();
   await shot(page, 'listing-details');
 
   await page.goto('/shop/ozark-bait-and-barrel');
@@ -150,46 +150,46 @@ test('2. A buyer purchases: cart, sign-in, address, review, pay, order', async (
   await addToCart(page);
   await shot(page, 'added-to-cart');
 
-  await main.getByRole('link', { name: 'In your cart · View cart' }).click();
-  await expect(main.getByRole('heading', { level: 1, name: 'Your cart' })).toBeVisible();
+  await main.getByRole('link', { name: 'In Your Cart · View Cart' }).click();
+  await expect(main.getByRole('heading', { level: 1, name: 'Your Cart' })).toBeVisible();
   await settle(page);
   await shot(page, 'cart-guest');
 
-  await main.getByRole('button', { name: 'Sign in to check out' }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'Sign in to check out' });
+  await main.getByRole('button', { name: 'Sign In to Check Out' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Sign In to Check Out' });
   await expect(dialog).toContainText('Your cart stays right where it is.');
   await dialog.getByRole('textbox', { name: /^Email/ }).fill(DANA.email);
   await dialog.getByRole('textbox', { name: /^Password/ }).fill(DANA.password);
   await shot(page, 'sign-in-to-check-out');
-  await dialog.getByRole('button', { name: 'Sign in' }).click();
+  await dialog.getByRole('button', { name: 'Sign In' }).click();
 
   await expect(page).toHaveURL(/\/checkout/, { timeout: 30_000 });
-  await expect(main.getByRole('group', { name: 'Ship to' })).toBeVisible();
+  await expect(main.getByRole('group', { name: 'Ship To' })).toBeVisible();
   await settle(page);
   await shot(page, 'checkout-address');
 
-  await main.getByRole('button', { name: 'Review order' }).click();
+  await main.getByRole('button', { name: 'Review Order' }).click();
   await expect(page).toHaveURL(/step=review/);
   await expect(main.getByRole('timer', { name: 'Time left on your hold' })).toBeVisible();
   await shot(page, 'checkout-review');
 
-  await main.getByRole('button', { name: 'Continue to payment' }).click();
+  await main.getByRole('button', { name: 'Continue to Payment' }).click();
   await expect(page).toHaveURL(/step=pay/);
-  await expect(main.getByRole('heading', { name: 'Test payment' })).toBeVisible();
-  await tick(main.getByRole('radio', { name: 'Payment succeeds' }));
+  await expect(main.getByRole('heading', { name: 'Test Payment' })).toBeVisible();
+  await tick(main.getByRole('radio', { name: 'Payment Succeeds' }));
   await shot(page, 'checkout-pay');
 
   await payTestPayment(page);
   await shot(page, 'order-placed');
 
-  await main.getByRole('link', { name: 'View your orders' }).click();
-  await expect(main.getByRole('heading', { level: 1, name: 'Your orders' })).toBeVisible();
+  await main.getByRole('link', { name: 'View Your Orders' }).click();
+  await expect(main.getByRole('heading', { level: 1, name: 'Your Orders' })).toBeVisible();
   await settle(page);
   await shot(page, 'orders');
   const row = main.getByRole('button', { name: FUEGO.title, exact: true });
-  await expect(row).toHaveAccessibleDescription('Waiting to ship');
+  await expect(row).toHaveAccessibleDescription('Waiting to Ship');
   await row.click();
-  await expect(page.getByRole('button', { name: 'Close order details' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close Order Details' })).toBeVisible();
   await shot(page, 'order-waiting-to-ship');
 });
 
@@ -207,8 +207,8 @@ test('3. A seller lists an item: sell page, six-step wizard, live listing', asyn
   await settle(page);
 
   await main
-    .getByRole('button', { name: /^(Get started|List another item|List an item)$/ })
-    .or(main.getByRole('link', { name: /^(Get started|List another item|List an item)$/ }))
+    .getByRole('button', { name: /^(Get Started|List Another Item|List an Item)$/ })
+    .or(main.getByRole('link', { name: /^(Get Started|List Another Item|List an Item)$/ }))
     .first()
     .click();
   await expect(page).toHaveURL(/\/dashboard\/listings\/new/, { timeout: 30_000 });
@@ -220,13 +220,13 @@ test('3. A seller lists an item: sell page, six-step wizard, live listing', asyn
   await main.getByRole('button', { name: 'Next' }).click();
 
   await expect(
-    main.getByRole('heading', { level: 1, name: 'Category and condition' }),
+    main.getByRole('heading', { level: 1, name: 'Category and Condition' }),
   ).toBeVisible();
   await tick(main.getByRole('radio', { name: 'Reels', exact: true }));
-  await tick(main.getByRole('radio', { name: 'Like new', exact: true }));
+  await tick(main.getByRole('radio', { name: 'Like New', exact: true }));
   await scrollTo(page, 0);
   await shot(page, 'wizard-category');
-  await main.getByRole('radio', { name: 'Like new', exact: true }).scrollIntoViewIfNeeded();
+  await main.getByRole('radio', { name: 'Like New', exact: true }).scrollIntoViewIfNeeded();
   await shot(page, 'wizard-condition');
   await main.getByRole('button', { name: 'Next' }).click();
 
@@ -244,29 +244,30 @@ test('3. A seller lists an item: sell page, six-step wizard, live listing', asyn
 
   await expect(main.getByRole('heading', { level: 1, name: 'Pricing' })).toBeVisible();
   await main.getByRole('textbox', { name: /^Price/ }).fill('120.00');
-  await main.getByRole('button', { name: /^I'll ship this item/ }).click();
+  await main.getByRole('button', { name: /^I'll Ship This Item/ }).click();
   await shot(page, 'wizard-pricing');
   await main.getByRole('button', { name: 'Next' }).click();
 
   await expect(main.getByRole('heading', { level: 1, name: 'Shipping' })).toBeVisible();
-  await main.getByRole('spinbutton', { name: 'Weight in pounds' }).fill('1');
-  await main.getByRole('spinbutton', { name: 'Weight in ounces' }).fill('4');
-  await tick(main.getByRole('radio', { name: 'Buyer pays shipping' }));
-  await main.getByRole('textbox', { name: /^Shipping price/ }).fill('9.00');
+  await main.getByRole('spinbutton', { name: 'Weight in Pounds' }).fill('1');
+  await main.getByRole('spinbutton', { name: 'Weight in Ounces' }).fill('4');
+  // The buyer pays unless the seller offers free shipping: the switch starts off.
+  await expect(main.getByRole('switch', { name: 'Offer Free Shipping' })).not.toBeChecked();
+  await main.getByRole('textbox', { name: /^Shipping Price/ }).fill('9.00');
   await shot(page, 'wizard-shipping');
   await main.getByRole('button', { name: 'Next' }).click();
 
   await expect(main.getByRole('heading', { level: 1, name: 'Review' })).toBeVisible();
   await expect(
     main
-      .getByRole('figure', { name: 'How buyers will see it' })
+      .getByRole('figure', { name: 'How Buyers Will See It' })
       .getByRole('heading', { name: title }),
   ).toBeVisible();
   await shot(page, 'wizard-review');
-  await main.getByRole('button', { name: 'Publish listing' }).click();
+  await main.getByRole('button', { name: 'Publish Listing' }).click();
 
   await expect(page).toHaveURL(/\/listing\/[0-9a-f-]{36}$/, { timeout: 30_000 });
-  await expect(toast(page, 'Listing published')).toBeVisible();
+  await expect(toast(page, 'Listing Published')).toBeVisible();
   await shot(page, 'listing-live');
 
   await page.goto('/dashboard/listings');
@@ -290,58 +291,58 @@ test('4. A seller fulfills: sale, ship, arrival, payout, review', async ({
   await settle(sellerPage);
   await shot(sellerPage, 'seller-hub');
 
-  let sale = await openSale(sellerPage, CURADO_ORDER, 'To do');
-  await expect(sale.getByRole('heading', { name: 'Ship it to Dana Rivers' })).toBeVisible();
+  let sale = await openSale(sellerPage, CURADO_ORDER, 'To Do');
+  await expect(sale.getByRole('heading', { name: 'Ship It to Dana Rivers' })).toBeVisible();
   await shot(sellerPage, 'sale-to-ship');
 
   await sellerPage.goto('/dashboard/sales');
   await settle(sellerPage);
   await sellerMain.getByRole('button', { name: `Ship ${CURADO_ORDER} to Dana Rivers` }).click();
-  const ship = sellerPage.getByRole('dialog', { name: 'Mark as shipped' });
+  const ship = sellerPage.getByRole('dialog', { name: 'Mark as Shipped' });
   await ship.getByRole('combobox', { name: 'Carrier' }).selectOption('USPS');
-  await ship.getByRole('textbox', { name: 'Tracking number' }).fill('9400111899223344556677');
+  await ship.getByRole('textbox', { name: 'Tracking Number' }).fill('9400111899223344556677');
   await shot(sellerPage, 'mark-as-shipped');
-  await ship.getByRole('button', { name: 'Mark as shipped' }).click();
-  await expect(toast(sellerPage, 'Marked as shipped')).toBeVisible();
+  await ship.getByRole('button', { name: 'Mark as Shipped' }).click();
+  await expect(toast(sellerPage, 'Marked as Shipped')).toBeVisible();
   await shot(sellerPage, 'shipped');
 
   await buyerPage.goto('/');
   await signIn(buyerPage, DANA);
   let order = await openOrder(buyerPage, CURADO_ORDER);
-  await expect(order.getByRole('heading', { name: 'On its way' })).toBeVisible();
+  await expect(order.getByRole('heading', { name: 'On Its Way' })).toBeVisible();
   await shot(buyerPage, 'order-on-its-way');
 
-  await order.getByRole('button', { name: 'It arrived', exact: true }).click();
-  await expect(toast(buyerPage, 'Marked as arrived')).toBeVisible();
+  await order.getByRole('button', { name: 'It Arrived', exact: true }).click();
+  await expect(toast(buyerPage, 'Marked as Arrived')).toBeVisible();
   await expect(order.getByRole('heading', { name: 'It arrived. Check it over' })).toBeVisible();
   await shot(buyerPage, 'order-arrived');
 
-  await order.getByRole('button', { name: 'It’s as described', exact: true }).click();
+  await order.getByRole('button', { name: 'It’s as Described', exact: true }).click();
   const confirm = confirmDialog(buyerPage, 'Pay the seller?');
   await expect(confirm).toBeVisible();
   await shot(buyerPage, 'pay-the-seller');
-  await confirm.getByRole('button', { name: 'Yes, it’s as described' }).click();
+  await confirm.getByRole('button', { name: 'Yes, It’s as Described' }).click();
   await expect(confirm).toBeHidden();
 
   order = await openOrder(buyerPage, CURADO_ORDER, 'Complete');
   await expect(order.getByRole('heading', { name: 'How did it go?' })).toBeVisible();
   await shot(buyerPage, 'order-complete');
 
-  await order.getByRole('button', { name: 'Leave a review' }).click();
+  await order.getByRole('button', { name: 'Leave a Review' }).click();
   const form = buyerPage.getByRole('dialog', { name: `Review: ${CURADO_ORDER}` });
   await tick(form.getByRole('radio', { name: '5 stars, Excellent' }));
   await form
-    .getByRole('textbox', { name: 'Your review (optional)' })
+    .getByRole('textbox', { name: 'Your Review (Optional)' })
     .fill(
       'Packed like it was glass and shipped the next morning. The reel is exactly as described.',
     );
   await shot(buyerPage, 'leave-a-review');
-  await form.getByRole('button', { name: 'Post review' }).click();
-  await expect(toast(buyerPage, 'Review posted')).toBeVisible();
+  await form.getByRole('button', { name: 'Post Review' }).click();
+  await expect(toast(buyerPage, 'Review Posted')).toBeVisible();
   await expect(form).toBeHidden();
 
   sale = await openSale(sellerPage, CURADO_ORDER, 'Completed');
-  await expect(sale.getByRole('region', { name: 'Your money' })).toContainText(/released/i);
+  await expect(sale.getByRole('region', { name: 'Your Money' })).toContainText(/released/i);
   await shot(sellerPage, 'sale-paid-out');
 
   await sellerPage.goto('/dashboard/payouts');
@@ -388,10 +389,10 @@ test('5. A conversation: message, offer, counter, accept, pay the agreed price',
   await shot(sellerPage, 'seller-sees-offer');
 
   await sellerLog.getByRole('button', { name: 'Counter' }).last().click();
-  const counter = sellerPage.getByRole('dialog', { name: 'Counter-offer' });
-  await counter.getByRole('textbox', { name: 'Your counter-offer' }).fill('135.00');
+  const counter = sellerPage.getByRole('dialog', { name: 'Counter-Offer' });
+  await counter.getByRole('textbox', { name: 'Your Counter-Offer' }).fill('135.00');
   await shot(sellerPage, 'counter-offer');
-  await counter.getByRole('button', { name: 'Send counter-offer' }).click();
+  await counter.getByRole('button', { name: 'Send Counter-Offer' }).click();
   await expect(counter).toBeHidden();
   await expect(sellerLog).toContainText('$135.00');
 
@@ -404,19 +405,19 @@ test('5. A conversation: message, offer, counter, accept, pay the agreed price',
   const confirm = confirmDialog(buyerPage, `Accept $135.00 for ${TFO}?`);
   await expect(confirm).toBeVisible();
   await shot(buyerPage, 'accept-offer');
-  await confirm.getByRole('button', { name: 'Accept offer' }).click();
+  await confirm.getByRole('button', { name: 'Accept Offer' }).click();
   await expect(confirm).toBeHidden();
-  const checkout = buyerPage.getByRole('button', { name: 'Check out at $135.00' }).first();
+  const checkout = buyerPage.getByRole('button', { name: 'Check Out at $135.00' }).first();
   await expect(checkout).toBeVisible();
   await shot(buyerPage, 'offer-accepted');
 
   await checkout.click();
   await expect(buyerPage).toHaveURL(/\/checkout/);
-  await buyerMain.getByRole('button', { name: 'Review order' }).click();
+  await buyerMain.getByRole('button', { name: 'Review Order' }).click();
   await expect(buyerMain).toContainText('Your accepted offer');
   await shot(buyerPage, 'checkout-at-agreed-price');
 
-  await buyerMain.getByRole('button', { name: 'Continue to payment' }).click();
+  await buyerMain.getByRole('button', { name: 'Continue to Payment' }).click();
   await payTestPayment(buyerPage);
 
   await openThreadWith(buyerPage, 'Priya');
@@ -436,7 +437,7 @@ test('6. The design system: tokens and the real components', async ({ page }, te
   await settle(page);
   // The library only renders in a build made with `pnpm demo:build`.
   test.skip(
-    await page.getByRole('heading', { level: 1, name: 'Not available' }).isVisible(),
+    await page.getByRole('heading', { level: 1, name: 'Not Available' }).isVisible(),
     'Component library is off in this build (use pnpm demo:build)',
   );
   for (const section of ['foundation', 'tokens', 'controls', 'feedback', 'commerce']) {
