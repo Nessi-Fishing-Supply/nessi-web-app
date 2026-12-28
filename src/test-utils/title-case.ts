@@ -1,6 +1,6 @@
 /**
  * Nessi Title Case: the one converter and checker behind the capitalization rule (root
- * `CLAUDE.md`, "Capitalization"; decided 2026-12-28). Test-only: the guards in
+ * `AGENTS.md`, "Capitalization"; decided 2026-12-28). Test-only: the guards in
  * `src/test-utils/__tests__/title-case-labels.test.ts` and `src/libs/ui-copy/scan-ui-copy.ts`
  * read it, so a label and the rule cannot drift apart. Nothing in the app imports it.
  *

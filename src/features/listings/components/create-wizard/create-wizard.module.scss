@@ -6,7 +6,7 @@
 
   min-height: 100dvh;
 
-  // Semantic layer, not the raw palette (CLAUDE.md). Same value as before
+  // Semantic layer, not the raw palette (AGENTS.md). Same value as before
   // (--surface-overlay resolves to --color-surface-100), so this repaints nothing — it just makes
   // the ladder below legible: every card in this flow is one step UP from an overlay ground.
   background-color: var(--surface-overlay);

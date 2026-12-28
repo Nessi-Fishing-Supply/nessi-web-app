@@ -16,7 +16,7 @@ import styles from './storefront-buying.module.scss';
 /**
  * What is true of every purchase on Nessi, whoever the seller is. The same three claims, in the
  * same words, as Home's trust panel (editorial/components/trust-strip) and `/buying`, and each is
- * one the orders code makes true (src/features/orders/CLAUDE.md): the payment is captured into
+ * one the orders code makes true (src/features/orders/AGENTS.md): the payment is captured into
  * escrow and released on the buyer's accept or when the window closes; the window is three days
  * from the delivered mark; "Report a problem" inside it holds the payment while a person at Nessi
  * decides. There is deliberately no refund promise: nothing refunds automatically. If the escrow

@@ -65,7 +65,7 @@ interface StorefrontProps {
 
 /**
  * The public shop page as a storefront: a landing page for the seller's business, built from
- * what the shop already has (features/shops/CLAUDE.md, "Storefront").
+ * what the shop already has (features/shops/AGENTS.md, "Storefront").
  *
  * Top to bottom: the owner's checklist (owner only), the brand header and its facts, a sticky
  * in-page nav, then Shop (collections, the popular row, every listing), About, Reviews, Buying

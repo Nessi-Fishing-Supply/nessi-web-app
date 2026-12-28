@@ -1,7 +1,7 @@
 {
   "url": "https://folio.obvious.ai/obvious/nessi-design-system",
   "sourceSnapshotUrl": "https://0m34aamgen-7200.hosted.obvious.ai/design-system.html",
-  "sourceSnapshotNote": "Every component below was extracted from sourceSnapshotUrl, an ephemeral preview host that still resolves but now serves HTTP 503 'Application Unavailable' (checked 2026-09-05) — do not re-sync from it. 'url' is the live design system (CLAUDE.md:12). The verbatim record of the live DS is ./live-ds-structural-diff-2026-09-04.md, and where it and ./extraction.md disagree that file wins — the prose paraphrase is what got the navigation built inverted. The archived copy of the extracted page is docs/design/component-showcase-reference.html.",
+  "sourceSnapshotNote": "Every component below was extracted from sourceSnapshotUrl, an ephemeral preview host that still resolves but now serves HTTP 503 'Application Unavailable' (checked 2026-09-05) — do not re-sync from it. 'url' is the live design system (AGENTS.md:12). The verbatim record of the live DS is ./live-ds-structural-diff-2026-09-04.md, and where it and ./extraction.md disagree that file wins — the prose paraphrase is what got the navigation built inverted. The archived copy of the extracted page is docs/design/component-showcase-reference.html.",
   "version": "v1",
   "timestamp": "2026-03-23T18:00:00Z",
   "tokenVersion": "v2.1",

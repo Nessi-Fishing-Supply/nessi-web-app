@@ -32,7 +32,7 @@ Every entry below is one of these. Anything that is not is not an exception, it 
 
 | #     | Ground                        | Why it outranks the DS                                                                                                                                                                                                                              |
 | ----- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A** | **Accessibility**             | The root `CLAUDE.md` makes WCAG 2.1 AA and a 44x44px minimum touch target hard requirements. Where a DS value fails one, the DS value loses. The program's cross-cutting rules say so explicitly.                                                   |
+| **A** | **Accessibility**             | The root `AGENTS.md` makes WCAG 2.1 AA and a 44x44px minimum touch target hard requirements. Where a DS value fails one, the DS value loses. The program's cross-cutting rules say so explicitly.                                                   |
 | **B** | **Owner instruction**         | "The DS is the source of truth for what a component LOOKS like; the owner is the source of truth for what the product DOES."                                                                                                                        |
 | **C** | **Frozen token files**        | The token library (`src/styles/tokens.scss`, formerly `src/styles/variables/*.scss`) is frozen to build agents. Where the DS names a value with no token, the nearest existing step is used and recorded, rather than inventing a value or a token. |
 | **D** | **The DS contradicts itself** | Where two DS statements disagree, the more specific one wins, and the choice is recorded so it is not re-litigated.                                                                                                                                 |
@@ -47,7 +47,7 @@ further down, and a "align everything to the DS" pass must not undo them.
 ### 1. Heights: we take the DS button's SHAPE and reject its HEIGHTS · ground A
 
 The live DS ships buttons at 40 / 32 / 48px and inputs at 40px. Every one of those is at or below the
-44px minimum touch target the root `CLAUDE.md` makes a hard requirement. We adopt the DS's 999px pill,
+44px minimum touch target the root `AGENTS.md` makes a hard requirement. We adopt the DS's 999px pill,
 its border rules, its weight and its transition; we keep our heights (`--height-btn-md` is exactly
 `--min-touch-target`).
 

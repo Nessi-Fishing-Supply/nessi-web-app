@@ -6,7 +6,7 @@ import { formatPrice } from '@/features/shared/utils/format';
  * Two columns express every offer: `shipping_paid_by` set means the seller ships it; `local_pickup`
  * means the seller will hand it over in person at `location_city, location_state`. Both may be
  * true. "Pickup only" is `local_pickup` with `shipping_paid_by` NULL. Neither is a legacy row that
- * cannot be bought. See `src/features/listings/CLAUDE.md` → Fulfillment.
+ * cannot be bought. See `src/features/listings/AGENTS.md` → Fulfillment.
  *
  * The cart (`src/features/cart`) and checkout (`src/features/checkout`) both resolve a line's
  * method through `resolveFulfillment`, so they can never disagree about it.

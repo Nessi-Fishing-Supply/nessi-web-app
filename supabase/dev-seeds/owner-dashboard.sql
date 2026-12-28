@@ -1379,7 +1379,7 @@ ON CONFLICT DO NOTHING;
 
 -- ------------------------------------------------------------
 -- 11. Notifications, as the app writes them: same types, titles, bodies, data and links
---     (src/features/notifications/CLAUDE.md lists every writer). Order notifications cover the
+--     (src/features/notifications/AGENTS.md lists every writer). Order notifications cover the
 --     last 45 days; anything older than a week is read, like a notification whose offer was
 --     answered.
 -- ------------------------------------------------------------

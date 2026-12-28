@@ -216,7 +216,7 @@ All four answer 401 for a signed-out caller and carry `AUTH_CACHE_HEADERS`.
 
 ```
 src/features/notifications/
-├── CLAUDE.md
+├── AGENTS.md
 ├── constants.ts
 ├── index.ts
 ├── types/

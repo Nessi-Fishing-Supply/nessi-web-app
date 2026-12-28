@@ -37,7 +37,7 @@ src/app/(frontend)/root-document.tsx   the whole document: <html>, fonts, then t
 
 ```
 src/features/shell/
-├── CLAUDE.md
+├── AGENTS.md
 ├── types.ts                    TabId, NavGateReason, GuestGateReason, Continuation, GateState,
 │                               TopBarVariant, TopBarDesktopVariant
 ├── constants.ts                BODY_CLASS_BOTTOM_BAR/TOP_BAR/TOP_BAR_DESKTOP, ACCOUNT_TRIGGER_ID,
@@ -202,9 +202,9 @@ Pill hidden on the two listing wizards, the message thread, the listing page and
 
 ## Related
 
-- `src/features/context/CLAUDE.md` — context store, revocation
-- `src/features/notifications/CLAUDE.md` — list key, unread count, `/dashboard/notifications`
-- `src/features/dashboard/CLAUDE.md` — Account hub
-- `src/features/auth/CLAUDE.md` — forms rendered inside `AuthModals`
-- `src/styles/CLAUDE.md` — mobile-first rules, token layers
+- `src/features/context/AGENTS.md` — context store, revocation
+- `src/features/notifications/AGENTS.md` — list key, unread count, `/dashboard/notifications`
+- `src/features/dashboard/AGENTS.md` — Account hub
+- `src/features/auth/AGENTS.md` — forms rendered inside `AuthModals`
+- `src/styles/AGENTS.md` — mobile-first rules, token layers
 - `docs/launch-checklist.md` — SP1 deferrals

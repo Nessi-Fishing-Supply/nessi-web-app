@@ -8,7 +8,7 @@ import styles from './trust-strip.module.scss';
  * What Nessi is and why to trust it, directly under the hero.
  *
  * Home used to open on one featured listing and say nothing about the place. Every claim here is
- * one the code makes true (src/features/orders/CLAUDE.md): payment is captured into escrow
+ * one the code makes true (src/features/orders/AGENTS.md): payment is captured into escrow
  * (`escrow_status = 'held'`) and released on the buyer's accept or when the verification window
  * closes; that window is three days after delivery (`verification_deadline`); sellers are members
  * or shops, each with a profile and reviews. If the escrow rules change, change this copy.

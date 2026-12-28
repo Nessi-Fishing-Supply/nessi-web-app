@@ -1,6 +1,6 @@
 @use '@/styles/ds' as *;
 
-// The storefront's brand header: hero, logo, name, facts (features/shops/CLAUDE.md, Storefront).
+// The storefront's brand header: hero, logo, name, facts (features/shops/AGENTS.md, Storefront).
 
 .brand {
   @include stack(var(--spacing-400));

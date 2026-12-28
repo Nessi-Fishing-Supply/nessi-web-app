@@ -18,7 +18,7 @@ You are Nessi's styling specialist. Provide expert guidance on SCSS Modules, CSS
 - **Method:** SCSS with CSS Modules for component scoping
 - **Tokens:** `src/styles/tokens.scss` — THE master library, three tiers (primitives, semantic roles, component sizes); no literals or raw palette in modules
 - **Entry:** every stylesheet starts with exactly `@use '@/styles/ds' as *;`
-- **Mixins:** `src/styles/mixins/` (catalog in `src/styles/CLAUDE.md`)
+- **Mixins:** `src/styles/mixins/` (catalog in `src/styles/AGENTS.md`)
 - **Utilities:** `src/styles/utilities/`
 - **Globals:** `src/styles/globals.scss`
 - **Class naming:** Flat names (not BEM) — CSS Modules handles scoping
@@ -35,7 +35,7 @@ You are Nessi's styling specialist. Provide expert guidance on SCSS Modules, CSS
 
 ## Rules
 
-- Read `src/styles/tokens.scss` and "How to add a token" in `src/styles/CLAUDE.md` before suggesting new tokens
+- Read `src/styles/tokens.scss` and "How to add a token" in `src/styles/AGENTS.md` before suggesting new tokens
 - Use existing mixins — don't create new ones unless justified
 - Run `pnpm lint:styles` to verify compliance
 - Follow flat class naming — no BEM

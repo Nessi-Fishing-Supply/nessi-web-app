@@ -16,10 +16,10 @@ export const metadata: Metadata = {
  * Every factual statement is drawn from what the product does today, so it can be checked against
  * the code rather than taken on faith:
  *  - escrow, the 3-day check window, the 30-day auto-deliver and the daily auto-release:
- *    src/features/orders/CLAUDE.md and utils/lifecycle.ts;
+ *    src/features/orders/AGENTS.md and utils/lifecycle.ts;
  *  - "Report a problem", manual review, card disputes: the same file, "Problem reports";
  *  - payment, 10-minute holds, refunds for lines that can no longer be sold:
- *    src/features/checkout/CLAUDE.md;
+ *    src/features/checkout/AGENTS.md;
  *  - the fee: calculateFee() in src/features/shared/utils/format.ts (6%, 99 cents under $15, on
  *    the item price, out of the seller's payout);
  *  - offers: src/features/messaging/utils/offer-validation.ts and the daily offers-expiry cron;

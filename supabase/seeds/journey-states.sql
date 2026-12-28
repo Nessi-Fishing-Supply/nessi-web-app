@@ -5,7 +5,7 @@
 --     < supabase/seeds/journey-states.sql
 --
 -- Apply on top of supabase/seed.sql + supabase/seeds/audit-density.sql. Without it, most order
--- screens can only be reached by paying (see NESSI_TEST_PAYMENTS in src/features/checkout/CLAUDE.md)
+-- screens can only be reached by paying (see NESSI_TEST_PAYMENTS in src/features/checkout/AGENTS.md)
 -- and then waiting days for windows to pass. It adds:
 --
 --   Orders (buyer → seller), each on its own new sold listing:

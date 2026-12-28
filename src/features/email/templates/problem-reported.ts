@@ -14,7 +14,7 @@ interface ProblemReportedParams {
 /**
  * To the support mailbox, when a buyer reports a problem with an order. There is no admin queue:
  * this email and the `order_disputes` row are how the team learns of it, and resolution (refund
- * or release) is done by hand. See src/features/orders/CLAUDE.md, "Problem reports".
+ * or release) is done by hand. See src/features/orders/AGENTS.md, "Problem reports".
  */
 export function problemReported({
   orderId,

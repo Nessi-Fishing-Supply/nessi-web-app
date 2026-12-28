@@ -4,7 +4,7 @@
  * With it on, checkout offers a "Test payment" instead of the Stripe card form, and every refund
  * and seller transfer is recorded in `public.test_payments` instead of being sent to Stripe. It
  * exists so the buy → ship → release → review journey can be walked on a machine with no Stripe
- * account (see `src/features/checkout/CLAUDE.md`).
+ * account (see `src/features/checkout/AGENTS.md`).
  *
  * It is refused — with one loud server log line — wherever real money could be involved:
  * a Vercel production deployment (`VERCEL_ENV=production`), or a Stripe secret key that is not a

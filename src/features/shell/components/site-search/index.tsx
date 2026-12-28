@@ -67,7 +67,7 @@ export default function SiteSearch({ className }: SiteSearchProps) {
   const suppressFocusOpen = useRef(false);
   const [expanded, setExpanded] = useState(false);
   // `/search` publishes the query it is showing (the shell never reads the URL itself — see
-  // shell CLAUDE.md), so the field shows it and follows Back/Forward and Browse's own box.
+  // shell AGENTS.md), so the field shows it and follows Back/Forward and Browse's own box.
   const publishedQuery = useShellStore.use.searchQuery();
   const [query, setQuery] = useState(publishedQuery);
   const [prevPublished, setPrevPublished] = useState(publishedQuery);

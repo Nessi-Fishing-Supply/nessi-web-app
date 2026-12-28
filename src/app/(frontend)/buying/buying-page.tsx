@@ -10,7 +10,7 @@ import styles from './buying-page.module.scss';
  * The buyer-side twin of `/sell`. Every line is checkable against the code, and where the code does
  * less than a marketplace might, the copy says less:
  *  - payment is captured by Stripe into escrow (`escrow_status = 'held'`) and only moves to the
- *    seller on the buyer's accept or the auto-release (src/features/orders/CLAUDE.md);
+ *    seller on the buyer's accept or the auto-release (src/features/orders/AGENTS.md);
  *  - the seller adds carrier and tracking when marking shipped, and the buyer is emailed;
  *  - the verification window is 3 days from the delivered mark (`verification_deadline`);
  *  - a dispute is resolved by hand. There is deliberately NO "money-back guarantee" here: nothing

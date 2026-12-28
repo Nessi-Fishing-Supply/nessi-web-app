@@ -14,7 +14,7 @@
  *
  * Code comments, `console.*`, thrown `Error` messages and test files are never read.
  *
- * Capitalization (root `CLAUDE.md`, "Capitalization": Title Case for names, since 2026-12-28) is
+ * Capitalization (root `AGENTS.md`, "Capitalization": Title Case for names, since 2026-12-28) is
  * checked on button labels only, where the rule is unambiguous: the text of a `<Button>` /
  * `<button>` when that text is its whole content, and the plain strings of its `label`-like
  * props. A label that reads as a sentence is left alone, and so is one composed with data (a

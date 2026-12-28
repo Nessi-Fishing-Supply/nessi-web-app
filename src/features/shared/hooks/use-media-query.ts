@@ -8,7 +8,7 @@ const getServerSnapshot = () => false;
 /**
  * Reactive `window.matchMedia(query).matches`; `false` on the server.
  * For event handlers and logic only — never to choose markup during render
- * (breakpoint-dependent markup is CSS-toggled; see src/styles/CLAUDE.md).
+ * (breakpoint-dependent markup is CSS-toggled; see src/styles/AGENTS.md).
  */
 export function useMediaQuery(query: string): boolean {
   const subscribe = useCallback(

@@ -206,7 +206,7 @@ Displays a single blocked member as a ruled row in the one card of `/dashboard/a
 
 ```
 src/features/blocks/
-├── CLAUDE.md
+├── AGENTS.md
 ├── index.ts                              # Barrel export (types, hooks, isBlockedByServer)
 ├── types/
 │   └── block.ts                          # MemberBlock, BlockedMemberItem

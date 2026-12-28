@@ -10,7 +10,7 @@ Prune expired entries from the conductor depot.
 
 ## Execution
 
-`.conductor/` is tracked in git (see `.conductor/CLAUDE.md`), so every deletion below removes a
+`.conductor/` is tracked in git (see `.conductor/AGENTS.md`), so every deletion below removes a
 **tracked** file. Use `git rm -r` rather than `rm -rf` so the removals are staged and reviewable,
 report what was pruned, and leave the commit to the user — never commit the deletions yourself.
 

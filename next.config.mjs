@@ -27,7 +27,7 @@ const nextConfig = {
   },
 
   // Every candidate width is one optimizer transformation per source photo (billed on Vercel), so
-  // the lists are cut to the widths the app actually renders. See the root CLAUDE.md "Image
+  // the lists are cut to the widths the app actually renders. See the root AGENTS.md "Image
   // Handling Standards" for the `sizes` each surface passes.
   images: {
     // Full-width images (heroes, the gallery on a phone). Capped at 1920: the largest stored

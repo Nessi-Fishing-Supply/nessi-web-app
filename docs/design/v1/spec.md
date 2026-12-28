@@ -19,7 +19,7 @@ Pattern: `--{category}-{role}-{scale}` or `--{category}-{scale}`
 `src/styles/tokens.scss`, in three tiers. The rule above binds **tier 1 (primitives)** only. Tier 2
 holds semantic aliases by design — `--text-secondary`, `--border-default`, `--z-modal` — each a
 `var()` of a primitive, and it is the tier components read. Tier 3 holds sizes several components
-share (`--size-avatar-md`). See `src/styles/CLAUDE.md`.
+share (`--size-avatar-md`). See `src/styles/AGENTS.md`.
 
 ---
 

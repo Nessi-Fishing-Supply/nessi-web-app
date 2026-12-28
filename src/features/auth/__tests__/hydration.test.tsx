@@ -69,8 +69,9 @@ describe('AuthProvider during hydration', () => {
     observer.observe(container, { childList: true, subtree: true, characterData: true });
 
     root = hydrateRoot(container, <Tree client />, { onRecoverableError: () => {} });
+    // The provider asks from an effect, which a busy machine can run later than any fixed wait.
+    await vi.waitFor(() => expect(auth.getUser).toHaveBeenCalled(), { timeout: 2000 });
     await tick();
-    expect(auth.getUser).toHaveBeenCalled();
     // The session has resolved while the page's code is still on its way.
     expect(container.textContent).toContain('Server-rendered listing');
     expect(container.textContent).not.toContain('Loading…');

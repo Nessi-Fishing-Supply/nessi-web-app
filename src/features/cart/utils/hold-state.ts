@@ -7,7 +7,7 @@ import type { CartHold } from '@/features/cart/types/cart';
  * A listing in a checkout is `reserved` for 10 minutes. That is not a departure from sale: the
  * shopper whose checkout it is keeps it as a normal line (they may press Back to cart), someone
  * else's live hold shows the line as temporarily held, and a hold whose time is up is no hold at
- * all (the same rule as checkout and the webhook — `src/features/reservations/CLAUDE.md`).
+ * all (the same rule as checkout and the webhook — `src/features/reservations/AGENTS.md`).
  */
 
 export interface HoldRow {

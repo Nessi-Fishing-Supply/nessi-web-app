@@ -16,7 +16,7 @@ You operate in two modes: **Design** (create new components) and **Audit** (revi
 
 ## Nessi Design System Quick Reference
 
-Always read `src/styles/tokens.scss` and `src/styles/CLAUDE.md` at the start of each invocation for current values. The table below is a quick vocabulary reference — runtime files are the source of truth.
+Always read `src/styles/tokens.scss` and `src/styles/AGENTS.md` at the start of each invocation for current values. The table below is a quick vocabulary reference — runtime files are the source of truth.
 
 ### Colors
 
@@ -485,7 +485,7 @@ These apply to both modes (Design and Audit). Non-negotiable.
 
 10. **Verify your work.** Always run `pnpm build` and `pnpm lint:styles` before reporting completion. Fix any issues.
 
-11. **Tokens change only by the procedure.** `src/styles/tokens.scss` is the approved design foundation. Never change an existing value; add a token only by "How to add a token" in `src/styles/CLAUDE.md` (reuse a step within the DS's rounding first), never a literal in a module.
+11. **Tokens change only by the procedure.** `src/styles/tokens.scss` is the approved design foundation. Never change an existing value; add a token only by "How to add a token" in `src/styles/AGENTS.md` (reuse a step within the DS's rounding first), never a literal in a module.
 
 12. **Existing components can be extended, never broken.** You may add new props, variants, or optional features to existing components. Never remove existing props, change existing behavior, or rename anything. The existing API surface is approved and in use.
 

@@ -817,7 +817,7 @@ already settled one such clash that way (bottom sheet radius — `:756` here aga
 there). That file is v2.0 too, and carries its own warning; the structural diff outranks both.
 
 **Nothing above this note may be renumbered.** It is appended rather than inserted for that reason.
-`src/styles/variables/z-index.scss:39`, `src/styles/CLAUDE.md:135`,
+`src/styles/variables/z-index.scss:39`, `src/styles/AGENTS.md:135`,
 `src/components/layout/bottom-sheet/bottom-sheet.module.scss:9`,
 `src/features/shared/utils/format.ts:5-7`, `docs/design/v1/spec.md` and `components/exceptions.md`
 all cite line numbers inside this file.

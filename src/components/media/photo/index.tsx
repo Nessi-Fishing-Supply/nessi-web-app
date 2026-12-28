@@ -52,7 +52,7 @@ import styles from './photo.module.scss';
  * Describe the real rendered width at each breakpoint (the column less the card's own padding);
  * `sizes` picks the candidate from `images.deviceSizes` + `images.imageSizes` in
  * `next.config.mjs`. The listing card's values live in `CARD_PHOTO_SIZES`
- * (`features/listings/components/listing-card`); the full table is in the root CLAUDE.md
+ * (`features/listings/components/listing-card`); the full table is in the root AGENTS.md
  * "Image Handling Standards".
  *
  * ## Thumbnails

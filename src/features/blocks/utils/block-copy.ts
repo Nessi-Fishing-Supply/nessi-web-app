@@ -1,6 +1,6 @@
 /**
  * What a block does, in the one sentence the confirmation shows. Every clause is enforced on the
- * server (see this feature's CLAUDE.md, "Block Enforcement"): new conversations and messages
+ * server (see this feature's AGENTS.md, "Block Enforcement"): new conversations and messages
  * (`/api/messaging/threads`, `.../messages`), offers and answers to them (`offers-server.ts`),
  * follows (`/api/follows`), the member's profile, shops and listings (`notFound()`), and the cart.
  */

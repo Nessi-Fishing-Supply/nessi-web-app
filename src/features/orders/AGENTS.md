@@ -389,7 +389,7 @@ time) names it; `orders.seller_id` records the member who listed it and grants t
 `shops.stripe_account_id` for a shop's sale): the release claims, finds no destination and
 unclaims, so accept answers 500 "Seller Stripe account not configured" and leaves the order as it was; auto-release logs and skips it, retrying daily. Funds stay held on the platform until the seller connects.
 
-**Under local test payments** (`NESSI_TEST_PAYMENTS=1`, see `src/features/checkout/CLAUDE.md`) the transfer is recorded as a `test_tr_` row in `public.test_payments` instead of sent, and a seller without a connected account does not block release (destination `test_acct_not_connected`).
+**Under local test payments** (`NESSI_TEST_PAYMENTS=1`, see `src/features/checkout/AGENTS.md`) the transfer is recorded as a `test_tr_` row in `public.test_payments` instead of sent, and a seller without a connected account does not block release (destination `test_acct_not_connected`).
 
 `amount_cents` is the total charged for the order, shipping included — show the item price as `amount_cents - shipping_cost_cents`, never add shipping on top.
 
@@ -411,7 +411,7 @@ never strands an order already in flight. While the order is `paid`, `shipped`, 
 
 Once the order is `released` or `refunded`, the conversation locks like any other. A block made
 while the buyer is paying refuses the line at order creation (`isTradeBlocked`), refunded like an
-unavailable line. Full rule and tests: `src/features/blocks/CLAUDE.md`.
+unavailable line. Full rule and tests: `src/features/blocks/AGENTS.md`.
 
 ## Problem reports (buyer disputes)
 
@@ -594,7 +594,7 @@ Both cron endpoints are protected by `CRON_SECRET` header validation (same patte
 
 **Fire-and-forget emails** — Email dispatch happens after the order update succeeds. Route handlers do not `await` email calls and do not return errors to the client if email fails. This keeps the order mutation fast and decoupled from email deliverability.
 
-**No one deletes an account with an order in flight** — `DELETE /api/auth/delete-account` refuses while the member is buyer or seller on an order in `paid`, `shipped`, `delivered`, `verification` or `disputed` (see `src/features/auth/CLAUDE.md`). A finished order survives either party's deletion with that side null; `orderSellerDisplay` and the Sales row name the missing party "Former Member". The TS types still say `seller_id: string` (see the launch checklist).
+**No one deletes an account with an order in flight** — `DELETE /api/auth/delete-account` refuses while the member is buyer or seller on an order in `paid`, `shipped`, `delivered`, `verification` or `disputed` (see `src/features/auth/AGENTS.md`). A finished order survives either party's deletion with that side null; `orderSellerDisplay` and the Sales row name the missing party "Former Member". The TS types still say `seller_id: string` (see the launch checklist).
 
 **Buyer `null` on deletion** — `buyer_id` is nullable (`ON DELETE SET NULL`). Order history is preserved for the seller even after the buyer deletes their account. `buyer_email` is a snapshot at purchase time and is always present.
 

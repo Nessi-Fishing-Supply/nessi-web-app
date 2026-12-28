@@ -1,6 +1,6 @@
 /**
  * Every notification Nessi writes. Each one is dispatched from a real event (see the table in
- * `src/features/notifications/CLAUDE.md`) and links through `notificationLinks`.
+ * `src/features/notifications/AGENTS.md`) and links through `notificationLinks`.
  */
 export type NotificationType =
   | 'new_message'

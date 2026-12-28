@@ -13,7 +13,7 @@ interface BuyerProtectionProps {
 /**
  * The escrow promise, said where the buyer decides.
  *
- * Every sentence here describes what the orders code does (src/features/orders/CLAUDE.md): the
+ * Every sentence here describes what the orders code does (src/features/orders/AGENTS.md): the
  * payment is held until delivery, the buyer has a 3-day verification window after delivery,
  * accepting releases the money at once, and a dispute stops the release until Nessi has reviewed
  * it. It deliberately does NOT promise an automatic refund — a dispute is resolved by manual

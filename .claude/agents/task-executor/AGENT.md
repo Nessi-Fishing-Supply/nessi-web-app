@@ -68,7 +68,7 @@ Common patterns:
 - Process with `sharp`: resize with `fit: 'inside'` + `withoutEnlargement: true` (or `fit: 'cover'` for fixed-size squares like avatars and thumbnails), convert to WebP (70-85% quality)
 - Store as `.webp` in Supabase Storage with `contentType: 'image/webp'`
 - Follow the pattern in `src/app/api/members/avatar/route.ts` (avatars) or `src/app/api/listings/upload/route.ts` (listing photos, incl. the thumbnail second write)
-- See the File Storage section of the root `CLAUDE.md` for the bucket, path shape and limit of every existing route — path shapes are load-bearing for storage RLS and account-deletion cleanup
+- See the File Storage section of the root `AGENTS.md` for the bucket, path shape and limit of every existing route — path shapes are load-bearing for storage RLS and account-deletion cleanup
 
 **Rendering (components):**
 - **Always use `next/image`** from `'next/image'` — NEVER use raw `<img>` tags for remote/user-uploaded images

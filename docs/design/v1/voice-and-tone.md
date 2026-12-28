@@ -94,7 +94,7 @@ it supersedes the sentence-case guidance this section carried until then. Everyt
   messages stay in sentence case, and so does a title that is an error, a question ("Delete this
   listing?") or ends in punctuation ("Pay now."). A short title that makes a statement is still a
   title: "Your Order Shipped", "You Blocked Dana Rivers". Proper nouns keep their own spelling (Nessi, Stripe, a shop's
-  name). The full rule is in the root `CLAUDE.md`, "Capitalization".
+  name). The full rule is in the root `AGENTS.md`, "Capitalization".
 - **No exclamation marks** in product copy, not only in promotion. "Listing Published", not
   "Listing Published!".
 - **Success toasts** state the result: the thing, then what happened to it — "Listing Published",

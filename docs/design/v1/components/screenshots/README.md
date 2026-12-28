@@ -11,7 +11,7 @@ instead.
 
 ## `ref-*` — the design system itself
 
-Captured from https://folio.obvious.ai/obvious/nessi-design-system, the live DS (`CLAUDE.md:12`).
+Captured from https://folio.obvious.ai/obvious/nessi-design-system, the live DS (`AGENTS.md:12`).
 Its hero and footer label it **v2.1 · March 2026**, and `05373ac4` names folio as the reference
 `/dev/components` was rebuilt against.
 

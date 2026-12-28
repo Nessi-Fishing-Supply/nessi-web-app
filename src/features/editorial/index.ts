@@ -4,7 +4,7 @@
  *
  * Two, down from seven. `FeaturedListingCard`, `SocialProofStrip` and `SpeciesBrowseRow` were
  * retired on 2026-09-09, and `PriceDropAlert` and `RecentlySoldTicker` on 2026-12-28 (no page
- * rendered either) — see the table in this feature's CLAUDE.md for why each one went. The
+ * rendered either) — see the table in this feature's AGENTS.md for why each one went. The
  * barrel exists because consumers used to import these by deep path, which is how a feature ends
  * up with two of something.
  */

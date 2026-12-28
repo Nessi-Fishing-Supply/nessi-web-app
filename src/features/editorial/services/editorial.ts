@@ -380,7 +380,7 @@ export async function getJustListed(limit: number): Promise<ListingWithPhotos[]>
  * Home gives its four large tiles to the head of this list. Browse renders in catalog order and
  * ignores it. The counts stay in here on purpose: "Rods, 4 listings" on the front door is the
  * small true number the owner already cut once (see the social-proof note in this feature's
- * CLAUDE.md).
+ * AGENTS.md).
  */
 export async function getCategoriesWithStock(): Promise<string[]> {
   try {

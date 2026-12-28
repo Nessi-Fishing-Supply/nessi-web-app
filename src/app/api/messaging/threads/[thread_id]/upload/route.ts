@@ -72,7 +72,7 @@ export async function POST(
     }
 
     // A block either way ends the conversation for both of them — except the conversation about
-    // an order still in flight, which stays open for that order (orders CLAUDE.md).
+    // an order still in flight, which stays open for that order (orders AGENTS.md).
     if ((await threadAccessByIdServer(thread_id, user.id, context)).state === 'closed') {
       return NextResponse.json(
         { error: THREAD_UNAVAILABLE_MESSAGE },

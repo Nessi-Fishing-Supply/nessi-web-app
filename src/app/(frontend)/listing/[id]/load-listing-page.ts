@@ -13,7 +13,7 @@ import { createClient } from '@/libs/supabase/server';
  * shop listing (whoever on the staff listed it), else its seller — the shared trade-access rule
  * (`src/features/blocks/services/trade-access-server.ts`). `null` means 404. A buyer with an
  * unfinished order from a seller who has since blocked them keeps the order and its conversation
- * (blocks CLAUDE.md), but their order does not link here, so the 404 stands.
+ * (blocks AGENTS.md), but their order does not link here, so the 404 stands.
  *
  * Cached per request, so the segment layout (which 404s before anything streams) and the page
  * share one lookup.

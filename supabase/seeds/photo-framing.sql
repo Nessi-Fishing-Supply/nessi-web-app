@@ -23,7 +23,7 @@
 --
 -- Adding a seeded photo? Look at it in a square, in 4:3 and in a 2.7:1 strip. If the subject is
 -- cut in any of them, add its URL here with the point at the middle of the subject. Rules for
--- seeded images: the "Cropping and positioning" section of the root CLAUDE.md.
+-- seeded images: the "Cropping and positioning" section of the root AGENTS.md.
 --
 -- Safe to apply twice: plain UPDATEs that only write a value that differs. One transaction. It
 -- touches nothing but focal points, and only on rows whose URL is one of the seed set's.

@@ -175,7 +175,7 @@ export type ThreadAccess =
 /**
  * Whether `actorId`, acting as `actorContext`, may send in a thread with these participants. A
  * block closes the conversation — unless it is a direct conversation between the buyer and seller
- * of an order that is not finished yet, which stays open for that order (see the orders CLAUDE.md).
+ * of an order that is not finished yet, which stays open for that order (see the orders AGENTS.md).
  */
 export async function threadAccessServer(input: {
   actorId: string;

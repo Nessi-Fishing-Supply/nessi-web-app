@@ -17,7 +17,7 @@ import { DASHBOARD_TITLES, TABS } from '@/features/shell/config/routes';
 import { isTitleCase, looksLikeSentence, titleCase } from '../title-case';
 
 /**
- * The capitalization rule (root `CLAUDE.md`, "Capitalization"): anything that names a page, a
+ * The capitalization rule (root `AGENTS.md`, "Capitalization"): anything that names a page, a
  * section, a thing or an action is in Title Case. This guard reads the labels the product is
  * built from where they are exported as data (navigation, page titles, categories, conditions,
  * statuses, sort and filter options) and fails on one that is not. It does not read JSX: button

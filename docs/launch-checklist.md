@@ -39,7 +39,7 @@ exists. Nothing here has been done.
       `480a2849` and `31b1d228` changed nearly every stylesheet; the plan's computed-style and pixel
       diffs (style architecture audit, D6) were not run. Three hover findings (H-3, H-17, H-20) are
       only partly done.
-- [ ] **The root `CLAUDE.md` token count is stale** (it says 198; `src/styles/tokens.scss` now holds
+- [ ] **The root `AGENTS.md` token count is stale** (it says 198; `src/styles/tokens.scss` now holds
       494, in one file), and `docs/design/v1/components/placement.md` still says "eight hand-rolled
       dividers". Documentation only.
 - [ ] **The branch is 241 commits ahead of `main` and has not been pushed.**
@@ -118,7 +118,7 @@ exists. Nothing here has been done.
 
 Recorded when the navigation shell + account hub landed (`docs/superpowers/specs/2026-09-02-redesign-sp1-navigation-shell-design.md`). None blocks launch; each is a conscious deferral.
 
-- [x] **Dashboard summary endpoint + shop-context Sales** — Done 2026-12-03 (perf follow-up): `get_dashboard_summary` (migration `20261203001400`), `GET /api/dashboard/summary`, key `['dashboard', 'summary', contextKey]`; see `src/features/dashboard/CLAUDE.md`. Was: there was no `src/app/api/dashboard/` at all; the hub composes itself from 16 separate query hooks (`src/features/dashboard/hooks/use-hub-summary.ts:93-121`). Add `GET /api/dashboard/summary` (context-aware via the `X-Nessi-Context` header the listings routes already read, validated with `requireShopPermission` from `src/libs/shop-permissions.ts:57`, key `['dashboard', 'summary', contextKey]`) to collapse those requests and unlock shop sales / escrow / payout tiles and a shop-context Sales quick action. Until then the shop hub shows "Shop sales reporting is coming — your personal sales are under your member profile" (`src/features/dashboard/components/account-hub/index.tsx:49`), and the hub has no shop sales totals. Sales itself is scoped by context since 2026-12-03 (audit SS-S17): `orders.shop_id` records the selling shop, `/api/orders/seller` lists the shop's orders in shop context (Orders permission required) and only non-shop sales in member context.
+- [x] **Dashboard summary endpoint + shop-context Sales** — Done 2026-12-03 (perf follow-up): `get_dashboard_summary` (migration `20261203001400`), `GET /api/dashboard/summary`, key `['dashboard', 'summary', contextKey]`; see `src/features/dashboard/AGENTS.md`. Was: there was no `src/app/api/dashboard/` at all; the hub composes itself from 16 separate query hooks (`src/features/dashboard/hooks/use-hub-summary.ts:93-121`). Add `GET /api/dashboard/summary` (context-aware via the `X-Nessi-Context` header the listings routes already read, validated with `requireShopPermission` from `src/libs/shop-permissions.ts:57`, key `['dashboard', 'summary', contextKey]`) to collapse those requests and unlock shop sales / escrow / payout tiles and a shop-context Sales quick action. Until then the shop hub shows "Shop sales reporting is coming — your personal sales are under your member profile" (`src/features/dashboard/components/account-hub/index.tsx:49`), and the hub has no shop sales totals. Sales itself is scoped by context since 2026-12-03 (audit SS-S17): `orders.shop_id` records the selling shop, `/api/orders/seller` lists the shop's orders in shop context (Orders permission required) and only non-shop sales in member context.
 - [ ] **Stripe Connect onboarding dead end** — The hub's Payouts action only appears when `member.is_stripe_connected` (`src/features/dashboard/components/account-hub/index.tsx:184`; the balance query is gated the same way at `src/features/dashboard/hooks/use-hub-summary.ts:117`). There is no "Set up payouts" entry because no Connect onboarding route exists under `src/app/api/`. Add the route, then a "Set up payouts" quick action for sellers without a connected account.
 - [ ] **Cart icon placement** — Kept in the TopBar `actions` slot (`src/components/navigation/top-bar/index.tsx:25-26`) with its numeric count on every width (`src/features/cart/components/cart-icon/index.tsx:25-28`) — a documented DS deviation, since the "no count badge" rule is scoped to the tab bar. SP3 (listing detail + cart) decides its final home.
 - [x] **Persistent toast live-region** — ~~The provider renders the region only while a toast exists.~~ Done in `54614ff1`: the region is always mounted and empty until a toast arrives (`src/components/indicators/toast/context.tsx`). Original finding: The provider renders a plain `<div className={styles.overlay}>` only while a toast exists (`src/components/indicators/toast/context.tsx:61-63`), and each `Toast` carries its own `role="status"` / `role="alert"` and `aria-live` (`src/components/indicators/toast/index.tsx:72`). Because the region mounts with its content, an announcement can be missed on first render. Add a permanently mounted live-region the toasts write into.
@@ -230,7 +230,7 @@ which were seen fixed in the running app. B7 there is the "Listing card photo we
 under Critical above.
 
 - [ ] **Checkout cannot take a real payment yet** (B1) — the flow is built (`/checkout`: address,
-      review with a 10-minute hold, pay, `/checkout/complete`; see `src/features/checkout/CLAUDE.md`)
+      review with a 10-minute hold, pay, `/checkout/complete`; see `src/features/checkout/AGENTS.md`)
       and runs end to end with the labeled test payment (`be864de4`, `d8f8ea6a`), but no card payment
       has ever been run. Same item as "Run a real test payment" below, which has the steps.
 - [x] **One-photo listings show a blank photo below desktop** (B2) — fixed; the photo measures
@@ -274,7 +274,7 @@ Found while implementing and reviewing the audit's recommendations. None of thes
       stores an `order_disputes` row, notifies the seller and emails the report to support.
 - [ ] **Problem reports are resolved by hand.** No admin UI: the team refunds or releases in
       Stripe and updates the order and `order_disputes` row in SQL (steps in
-      `src/features/orders/CLAUDE.md`, "Problem reports"). Each report is emailed to
+      `src/features/orders/AGENTS.md`, "Problem reports"). Each report is emailed to
       `support@nessifishingsupply.com`; confirm that mailbox exists and someone reads it daily,
       since the seller's payment waits on it.
 - [ ] **Problem reports take no photos.** The only image upload is scoped to message threads;
@@ -307,7 +307,7 @@ Found while implementing and reviewing the audit's recommendations. None of thes
       holds the payment; the refund itself is still manual.)
 - [ ] **Reviews cannot be edited or deleted**, by their author or by moderation (`is_hidden` exists
       with no UI).
-- [ ] **Title Case stops at stored text (2026-12-28).** Labels are in Title Case (root `CLAUDE.md`,
+- [ ] **Title Case stops at stored text (2026-12-28).** Labels are in Title Case (root `AGENTS.md`,
       "Capitalization"), but rows written before the change keep the earlier case: notification
       titles, and drafts saved as "Untitled draft" (new ones are "Untitled Draft"; the code reads
       both). Decide: migrate the rows, or leave them.
@@ -326,7 +326,7 @@ Found while implementing and reviewing the audit's recommendations. None of thes
       router that supersedes like Next's; not yet tried on a phone.
 - [ ] **Order emails linked to `/dashboard/orders/<id>`, a route that does not exist.** Fixed in
       `order-shipped`, `order-delivered` and `order-disputed` (`?orderId=`; sellers to Sales). The
-      `item_sold` / `order_*` notification types in `src/features/notifications/CLAUDE.md` still
+      `item_sold` / `order_*` notification types in `src/features/notifications/AGENTS.md` still
       name that route as their target.
 - [ ] **The "Price drops" row on Home has never been seen rendering**; the seed has no price-drop
       rows. Selection logic is unit-tested only.
@@ -396,8 +396,10 @@ http://supabase_kong_nessi-web-app:8088/email/confirmation.html`, and the same f
 
 ## Opened by photo framing (2026-12-28)
 
-- [ ] **Apply migration `20261228000200_listing_photo_focal_point.sql` to the hosted database
-      before this build is deployed.** The app now selects `cover_focal_x` / `cover_focal_y` from
+- [ ] **Apply the four `20261228…` migrations to the hosted database before this build is
+      deployed:** `…000000_search_typo_tolerance`, `…000100_listings_by_state_order`,
+      `…000200_listing_photo_focal_point` and `…000300_dashboard_counts_held_listings`. The photo one
+      is the one that breaks pages if it is missing. The app now selects `cover_focal_x` / `cover_focal_y` from
       `listings` and writes `focal_x` / `focal_y` on `listing_photos`; without the columns the cart,
       checkout, orders, messages and storefront queries fail and photo uploads are refused. The
       migration is idempotent and only adds columns (default 50, the center), four range checks
