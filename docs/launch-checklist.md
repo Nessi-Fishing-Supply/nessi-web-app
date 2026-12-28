@@ -43,7 +43,7 @@ exists. Nothing here has been done.
       494, in one file), and `docs/design/v1/components/placement.md` still says "eight hand-rolled
       dividers". Documentation only.
 - [ ] **The branch is 241 commits ahead of `main` and has not been pushed.**
-      `feature/ui-overhaul-sp1-navigation-shell` has no upstream, so none of this work exists outside
+      `feature/nessi-v1.5` has no upstream, so none of this work exists outside
       this machine, and nothing has run in CI.
 
 ---
