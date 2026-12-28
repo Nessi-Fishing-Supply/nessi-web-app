@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import type { ListingAttributes } from '@/features/listings/config/attributes';
 import { loadGear, type GearLibrary } from '@/features/listings/config/gear-library';
 import { useDebouncedValue } from '@/features/listings/hooks/use-debounced-value';
 import { adviseTitle } from '@/features/listings/utils/title-advice';
@@ -15,21 +14,15 @@ const PAUSE_MS = 250;
 interface TitleSuggestionsProps {
   title: string;
   category: string | null;
-  attributes: ListingAttributes;
   onPick: (title: string) => void;
 }
 
 /**
  * Help under the title field: "Did you mean?" for a misspelled or half-typed name, the brand's
- * models, or the title with its details added. Each button writes a whole title into the field, and
+ * models, or the title with what it is added. Each button writes a whole title into the field, and
  * the help moves on to what is missing next. It never blocks: Next works whatever is here.
  */
-export default function TitleSuggestions({
-  title,
-  category,
-  attributes,
-  onPick,
-}: TitleSuggestionsProps) {
+export default function TitleSuggestions({ title, category, onPick }: TitleSuggestionsProps) {
   const [gear, setGear] = useState<{ category: string | null; library: GearLibrary } | null>(null);
   const settled = useDebouncedValue(title, PAUSE_MS);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -48,7 +41,7 @@ export default function TitleSuggestions({
 
   const advice =
     gear?.category === category
-      ? adviseTitle({ title: settled, category, attributes, library: gear.library })
+      ? adviseTitle({ title: settled, category, library: gear.library })
       : null;
 
   return (

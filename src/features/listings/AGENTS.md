@@ -380,8 +380,9 @@ The listing creation wizard at `/dashboard/listings/new` is a 5-step flow plus r
 `steps/title-suggestions.tsx` helps under the title field; it never blocks. `adviseTitle`
 (`utils/title-advice.ts`) reads the title against the category's gear library and says one thing:
 "Did you mean?" (a misspelled, half-typed or brandless name), "Which Shimano is it?" (its models),
-"Which brand is it?" (who makes that kind of thing), the title with its filled-in details added, or a
-hint. A title it does not recognize is left alone, and it never names a maker when the title opens with
+"Which brand is it?" (who makes that kind of thing), the title with what it is added, "Is this the right
+category?" (a rod filed under Reels), or a hint. It never uses the details saved below the title: they
+may be about another item. A title it does not recognize is left alone, and it never names a maker when the title opens with
 one it does not know.
 
 - **The library is `config/gear-library/`**: one text file per category, one line per brand and kind

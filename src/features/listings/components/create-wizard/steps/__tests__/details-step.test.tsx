@@ -49,6 +49,23 @@ describe('title suggestions in the Details step', () => {
   });
 });
 
+describe('the details saved with a listing', () => {
+  it('never turn up in the title of something else', async () => {
+    // A Daiwa Tatula 103 being retitled: its size and type are still saved below.
+    renderStep({
+      category: 'reels',
+      title: 'Daiwa Tatula SV TW 103 Baitcaster',
+      attributes: { size: '103', reel_type: 'Baitcasting', hand: 'Right hand' },
+    });
+    fireEvent.change(titleField(), { target: { value: 'shimno stradic ' } });
+    const suggestion = await screen.findByRole('button', { name: /Shimano Stradic/ });
+    expect(suggestion).toHaveTextContent('Shimano Stradic Spinning Reel');
+    fireEvent.change(titleField(), { target: { value: 'rod ' } });
+    expect(await screen.findByText('Is this the right category?')).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent('Shimano Rod');
+  });
+});
+
 describe('a title with refused language', () => {
   it('is marked as it is typed, and nothing is suggested for it', async () => {
     renderStep({ category: 'rods', title: '' });

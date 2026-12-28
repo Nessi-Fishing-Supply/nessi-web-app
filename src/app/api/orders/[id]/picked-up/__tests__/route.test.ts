@@ -3,7 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/libs/supabase/server', () => ({ createClient: vi.fn() }));
 vi.mock('@/libs/supabase/admin', () => ({ createAdminClient: vi.fn() }));
 vi.mock('@/features/orders/services/order-server', () => ({ getOrderByIdServer: vi.fn() }));
-vi.mock('@/features/email/services/send-email', () => ({ sendEmail: vi.fn(async () => {}) }));
+// The route sends these after it answers. Unstubbed, they failed against the fake database and
+// logged it once the test had ended, which fails the run now and then.
+vi.mock('@/features/notifications/utils/dispatch-notification', () => ({
+  dispatchNotification: vi.fn(),
+}));
+vi.mock('@/features/notifications/services/member-email-server', () => ({
+  sendMemberEmail: vi.fn(async () => {}),
+}));
 
 import { createClient } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';

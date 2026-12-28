@@ -25,7 +25,6 @@ export default function DetailsStep({ errors = {} }: { errors?: Record<string, s
   const title = store.use.title();
   const description = store.use.description();
   const category: string | null = store.use.category();
-  const attributes = store.use.attributes();
   const setField = store.use.setField();
 
   const methods = useForm<DetailsFormValues>({
@@ -79,7 +78,6 @@ export default function DetailsStep({ errors = {} }: { errors?: Record<string, s
               <TitleSuggestions
                 title={titleValue}
                 category={category}
-                attributes={attributes}
                 onPick={(suggested) =>
                   setValue('title', suggested, { shouldValidate: true, shouldDirty: true })
                 }

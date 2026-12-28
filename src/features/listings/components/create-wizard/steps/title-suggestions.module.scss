@@ -23,7 +23,7 @@
   @include list-reset;
   @include cluster(var(--spacing-200), null, true);
 
-  margin: var(--spacing-300) 0 var(--spacing-200);
+  margin: var(--spacing-200) 0;
 }
 
 // A whole title can be longer than a phone is wide, so the text wraps inside its pill.

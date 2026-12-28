@@ -1,9 +1,6 @@
-import { formatAttributeValue } from '@/features/listings/config/attribute-display';
-import {
-  getCategoryAttributes,
-  type ListingAttributes,
-} from '@/features/listings/config/attributes';
+import { getCategoryAttributes } from '@/features/listings/config/attributes';
 import type { GearBrand, GearLibrary, GearModel } from '@/features/listings/config/gear-library';
+import { LISTING_CATEGORIES } from '@/features/listings/constants/category';
 import {
   findRun,
   indexGear,
@@ -35,11 +32,7 @@ export const TITLE_MAX_LENGTH = 80;
 const MAX_OPTIONS = 6;
 
 interface Recipe {
-  /** Details said before the noun ("7 ft Medium" Spinning Rod) and after it (Waders, "Men's L"). */
-  before: readonly string[];
-  after: readonly string[];
-  /** The attribute that names the kind, and the noun it goes with: "Spinning" → "Spinning Rod". */
-  kind?: string;
+  /** The noun every kind here shares ("Spinning Rod", "Fly Rod"): it does not tell them apart. */
   noun?: string;
   /** Words that already say what the thing is, so none is added. */
   nouns: string;
@@ -48,86 +41,62 @@ interface Recipe {
 
 const RECIPES: Record<string, Recipe> = {
   rods: {
-    before: ['length_ft', 'power'],
-    after: [],
-    kind: 'rod_type',
     noun: 'Rod',
     nouns: 'rod rods pole poles combo combos outfit outfits blank',
     example: 'St. Croix Triumph 7 ft Medium Spinning Rod',
   },
   reels: {
-    before: ['size'],
-    after: [],
-    kind: 'reel_type',
     noun: 'Reel',
     nouns: 'reel reels baitcaster baitcasters combo combos spool spools outfit',
     example: 'Shimano Stradic FL 2500 Spinning Reel',
   },
   lures: {
-    before: [],
-    after: ['color', 'weight_oz'],
-    kind: 'lure_type',
     nouns:
       'crankbait crankbaits jerkbait jerkbaits topwater jig jigs jighead jigheads spinnerbait spinnerbaits swimbait swimbaits spoon spoons spinner spinners lure lures bait baits worm worms grub grubs craw craws frog frogs popper poppers plug plugs tube tubes buzzbait chatterbait minnow minnows rig rigs',
     example: 'Rapala DT-6 Crankbait, Sexy Shad',
   },
   flies: {
-    before: [],
-    after: ['hook_size'],
-    kind: 'fly_type',
     nouns: 'fly flies nymph nymphs streamer streamers popper poppers emerger emergers box',
     example: 'Parachute Adams Dry Flies #16, Lot of 12',
   },
   tackle: {
-    before: [],
-    after: ['size'],
     nouns:
       'box boxes bag bags hook hooks weight weights sinker sinkers pliers net nets holder holders tray trays backpack pack vise tool tools kit float floats swivel swivels rack downrigger auger shelter knife scale cooler',
     example: 'Plano 3700 Tackle Box',
   },
   line: {
-    before: ['test_lb'],
-    after: ['length_yd'],
-    kind: 'line_type',
     nouns: 'line lines braid mono monofilament fluorocarbon fluoro leader leaders tippet backing',
     example: 'PowerPro 20 lb Braided Line, 300 yd',
   },
   apparel: {
-    before: [],
-    after: ['fit', 'size'],
-    kind: 'apparel_type',
     nouns:
       'wader waders boot boots jacket jackets shirt shirts hoodie hoody hat hats cap gloves glove sunglasses glasses vest pack pants shorts bib bibs suit',
     example: "Simms G3 Guide Waders, Men's L",
   },
   electronics: {
-    before: [],
-    after: [],
-    kind: 'device_type',
     nouns:
       'finder fishfinder chartplotter sonar transducer motor battery charger radio gps flasher camera anchor combo card',
     example: 'Garmin Striker 4 Fish Finder',
   },
   watercraft: {
-    before: ['length_ft'],
-    after: [],
-    kind: 'watercraft_type',
     nouns: 'kayak kayaks canoe boat boats tube raft skiff pontoon motor outboard sup paddleboard',
     example: 'Old Town Sportsman 10 ft Kayak',
   },
-  other: { before: [], after: [], nouns: '', example: 'Frabill Landing Net, 20 in Hoop' },
+  other: { nouns: '', example: 'Frabill Landing Net, 20 in Hoop' },
 };
 
-/** Attribute options that name two things at once cannot go in a title. */
-const KIND_WORDS: Record<string, string | null> = {
-  Braid: 'Braided Line',
-  Fluorocarbon: 'Fluorocarbon Line',
-  Monofilament: 'Monofilament Line',
-  Wire: 'Wire Leader',
-  'Fly line': 'Fly Line',
-  Dry: 'Dry Fly',
-  Wet: 'Wet Fly',
-  Saltwater: 'Saltwater Fly',
+/** Nouns that belong to one category, for a title that is in the wrong one. */
+const HOME_CATEGORY: Record<string, string> = {
+  rod: 'rods',
+  pole: 'rods',
+  reel: 'reels',
+  lure: 'lures',
+  crankbait: 'lures',
+  wader: 'apparel',
+  jacket: 'apparel',
+  kayak: 'watercraft',
+  canoe: 'watercraft',
+  fishfinder: 'electronics',
 };
 
 /** Words that say nothing a buyer could search for. */
@@ -351,21 +320,13 @@ function read(words: string[], index: GearIndex, plain: Set<string>): Reading {
   };
 }
 
-/** What the thing is, from the details, the title's own words, or the model itself. */
+/** What the thing is, from the title's own words or the model itself. */
 function kindOf(
   recipe: Recipe,
-  attributes: ListingAttributes,
   words: Set<string>,
   model: GearModel | null,
   otherKinds: Set<string>,
 ): string | null {
-  const chosen = recipe.kind ? attributes[recipe.kind] : undefined;
-  if (typeof chosen === 'string') {
-    if (chosen in KIND_WORDS) return KIND_WORDS[chosen];
-    if (/ or | and /.test(chosen)) return null;
-    const name = chosen.replace(/(^|[\s-])[a-z]/g, (letter) => letter.toUpperCase());
-    return recipe.noun ? `${name} ${recipe.noun}` : name;
-  }
   if (!model) return null;
   const said = model.kinds.find((kind) =>
     kind
@@ -375,18 +336,18 @@ function kindOf(
   if (said) return said;
   // The title says another kind ("Casting" for a rod we know as spinning): the seller is right.
   if ([...words].some((word) => otherKinds.has(word))) return null;
+  // Most rods are sold both ways, whichever one the library lists: only the seller knows which.
+  if (model.kinds.every((kind) => kind === 'Spinning Rod' || kind === 'Casting Rod')) return 'Rod';
   if (model.kinds.length === 1) return model.kinds[0];
   // Sold as several kinds: say only what they share ("Rod").
   const last = new Set(model.kinds.map((kind) => kind.split(' ').pop()));
   return last.size === 1 ? ([...last][0] ?? null) : null;
 }
 
-/** Puts a title together: the seller's words, the names fixed, the missing details added. */
+/** Puts a title together: the seller's words, the names fixed, and what it is added. */
 function build(
   reading: Reading,
   recipe: Recipe,
-  category: string | null | undefined,
-  attributes: ListingAttributes,
   original: string,
   otherKinds: Set<string>,
 ): string {
@@ -434,55 +395,37 @@ function build(
     };
   }
 
-  const detail = (key: string) => {
-    const field = getCategoryAttributes(category).find((f) => f.key === key);
-    const text = field && formatAttributeValue(field, attributes[key]);
-    return text && !flat.includes(squash(text)) ? text : null;
-  };
-  const before = recipe.before.map(detail).filter((text): text is string => !!text);
-  const after = recipe.after.map(detail).filter((text): text is string => !!text);
-
-  const kind = kindOf(recipe, attributes, words, reading.model, otherKinds);
+  const kind = kindOf(recipe, words, reading.model, otherKinds);
   const parts = head.map((token) => token.text);
-  let nounAt = parts.findIndex((text, i) => head[i].role === 'word' && nouns.has(squash(text)));
+  const nounAt = parts.findIndex((text, i) => head[i].role === 'word' && nouns.has(squash(text)));
   if (kind) {
-    const kindWords = kind.split(' ').filter((word) => !flat.includes(squash(word)));
-    const noun = kind.split(' ').pop() ?? '';
-    if (nounAt < 0 && ![...words].some((word) => nouns.has(word)) && kindWords.length) {
-      nounAt = parts.length;
-      parts.push(...kindWords);
-      // "Stradic Spinning": the seller's half of the noun stays where it was.
-      const half = kind.split(' ').find((word) => !kindWords.includes(word));
-      const at = half
-        ? head.findIndex((t) => t.role === 'word' && squash(t.text) === squash(half))
-        : -1;
-      if (at >= 0) nounAt = at;
-    } else if (nounAt >= 0 && squash(parts[nounAt]) === squash(noun) && kindWords.length) {
-      const same = kind.split(' ').length - kindWords.length === 1;
-      if (same) parts.splice(nounAt, 0, ...kindWords);
+    const all = kind.split(' ');
+    const missing = all.filter((word) => !flat.includes(squash(word)));
+    if (nounAt < 0 && ![...words].some((word) => nouns.has(word))) {
+      parts.push(...missing);
+    } else if (
+      nounAt >= 0 &&
+      squash(parts[nounAt]) === squash(all[all.length - 1]) &&
+      all.length - missing.length === 1
+    ) {
+      parts.splice(nounAt, 0, ...missing);
     }
   }
-  if (nounAt < 0) nounAt = parts.length;
-  parts.splice(nounAt, 0, ...before);
-
-  const base = [parts.join(' ') + ending, ...tail].join(' ');
-  const extras = [...after];
-  const withExtras = () =>
-    extras.length ? `${base.replace(/,$/, '')}, ${extras.join(' ')}` : base;
-  while (extras.length && withExtras().length > TITLE_MAX_LENGTH) extras.pop();
-  return withExtras().replace(/\s+/g, ' ').trim();
+  return [parts.join(' ') + ending, ...tail].join(' ').replace(/\s+/g, ' ').trim();
 }
 
 /**
  * How to make a title easier to find, or `null` when it is fine as it is.
  *
  * It reads the title for a brand and a model (`config/gear-library`), forgiving spelling, and says
- * the first of these that applies:
+ * the first of these that applies. Everything it offers is the seller's own words or the library's:
+ * never the details saved below the title, which may be about another item (a "103" from the last
+ * reel turned up in the title of every rod).
  *
  * 1. a name is misspelled, half typed or missing its brand → "Did you mean?", with whole titles;
  * 2. the brand is there but not the model → the brand's best known models;
  * 3. the title only says what kind of thing it is → brands that make one;
- * 4. the name is right and the details filled in below are not in it → the title with them added;
+ * 4. the name is right but not what it is → the title with its kind added;
  * 5. nothing in it says what the thing is → a hint, with an example.
  *
  * A title with words of its own that it does not know is left alone: a handmade rod or a small
@@ -491,12 +434,10 @@ function build(
 export function adviseTitle({
   title,
   category,
-  attributes,
   library,
 }: {
   title: string;
   category: string | null | undefined;
-  attributes?: ListingAttributes | null;
   library: GearLibrary;
 }): TitleAdvice | null {
   const words = title.trim().split(/\s+/).filter(Boolean);
@@ -504,7 +445,6 @@ export function adviseTitle({
 
   const index = indexGear(library);
   const recipe = RECIPES[category ?? ''] ?? RECIPES.other;
-  const values = attributes ?? {};
   // Words that say only the kind of thing: filler, the category's nouns, a detail's options.
   const plain = new Set([...FILLER, ...recipe.nouns.split(' ')]);
   for (const field of getCategoryAttributes(category)) {
@@ -515,9 +455,26 @@ export function adviseTitle({
     ' ',
   ))
     plain.add(word);
+
+  // 0. The name of something from another category. Suggestions for this one would only mislead.
+  const stop = words.findIndex((word, i) => i > 0 && TAIL.test(word));
+  const thing = squash(words[(stop < 0 ? words.length : stop) - 1]);
+  const home = HOME_CATEGORY[singular(thing)];
+  const nouns = new Set(recipe.nouns.split(' '));
+  if (home && category && category !== home && category !== 'other') {
+    if (!words.some((word) => nouns.has(squash(word)))) {
+      const label = LISTING_CATEGORIES.find(({ value }) => value === category)?.label;
+      return {
+        heading: 'Is this the right category?',
+        message: `The title says “${thing}”, but this listing is under ${label}. Buyers browse by category.`,
+        options: [],
+      };
+    }
+  }
+
   const reading = read(words, index, plain);
-  const make = (change: Partial<Reading> = {}) =>
-    build({ ...reading, ...change }, recipe, category, values, title, index.kindWords);
+  const make = (change: Partial<Reading> = {}, original = title) =>
+    build({ ...reading, ...change }, recipe, original, index.kindWords);
   const offer = (
     heading: string,
     message: string | null,
@@ -584,9 +541,8 @@ export function adviseTitle({
     if (advice) return advice;
   }
 
-  // What the title and the details say the thing is, for choosing which names to offer.
-  const chosen = recipe.kind ? values[recipe.kind] : undefined;
-  const said = [...words, ...(typeof chosen === 'string' ? chosen.split(' ') : [])].map(squash);
+  // What the title says the thing is, for choosing which names to offer.
+  const said = words.map(squash);
   const bestFor = <T>(items: T[], kinds: (item: T) => string[]): T[] => {
     const scored = items.map((item) => {
       const hits = kinds(item).map(
@@ -636,7 +592,10 @@ export function adviseTitle({
     const rest = said.some((word) => !FILLER.has(word) && plain.has(word)) ? reading.tokens : [];
     const [first] = fitting;
     const [model] = bestFor(first.models, (m) => m.kinds);
-    const example = make({ tokens: [{ text: model.name, role: 'model' }], brand: first, model });
+    const example = make(
+      { tokens: [{ text: model.name, role: 'model' }], brand: first, model },
+      '',
+    );
     return offer(
       'Which brand is it?',
       `Buyers search by brand and model, like “${example}”. No brand? Say its size, its color or who made it.`,
@@ -647,13 +606,13 @@ export function adviseTitle({
     );
   }
 
-  // 4. A name we know, short of the details below it. A long title has said enough.
+  // 4. A name we know, but not what it is. A long title has said enough.
   if (reading.model) {
     const fuller = make();
     if (squash(fuller) !== squash(title) && words.length < 8) {
       return offer(
-        'Want to add the details?',
-        'What it is and its size help buyers tell it apart.',
+        'Want to say what it is?',
+        'Buyers search for the kind of gear as well as its name.',
         [whole(fuller)],
       );
     }

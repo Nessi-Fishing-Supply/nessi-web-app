@@ -13,13 +13,24 @@
 }
 
 .fieldGroup {
+  position: relative;
+
   @include stack(null);
+
+  // The field's own bottom margin would push the suggestions away from the title they are about.
+  > :first-child {
+    margin-bottom: 0;
+  }
 }
 
+// On the label's line, at the field's right edge, so nothing sits between a field and its help.
 // --text-secondary is 7.63:1 on the --surface-overlay wizard body (neutral-500 was 2.53:1).
 .counter {
-  @include meta-text(var(--font-size-500));
+  @include meta-text(var(--font-size-400));
 
-  margin-top: var(--spacing-100);
-  text-align: right;
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }

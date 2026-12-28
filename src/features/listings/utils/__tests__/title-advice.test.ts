@@ -1,7 +1,6 @@
 import { beforeAll, describe, it, expect } from 'vitest';
 import { loadGear, type GearLibrary } from '@/features/listings/config/gear-library';
 import { LISTING_CATEGORIES } from '@/features/listings/constants/category';
-import type { ListingAttributes } from '@/features/listings/config/attributes';
 import { isOffensive } from '@/libs/moderation/offensive';
 import { adviseTitle, TITLE_MAX_LENGTH } from '../title-advice';
 
@@ -11,16 +10,16 @@ beforeAll(async () => {
 });
 
 /** A trailing space says the last word is finished; without one it is still being typed. */
-const advise = (category: string, title: string, attributes?: ListingAttributes) =>
-  adviseTitle({ title, category, attributes, library: gear.get(category)! });
-const titles = (category: string, title: string, attributes?: ListingAttributes) =>
-  advise(category, title, attributes)?.options.map((option) => option.title) ?? [];
+const advise = (category: string, title: string) =>
+  adviseTitle({ title, category, library: gear.get(category)! });
+const titles = (category: string, title: string) =>
+  advise(category, title)?.options.map((option) => option.title) ?? [];
 
 describe('a misspelled name', () => {
   it.each([
     ['reels', 'shimno stradik 2500', 'Shimano Stradic 2500 Spinning Reel'],
     ['reels', 'abu garcia ambasadeur 5000', 'Abu Garcia Ambassadeur 5000 Baitcasting Reel'],
-    ['rods', 'St Croix triumf ', 'St. Croix Triumph Spinning Rod'],
+    ['rods', 'St Croix triumf ', 'St. Croix Triumph Rod'],
     ['rods', 'orvis clearwatr 9ft 5wt', 'Orvis Clearwater 9ft 5wt Fly Rod'],
     ['lures', 'whopper ploper ', 'River2Sea Whopper Plopper Topwater Lure'],
     ['line', 'suffix 832', 'Sufix 832 Braided Line'],
@@ -62,23 +61,44 @@ describe('a name with something missing', () => {
     expect(advice?.options.map((option) => option.title)).toContain('Ranger Bass Boat');
   });
 
-  it('adds the details filled in below, without repeating what is there', () => {
-    expect(
-      titles('rods', 'ugly stick gx2 ', {
-        rod_type: 'Casting',
-        length_ft: 7,
-        power: 'Medium Heavy',
-      }),
-    ).toEqual(['Ugly Stik GX2 7 ft Medium Heavy Casting Rod']);
-    expect(titles('reels', 'Penn battle 3 4000', { size: '4000' })).toEqual([
-      'Penn Battle III 4000 Spinning Reel',
-    ]);
+  it('adds what it is, and no number the seller did not type', () => {
+    expect(titles('rods', 'sage foundation ')).toEqual(['Sage Foundation Fly Rod']);
+    expect(titles('reels', 'Penn battle 3 4000')).toEqual(['Penn Battle III 4000 Spinning Reel']);
+    expect(advise('rods', 'fly rod')?.message).toMatch(/“Sage [^\d”]+ Fly Rod”/);
+  });
+
+  it('does not guess spinning or casting for a rod sold both ways', () => {
+    expect(titles('rods', 'st croix triumph ')).toEqual(['St. Croix Triumph Rod']);
+    expect(titles('rods', 'st croix triumf casting ')[0]).toMatch(/Triumph Casting/);
   });
 
   it('puts the noun before the lot, and leaves the seller’s sentence alone', () => {
     expect(titles('lures', 'Rapala Shad Rap assortment (8)')).toEqual([
       'Rapala Shad Rap Crankbait assortment (8)',
     ]);
+  });
+});
+
+describe('a title in the wrong category', () => {
+  it('says so instead of suggesting reels for a rod', () => {
+    for (const title of ['rod ', 'shimano rod', 'Ugly Stik GX2 spinning rod']) {
+      const advice = advise('reels', title);
+      expect(advice?.heading).toBe('Is this the right category?');
+      expect(advice?.message).toContain('under Reels');
+      expect(advice?.options).toEqual([]);
+    }
+  });
+
+  it('is not fooled by gear named after other gear', () => {
+    for (const [category, title] of [
+      ['tackle', 'Rod holder for a kayak'],
+      ['tackle', 'Neoprene reel case'],
+      ['reels', 'Shimano reel for a surf rod'],
+      ['rods', 'Rod and reel combo'],
+      ['other', 'Antique bamboo pole'],
+    ]) {
+      expect(advise(category, title)?.heading, title).not.toBe('Is this the right category?');
+    }
   });
 });
 
